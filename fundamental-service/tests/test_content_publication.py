@@ -19,6 +19,20 @@ from fundamental_service.metadata import (
 )
 
 
+def _content_stat(info: os.stat_result) -> tuple[int, ...]:
+    return (
+        info.st_mode,
+        info.st_ino,
+        info.st_dev,
+        info.st_nlink,
+        info.st_uid,
+        info.st_gid,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+    )
+
+
 def _group():
     return TrustedReaderGroupPublication(os.getegid())
 
@@ -51,7 +65,7 @@ def test_group_publication_survives_private_umask_and_reuses_without_mutation(
         assert directory.stat().st_gid == os.getegid()
     assert stat.S_IMODE(path.stat().st_mode) == 0o640
     assert path.stat().st_gid == os.getegid()
-    before = path.stat()
+    before = _content_stat(path.stat())
 
     def forbidden(*args, **kwargs):
         pytest.fail("reuse must not change permissions")
@@ -62,7 +76,7 @@ def test_group_publication_survives_private_umask_and_reuses_without_mutation(
     monkeypatch.setattr(os, "chown", forbidden)
     assert store.put(b"shared", media_type="application/json") == digest
     assert store.get(digest, media_type="application/json") == b"shared"
-    assert path.stat() == before
+    assert _content_stat(path.stat()) == before
 
 
 @pytest.mark.parametrize("value", ["", "0", "-1", "abc", " 20", "4294967295"])
@@ -108,7 +122,7 @@ def test_existing_private_object_requires_install_and_is_never_repaired(tmp_path
     digest = store.put(b"shared", media_type="application/json")
     path = store._path(digest, "application/json")
     path.chmod(0o600)
-    before = path.stat()
+    before = _content_stat(path.stat())
     for operation in (
         lambda: store.get(digest, media_type="application/json"),
         lambda: store.put(b"shared", media_type="application/json"),
@@ -116,7 +130,8 @@ def test_existing_private_object_requires_install_and_is_never_repaired(tmp_path
         with pytest.raises(SnapshotError) as error:
             operation()
         assert error.value.code == "CONTENT_ACCESS_INSTALL_REQUIRED"
-        assert path.stat() == before
+        assert path.read_bytes() == b"shared"
+        assert _content_stat(path.stat()) == before
 
 
 def test_existing_private_directory_requires_install(tmp_path):
@@ -216,18 +231,21 @@ def test_artifact_duplicate_checks_access_before_early_return(
         path = content._filesystem._path(
             first.artifact.content_hash, first.artifact.media_type
         )
-        before = path.stat()
+        retained = path.read_bytes()
+        before = _content_stat(path.stat())
         assert (
             artifacts.put_with_receipt("access-test", {"retained": "bytes"}).wrote
             is False
         )
-        assert path.stat() == before
+        assert path.read_bytes() == retained
+        assert _content_stat(path.stat()) == before
         path.chmod(0o600)
-        before = path.stat()
+        before = _content_stat(path.stat())
         with pytest.raises(SnapshotError) as error:
             artifacts.put_with_receipt("access-test", {"retained": "bytes"})
         assert error.value.code == "CONTENT_ACCESS_INSTALL_REQUIRED"
-        assert path.stat() == before
+        assert path.read_bytes() == retained
+        assert _content_stat(path.stat()) == before
     finally:
         metadata.close()
 
@@ -270,15 +288,17 @@ def test_bounded_backup_restore_publishes_group_access_and_retry_checks_existing
     assert path.stat().st_gid == os.getegid()
     assert stat.S_IMODE((target / ".restore-pending").stat().st_mode) == 0o700
     assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
-    before = path.stat()
+    before = _content_stat(path.stat())
     assert restore().wrote is False
-    assert path.stat() == before
+    assert path.read_bytes() == b"retained backup bytes"
+    assert _content_stat(path.stat()) == before
     path.chmod(0o600)
-    before = path.stat()
+    before = _content_stat(path.stat())
     with pytest.raises(SnapshotError) as error:
         restore()
     assert error.value.code == "CONTENT_ACCESS_INSTALL_REQUIRED"
-    assert path.stat() == before
+    assert path.read_bytes() == b"retained backup bytes"
+    assert _content_stat(path.stat()) == before
 
 
 @pytest.mark.parametrize("existing_private", [False, True])
@@ -324,35 +344,28 @@ def test_interrupted_group_restore_checks_access_before_retrying(
         with pytest.raises(asyncio.CancelledError):
             restore()
     before = tuple(
-        (path, path.read_bytes(), path.stat()) for path in target.rglob("*.json")
+        (path, path.read_bytes(), _content_stat(path.stat()))
+        for path in target.rglob("*.json")
     )
     assert before
     assert tuple((target / ".restore-pending").iterdir()) == ()
     if existing_private:
         path = before[0][0]
         path.chmod(0o600)
-        private_stat = path.stat()
+        private_stat = _content_stat(path.stat())
         with pytest.raises(SnapshotError) as error:
             restore()
         assert error.value.code == "CONTENT_ACCESS_INSTALL_REQUIRED"
         assert path.read_bytes() == before[0][1]
-        after = path.stat()
-        for field in (
-            "st_mode",
-            "st_ino",
-            "st_dev",
-            "st_nlink",
-            "st_uid",
-            "st_gid",
-            "st_size",
-            "st_mtime_ns",
-            "st_ctime_ns",
-        ):
-            assert getattr(after, field) == getattr(private_stat, field), field
+        assert _content_stat(path.stat()) == private_stat
         return
     assert restore().wrote is True
     assert (
-        tuple((path, path.read_bytes(), path.stat()) for path, _, _ in before) == before
+        tuple(
+            (path, path.read_bytes(), _content_stat(path.stat()))
+            for path, _, _ in before
+        )
+        == before
     )
 
 
