@@ -5,6 +5,8 @@ from pydantic import ValidationError
 
 from fundamental_service.data_releases import ArtifactRefV1
 from fundamental_service.fiscal_candidate_contracts import (
+    FiscalCandidateSourceReplayRefV1,
+    FiscalOwnerCorrectnessV1,
     FiscalPrepareCandidateCommandV2,
     FiscalPreparedCorrectnessV1,
 )
@@ -105,6 +107,53 @@ def test_correctness_refuses_unknown_owner_and_duplicate_owner_use_path():
         FiscalPreparedCorrectnessV1.model_validate(
             payload | {"owners": [owner | {"owner": "unowned"}]}
         )
+
+
+def test_candidate_value_leaves_refuse_assignment_and_preserve_canonical_bytes():
+    owner = {
+        "owner": "mapping",
+        "use_path": "source/0",
+        "root_ref": reference().model_dump(mode="json"),
+        "contract_digest": "a" * 64,
+        "executable_digest": "b" * 64,
+        "policy_digest": "c" * 64,
+        "input_footprint_digest": "d" * 64,
+    }
+    values = (
+        (
+            FiscalCandidateSourceReplayRefV1,
+            {
+                "source_validation_ref": reference().model_dump(mode="json"),
+                "input_binding_ref": reference("binding").model_dump(mode="json"),
+            },
+            "input_binding_ref",
+            reference("replacement"),
+        ),
+        (FiscalOwnerCorrectnessV1, owner, "use_path", "source/1"),
+        (
+            FiscalPreparedCorrectnessV1,
+            {
+                "protocol": "fundamental.fiscal-prepared-correctness.v1",
+                "candidate_content_digest": "e" * 64,
+                "closure_contract_digest": "f" * 64,
+                "owners": [owner],
+            },
+            "candidate_content_digest",
+            "0" * 64,
+        ),
+    )
+    for model, payload, field, replacement in values:
+        expected = canonical_bytes(payload)
+        value = model.model_validate_json(expected)
+        assert canonical_bytes(value) == expected
+        assert sha256_digest(value) == sha256_digest(payload)
+        with pytest.raises(ValidationError) as frozen:
+            setattr(value, field, replacement)
+        assert frozen.value.errors()[0]["type"] == "frozen_instance"
+        assert canonical_bytes(value) == expected
+        restored = model.model_validate_json(expected)
+        assert canonical_bytes(restored) == expected
+        assert sha256_digest(restored) == sha256_digest(payload)
 
 
 def _bounded_read(store, identity, maximum_bytes, checked):

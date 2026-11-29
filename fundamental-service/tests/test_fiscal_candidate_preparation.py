@@ -91,6 +91,10 @@ def prepared_runtime(environment, tmp_path):
 def test_real_factory_prepares_reads_retries_and_refuses_nonfirst_source(
     prepared_runtime, monkeypatch
 ):
+    from fundamental_service.fiscal_candidate_preparation import (
+        _ReleaseCandidateLifetime,
+    )
+
     env, inputs, config, builder, command, sources = prepared_runtime
     first = builder.prepare(command, deadline_at=deadline())
     assert first.candidate_publication.wrote
@@ -121,12 +125,23 @@ def test_real_factory_prepares_reads_retries_and_refuses_nonfirst_source(
     loaded = reader.verify_candidate(first.reference, deadline_at=deadline())
     assert loaded.reference == first.reference
     assert loaded.content == first.content
+    complete = _ReleaseCandidateLifetime.complete
+    completed_replays = []
+
+    def completed_replay(lifetime):
+        result = complete(lifetime)
+        completed_replays.append(result)
+        return result
+
     with monkeypatch.context() as patch:
         patch.setattr(reader, "_open_current_materialization", forbidden)
+        patch.setattr(_ReleaseCandidateLifetime, "complete", completed_replay)
         replayed = reader.replay_candidate(first.reference, deadline_at=deadline())
     assert replayed.reference == first.reference
     assert replayed.content == first.content
     assert_frozen_candidate_projection(replayed, "aapl-historical")
+    object.__setattr__(replayed.content.source_uses[0].scope, "issuer_id", "other")
+    assert completed_replays[0].content == first.content
     other = list(sources)[-1]
     assert other != list(sources)[0]
     change_status(env, other, "invalidated")

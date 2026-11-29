@@ -174,6 +174,16 @@ class FiscalReleaseObservation:
     configuration: str
 
 
+@dataclass(frozen=True)
+class _ReleaseBaseline:
+    envelope: FiscalReleaseEnvelopeV2
+    manifest: FiscalReleaseManifestV2
+    checks: FiscalReleaseChecksV2
+    epoch: FiscalHistoryEpochV1
+    expires_at: datetime
+    configuration: str
+
+
 def _invalid(message: str) -> SnapshotError:
     return SnapshotError("FISCAL_RELEASE_INVALID", message)
 
@@ -684,10 +694,12 @@ class FiscalReleaseReader:
         completed = self._consume_pinned(
             manifest_digest, consume=lambda view: None, deadline_at=deadline_at
         )
-        return (
-            completed.manifest,
-            completed.verification,
-            completed.terminal_observation,
+        return deepcopy(
+            (
+                completed.manifest,
+                completed.verification,
+                completed.terminal_observation,
+            )
         )
 
     def activate(
@@ -1207,7 +1219,7 @@ class _ReleasePublicationRead:
         self._actor = _candidate_actor()
         self._owners = self._configured_owners()
         self._parent_budget = _metadata_budget.get()
-        self._first: FiscalReleaseObservation | None = None
+        self._first: _ReleaseBaseline | None = None
 
     def _configured_owners(self) -> tuple[object, ...]:
         owner = self.owner
@@ -1284,8 +1296,15 @@ class _ReleasePublicationRead:
 
         result = Context().run(execute)
         if self._first is None:
-            self._first = deepcopy(result)
-        return deepcopy(result)
+            self._first = _ReleaseBaseline(
+                result.envelope,
+                result.manifest,
+                result.checks,
+                result.epoch,
+                result.expires_at,
+                result.configuration,
+            )
+        return result
 
     def finish(
         self,
@@ -1450,10 +1469,8 @@ class _ClosedPinnedRead:
         self._require("open")
         if self._pair is None or self._observed is None:
             raise _invalid("pinned observation is incomplete")
-        manifest, verification = deepcopy(self._pair)
-        return _PinnedReleaseView(
-            manifest, verification, deepcopy(self._observed), self
-        )
+        manifest, verification = self._pair
+        return _PinnedReleaseView(manifest, verification, self._observed, self)
 
     def read_value(
         self, consume: Callable[[FiscalArtifactRead], _ConsumedValue]
@@ -1487,7 +1504,7 @@ class _ClosedPinnedRead:
             self.abort(error)
             raise
         self._phase = "completed"
-        return deepcopy((observed, activation, pair[0], pair[1]))
+        return observed, activation, pair[0], pair[1]
 
     def abort(self, error: BaseException) -> None:
         self._require_actor()

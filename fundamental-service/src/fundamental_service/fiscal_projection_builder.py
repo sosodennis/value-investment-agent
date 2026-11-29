@@ -408,21 +408,17 @@ class _MaterializationRead:
                     "current owner consumption differs from its prepared correctness"
                 )
             owner._budget(self.deadline_at)
-            return deepcopy(
-                FiscalCandidateMaterialization(
-                    self.image.content,
-                    self.image.projection,
-                    tuple(
-                        record
-                        for _, record in self.reader.records
-                        if record is not None
-                    ),
-                    tuple(proofs),
-                    self.image.source_documents,
-                    self.image.correctness,
-                    self.reader.readset,
-                    self._content_readsets(),
-                )
+            return FiscalCandidateMaterialization(
+                self.image.content,
+                self.image.projection,
+                tuple(
+                    record for _, record in self.reader.records if record is not None
+                ),
+                tuple(proofs),
+                self.image.source_documents,
+                self.image.correctness,
+                self.reader.readset,
+                self._content_readsets(),
             )
         except BaseException:
             self.close()

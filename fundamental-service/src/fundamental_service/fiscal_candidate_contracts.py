@@ -131,6 +131,8 @@ class FiscalCandidateClassificationBindingV1(StrictModel):
 
 
 class FiscalCandidateSourceReplayRefV1(StrictModel):
+    model_config = ConfigDict(frozen=True)
+
     source_validation_ref: ArtifactRefV1
     input_binding_ref: ArtifactRefV1
 
@@ -311,6 +313,8 @@ CorrectnessOwner = Literal[
 
 
 class FiscalOwnerCorrectnessV1(StrictModel):
+    model_config = ConfigDict(frozen=True)
+
     owner: CorrectnessOwner
     use_path: str = Field(min_length=1, max_length=1024)
     root_ref: ArtifactRefV1
@@ -321,6 +325,8 @@ class FiscalOwnerCorrectnessV1(StrictModel):
 
 
 class FiscalPreparedCorrectnessV1(StrictModel):
+    model_config = ConfigDict(frozen=True)
+
     protocol: Literal["fundamental.fiscal-prepared-correctness.v1"] = (
         "fundamental.fiscal-prepared-correctness.v1"
     )

@@ -530,13 +530,15 @@ class FiscalCandidatePreparation:
     def replay_candidate(
         self, reference: ArtifactRefV1, *, deadline_at: datetime
     ) -> CurrentFiscalCandidate:
-        return _ReleaseCandidateLifetime(
-            self,
-            reference,
-            deadline_at,
-            _CLOSURE_BUDGET.get() or FiscalClosureReadBudget(),
-            replay=True,
-        ).complete()
+        return deepcopy(
+            _ReleaseCandidateLifetime(
+                self,
+                reference,
+                deadline_at,
+                _CLOSURE_BUDGET.get() or FiscalClosureReadBudget(),
+                replay=True,
+            ).complete()
+        )
 
     def prepare(
         self, command: FiscalPrepareCandidateCommandV2, *, deadline_at: datetime
@@ -995,7 +997,7 @@ class _FiscalCandidateSession:
         if self._actor != _candidate_actor():
             raise _invalid("candidate observation belongs to another execution")
         try:
-            return deepcopy(self._current(terminal=False))
+            return self._current(terminal=False)
         except BaseException as error:
             self.abort(error)
             if isinstance(error, ValueError):
@@ -1049,7 +1051,7 @@ class _FiscalCandidateSession:
                 self._require_new()
             else:
                 self._require()
-            result = deepcopy(self._current(terminal=True))
+            result = self._current(terminal=True)
             self._cleanup(None, None, None)
             if close_root is not None:
                 close_root()
@@ -1062,7 +1064,7 @@ class _FiscalCandidateSession:
             raise
         self._result = result
         self._phase = "completed"
-        return deepcopy(result)
+        return result
 
     @property
     def completed(self) -> CurrentFiscalCandidate:
@@ -1105,7 +1107,7 @@ class FiscalCandidateOperation(AbstractContextManager[FiscalCandidateRead]):
 
     def current(self) -> CurrentFiscalCandidate:
         self._session._require()
-        return self._session.sample()
+        return deepcopy(self._session.sample())
 
     def __exit__(
         self,
@@ -1198,7 +1200,7 @@ class _ReleaseCandidateLifetime:
         except BaseException as error:
             self._abort(error)
             raise
-        return deepcopy(result)
+        return result
 
     def abort(self, error: BaseException) -> None:
         self._require_actor()

@@ -1414,7 +1414,7 @@ def test_closed_release_cuts_own_metadata_scopes_and_restore_ambient_context(
 
 
 def test_closed_pinned_rechecks_durable_pair_after_consumer(published, monkeypatch):
-    display, _, _, reader, receipt = published
+    display, current, _, reader, receipt = published
     original = display.env.metadata.get_data_release_manifest
     with pytest.raises(SnapshotError, match="unavailable"):
         with reader._open_closed_pinned(
@@ -1424,11 +1424,22 @@ def test_closed_pinned_rechecks_durable_pair_after_consumer(published, monkeypat
                 display.env.metadata, "get_data_release_manifest", lambda digest: None
             )
     monkeypatch.setattr(display.env.metadata, "get_data_release_manifest", original)
-    assert (
-        reader.pinned(receipt.manifest_digest, deadline_at=deadline())[
-            0
-        ].manifest_digest
-        == receipt.manifest_digest
+    consume = reader._consume_pinned
+    completed_reads = []
+
+    def completed_read(*args, **kwargs):
+        result = consume(*args, **kwargs)
+        completed_reads.append(result)
+        return result
+
+    monkeypatch.setattr(reader, "_consume_pinned", completed_read)
+    pinned = reader.pinned(receipt.manifest_digest, deadline_at=deadline())
+    assert pinned[0].manifest_digest == receipt.manifest_digest
+    object.__setattr__(
+        pinned[2].display.candidate.content.source_uses[0].scope, "issuer_id", "other"
+    )
+    assert completed_reads[0].terminal_observation.display.candidate.content == (
+        current.candidate.content
     )
 
 
