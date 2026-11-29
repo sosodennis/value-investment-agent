@@ -2761,3 +2761,118 @@ def test_fifty_sec_ingestion_contenders_across_processes_publish_once(
         }
     finally:
         metadata._runner.run(drop_probe())
+
+
+def test_scoped_after_starts_a_fresh_repeatable_read_transaction(
+    metadata: PostgresMetadataStore, tmp_path: Path, monkeypatch
+):
+    artifacts = PostgresArtifactStore(
+        metadata, PostgresContentStore(tmp_path / "content", metadata)
+    )
+    raw = b'{"fresh":true}'
+    record = artifacts.put_bytes_with_receipt(uuid4().hex, raw).artifact
+    readonly = artifacts.as_read_only()
+    engine = metadata._runner._engine.execution_options(
+        isolation_level="REPEATABLE READ"
+    )
+    monkeypatch.setattr(metadata._runner, "_engine", engine)
+    original = metadata._after_on_connection
+    observed = []
+
+    async def after(connection, *args):
+        assert await connection.get_isolation_level() == "REPEATABLE READ"
+        observed.append(connection)
+        return await original(connection, *args)
+
+    monkeypatch.setattr(metadata, "_after_on_connection", after)
+    with pytest.raises(RuntimeError, match="end tested cut"):
+        with readonly.scoped_read_operation():
+            assert (
+                readonly.read_bounded(record.artifact_id, maximum_bytes=len(raw)) == raw
+            )
+            _change_artifact_metadata(
+                metadata,
+                "UPDATE fundamental.artifact_references SET status='invalidated' "
+                "WHERE artifact_id=:id",
+                {"id": record.artifact_id},
+            )
+            with pytest.raises(DataReleaseError) as changed:
+                readonly.read_bounded(record.artifact_id, maximum_bytes=len(raw))
+            assert changed.value.code == "ARTIFACT_EVIDENCE_CHANGED"
+            assert len(observed) == 2 and observed[0] is observed[1]
+            raise RuntimeError("end tested cut")
+    assert observed[0].closed
+
+
+def test_scoped_after_cleanup_waits_for_cancelled_database_task_to_unwind(
+    metadata: PostgresMetadataStore, tmp_path: Path, monkeypatch
+):
+    artifacts = PostgresArtifactStore(
+        metadata, PostgresContentStore(tmp_path / "content", metadata)
+    )
+    raw = b'{"cancelled":true}'
+    record = artifacts.put_bytes_with_receipt(uuid4().hex, raw).artifact
+    readonly = artifacts.as_read_only()
+    cancelled, cleanup_queued, unwound, closed = Event(), Event(), Event(), Event()
+    resume = asyncio.Event()
+    connections = []
+    original_after = metadata._after_on_connection
+    original_close = AsyncConnection.close
+    original_defer = metadata._runner.defer_cleanup
+    expired = SnapshotError("REQUEST_DEADLINE_EXCEEDED", "test after deadline")
+
+    async def held_after(connection, *args):
+        connections.append(connection)
+        await original_after(connection, *args)
+        try:
+            await asyncio.sleep(60)
+        except asyncio.CancelledError:
+            cancelled.set()
+            await resume.wait()
+            raise
+        finally:
+            unwound.set()
+
+    async def close(connection):
+        if connections and connection is connections[0]:
+            assert unwound.is_set(), "cleanup closed an active database connection"
+            assert not closed.is_set(), "cleanup closed the connection twice"
+            await original_close(connection)
+            closed.set()
+        else:
+            await original_close(connection)
+
+    def defer(cleanup):
+        cleanup_queued.set()
+        original_defer(cleanup)
+
+    def release_cancelled_task():
+        try:
+            assert cancelled.wait(5), "after query was not cancelled"
+            assert cleanup_queued.wait(5), "scope did not schedule cleanup"
+            assert not unwound.is_set() and not closed.is_set()
+        finally:
+            metadata._runner._loop.call_soon_threadsafe(resume.set)
+
+    monkeypatch.setattr(metadata, "_after_on_connection", held_after)
+    monkeypatch.setattr(AsyncConnection, "close", close)
+    monkeypatch.setattr(metadata._runner, "defer_cleanup", defer)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        released = pool.submit(release_cancelled_task)
+        with pytest.raises(SnapshotError) as refused:
+            with readonly.scoped_read_operation():
+                assert readonly.get(record.artifact_id) == record
+                scoped = readonly._scoped_reads()
+                assert scoped is not None
+                deadline = time.monotonic() + 0.35
+                with metadata_operation_budget(
+                    lambda: deadline - time.monotonic(), lambda: expired
+                ):
+                    readonly.read_bounded(record.artifact_id, maximum_bytes=len(raw))
+        released.result(timeout=5)
+    assert refused.value is expired
+    assert unwound.is_set() and closed.is_set() and connections[0].closed
+    scoped.after_lease.close(primary_error=None)
+    with pytest.raises(RuntimeError, match="ended"):
+        scoped.after_lease.require_actor()
+    assert readonly.get(record.artifact_id) == record

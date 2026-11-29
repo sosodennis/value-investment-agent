@@ -416,7 +416,9 @@ def test_runtime_owners_publish_separate_receipts_and_share_sec_pacing(
             entry.byte_length if entry is not None else None,
         )
 
-    def bounded_after(identity: str, *, content_hash: str, media_type: str):
+    def bounded_after(
+        identity: str, *, content_hash: str, media_type: str, after_lease=None
+    ):
         record = records.get(identity)
         return _BoundedArtifactObservation(
             canonical_bytes(record) if record is not None else None,

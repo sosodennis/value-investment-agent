@@ -23,7 +23,7 @@ from datetime import datetime
 from importlib import resources
 from pathlib import Path
 from stat import S_ISDIR
-from threading import Event, Lock, Thread
+from threading import Event, Lock, Thread, get_ident
 from typing import Any, BinaryIO, Literal, TypeVar
 from uuid import uuid4
 
@@ -2047,42 +2047,71 @@ class PostgresMetadataStore:
         )
 
     def _bounded_artifact_after(
-        self, artifact_id: str, *, content_hash: str, media_type: str
+        self,
+        artifact_id: str,
+        *,
+        content_hash: str,
+        media_type: str,
+        after_lease: _ScopedAfterConnection | None = None,
     ) -> _BoundedArtifactObservation:
         self._require_ready()
-        return self._runner.run(
-            self._read_bounded_artifact_after(artifact_id, content_hash, media_type)
-        )
+        if after_lease is None:
+            return self._runner.run(
+                self._read_bounded_artifact_after(artifact_id, content_hash, media_type)
+            )
+        if after_lease.metadata is not self:
+            raise RuntimeError(
+                "scoped after connection belongs to another metadata store"
+            )
+        after_lease.require_actor()
+        try:
+            return self._runner.run(
+                after_lease.after(artifact_id, content_hash, media_type)
+            )
+        except BaseException:
+            after_lease.stop()
+            raise
 
     async def _read_bounded_artifact_after(
         self, artifact_id: str, content_hash: str, media_type: str
     ) -> _BoundedArtifactObservation:
         async with self._runner._engine.connect() as connection:
-            row = (
-                (
-                    await connection.execute(
-                        text(
-                            "SELECT artifact.artifact_id, artifact.content_hash, "
-                            "artifact.media_type, artifact.dependency_hashes, "
-                            "artifact.status, artifact.retention, content.byte_length "
-                            "FROM (SELECT CAST(:artifact_id AS text) AS artifact_id) "
-                            "AS requested "
-                            "LEFT JOIN fundamental.artifact_references AS artifact "
-                            "ON artifact.artifact_id=requested.artifact_id "
-                            "LEFT JOIN fundamental.content_objects AS content "
-                            "ON content.content_hash=:content_hash "
-                            "AND content.media_type=:media_type"
-                        ),
-                        {
-                            "artifact_id": artifact_id,
-                            "content_hash": content_hash,
-                            "media_type": media_type,
-                        },
-                    )
-                )
-                .mappings()
-                .one()
+            return await self._after_on_connection(
+                connection, artifact_id, content_hash, media_type
             )
+
+    async def _after_on_connection(
+        self,
+        connection: AsyncConnection,
+        artifact_id: str,
+        content_hash: str,
+        media_type: str,
+    ) -> _BoundedArtifactObservation:
+        row = (
+            (
+                await connection.execute(
+                    text(
+                        "SELECT artifact.artifact_id, artifact.content_hash, "
+                        "artifact.media_type, artifact.dependency_hashes, "
+                        "artifact.status, artifact.retention, content.byte_length "
+                        "FROM (SELECT CAST(:artifact_id AS text) AS artifact_id) "
+                        "AS requested "
+                        "LEFT JOIN fundamental.artifact_references AS artifact "
+                        "ON artifact.artifact_id=requested.artifact_id "
+                        "LEFT JOIN fundamental.content_objects AS content "
+                        "ON content.content_hash=:content_hash "
+                        "AND content.media_type=:media_type"
+                    ),
+                    {
+                        "artifact_id": artifact_id,
+                        "content_hash": content_hash,
+                        "media_type": media_type,
+                    },
+                )
+            )
+            .mappings()
+            .one()
+        )
         return _BoundedArtifactObservation(
             canonical_bytes(
                 {key: value for key, value in row.items() if key != "byte_length"}
@@ -2453,9 +2482,120 @@ _SCOPED_ARTIFACT_READS: ContextVar[
 ] = ContextVar("fiscal_scoped_artifact_reads", default=None)
 
 
+@dataclass(frozen=True)
+class _ScopeActor:
+    thread_id: int
+    caller_task: asyncio.Task[object] | None
+
+    @classmethod
+    def current(cls) -> _ScopeActor:
+        try:
+            task = asyncio.current_task()
+        except RuntimeError:
+            task = None
+        return cls(get_ident(), task)
+
+    def require_current(self) -> None:
+        if self != _ScopeActor.current():
+            raise RuntimeError("scoped artifact reads belong to another actor")
+
+
+class _ScopedAfterConnection:
+    def __init__(self, metadata: PostgresMetadataStore) -> None:
+        self.metadata = metadata
+        self._actor = _ScopeActor.current()
+        self._connection: AsyncConnection | None = None
+        self._active: asyncio.Task[object] | None = None
+        self._stopped = False
+        self._completion: Future[None] | None = None
+
+    def require_actor(self) -> None:
+        self._actor.require_current()
+        if self._stopped:
+            raise RuntimeError("scoped after connection has ended")
+
+    def stop(self) -> None:
+        self._stopped = True
+
+    async def after(
+        self, artifact_id: str, content_hash: str, media_type: str
+    ) -> _BoundedArtifactObservation:
+        if self._stopped or (self._active is not None and not self._active.done()):
+            raise RuntimeError("scoped after connection is unavailable")
+        task = asyncio.current_task()
+        assert task is not None
+        self._active = task
+
+        def release_active(completed: asyncio.Task[object]) -> None:
+            if self._active is completed:
+                self._active = None
+
+        task.add_done_callback(release_active)
+        try:
+            if self._connection is None:
+                self._connection = await self.metadata._runner._engine.connect()
+            observed = await self.metadata._after_on_connection(
+                self._connection, artifact_id, content_hash, media_type
+            )
+            await self._connection.rollback()
+            return observed
+        except BaseException:
+            self.stop()
+            raise
+
+    def close(self, *, primary_error: BaseException | None) -> None:
+        self._actor.require_current()
+        self.stop()
+        if self._completion is None:
+            self._completion = Future()
+            if self._connection is None and self._active is None:
+                self._completion.set_result(None)
+            else:
+                cleanup = self._close(self._completion)
+                try:
+                    self.metadata._runner.defer_cleanup(cleanup)
+                except BaseException as error:
+                    cleanup.close()
+                    self._completion.set_exception(error)
+        try:
+            self._completion.result(timeout=15)
+        except BaseException:
+            if primary_error is None:
+                raise
+
+    async def _close(self, completion: Future[None]) -> None:
+        try:
+            active = self._active
+            if active is asyncio.current_task():
+                raise RuntimeError("scoped after cleanup cannot await itself")
+            if active is not None:
+                await asyncio.gather(active, return_exceptions=True)
+            connection = self._connection
+            if connection is not None:
+                try:
+                    await connection.rollback()
+                except BaseException:
+                    try:
+                        await connection.invalidate()
+                    except BaseException:
+                        pass
+                    try:
+                        await connection.close()
+                    except BaseException:
+                        pass
+                    raise
+                else:
+                    await connection.close()
+        except BaseException as error:
+            completion.set_exception(error)
+        else:
+            completion.set_result(None)
+
+
 @dataclass
 class _ScopedArtifactReads:
     reader: _RetainedPostgresArtifactReads
+    after_lease: _ScopedAfterConnection
     sealed: bool = False
 
 
@@ -2560,8 +2700,12 @@ class PostgresArtifactStore:
         if not self._read_only or active is None:
             return None
         scoped = active.get((self._metadata, self._content._root.resolve()))
-        if scoped is not None and scoped.sealed:
-            raise RuntimeError("scoped artifact reads ended before final observation")
+        if scoped is not None:
+            scoped.after_lease.require_actor()
+            if scoped.sealed:
+                raise RuntimeError(
+                    "scoped artifact reads ended before final observation"
+                )
         return scoped
 
     @contextmanager
@@ -2575,35 +2719,53 @@ class PostgresArtifactStore:
         active = _SCOPED_ARTIFACT_READS.get()
         if active is not None and key in active:
             self._scoped_reads()
-            yield lambda: None
+            yield active[key].after_lease.require_actor
             return
-        reader = _RetainedPostgresArtifactReads(
-            self, (), max_entries=512, max_bytes=2 * 1024 * 1024
-        )
-        scoped = _ScopedArtifactReads(reader)
-        token = _SCOPED_ARTIFACT_READS.set({**(active or {}), key: scoped})
-
-        def seal_owned_scope() -> None:
-            if reader._closed or scoped.sealed:
-                raise RuntimeError(
-                    "scoped artifact reads ended before final observation"
-                )
-            reader._require_current()
-            scoped.sealed = True
-
+        lease = _ScopedAfterConnection(self._metadata)
+        reader: _RetainedPostgresArtifactReads | None = None
+        token = None
         try:
+            reader = _RetainedPostgresArtifactReads(
+                self,
+                (),
+                max_entries=512,
+                max_bytes=2 * 1024 * 1024,
+                after_lease=lease,
+            )
+            scoped = _ScopedArtifactReads(reader, lease)
+            token = _SCOPED_ARTIFACT_READS.set({**(active or {}), key: scoped})
+
+            def seal_owned_scope() -> None:
+                lease.require_actor()
+                assert reader is not None
+                if reader._closed or scoped.sealed:
+                    raise RuntimeError(
+                        "scoped artifact reads ended before final observation"
+                    )
+                reader._require_current()
+                scoped.sealed = True
+
             yield seal_owned_scope
             if not scoped.sealed:
+                lease.require_actor()
                 reader._require_current()
         finally:
             error = sys.exception()
+            lease._actor.require_current()
+            lease.stop()
             try:
-                reader.close()
-            except BaseException:
+                if reader is not None:
+                    reader.close()
+            except BaseException as close_error:
                 if error is None:
+                    error = close_error
                     raise
             finally:
-                _SCOPED_ARTIFACT_READS.reset(token)
+                try:
+                    lease.close(primary_error=error)
+                finally:
+                    if token is not None:
+                        _SCOPED_ARTIFACT_READS.reset(token)
 
     def seal_scoped_read_operation(self) -> None:
         scoped = self._scoped_reads()
@@ -2686,6 +2848,7 @@ class PostgresArtifactStore:
         record: ArtifactRecordV1,
         *,
         maximum_bytes: int,
+        after_lease: _ScopedAfterConnection | None = None,
     ) -> bytes:
         _check_metadata_budget()
         length = before.require_byte_length()
@@ -2702,11 +2865,19 @@ class PostgresArtifactStore:
             raise SnapshotError(
                 "CONTENT_METADATA_MISMATCH", "bounded content registration differs"
             )
-        after = self._metadata._bounded_artifact_after(
-            artifact_id,
-            content_hash=record.content_hash,
-            media_type=record.media_type,
-        )
+        if after_lease is None:
+            after = self._metadata._bounded_artifact_after(
+                artifact_id,
+                content_hash=record.content_hash,
+                media_type=record.media_type,
+            )
+        else:
+            after = self._metadata._bounded_artifact_after(
+                artifact_id,
+                content_hash=record.content_hash,
+                media_type=record.media_type,
+                after_lease=after_lease,
+            )
         if after.require_byte_length() != length:
             raise SnapshotError(
                 "CONTENT_METADATA_MISMATCH", "bounded content registration differs"
@@ -2807,7 +2978,18 @@ class _RetainedPostgresArtifactReads:
         *,
         max_entries: int,
         max_bytes: int,
+        after_lease: _ScopedAfterConnection | None = None,
     ) -> None:
+        if after_lease is not None:
+            if (
+                not artifacts._read_only
+                or after_lease.metadata is not artifacts._metadata
+            ):
+                raise RuntimeError(
+                    "scoped after connection requires its read-only store"
+                )
+            after_lease.require_actor()
+        self._after_lease = after_lease
         self._artifacts = artifacts
         self._max_entries = max_entries
         self._max_bytes = max_bytes
@@ -2972,6 +3154,7 @@ class _RetainedPostgresArtifactReads:
             _BoundedArtifactObservation(entry.payload, entry.byte_length),
             record,
             maximum_bytes=maximum_bytes,
+            after_lease=self._after_lease,
         )
         if len(raw) != entry.byte_length or self._entry(artifact_id) != entry:
             raise SnapshotError(

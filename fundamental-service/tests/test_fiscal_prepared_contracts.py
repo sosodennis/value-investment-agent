@@ -210,7 +210,9 @@ def test_checked_adapter_calls_policy_once_before_consuming_body(
                 canonical_bytes(observed) if observed is not None else None, len(raw)
             )
 
-        def _bounded_artifact_after(self, identity, *, content_hash, media_type):
+        def _bounded_artifact_after(
+            self, identity, *, content_hash, media_type, after_lease=None
+        ):
             assert (content_hash, media_type) == (
                 record.content_hash,
                 record.media_type,

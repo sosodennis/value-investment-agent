@@ -3,6 +3,9 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
+import asyncio
+from contextvars import copy_context
+
 import pytest
 import test_fiscal_admission_history as history_cases
 from sqlalchemy import text
@@ -127,4 +130,41 @@ def test_scoped_reads_parallel_contexts_and_content_roots_are_isolated(
         with readonly.scoped_read_operation():
             readonly.get(record.artifact_id)
             raise RuntimeError("cancel")
+    assert readonly.get(record.artifact_id) == record
+
+
+def test_scoped_reads_reject_copied_context_before_accessing_owned_reader(
+    metadata, artifacts, monkeypatch
+):
+    record = artifacts.put_with_receipt("actor-owned", {"value": "1"}).artifact
+    readonly = artifacts.as_read_only()
+
+    with readonly.scoped_read_operation() as seal:
+        assert readonly.get(record.artifact_id) == record
+        scoped = readonly._scoped_reads()
+        assert scoped is not None
+
+        def unexpected_read(_identity):
+            pytest.fail("foreign actor accessed the owned reader")
+
+        monkeypatch.setattr(scoped.reader, "get", unexpected_read)
+
+        def foreign_thread():
+            with pytest.raises(RuntimeError, match="another actor"):
+                readonly.get(record.artifact_id)
+            with pytest.raises(RuntimeError, match="another actor"):
+                with readonly.scoped_read_operation():
+                    pytest.fail("foreign actor borrowed the owned scope")
+            with pytest.raises(RuntimeError, match="another actor"):
+                seal()
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            pool.submit(copy_context().run, foreign_thread).result(timeout=5)
+
+        async def foreign_task():
+            with pytest.raises(RuntimeError, match="another actor"):
+                readonly.get(record.artifact_id)
+
+        asyncio.run(foreign_task())
+        seal()
     assert readonly.get(record.artifact_id) == record
