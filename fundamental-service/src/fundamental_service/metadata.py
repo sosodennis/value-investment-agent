@@ -1,9 +1,8 @@
 """Fundamental-owned PostgreSQL metadata and content-backed repositories.
 
-The domain remains synchronous and stateless per request.  This adapter owns a
-small background event loop so repository calls can use SQLAlchemy's async
-PostgreSQL engine without leaking async plumbing through the deterministic
-calculator or the existing repository protocols.
+The domain remains synchronous. This adapter owns the database event loop and
+the finite execution of closed fiscal calls without exposing async plumbing to
+the deterministic calculator or repository protocols.
 """
 
 from __future__ import annotations
@@ -17,13 +16,14 @@ import tempfile
 from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine, Iterator
 from concurrent.futures import Future, wait
 from contextlib import asynccontextmanager, contextmanager
-from contextvars import Context, ContextVar
-from dataclasses import dataclass
-from datetime import datetime
+from contextvars import Context, ContextVar, copy_context
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from importlib import resources
 from pathlib import Path
 from stat import S_ISDIR
-from threading import Event, Lock, Thread, get_ident
+from threading import Event, Lock, Thread, get_ident, local
+from time import monotonic
 from typing import Any, BinaryIO, Literal, TypeVar
 from uuid import uuid4
 
@@ -31,6 +31,7 @@ import asyncpg
 from sqlalchemy import bindparam, event, text
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
+from sqlalchemy.util.concurrency import await_, greenlet_spawn, in_greenlet
 
 from .contracts import (
     CanonicalFactV1,
@@ -132,13 +133,158 @@ def _async_database_url(database_url: str) -> str:
     raise ValueError("FUNDAMENTAL_SERVICE_DATABASE_URL must use PostgreSQL")
 
 
+@dataclass(frozen=True)
+class _FiscalCallBudget:
+    deadline_at: datetime
+    parent: _MetadataBudget | None
+    expired: Callable[[], BaseException]
+
+    def check(self) -> float:
+        if self.deadline_at.utcoffset() is None:
+            raise self.expired()
+        remaining = (self.deadline_at - datetime.now(UTC)).total_seconds()
+        if self.parent is not None:
+            remaining = min(remaining, self.parent.check())
+        if remaining <= 0:
+            raise self.expired()
+        return remaining
+
+
+class _FiscalDrivers(local):
+    def __init__(self) -> None:
+        self.tasks: dict[asyncio.Task[object], _FiscalDriver] = {}
+
+
+_fiscal_drivers = _FiscalDrivers()
+
+
+def _current_fiscal_driver() -> _FiscalDriver | None:
+    if not in_greenlet():
+        return None
+    task = asyncio.current_task()
+    return _fiscal_drivers.tasks.get(task) if task is not None else None
+
+
+async def _drain_fiscal_wait(waiter: asyncio.Future[_T]) -> _T:
+    while True:
+        try:
+            return await asyncio.shield(waiter)
+        except asyncio.CancelledError:
+            if waiter.done():
+                return waiter.result()
+
+
+async def _finish_fiscal_wait(waiter: asyncio.Future[_T]) -> _T:
+    try:
+        return await asyncio.shield(waiter)
+    except asyncio.CancelledError:
+        try:
+            await _drain_fiscal_wait(waiter)
+        except BaseException:
+            pass
+        raise
+
+
+@dataclass(frozen=True)
+class _FiscalDriver:
+    runner: _AsyncRunner
+    budget: _FiscalCallBudget
+    pending: set[Future[None]] = field(default_factory=set)
+
+    def query(
+        self,
+        target: _AsyncRunner,
+        coroutine: Coroutine[object, object, _T],
+        *,
+        context: Context,
+        budget: _MetadataBudget | None,
+        publication_timeout: float | None,
+        cleanup: bool,
+        completion: Future[None],
+    ) -> _T:
+        try:
+            if not target._thread.is_alive():
+                raise RuntimeError("database event loop is unavailable")
+            if not cleanup:
+                self.budget.check()
+        except BaseException:
+            coroutine.close()
+            completion.set_result(None)
+            raise
+        self.pending.add(completion)
+        completion.add_done_callback(
+            lambda done: self.runner._loop.call_soon_threadsafe(
+                self.pending.discard, done
+            )
+        )
+        query = target._fiscal_query(
+            coroutine,
+            context=context,
+            budget=budget,
+            call_budget=self.budget,
+            publication_deadline=(
+                monotonic() + publication_timeout
+                if publication_timeout is not None
+                else None
+            ),
+            cleanup=cleanup,
+            completion=completion,
+        )
+        if target is self.runner:
+            result = await_(query)
+        else:
+            result = await_(self._foreign_query(target, query))
+        if not cleanup:
+            self.budget.check()
+        return result
+
+    async def _foreign_query(
+        self, target: _AsyncRunner, query: Coroutine[object, object, _T]
+    ) -> _T:
+        remote_task: asyncio.Task[object] | None = None
+        cancelled = False
+
+        async def submitted() -> _T:
+            nonlocal remote_task
+            remote_task = asyncio.current_task()
+            if cancelled:
+                assert remote_task is not None
+                target._loop.call_soon(remote_task.cancel)
+            return await query
+
+        def cancel_remote() -> None:
+            nonlocal cancelled
+            cancelled = True
+            if remote_task is not None and not remote_task.done():
+                remote_task.cancel()
+
+        remote = asyncio.run_coroutine_threadsafe(submitted(), target._loop)
+        waiter = asyncio.wrap_future(remote)
+        try:
+            return await asyncio.shield(waiter)
+        except asyncio.CancelledError:
+            target._loop.call_soon_threadsafe(cancel_remote)
+            try:
+                await _drain_fiscal_wait(waiter)
+            except BaseException:
+                pass
+            raise
+
+    def wait_cleanup(self, completion: Future[None]) -> None:
+        await_(_finish_fiscal_wait(asyncio.wrap_future(completion)))
+
+
 class _AsyncRunner:
     def __init__(self, database_url: str) -> None:
         self._loop = asyncio.new_event_loop()
         self._ready = Event()
+        self._loop_ready: Future[None] = Future()
         self._thread = Thread(target=self._serve, name="fundamental-db", daemon=True)
         self._scoped_tasks: set[asyncio.Task[object]] = set()
         self._cleanup_tasks: set[asyncio.Task[None]] = set()
+        self._finite_tasks: set[asyncio.Task[object]] = set()
+        self._closing_fiscal_calls = False
+        self._thread_stopped: Future[None] = Future()
         self._engine: AsyncEngine = create_async_engine(
             _async_database_url(database_url),
             pool_pre_ping=True,
@@ -146,12 +292,158 @@ class _AsyncRunner:
             max_overflow=5,
         )
         self._thread.start()
-        self._ready.wait(timeout=5)
+        if (driver := _current_fiscal_driver()) is not None:
+            driver.wait_cleanup(self._loop_ready)
+        else:
+            self._ready.wait(timeout=5)
 
     def _serve(self) -> None:
         asyncio.set_event_loop(self._loop)
         self._ready.set()
-        self._loop.run_forever()
+        self._loop_ready.set_result(None)
+        try:
+            self._loop.run_forever()
+        finally:
+            self._thread_stopped.set_result(None)
+
+    def _run_fiscal(
+        self,
+        body: Callable[[], _T],
+        *,
+        deadline_at: datetime,
+        expired: Callable[[], BaseException],
+    ) -> _T:
+        if get_ident() == self._thread.ident or _current_fiscal_driver() is not None:
+            raise RuntimeError("finite fiscal calls require an external caller")
+        if not self._thread.is_alive():
+            raise RuntimeError("database event loop is unavailable")
+        budget = _FiscalCallBudget(deadline_at, _metadata_budget.get(), expired)
+        budget.check()
+        return asyncio.run_coroutine_threadsafe(
+            self._fiscal_body(body, budget), self._loop
+        ).result()
+
+    async def _fiscal_body(
+        self, body: Callable[[], _T], budget: _FiscalCallBudget
+    ) -> _T:
+        if self._closing_fiscal_calls:
+            raise RuntimeError("database event loop is closing")
+        task = asyncio.current_task()
+        assert task is not None
+        driver = _FiscalDriver(self, budget)
+        self._finite_tasks.add(task)
+        _fiscal_drivers.tasks[task] = driver
+
+        def checked_body() -> _T:
+            budget.check()
+            result = body()
+            budget.check()
+            return result
+
+        try:
+            return await greenlet_spawn(checked_body)
+        finally:
+            for completion in tuple(driver.pending):
+                await _drain_fiscal_wait(asyncio.wrap_future(completion))
+            del _fiscal_drivers.tasks[task]
+            self._finite_tasks.discard(task)
+
+    async def _fiscal_query(
+        self,
+        coroutine: Coroutine[object, object, _T],
+        *,
+        context: Context,
+        budget: _MetadataBudget | None,
+        call_budget: _FiscalCallBudget,
+        publication_deadline: float | None,
+        cleanup: bool,
+        completion: Future[None],
+    ) -> _T:
+        timer: asyncio.Timeout | None = None
+        cancelled = False
+
+        def remaining() -> float | None:
+            if cleanup:
+                return None
+            seconds = call_budget.check()
+            if budget is not None:
+                seconds = min(seconds, budget.check())
+            if publication_deadline is not None:
+                publication_remaining = publication_deadline - monotonic()
+                if publication_remaining <= 0:
+                    raise ArtifactPublicationDeadlineExceeded()
+                seconds = min(seconds, publication_remaining)
+            return seconds
+
+        try:
+            seconds = remaining()
+        except BaseException:
+            coroutine.close()
+            completion.set_result(None)
+            raise
+
+        def expiry() -> BaseException:
+            if budget is not None:
+                return budget.expired()
+            if publication_deadline is not None:
+                return ArtifactPublicationDeadlineExceeded()
+            return call_budget.expired()
+
+        async def bounded() -> _T:
+            nonlocal timer
+            try:
+                if cancelled:
+                    raise asyncio.CancelledError
+                timer = asyncio.timeout(remaining())
+            except BaseException:
+                coroutine.close()
+                raise
+            task = asyncio.current_task()
+            assert task is not None
+            if not cleanup:
+                self._scoped_tasks.add(task)
+            try:
+                async with timer:
+                    result = await coroutine
+                    if not cleanup and budget is not None:
+                        budget.check()
+                    return result
+            except TimeoutError:
+                if timer.expired():
+                    raise expiry() from None
+                raise
+            finally:
+                self._scoped_tasks.discard(task)
+
+        child = self._loop.create_task(bounded(), context=context)
+
+        def completed(task: asyncio.Task[_T]) -> None:
+            if not task.cancelled():
+                task.exception()
+            completion.set_result(None)
+
+        child.add_done_callback(completed)
+        try:
+            done, _ = await asyncio.wait({child}, timeout=None if cleanup else seconds)
+            if done:
+                return child.result()
+            if timer is not None and not timer.expired():
+                timer.reschedule(self._loop.time())
+            elif timer is None:
+                cancelled = True
+            raise expiry()
+        except asyncio.CancelledError:
+            if not cleanup and not child.done():
+                if timer is not None and not timer.expired():
+                    timer.reschedule(self._loop.time())
+                elif timer is None:
+                    cancelled = True
+            if cleanup:
+                try:
+                    await _drain_fiscal_wait(child)
+                except BaseException:
+                    pass
+            raise
 
     def run(
         self,
@@ -163,6 +455,22 @@ class _AsyncRunner:
         if not self._thread.is_alive():
             coroutine.close()
             raise RuntimeError("database event loop is unavailable")
+        if (driver := _current_fiscal_driver()) is not None:
+            context = copy_context()
+            if cleanup:
+                context.run(_metadata_budget.set, None)
+            return driver.query(
+                self,
+                coroutine,
+                context=context,
+                budget=_metadata_budget.get(),
+                publication_timeout=publication_timeout,
+                cleanup=cleanup,
+                completion=Future(),
+            )
+        if get_ident() == self._thread.ident:
+            coroutine.close()
+            raise RuntimeError("database loop caller has no finite fiscal owner")
         budget = _metadata_budget.get()
         if cleanup or budget is None:
             token = _metadata_budget.set(None)
@@ -255,7 +563,22 @@ class _AsyncRunner:
 
         self._loop.call_soon_threadsafe(start_cleanup, context=Context())
 
+    async def _drain_finite(self) -> None:
+        if self._finite_tasks:
+            await asyncio.gather(*self._finite_tasks, return_exceptions=True)
+
+    def _stop_fiscal_calls(self) -> None:
+        async def stop() -> None:
+            self._closing_fiscal_calls = True
+            await self._drain_finite()
+
+        if _current_fiscal_driver() is not None:
+            self.run(stop(), cleanup=True)
+        else:
+            asyncio.run_coroutine_threadsafe(stop(), self._loop).result()
+
     async def _dispose(self) -> None:
+        await self._drain_finite()
         if self._scoped_tasks:
             await asyncio.gather(*self._scoped_tasks, return_exceptions=True)
         if self._cleanup_tasks:
@@ -263,12 +586,41 @@ class _AsyncRunner:
         await self._engine.dispose()
 
     def close(self) -> None:
+        driver = _current_fiscal_driver()
+        if get_ident() == self._thread.ident:
+            raise RuntimeError("database owner cannot close its own loop")
         if self._thread.is_alive():
+            primary_error: BaseException | None = None
             try:
-                self.run(self._dispose(), cleanup=True)
+                try:
+                    self._stop_fiscal_calls()
+                except BaseException as error:
+                    primary_error = error
+                try:
+                    self.run(self._dispose(), cleanup=True)
+                except BaseException as error:
+                    if primary_error is None:
+                        primary_error = error
             finally:
                 self._loop.call_soon_threadsafe(self._loop.stop)
-                self._thread.join(timeout=5)
+                try:
+                    if driver is None:
+                        self._thread.join(timeout=5)
+                    else:
+                        await_(self._wait_thread_stopped())
+                except BaseException as error:
+                    if primary_error is None:
+                        primary_error = error
+            if primary_error is not None:
+                raise primary_error
+
+    async def _wait_thread_stopped(self) -> None:
+        async def stopped() -> None:
+            await asyncio.wrap_future(self._thread_stopped)
+            while self._thread.is_alive():
+                await asyncio.sleep(0.001)
+
+        await _finish_fiscal_wait(asyncio.create_task(stopped()))
 
 
 @dataclass(frozen=True)
@@ -306,6 +658,7 @@ class PostgresMetadataStore:
         self._ingestion_lock_connections: dict[str, tuple[int, AsyncConnection]] = {}
         self._close_lock = Lock()
         self._closed = False
+        self._close_completion: Future[None] | None = None
 
     @property
     def ready(self) -> bool:
@@ -596,6 +949,28 @@ class PostgresMetadataStore:
             bytes.fromhex(acquisition_key[:16]), "big", signed=True
         )
         lease = IngestionLockLease(uuid4().hex, advisory_key)
+        if (driver := _current_fiscal_driver()) is not None:
+            terminal: Future[None] = Future()
+            try:
+                return driver.query(
+                    self._runner,
+                    self._try_acquire_ingestion_lock(lease),
+                    context=copy_context(),
+                    budget=_metadata_budget.get(),
+                    publication_timeout=None,
+                    cleanup=False,
+                    completion=terminal,
+                )
+            except BaseException:
+                try:
+                    driver.wait_cleanup(terminal)
+                except BaseException:
+                    pass
+                try:
+                    self.release_ingestion_lock(lease)
+                except BaseException:
+                    pass
+                raise
         try:
             return self._runner.run(self._try_acquire_ingestion_lock(lease))
         except BaseException:
@@ -2284,15 +2659,36 @@ class PostgresMetadataStore:
         return [dict(row["payload"]) for row in rows]
 
     def close(self) -> None:
+        driver = _current_fiscal_driver()
+        if get_ident() == self._runner._thread.ident:
+            raise RuntimeError("database owner cannot close its own metadata store")
         with self._close_lock:
             if self._closed:
                 return
+            owner = self._close_completion is None
+            if owner:
+                self._close_completion = Future()
+            completion = self._close_completion
+        assert completion is not None
+        if not owner:
+            if driver is None:
+                completion.result()
+            else:
+                driver.wait_cleanup(completion)
+            return
+        try:
             try:
+                self._runner._stop_fiscal_calls()
                 self._runner.run(self._release_all_ingestion_locks(), cleanup=True)
             finally:
                 self._runner.close()
                 self._ready = False
                 self._closed = True
+        except BaseException as error:
+            completion.set_exception(error)
+            raise
+        else:
+            completion.set_result(None)
 
     async def _release_all_ingestion_locks(self) -> None:
         held = tuple(self._ingestion_lock_connections.items())
@@ -2533,7 +2929,20 @@ class _ScopedAfterConnection:
         task.add_done_callback(release_active)
         try:
             if self._connection is None:
-                self._connection = await self.metadata._runner._engine.connect()
+                engine = self.metadata._runner._engine
+                self._connection = await engine.connect()
+                options = engine.get_execution_options()
+                if not any(
+                    option in options
+                    for option in (
+                        "isolation_level",
+                        "postgresql_readonly",
+                        "postgresql_deferrable",
+                    )
+                ):
+                    await self._connection.execution_options(
+                        isolation_level="AUTOCOMMIT"
+                    )
             observed = await self.metadata._after_on_connection(
                 self._connection, artifact_id, content_hash, media_type
             )
@@ -2558,7 +2967,10 @@ class _ScopedAfterConnection:
                     cleanup.close()
                     self._completion.set_exception(error)
         try:
-            self._completion.result(timeout=15)
+            if (driver := _current_fiscal_driver()) is not None:
+                driver.wait_cleanup(self._completion)
+            else:
+                self._completion.result(timeout=15)
         except BaseException:
             if primary_error is None:
                 raise

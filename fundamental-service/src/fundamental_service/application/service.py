@@ -32,6 +32,7 @@ from ..forward_evidence import (
     ForwardEvidenceReviewRequestV1,
     ForwardEvidenceReviewResponseV1,
 )
+from ..fiscal_execution import FiscalStatementsReaderPort
 from ..calculator import (
     CalculationRefusal,
     calculate,
@@ -447,6 +448,7 @@ class FundamentalApplication:
     reference_providers: tuple[MarketReferenceProviderPort, ...] = ()
     source_use_policy: SourceUsePolicyV1 | None = None
     statement_originals: OriginalPreparation | None = None
+    fiscal_reads: FiscalStatementsReaderPort | None = None
     fiscal_reader_factory: Callable[[], FiscalReleaseReader] | None = None
     release_cache: CacheLifecycle = dataclass_field(
         default_factory=lambda: CacheLifecycle(max_entries=256),
@@ -1370,7 +1372,7 @@ class FundamentalApplication:
     def read_fiscal_statements(
         self, request: FiscalReadRequestV2, *, deadline_at: datetime
     ) -> FiscalReadResultV2:
-        if self.fiscal_reader_factory is None:
+        if self.fiscal_reads is None:
             raise ServiceError(
                 "FISCAL_READING_UNAVAILABLE",
                 "fiscal release reader is unavailable",
@@ -1378,7 +1380,7 @@ class FundamentalApplication:
                 retryable=True,
             )
         try:
-            return self.fiscal_reader_factory().read(request, deadline_at=deadline_at)
+            return self.fiscal_reads.read(request, deadline_at=deadline_at)
         except SnapshotError as error:
             raise _snapshot_error(error) from error
         except DataReleaseError as error:

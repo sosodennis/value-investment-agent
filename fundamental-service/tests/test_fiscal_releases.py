@@ -8,6 +8,7 @@ import time
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from fundamental_service.fiscal_execution import PostgresFiscalStatementReads
 from fundamental_service.data_releases import (
     DataReleaseActivationCommandV1,
     DataReleaseTrustRootsV1,
@@ -410,7 +411,7 @@ def test_authenticated_http_typed_dag_and_conditional_read(published):
         content_store=display.inputs.content,
         metadata_store=display.env.metadata,
         config=OperationsConfig(service_token=TEST_SERVICE_TOKEN),
-        fiscal_reader_factory=lambda: reader,
+        fiscal_reads=PostgresFiscalStatementReads(display.env.metadata, lambda: reader),
     )
     client = TestClient(app)
     payload = FiscalReadRequestV2(
@@ -1083,8 +1084,38 @@ def test_protected_workflow_publish_and_exact_order_refusal(
         artifacts=display.env.store,
         metadata=display.env.metadata,
     )
-    receipt = runtime.apply(order.order_id, deadline_at=deadline())
-    assert receipt.wrote
+    from contextlib import contextmanager
+    from fundamental_service.metadata import _ScopeActor
+
+    publication = FiscalReleaseService.open_publication
+    release_lock = display.env.metadata.release_ingestion_lock
+    trace, yielded = [], []
+
+    @contextmanager
+    def observe_publication(service, *args, **kwargs):
+        actor = _ScopeActor.current()
+        assert actor.caller_task is not None
+        with publication(service, *args, **kwargs) as value:
+            yielded.append(value)
+            trace.append(("yield", actor))
+            yield value
+            actor.require_current()
+        trace.append(("terminal", actor))
+
+    def observe_unlock(lease):
+        assert trace[-1][0] == "terminal"
+        trace[-1][1].require_current()
+        release_lock(lease)
+        trace.append(("unlock", _ScopeActor.current()))
+
+    with monkeypatch.context() as patch:
+        patch.setattr(FiscalReleaseService, "open_publication", observe_publication)
+        patch.setattr(display.env.metadata, "release_ingestion_lock", observe_unlock)
+        receipt = runtime.apply(order.order_id, deadline_at=deadline())
+    assert receipt.wrote and receipt is not yielded[0]
+    assert [step for step, _ in trace] == ["yield", "terminal", "unlock"]
+    assert len({actor for _, actor in trace}) == 1
+
     path.write_bytes(canonical_bytes(order.model_copy(update={"audience": "wrong"})))
     with pytest.raises(ValueError, match="binding"):
         runtime.apply(order.order_id, deadline_at=deadline())
@@ -1588,3 +1619,46 @@ def test_publication_cleanup_never_masks_primary_or_returns_provisional_receipt(
     assert provisional_seen
     assert cleanup_completed
     assert result is None
+
+
+def test_finite_read_adapter_preserves_original_deadline_refusal(environment):
+    from fundamental_service.app import create_app
+    from fundamental_service.operations import ServiceError
+    from fundamental_service.statement_contracts import StatementScopeV1
+
+    request = FiscalReadRequestV2(
+        manifest_digest="a" * 64,
+        scope=StatementScopeV1(
+            issuer_id="0000320193",
+            security_id="AAPL",
+            security_scope="issuer",
+            entity_scope="issuer",
+            currency="USD",
+            unit="USD",
+        ),
+        cutoff_at=datetime.now(UTC),
+        frequency="quarter",
+    )
+    called = []
+
+    def factory():
+        called.append(True)
+        pytest.fail("expired read must refuse before creating its reader")
+
+    adapter = PostgresFiscalStatementReads(environment.metadata, factory)
+    expired_at = datetime.now(UTC) - timedelta(seconds=1)
+    with pytest.raises(SnapshotError) as refused:
+        adapter.read(request, deadline_at=expired_at)
+    assert refused.value.code == "REQUEST_DEADLINE_EXCEEDED"
+    assert refused.value.message == "fiscal release deadline expired"
+    assert refused.value.retryable is True
+    application = create_app(
+        artifact_store=environment.store,
+        metadata_store=environment.metadata,
+        fiscal_reads=adapter,
+    ).state.application
+    with pytest.raises(ServiceError) as mapped:
+        application.read_fiscal_statements(request, deadline_at=expired_at)
+    assert mapped.value.code == "REQUEST_DEADLINE_EXCEEDED"
+    assert mapped.value.status_code == 503 and mapped.value.retryable is True
+    assert not called

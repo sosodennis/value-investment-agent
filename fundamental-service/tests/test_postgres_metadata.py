@@ -2763,8 +2763,9 @@ def test_fifty_sec_ingestion_contenders_across_processes_publish_once(
         metadata._runner.run(drop_probe())
 
 
+@pytest.mark.parametrize("explicit_rr", [False, True])
 def test_scoped_after_starts_a_fresh_repeatable_read_transaction(
-    metadata: PostgresMetadataStore, tmp_path: Path, monkeypatch
+    metadata: PostgresMetadataStore, tmp_path: Path, monkeypatch, explicit_rr
 ):
     artifacts = PostgresArtifactStore(
         metadata, PostgresContentStore(tmp_path / "content", metadata)
@@ -2772,17 +2773,25 @@ def test_scoped_after_starts_a_fresh_repeatable_read_transaction(
     raw = b'{"fresh":true}'
     record = artifacts.put_bytes_with_receipt(uuid4().hex, raw).artifact
     readonly = artifacts.as_read_only()
-    engine = metadata._runner._engine.execution_options(
-        isolation_level="REPEATABLE READ"
-    )
-    monkeypatch.setattr(metadata._runner, "_engine", engine)
+    if explicit_rr:
+        engine = metadata._runner._engine.execution_options(
+            isolation_level="REPEATABLE READ"
+        )
+        monkeypatch.setattr(metadata._runner, "_engine", engine)
     original = metadata._after_on_connection
     observed = []
 
     async def after(connection, *args):
-        assert await connection.get_isolation_level() == "REPEATABLE READ"
+        import asyncpg
+
+        if explicit_rr:
+            assert await connection.get_isolation_level() == "REPEATABLE READ"
         observed.append(connection)
-        return await original(connection, *args)
+        result = await original(connection, *args)
+        raw = await connection.get_raw_connection()
+        assert isinstance(raw.driver_connection, asyncpg.Connection)
+        assert raw.driver_connection.is_in_transaction() is explicit_rr
+        return result
 
     monkeypatch.setattr(metadata, "_after_on_connection", after)
     with pytest.raises(RuntimeError, match="end tested cut"):
@@ -2804,8 +2813,9 @@ def test_scoped_after_starts_a_fresh_repeatable_read_transaction(
     assert observed[0].closed
 
 
+@pytest.mark.parametrize("finite", [False, True])
 def test_scoped_after_cleanup_waits_for_cancelled_database_task_to_unwind(
-    metadata: PostgresMetadataStore, tmp_path: Path, monkeypatch
+    metadata: PostgresMetadataStore, tmp_path: Path, monkeypatch, finite
 ):
     artifacts = PostgresArtifactStore(
         metadata, PostgresContentStore(tmp_path / "content", metadata)
@@ -2825,7 +2835,7 @@ def test_scoped_after_cleanup_waits_for_cancelled_database_task_to_unwind(
         connections.append(connection)
         await original_after(connection, *args)
         try:
-            await asyncio.sleep(60)
+            await connection.execute(text("SELECT pg_sleep(60)"))
         except asyncio.CancelledError:
             cancelled.set()
             await resume.wait()
@@ -2857,8 +2867,8 @@ def test_scoped_after_cleanup_waits_for_cancelled_database_task_to_unwind(
     monkeypatch.setattr(metadata, "_after_on_connection", held_after)
     monkeypatch.setattr(AsyncConnection, "close", close)
     monkeypatch.setattr(metadata._runner, "defer_cleanup", defer)
-    with ThreadPoolExecutor(max_workers=1) as pool:
-        released = pool.submit(release_cancelled_task)
+
+    def read():
         with pytest.raises(SnapshotError) as refused:
             with readonly.scoped_read_operation():
                 assert readonly.get(record.artifact_id) == record
@@ -2869,10 +2879,312 @@ def test_scoped_after_cleanup_waits_for_cancelled_database_task_to_unwind(
                     lambda: deadline - time.monotonic(), lambda: expired
                 ):
                     readonly.read_bounded(record.artifact_id, maximum_bytes=len(raw))
+        assert refused.value is expired
+        assert unwound.is_set() and closed.is_set() and connections[0].closed
+        scoped.after_lease.close(primary_error=None)
+        with pytest.raises(RuntimeError, match="ended"):
+            scoped.after_lease.require_actor()
+        assert readonly.get(record.artifact_id) == record
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        released = pool.submit(release_cancelled_task)
+        if finite:
+            metadata._runner._run_fiscal(
+                read,
+                deadline_at=datetime.now(UTC) + timedelta(seconds=5),
+                expired=lambda: expired,
+            )
+        else:
+            read()
         released.result(timeout=5)
+
+
+def test_finite_fiscal_queries_keep_actor_and_immediate_context(
+    metadata: PostgresMetadataStore, tmp_path: Path
+):
+    from contextvars import Context
+
+    from fundamental_service.metadata import (
+        _metadata_budget,
+        _SCOPED_ARTIFACT_READS,
+        _ScopeActor,
+    )
+
+    artifacts = PostgresArtifactStore(
+        metadata, PostgresContentStore(tmp_path / "content", metadata)
+    )
+    raw = b'{"finite":true}'
+    record = artifacts.put_bytes_with_receipt(uuid4().hex, raw).artifact
+    readonly = artifacts.as_read_only()
+    expired = SnapshotError("REQUEST_DEADLINE_EXCEEDED", "finite test deadline")
+    call_deadline = datetime.now(UTC) + timedelta(seconds=5)
+    children = []
+
+    async def observe(expected_budget, expected_reads):
+        children.append(asyncio.current_task())
+        assert _metadata_budget.get() is expected_budget
+        assert _SCOPED_ARTIFACT_READS.get() is expected_reads
+        return await metadata._runner._engine.connect()
+
+    def body():
+        actor = _ScopeActor.current()
+        with metadata_operation_budget(lambda: 4.0, lambda: expired):
+            with readonly.scoped_read_operation():
+                assert (
+                    readonly.read_bounded(record.artifact_id, maximum_bytes=len(raw))
+                    == raw
+                )
+                assert (
+                    readonly.read_bounded(record.artifact_id, maximum_bytes=len(raw))
+                    == raw
+                )
+                budget, reads = _metadata_budget.get(), _SCOPED_ARTIFACT_READS.get()
+                connection = metadata._runner.run(observe(budget, reads))
+                metadata._runner.run(connection.close(), cleanup=True)
+                connection = Context().run(
+                    lambda: metadata._runner.run(observe(None, None))
+                )
+                metadata._runner.run(connection.close(), cleanup=True)
+                assert _ScopeActor.current() == actor
+            lease = readonly._scoped_reads()
+            assert lease is None
+        assert all(
+            child is not actor.caller_task and child.done() for child in children
+        )
+        with pytest.raises(RuntimeError, match="own metadata store"):
+            metadata.close()
+
+    metadata._runner._run_fiscal(
+        body, deadline_at=call_deadline, expired=lambda: expired
+    )
+    assert metadata.ready
+
+
+def test_finite_fiscal_tasks_interleave_without_sharing_driver(
+    metadata: PostgresMetadataStore,
+):
+    from contextvars import Context
+
+    from fundamental_service.metadata import _ScopeActor
+
+    arrived = set()
+    ready = asyncio.Event()
+    marker = ContextVar("finite-query-marker", default=None)
+    expired = SnapshotError("REQUEST_DEADLINE_EXCEEDED", "finite interleave deadline")
+    call_deadline = datetime.now(UTC) + timedelta(seconds=5)
+
+    async def query(label, expected):
+        arrived.add(label)
+        if len(arrived) == 2:
+            ready.set()
+        await ready.wait()
+        assert marker.get() == expected
+        return asyncio.current_task()
+
+    def body(label):
+        actor = _ScopeActor.current()
+        token = marker.set(label)
+        try:
+            first = metadata._runner.run(query(label, label))
+            actor.require_current()
+            second = Context().run(lambda: metadata._runner.run(query(label, None)))
+            actor.require_current()
+            assert first.done() and second.done() and first is not second
+            assert first is not actor.caller_task and second is not actor.caller_task
+            return actor
+        finally:
+            marker.reset(token)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [
+            pool.submit(
+                metadata._runner._run_fiscal,
+                lambda label=label: body(label),
+                deadline_at=call_deadline,
+                expired=lambda: expired,
+            )
+            for label in ("one", "two")
+        ]
+        first, second = [future.result(timeout=10) for future in futures]
+    assert first.thread_id == second.thread_id
+    assert first.caller_task is not second.caller_task
+
+
+def test_finite_fiscal_foreign_store_query_and_disposal_are_cooperative(
+    metadata: PostgresMetadataStore,
+):
+    from contextvars import Context
+
+    from fundamental_service.metadata import _metadata_budget, _ScopeActor
+
+    assert DATABASE_URL is not None
+    marker = ContextVar("finite-canary-context", default="empty")
+    expired = SnapshotError("REQUEST_DEADLINE_EXCEEDED", "finite canary deadline")
+
+    def body():
+        actor = _ScopeActor.current()
+        token = marker.set("publisher")
+        remote = None
+        try:
+
+            def canary():
+                nonlocal remote
+                assert marker.get() == "empty" and _metadata_budget.get() is None
+                remote = PostgresMetadataStore(DATABASE_URL)
+                assert remote._runner is not metadata._runner
+                assert remote._runner._engine is not metadata._runner._engine
+                remote.start_read_only()
+
+                async def select():
+                    assert marker.get() == "empty" and _metadata_budget.get() is None
+                    async with remote._runner._engine.connect() as connection:
+                        return await connection.scalar(text("SELECT 1"))
+
+                try:
+                    assert remote._runner.run(select()) == 1
+                    actor.require_current()
+                finally:
+                    remote.close()
+                    remote.close()
+                assert not remote._runner._thread.is_alive()
+                assert remote._runner._thread_stopped.done()
+
+            Context().run(canary)
+            actor.require_current()
+        finally:
+            marker.reset(token)
+            if remote is not None:
+                remote.close()
+
+    metadata._runner._run_fiscal(
+        body,
+        deadline_at=datetime.now(UTC) + timedelta(seconds=5),
+        expired=lambda: expired,
+    )
+
+
+def test_finite_fiscal_query_does_not_start_after_delayed_child_deadline(
+    metadata: PostgresMetadataStore, monkeypatch
+):
+    from contextvars import Context
+
+    runner = metadata._runner
+    create_task = runner._loop.create_task
+    delayed, started, released = Event(), Event(), Event()
+    delay_next = False
+    expired = SnapshotError("REQUEST_DEADLINE_EXCEEDED", "delayed query deadline")
+    deadline_at = datetime.now(UTC) + timedelta(seconds=0.2)
+
+    def delay(coroutine, *, name=None, context=None):
+        nonlocal delay_next
+        if not delay_next:
+            return create_task(coroutine, name=name, context=context)
+        delay_next = False
+
+        def after_deadline():
+            delayed.set()
+            remaining = max(0, (deadline_at - datetime.now(UTC)).total_seconds())
+            Event().wait(remaining + 0.05)
+            released.set()
+
+        runner._loop.call_soon(after_deadline)
+        return create_task(coroutine, name=name, context=context)
+
+    async def query():
+        started.set()
+        async with runner._engine.connect() as connection:
+            return await connection.scalar(text("SELECT 1"))
+
+    def body():
+        nonlocal delay_next
+        delay_next = True
+        Context().run(lambda: runner.run(query()))
+
+    monkeypatch.setattr(runner._loop, "create_task", delay)
+    with pytest.raises(SnapshotError) as refused:
+        runner._run_fiscal(body, deadline_at=deadline_at, expired=lambda: expired)
     assert refused.value is expired
-    assert unwound.is_set() and closed.is_set() and connections[0].closed
-    scoped.after_lease.close(primary_error=None)
-    with pytest.raises(RuntimeError, match="ended"):
-        scoped.after_lease.require_actor()
-    assert readonly.get(record.artifact_id) == record
+    assert delayed.is_set() and released.is_set()
+    assert not started.is_set()
+
+
+def test_finite_expired_ingestion_handoff_releases_only_its_late_lease(
+    metadata: PostgresMetadataStore, monkeypatch
+):
+    from contextvars import Context
+
+    key, other_key = sha256_digest(uuid4().hex), sha256_digest(uuid4().hex)
+    other = metadata.try_acquire_ingestion_lock(other_key)
+    assert other is not None
+    original_acquire = metadata._try_acquire_ingestion_lock
+    original_execute, original_commit = AsyncConnection.execute, AsyncConnection.commit
+    original_release = metadata._release_ingestion_lock
+    cancelled, unwound = Event(), Event()
+    resume = asyncio.Event()
+    acquisitions, connections, released = [], [], []
+    held = False
+    expired = SnapshotError("REQUEST_DEADLINE_EXCEEDED", "late lease deadline")
+
+    async def acquire(lease):
+        acquisitions.append(lease)
+        try:
+            return await original_acquire(lease)
+        finally:
+            unwound.set()
+
+    async def execute(connection, statement, *args, **kwargs):
+        result = await original_execute(connection, statement, *args, **kwargs)
+        if str(statement).startswith("SELECT pg_try_advisory_lock"):
+            connections.append(connection)
+        return result
+
+    async def commit(connection):
+        nonlocal held
+        await original_commit(connection)
+        if connection in connections and not held:
+            held = True
+            try:
+                await asyncio.sleep(60)
+            except asyncio.CancelledError:
+                cancelled.set()
+                await resume.wait()
+
+    async def release(lease_id):
+        assert unwound.is_set(), "lease cleanup ran before late acquisition unwound"
+        assert lease_id == acquisitions[0].lease_id and lease_id != other.lease_id
+        assert lease_id in metadata._ingestion_lock_connections
+        await original_release(lease_id)
+        released.append(lease_id)
+
+    def finish_late_acquisition():
+        try:
+            assert cancelled.wait(5), "acquisition did not reach its cancellation phase"
+            assert acquisitions[0].lease_id not in metadata._ingestion_lock_connections
+            assert not unwound.is_set() and not released
+        finally:
+            metadata._runner._loop.call_soon_threadsafe(resume.set)
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(metadata, "_try_acquire_ingestion_lock", acquire)
+            patch.setattr(metadata, "_release_ingestion_lock", release)
+            patch.setattr(AsyncConnection, "execute", execute)
+            patch.setattr(AsyncConnection, "commit", commit)
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                finished = pool.submit(finish_late_acquisition)
+                with pytest.raises(SnapshotError) as refused:
+                    metadata._runner._run_fiscal(
+                        lambda: Context().run(metadata.try_acquire_ingestion_lock, key),
+                        deadline_at=datetime.now(UTC) + timedelta(seconds=0.35),
+                        expired=lambda: expired,
+                    )
+                finished.result(timeout=5)
+            assert refused.value is expired
+            assert released == [acquisitions[0].lease_id]
+            assert unwound.is_set() and connections[0].closed
+            assert other.lease_id in metadata._ingestion_lock_connections
+        reacquired = metadata.try_acquire_ingestion_lock(key)
+        assert reacquired is not None
+        metadata.release_ingestion_lock(reacquired)
+    finally:
+        metadata.release_ingestion_lock(other)

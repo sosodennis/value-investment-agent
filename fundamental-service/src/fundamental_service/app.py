@@ -22,6 +22,7 @@ from pydantic import ValidationError
 from src.shared.internal_services import INTERNAL_CONTRACT_VERSION
 from starlette.concurrency import run_in_threadpool
 
+from .fiscal_execution import FiscalStatementsReaderPort, PostgresFiscalStatementReads
 from .application import FundamentalApplication, UncertaintyRequestV1
 from .application.service import normalize_uncertainty_payload
 from .original_preparation import OriginalPreparation
@@ -234,6 +235,7 @@ def create_app(
     reference_providers: tuple[MarketReferenceProviderPort, ...] | None = None,
     source_use_policy: SourceUsePolicyV1 | None = None,
     statement_originals: OriginalPreparation | None = None,
+    fiscal_reads: FiscalStatementsReaderPort | None = None,
     fiscal_reader_factory: Callable[[], FiscalReleaseReader] | None = None,
 ) -> FastAPI:
     """Assemble transport, application use cases, and runtime resources."""
@@ -267,6 +269,7 @@ def create_app(
         metrics=metrics,
         metadata_store=metadata_store,
         statement_originals=statement_originals,
+        fiscal_reads=fiscal_reads,
         fiscal_reader_factory=fiscal_reader_factory,
         require_metadata=require_metadata,
         policy_registry=policy_registry,
@@ -1479,6 +1482,7 @@ def create_runtime_app() -> FastAPI:
             authorized_organizations=config.ingestion_authorized_organizations,
         )
         fiscal_reader_factory = None
+        fiscal_reads: FiscalStatementsReaderPort | None = None
         fiscal_reader_path = os.getenv("FUNDAMENTAL_FISCAL_RELEASE_READER_FILE")
         if fiscal_reader_path:
             if fiscal_sec_acquisition is None:
@@ -1497,8 +1501,12 @@ def create_runtime_app() -> FastAPI:
                 )
 
             fiscal_reader_factory = configured_reader
+            fiscal_reads = PostgresFiscalStatementReads(
+                metadata_store, configured_reader
+            )
 
         app = create_app(
+            fiscal_reads=fiscal_reads,
             fiscal_reader_factory=fiscal_reader_factory,
             snapshot_repository=snapshot_repository,
             artifact_store=PostgresArtifactStore(metadata_store, content_store),

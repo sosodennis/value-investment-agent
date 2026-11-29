@@ -565,6 +565,15 @@ class FiscalReleaseRuntime:
     def apply(
         self, order_id: str, *, deadline_at: datetime
     ) -> FiscalReleaseCandidateReceiptV2 | ActiveDataReleaseV1:
+        return self.metadata._runner._run_fiscal(
+            lambda: self._apply_owned(order_id, deadline_at=deadline_at),
+            deadline_at=deadline_at,
+            expired=lambda: ValueError("fiscal release order or deadline expired"),
+        )
+
+    def _apply_owned(
+        self, order_id: str, *, deadline_at: datetime
+    ) -> FiscalReleaseCandidateReceiptV2 | ActiveDataReleaseV1:
         installation = self.installation
         if re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}", order_id) is None:
             raise ValueError("release order identity is invalid")
