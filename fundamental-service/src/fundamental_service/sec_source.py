@@ -12,7 +12,7 @@ from datetime import date, datetime, timezone
 from email.message import Message
 from email.utils import parsedate_to_datetime
 from http.client import IncompleteRead
-from typing import Protocol
+from typing import Literal, Protocol
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -169,7 +169,8 @@ class SecSourceCapturePort(SecRequestTransportPort, Protocol):
         form: str = "10-K",
         is_amendment: bool = False,
         amends_accession: str | None = None,
-        amendment_scope: str | None = None,
+        amendment_scope: Literal["valuation_relevant", "unrelated", "unknown"]
+        | None = None,
         accepted_at: datetime | None = None,
         filing_date: date | None = None,
         deadline_at: datetime | None = None,
@@ -186,7 +187,8 @@ class SecSourceCapturePort(SecRequestTransportPort, Protocol):
         form: str = "10-K",
         is_amendment: bool = False,
         amends_accession: str | None = None,
-        amendment_scope: str | None = None,
+        amendment_scope: Literal["valuation_relevant", "unrelated", "unknown"]
+        | None = None,
         accepted_at: datetime | None = None,
         filing_date: date | None = None,
         deadline_at: datetime | None = None,
@@ -203,7 +205,8 @@ class SecSourceCapturePort(SecRequestTransportPort, Protocol):
         form: str = "10-K",
         is_amendment: bool = False,
         amends_accession: str | None = None,
-        amendment_scope: str | None = None,
+        amendment_scope: Literal["valuation_relevant", "unrelated", "unknown"]
+        | None = None,
         accepted_at: datetime | None = None,
         deadline_at: datetime | None = None,
     ) -> CapturedSource: ...
@@ -221,7 +224,8 @@ class SecSourceCapturePort(SecRequestTransportPort, Protocol):
         form: str = "XBRL-DTS",
         is_amendment: bool = False,
         amends_accession: str | None = None,
-        amendment_scope: str | None = None,
+        amendment_scope: Literal["valuation_relevant", "unrelated", "unknown"]
+        | None = None,
         captured_at: datetime | None = None,
         deadline_at: datetime | None = None,
     ) -> CapturedSource: ...
@@ -658,7 +662,8 @@ class SecEdgarSourceAdapter:
         form: str = "10-K",
         is_amendment: bool = False,
         amends_accession: str | None = None,
-        amendment_scope: str | None = None,
+        amendment_scope: Literal["valuation_relevant", "unrelated", "unknown"]
+        | None = None,
         accepted_at: datetime | None = None,
         filing_date: date | None = None,
         deadline_at: datetime | None = None,
@@ -707,7 +712,8 @@ class SecEdgarSourceAdapter:
         form: str = "10-K",
         is_amendment: bool = False,
         amends_accession: str | None = None,
-        amendment_scope: str | None = None,
+        amendment_scope: Literal["valuation_relevant", "unrelated", "unknown"]
+        | None = None,
         accepted_at: datetime | None = None,
         filing_date: date | None = None,
         deadline_at: datetime | None = None,
@@ -762,7 +768,8 @@ class SecEdgarSourceAdapter:
         form: str = "10-K",
         is_amendment: bool = False,
         amends_accession: str | None = None,
-        amendment_scope: str | None = None,
+        amendment_scope: Literal["valuation_relevant", "unrelated", "unknown"]
+        | None = None,
         accepted_at: datetime | None = None,
         deadline_at: datetime | None = None,
     ) -> CapturedSource:
@@ -818,7 +825,8 @@ class SecEdgarSourceAdapter:
         form: str = "XBRL-DTS",
         is_amendment: bool = False,
         amends_accession: str | None = None,
-        amendment_scope: str | None = None,
+        amendment_scope: Literal["valuation_relevant", "unrelated", "unknown"]
+        | None = None,
         captured_at: datetime | None = None,
         deadline_at: datetime | None = None,
     ) -> CapturedSource:
