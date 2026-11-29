@@ -2967,9 +2967,10 @@ class _RetainedPostgresArtifactReads:
         *,
         maximum_bytes: int,
     ) -> bytes:
-        raw = self._artifacts._content.get_bounded(
-            record.content_hash,
-            media_type=record.media_type,
+        raw = self._artifacts._read_bounded_record(
+            artifact_id,
+            _BoundedArtifactObservation(entry.payload, entry.byte_length),
+            record,
             maximum_bytes=maximum_bytes,
         )
         if len(raw) != entry.byte_length or self._entry(artifact_id) != entry:

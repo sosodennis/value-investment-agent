@@ -6,9 +6,9 @@ import os
 from asyncio import current_task
 from collections.abc import Callable
 from contextlib import AbstractContextManager, ExitStack, nullcontext
-from contextvars import ContextVar, Token
+from contextvars import Context, ContextVar, Token
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
@@ -52,6 +52,9 @@ from .fiscal_candidate_contracts import (
 from .fiscal_source_closure import (
     FiscalArtifactRead,
     FiscalArtifactReadSet,
+    FiscalClosureReadBudget,
+    _bind_owned_closure_budget,
+    _CLOSURE_BUDGET,
     FiscalSourceContentReadSet,
     fiscal_closure_read_operation,
 )
@@ -63,7 +66,7 @@ from .fiscal_statement_mapping import (
 )
 from .fiscal_statement_policy import fiscal_statement_policy
 from .fiscal_validation_contracts import FiscalValidationPinV1
-from .metadata import metadata_operation_budget
+from .metadata import _metadata_budget, metadata_operation_budget
 from .parser_action_identity import (
     _CurrentParserResourceOperation,
     _ParserResourceOperation,
@@ -152,6 +155,38 @@ class CurrentFiscalCandidate:
 
 def _invalid(message: str) -> SnapshotError:
     return SnapshotError("FISCAL_CANDIDATE_INVALID", message)
+
+
+def _same_source_evidence(
+    actual: tuple[VerifiedFiscalCandidateSource, ...],
+    derived: tuple[VerifiedFiscalCandidateSource, ...],
+) -> bool:
+    def normalized(
+        proof: VerifiedFiscalCandidateSource,
+    ) -> VerifiedFiscalCandidateSource:
+        records: dict[str, ArtifactRecordV1] = {}
+        for record in proof.consumed_metadata:
+            if record.artifact_id in records and records[record.artifact_id] != record:
+                raise _invalid("source evidence has conflicting artifact metadata")
+            records[record.artifact_id] = record
+        normalized_proof = replace(
+            proof, consumed_metadata=tuple(records[key] for key in sorted(records))
+        )
+        if isinstance(normalized_proof, VerifiedClassifiedCandidateSource):
+            heads: dict[str, FiscalHistoryHeadV1] = {}
+            for head in normalized_proof.history_heads:
+                if head.stream_id in heads and heads[head.stream_id] != head:
+                    raise _invalid("source evidence has conflicting history heads")
+                heads[head.stream_id] = head
+            normalized_proof = replace(
+                normalized_proof,
+                history_heads=tuple(heads[key] for key in sorted(heads)),
+            )
+        return normalized_proof
+
+    return tuple(normalized(proof) for proof in actual) == tuple(
+        normalized(proof) for proof in derived
+    )
 
 
 def _ref(record: ArtifactRecordV1, role: str) -> ArtifactRefV1:
@@ -475,6 +510,15 @@ class FiscalCandidatePreparation:
     ) -> _FiscalCandidateSession:
         return _FiscalCandidateSession(self, reference, deadline_at)
 
+    def _open_release_candidate(
+        self,
+        reference: ArtifactRefV1,
+        *,
+        deadline_at: datetime,
+        budget: FiscalClosureReadBudget,
+    ) -> _ReleaseCandidateLifetime:
+        return _ReleaseCandidateLifetime(self, reference, deadline_at, budget)
+
     def verify_candidate(
         self, reference: ArtifactRefV1, *, deadline_at: datetime
     ) -> CurrentFiscalCandidate:
@@ -486,10 +530,13 @@ class FiscalCandidatePreparation:
     def replay_candidate(
         self, reference: ArtifactRefV1, *, deadline_at: datetime
     ) -> CurrentFiscalCandidate:
-        operation = _FiscalCandidateReplayOperation(self, reference, deadline_at)
-        with operation:
-            pass
-        return operation.completed
+        return _ReleaseCandidateLifetime(
+            self,
+            reference,
+            deadline_at,
+            _CLOSURE_BUDGET.get() or FiscalClosureReadBudget(),
+            replay=True,
+        ).complete()
 
     def prepare(
         self, command: FiscalPrepareCandidateCommandV2, *, deadline_at: datetime
@@ -626,17 +673,23 @@ class FiscalCandidatePreparation:
                     publish=True,
                 )
             )
-            materialized = materialization.current()
+            actual_input = materialization._actual_derivation_input()
+            materialized = actual_input.image
             derived = materializations.enter_context(
                 builder._derive_current_materialization(
                     materialized.content, deadline_at=deadline_at
                 )
             )
+            derived._bind_actual_input(actual_input)
             independently_read = derived.current()
+            materialization._require_actual_input(actual_input)
             if (
                 independently_read.content != materialized.content
                 or independently_read.projection != materialized.projection
                 or independently_read.correctness != materialized.correctness
+                or not _same_source_evidence(
+                    independently_read.source_evidence, materialized.source_evidence
+                )
             ):
                 raise _invalid(
                     "full actual consumption differs from independently derived typed closure"
@@ -954,6 +1007,7 @@ class _FiscalCandidateSession:
     def abort(self, error: BaseException) -> None:
         if self._actor != _candidate_actor():
             raise _invalid("candidate observation belongs to another execution")
+        self._result = None
         self._phase = "failed"
         self._cleanup(type(error), error, error.__traceback__)
 
@@ -983,12 +1037,22 @@ class _FiscalCandidateSession:
             raise cleanup_error
 
     def finish(self) -> CurrentFiscalCandidate:
+        return self._complete(allow_new=False)
+
+    def _complete(
+        self, *, allow_new: bool, close_root: Callable[[], None] | None = None
+    ) -> CurrentFiscalCandidate:
         if self._actor != _candidate_actor():
             raise _invalid("candidate observation belongs to another execution")
         try:
-            self._require()
+            if allow_new and self._phase == "new":
+                self._require_new()
+            else:
+                self._require()
             result = deepcopy(self._current(terminal=True))
             self._cleanup(None, None, None)
+            if close_root is not None:
+                close_root()
         except BaseException as error:
             self.abort(error)
             if isinstance(error, ValueError):
@@ -1060,11 +1124,93 @@ class FiscalCandidateOperation(AbstractContextManager[FiscalCandidateRead]):
         return self._session.completed
 
 
-class _FiscalCandidateReplayOperation(FiscalCandidateOperation):
+class _ClosedFiscalCandidateReplaySession(_FiscalCandidateReplaySession):
+    def _resource_operation(self) -> _ParserResourceOperation:
+        return _CurrentParserResourceOperation(
+            partial(self._owner._budget, self._deadline_at), self._require
+        )
+
+
+class _ReleaseCandidateLifetime:
     def __init__(
         self,
         owner: FiscalCandidatePreparation,
         reference: ArtifactRefV1,
         deadline_at: datetime,
+        budget: FiscalClosureReadBudget,
+        *,
+        replay: bool = False,
     ) -> None:
-        self._session = _FiscalCandidateReplaySession(owner, reference, deadline_at)
+        self._context = Context()
+        self._root = ExitStack()
+        self._actor = _candidate_actor()
+        self._parent_budget = _metadata_budget.get()
+        session_type = (
+            _ClosedFiscalCandidateReplaySession if replay else _FiscalCandidateSession
+        )
+        self._session = session_type(owner, reference, deadline_at)
+        self._context.run(self._initialize, budget)
+
+    def _remaining(self) -> float:
+        if self._parent_budget is not None:
+            return min(
+                self._parent_budget.check(),
+                self._session._owner._budget(self._session._deadline_at),
+            )
+        return self._session._owner._budget(self._session._deadline_at)
+
+    def _require_actor(self) -> None:
+        if self._actor != _candidate_actor():
+            raise _invalid("candidate observation belongs to another execution")
+
+    def _initialize(self, budget: FiscalClosureReadBudget) -> None:
+        try:
+            self._root.enter_context(_bind_owned_closure_budget(budget))
+            self._root.enter_context(
+                metadata_operation_budget(
+                    self._remaining, self._session._owner._expired
+                )
+            )
+        except BaseException as error:
+            self._abort(error)
+            raise
+
+    def current(self) -> CurrentFiscalCandidate:
+        self._require_actor()
+        return self._context.run(self._current)
+
+    def _current(self) -> CurrentFiscalCandidate:
+        try:
+            return self._session.sample()
+        except BaseException as error:
+            self._abort(error)
+            raise
+
+    def complete(self) -> CurrentFiscalCandidate:
+        self._require_actor()
+        return self._context.run(self._complete)
+
+    def _complete(self) -> CurrentFiscalCandidate:
+        try:
+            result = self._session._complete(
+                allow_new=True, close_root=self._root.close
+            )
+        except BaseException as error:
+            self._abort(error)
+            raise
+        return deepcopy(result)
+
+    def abort(self, error: BaseException) -> None:
+        self._require_actor()
+        self._context.run(self._abort, error)
+
+    def _abort(self, error: BaseException) -> None:
+        self._require_actor()
+        try:
+            self._session.abort(error)
+        except BaseException:
+            pass
+        try:
+            self._root.__exit__(type(error), error, error.__traceback__)
+        except BaseException:
+            pass

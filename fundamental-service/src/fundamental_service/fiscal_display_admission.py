@@ -4,6 +4,7 @@ import base64
 import hashlib
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, contextmanager
+from contextvars import Context
 from copy import deepcopy
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -11,7 +12,7 @@ from functools import partial
 from itertools import pairwise
 from pathlib import Path
 from types import TracebackType
-from typing import Literal, Protocol
+from typing import Literal, Protocol, TypeVar
 from uuid import uuid4
 
 from cryptography.exceptions import InvalidSignature
@@ -38,6 +39,9 @@ from .fiscal_candidate_preparation import (
     FiscalCandidateOperation,
     FiscalCandidateRead,
     _FiscalCandidateSession,
+    _ReleaseCandidateLifetime,
+    _candidate_actor,
+    _unretained_read_operation,
 )
 from .fiscal_display_contracts import (
     CurrentFiscalDisplay,
@@ -49,9 +53,14 @@ from .fiscal_display_contracts import (
     FiscalDisplayReviewV2,
     SignedFiscalDisplayDecisionV2,
 )
-from .fiscal_source_closure import FiscalArtifactRead, fiscal_closure_read_operation
+from .fiscal_source_closure import (
+    FiscalArtifactRead,
+    FiscalClosureReadBudget,
+    _bind_owned_closure_budget,
+    fiscal_closure_read_operation,
+)
 from .fiscal_statement_policy import FiscalRowPolicyV1, fiscal_statement_policy
-from .metadata import metadata_operation_budget
+from .metadata import _metadata_budget, metadata_operation_budget
 from .replay import (
     ArtifactPublicationDeadlineExceeded,
     ArtifactPublicationV1,
@@ -59,6 +68,8 @@ from .replay import (
 )
 from .serialization import canonical_bytes, sha256_digest
 from .snapshots import SnapshotError
+
+_ConsumedValue = TypeVar("_ConsumedValue")
 
 _REVIEW = "fiscal-display-review-v2"
 _DECISION = "fiscal-display-decision-v2"
@@ -77,9 +88,23 @@ class FiscalCandidateReaderPort(Protocol):
         self, reference: ArtifactRefV1, *, deadline_at: datetime
     ) -> FiscalCandidateOperation: ...
 
+    def _open_release_candidate(
+        self,
+        reference: ArtifactRefV1,
+        *,
+        deadline_at: datetime,
+        budget: FiscalClosureReadBudget,
+    ) -> _ReleaseCandidateLifetime: ...
+
     def _open_display_candidate(
         self, reference: ArtifactRefV1, *, deadline_at: datetime
     ) -> _FiscalCandidateSession: ...
+
+
+class FiscalClosedDisplayRead(Protocol):
+    def current(self) -> CurrentFiscalDisplay: ...
+    def complete(self) -> CurrentFiscalDisplay: ...
+    def abort(self, error: BaseException) -> None: ...
 
 
 @dataclass(frozen=True)
@@ -146,8 +171,12 @@ class FiscalDisplayAdmission:
         authorize: Callable[[FiscalDisplayRequestV2, datetime], Ed25519PrivateKey]
         | None = None,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        read_operation: Callable[
+            [], AbstractContextManager[Callable[[], None]]
+        ] = _unretained_read_operation,
     ) -> None:
         self._read_artifacts = read_artifacts
+        self.read_operation = read_operation
         self.candidates, self.artifacts, self.history, self.authorities = (
             candidates,
             artifacts,
@@ -593,6 +622,38 @@ class FiscalDisplayAdmission:
             candidate.content_readsets,
         )
 
+    def _new_closed_release_read(
+        self,
+        decision_ref: ArtifactRefV1,
+        candidate_ref: ArtifactRefV1,
+        *,
+        budget: FiscalClosureReadBudget,
+        deadline_at: datetime,
+    ) -> FiscalClosedDisplayRead:
+        return _ReleaseDisplayRead(
+            self, decision_ref, candidate_ref, budget, deadline_at
+        )
+
+    def consume_current(
+        self,
+        decision_ref: ArtifactRefV1,
+        candidate_ref: ArtifactRefV1,
+        *,
+        consume: Callable[[FiscalClosedDisplayRead], _ConsumedValue],
+        budget: FiscalClosureReadBudget,
+        deadline_at: datetime,
+    ) -> tuple[_ConsumedValue, CurrentFiscalDisplay]:
+        read = _ReleaseDisplayRead(
+            self, decision_ref, candidate_ref, budget, deadline_at
+        )
+        try:
+            value = consume(read)
+            terminal = read.complete()
+        except BaseException as error:
+            read.abort(error)
+            raise
+        return value, terminal
+
     def open_current(
         self,
         decision_ref: ArtifactRefV1,
@@ -626,6 +687,7 @@ class FiscalDisplayAdmission:
             self._configuration_digest,
             self._authorize,
             self.clock,
+            self.read_operation,
         )
 
     def review_and_decide(
@@ -1051,3 +1113,106 @@ class FiscalDisplayOperation(AbstractContextManager[FiscalDisplayRead]):
         ):
             raise _invalid("display observation did not complete")
         return deepcopy(self._read._completed)
+
+
+class _ReleaseDisplayRead:
+    def __init__(
+        self,
+        owner: FiscalDisplayAdmission,
+        decision_ref: ArtifactRefV1,
+        candidate_ref: ArtifactRefV1,
+        budget: FiscalClosureReadBudget,
+        deadline_at: datetime,
+    ) -> None:
+        self._owner, self._budget, self._deadline_at = owner, budget, deadline_at
+        self._actor, self._owners = _candidate_actor(), owner._configured_owners()
+        self._parent_budget = _metadata_budget.get()
+        self._closed = False
+        self._decision_ref, self._candidate_ref = deepcopy(
+            (decision_ref, candidate_ref)
+        )
+        self._signed, self._publication, self._configuration = Context().run(self._load)
+        self._candidate = owner.candidates._open_release_candidate(
+            self._candidate_ref, deadline_at=deadline_at, budget=budget
+        )
+
+    def _require(self) -> None:
+        if self._actor != _candidate_actor():
+            raise _invalid("display observation belongs to another execution")
+        if self._closed or self._owners != self._owner._configured_owners():
+            raise _invalid("display observation is closed or configured owner changed")
+
+    def _remaining(self) -> float:
+        if self._parent_budget is not None:
+            return min(
+                self._parent_budget.check(), self._owner._budget(self._deadline_at)
+            )
+        return self._owner._budget(self._deadline_at)
+
+    @contextmanager
+    def _scope(self) -> Iterator[Callable[[], None]]:
+        self._require()
+        with (
+            _bind_owned_closure_budget(self._budget),
+            metadata_operation_budget(self._remaining, self._owner._expired),
+            self._owner.read_operation() as seal,
+        ):
+            yield seal
+
+    def _load(self) -> tuple[SignedFiscalDisplayDecisionV2, ArtifactPublicationV1, str]:
+        with self._scope() as seal:
+            reader = FiscalArtifactRead(self._owner._read_artifacts, self._remaining)
+            signed = self._owner._load(reader, self._decision_ref)
+            if signed.body.command.request.candidate_ref != self._candidate_ref:
+                raise _invalid("display read candidate differs from exact decision")
+            configuration = self._owner._configuration_digest(
+                signed.body.command.request
+            )
+            publication = ArtifactPublicationV1(
+                artifact=reader.get(self._decision_ref.artifact_id), wrote=False
+            )
+            reader.check_current()
+            seal()
+        self._require()
+        self._remaining()
+        return signed, publication, configuration
+
+    def _finish(self, candidate: CurrentFiscalCandidate) -> CurrentFiscalDisplay:
+        with self._scope() as seal:
+            result = self._owner._finish(
+                self._signed,
+                self._publication,
+                candidate=candidate,
+                configuration=self._configuration,
+                deadline_at=self._deadline_at,
+            )
+            seal()
+        self._require()
+        self._remaining()
+        return deepcopy(result)
+
+    def current(self) -> CurrentFiscalDisplay:
+        self._require()
+        try:
+            candidate = self._candidate.current()
+            return Context().run(self._finish, candidate)
+        except BaseException as error:
+            self.abort(error)
+            raise
+
+    def complete(self) -> CurrentFiscalDisplay:
+        self._require()
+        try:
+            candidate = self._candidate.complete()
+            result = Context().run(self._finish, candidate)
+        except BaseException as error:
+            self.abort(error)
+            raise
+        self._closed = True
+        return result
+
+    def abort(self, error: BaseException) -> None:
+        if self._actor != _candidate_actor():
+            raise _invalid("display observation belongs to another execution")
+        self._closed = True
+        self._candidate.abort(error)

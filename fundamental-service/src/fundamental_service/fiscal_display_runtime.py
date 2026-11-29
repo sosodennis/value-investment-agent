@@ -346,6 +346,7 @@ class FiscalDisplayRuntime:
                         candidates=self.candidates,
                         artifacts=self.artifacts,
                         read_artifacts=self._read_artifacts,
+                        read_operation=self._read_artifacts.scoped_read_operation,
                         history=self.history,
                         authorities=FiscalAuthorityOwner(
                             artifacts=self._read_artifacts,
@@ -477,6 +478,7 @@ def build_fiscal_display_reader(
         candidates=candidates,
         artifacts=readonly,
         read_artifacts=readonly,
+        read_operation=readonly.scoped_read_operation,
         history=history,
         authorities=FiscalAuthorityOwner(
             artifacts=readonly, history=history, deployment=deployment

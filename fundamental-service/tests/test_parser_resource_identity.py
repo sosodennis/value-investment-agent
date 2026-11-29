@@ -770,8 +770,9 @@ def test_readonly_cut_refuses_persistent_changed_bytes(readonly_resources, when)
     assert owner._state.observations == {}
 
 
-def test_readonly_terminal_freshly_opens_and_seals_all_lifetime_anchors(
-    readonly_resources,
+@pytest.mark.parametrize("terminal", (False, True))
+def test_readonly_cut_freshly_opens_and_seals_all_lifetime_anchors(
+    readonly_resources, terminal
 ):
     c = readonly_resources
     other = c.profile.model_copy(update={"profile_id": "terminal-only"})
@@ -782,7 +783,7 @@ def test_readonly_terminal_freshly_opens_and_seals_all_lifetime_anchors(
             c.request()
             completion.seal()
         c.reads.clear()
-        with owner.current_cut(terminal=True) as completion:
+        with owner.current_cut(terminal=terminal) as completion:
             c.request(profile=other)
             completion.seal()
         assert Counter(item.profile_json for item in c.reads) == {
@@ -790,6 +791,10 @@ def test_readonly_terminal_freshly_opens_and_seals_all_lifetime_anchors(
             c.identity.canonical_bytes(other.model_dump(mode="json")): 2,
         }
         assert owner._state.high_water_keys == 2
+
+        if not terminal:
+            with owner.current_cut(terminal=True) as completion:
+                completion.seal()
 
 
 @pytest.mark.parametrize("missing", ("build", "attestation"))
@@ -1045,8 +1050,9 @@ def test_physical_pass_shares_v18_v31_trees_without_changing_payloads(
                 assert opened[bindings[-1].path] == 4
 
 
-def test_physical_pass_terminal_union_reads_unseen_components(
-    readonly_resources, monkeypatch
+@pytest.mark.parametrize("terminal", (False, True))
+def test_physical_pass_cut_union_reads_unseen_components(
+    readonly_resources, monkeypatch, terminal
 ):
     c = readonly_resources
     identity = c.identity
@@ -1070,13 +1076,17 @@ def test_physical_pass_terminal_union_reads_unseen_components(
             c.request(profile=other)
             completion.seal()
         opened.clear()
-        with owner.current_cut(terminal=True) as completion:
+        with owner.current_cut(terminal=terminal) as completion:
             c.request()
             assert opened[alternate] == 0
             completion.seal()
         assert opened[alternate] == 2
         assert opened[c.rules] == 2
         assert opened[c.arguments["taxonomy_cache_dir"] / "content"] == 2
+
+        if not terminal:
+            with owner.current_cut(terminal=True) as completion:
+                completion.seal()
 
 
 @pytest.mark.parametrize("binding", ("role", "alias", "namespace"))
@@ -1199,3 +1209,53 @@ def test_physical_pass_refuses_revoked_handle_and_preserves_primary_error(
     with pytest.raises(IncompleteParserClosure, match="not current"):
         stale.tree(descriptor, descriptor.trees[0], 0)
     assert identity._RESOURCE_OPERATION.get() is None
+
+
+@pytest.mark.parametrize("terminal", (False, True))
+def test_readonly_cut_refuses_changed_unseen_lifetime_resource(
+    readonly_resources, terminal
+):
+    c = readonly_resources
+    with pytest.raises(IncompleteParserClosure, match="bytes changed"):
+        with c.identity._CurrentParserResourceOperation(
+            lambda: 60.0, lambda: None
+        ) as owner:
+            with owner.current_cut(terminal=False) as completion:
+                c.request()
+                completion.seal()
+            c.rules.write_bytes(b"changed before next empty cut")
+            with owner.current_cut(terminal=terminal) as completion:
+                completion.seal()
+    assert c.identity._RESOURCE_OPERATION.get() is None
+
+
+@pytest.mark.parametrize("action", ("seal", "exit-open", "exit-sealed"))
+def test_readonly_foreign_seal_and_exit_leave_original_owner_usable(
+    readonly_resources, action
+):
+    import asyncio
+
+    c = readonly_resources
+
+    async def foreign(completion):
+        with pytest.raises(IncompleteParserClosure, match="another execution"):
+            if action == "seal":
+                completion.seal()
+            else:
+                completion.__exit__(None, None, None)
+
+    async def run():
+        with c.identity._CurrentParserResourceOperation(
+            lambda: 60.0, lambda: None
+        ) as owner:
+            with owner.current_cut(terminal=True) as completion:
+                expected = c.request()
+                if action == "exit-sealed":
+                    completion.seal()
+                await asyncio.create_task(foreign(completion))
+                if action != "exit-sealed":
+                    assert c.request() == expected
+                    completion.seal()
+
+    asyncio.run(run())
+    assert c.identity._RESOURCE_OPERATION.get() is None

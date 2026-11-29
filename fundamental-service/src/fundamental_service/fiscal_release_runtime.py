@@ -6,6 +6,7 @@ import re
 import stat
 from datetime import UTC, datetime
 from pathlib import Path
+from contextvars import Context
 from dataclasses import dataclass
 from typing import Literal
 from collections.abc import Iterator
@@ -37,6 +38,7 @@ from .fiscal_preparation_runtime import (
     build_fiscal_candidate_runtime,
     configured_fiscal_candidate_runtime,
 )
+from .fiscal_source_closure import FiscalClosureReadBudget, _bind_owned_closure_budget
 from .fiscal_release_contracts import (
     FiscalPublishV2,
     FiscalReleaseCandidateReceiptV2,
@@ -57,6 +59,7 @@ from .metadata import (
     PostgresSnapshotRepository,
     PostgresCanonicalFactRepository,
     metadata_operation_budget,
+    _metadata_budget,
 )
 from .serialization import canonical_bytes, sha256_digest
 from .snapshots import SnapshotError
@@ -250,11 +253,31 @@ class _FiscalReadonlyCanary:
         *,
         deadline_at: datetime,
     ) -> _CompletedFiscalReplay:
-        with _readonly_canary_reader(self, deadline_at=deadline_at) as reader:
-            completed = reader._replay_candidate_canary(
-                manifest, checks_ref, deadline_at=deadline_at
-            )
-        return completed
+        parent_budget = _metadata_budget.get()
+
+        def remaining() -> float:
+            own = (deadline_at - datetime.now(UTC)).total_seconds()
+            return min(own, parent_budget.check()) if parent_budget else own
+
+        def execute() -> _CompletedFiscalReplay:
+            with (
+                _bind_owned_closure_budget(FiscalClosureReadBudget()),
+                metadata_operation_budget(
+                    remaining,
+                    lambda: SnapshotError(
+                        "REQUEST_DEADLINE_EXCEEDED",
+                        "readonly fiscal canary deadline expired",
+                        retryable=True,
+                    ),
+                ),
+                _readonly_canary_reader(self, deadline_at=deadline_at) as reader,
+            ):
+                completed = reader._replay_current_canary(
+                    manifest, checks_ref, deadline_at=deadline_at
+                )
+            return completed
+
+        return Context().run(execute)
 
 
 class _RetainedCanaryAdapter(SecEdgarSourceAdapter):

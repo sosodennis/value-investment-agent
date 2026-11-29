@@ -138,6 +138,7 @@ def synthetic_workflow_canary_configuration(path, reader, monkeypatch):
 def test_registry_candidate_display_release_canary_activate_both_frequencies_and_revoke(
     release,
     tmp_path,
+    monkeypatch,
 ):
     display, current, service, reader = release
     timings = []
@@ -158,9 +159,36 @@ def test_registry_candidate_display_release_canary_activate_both_frequencies_and
     approved = FiscalPublishV2(
         candidate_ref=current.candidate.reference, decision_ref=current.reference
     )
-    receipt = operation(
-        "publish", lambda limit: service.publish(approved, deadline_at=limit)
+    from fundamental_service.fiscal_candidate_preparation import _CANDIDATE_OPERATION
+    from fundamental_service.fiscal_source_closure import (
+        FiscalClosureReadBudget,
+        _CLOSURE_BUDGET,
+        _bind_owned_closure_budget,
     )
+    from fundamental_service.metadata import _SCOPED_ARTIFACT_READS
+
+    writer_budget = FiscalClosureReadBudget()
+    original_replay = service.canary_reader._replay_current_canary
+
+    def independent_replay(*args, **kwargs):
+        assert _CANDIDATE_OPERATION.get() is None
+        assert not _SCOPED_ARTIFACT_READS.get()
+        assert _CLOSURE_BUDGET.get() is not writer_budget
+        metadata_before = dict(writer_budget._items)
+        sources_before = dict(writer_budget._source_items)
+        completed = original_replay(*args, **kwargs)
+        assert writer_budget._items == metadata_before
+        assert writer_budget._source_items == sources_before
+        return completed
+
+    monkeypatch.setattr(
+        service.canary_reader, "_replay_current_canary", independent_replay
+    )
+    with _bind_owned_closure_budget(writer_budget):
+        receipt = operation(
+            "publish", lambda limit: service.publish(approved, deadline_at=limit)
+        )
+        assert _CLOSURE_BUDGET.get() is writer_budget
     assert receipt.wrote
     command = DataReleaseActivationCommandV1(
         profile_id=receipt.profile_id,
@@ -358,7 +386,9 @@ def test_retry_canary_tamper_and_purpose_scope_boundaries(published, monkeypatch
     new_configuration = ["generation-one"]
     reader.configuration_digest = lambda: new_configuration[0]
     with pytest.raises(SnapshotError, match="configuration"):
-        with reader._open_pinned(receipt.manifest_digest, deadline_at=deadline()):
+        with reader._open_closed_pinned(
+            receipt.manifest_digest, deadline_at=deadline()
+        ):
             new_configuration[0] = "generation-two"
 
 
@@ -622,11 +652,11 @@ def test_same_transaction_activation_blocks_metadata_writer_then_current_refuses
     from fundamental_service.data_releases import DataReleaseError
 
     display, _, _, reader, receipt = published
-    with reader._open_pinned(
-        receipt.manifest_digest, deadline_at=deadline()
-    ) as operation:
-        observation = operation.observation
-        snapshot = operation._complete()
+    completed = reader._consume_pinned(
+        receipt.manifest_digest, consume=lambda view: None, deadline_at=deadline()
+    )
+    observation = completed.terminal_observation
+    snapshot = completed.activation_observation
     locked, release_lock, writer_started = Event(), Event(), Event()
     original = PostgresFiscalAdmissionHistory.validate_activation
 
@@ -716,10 +746,10 @@ def test_pointer_wait_crosses_expiry_without_activation(published):
         finally:
             await connection.close()
 
-    with reader._open_pinned(
-        receipt.manifest_digest, deadline_at=deadline()
-    ) as operation:
-        snapshot = operation._complete()
+    completed = reader._consume_pinned(
+        receipt.manifest_digest, consume=lambda view: None, deadline_at=deadline()
+    )
+    snapshot = completed.activation_observation
     locked, unlock = Event(), Event()
     with ThreadPoolExecutor(max_workers=2) as pool:
         holder = pool.submit(asyncio.run, initialize_and_lock(locked, unlock))
@@ -1073,10 +1103,10 @@ def test_same_transaction_revoke_writer_waits_and_old_observation_refuses(
     )
 
     display, current, _, reader, receipt = published
-    with reader._open_pinned(
-        receipt.manifest_digest, deadline_at=deadline()
-    ) as operation:
-        snapshot = operation._complete()
+    completed = reader._consume_pinned(
+        receipt.manifest_digest, consume=lambda view: None, deadline_at=deadline()
+    )
+    snapshot = completed.activation_observation
     stream_id = (
         "control:display-decision:"
         + current.decision.body.command.request.locator_digest
@@ -1152,10 +1182,10 @@ def test_recovery_table_fence_waits_for_same_transaction_activation(
     from fundamental_service.persistence_recovery import _lock, _installed_tables
 
     display, _, _, reader, receipt = published
-    with reader._open_pinned(
-        receipt.manifest_digest, deadline_at=deadline()
-    ) as operation:
-        snapshot = operation._complete()
+    completed = reader._consume_pinned(
+        receipt.manifest_digest, consume=lambda view: None, deadline_at=deadline()
+    )
+    snapshot = completed.activation_observation
     locked, unlock, recovery_started = Event(), Event(), Event()
     original = PostgresFiscalAdmissionHistory.validate_activation
 
@@ -1308,3 +1338,242 @@ def test_crash_retry_keeps_first_signed_bytes_and_unknown_outcome_refuses(
         resumed = service.publish(approved, deadline_at=deadline())
         assert resumed.manifest_digest == observation.manifest.manifest_digest
         assert display.env.store.read(identity) == original
+
+
+def test_closed_release_cuts_own_metadata_scopes_and_restore_ambient_context(
+    release,
+    monkeypatch,
+):
+    from contextlib import contextmanager
+    from fundamental_service.fiscal_candidate_preparation import _CANDIDATE_OPERATION
+    from fundamental_service.fiscal_source_closure import (
+        FiscalClosureReadBudget,
+        _CLOSURE_BUDGET,
+        _bind_owned_closure_budget,
+    )
+    from fundamental_service.fiscal_releases import _ReleasePublicationRead
+    from fundamental_service.metadata import _SCOPED_ARTIFACT_READS
+
+    _, current, _, reader = release
+    approved = FiscalPublishV2(
+        candidate_ref=current.candidate.reference, decision_ref=current.reference
+    )
+    display = reader.display
+    candidate = display.candidates.preparation
+    completed_scopes = []
+
+    def owned_scope(owner, name):
+        original = owner.read_operation
+
+        @contextmanager
+        def open_owned():
+            assert not _SCOPED_ARTIFACT_READS.get()
+            with original() as seal:
+                active = _SCOPED_ARTIFACT_READS.get()
+                assert active
+                yield seal
+                assert all(scope.sealed for scope in active.values())
+            assert not _SCOPED_ARTIFACT_READS.get()
+            completed_scopes.append(name)
+
+        monkeypatch.setattr(owner, "read_operation", open_owned)
+
+    owned_scope(candidate, "candidate")
+    owned_scope(display, "display")
+    owned_scope(reader, "release")
+    parent = FiscalClosureReadBudget()
+    ambient_candidate = _CANDIDATE_OPERATION.get()
+    with _bind_owned_closure_budget(parent):
+        publication = _ReleasePublicationRead(reader, approved, deadline())
+        assert publication.budget is parent
+
+        def consume(observation):
+            first = observation.current()
+            assert _CANDIDATE_OPERATION.get() is ambient_candidate
+            assert _CLOSURE_BUDGET.get() is parent
+            assert not _SCOPED_ARTIFACT_READS.get()
+            publication.initial(first)
+            publication.finish(first)
+            assert completed_scopes[-3:] == ["display", "release", "release"]
+            return first.candidate.content
+
+        value, terminal = display.consume_current(
+            approved.decision_ref,
+            approved.candidate_ref,
+            consume=consume,
+            budget=parent,
+            deadline_at=publication.deadline_at,
+        )
+        final, activation = publication.finish(terminal)
+        assert value == current.candidate.content == final.display.candidate.content
+        assert activation.epoch == final.epoch
+        assert completed_scopes[-3:] == ["candidate", "display", "release"]
+        assert _CANDIDATE_OPERATION.get() is ambient_candidate
+        assert _CLOSURE_BUDGET.get() is parent
+        assert not _SCOPED_ARTIFACT_READS.get()
+
+
+def test_closed_pinned_rechecks_durable_pair_after_consumer(published, monkeypatch):
+    display, _, _, reader, receipt = published
+    original = display.env.metadata.get_data_release_manifest
+    with pytest.raises(SnapshotError, match="unavailable"):
+        with reader._open_closed_pinned(
+            receipt.manifest_digest, deadline_at=deadline()
+        ):
+            monkeypatch.setattr(
+                display.env.metadata, "get_data_release_manifest", lambda digest: None
+            )
+    monkeypatch.setattr(display.env.metadata, "get_data_release_manifest", original)
+    assert (
+        reader.pinned(receipt.manifest_digest, deadline_at=deadline())[
+            0
+        ].manifest_digest
+        == receipt.manifest_digest
+    )
+
+
+def test_closed_pinned_terminal_checks_consumer_artifact_union(published):
+    from fundamental_service.serialization import canonical_bytes
+
+    display, _, _, reader, receipt = published
+    identity = "synthetic-postwrite-consumer-union"
+    record = display.env.store.put_with_receipt(
+        identity, {"value": "retained"}
+    ).artifact
+    PostgresFiscalAdmissionHistory(display.env.metadata).checkpoint(
+        (record,), deadline_at=deadline()
+    )
+    original = display.env.store._content.get(
+        record.content_hash, media_type=record.media_type
+    )
+
+    def consume(view):
+        assert view.read_value(lambda artifacts: artifacts.read(identity)) == original
+        path = display.env.store._content._filesystem._path(
+            record.content_hash, record.media_type
+        )
+        path.write_bytes(canonical_bytes({"value": "changed"}))
+        return "must not escape"
+
+    with pytest.raises(SnapshotError):
+        reader._consume_pinned(
+            receipt.manifest_digest, consume=consume, deadline_at=deadline()
+        )
+
+
+def test_closed_pinned_source_document_read_is_owned_and_terminal_checked(
+    published, monkeypatch
+):
+    from fundamental_service.metadata import _SCOPED_ARTIFACT_READS
+
+    display, _, _, reader, receipt = published
+    manifest = display.env.metadata.get_data_release_manifest(receipt.manifest_digest)
+    original = reader._source_document
+    observed_documents = []
+
+    def source_document(scope, document, artifacts):
+        assert _SCOPED_ARTIFACT_READS.get()
+        result = original(scope, document, artifacts)
+        observed_documents.append(document.source_validation_ref)
+        return result
+
+    monkeypatch.setattr(reader, "_source_document", source_document)
+    result = reader.read(
+        FiscalReadRequestV2(
+            manifest_digest=receipt.manifest_digest,
+            scope=manifest.scope,
+            cutoff_at=manifest.cutoff_at,
+            frequency="quarter",
+        ),
+        deadline_at=deadline(),
+    )
+    assert {reference.artifact_id for reference in observed_documents} == {
+        use.source_validation_ref.artifact_id for use in result.evidence.source_uses
+    }
+    assert len(result.rows) == 25
+
+
+@pytest.mark.parametrize("changed", ("pair", "source", "report"))
+def test_publication_yield_rechecks_durable_pair_and_live_consumed_closure(
+    release, monkeypatch, changed
+):
+    display, current, service, _ = release
+    approved = FiscalPublishV2(
+        candidate_ref=current.candidate.reference, decision_ref=current.reference
+    )
+    result = None
+    provisional_seen = False
+    with pytest.raises(SnapshotError):
+        with service.open_publication(approved, deadline_at=deadline()) as receipt:
+            provisional_seen = True
+            if changed == "pair":
+                monkeypatch.setattr(
+                    display.env.metadata,
+                    "get_data_release_manifest",
+                    lambda digest: None,
+                )
+            else:
+                if changed == "report":
+                    record = display.env.store.get(receipt.canary_ref.artifact_id)
+                else:
+                    source = current.candidate.content.source_uses[0]
+                    record = display.env.store.get(
+                        source.scope.source_validation_ref.artifact_id
+                    )
+                path = display.env.store._content._filesystem._path(
+                    record.content_hash, record.media_type
+                )
+                path.write_bytes(b"changed after provisional receipt")
+        result = receipt
+    assert provisional_seen
+    assert result is None
+
+
+@pytest.mark.parametrize("cut", ("consumer", "terminal"))
+def test_publication_cleanup_never_masks_primary_or_returns_provisional_receipt(
+    release, monkeypatch, cut
+):
+    _, current, service, reader = release
+    approved = FiscalPublishV2(
+        candidate_ref=current.candidate.reference, decision_ref=current.reference
+    )
+    original_open = reader.display._new_closed_release_read
+    primary = RuntimeError("original publication failure")
+    cleanup_completed = []
+    publication_owner = []
+
+    def open_owned(*args, **kwargs):
+        observation = original_open(*args, **kwargs)
+        if publication_owner:
+            return observation
+        publication_owner.append(observation)
+        original_abort = observation.abort
+        original_complete = observation.complete
+
+        def abort(error):
+            original_abort(error)
+            cleanup_completed.append(True)
+            raise RuntimeError("secondary cleanup failure")
+
+        def complete():
+            original_complete()
+            raise primary
+
+        monkeypatch.setattr(observation, "abort", abort)
+        if cut == "terminal":
+            monkeypatch.setattr(observation, "complete", complete)
+        return observation
+
+    monkeypatch.setattr(reader.display, "_new_closed_release_read", open_owned)
+    result = None
+    provisional_seen = False
+    with pytest.raises(RuntimeError) as caught:
+        with service.open_publication(approved, deadline_at=deadline()) as receipt:
+            provisional_seen = True
+            if cut == "consumer":
+                raise primary
+        result = receipt
+    assert caught.value is primary
+    assert provisional_seen
+    assert cleanup_completed
+    assert result is None

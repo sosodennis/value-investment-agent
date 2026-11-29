@@ -785,3 +785,169 @@ def test_wrong_fiscal_year_start_has_no_primary_ytd_proof(tmp_path, monkeypatch)
             deadline_at=_deadline(),
             publish=True,
         )
+
+
+@pytest.mark.parametrize("mutation", [None, "absence", "body", "content"])
+def test_actual_only_commitments_survive_independent_derivation(tmp_path, mutation):
+    from fundamental_service.fiscal_source_closure import (
+        FiscalSourceContentRead,
+        fiscal_closure_read_operation,
+    )
+
+    builder, discovery, bindings, _, _ = _case(tmp_path, "aapl-historical")
+    limit = _deadline()
+    with fiscal_closure_read_operation():
+        with builder._open_materialization(
+            discovery,
+            security_id="AAPL",
+            classification_bindings=bindings,
+            deadline_at=limit,
+            publish=True,
+        ) as actual:
+            extra = builder.artifacts.put("actual-only-body", {"value": 1})
+            actual.reader.read(extra.artifact_id)
+            actual.reader.expect("actual-only-absence", None)
+            extra_content = FilesystemContentStore(tmp_path / "actual-only-content")
+            content_hash = extra_content.put(
+                b"actual-only-content", media_type="application/octet-stream"
+            )
+            content_read = FiscalSourceContentRead(extra_content, lambda: None)
+            content_read.get(content_hash, media_type="application/octet-stream")
+            actual.discovery_content_readsets = (
+                *actual.discovery_content_readsets,
+                content_read.readset,
+            )
+            baseline = actual._actual_derivation_input()
+            assert baseline.image is not actual.image
+            with builder._derive_current_materialization(
+                baseline.image.content, deadline_at=limit
+            ) as derived:
+                assert derived.reader is not actual.reader
+                derived._bind_actual_input(baseline)
+                if mutation == "absence":
+                    builder.artifacts.put("actual-only-absence", {"value": 2})
+                elif mutation == "body":
+                    builder.artifacts._artifact_path(
+                        extra.content_hash, extra.media_type
+                    ).write_bytes(b"corrupt")
+                elif mutation == "content":
+                    extra_content._path(
+                        content_hash, "application/octet-stream"
+                    ).write_bytes(b"corrupt")
+                if mutation is not None:
+                    with pytest.raises(SnapshotError):
+                        derived.current()
+                else:
+                    independently_read = derived.current()
+                    actual._require_actual_input(baseline)
+                    assert independently_read.content == baseline.image.content
+                    assert independently_read.projection == baseline.image.projection
+                    assert independently_read.correctness == baseline.image.correctness
+                    assert_frozen_candidate_projection(
+                        independently_read, "aapl-historical"
+                    )
+
+
+@pytest.mark.parametrize("mutation", ["closed", "reader", "owner", "actor", "image"])
+def test_actual_derivation_input_cannot_outlive_its_owner(
+    tmp_path, monkeypatch, mutation
+):
+    from dataclasses import replace
+
+    import fundamental_service.fiscal_projection_builder as module
+
+    builder, discovery, bindings, _, _ = _case(tmp_path, "aapl-historical")
+    with builder._open_materialization(
+        discovery,
+        security_id="AAPL",
+        classification_bindings=bindings,
+        deadline_at=_deadline(),
+        publish=True,
+    ) as actual:
+        baseline = actual._actual_derivation_input()
+        if mutation == "closed":
+            actual.close()
+        elif mutation == "reader":
+            actual.reader = actual.reader.for_consumer()
+        elif mutation == "owner":
+            monkeypatch.setattr(builder, "clock", lambda: datetime.now(UTC))
+        elif mutation == "actor":
+            monkeypatch.setattr(module, "_materialization_actor", lambda: ("other",))
+        else:
+            actual.image = replace(actual.image, source_evidence=())
+        with pytest.raises(SnapshotError):
+            actual._require_actual_input(baseline)
+
+
+def test_source_evidence_comparison_normalizes_only_metadata_and_head_order(tmp_path):
+    from dataclasses import replace
+
+    from fundamental_service.fiscal_admission_history import FiscalHistoryHeadV1
+    from fundamental_service.fiscal_candidate_contracts import VerifiedFiscalActivity
+    from fundamental_service.fiscal_candidate_preparation import _same_source_evidence
+    from fundamental_service.replay import ArtifactRecordV1
+
+    builder, discovery, bindings, _, _ = _case(tmp_path, "msft-historical")
+    materialized = _materialize(
+        builder,
+        discovery,
+        security_id="MSFT",
+        classification_bindings=bindings,
+        deadline_at=_deadline(),
+        publish=True,
+    )
+    classified = next(
+        proof
+        for proof in materialized.source_evidence
+        if isinstance(proof, VerifiedClassifiedCandidateSource)
+    )
+    now = datetime.now(UTC)
+    first = ArtifactRecordV1(artifact_id="synthetic-first", content_hash="1" * 64)
+    second = ArtifactRecordV1(artifact_id="synthetic-second", content_hash="2" * 64)
+    head = FiscalHistoryHeadV1(
+        stream_id="synthetic-first-stream",
+        stream_kind="control",
+        subject_id="synthetic-subject",
+        sequence=1,
+        event_digest="3" * 64,
+        recorded_at=now,
+    )
+    other_head = head.model_copy(update={"stream_id": "synthetic-second-stream"})
+    activity = VerifiedFiscalActivity(
+        "source_classification",
+        "synthetic-authority",
+        "synthetic-principal",
+        "machine",
+        "synthetic-key",
+        None,
+        (),
+        (),
+    )
+    proof = replace(
+        classified,
+        consumed_metadata=(first, second),
+        history_heads=(head, other_head),
+        activities=(activity,),
+        expires_at=(now + timedelta(minutes=5),),
+    )
+    reordered = replace(
+        proof,
+        consumed_metadata=(second, first, first),
+        history_heads=(other_head, head, head),
+    )
+    assert _same_source_evidence((proof,), (reordered,))
+    assert _same_source_evidence((reordered,), (proof,))
+    for changed in (
+        replace(
+            proof,
+            consumed_metadata=(first, first.model_copy(update={"status": "stale"})),
+        ),
+        replace(proof, history_heads=(head, head.model_copy(update={"sequence": 2}))),
+    ):
+        with pytest.raises(SnapshotError, match="conflicting"):
+            _same_source_evidence((proof,), (changed,))
+    for changed in (
+        replace(proof, activities=(replace(activity, principal_id="other-principal"),)),
+        replace(proof, expires_at=(now + timedelta(minutes=6),)),
+    ):
+        assert not _same_source_evidence((proof,), (changed,))

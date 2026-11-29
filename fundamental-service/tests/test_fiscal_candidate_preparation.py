@@ -135,6 +135,48 @@ def test_real_factory_prepares_reads_retries_and_refuses_nonfirst_source(
     assert env.store.read(first.reference.artifact_id) == original
 
 
+def test_prepare_refuses_independent_correctness_mismatch_before_signing(
+    prepared_runtime, monkeypatch
+):
+    from dataclasses import replace
+
+    from fundamental_service.fiscal_projection_builder import (
+        _CurrentMaterializationRead,
+    )
+
+    env, _, _, builder, command, _ = prepared_runtime
+    current = _CurrentMaterializationRead.current
+    observations = []
+
+    def mismatched(read):
+        image = current(read)
+        observations.append(image)
+        return replace(
+            image,
+            correctness=image.correctness.model_copy(
+                update={"candidate_content_digest": "0" * 64}
+            ),
+        )
+
+    class NoSigningCapability:
+        def public_key(self):
+            return env.preparer_key.public_key()
+
+        def sign(self, message):
+            raise AssertionError("mismatched independent image reached signing")
+
+    monkeypatch.setattr(_CurrentMaterializationRead, "current", mismatched)
+    monkeypatch.setattr(builder.preparation, "_private_key", NoSigningCapability)
+    with pytest.raises(
+        SnapshotError, match="full actual consumption differs"
+    ) as caught:
+        builder.prepare(command, deadline_at=deadline())
+    assert caught.value.code == "FISCAL_CANDIDATE_INVALID"
+    assert len(observations) == 1
+    with pytest.raises(SnapshotError):
+        env.store.get(command.artifact_id("fiscal-candidate-signing-intent-v2"))
+
+
 @pytest.mark.parametrize("retry", (False, True))
 def test_candidate_prepare_rechecks_resource_bytes_after_owner_writes(
     prepared_runtime, tmp_path, monkeypatch, retry
@@ -1528,3 +1570,85 @@ def test_live_candidate_rechecks_consumed_mapping_body(prepared_runtime):
         builder.verify_candidate(first.reference, deadline_at=deadline()).content
         == first.content
     )
+
+
+def test_closed_release_candidate_retains_current_sources_without_ambient_binding(
+    prepared_runtime,
+):
+    from concurrent.futures import ThreadPoolExecutor
+    from fundamental_service.fiscal_candidate_preparation import _CANDIDATE_OPERATION
+    from fundamental_service.fiscal_source_closure import (
+        FiscalArtifactRead,
+        FiscalClosureReadBudget,
+        _CLOSURE_BUDGET,
+        _bind_owned_closure_budget,
+    )
+
+    _, _, _, builder, command, _ = prepared_runtime
+    first = builder.prepare(command, deadline_at=deadline())
+    budget = FiscalClosureReadBudget()
+    lifetime = builder._open_release_candidate(
+        first.reference, deadline_at=deadline(), budget=budget
+    )
+    ambient_candidate, ambient_budget = (
+        _CANDIDATE_OPERATION.get(),
+        _CLOSURE_BUDGET.get(),
+    )
+    current = lifetime.current()
+    assert current.content == first.content
+    assert _CANDIDATE_OPERATION.get() is ambient_candidate
+    assert _CLOSURE_BUDGET.get() is ambient_budget
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        with pytest.raises(SnapshotError, match="another execution"):
+            pool.submit(lifetime.abort, RuntimeError("foreign abort")).result()
+    terminal = lifetime.complete()
+    assert terminal.content == first.content
+    assert _CANDIDATE_OPERATION.get() is ambient_candidate
+    assert _CLOSURE_BUDGET.get() is ambient_budget
+    with _bind_owned_closure_budget(budget):
+        reader = FiscalArtifactRead(builder.read_artifacts, lambda: 60)
+        reader.enroll(terminal.artifact_readset)
+        reader.check_current()
+    with _bind_owned_closure_budget(FiscalClosureReadBudget()):
+        reader = FiscalArtifactRead(builder.read_artifacts, lambda: 60)
+        with pytest.raises(SnapshotError):
+            reader.enroll(terminal.artifact_readset)
+    with pytest.raises(SnapshotError):
+        lifetime.current()
+
+
+def test_closed_release_candidate_cleanup_failure_discards_result(prepared_runtime):
+    from fundamental_service.fiscal_candidate_preparation import _CANDIDATE_OPERATION
+    from fundamental_service.fiscal_source_closure import FiscalClosureReadBudget
+
+    _, _, _, builder, command, _ = prepared_runtime
+    first = builder.prepare(command, deadline_at=deadline())
+    lifetime = builder._open_release_candidate(
+        first.reference, deadline_at=deadline(), budget=FiscalClosureReadBudget()
+    )
+    ambient = _CANDIDATE_OPERATION.get()
+    assert lifetime.current().content == first.content
+
+    def fail_cleanup():
+        raise RuntimeError("closed root cleanup failed")
+
+    lifetime._root.callback(fail_cleanup)
+    with pytest.raises(RuntimeError, match="closed root cleanup failed"):
+        lifetime.complete()
+    assert _CANDIDATE_OPERATION.get() is ambient
+    with pytest.raises(SnapshotError, match="did not complete"):
+        _ = lifetime._session.completed
+    with pytest.raises(SnapshotError):
+        lifetime.current()
+
+
+def test_closed_replay_preserves_shorter_parent_metadata_deadline(prepared_runtime):
+    from fundamental_service.metadata import metadata_operation_budget
+
+    _, _, _, builder, command, _ = prepared_runtime
+    first = builder.prepare(command, deadline_at=deadline())
+    parent_error = SnapshotError("PARENT_EXPIRED", "original parent expired")
+    with metadata_operation_budget(lambda: -1, lambda: parent_error):
+        with pytest.raises(SnapshotError) as refused:
+            builder.replay_candidate(first.reference, deadline_at=deadline())
+    assert refused.value is parent_error

@@ -6,8 +6,9 @@ import json
 import multiprocessing
 import os
 import time
-from contextvars import ContextVar
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from contextlib import nullcontext
+from contextvars import ContextVar
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from email.message import Message
@@ -1749,25 +1750,34 @@ def _bounded_artifact_read(store, identity, maximum_bytes, checked):
 
 
 @pytest.mark.parametrize("checked", (False, True))
+@pytest.mark.parametrize("active_scope", (False, True))
 def test_bounded_artifact_rechecks_actual_bytes_and_never_repairs_registration(
-    metadata: PostgresMetadataStore, tmp_path: Path, checked: bool
+    metadata: PostgresMetadataStore,
+    tmp_path: Path,
+    checked: bool,
+    active_scope: bool,
 ):
     content = PostgresContentStore(tmp_path / "content", metadata)
     artifacts = PostgresArtifactStore(metadata, content)
     raw = canonical_bytes({"retained": uuid4().hex})
     record = artifacts.put_bytes_with_receipt(uuid4().hex, raw).artifact
     readonly = artifacts.as_read_only()
-    for store in (artifacts, readonly):
-        assert (
-            _bounded_artifact_read(store, record.artifact_id, len(raw), checked) == raw
-        )
+    stores = (readonly,) if active_scope else (artifacts, readonly)
+    for store in stores:
+        with store.scoped_read_operation() if active_scope else nullcontext():
+            assert (
+                _bounded_artifact_read(store, record.artifact_id, len(raw), checked)
+                == raw
+            )
         with pytest.raises(SnapshotError) as overflow:
-            _bounded_artifact_read(store, record.artifact_id, len(raw) - 1, checked)
+            with store.scoped_read_operation() if active_scope else nullcontext():
+                _bounded_artifact_read(store, record.artifact_id, len(raw) - 1, checked)
         assert overflow.value.code == "FISCAL_CLOSURE_LIMIT"
     path = content._filesystem._path(record.content_hash, record.media_type)
     path.write_bytes(b"x" * len(raw))
     with pytest.raises(SnapshotError) as corrupt:
-        _bounded_artifact_read(readonly, record.artifact_id, len(raw), checked)
+        with readonly.scoped_read_operation() if active_scope else nullcontext():
+            _bounded_artifact_read(readonly, record.artifact_id, len(raw), checked)
     assert corrupt.value.code == "SOURCE_HASH_MISMATCH"
     path.write_bytes(raw)
     _change_artifact_metadata(
@@ -1776,9 +1786,10 @@ def test_bounded_artifact_rechecks_actual_bytes_and_never_repairs_registration(
         "WHERE content_hash=:hash AND media_type=:media",
         {"hash": record.content_hash, "media": record.media_type},
     )
-    for store in (artifacts, readonly):
+    for store in stores:
         with pytest.raises(SnapshotError) as missing:
-            _bounded_artifact_read(store, record.artifact_id, len(raw), checked)
+            with store.scoped_read_operation() if active_scope else nullcontext():
+                _bounded_artifact_read(store, record.artifact_id, len(raw), checked)
         assert missing.value.code == "CONTENT_REGISTRATION_UNAVAILABLE"
     with pytest.raises(SnapshotError) as still_missing:
         metadata.content_byte_length(record.content_hash, media_type=record.media_type)
@@ -1788,6 +1799,7 @@ def test_bounded_artifact_rechecks_actual_bytes_and_never_repairs_registration(
 @pytest.mark.parametrize("artifact_change", ("missing", "different-pair"))
 @pytest.mark.parametrize("registration_missing", (False, True))
 @pytest.mark.parametrize("checked", (False, True))
+@pytest.mark.parametrize("active_scope", (False, True))
 def test_bounded_artifact_after_observes_original_pair_even_if_artifact_changes(
     metadata: PostgresMetadataStore,
     tmp_path: Path,
@@ -1795,13 +1807,15 @@ def test_bounded_artifact_after_observes_original_pair_even_if_artifact_changes(
     artifact_change: str,
     registration_missing: bool,
     checked: bool,
+    active_scope: bool,
 ):
     content = PostgresContentStore(tmp_path / "content", metadata)
     artifacts = PostgresArtifactStore(metadata, content)
     raw = canonical_bytes({"before": uuid4().hex})
     record = artifacts.put_bytes_with_receipt(uuid4().hex, raw).artifact
     replacement = artifacts.put(uuid4().hex, {"after": uuid4().hex})
-    read = content._filesystem.get_bounded
+    store = artifacts.as_read_only() if active_scope else artifacts
+    read = store._content._filesystem.get_bounded
 
     def change_after_read(*args, **kwargs):
         payload = read(*args, **kwargs)
@@ -1841,14 +1855,15 @@ def test_bounded_artifact_after_observes_original_pair_even_if_artifact_changes(
         metadata._runner.run(change())
         return payload
 
-    monkeypatch.setattr(content._filesystem, "get_bounded", change_after_read)
+    monkeypatch.setattr(store._content._filesystem, "get_bounded", change_after_read)
     expected_type = (
         SnapshotError
         if registration_missing or artifact_change == "missing"
         else DataReleaseError
     )
     with pytest.raises(expected_type) as refused:
-        _bounded_artifact_read(artifacts, record.artifact_id, len(raw), checked)
+        with store.scoped_read_operation() if active_scope else nullcontext():
+            _bounded_artifact_read(store, record.artifact_id, len(raw), checked)
     assert refused.value.code == (
         "CONTENT_REGISTRATION_UNAVAILABLE"
         if registration_missing

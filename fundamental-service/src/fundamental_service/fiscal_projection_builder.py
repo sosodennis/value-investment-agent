@@ -42,6 +42,7 @@ from .fiscal_parser_evidence import fiscal_source_closure_contract_digest
 from .fiscal_source_closure import (
     FiscalArtifactRead,
     FiscalArtifactReadSet,
+    FiscalClosureReadBudget,
     FiscalSourceClosure,
     FiscalSourceContentRead,
     FiscalSourceContentReadSet,
@@ -101,6 +102,7 @@ if TYPE_CHECKING:
         FiscalCandidateOperation,
         FiscalCandidatePreparation,
         _FiscalCandidateSession,
+        _ReleaseCandidateLifetime,
     )
 from .statement_contracts import StatementScopeV1
 
@@ -166,6 +168,15 @@ class FiscalCandidateMaterialization:
     content_readsets: tuple[FiscalSourceContentReadSet, ...]
 
 
+@dataclass(frozen=True)
+class _ActualDerivationInput:
+    owner: _MaterializationRead
+    reader: FiscalArtifactRead
+    image: FiscalCandidateMaterialization
+    artifact_readset: FiscalArtifactReadSet
+    content_readsets: tuple[FiscalSourceContentReadSet, ...]
+
+
 def _invalid(message: str) -> SnapshotError:
     return SnapshotError("FISCAL_PROJECTION_SOURCE_INVALID", message)
 
@@ -174,6 +185,7 @@ def _invalid(message: str) -> SnapshotError:
 class _RawMaterializedSource:
     source: FiscalSourceRead
     proof: VerifiedRawCandidateSource
+    input_binding: FiscalRetainedInputBindingV1
 
 
 @dataclass(frozen=True)
@@ -181,6 +193,7 @@ class _ClassifiedMaterializedSource:
     source: FiscalSourceRead
     admission: FiscalClassifiedSourceReadPort
     proof: VerifiedClassifiedCandidateSource
+    input_binding: FiscalRetainedInputBindingV1
 
 
 _MATERIALIZATION_READS: ContextVar[tuple[object, ...]] = ContextVar(
@@ -218,6 +231,8 @@ class _MaterializationRead:
         self.sources: list[_RawMaterializedSource | _ClassifiedMaterializedSource] = []
         self.approvals: list[tuple[FiscalStatementMappingBatchV1, ArtifactRefV1]] = []
         self.image: FiscalCandidateMaterialization | None = None
+        self._actual_input: _ActualDerivationInput | None = None
+        self._actual_content_readsets: tuple[FiscalSourceContentReadSet, ...] = ()
         self._owners = (
             owner.discovery,
             owner.sources,
@@ -269,16 +284,22 @@ class _MaterializationRead:
         self.sources.clear()
         self.approvals.clear()
         self.image = None
+        self._actual_input = None
+        self._actual_content_readsets = ()
 
     def _content_readsets(self) -> tuple[FiscalSourceContentReadSet, ...]:
-        values = [self.content.readset, *self.discovery_content_readsets]
+        values = [
+            self.content.readset,
+            *self.discovery_content_readsets,
+            *self._actual_content_readsets,
+        ]
         for slot in self.sources:
             values.extend(slot.source.content_readsets)
             if isinstance(slot, _ClassifiedMaterializedSource):
                 values.extend(slot.admission.content_readsets)
         return tuple(values)
 
-    def current(self) -> FiscalCandidateMaterialization:
+    def _require_local(self) -> None:
         if self._closed or self.image is None:
             raise _invalid("fiscal materialization observation is closed")
         if (
@@ -287,27 +308,63 @@ class _MaterializationRead:
         ):
             self.close()
             raise _invalid("materialization observation belongs to another execution")
+        owner = self.owner
+        owner._budget(self.deadline_at)
+        if (
+            self._owners
+            != (
+                owner.discovery,
+                owner.sources,
+                owner.artifacts,
+                owner.read_artifacts,
+                owner.mapping_publications,
+                owner.content,
+                owner.mapping_approvals,
+                owner.classifications,
+                owner.clock,
+            )
+            or self._configuration != self._configured()
+        ):
+            raise _invalid("fiscal materialization configured owner or policy changed")
+
+    def _actual_derivation_input(self) -> _ActualDerivationInput:
         try:
-            owner = self.owner
-            owner._budget(self.deadline_at)
-            if (
-                self._owners
-                != (
-                    owner.discovery,
-                    owner.sources,
-                    owner.artifacts,
-                    owner.read_artifacts,
-                    owner.mapping_publications,
-                    owner.content,
-                    owner.mapping_approvals,
-                    owner.classifications,
-                    owner.clock,
-                )
-                or self._configuration != self._configured()
+            self._require_local()
+            if self._actual_input is not None or isinstance(
+                self, _CurrentMaterializationRead
             ):
-                raise _invalid(
-                    "fiscal materialization configured owner or policy changed"
-                )
+                raise _invalid("actual derivation input is not available")
+            assert self.image is not None
+            baseline = _ActualDerivationInput(
+                self,
+                self.reader,
+                deepcopy(self.image),
+                self.reader.readset,
+                self._content_readsets(),
+            )
+            self._actual_input = baseline
+            return baseline
+        except BaseException:
+            self.close()
+            raise
+
+    def _require_actual_input(self, baseline: _ActualDerivationInput) -> None:
+        self._require_local()
+        if (
+            self._actual_input is not baseline
+            or baseline.owner is not self
+            or baseline.reader is not self.reader
+            or baseline.image != self.image
+            or baseline.artifact_readset != self.reader.readset
+            or baseline.content_readsets != self._content_readsets()
+        ):
+            raise _invalid("actual derivation input changed")
+
+    def current(self) -> FiscalCandidateMaterialization:
+        try:
+            self._require_local()
+            owner = self.owner
+            assert self.image is not None
             discovery_ref = self.image.content.discovery_ref
             discovery = self._read_discovery(discovery_ref)
             if read_retained_artifact(self.reader, discovery_ref) != canonical_bytes(
@@ -373,6 +430,28 @@ class _MaterializationRead:
 
 
 class _CurrentMaterializationRead(_MaterializationRead):
+    def _bind_actual_input(self, baseline: _ActualDerivationInput) -> None:
+        self._require_local()
+        baseline.owner._require_actual_input(baseline)
+        if (
+            self.owner is not baseline.owner.owner
+            or self.deadline_at != baseline.owner.deadline_at
+            or self._actual_input is not None
+            or self.reader is baseline.reader
+        ):
+            raise _invalid("actual derivation input belongs to another reader")
+        self.reader.enroll(baseline.artifact_readset)
+        self.reader.enroll(
+            FiscalArtifactReadSet(
+                records=(),
+                bodies=(),
+                source_contents=(),
+                content_readsets=baseline.content_readsets,
+            )
+        )
+        self._actual_input = baseline
+        self._actual_content_readsets = baseline.content_readsets
+
     def _read_discovery(self, reference: ArtifactRefV1) -> FiscalDiscoveryEvidenceV1:
         observed = self.owner.discovery.read_current_inputs(
             reference.artifact_id, deadline_at=self.deadline_at
@@ -522,7 +601,7 @@ class FiscalProjectionBuilder:
                 path,
                 replay.input_binding_ref,
                 fiscal_source_closure_contract_digest(),
-                slot.source.retained_input_binding(use.scope.source_validation_ref),
+                slot.input_binding,
             )
             add(
                 "mapping",
@@ -638,7 +717,7 @@ class FiscalProjectionBuilder:
                         "current classification changes the prepared source use"
                     )
                 read.sources.append(
-                    _ClassifiedMaterializedSource(source, admission, proof)
+                    _ClassifiedMaterializedSource(source, admission, proof, binding)
                 )
                 for record in proof.consumed_metadata:
                     reader.expect(record.artifact_id, record)
@@ -649,7 +728,7 @@ class FiscalProjectionBuilder:
                     evidence.outcome.action_refs,
                     tuple(record for _, record in source.records if record is not None),
                 )
-                read.sources.append(_RawMaterializedSource(source, proof))
+                read.sources.append(_RawMaterializedSource(source, proof, binding))
             proofs.append(proof)
             mapping = reader.for_consumer()
             batch_ref, approval_ref = content.mapping_refs[2 * index : 2 * index + 2]
@@ -1056,6 +1135,19 @@ class FiscalProjectionBuilder:
             reference, deadline_at=deadline_at
         )
 
+    def _open_release_candidate(
+        self,
+        reference: ArtifactRefV1,
+        *,
+        deadline_at: datetime,
+        budget: FiscalClosureReadBudget,
+    ) -> _ReleaseCandidateLifetime:
+        if self.preparation is None:
+            raise _invalid("candidate reader is not configured")
+        return self.preparation._open_release_candidate(
+            reference, deadline_at=deadline_at, budget=budget
+        )
+
     def replay_candidate(
         self, reference: ArtifactRefV1, *, deadline_at: datetime
     ) -> CurrentFiscalCandidate:
@@ -1311,7 +1403,9 @@ class FiscalProjectionBuilder:
                 )
                 admitted = admission.current()
                 read.sources.append(
-                    _ClassifiedMaterializedSource(source_read, admission, admitted)
+                    _ClassifiedMaterializedSource(
+                        source_read, admission, admitted, input_binding
+                    )
                 )
                 if admitted.source_use.scope != use_scope:
                     raise _invalid(
@@ -1335,7 +1429,9 @@ class FiscalProjectionBuilder:
                     ),
                 )
                 source_evidence.append(raw_proof)
-                read.sources.append(_RawMaterializedSource(source_read, raw_proof))
+                read.sources.append(
+                    _RawMaterializedSource(source_read, raw_proof, input_binding)
+                )
             mapping_reader = reader.for_consumer()
             read.mapping_reads.append(mapping_reader)
             batch_ref = self._retain(

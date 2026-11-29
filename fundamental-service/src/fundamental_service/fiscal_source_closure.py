@@ -169,6 +169,15 @@ _CLOSURE_BUDGET: ContextVar[FiscalClosureReadBudget | None] = ContextVar(
 
 
 @contextmanager
+def _bind_owned_closure_budget(budget: FiscalClosureReadBudget) -> Iterator[None]:
+    token = _CLOSURE_BUDGET.set(budget)
+    try:
+        yield
+    finally:
+        _CLOSURE_BUDGET.reset(token)
+
+
+@contextmanager
 def fiscal_closure_read_operation() -> Iterator[None]:
     parent = _CLOSURE_BUDGET.get()
     token = _CLOSURE_BUDGET.set(parent or FiscalClosureReadBudget())

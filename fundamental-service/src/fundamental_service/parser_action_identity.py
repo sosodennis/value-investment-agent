@@ -996,16 +996,22 @@ class _ParserResourceCut(AbstractContextManager["_ParserResourceCut"]):
         self._observed.add(key)
         return resources
 
+    def _require_actor(self) -> None:
+        if self._state._principal != _resource_principal():
+            raise IncompleteParserClosure(
+                "parser resource cut belongs to another execution"
+            )
+
     def seal(self) -> None:
+        self._require_actor()
         try:
             self.check(self._nonce)
-            if self._terminal:
-                for descriptor, observed in self._state.observations.items():
-                    if descriptor not in self._observed:
-                        self._state.recheck(
-                            descriptor, observed, physical_pass=self._physical_pass
-                        )
-                        self._observed.add(descriptor)
+            for descriptor, observed in self._state.observations.items():
+                if descriptor not in self._observed:
+                    self._state.recheck(
+                        descriptor, observed, physical_pass=self._physical_pass
+                    )
+                    self._observed.add(descriptor)
             self._physical_pass.close()
             self._physical_pass = _PhysicalResourcePass(self)
             for descriptor in self._observed:
@@ -1034,6 +1040,7 @@ class _ParserResourceCut(AbstractContextManager["_ParserResourceCut"]):
         exc: BaseException | None,
         tb: TracebackType | None,
     ) -> Literal[False]:
+        self._require_actor()
         try:
             if exc_type is None and self._phase != "sealed":
                 raise IncompleteParserClosure("parser resource cut did not seal")
