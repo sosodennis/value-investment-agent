@@ -18,6 +18,7 @@ from fundamental_service.fiscal_source_closure import (
     _CLOSURE_BUDGET,
     FiscalArtifactRead,
     FiscalSourceClosure,
+    FiscalSourceContentReadSet,
     fiscal_closure_read_operation,
 )
 from fundamental_service.fiscal_source_contracts import evaluate_fiscal_issuer
@@ -80,6 +81,142 @@ def _closure(harness, source, *, lock=None, pin=None):
         capture_lock=lock or (lambda key, deadline_at: uncontended_lock(key)),
         clock=lambda: harness.now,
     )
+
+
+def test_content_completion_unions_raw_demands_after_both_artifact_lanes(
+    tmp_path, monkeypatch
+):
+    artifacts = ArtifactStore(tmp_path / "artifacts")
+    record = artifacts.put("body", {"value": "shared"})
+    source = artifacts.put("source", {"value": "shared"})
+    raw = artifacts.read("body")
+    content = FilesystemContentStore(tmp_path / "content")
+    digest = content.put(raw, media_type=record.media_type)
+    late_raw = b"late enrollment"
+    late_digest = content.put(late_raw, media_type="text/plain")
+    shared = FiscalSourceContentReadSet(
+        content, ((digest, record.media_type, len(raw)),) * 2
+    )
+    late = FiscalSourceContentReadSet(
+        content, ((late_digest, "text/plain", len(late_raw)),)
+    )
+    reader = FiscalArtifactRead(artifacts, lambda: 60)
+    reader.read("body")
+    reader.read_source_content(
+        _ref(source, "fiscal-source-content-v1"), byte_length=len(raw)
+    )
+    reader._enroll_content_readset(shared)
+    footprint = reader.input_footprint
+    events = []
+    checked = artifacts.read_bounded_checked
+    bounded = artifacts.read_bounded
+    get = content.get
+
+    def checked_read(identity, *, before):
+        events.append("artifact")
+        result = checked(identity, before=before)
+        events.append("artifact-after")
+        return result
+
+    def source_read(identity, *, maximum_bytes):
+        events.append("source")
+        result = bounded(identity, maximum_bytes=maximum_bytes)
+        events.append("source-after")
+        reader._enroll_content_readset(late)
+        return result
+
+    def raw_read(identity, *, media_type):
+        events.append(identity)
+        return get(identity, media_type=media_type)
+
+    monkeypatch.setattr(artifacts, "read_bounded_checked", checked_read)
+    monkeypatch.setattr(artifacts, "read_bounded", source_read)
+    monkeypatch.setattr(content, "get", raw_read)
+    expected = [
+        "artifact",
+        "artifact-after",
+        "source",
+        "source-after",
+        digest,
+        late_digest,
+    ]
+    reader.check_bodies(content_readsets=(shared,))
+    assert events == expected
+    assert reader.readset.content_readsets == (shared, late)
+    assert reader.input_footprint != footprint
+    completed_footprint = reader.input_footprint
+    events.clear()
+    reader.check_bodies(content_readsets=(shared,))
+    assert events == expected
+    assert reader.input_footprint == completed_footprint
+    events.clear()
+    shared.check_current(lambda: 60)
+    shared.check_current(lambda: 60)
+    assert events == [digest, digest]
+
+
+@pytest.mark.parametrize("conflict", ("store", "length"))
+def test_content_completion_does_not_merge_store_or_length_conflicts(
+    tmp_path, monkeypatch, conflict
+):
+    first = FilesystemContentStore(tmp_path / "first")
+    second = FilesystemContentStore(tmp_path / "second")
+    raw = b"content"
+    digest = first.put(raw, media_type="text/plain")
+    second.put(raw, media_type="text/plain")
+    calls = []
+    first_get, second_get = first.get, second.get
+
+    def read_first(identity, *, media_type):
+        calls.append("first")
+        return first_get(identity, media_type=media_type)
+
+    def read_second(identity, *, media_type):
+        calls.append("second")
+        return second_get(identity, media_type=media_type)
+
+    monkeypatch.setattr(first, "get", read_first)
+    monkeypatch.setattr(second, "get", read_second)
+    readsets = (
+        FiscalSourceContentReadSet(first, ((digest, "text/plain", len(raw)),)),
+        FiscalSourceContentReadSet(
+            second if conflict == "store" else first,
+            ((digest, "text/plain", len(raw) + (conflict == "length")),),
+        ),
+    )
+    reader = FiscalArtifactRead(ArtifactStore(tmp_path / "artifacts"), lambda: 60)
+    if conflict == "length":
+        with pytest.raises(
+            SnapshotError, match="final retained source content differs"
+        ):
+            reader.check_bodies(content_readsets=readsets)
+        assert calls == ["first", "first"]
+    else:
+        reader.check_bodies(content_readsets=readsets)
+        assert calls == ["first", "second"]
+
+
+def test_content_completion_artifact_failure_precedes_explicit_raw_failure(
+    tmp_path, monkeypatch
+):
+    artifacts = ArtifactStore(tmp_path / "artifacts")
+    record = artifacts.put("body", {"value": "body"})
+    reader = FiscalArtifactRead(artifacts, lambda: 60)
+    reader.read("body")
+    content = FilesystemContentStore(tmp_path / "content")
+    calls = []
+
+    def unavailable(identity, *, media_type):
+        calls.append(identity)
+        raise SnapshotError("CONTENT_NOT_FOUND", "raw unavailable")
+
+    monkeypatch.setattr(content, "get", unavailable)
+    artifacts._artifact_path(record.content_hash, record.media_type).write_bytes(b"bad")
+    readsets = (FiscalSourceContentReadSet(content, (("1" * 64, "text/plain", 3),)),)
+    with pytest.raises(SnapshotError) as failure:
+        reader.check_bodies(content_readsets=readsets)
+    assert failure.value.code == "ARTIFACT_HASH_MISMATCH"
+    assert calls == []
 
 
 @pytest.mark.parametrize("parent_read_first", (False, True))

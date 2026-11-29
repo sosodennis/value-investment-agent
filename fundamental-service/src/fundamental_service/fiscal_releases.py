@@ -422,9 +422,7 @@ class FiscalReleaseReader:
             ):
                 raise _invalid("fiscal release evidence metadata conflicted")
         values = tuple(sorted(records.values(), key=lambda item: item.artifact_id))
-        for readset in observation.display.content_readsets:
-            readset.check_current(partial(self._budget, deadline_at))
-        reader.check_bodies()
+        reader.check_bodies(content_readsets=observation.display.content_readsets)
         self.seal_read_operation()
         observed = self.history.finish_observation(
             values, observation.heads, observation.epoch, deadline_at=deadline_at

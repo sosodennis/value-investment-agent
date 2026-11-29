@@ -91,7 +91,7 @@ def candidate_scope(monkeypatch):
             require_scope("get")
             return record
 
-        def check_bodies(self):
+        def check_bodies(self, *, content_readsets=()):
             require_scope("bodies")
 
         def check_current(self):

@@ -257,12 +257,32 @@ class FiscalSourceContentReadSet:
         return self
 
     def check_current(self, check_deadline: Callable[[], object]) -> None:
-        for digest, media_type, length in self.contents:
+        _check_source_content((self,), check_deadline)
+
+
+def _check_source_content(
+    readsets: tuple[FiscalSourceContentReadSet, ...],
+    check_deadline: Callable[[], object],
+) -> None:
+    stores: list[tuple[ContentAddressedStore, set[tuple[str, str, int]]]] = []
+    for readset in readsets:
+        for store, seen in stores:
+            if store is readset.store:
+                break
+        else:
+            seen = set()
+            stores.append((readset.store, seen))
+        for demand in readset.contents:
+            if demand in seen:
+                continue
+            digest, media_type, length = demand
             check_deadline()
-            raw = self.store.get(digest, media_type=media_type)
+            raw = readset.store.get(digest, media_type=media_type)
             if len(raw) != length or hashlib.sha256(raw).hexdigest() != digest:
                 raise _invalid("final retained source content differs")
-        check_deadline()
+            check_deadline()
+            seen.add(demand)
+    check_deadline()
 
 
 class FiscalArtifactRead:
@@ -527,13 +547,16 @@ class FiscalArtifactRead:
     def input_footprint_digest(self) -> str:
         return sha256_digest(self.input_footprint)
 
-    def check_bodies(self) -> None:
+    def check_bodies(
+        self, *, content_readsets: tuple[FiscalSourceContentReadSet, ...] = ()
+    ) -> None:
         for identity in tuple(self._bodies):
             self.read(identity)
         for reference, length in tuple(self._source_content_bodies.values()):
             self.read_source_content(reference, byte_length=length)
-        for content in self._content_readsets:
-            content.check_current(self._check_deadline)
+        _check_source_content(
+            (*content_readsets, *self._content_readsets), self._check_deadline
+        )
         self.check_current()
 
     def check_current(self) -> None:

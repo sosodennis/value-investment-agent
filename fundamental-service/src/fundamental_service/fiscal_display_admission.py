@@ -124,6 +124,7 @@ def fiscal_display_executable_digest() -> str:
                 "fiscal_display_admission.py",
                 "fiscal_display_runtime.py",
                 "fiscal_display_runner.py",
+                "fiscal_source_closure.py",
             )
         )
     )
@@ -569,9 +570,7 @@ class FiscalDisplayAdmission:
             final_authority.history_heads,
         ) != (authority.grant_ref, authority.grant, authority.history_heads):
             raise _invalid("display configuration or grant changed before return")
-        for readset in candidate.content_readsets:
-            readset.check_current(partial(self._budget, deadline_at))
-        reader.check_bodies()
+        reader.check_bodies(content_readsets=candidate.content_readsets)
         records = tuple(record for _, record in reader.records if record is not None)
         reader.check_current()
         observed = self.history.finish_observation(

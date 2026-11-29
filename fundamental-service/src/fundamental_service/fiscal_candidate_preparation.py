@@ -103,6 +103,7 @@ def fiscal_preparation_executable_digest() -> str:
                 "fiscal_projection_builder.py",
                 "fiscal_candidate_contracts.py",
                 "fiscal_source_classification.py",
+                "fiscal_source_closure.py",
                 "fiscal_admission_history.py",
             )
         }
@@ -440,9 +441,7 @@ class FiscalCandidatePreparation:
         control.require_current_epoch(control.entries)
         heads.update({head.stream_id: head for head in control.heads})
         resources.seal()
-        for readset in materialized.content_readsets:
-            readset.check_current(budget)
-        reader.check_bodies()
+        reader.check_bodies(content_readsets=materialized.content_readsets)
         reader.check_current()
         final_authority = self._authority(signed, deadline_at, reader)
         if (
