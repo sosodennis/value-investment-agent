@@ -68,7 +68,7 @@ def build_statement_router(
                         membership_id=principal.membership_id,
                     ),
                     correlation_id=request.headers.get("X-Request-ID") or str(uuid4()),
-                    deadline_at=datetime.now(UTC) + timedelta(seconds=30),
+                    deadline_at=datetime.now(UTC) + timedelta(seconds=60),
                 )
         except FundamentalServiceFailure as error:
             raise HTTPException(

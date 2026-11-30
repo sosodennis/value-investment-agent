@@ -41,7 +41,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("role", choices=("source_preparer", "classifier"))
     parser.add_argument("protected_order_id")
-    parser.add_argument("--deadline-seconds", type=float, default=60)
+    parser.add_argument("--deadline-seconds", type=float, default=120)
     args = parser.parse_args()
     if not 0 < args.deadline_seconds <= 300:
         parser.error("deadline-seconds must be within (0, 300]")

@@ -3,7 +3,7 @@ import json
 import time
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -419,3 +419,67 @@ def test_validate_cancels_postgres_discovery_record_lookup(
     }
     validation_execute.assert_not_called()
     assert store.get(artifact_id) == record
+
+
+@pytest.mark.parametrize("timeout_args", [[], ["--timeout-seconds", "1800"]])
+def test_cli_passes_timing_v2_budget_to_owner(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    timeout_args: list[str],
+) -> None:
+    import fundamental_service.fiscal_source_runner as runner
+    from fundamental_service.snapshots import SnapshotError
+
+    captured_deadlines: list[datetime] = []
+
+    async def refuse(args, *, deadline_at: datetime) -> None:
+        captured_deadlines.append(deadline_at)
+        raise SnapshotError("SYNTHETIC_OWNER_REACHED", "owner reached")
+
+    monkeypatch.setattr(runner, "_run", refuse)
+    started_at = datetime.now(UTC)
+    assert (
+        main(
+            [
+                "--source-revision",
+                "a" * 40,
+                *timeout_args,
+                "read",
+                "--artifact-id",
+                "synthetic",
+            ]
+        )
+        == 2
+    )
+    finished_at = datetime.now(UTC)
+    assert len(captured_deadlines) == 1
+    deadline_at = captured_deadlines[0]
+    assert 1800 <= (deadline_at - started_at).total_seconds()
+    assert (deadline_at - finished_at).total_seconds() <= 1800
+    assert (
+        json.loads(capsys.readouterr().err)["error_code"] == "SYNTHETIC_OWNER_REACHED"
+    )
+
+
+def test_cli_rejects_budget_above_timing_v2_before_owner(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import fundamental_service.fiscal_source_runner as runner
+
+    owner = Mock()
+    monkeypatch.setattr(runner, "_run", owner)
+    with pytest.raises(SystemExit) as error:
+        main(
+            [
+                "--source-revision",
+                "a" * 40,
+                "--timeout-seconds",
+                "1801",
+                "read",
+                "--artifact-id",
+                "synthetic",
+            ]
+        )
+    assert error.value.code == 2
+    assert "between 1 and 1800" in capsys.readouterr().err
+    owner.assert_not_called()

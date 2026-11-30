@@ -208,7 +208,7 @@ async def _run(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-revision", required=True)
-    parser.add_argument("--timeout-seconds", type=int, default=900)
+    parser.add_argument("--timeout-seconds", type=int, default=1800)
     commands = parser.add_subparsers(dest="command", required=True)
     discovery = commands.add_parser("discover")
     discovery.add_argument("--cik", required=True)
@@ -232,8 +232,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if not re.fullmatch(r"[0-9a-f]{40}", args.source_revision):
         parser.error("--source-revision requires a lowercase Git revision")
-    if not 1 <= args.timeout_seconds <= 900:
-        parser.error("--timeout-seconds must be between 1 and 900")
+    if not 1 <= args.timeout_seconds <= 1800:
+        parser.error("--timeout-seconds must be between 1 and 1800")
     deadline_at = datetime.now(UTC) + timedelta(seconds=args.timeout_seconds)
     try:
         with metadata_operation_budget(

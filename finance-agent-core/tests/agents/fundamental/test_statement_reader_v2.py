@@ -977,3 +977,45 @@ def test_v2_migration_fixture_preserves_financial_content_and_declares_synthetic
         "projection_digest",
     ):
         assert adapted["binding"][key] == original["binding"][key]
+
+
+@pytest.mark.asyncio
+async def test_public_fiscal_route_passes_one_timing_v2_deadline_to_reader():
+    reader = SimpleNamespace(
+        read=AsyncMock(
+            side_effect=FundamentalServiceFailure(
+                "SERVICE_UNAVAILABLE",
+                "synthetic owner reached",
+                retryable=True,
+                status_code=503,
+            )
+        )
+    )
+
+    @asynccontextmanager
+    async def factory():
+        yield reader
+
+    app = FastAPI()
+    app.include_router(build_statement_router(factory))
+    app.dependency_overrides[require_current_user_mutation] = lambda: Principal(
+        user_id="reader",
+        subject="reader",
+        email="reader@example.test",
+        organization_id="org-1",
+        membership_id="member-1",
+    )
+    started_at = datetime.now(UTC)
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://test"
+    ) as browser:
+        response = await browser.post(
+            "/api/v1/fundamental/statements/read",
+            json=intent("quarter").model_dump(mode="json"),
+        )
+    finished_at = datetime.now(UTC)
+    assert response.status_code == 503
+    reader.read.assert_awaited_once()
+    deadline_at = reader.read.await_args.kwargs["deadline_at"]
+    assert 60 <= (deadline_at - started_at).total_seconds()
+    assert (deadline_at - finished_at).total_seconds() <= 60
