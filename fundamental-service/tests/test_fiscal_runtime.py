@@ -502,6 +502,47 @@ def test_runtime_without_fiscal_configuration_preserves_annual_owner(
         app.state.metadata_store.close()
 
 
+@pytest.mark.parametrize("configured_reader", [False, True])
+def test_serving_runtime_initializes_build_only_for_configured_fiscal_reader(
+    sec_resources: tuple[str, str],
+    runtime_metadata: list[PostgresMetadataStore],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    configured_reader: bool,
+) -> None:
+    from fundamental_service.parser_action_contracts import ParserBuildIdentityV1
+    from fundamental_service.parser_action_identity import ParserBuildChecks
+
+    if configured_reader:
+        monkeypatch.setenv(
+            "FUNDAMENTAL_FISCAL_RELEASE_READER_FILE", str(tmp_path / "reader.json")
+        )
+    else:
+        monkeypatch.delenv("FUNDAMENTAL_FISCAL_RELEASE_READER_FILE", raising=False)
+    builds: list[ParserBuildChecks] = []
+
+    def current(checks: ParserBuildChecks) -> ParserBuildIdentityV1:
+        builds.append(checks)
+        return ParserBuildIdentityV1(
+            implementation_digest="1" * 64,
+            runtime_digest="2" * 64,
+            output_schema_digest="3" * 64,
+        )
+
+    monkeypatch.setattr(ParserBuildChecks, "current", current)
+    app = create_runtime_app()
+    assert not builds
+    metadata = app.state.metadata_store
+    monkeypatch.setattr(metadata, "start", lambda: None)
+    monkeypatch.setattr(metadata, "publish_model", lambda *args, **kwargs: None)
+    monkeypatch.setattr(metadata, "publish_policy", lambda *args, **kwargs: None)
+    with TestClient(app) as client:
+        assert client.get("/livez").status_code == 200
+        assert bool(builds) is configured_reader
+        assert len(builds) <= 1
+    assert not app.state.accepting_requests
+
+
 @pytest.mark.parametrize(
     ("variable", "value", "error"),
     [

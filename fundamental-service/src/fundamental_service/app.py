@@ -26,6 +26,8 @@ from .fiscal_execution import FiscalStatementsReaderPort, PostgresFiscalStatemen
 from .application import FundamentalApplication, UncertaintyRequestV1
 from .application.service import normalize_uncertainty_payload
 from .original_preparation import OriginalPreparation
+from .parser_action_contracts import ParserBuildIdentityV1
+from .parser_action_identity import ParserBuildChecks
 from .statement_contracts import (
     AnnualStatementsReadRequestV1,
     AnnualStatementsReadResponseV1,
@@ -237,6 +239,7 @@ def create_app(
     statement_originals: OriginalPreparation | None = None,
     fiscal_reads: FiscalStatementsReaderPort | None = None,
     fiscal_reader_factory: Callable[[], FiscalReleaseReader] | None = None,
+    _initialize_fiscal_build: Callable[[], ParserBuildIdentityV1] | None = None,
 ) -> FastAPI:
     """Assemble transport, application use cases, and runtime resources."""
 
@@ -289,38 +292,40 @@ def create_app(
     )
 
     @asynccontextmanager
-    async def lifespan(app: FastAPI):
-        if metadata_store is not None:
-            try:
-                metadata_store.start()
-                if policy_registry is not None:
-                    for model in (
-                        *initial_model_specs(),
-                        *expansion_model_specs(),
-                        *(
-                            model_inventory.advertised()
-                            if model_inventory is not None
-                            else ()
-                        ),
-                    ):
-                        metadata_store.publish_model(
-                            model,
-                            model_id=model.model_id,
-                            model_version=model.model_version,
-                        )
-                    for policy in (
-                        *initial_policy_records(),
-                        *expansion_policy_records(),
-                    ):
-                        metadata_store.publish_policy(
-                            policy,
-                            policy_id=policy.policy_id,
-                            policy_version=policy.policy_version,
-                        )
-            except Exception:
-                LOGGER.error("fundamental_metadata_startup_failed")
-        app.state.accepting_requests = True
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         try:
+            if metadata_store is not None:
+                try:
+                    metadata_store.start()
+                    if policy_registry is not None:
+                        for model in (
+                            *initial_model_specs(),
+                            *expansion_model_specs(),
+                            *(
+                                model_inventory.advertised()
+                                if model_inventory is not None
+                                else ()
+                            ),
+                        ):
+                            metadata_store.publish_model(
+                                model,
+                                model_id=model.model_id,
+                                model_version=model.model_version,
+                            )
+                        for policy in (
+                            *initial_policy_records(),
+                            *expansion_policy_records(),
+                        ):
+                            metadata_store.publish_policy(
+                                policy,
+                                policy_id=policy.policy_id,
+                                policy_version=policy.policy_version,
+                            )
+                except Exception:
+                    LOGGER.error("fundamental_metadata_startup_failed")
+            if _initialize_fiscal_build is not None:
+                _initialize_fiscal_build()
+            app.state.accepting_requests = True
             yield
         finally:
             app.state.accepting_requests = False
@@ -1506,6 +1511,11 @@ def create_runtime_app() -> FastAPI:
             )
 
         app = create_app(
+            _initialize_fiscal_build=(
+                ParserBuildChecks().current
+                if fiscal_reader_factory is not None
+                else None
+            ),
             fiscal_reads=fiscal_reads,
             fiscal_reader_factory=fiscal_reader_factory,
             snapshot_repository=snapshot_repository,
