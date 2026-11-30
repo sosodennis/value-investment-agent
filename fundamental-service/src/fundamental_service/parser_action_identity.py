@@ -37,6 +37,42 @@ class IncompleteParserClosure(ValueError):
     """An unaccounted runtime input requires an ordinary parse."""
 
 
+_IMAGE_ROOTS = (Path("/app"), Path("/usr"))
+
+
+def _within(path: Path, root: Path) -> bool:
+    return path == root or root in path.parents
+
+
+def _overlap(left: Path, right: Path) -> bool:
+    return _within(left, right) or _within(right, left)
+
+
+@dataclass(frozen=True)
+class _ImageCoverage:
+    roots: tuple[Path, ...]
+    unsearchable: tuple[Path, ...]
+
+    def encoded(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
+        return tuple(map(str, self.roots)), tuple(map(str, self.unsearchable))
+
+    def covers(self, descriptor: _ResourceDescriptor, mounts: tuple[Path, ...]) -> bool:
+        for _, declared, absolute, real in (*descriptor.trees, *descriptor.files):
+            if not declared.is_absolute():
+                return False
+            for path in (declared, absolute, real):
+                if (
+                    not any(_within(path, root) for root in self.roots)
+                    or any(
+                        _overlap(path, item) for item in (*mounts, *self.unsearchable)
+                    )
+                    or path.resolve(strict=True) != path
+                    or any(item.is_symlink() for item in (path, *path.parents))
+                ):
+                    return False
+        return True
+
+
 def _regular_files(root: Path) -> Iterator[Path]:
     if not root.is_dir() or root.is_symlink():
         raise IncompleteParserClosure("parser input root is not a regular directory")
@@ -112,6 +148,7 @@ def _runtime_tree(
     memo: dict[Path, str],
     *,
     image_mounts: tuple[Path, ...] | None = None,
+    unsearchable: set[Path] | None = None,
 ) -> str:
     """Content closure including native libraries and resolved image symlinks."""
     resolved = path.resolve(strict=True)
@@ -145,6 +182,12 @@ def _runtime_tree(
                         "runtime directory cannot be enumerated"
                     )
                 stat = resolved.stat()
+                if unsearchable is not None:
+                    unsearchable.add(resolved)
+                    if len(unsearchable) > 200_000:
+                        raise IncompleteParserClosure(
+                            "runtime closure exceeds the file limit"
+                        )
                 return sha256_digest(
                     {
                         "unsearchable_directory": str(resolved),
@@ -158,7 +201,13 @@ def _runtime_tree(
                     (
                         child.name,
                         str(child.resolve()) if child.is_symlink() else "",
-                        _runtime_tree(child, active, memo, image_mounts=image_mounts),
+                        _runtime_tree(
+                            child,
+                            active,
+                            memo,
+                            image_mounts=image_mounts,
+                            unsearchable=unsearchable,
+                        ),
                     )
                     for child in children
                 )
@@ -171,7 +220,11 @@ def _runtime_tree(
     return result
 
 
-def _runtime_identity(*, image_mounts: tuple[Path, ...] | None = None) -> str:
+def _runtime_identity(
+    *,
+    image_mounts: tuple[Path, ...] | None = None,
+    coverage: list[_ImageCoverage] | None = None,
+) -> str:
     """Conservative image-only Python closure; unsupported installations miss.
 
     This initial protocol stays delivery-scoped. Cross-delivery reuse requires
@@ -193,8 +246,7 @@ def _runtime_identity(*, image_mounts: tuple[Path, ...] | None = None) -> str:
     ):
         raise IncompleteParserClosure("external runtime configuration is unsupported")
     # Deliberately conservative: include all installed image code/native data.
-    # SEC sources, profiles, plugins and taxonomy mounts are keyed separately.
-    roots = (Path("/app"), Path("/usr"))
+    roots = _IMAGE_ROOTS
     if any(
         path.exists()
         and not any(path == root or root in path.parents for root in roots)
@@ -206,18 +258,32 @@ def _runtime_identity(*, image_mounts: tuple[Path, ...] | None = None) -> str:
             "only the controlled Linux service image is supported"
         )
     memo: dict[Path, str] = {}
+    unsearchable: set[Path] = set()
     executable = _runtime_tree(
-        Path(sys.executable), set(), memo, image_mounts=image_mounts
+        Path(sys.executable),
+        set(),
+        memo,
+        image_mounts=image_mounts,
+        unsearchable=unsearchable,
     )
     roots_digest = tuple(
-        (str(root), _runtime_tree(root, set(), memo, image_mounts=image_mounts))
+        (
+            str(root),
+            _runtime_tree(
+                root,
+                set(),
+                memo,
+                image_mounts=image_mounts,
+                unsearchable=unsearchable,
+            ),
+        )
         for root in roots
     )
     try:
         native = native_closure(memo, image_mounts) if image_mounts is not None else ()
     except NativeClosureError as error:
         raise IncompleteParserClosure(str(error)) from error
-    return sha256_digest(
+    result = sha256_digest(
         {
             **(
                 {"execution_flags": (repr(sys.flags), sys._xoptions)}
@@ -231,7 +297,16 @@ def _runtime_identity(*, image_mounts: tuple[Path, ...] | None = None) -> str:
             "roots": roots_digest,
             **({"native_dependencies": native} if image_mounts is not None else {}),
             "loader_config": tuple(
-                (str(path), _runtime_tree(path, set(), memo, image_mounts=image_mounts))
+                (
+                    str(path),
+                    _runtime_tree(
+                        path,
+                        set(),
+                        memo,
+                        image_mounts=image_mounts,
+                        unsearchable=unsearchable,
+                    ),
+                )
                 for path in (
                     Path("/etc/ld.so.cache"),
                     Path("/etc/localtime"),
@@ -264,6 +339,19 @@ def _runtime_identity(*, image_mounts: tuple[Path, ...] | None = None) -> str:
             ),
         }
     )
+    if coverage is not None and image_mounts is not None:
+        coverage.append(
+            _ImageCoverage(
+                tuple(
+                    root
+                    for root in roots
+                    if root.resolve(strict=True) == root
+                    and not any(item.is_symlink() for item in (root, *root.parents))
+                ),
+                tuple(sorted(unsearchable)),
+            )
+        )
+    return result
 
 
 def _immutable_build_configuration() -> tuple[str, tuple[Path, ...]]:
@@ -354,6 +442,7 @@ def replace_mount_escapes(value: str) -> str:
 class _ImmutableBuild:
     configuration: str
     value: ParserBuildIdentityV1
+    coverage: _ImageCoverage | None
 
 
 _BUILD_LOCK = Lock()
@@ -370,11 +459,10 @@ if hasattr(os, "register_at_fork"):
     os.register_at_fork(after_in_child=_reset_build_after_fork)
 
 
-def _calculate_build(
-    configuration: str, mounts: tuple[Path, ...]
-) -> ParserBuildIdentityV1:
+def _calculate_build(configuration: str, mounts: tuple[Path, ...]) -> _ImmutableBuild:
     implementation = sha256_digest(_files(Path(__file__).parent))
-    runtime = _runtime_identity(image_mounts=mounts)
+    coverage: list[_ImageCoverage] = []
+    runtime = _runtime_identity(image_mounts=mounts, coverage=coverage)
     build = ParserBuildIdentityV1(
         implementation_digest=implementation,
         runtime_digest=runtime,
@@ -382,7 +470,7 @@ def _calculate_build(
     )
     if _immutable_build_configuration()[0] != configuration:
         raise IncompleteParserClosure("parser image changed during verification")
-    return build
+    return _ImmutableBuild(configuration, build, coverage[0] if coverage else None)
 
 
 class ParserBuildChecks:
@@ -393,6 +481,7 @@ class ParserBuildChecks:
         self._share_image = share_image
         self._configuration: str | None = None
         self._build: ParserBuildIdentityV1 | None = None
+        self._coverage: _ImageCoverage | None = None
 
     def current(self) -> ParserBuildIdentityV1:
         global _SHARED_BUILD
@@ -401,6 +490,7 @@ class ParserBuildChecks:
                 self._pid = os.getpid()
                 self._configuration = None
                 self._build = None
+                self._coverage = None
             # Prove this consumer's boundary after waiting for initialization.
             configuration, mounts = _immutable_build_configuration()
             if self._configuration is not None and self._configuration != configuration:
@@ -408,14 +498,36 @@ class ParserBuildChecks:
             if self._build is None:
                 shared = _SHARED_BUILD if self._share_image else None
                 if shared is not None and shared.configuration == configuration:
-                    build = shared.value
+                    completed = shared
                 else:
-                    build = _calculate_build(configuration, mounts)
+                    completed = _calculate_build(configuration, mounts)
                     if self._share_image:
-                        _SHARED_BUILD = _ImmutableBuild(configuration, build)
+                        _SHARED_BUILD = completed
                 self._configuration = configuration
-                self._build = build
+                self._build = completed.value
+                self._coverage = completed.coverage
             return self._build
+
+    def _resource_coverage(
+        self, descriptor: _ResourceDescriptor
+    ) -> _ImageCoverage | None:
+        build = self.current()
+        coverage = self._coverage
+        if coverage is None:
+            return None
+        configuration, mounts = _immutable_build_configuration()
+        if (canonical_bytes(build), configuration) != (
+            descriptor.build,
+            descriptor.configuration,
+        ):
+            raise IncompleteParserClosure("parser resource build changed")
+        eligible = coverage.covers(descriptor, mounts)
+        if (
+            self.current() != build
+            or _immutable_build_configuration()[0] != configuration
+        ):
+            raise IncompleteParserClosure("parser image changed during verification")
+        return coverage if eligible else None
 
     def verify(self) -> None:
         if self._build is not None:
@@ -697,9 +809,34 @@ def _resource_principal() -> _ResourcePrincipal:
 
 
 @dataclass(frozen=True)
-class _ResourceObservation:
+class _FreshResourceObservation:
     resources: ParserActionResources
     build_checks: ParserBuildChecks | None
+    kind: Literal["fresh"] = "fresh"
+
+
+@dataclass(frozen=True)
+class _ImageResourceObservation:
+    resources: ParserActionResources
+    build_checks: ParserBuildChecks
+    coverage: _ImageCoverage
+    kind: Literal["image-bound"] = "image-bound"
+
+
+_ResourceObservation = _FreshResourceObservation | _ImageResourceObservation
+
+
+def _observation_bytes(observed: _ResourceObservation) -> bytes:
+    return canonical_bytes(
+        (
+            observed.kind,
+            observed.resources.physical,
+            observed.resources.logical,
+            observed.coverage.encoded()
+            if isinstance(observed, _ImageResourceObservation)
+            else None,
+        )
+    )
 
 
 class _ParserResourceState:
@@ -761,11 +898,29 @@ class _ParserResourceState:
     ) -> ParserActionResources:
         self.check(nonce)
         descriptor = self.descriptor(profile, root, checks)
+        for enrolled, enrolled_observation in self.observations.items():
+            if (
+                isinstance(enrolled_observation, _ImageResourceObservation)
+                and enrolled.profile_json == descriptor.profile_json
+                and enrolled.taxonomy_cache_dir == descriptor.taxonomy_cache_dir
+                and enrolled != descriptor
+            ):
+                self.recheck(enrolled, enrolled_observation)
+                raise IncompleteParserClosure("parser resource paths changed")
         previous = self.observations.get(descriptor)
+        if isinstance(previous, _ImageResourceObservation):
+            self.recheck(descriptor, previous)
+            self.check(nonce)
+            return previous.resources
         if reuse and descriptor.build is not None and previous is not None:
             self.check(nonce)
             return previous.resources
         pending = 0
+        coverage = (
+            checks._resource_coverage(descriptor)
+            if checks is not None and descriptor.build is not None
+            else None
+        )
         if previous is None:
             descriptor_size = len(descriptor.encoded())
             if (
@@ -781,10 +936,14 @@ class _ParserResourceState:
                 lambda binding: ("0" * 64, "0" * 64),
                 lambda binding: "0" * 64,
             )
-            pending = descriptor_size + len(
-                canonical_bytes((shape.physical, shape.logical))
+            provisional: _ResourceObservation = (
+                _ImageResourceObservation(shape, checks, coverage)
+                if checks is not None and coverage is not None
+                else _FreshResourceObservation(shape, checks)
             )
+            pending = descriptor_size + len(_observation_bytes(provisional))
             del shape
+            del provisional
             if (
                 self.retained_bytes + self.pass_reserved_bytes + pending
                 > 2 * 1024 * 1024
@@ -804,13 +963,21 @@ class _ParserResourceState:
         self.check(nonce)
         if self.descriptor(profile, root, checks) != descriptor:
             raise IncompleteParserClosure("parser resource paths changed")
+        if coverage is not None and (
+            checks is None or checks._resource_coverage(descriptor) != coverage
+        ):
+            raise IncompleteParserClosure("parser resource image coverage changed")
+        self.check(nonce)
         if previous is not None:
             if previous.resources != resources:
                 raise IncompleteParserClosure("parser resource bytes changed")
         else:
-            size = len(descriptor.encoded()) + len(
-                canonical_bytes((resources.physical, resources.logical))
+            observed: _ResourceObservation = (
+                _ImageResourceObservation(resources, checks, coverage)
+                if checks is not None and coverage is not None
+                else _FreshResourceObservation(resources, checks)
             )
+            size = len(descriptor.encoded()) + len(_observation_bytes(observed))
             if (
                 len(self.observations) >= 32
                 or self.retained_bytes + self.pass_reserved_bytes + size
@@ -819,7 +986,7 @@ class _ParserResourceState:
                 raise IncompleteParserClosure(
                     "parser resource operation exceeds its bounds"
                 )
-            self.observations[descriptor] = _ResourceObservation(resources, checks)
+            self.observations[descriptor] = observed
             self.retained_bytes += size
             self.high_water_keys = max(self.high_water_keys, len(self.observations))
             self.high_water_bytes = max(
@@ -843,13 +1010,20 @@ class _ParserResourceState:
             != descriptor
         ):
             raise IncompleteParserClosure("parser resource paths changed")
-        resources = (
-            _read_parser_action_resources(descriptor, physical_pass=physical_pass)
-            if physical_pass is not None
-            else _read_parser_action_resources(descriptor)
-        )
-        if resources != observed.resources:
-            raise IncompleteParserClosure("parser resource bytes changed")
+        if isinstance(observed, _ImageResourceObservation):
+            if (
+                observed.build_checks._resource_coverage(descriptor)
+                != observed.coverage
+            ):
+                raise IncompleteParserClosure("parser resource image coverage changed")
+        else:
+            resources = (
+                _read_parser_action_resources(descriptor, physical_pass=physical_pass)
+                if physical_pass is not None
+                else _read_parser_action_resources(descriptor)
+            )
+            if resources != observed.resources:
+                raise IncompleteParserClosure("parser resource bytes changed")
         self.check(self.nonce)
         if (
             self.descriptor(
@@ -858,6 +1032,13 @@ class _ParserResourceState:
             != descriptor
         ):
             raise IncompleteParserClosure("parser resource paths changed")
+        if isinstance(observed, _ImageResourceObservation):
+            if (
+                observed.build_checks._resource_coverage(descriptor)
+                != observed.coverage
+            ):
+                raise IncompleteParserClosure("parser resource image coverage changed")
+        self.check(self.nonce)
 
     def finish(self) -> None:
         try:
@@ -981,8 +1162,11 @@ class _ParserResourceCut(AbstractContextManager["_ParserResourceCut"]):
             and descriptor.build is not None
             and descriptor.configuration is not None
         ):
+            observed = self._state.observations[descriptor]
+            if isinstance(observed, _ImageResourceObservation):
+                self._state.recheck(descriptor, observed)
             self.check(nonce)
-            return self._state.observations[descriptor].resources
+            return observed.resources
         resources = self._state.observe(
             self._lifetime_nonce,
             profile,

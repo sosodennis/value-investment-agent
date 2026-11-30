@@ -238,6 +238,208 @@ def resource_action_case(tmp_path, monkeypatch):
     return SimpleNamespace(**locals())
 
 
+@pytest.fixture
+def image_resources(tmp_path, monkeypatch):
+    import fundamental_service.parser_action_identity as identity
+
+    current = identity.ParserBuildChecks.current
+    c = resource_action_case(tmp_path.resolve(), monkeypatch)
+    monkeypatch.setattr(identity.ParserBuildChecks, "current", current)
+    root = tmp_path.resolve()
+    executable = root / "python"
+    executable.write_bytes(b"fixture executable")
+    monkeypatch.setattr(identity, "_IMAGE_ROOTS", (root,))
+    monkeypatch.setattr(identity.sys, "executable", str(executable))
+    monkeypatch.setattr(identity.sys, "path", [str(root)])
+    monkeypatch.setattr(identity.sys, "platform", "linux")
+    monkeypatch.setattr(identity.os, "getenv", lambda name, default=None: default)
+    monkeypatch.setattr(identity.platform, "platform", lambda: "fixture image")
+    monkeypatch.setattr(identity, "parser_worker_import_paths", lambda: ())
+    is_dir, exists = Path.is_dir, Path.exists
+    monkeypatch.setattr(
+        Path,
+        "is_dir",
+        lambda path: True
+        if str(path) == "/app/src/fundamental_service"
+        else is_dir(path),
+    )
+    monkeypatch.setattr(
+        Path,
+        "exists",
+        lambda path: False if str(path).startswith("/etc/") else exists(path),
+    )
+    c.configuration = ["fixture immutable image"]
+    c.mounts = []
+    monkeypatch.setattr(
+        identity,
+        "_immutable_build_configuration",
+        lambda: (c.configuration[0], tuple(c.mounts)),
+    )
+    c.native_scans = []
+
+    def native(files, mounts):
+        c.native_scans.append(tuple(sorted(files)))
+        return ()
+
+    monkeypatch.setattr(identity, "native_closure", native)
+    c.identity = identity
+    return c
+
+
+def test_image_resources_read_complete_bytes_once_per_operation(
+    image_resources, monkeypatch
+):
+    c = image_resources
+    identity = c.identity
+    expected = identity.parser_action_resources(
+        c.profile, c.arguments["taxonomy_cache_dir"]
+    )
+    c.arguments["build_checks"].current()
+    assert c.rules in c.native_scans[0]
+    assert c.arguments["taxonomy_cache_dir"] / "content" in c.native_scans[0]
+    opened = Counter()
+    open_file = Path.open
+    tracked = {c.rules, c.arguments["taxonomy_cache_dir"] / "content"}
+
+    def read(path, *args, **kwargs):
+        if path in tracked:
+            opened[path] += 1
+        return open_file(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", read)
+    for operation in range(2):
+        with identity._CurrentParserResourceOperation(
+            lambda: 60.0, lambda: None
+        ) as owner:
+            for terminal in (False, False, True):
+                with owner.current_cut(terminal=terminal) as completion:
+                    assert (
+                        identity.parser_action_resources(
+                            c.profile, c.arguments["taxonomy_cache_dir"]
+                        )
+                        == expected
+                    )
+                    completion.seal()
+            assert owner._state.high_water_keys == 1
+        assert opened == Counter({path: operation + 1 for path in tracked})
+
+
+@pytest.mark.parametrize("when", ("reuse", "unseen-seal", "next-cut"))
+def test_image_resources_refuse_lost_current_boundary(image_resources, when):
+    c = image_resources
+    identity = c.identity
+    with pytest.raises(IncompleteParserClosure, match="(configuration|build) changed"):
+        with identity._CurrentParserResourceOperation(
+            lambda: 60.0, lambda: None
+        ) as owner:
+            with owner.current_cut(terminal=False) as completion:
+                identity.parser_action_resources(
+                    c.profile, c.arguments["taxonomy_cache_dir"]
+                )
+                if when == "reuse":
+                    c.configuration[0] = "changed image"
+                    identity.parser_action_resources(
+                        c.profile, c.arguments["taxonomy_cache_dir"]
+                    )
+                completion.seal()
+            c.configuration[0] = "changed image"
+            with owner.current_cut(terminal=True) as completion:
+                if when == "next-cut":
+                    identity.parser_action_resources(
+                        c.profile, c.arguments["taxonomy_cache_dir"]
+                    )
+                completion.seal()
+    assert not owner._state.observations
+
+
+def test_image_coverage_unknown_after_enrollment_cannot_downgrade(
+    image_resources, monkeypatch
+):
+    c = image_resources
+    identity = c.identity
+    with pytest.raises(IncompleteParserClosure, match="coverage changed"):
+        with identity._CurrentParserResourceOperation(
+            lambda: 60.0, lambda: None
+        ) as owner:
+            with owner.current_cut(terminal=True) as completion:
+                identity.parser_action_resources(
+                    c.profile, c.arguments["taxonomy_cache_dir"]
+                )
+                monkeypatch.setattr(
+                    identity.ParserBuildChecks, "_resource_coverage", lambda *args: None
+                )
+                completion.seal()
+    assert not owner._state.observations
+
+
+def test_image_coverage_requires_native_completion_before_publication(
+    image_resources, monkeypatch
+):
+    c = image_resources
+
+    def fail(*args):
+        raise c.identity.NativeClosureError("native closure incomplete")
+
+    monkeypatch.setattr(c.identity, "native_closure", fail)
+    with pytest.raises(IncompleteParserClosure, match="native closure incomplete"):
+        c.arguments["build_checks"].current()
+    assert c.identity._SHARED_BUILD is None
+    assert c.arguments["build_checks"]._coverage is None
+
+
+@pytest.mark.parametrize("binding", ("tree", "file"))
+@pytest.mark.parametrize("mount", ("equal", "ancestor", "descendant"))
+def test_image_resource_coverage_excludes_all_mount_overlaps(
+    image_resources, binding, mount
+):
+    c = image_resources
+    checks = c.arguments["build_checks"]
+    with c.identity._ParserResourceOperation(lambda: 60.0) as owner:
+        descriptor = owner._state.descriptor(
+            c.profile, c.arguments["taxonomy_cache_dir"], checks
+        )
+        assert checks._resource_coverage(descriptor) is not None
+        path = c.rules if binding == "file" else c.arguments["taxonomy_cache_dir"]
+        c.mounts.append(
+            {"equal": path, "ancestor": path.parent, "descendant": path / "child"}[
+                mount
+            ]
+        )
+        assert checks._resource_coverage(descriptor) is None
+        owner.finish()
+
+
+def test_unsearchable_runtime_subtree_and_alias_cannot_cover_resources(
+    image_resources, monkeypatch
+):
+    c = image_resources
+    identity = c.identity
+    root = c.arguments["taxonomy_cache_dir"]
+    blocked = root.parent / "unsearchable"
+    blocked.mkdir()
+    (blocked / "rules.zip").write_bytes(b"unobserved bytes")
+    alias = root.parent / "alias"
+    alias.symlink_to(blocked, target_is_directory=True)
+    iterdir = Path.iterdir
+
+    def enumerate_directory(path):
+        if path == blocked:
+            raise PermissionError()
+        return iterdir(path)
+
+    monkeypatch.setattr(Path, "iterdir", enumerate_directory)
+    monkeypatch.setattr(identity.os, "access", lambda *args, **kwargs: False)
+    checks = c.arguments["build_checks"]
+    with identity._ParserResourceOperation(lambda: 60.0) as owner:
+        descriptor = owner._state.descriptor(c.profile, root, checks)
+        assert checks._resource_coverage(descriptor) is not None
+        for path in (blocked / "rules.zip", alias / "rules.zip"):
+            profile = c.profile.model_copy(update={"dqc_ruleset_path": path})
+            descriptor = owner._state.descriptor(profile, root, checks)
+            assert checks._resource_coverage(descriptor) is None
+        owner.finish()
+
+
 def test_runtime_resources_match_across_independent_configuration_consumers(
     tmp_path, monkeypatch
 ):
