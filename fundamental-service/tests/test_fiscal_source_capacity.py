@@ -11,6 +11,9 @@ from fundamental_service.fiscal_source_closure import (
     _FiscalSourceArtifactRead,
     fiscal_closure_read_operation,
 )
+from fundamental_service.fiscal_validation_contracts import (
+    FiscalOriginalValidationEvidenceV1,
+)
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.snapshots import SnapshotError
 from test_fiscal_discovery import DiscoveryHarness
@@ -208,8 +211,7 @@ def test_current_source_rejects_action_refs_outside_the_marker_derived_graph(
     )
     with pytest.raises(SnapshotError, match="current parser action edges differ"):
         validation.observe_current(
-            request,
-            outcome,
+            FiscalOriginalValidationEvidenceV1(request=request, outcome=outcome),
             None,
             artifacts=harness.artifacts,
             deadline_at=harness.deadline,

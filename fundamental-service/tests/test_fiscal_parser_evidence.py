@@ -10,6 +10,7 @@ from zipfile import ZipFile
 
 import pytest
 
+from fundamental_service import fiscal_source_validation
 from fundamental_service.arelle_parser import ArelleParseReportV1
 from fundamental_service.contracts import SecIntegrityEvidenceV1
 from fundamental_service.data_releases import ArtifactRefV1
@@ -407,6 +408,7 @@ def current_retained_inputs(
 
 def test_current_content_matches_normal_selected_dts_consumption_and_archive_origins(
     current_retained_inputs: CurrentRetainedInputs,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     inputs = current_retained_inputs
     normal = FiscalSourceContentRead(inputs.content, lambda: None)
@@ -424,7 +426,7 @@ def test_current_content_matches_normal_selected_dts_consumption_and_archive_ori
     )
     current = FiscalSourceContentRead(inputs.content, lambda: None)
     before = _retained_files(inputs)
-    inputs.validation._observe_current_content(
+    archive_member_reader = inputs.validation._observe_current_content(
         inputs.evidence.request,
         inputs.evidence.outcome,
         inputs.actions,
@@ -432,13 +434,38 @@ def test_current_content_matches_normal_selected_dts_consumption_and_archive_ori
         artifacts=inputs.artifacts,
         deadline_at=inputs.deadline,
     )
+    native_member_reader = fiscal_source_validation.read_sec_xbrl_member
+    fallback_members = []
+
+    def read_unselected(archive: bytes, name: str) -> bytes:
+        fallback_members.append(name)
+        return native_member_reader(archive, name)
+
+    monkeypatch.setattr(
+        fiscal_source_validation, "read_sec_xbrl_member", read_unselected
+    )
     current_binding = bind_fiscal_retained_inputs(
         inputs.evidence,
         inputs.source_ref,
         inputs.actions,
         current,
         actual_requests=(inputs.actions.normalized.request,),
+        archive_member_reader=archive_member_reader,
     )
+    assert fallback_members == []
+    archive_receipt = next(
+        item
+        for item in inputs.evidence.outcome.responses
+        if item.uri == inputs.evidence.outcome.integrity.archive_uri
+    )
+    archive_bytes = inputs.content.get(
+        archive_receipt.content_hash, media_type=archive_receipt.media_type
+    )
+    for name in ("unselected.xml", "unselected.xsd"):
+        assert archive_member_reader(archive_bytes, name) == inputs.members[name]
+    assert fallback_members == ["unselected.xml", "unselected.xsd"]
+    with pytest.raises(SnapshotError, match="differs from the current source bytes"):
+        archive_member_reader(archive_bytes + b"different", "extension.xsd")
     assert current.input_footprint == normal.input_footprint
     assert current_binding == normal_binding
     for name in ("extension.xsd", "extension_cal.xml"):

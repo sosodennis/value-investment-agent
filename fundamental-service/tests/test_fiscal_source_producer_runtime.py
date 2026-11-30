@@ -252,9 +252,12 @@ class RetainedSECAdapter:
 
         return Read()
 
-    def observe_current(self, request, outcome, binding, *, artifacts, deadline_at):
+    def observe_current(self, evidence, binding, *, artifacts, deadline_at):
         observed = self.observe(
-            request, outcome, artifacts=artifacts, deadline_at=deadline_at
+            evidence.request,
+            evidence.outcome,
+            artifacts=artifacts,
+            deadline_at=deadline_at,
         )
         assert observed.retained_input_binding(binding.source_validation_ref) == binding
         return observed

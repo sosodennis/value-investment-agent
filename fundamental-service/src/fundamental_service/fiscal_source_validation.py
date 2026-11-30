@@ -48,7 +48,7 @@ from .fiscal_validation_contracts import (
     FiscalOriginalValidationEvidenceV1,
     ResolvedFiscalValidationRequestV1,
 )
-from .ingestion import read_sec_xbrl_archive
+from .ingestion import read_sec_xbrl_archive, read_sec_xbrl_member
 from .operations import ServiceError
 from .parser_action_identity import IncompleteParserClosure, ParserBuildChecks
 from .regulatory_validation import bind_dqc_filing_context
@@ -620,13 +620,13 @@ class SecFiscalSourceValidation:
 
     def observe_current(
         self,
-        request: ResolvedFiscalValidationRequestV1,
-        outcome: FiscalValidationOutcomeV1,
+        evidence: FiscalOriginalValidationEvidenceV1,
         binding: FiscalRetainedInputBindingV1,
         *,
         artifacts: EvidenceArtifactReader,
         deadline_at: datetime,
     ) -> FiscalSourceValidationRead:
+        request, outcome = evidence.request, evidence.outcome
         if isinstance(outcome, FiscalValidationIncompleteV1):
             raise SnapshotError(
                 "FISCAL_VALIDATION_INVALID",
@@ -671,7 +671,7 @@ class SecFiscalSourceValidation:
                     owner.settings.taxonomy_cache_dir,
                     outcome.runtime.delivery_revision,
                 )
-        self._observe_current_content(
+        archive_member_reader = self._observe_current_content(
             request,
             outcome,
             actions,
@@ -679,24 +679,28 @@ class SecFiscalSourceValidation:
             artifacts=artifacts,
             deadline_at=deadline_at,
         )
-        if (
-            isinstance(outcome, FiscalValidationCompleteRefusedV1)
-            and outcome.rejection_ref is not None
-        ):
-            read_fiscal_rejection(
-                outcome.rejection_ref.artifact_id, artifacts=artifacts
+        try:
+            if (
+                isinstance(outcome, FiscalValidationCompleteRefusedV1)
+                and outcome.rejection_ref is not None
+            ):
+                read_fiscal_rejection(
+                    outcome.rejection_ref.artifact_id, artifacts=artifacts
+                )
+            expected = bind_fiscal_retained_inputs(
+                evidence,
+                binding.source_validation_ref,
+                actions,
+                content,
+                actual_requests=tuple(
+                    item.request
+                    for item in (actions.normalized, actions.archive)
+                    if item is not None
+                ),
+                archive_member_reader=archive_member_reader,
             )
-        expected = bind_fiscal_retained_inputs(
-            FiscalOriginalValidationEvidenceV1(request=request, outcome=outcome),
-            binding.source_validation_ref,
-            actions,
-            content,
-            actual_requests=tuple(
-                item.request
-                for item in (actions.normalized, actions.archive)
-                if item is not None
-            ),
-        )
+        finally:
+            del archive_member_reader
         if binding != expected:
             raise SnapshotError(
                 "FISCAL_VALIDATION_INVALID",
@@ -724,7 +728,7 @@ class SecFiscalSourceValidation:
         *,
         artifacts: EvidenceArtifactReader,
         deadline_at: datetime,
-    ) -> None:
+    ) -> Callable[[bytes, str], bytes]:
         for receipt in outcome.responses:
             content.get(receipt.content_hash, media_type=receipt.media_type)
         primary = next(
@@ -772,6 +776,18 @@ class SecFiscalSourceValidation:
         retained = RetainedFiscalValidation(artifacts, content, actions)
         for filename in package.dts_filenames:
             retained.match_content(members[filename], media_type="application/xml")
+
+        def read_member(current_archive: bytes, name: str) -> bytes:
+            if current_archive != archive.content:
+                raise SnapshotError(
+                    "FISCAL_VALIDATION_INVALID",
+                    "retained member archive differs from the current source bytes",
+                )
+            if name in members:
+                return members[name]
+            return read_sec_xbrl_member(current_archive, name)
+
+        return read_member
 
 
 class _FiscalValidationRead:

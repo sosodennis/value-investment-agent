@@ -52,8 +52,7 @@ class FiscalSourceValidationRead(Protocol):
 class FiscalSourceValidationPort(Protocol):
     def observe_current(
         self,
-        request: ResolvedFiscalValidationRequestV1,
-        outcome: FiscalValidationOutcomeV1,
+        evidence: FiscalOriginalValidationEvidenceV1,
         binding: FiscalRetainedInputBindingV1,
         *,
         artifacts: EvidenceArtifactReader,
@@ -1049,8 +1048,7 @@ class FiscalSourceClosure:
             self._verify_artifacts(evidence, reader)
             source = self._configured_source()
             validation = source.observe_current(
-                evidence.request,
-                evidence.outcome,
+                evidence,
                 binding,
                 artifacts=reader,
                 deadline_at=deadline_at,

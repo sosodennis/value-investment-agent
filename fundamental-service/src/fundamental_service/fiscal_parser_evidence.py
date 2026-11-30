@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
@@ -78,9 +79,11 @@ def bind_fiscal_retained_inputs(
     content: ContentAddressedStore,
     *,
     actual_requests: tuple[ParserActionInputV3, ...],
+    archive_member_reader: Callable[[bytes, str], bytes] | None = None,
 ) -> FiscalRetainedInputBindingV1:
     from .ingestion import read_sec_xbrl_member
 
+    member_reader = archive_member_reader or read_sec_xbrl_member
     outcome = evidence.outcome
     if isinstance(outcome, FiscalValidationIncompleteV1):
         raise _invalid("retained input binding requires complete validation")
@@ -184,7 +187,7 @@ def bind_fiscal_retained_inputs(
                         ),
                     )
                 else:
-                    raw = read_sec_xbrl_member(archive, name)
+                    raw = member_reader(archive, name)
                     origin = FiscalArchiveInputV1(
                         archive_receipt_ref=archive_ref,
                         member_name=name,
