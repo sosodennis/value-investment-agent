@@ -5,6 +5,12 @@ state](fundamental-enterprise-grade-target-state.md). It describes the runtime
 controls for issue #280 and does not change the data, calculation, provenance,
 or release policies defined there.
 
+For the quarterly and TTM delivery in issue #495, the user-approved
+[acceptance timing policy v2](../../docs/acceptance/issue-495-timing-policy.md)
+doubles the recorded operation budgets. The policy records adoption requirements;
+it does not establish that a running deployment uses those values. Other workflows
+keep their existing budgets.
+
 ## Start and health
 
 Run only the isolated verification service from the repository root:
