@@ -429,13 +429,13 @@ def test_checked_body_observes_before_policy_and_preserves_failure_ledger(
         budget = _CLOSURE_BUDGET.get()
         assert budget is not None
         if scenario == "remaining":
-            budget.consume(("canonical", "prior"), 32 * 1024 * 1024 - 1024)
+            budget.consume(("canonical", "prior"), 8 * 1024 * 1024 - 1024)
         if scenario in ("first", "remaining"):
             assert child.read("body") == raw
             expected_maximum = (
                 1024 - len(canonical_bytes(("body", record)))
                 if scenario == "remaining"
-                else 8 * 1024 * 1024
+                else 8 * 1024 * 1024 - len(canonical_bytes(("body", record)))
             )
             assert events == [
                 "acquire",
@@ -468,7 +468,15 @@ def test_checked_body_observes_before_policy_and_preserves_failure_ledger(
             assert events == (
                 ["acquire"]
                 if scenario == "acquisition"
-                else ["acquire", "callback", ("registration", 8 * 1024 * 1024), "body"]
+                else [
+                    "acquire",
+                    "callback",
+                    (
+                        "registration",
+                        8 * 1024 * 1024 - len(canonical_bytes(("body", record))),
+                    ),
+                    "body",
+                ]
                 if scenario == "body"
                 else ["acquire", "callback"]
             )
