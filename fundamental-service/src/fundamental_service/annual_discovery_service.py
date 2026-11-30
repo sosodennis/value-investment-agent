@@ -18,7 +18,6 @@ from .annual_discovery import (
     required_history_files,
     select_original_annuals,
 )
-from .command_artifacts import EvidenceArtifactStore
 from .contracts import StrictModel
 from .replay import ArtifactPublicationV1
 from .sec_capture import (
@@ -33,8 +32,26 @@ from .serialization import canonical_bytes, sha256_digest
 from .snapshots import ContentAddressedStore, SnapshotError
 
 
-class AnnualDiscoveryArtifacts(EvidenceArtifactStore, SecCaptureStore, Protocol):
-    pass
+class AnnualDiscoveryArtifacts(SecCaptureStore, Protocol):
+    def put_with_receipt(
+        self,
+        artifact_id: str,
+        value: object,
+        dependency_hashes: tuple[str, ...] = (),
+        *,
+        media_type: str = "application/json",
+        retention: Literal["evidence", "operational_cache"] = "evidence",
+    ) -> ArtifactPublicationV1: ...
+
+    def put_bytes_with_receipt(
+        self,
+        artifact_id: str,
+        payload: bytes,
+        dependency_hashes: tuple[str, ...] = (),
+        *,
+        media_type: str = "application/octet-stream",
+        retention: Literal["evidence", "operational_cache"] = "evidence",
+    ) -> ArtifactPublicationV1: ...
 
 
 class AnnualSourceCaptureV1(StrictModel):

@@ -23,7 +23,11 @@ from src.shared.internal_services import INTERNAL_CONTRACT_VERSION
 from starlette.concurrency import run_in_threadpool
 
 from .fiscal_execution import FiscalStatementsReaderPort, PostgresFiscalStatementReads
-from .application import FundamentalApplication, UncertaintyRequestV1
+from .application import (
+    AnnualReadDependencies,
+    FundamentalApplication,
+    UncertaintyRequestV1,
+)
 from .application.service import normalize_uncertainty_payload
 from .original_preparation import OriginalPreparation
 from .parser_action_contracts import ParserBuildIdentityV1
@@ -237,6 +241,7 @@ def create_app(
     reference_providers: tuple[MarketReferenceProviderPort, ...] | None = None,
     source_use_policy: SourceUsePolicyV1 | None = None,
     statement_originals: OriginalPreparation | None = None,
+    annual_reads: Callable[[], AnnualReadDependencies] | None = None,
     fiscal_reads: FiscalStatementsReaderPort | None = None,
     fiscal_reader_factory: Callable[[], FiscalReleaseReader] | None = None,
     _initialize_fiscal_build: Callable[[], ParserBuildIdentityV1] | None = None,
@@ -272,6 +277,7 @@ def create_app(
         metrics=metrics,
         metadata_store=metadata_store,
         statement_originals=statement_originals,
+        annual_reads=annual_reads,
         fiscal_reads=fiscal_reads,
         fiscal_reader_factory=fiscal_reader_factory,
         require_metadata=require_metadata,
@@ -1510,6 +1516,28 @@ def create_runtime_app() -> FastAPI:
                 metadata_store, configured_reader
             )
 
+        artifacts = PostgresArtifactStore(metadata_store, content_store)
+        statement_originals = (
+            sec_acquisition.original_preparation()
+            if sec_acquisition is not None
+            else None
+        )
+        annual_reads: Callable[[], AnnualReadDependencies] | None = None
+        if statement_originals is not None:
+
+            def configured_annual_reads() -> AnnualReadDependencies:
+                readonly_artifacts = artifacts.as_read_only()
+                readonly_content = content_store.as_read_only()
+                return AnnualReadDependencies(
+                    artifacts=readonly_artifacts,
+                    content=readonly_content,
+                    originals=statement_originals.with_readers(
+                        readonly_artifacts, readonly_content
+                    ),
+                )
+
+            annual_reads = configured_annual_reads
+
         app = create_app(
             _initialize_fiscal_build=(
                 ParserBuildChecks().current
@@ -1519,7 +1547,7 @@ def create_runtime_app() -> FastAPI:
             fiscal_reads=fiscal_reads,
             fiscal_reader_factory=fiscal_reader_factory,
             snapshot_repository=snapshot_repository,
-            artifact_store=PostgresArtifactStore(metadata_store, content_store),
+            artifact_store=artifacts,
             content_store=content_store,
             fact_repository=fact_repository,
             config=config,
@@ -1533,9 +1561,8 @@ def create_runtime_app() -> FastAPI:
             ),
             sec_acquisition=sec_acquisition,
             fiscal_sec_acquisition=fiscal_sec_acquisition,
-            statement_originals=sec_acquisition.original_preparation()
-            if sec_acquisition is not None
-            else None,
+            statement_originals=statement_originals,
+            annual_reads=annual_reads,
             identity_resolution=identity_resolution,
             source_use_policy=source_use_policy,
         )

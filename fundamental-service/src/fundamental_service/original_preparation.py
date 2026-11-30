@@ -16,9 +16,12 @@ from typing import Annotated, Literal, Protocol, TypeVar
 from pydantic import AwareDatetime, BaseModel, Field, TypeAdapter, model_validator
 
 from .annual_discovery import AnnualFilingV1
-from .annual_discovery_service import AnnualDiscovery, AnnualDiscoveryEvidenceV1
+from .annual_discovery_service import (
+    AnnualDiscovery,
+    AnnualDiscoveryArtifacts,
+    AnnualDiscoveryEvidenceV1,
+)
 from .arelle_parser import ParsedXbrlFactV1, fact_semantic_digest
-from .command_artifacts import EvidenceArtifactStore
 from .contracts import (
     IdentityV1,
     SecCapturedSourceEvidenceV1,
@@ -399,7 +402,7 @@ class OriginalPreparation:
         *,
         discovery: AnnualDiscovery,
         validator: OriginalValidationPort,
-        artifacts: EvidenceArtifactStore,
+        artifacts: AnnualDiscoveryArtifacts,
         content: ContentAddressedStore,
         capture_lock: Callable[[str], AbstractContextManager[None]],
         build_checks: ParserBuildChecks | None = None,
@@ -410,6 +413,18 @@ class OriginalPreparation:
         self._content = content
         self._lock = capture_lock
         self._build_checks = build_checks
+
+    def with_readers(
+        self, artifacts: AnnualDiscoveryArtifacts, content: ContentAddressedStore
+    ) -> OriginalPreparation:
+        return OriginalPreparation(
+            discovery=self._discovery.with_readers(artifacts, content),
+            validator=self._validator,
+            artifacts=artifacts,
+            content=content,
+            capture_lock=self._lock,
+            build_checks=self._build_checks,
+        )
 
     @contextmanager
     def evidence_operation(self) -> Iterator[OriginalPreparationReads]:
@@ -806,7 +821,7 @@ class _CheckedPreparation:
 
 
 class _PreparationReadArtifacts:
-    def __init__(self, store: EvidenceArtifactStore) -> None:
+    def __init__(self, store: AnnualDiscoveryArtifacts) -> None:
         self.store = store
         self.records: dict[str, ArtifactRecordV1] = {}
 

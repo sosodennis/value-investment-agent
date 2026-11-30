@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
 from datetime import datetime
@@ -187,7 +187,6 @@ from ..fiscal_read_contracts import FiscalReadRequestV2, FiscalReadResultV2
 from ..fiscal_release_contracts import ActiveFiscalReleaseV2, FiscalReleaseManifestV2
 from ..fiscal_releases import FiscalReleaseReader
 from ..publication_codec import ActivePublication, active_publication
-from collections.abc import Callable
 
 from ..forecast_timeline import ForecastTimelineError, verify_forecast_timeline_sources
 
@@ -430,6 +429,13 @@ def _data_release_error(error: DataReleaseError) -> ServiceError:
 
 
 @dataclass(frozen=True)
+class AnnualReadDependencies:
+    artifacts: EvidenceArtifactReader
+    content: ContentAddressedStore
+    originals: OriginalPreparation
+
+
+@dataclass(frozen=True)
 class FundamentalApplication:
     """Owns use cases while keeping transport and dependency assembly outside."""
 
@@ -448,6 +454,7 @@ class FundamentalApplication:
     reference_providers: tuple[MarketReferenceProviderPort, ...] = ()
     source_use_policy: SourceUsePolicyV1 | None = None
     statement_originals: OriginalPreparation | None = None
+    annual_reads: Callable[[], AnnualReadDependencies] | None = None
     fiscal_reads: FiscalStatementsReaderPort | None = None
     fiscal_reader_factory: Callable[[], FiscalReleaseReader] | None = None
     release_cache: CacheLifecycle = dataclass_field(
@@ -615,7 +622,11 @@ class FundamentalApplication:
 
     @timed_valuation_stage("release.current_artifacts")
     def _verify_current_release_artifacts(
-        self, manifest: DataReleaseManifestV1, *, deadline_at: datetime | None = None
+        self,
+        manifest: DataReleaseManifestV1,
+        *,
+        deadline_at: datetime | None = None,
+        artifacts: EvidenceArtifactReader | None = None,
     ) -> None:
         """Re-check every retained release dependency before serving valuation.
 
@@ -625,7 +636,8 @@ class FundamentalApplication:
         them. This boundary only reads the pinned bytes and current metadata. The
         domain consumers below continue to validate their own evidence semantics.
         """
-        if self.artifact_store is None:
+        artifacts = artifacts if artifacts is not None else self.artifact_store
+        if artifacts is None:
             raise ServiceError(
                 "ARTIFACT_UNAVAILABLE",
                 "release dependencies are unavailable",
@@ -669,7 +681,7 @@ class FundamentalApplication:
             ),
         ]
         with retained_artifact_operation(
-            self.artifact_store, tuple(ref.artifact_id for ref in refs)
+            artifacts, tuple(ref.artifact_id for ref in refs)
         ) as artifacts:
             self._verify_retained_release_artifacts(
                 artifacts, refs, deadline_at=deadline_at
@@ -1393,8 +1405,7 @@ class FundamentalApplication:
         deadline_at: datetime | None = None,
     ) -> AnnualStatementsReadResponseV1:
         if (
-            self.statement_originals is None
-            or self.content_store is None
+            self.annual_reads is None
             or self.snapshot_repository is None
             or self.fact_repository is None
         ):
@@ -1406,8 +1417,13 @@ class FundamentalApplication:
             )
         manifest = self._data_release_manifest(request.data_release_manifest_digest)
         try:
-            self._verify_current_release_artifacts(manifest, deadline_at=deadline_at)
-            envelope = read_statement_release(manifest, artifacts=self.artifact_store)
+            reads = self.annual_reads()
+            self._verify_current_release_artifacts(
+                manifest,
+                deadline_at=deadline_at,
+                artifacts=reads.artifacts,
+            )
+            envelope = read_statement_release(manifest, artifacts=reads.artifacts)
             if envelope is None:
                 raise ServiceError(
                     "STATEMENT_RELEASE_REQUIRED",
@@ -1433,12 +1449,12 @@ class FundamentalApplication:
             verify_statement_release_membership(
                 manifest,
                 envelope,
-                originals=self.statement_originals,
-                content=self.content_store,
+                originals=reads.originals,
+                content=reads.content,
                 snapshots=self.snapshot_repository,
                 facts=self.fact_repository,
                 mappings=self.metadata_store,
-                artifacts=self.artifact_store,
+                artifacts=reads.artifacts,
                 source_revision=verification.source_revision,
             )
             guard_execution_deadline(deadline_at)

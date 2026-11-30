@@ -1770,7 +1770,26 @@ def test_runtime_injects_deployment_data_release_trust_roots(
         "PolicyRegistry",
     ):
         monkeypatch.setattr(fundamental_app, name, lambda *_args, **_kwargs: object())
-    originals = object()
+    original_readers = object()
+    read_artifacts, read_content = object(), object()
+    reader_bindings = []
+
+    class Originals:
+        def with_readers(self, artifacts, content):
+            reader_bindings.append((artifacts, content))
+            return original_readers
+
+    originals = Originals()
+    monkeypatch.setattr(
+        fundamental_app,
+        "PostgresArtifactStore",
+        lambda *_args, **_kwargs: SimpleNamespace(as_read_only=lambda: read_artifacts),
+    )
+    monkeypatch.setattr(
+        fundamental_app,
+        "PostgresContentStore",
+        lambda *_args, **_kwargs: SimpleNamespace(as_read_only=lambda: read_content),
+    )
 
     class Acquisition:
         def original_preparation(self):
@@ -1790,6 +1809,14 @@ def test_runtime_injects_deployment_data_release_trust_roots(
     assert composed["source_use_policy"] == source_use_policy
     assert composed["sec_acquisition"] is acquisition
     assert composed["statement_originals"] is originals
+
+    assert reader_bindings == []
+    assert not (tmp_path / "data" / "content").exists()
+    reads = composed["annual_reads"]()
+    assert reads.artifacts is read_artifacts
+    assert reads.content is read_content
+    assert reads.originals is original_readers
+    assert reader_bindings == [(read_artifacts, read_content)]
 
 
 def test_snapshot_resolution_pins_only_active_release_facts():
