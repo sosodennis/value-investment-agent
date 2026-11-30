@@ -302,11 +302,26 @@ def test_image_resources_read_complete_bytes_once_per_operation(
     tracked = {c.rules, c.arguments["taxonomy_cache_dir"] / "content"}
 
     def read(path, *args, **kwargs):
-        if path in tracked:
+        if path == c.rules:
             opened[path] += 1
         return open_file(path, *args, **kwargs)
 
+    update = identity.ResourceHashReader.update
+
+    def consume_resource(reader, path, consume):
+        chunks = []
+
+        def consume_chunk(chunk):
+            chunks.append(bytes(chunk))
+            consume(chunk)
+
+        update(reader, path, consume_chunk)
+        if path in tracked:
+            assert b"".join(chunks) == b"fixed bytes"
+            opened[path] += 1
+
     monkeypatch.setattr(Path, "open", read)
+    monkeypatch.setattr(identity.ResourceHashReader, "update", consume_resource)
     for operation in range(2):
         with identity._CurrentParserResourceOperation(
             lambda: 60.0, lambda: None
