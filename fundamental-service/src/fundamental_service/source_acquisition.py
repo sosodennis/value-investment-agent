@@ -24,7 +24,7 @@ from .arelle_parser import (
     ParserResourcePolicy,
     _directory_hash,
 )
-from .annual_discovery_service import AnnualDiscovery, AnnualDiscoveryArtifacts
+from .annual_discovery_service import AnnualDiscovery
 from .dqc_rulesets import DQC_V18_PROFILE_ID, DqcRulesetCatalogV1
 from .dqc_applicability import dqc_applicability_policy_digest
 from .automatic_source_mapping import (
@@ -56,7 +56,7 @@ from .contracts import (
 )
 from .data_releases import ArtifactRefV1, DataReleaseError
 from .facts import CanonicalFactRepository, CanonicalMappingV1
-from .fiscal_discovery import FiscalDiscovery
+from .fiscal_discovery import FiscalDiscovery, FiscalDiscoveryStore
 from .fiscal_diagnostic_focus import run_fiscal_diagnostic_focus
 from .fiscal_focus_witness import (
     FiscalDiagnosticFocusWitnessOwner,
@@ -538,7 +538,7 @@ class SecAcquisitionUseCase:
         content_store: ContentAddressedStore,
         settings: SecAcquisitionSettings,
         authorized_organizations: frozenset[str],
-        capture_store: AnnualDiscoveryArtifacts | None = None,
+        capture_store: FiscalDiscoveryStore | None = None,
         automatic_mapping_authority: AutomaticSourceMappingAuthority | None = None,
     ) -> None:
         self._original_reads: ContextVar[OriginalPreparationReads | None] = ContextVar(

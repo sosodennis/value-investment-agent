@@ -12,7 +12,6 @@ from typing import TYPE_CHECKING, Literal
 
 from lxml import etree
 
-from .annual_discovery_service import AnnualDiscoveryArtifacts
 from .arelle_parser import (
     ArelleParseReportV1,
     ArelleParserError,
@@ -21,6 +20,7 @@ from .arelle_parser import (
 from .artifact_evidence import EvidenceArtifactReader
 from .command_artifacts import EvidenceArtifactStore
 from .data_releases import ArtifactRefV1
+from .fiscal_discovery import FiscalDiscoveryStore
 from .dqc_applicability import DqcFilingContextV1, dqc_applicability_policy_digest
 from .dqc_rulesets import DQC_V18_PROFILE_ID, DQC_V18_RULESETS
 from .fiscal_parser_evidence import (
@@ -194,7 +194,7 @@ class SecFiscalSourceValidation:
         acquisition: SecAcquisitionUseCase,
         *,
         pin: FiscalValidationPinV1,
-        store: AnnualDiscoveryArtifacts,
+        store: FiscalDiscoveryStore,
     ) -> None:
         self.acquisition = acquisition
         self.pin = pin
