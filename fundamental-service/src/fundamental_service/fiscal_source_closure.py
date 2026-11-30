@@ -95,12 +95,12 @@ def _invalid(message: str) -> SnapshotError:
 
 _MAXIMUM_CLOSURE_KEYS = 4096
 _MAXIMUM_DERIVED_BODY_BYTES = 8 * 1024 * 1024
-_MAXIMUM_DERIVED_CLOSURE_BYTES = 32 * 1024 * 1024
+_MAXIMUM_DERIVED_CLOSURE_BYTES = 8 * 1024 * 1024
 _MAXIMUM_SOURCE_BODY_BYTES = 16 * 1024 * 1024
 _MAXIMUM_OPERATION_SOURCE_BYTES = 256 * 1024 * 1024
 
 _FISCAL_CLOSURE_RESOURCE_POLICY = (
-    "fundamental.fiscal-closure-resource-policy.v4",
+    "fundamental.fiscal-closure-resource-policy.v5",
     ("aggregate_keys", _MAXIMUM_CLOSURE_KEYS),
     ("derived_canonical_body_bytes", _MAXIMUM_DERIVED_BODY_BYTES),
     ("derived_metadata_commitments_footprints_bytes", _MAXIMUM_DERIVED_CLOSURE_BYTES),

@@ -327,9 +327,23 @@ def test_absence_can_only_transition_through_this_invocations_actual_own_receipt
         foreign.check_current()
 
 
-def test_nested_canonical_reads_accept_five_plus_four_within_the_operation_bound(
-    tmp_path,
-):
+def test_nested_canonical_reads_share_the_eight_mib_operation_bound(tmp_path):
+    store = ArtifactStore(tmp_path)
+    store.put_bytes_with_receipt(
+        "one", b"x" * (5 * 1024 * 1024), media_type="application/json"
+    )
+    store.put_bytes_with_receipt(
+        "two", b"y" * (3 * 1024 * 1024 - 1024), media_type="application/json"
+    )
+    with fiscal_closure_read_operation():
+        reader = FiscalArtifactRead(store, lambda: 1.0)
+        assert len(reader.read("one")) == 5 * 1024 * 1024
+        with fiscal_closure_read_operation():
+            assert len(reader.for_consumer().read("two")) == 3 * 1024 * 1024 - 1024
+        reader.check_bodies()
+
+
+def test_nested_canonical_five_plus_four_mib_still_refuses_at_eight_mib(tmp_path):
     store = ArtifactStore(tmp_path)
     store.put_bytes_with_receipt(
         "one", b"x" * (5 * 1024 * 1024), media_type="application/json"
@@ -341,24 +355,23 @@ def test_nested_canonical_reads_accept_five_plus_four_within_the_operation_bound
         reader = FiscalArtifactRead(store, lambda: 1.0)
         assert len(reader.read("one")) == 5 * 1024 * 1024
         with fiscal_closure_read_operation():
-            assert len(reader.for_consumer().read("two")) == 4 * 1024 * 1024
-        reader.check_bodies()
+            with pytest.raises(SnapshotError, match="exceeds read bound"):
+                reader.for_consumer().read("two")
 
 
-def test_nested_canonical_bodies_metadata_and_footprints_share_32_mib():
+def test_nested_canonical_bodies_metadata_and_footprints_share_eight_mib():
     with fiscal_closure_read_operation():
         budget = _CLOSURE_BUDGET.get()
         assert budget is not None
-        for index in range(4):
-            budget.consume(("body", str(index)), 7 * 1024 * 1024)
-        budget.consume(("metadata", "retained"), 3 * 1024 * 1024)
+        budget.consume(("body", "quarter"), 5 * 1024 * 1024)
+        budget.consume(("metadata", "retained"), 2 * 1024 * 1024)
         with fiscal_closure_read_operation():
-            bound_fiscal_closure_value(("owner",), "x" * (1024 * 1024 - 2))
+            bound_fiscal_closure_value(("owner",), "x" * (1024 * 1024 - 4))
             with pytest.raises(SnapshotError, match="bound"):
-                bound_fiscal_closure_value(("overflow",), None)
+                bound_fiscal_closure_value(("overflow",), "x")
 
 
-@pytest.mark.parametrize("remaining", [None, 32 * 1024 * 1024, 1024 * 1024])
+@pytest.mark.parametrize("remaining", [None, 8 * 1024 * 1024, 1024 * 1024])
 def test_derived_read_refuses_registered_overflow_before_body_read(remaining):
     from contextlib import nullcontext
 
@@ -382,7 +395,7 @@ def test_derived_read_refuses_registered_overflow_before_body_read(remaining):
         if remaining is not None:
             budget = _CLOSURE_BUDGET.get()
             assert budget is not None
-            budget.consume(("canonical", "already-read"), 32 * 1024 * 1024 - remaining)
+            budget.consume(("canonical", "already-read"), 8 * 1024 * 1024 - remaining)
         with pytest.raises(SnapshotError, match="registered derived body"):
             read_fiscal_artifact_bytes(RegisteredPort(), "oversized")
 
