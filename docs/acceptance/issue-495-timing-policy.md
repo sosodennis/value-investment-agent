@@ -1,10 +1,28 @@
-# #495 驗收時間預算 v2
+# #495 驗收時間預算 v2 與 HTTP 30 秒更新
 
 使用者於 2026-11-30 核定，將 [#495 季度與 TTM](https://github.com/sosodennis/value-investment-agent/issues/495) 交付鏈的可接受執行時間加倍。政策 ID 為 `issue-495-timing-v2`。本政策取代先前對本票時間預算「不得延長」的限制。
 
 核定完成，程式、部署與驗收 driver 的採用尚待驗證。本文件不表示新門檻已在執行中的 runtime 生效，也不表示 #495 已通過驗收。
 
-## 核定預算
+## HTTP 30 秒更新 v3
+
+使用者於 2026-11-30 追加核定，將 authenticated Fundamental Service fiscal HTTP read 的正式可接受預算改為 30 秒。政策 ID 為 `issue-495-http30-v3`。本節只取代 v2 表中的下列三項；v2 的其他數值及限制保持。
+
+| 呼叫邊界 | v2 | HTTP 30 秒更新 |
+| --- | ---: | ---: |
+| 直接 Service fiscal read 的 signed absolute deadline 與部署 `FUNDAMENTAL_SERVICE_MAX_REQUEST_MS` | 10000 毫秒 | 30000 毫秒 |
+| 直接 Service HTTP driver 的 transport timeout | 12 秒 | 35 秒 |
+| Core 部署 `FUNDAMENTAL_SERVICE_TIMEOUT_SECONDS` | 20 秒 | 35 秒 |
+
+35 秒的外層等待為 30 秒 Service 工作與回應接收保留餘量，不授予額外的有效計算時間。Core statement route 的整體 absolute deadline 維持 60 秒，外部 API/artifact driver 維持 70 秒。Core 繼續向下傳原 route deadline；Service 沿原 owner 取 signed deadline 與本機 30000 毫秒 cap 的較早者，transport 沿原 owner 取剩餘 route 時間與 35 秒的較小者。不得在巢狀工作或重試重新取得預算。
+
+這是 #495 隔離部署及驗收 driver 的設定採用。既有 Service 與 Core 的共享預設不改。Owning code 已能解析正整數 request cap 及正數 caller timeout，必須記錄實際部署值、signed deadline、argv、route、image、source revision、request/command identity 及 elapsed，才能證明新操作採用成功。文件更新不代表 runtime 已生效。
+
+本次不改 source/candidate 1800 秒、registry 60 秒、source producer 120 秒、display/publish/activate 各 120 秒，亦不改 SEC retry、TTL/grants/expiry、容量、年度及 restore 預算。原完整 bytes/hash/current/whole/epoch、來源與金融契約、取消及逾期提交、same-transaction/CAS 與權限邊界全部保留。
+
+執行中操作保留原預算與 signed bytes；本政策只適用尚未啟動的新操作。舊 HTTP 5 秒／10 秒 FAIL、部署準備 FAIL 與原 verdict 保留，不追溯 PASS。增加等待不證明原逾時已修，也不授權無限重試。正式季度與 TTM、325 格切片、全部四案 1300 fiscal／500 annual、Q01–Q14、API/artifact/workspace、restore、獨立審閱、CI/main 仍須實際成功。
+
+## v2 核定預算
 
 下列數值是每次操作的預算，不是整票工期、可重試次數或各子步驟可重新取得的時間。
 
