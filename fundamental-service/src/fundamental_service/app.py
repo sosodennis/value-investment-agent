@@ -30,6 +30,7 @@ from .application import (
 )
 from .application.service import normalize_uncertainty_payload
 from .original_preparation import OriginalPreparation
+from .retained_annual_mapping import retained_annual_mapping_policy
 from .parser_action_contracts import ParserBuildIdentityV1
 from .parser_action_identity import ParserBuildChecks
 from .statement_contracts import (
@@ -1534,6 +1535,7 @@ def create_runtime_app() -> FastAPI:
                     originals=statement_originals.with_readers(
                         readonly_artifacts, readonly_content
                     ),
+                    retained_mapping=retained_annual_mapping_policy(),
                 )
 
             annual_reads = configured_annual_reads

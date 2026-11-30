@@ -137,6 +137,7 @@ from ..replay import (
 )
 from ..serialization import canonical_bytes, is_digest, sha256_digest
 from ..original_preparation import OriginalPreparation
+from ..retained_annual_mapping import RetainedAnnualMappingPolicy
 from ..statement_contracts import (
     AnnualStatementsReadRequestV1,
     AnnualStatementsReadResponseV1,
@@ -433,6 +434,7 @@ class AnnualReadDependencies:
     artifacts: EvidenceArtifactReader
     content: ContentAddressedStore
     originals: OriginalPreparation
+    retained_mapping: RetainedAnnualMappingPolicy | None = None
 
 
 @dataclass(frozen=True)
@@ -1417,6 +1419,7 @@ class FundamentalApplication:
             )
         manifest = self._data_release_manifest(request.data_release_manifest_digest)
         try:
+            guard_execution_deadline(deadline_at)
             reads = self.annual_reads()
             self._verify_current_release_artifacts(
                 manifest,
@@ -1456,7 +1459,10 @@ class FundamentalApplication:
                 mappings=self.metadata_store,
                 artifacts=reads.artifacts,
                 source_revision=verification.source_revision,
+                retained_mapping=reads.retained_mapping,
             )
+            if reads.retained_mapping is not None:
+                reads.retained_mapping.finish()
             guard_execution_deadline(deadline_at)
             return AnnualStatementsReadResponseV1(
                 contract_version="fundamental.annual-statements.v1",

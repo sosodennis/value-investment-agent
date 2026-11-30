@@ -53,6 +53,7 @@ from .statement_issuer_scope import (
     require_statement_issuer_scope,
 )
 from .statement_profiles import annual_statement_profile, statement_executable_digest
+from .retained_annual_mapping import RetainedAnnualMappingPolicy
 from .statement_mapping_evidence import (
     statement_missing_evidence,
     verify_statement_mapping_outcomes,
@@ -193,6 +194,7 @@ def verify_statement_release_membership(
     mappings: StatementMappingReader,
     artifacts: EvidenceArtifactReader,
     source_revision: str,
+    retained_mapping: RetainedAnnualMappingPolicy | None = None,
 ) -> StatementReleaseChecksV1:
     artifact_ids = tuple(
         sorted(
@@ -214,6 +216,7 @@ def verify_statement_release_membership(
             artifacts=artifacts,
             source_revision=source_revision,
             mapping_checks=AutomaticMappingEvidenceChecks(),
+            retained_mapping=retained_mapping,
         )
 
 
@@ -229,6 +232,7 @@ def _verify_statement_release_membership(
     artifacts: EvidenceArtifactReader,
     source_revision: str,
     mapping_checks: AutomaticMappingEvidenceChecks,
+    retained_mapping: RetainedAnnualMappingPolicy | None = None,
 ) -> StatementReleaseChecksV1:
     reference = envelope.original_preparation
     if originals.reference(reference.artifact_id, reference.role) != reference:
@@ -442,6 +446,8 @@ def _verify_statement_release_membership(
             profile=projection.profile,
             mapping_version=envelope.mapping_version,
             evidence_checks=mapping_checks,
+            retained_policy=retained_mapping,
+            manifest_digest=manifest.manifest_digest,
         )
         expected_missing.extend(
             statement_missing_evidence(
