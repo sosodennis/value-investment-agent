@@ -269,6 +269,22 @@ class FiscalCandidatePreparation:
             preparation_executable_digest=fiscal_preparation_executable_digest(),
         )
 
+    @staticmethod
+    def _intent_dependencies(
+        command: FiscalPrepareCandidateCommandV2,
+    ) -> tuple[str, ...]:
+        return tuple(
+            sorted(
+                {
+                    command.discovery_ref.content_hash,
+                    *(
+                        binding.source_validation_ref.content_hash
+                        for binding in command.source_validation_bindings
+                    ),
+                }
+            )
+        )
+
     def _retain(
         self,
         identity: str,
@@ -392,6 +408,10 @@ class FiscalCandidatePreparation:
                 raise _invalid(
                     "candidate durable intent differs from the fixed signed body"
                 )
+        if reader.get(signed.body.command.artifact_id(_INTENT)).dependency_hashes != (
+            self._intent_dependencies(signed.body.command)
+        ):
+            raise _invalid("candidate intent dependency metadata differs")
         if publication.artifact.dependency_hashes != self._dependencies(intent, marker):
             raise _invalid("candidate dependency metadata differs")
         authority = self._authority(signed, deadline_at, reader)
@@ -606,7 +626,7 @@ class FiscalCandidatePreparation:
         intent_publication = self._retain(
             command.artifact_id(_INTENT),
             intent,
-            (command.discovery_ref.content_hash,),
+            self._intent_dependencies(command),
             budget,
         )
         if previous is None:
@@ -670,6 +690,7 @@ class FiscalCandidatePreparation:
                     command.discovery_ref,
                     security_id=command.security_id,
                     classification_bindings=command.classification_bindings,
+                    source_validation_bindings=command.source_validation_bindings,
                     deadline_at=deadline_at,
                     publish=True,
                 )
@@ -1084,6 +1105,7 @@ class _FiscalCandidateReplaySession(_FiscalCandidateSession):
             body.content.discovery_ref,
             security_id=body.command.security_id,
             classification_bindings=body.command.classification_bindings,
+            source_validation_bindings=body.command.source_validation_bindings,
             deadline_at=self._deadline_at,
             publish=False,
             retained_mapping_refs=body.content.mapping_refs,

@@ -951,3 +951,180 @@ def test_source_evidence_comparison_normalizes_only_metadata_and_head_order(tmp_
         replace(proof, expires_at=(now + timedelta(minutes=6),)),
     ):
         assert not _same_source_evidence((proof,), (changed,))
+
+
+def source_validation_bindings(sources, artifacts):
+    from fundamental_service.fiscal_candidate_contracts import (
+        FiscalCandidateSourceValidationBindingV1,
+    )
+
+    return tuple(
+        FiscalCandidateSourceValidationBindingV1(
+            accession_number=evidence.request.filing.accession_number,
+            source_validation_ref=ArtifactRefV1(
+                role="fiscal-original-validation",
+                artifact_id=evidence.artifact_id,
+                content_hash=artifacts.get(evidence.artifact_id).content_hash,
+                media_type="application/json",
+            ),
+        )
+        for evidence in sorted(
+            sources.values(), key=lambda item: item.request.filing.accession_number
+        )
+    )
+
+
+@pytest.mark.parametrize("mutation", ("none", "missing", "extra", "hash", "request"))
+def test_explicit_source_selection_keeps_exact_coverage_and_closure(tmp_path, mutation):
+    from fundamental_service.fiscal_candidate_contracts import (
+        FiscalCandidateSourceValidationBindingV1,
+    )
+
+    builder, discovery_ref, classifications, artifacts, sources = _case(
+        tmp_path, "aapl-historical"
+    )
+    bindings = source_validation_bindings(sources, artifacts)
+    if mutation == "missing":
+        bindings = bindings[:-1]
+    elif mutation == "extra":
+        bindings = (
+            FiscalCandidateSourceValidationBindingV1(
+                accession_number="0000000000-23-000001",
+                source_validation_ref=bindings[0].source_validation_ref.model_copy(
+                    update={"artifact_id": "unselected-source"}
+                ),
+            ),
+            *bindings,
+        )
+    elif mutation == "hash":
+        bindings = (
+            bindings[0].model_copy(
+                update={
+                    "source_validation_ref": bindings[
+                        0
+                    ].source_validation_ref.model_copy(
+                        update={"content_hash": "0" * 64}
+                    )
+                }
+            ),
+            *bindings[1:],
+        )
+    elif mutation == "request":
+        first, second = bindings[:2]
+        bindings = (
+            first.model_copy(
+                update={"source_validation_ref": second.source_validation_ref}
+            ),
+            second.model_copy(
+                update={"source_validation_ref": first.source_validation_ref}
+            ),
+            *bindings[2:],
+        )
+    arguments = dict(
+        security_id="AAPL",
+        classification_bindings=classifications,
+        source_validation_bindings=bindings,
+        deadline_at=_deadline(),
+        publish=True,
+    )
+    if mutation != "none":
+        with pytest.raises(SnapshotError):
+            _materialize(builder, discovery_ref, **arguments)
+        return
+    materialized = _materialize(builder, discovery_ref, **arguments)
+    assert_frozen_candidate_projection(materialized, "aapl-historical")
+    assert {
+        (use.scope.accession_number, use.scope.source_validation_ref)
+        for use in materialized.content.source_uses
+    } == {
+        (binding.accession_number, binding.source_validation_ref)
+        for binding in bindings
+    }
+    with builder._derive_current_materialization(
+        materialized.content, deadline_at=_deadline()
+    ) as read:
+        current = read.current()
+    assert current.content == materialized.content
+    assert current.correctness == materialized.correctness
+
+
+def test_historical_discovery_still_refuses_implicit_source_selection(tmp_path):
+    builder, discovery_ref, classifications, _, _ = _case(tmp_path, "aapl-historical")
+    builder.pin = builder.pin.model_copy(update={"declared_source_revision": "b" * 40})
+    with pytest.raises(SnapshotError, match="configured source revision"):
+        _materialize(
+            builder,
+            discovery_ref,
+            security_id="AAPL",
+            classification_bindings=classifications,
+            deadline_at=_deadline(),
+            publish=True,
+        )
+
+
+@pytest.mark.parametrize("mutation", ("discovery", "cutoff", "filing", "pin"))
+def test_current_source_request_must_match_frozen_candidate_discovery(
+    tmp_path, monkeypatch, mutation
+):
+    from types import SimpleNamespace
+
+    builder, discovery_ref, classifications, _, _ = _case(tmp_path, "aapl-historical")
+    materialized = _materialize(
+        builder,
+        discovery_ref,
+        security_id="AAPL",
+        classification_bindings=classifications,
+        deadline_at=_deadline(),
+        publish=True,
+    )
+    observe = builder.sources._observe_current
+
+    def changed(identity, binding, *, deadline_at):
+        source = observe(identity, binding, deadline_at=deadline_at)
+        evidence = source.evidence
+        request = evidence.request
+        if mutation == "discovery":
+            request = request.model_copy(
+                update={
+                    "selection": request.selection.model_copy(
+                        update={
+                            "discovery_ref": request.selection.discovery_ref.model_copy(
+                                update={"artifact_id": "different-frozen-root"}
+                            )
+                        }
+                    )
+                }
+            )
+        elif mutation == "cutoff":
+            request = request.model_copy(
+                update={
+                    "valuation_timestamp": request.valuation_timestamp
+                    - timedelta(seconds=1)
+                }
+            )
+        elif mutation == "filing":
+            request = request.model_copy(
+                update={
+                    "filing": request.filing.model_copy(
+                        update={"primary_document": "different.htm"}
+                    )
+                }
+            )
+        else:
+            request = request.model_copy(
+                update={
+                    "pin": request.pin.model_copy(
+                        update={"declared_source_revision": "b" * 40}
+                    )
+                }
+            )
+        return SimpleNamespace(
+            evidence=evidence.model_copy(update={"request": request})
+        )
+
+    monkeypatch.setattr(builder.sources, "_observe_current", changed)
+    with pytest.raises(SnapshotError, match="prepared source runtime differs"):
+        with builder._derive_current_materialization(
+            materialized.content, deadline_at=_deadline()
+        ):
+            pass
