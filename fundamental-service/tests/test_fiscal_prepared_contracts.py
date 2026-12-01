@@ -562,3 +562,124 @@ def test_readonly_canary_refuses_missing_configuration_and_retained_network_gaps
             "https://www.sec.gov/Archives/edgar/data/1/source.htm",
             deadline_at=datetime.now(UTC) + timedelta(seconds=5),
         )
+
+
+def test_source_selection_is_opt_in_and_preserves_old_command_and_intent_bytes():
+    from fundamental_service.fiscal_candidate_preparation import (
+        FiscalCandidateIntentV2,
+        FiscalCandidatePreparation,
+    )
+    from fundamental_service.fiscal_validation_contracts import FiscalValidationPinV1
+
+    payload = {
+        "protocol": "fundamental.prepare-fiscal-candidate.v2",
+        "command_id": "fixed-old-command",
+        "discovery_ref": reference().model_dump(mode="json"),
+        "security_id": None,
+        "classification_bindings": [],
+        "expires_at": "2026-12-02T00:00:00Z",
+    }
+    command = FiscalPrepareCandidateCommandV2.model_validate_json(
+        canonical_bytes(payload)
+    )
+    assert canonical_bytes(command) == canonical_bytes(payload)
+    assert command.command_digest == sha256_digest(payload)
+    assert b'"security_id":null' in canonical_bytes(command)
+    pin = FiscalValidationPinV1(
+        declared_source_revision="a" * 40, taxonomy_manifest_id="fixed-resources"
+    )
+    intent_payload = {
+        "protocol": "fundamental.fiscal-candidate-intent.v2",
+        "command": payload,
+        "authority_id": "fixed-authority",
+        "materialization": pin.model_dump(mode="json"),
+        "mapping_policy_digest": "2" * 64,
+        "display_profile_digest": "3" * 64,
+        "projection_policy_digest": "4" * 64,
+        "executable_digest": "5" * 64,
+        "preparation_executable_digest": "6" * 64,
+    }
+    intent = FiscalCandidateIntentV2.model_validate_json(
+        canonical_bytes(intent_payload)
+    )
+    assert canonical_bytes(intent) == canonical_bytes(intent_payload)
+    assert sha256_digest(intent) == sha256_digest(intent_payload)
+    assert FiscalCandidatePreparation._intent_dependencies(command) == ("1" * 64,)
+    selected = payload | {
+        "source_validation_bindings": [
+            {
+                "accession_number": "0000320193-23-000006",
+                "source_validation_ref": reference(
+                    "fiscal-original-validation"
+                ).model_dump(mode="json"),
+            }
+        ]
+    }
+    explicit = FiscalPrepareCandidateCommandV2.model_validate_json(
+        canonical_bytes(selected)
+    )
+    assert canonical_bytes(explicit) == canonical_bytes(selected)
+    assert explicit.command_digest != command.command_digest
+    assert explicit.locator_digest == command.locator_digest
+    assert (
+        FiscalPrepareCandidateCommandV2.model_validate_json(canonical_bytes(explicit))
+        == explicit
+    )
+    changed = selected | {
+        "source_validation_bindings": [
+            selected["source_validation_bindings"][0]
+            | {
+                "source_validation_ref": reference(
+                    "fiscal-original-validation"
+                ).model_dump(mode="json")
+                | {"content_hash": "7" * 64}
+            }
+        ]
+    }
+    replacement = FiscalPrepareCandidateCommandV2.model_validate_json(
+        canonical_bytes(changed)
+    )
+    assert replacement.command_digest != explicit.command_digest
+    assert FiscalCandidatePreparation._intent_dependencies(replacement) == (
+        "1" * 64,
+        "7" * 64,
+    )
+
+
+@pytest.mark.parametrize("mutation", ("role", "media", "order", "duplicate", "ref"))
+def test_source_selection_contract_refuses_ambiguous_bindings(mutation):
+    from fundamental_service.fiscal_candidate_contracts import (
+        FiscalCandidateSourceValidationBindingV1,
+    )
+
+    first = FiscalCandidateSourceValidationBindingV1(
+        accession_number="0000320193-23-000006",
+        source_validation_ref=reference("fiscal-original-validation"),
+    ).model_dump(mode="json")
+    second = first | {
+        "accession_number": "0000320193-23-000064",
+        "source_validation_ref": first["source_validation_ref"]
+        | {"artifact_id": "second-source"},
+    }
+    bindings = [first, second]
+    if mutation == "role":
+        first["source_validation_ref"]["role"] = "fiscal-discovery"
+    elif mutation == "media":
+        first["source_validation_ref"]["media_type"] = "text/plain"
+    elif mutation == "order":
+        bindings.reverse()
+    elif mutation == "duplicate":
+        bindings = [first, first]
+    else:
+        second["source_validation_ref"] = first["source_validation_ref"]
+    with pytest.raises(ValidationError):
+        FiscalPrepareCandidateCommandV2.model_validate_json(
+            canonical_bytes(
+                {
+                    "command_id": "ambiguous-source-command",
+                    "discovery_ref": reference(),
+                    "source_validation_bindings": bindings,
+                    "expires_at": datetime.now(UTC) + timedelta(minutes=5),
+                }
+            )
+        )

@@ -26,6 +26,7 @@ from .fiscal_candidate_contracts import (
     FiscalCandidateContentV2,
     FiscalCandidateSourceReplayRefV1,
     FiscalCandidateSourceUseV1,
+    FiscalCandidateSourceValidationBindingV1,
     FiscalOwnerCorrectnessV1,
     FiscalPrepareCandidateCommandV2,
     FiscalPreparedCorrectnessV1,
@@ -671,6 +672,11 @@ class FiscalProjectionBuilder:
             != coverage.source_accessions
         ):
             raise _invalid("prepared source uses differ from reviewed coverage")
+        candidates = {
+            item.filing.accession_number: item.filing
+            for item in discovery.selection.candidates
+            if item.filing is not None and not item.issue_codes
+        }
         documents = []
         proofs = []
         for index, (use, replay) in enumerate(
@@ -689,8 +695,21 @@ class FiscalProjectionBuilder:
                 deadline_at=deadline_at,
             )
             evidence = source.evidence
+            filing = candidates.get(use.scope.accession_number)
+            if filing is None:
+                raise _invalid("prepared source is not an eligible discovery candidate")
+            resolved = ResolvedFiscalValidationRequestV1(
+                selection=FiscalOriginalValidationRequestV1(
+                    discovery_ref=content.discovery_ref,
+                    accession_number=use.scope.accession_number,
+                ),
+                filing=filing,
+                valuation_timestamp=discovery.request.valuation_timestamp,
+                pin=self.pin,
+            )
             if (
-                isinstance(evidence.outcome, FiscalValidationIncompleteV1)
+                evidence.request != resolved
+                or isinstance(evidence.outcome, FiscalValidationIncompleteV1)
                 or evidence.outcome.runtime != use.scope.runtime
             ):
                 raise _invalid("prepared source runtime differs")
@@ -1161,6 +1180,9 @@ class FiscalProjectionBuilder:
         deadline_at: datetime,
         publish: bool,
         retained_mapping_refs: tuple[ArtifactRefV1, ...] = (),
+        source_validation_bindings: tuple[
+            FiscalCandidateSourceValidationBindingV1, ...
+        ] = (),
     ) -> Iterator[_MaterializationRead]:
         read = _MaterializationRead(self, deadline_at)
         token = _MATERIALIZATION_READS.set((*_MATERIALIZATION_READS.get(), read))
@@ -1169,6 +1191,7 @@ class FiscalProjectionBuilder:
                 discovery_ref,
                 security_id=security_id,
                 classification_bindings=classification_bindings,
+                source_validation_bindings=source_validation_bindings,
                 deadline_at=deadline_at,
                 publish=publish,
                 retained_mapping_refs=retained_mapping_refs,
@@ -1189,6 +1212,9 @@ class FiscalProjectionBuilder:
         publish: bool,
         retained_mapping_refs: tuple[ArtifactRefV1, ...] = (),
         read: _MaterializationRead,
+        source_validation_bindings: tuple[
+            FiscalCandidateSourceValidationBindingV1, ...
+        ] = (),
     ) -> None:
         budget = partial(self._budget, deadline_at)
         budget()
@@ -1199,15 +1225,26 @@ class FiscalProjectionBuilder:
             )
         reader = read.reader
         discovery = read._read_discovery(discovery_ref)
-        if (
-            read_retained_artifact(reader, discovery_ref) != canonical_bytes(discovery)
-            or discovery.request.declared_source_revision
+        if read_retained_artifact(reader, discovery_ref) != canonical_bytes(
+            discovery
+        ) or (
+            not source_validation_bindings
+            and discovery.request.declared_source_revision
             != self.pin.declared_source_revision
         ):
             raise _invalid(
                 "projection discovery differs from the configured source revision"
             )
         coverage = selected_fiscal_coverage(discovery)
+        selected_sources = {
+            binding.accession_number: binding.source_validation_ref
+            for binding in source_validation_bindings
+        }
+        if source_validation_bindings and (
+            len(selected_sources) != len(source_validation_bindings)
+            or set(selected_sources) != set(coverage.source_accessions)
+        ):
+            raise _invalid("source validation bindings differ from reviewed coverage")
         scopes = {
             item.accession_number: item
             for item in fiscal_primary_scopes(fiscal_statement_registry())
@@ -1248,8 +1285,12 @@ class FiscalProjectionBuilder:
                 valuation_timestamp=discovery.request.valuation_timestamp,
                 pin=self.pin,
             )
+            selected_ref = selected_sources.get(accession)
             source_read = self.sources.observe(
-                resolved.completed_artifact_id, deadline_at=deadline_at
+                selected_ref.artifact_id
+                if selected_ref
+                else resolved.completed_artifact_id,
+                deadline_at=deadline_at,
             )
             reader.enroll(source_read.artifact_readset)
             evidence = source_read.evidence
@@ -1277,6 +1318,10 @@ class FiscalProjectionBuilder:
                 content_hash=sha256_digest(evidence.model_dump(mode="json")),
                 media_type="application/json",
             )
+            if selected_ref is not None and selected_ref != source_ref:
+                raise _invalid(
+                    "selected source reference differs from its exact closure"
+                )
             source_record = reader.get(source_ref.artifact_id)
             if (
                 source_record.content_hash != source_ref.content_hash

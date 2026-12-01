@@ -122,6 +122,22 @@ FiscalCandidateSourceUseV1 = Annotated[
 ]
 
 
+class FiscalCandidateSourceValidationBindingV1(StrictModel):
+    model_config = ConfigDict(frozen=True)
+
+    accession_number: str = Field(pattern=r"^\d{10}-\d{2}-\d{6}$")
+    source_validation_ref: ArtifactRefV1
+
+    @model_validator(mode="after")
+    def exact_source_reference(self) -> FiscalCandidateSourceValidationBindingV1:
+        if (
+            self.source_validation_ref.role != "fiscal-original-validation"
+            or self.source_validation_ref.media_type != "application/json"
+        ):
+            raise ValueError("candidate source binding requires a validation reference")
+        return self
+
+
 class FiscalCandidateClassificationBindingV1(StrictModel):
     model_config = ConfigDict(frozen=True)
 
@@ -239,6 +255,9 @@ class FiscalPrepareCandidateCommandV2(StrictModel):
     discovery_ref: ArtifactRefV1
     security_id: str | None = Field(default=None, min_length=1, max_length=256)
     classification_bindings: tuple[FiscalCandidateClassificationBindingV1, ...] = ()
+    source_validation_bindings: tuple[FiscalCandidateSourceValidationBindingV1, ...] = (
+        Field(default=(), exclude_if=lambda value: not value)
+    )
     expires_at: AwareDatetime
 
     @model_validator(mode="after")
@@ -248,6 +267,16 @@ class FiscalPrepareCandidateCommandV2(StrictModel):
             or self.discovery_ref.media_type != "application/json"
         ):
             raise ValueError("candidate command requires its exact discovery reference")
+        accessions = tuple(
+            binding.accession_number for binding in self.source_validation_bindings
+        )
+        if accessions != tuple(sorted(set(accessions))) or len(
+            {
+                binding.source_validation_ref.artifact_id
+                for binding in self.source_validation_bindings
+            }
+        ) != len(accessions):
+            raise ValueError("source validation bindings must be sorted and unique")
         if any(
             len({ref.artifact_id for ref in binding.classification_refs})
             != len(binding.classification_refs)
@@ -372,6 +401,19 @@ class FiscalCandidateBodyV3(StrictModel):
             < self.command.expires_at
         ):
             raise ValueError("candidate body differs from command or execution")
+        if self.command.source_validation_bindings and tuple(
+            (binding.accession_number, binding.source_validation_ref)
+            for binding in self.command.source_validation_bindings
+        ) != tuple(
+            sorted(
+                (
+                    (use.scope.accession_number, use.scope.source_validation_ref)
+                    for use in self.content.source_uses
+                ),
+                key=lambda item: item[0],
+            )
+        ):
+            raise ValueError("candidate body source uses differ from command bindings")
         return self
 
 

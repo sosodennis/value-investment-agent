@@ -33,11 +33,24 @@ def candidate_scope(monkeypatch):
         role="fiscal-statement-candidate-v3",
         **record.model_dump(include={"artifact_id", "content_hash", "media_type"}),
     )
+    discovery_ref = ArtifactRefV1(
+        role="fiscal-discovery",
+        artifact_id="discovery",
+        content_hash="d" * 64,
+        media_type="application/json",
+    )
     command = SimpleNamespace(
         expires_at=state.now + timedelta(minutes=2),
+        discovery_ref=discovery_ref,
+        source_validation_bindings=(),
         locator_digest="b" * 64,
         command_digest="c" * 64,
         artifact_id=lambda role: role,
+    )
+    intent_record = ArtifactRecordV1(
+        artifact_id="fiscal-candidate-intent-v2",
+        content_hash="e" * 64,
+        dependency_hashes=(discovery_ref.content_hash,),
     )
     execution = SimpleNamespace(
         authority_id="preparer",
@@ -89,6 +102,8 @@ def candidate_scope(monkeypatch):
 
         def get(self, identity):
             require_scope("get")
+            if identity == "fiscal-candidate-intent-v2":
+                return intent_record
             return record
 
         def check_bodies(self, *, content_readsets=()):
