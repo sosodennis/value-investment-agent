@@ -6,7 +6,7 @@
 
 `--trust-roots` 必須指向目標部署已核准的 public trust roots。目標尚未准入原年度 verifier／mapping evaluator 時，先由部署 owner 核對原年度與既有 fiscal roots 的無衝突聯集；工具不從來源資料推導信任、不新增 key，也不跳過目標 trust 檢查。
 
-以受保護環境注入 `FUNDAMENTAL_ANNUAL_TRANSFER_SOURCE_DATABASE_URL` 與 `FUNDAMENTAL_SERVICE_DATABASE_URL`，不要把連線密碼放在 argv 或 receipt。設定既有的 `FUNDAMENTAL_SERVICE_CONTENT_READER_GID`，使新內容沿用目標 reader 權限。從 repository 根目錄執行：
+以受保護環境注入 `FUNDAMENTAL_ANNUAL_TRANSFER_SOURCE_DATABASE_URL` 與 `FUNDAMENTAL_SERVICE_DATABASE_URL`，不要把連線密碼放在 argv 或 receipt。設定既有 `FUNDAMENTAL_SEC_USER_AGENT` 以建構原 retained receipt reader 的 policy，並設定既有的 `FUNDAMENTAL_SERVICE_CONTENT_READER_GID`，使新內容沿用目標 reader 權限。從 repository 根目錄執行：
 
 ```sh
 PYTHONPATH=fundamental-service/src:finance-agent-core python \
@@ -22,7 +22,18 @@ PYTHONPATH=fundamental-service/src:finance-agent-core python \
 
 每次使用尚未到期的 single absolute deadline，向下套用同一 metadata operation budget。最後的 candidate pair commit 亦使用既有 transaction deadline guard。stdout 的 JSON receipt 是完成 transfer 的證據，不是新 authenticated annual read 或 500 gate 的 PASS。
 
-工具先驗原 signed pair 與年度 membership，再收齊 snapshot/history components、facts、mappings、原 artifact metadata、registered content media/length 與遞迴 dependency bytes。原完整 payload 衝突一律拒絕，包含 fact digest 未涵蓋的 PIT annotations。每個 content 重新核對 full bytes/hash；容量沿用 recovery 的 100,000 objects、8 GiB bytes、1,000,000 rows、256 MiB metadata、8 MiB row 上限。每個 hash frontier 至多 512 hashes、4,096 metadata rows、2 MiB metadata。缺少登記的 dependency 不猜 artifact id 或 media type。
+工具先驗原 signed pair 與年度 membership，再收齊 snapshot/history components、facts、mappings、原 artifact metadata、registered content media/length 與遞迴 dependency bytes。原完整 payload 衝突一律拒絕，包含 fact digest 未涵蓋的 PIT annotations。每個 content 重新核對 full bytes/hash；容量沿用 recovery 的 100,000 objects、8 GiB bytes、1,000,000 rows、256 MiB metadata、8 MiB row 上限。每個 hash frontier 至多 512 hashes、4,096 metadata rows、2 MiB metadata。缺少登記的 dependency 不猜 artifact id 或 media type。`ArtifactRecordV1.dependency_hashes` 亦包含 semantic identities，因此缺件判定保留到已登記 bytes 完整收齊後。top-level refs、snapshot/source bodies、facts 的 source hash 與所有 artifact content hash 仍強制要求 bytes；其餘只准下列原 owner 已驗證的 semantic 邊。所有原 dependency fields 原樣保留。
+
+| 父 artifact | semantic identity 的來源與核對 |
+| --- | --- |
+| mapping approval | 原 signed review 的 `mapping_digest`，與原完整 canonical mapping payload 重算一致。 |
+| mapping decision／batch | 原 retained policy certificate 及已驗年度 profile；typed payload、原 content identity、source revision 與 profile 必須一致。 |
+| parser action result | 原 typed embedded request 的 `request.digest`，依公開 owner 計算；result 的 artifact identity、canonical bytes 與 exact request/report dependencies 必須一致。 |
+| release input | 原 signed manifest digest 與 typed annual signing policy 的重算 digest；request 的 manifest、reviews、profile、source revision、verifier/workflow 與原 pair 核對。 |
+| release content report | 原 typed content request 的重算 digest、signed manifest digest；snapshot、fact、artifact 與 regulatory checks 必須符合原來源 membership 回傳與固定 refs。 |
+| release decision | 原來源 membership 公開回傳的 regulatory evidence digests，並核 passed decision 的 exact body、input 與原身分。 |
+
+任何父 artifact 無法以這些明確 binding 解釋的 missing dependency 仍拒絕，不將全部 missing hashes 當 allowlist。這些分類只用於固定 #561 年度 transfer，不新增通用 digest registry。
 
 所有不可變依賴先經公開 publication owner 寫入並讀回。target membership 通過後，最後才由公開 candidate owner 在同一 transaction 提交原 manifest／verification。中斷可留下未引用的 immutable dependencies；使用同一輸入可冪等續作。工具不 activate、不改 active pointer、authority、history origin、epoch 或 heads，不使用 full-backup restore。
 

@@ -497,3 +497,119 @@ def test_source_bytes_bound_rejects_before_target_publication(case, monkeypatch)
     assert error.value.code == "ANNUAL_TRANSFER_LIMIT"
     assert not case.target.contents
     assert case.target.pair == (None, None)
+
+
+@pytest.fixture
+def retained_parent_case():
+    import gzip
+    import hashlib
+    import json
+
+    from fundamental_service.data_releases import (
+        DataReleaseManifestV1,
+        DataReleaseVerificationV1,
+    )
+    from fundamental_service.facts import CanonicalMappingV1
+    from fundamental_service.replay import ArtifactRecordV1
+    from fundamental_service.statement_contracts import StatementProfileV1
+    from fundamental_service.statement_releases import StatementReleaseChecksV1
+
+    raw = gzip.decompress(
+        (
+            Path(__file__).parent
+            / "fixtures/retained-annual-transfer/e45-observed-semantic-parents.json.gz"
+        ).read_bytes()
+    )
+    recorded = json.loads(raw)
+    records = {
+        identity: ArtifactRecordV1.model_validate_json(canonical_bytes(value))
+        for identity, value in recorded["artifacts"].items()
+    }
+    payloads = {
+        digest: value.encode() for digest, value in recorded["payloads"].items()
+    }
+    assert all(
+        hashlib.sha256(payloads[record.content_hash]).hexdigest() == record.content_hash
+        for record in records.values()
+    )
+    options = dict(
+        manifest=DataReleaseManifestV1.model_validate_json(
+            canonical_bytes(recorded["manifest"])
+        ),
+        verification=DataReleaseVerificationV1.model_validate_json(
+            canonical_bytes(recorded["verification"])
+        ),
+        membership=(
+            StatementProfileV1.model_validate_json(
+                canonical_bytes(recorded["profile"])
+            ),
+            StatementReleaseChecksV1.model_validate_json(
+                canonical_bytes(recorded["recorded_membership"])
+            ),
+        ),
+        mappings={
+            identity: CanonicalMappingV1.model_validate_json(canonical_bytes(value))
+            for identity, value in recorded["mappings"].items()
+        },
+        artifacts=records,
+        payload=lambda record: payloads[record.content_hash],
+    )
+    return recorded, options
+
+
+def test_observed_retained_parents_verify_semantic_edges_without_fabricating_bytes(
+    retained_parent_case,
+):
+    recorded, options = retained_parent_case
+    before = canonical_bytes(options["artifacts"])
+    missing = set(recorded["observed_missing_hashes"])
+    assert "0889a4c5a45d7215fb8650a2301f1bdfba803bb15456a0f0c59bbe03b0d94bd4" in missing
+    assert "c6df0a7469cfc00ecdbf3ca5221e5c1a012d116af0967b411c793c5c833f7f75" in missing
+    transfer._verify_missing_dependencies(missing, **options)
+    assert canonical_bytes(options["artifacts"]) == before
+
+
+def test_observed_parent_unknown_missing_dependency_still_refuses(retained_parent_case):
+    recorded, options = retained_parent_case
+    unknown = "f" * 64
+    identity, record = next(iter(options["artifacts"].items()))
+    options["artifacts"][identity] = record.model_copy(
+        update={"dependency_hashes": (*record.dependency_hashes, unknown)}
+    )
+    with pytest.raises(SnapshotError) as error:
+        transfer._verify_missing_dependencies(
+            {unknown, *recorded["observed_missing_hashes"]}, **options
+        )
+    assert error.value.code == "ANNUAL_TRANSFER_CONTENT_MISSING"
+
+
+def test_retained_only_owner_constructs_receipt_reader_and_denies_execution(case):
+    from fundamental_service.sec_capture import (
+        RetainedSecSourceAdapter,
+        SecSubmissionsCaptureScopeV1,
+    )
+    from fundamental_service.sec_source import SecRequestPolicy
+
+    execution = transfer._RetainedOnly(
+        SecRequestPolicy(user_agent="test-owner test@example.com")
+    )
+    adapter = RetainedSecSourceAdapter(
+        execution,
+        scope=SecSubmissionsCaptureScopeV1(
+            cik="0000320193", valuation_timestamp=datetime.now(UTC)
+        ),
+        receipts=case.source_owners.artifacts,
+        content=case.source_owners.content,
+        capture_lock=lambda _: None,
+    )
+    assert adapter.policy == execution.policy
+    assert (
+        adapter.read_retained_response(
+            "https://data.sec.gov/submissions/CIK0000320193.json"
+        )
+        is None
+    )
+    with pytest.raises(RuntimeError, match="cannot acquire provider"):
+        execution._request("https://data.sec.gov/submissions/CIK0000320193.json")
+    with pytest.raises(RuntimeError, match="cannot execute a parser"):
+        execution.validate_original_filing(None, deadline_at=datetime.now(UTC))
