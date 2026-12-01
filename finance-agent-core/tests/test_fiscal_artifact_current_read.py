@@ -3,6 +3,7 @@ from __future__ import annotations
 import gzip
 import json
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -93,11 +94,12 @@ def fiscal_api(monkeypatch):
     )
     authenticated_api.service.get_artifact_envelope.return_value = envelope
     calls = []
-    state = {"revoked": False}
+    state = {"revoked": False, "transport_timeouts": []}
 
     async def respond(incoming):
         body = json.loads(incoming.content)
         calls.append(body)
+        state["transport_timeouts"].append(incoming.extensions["timeout"])
         assert incoming.method == "GET"
         assert incoming.url.path == "/v1/data/fiscal-statements"
         assert body["input"] == request.model_dump(mode="json")
@@ -136,6 +138,7 @@ def fiscal_api(monkeypatch):
                         base_url="https://fundamental.test",
                         service_token="test-key",
                         max_attempts=1,
+                        timeout_seconds=35,
                     ),
                     client=transport,
                 )
@@ -206,3 +209,28 @@ async def test_saved_fiscal_ownership_checks_precede_current_service_and_payload
     assert response.status_code == 404
     assert calls == []
     api.service.get_artifact_envelope.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_saved_fiscal_allows_service_budget_and_caller_response_margin(
+    fiscal_api,
+):
+    api, envelope, calls, state = fiscal_api
+    response = await get_saved(headers={"X-Request-ID": "saved-budget"})
+    finished_at = datetime.now(UTC)
+
+    assert response.status_code == 200
+    assert response.json() == envelope.model_dump(mode="json")
+    assert len(calls) == 1
+    context = calls[0]["context"]
+    assert context["correlation_id"] == "saved-budget"
+    deadline_at = datetime.fromisoformat(context["deadline_at"])
+    # Keep the 30s Service budget plus the caller's 5s response margin
+    # inside the signed outer deadline, without resetting it downstream.
+    assert (deadline_at - finished_at).total_seconds() <= 60
+    assert (deadline_at - finished_at).total_seconds() > 35
+    assert state["transport_timeouts"] == [
+        {"connect": 35, "read": 35, "write": 35, "pool": 35}
+    ]
+    assert response.headers["cache-control"] == "private, no-store"
+    assert "etag" not in response.headers

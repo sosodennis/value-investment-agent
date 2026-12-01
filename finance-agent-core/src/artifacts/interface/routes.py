@@ -118,7 +118,7 @@ async def get_artifact(
                         ),
                         correlation_id=request.headers.get("X-Request-ID")
                         or str(uuid4()),
-                        deadline_at=datetime.now(UTC) + timedelta(seconds=30),
+                        deadline_at=datetime.now(UTC) + timedelta(seconds=60),
                     )
             except ArtifactCurrentReadFailure as error:
                 raise HTTPException(
