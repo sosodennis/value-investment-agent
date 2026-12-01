@@ -18,6 +18,7 @@ from typing import NoReturn
 from fundamental_service import metadata as metadata_owner
 
 from fundamental_service.annual_discovery_service import AnnualDiscovery
+from fundamental_service.contracts import CanonicalFactV1, SourceSnapshotV1
 from fundamental_service.automatic_data_release import (
     AutomaticDataReleaseDecisionV1,
     AutomaticDataReleaseRequestV1,
@@ -285,16 +286,16 @@ def _verify_missing_dependencies(
                 ):
                     allowed.update((report.request_digest, manifest.manifest_digest))
         elif record.artifact_id.startswith("automatic-release-decision-"):
-            decision = AutomaticDataReleaseDecisionV1.model_validate_json(raw)
+            release_decision = AutomaticDataReleaseDecisionV1.model_validate_json(raw)
             if (
-                raw == canonical_bytes(decision)
+                raw == canonical_bytes(release_decision)
                 and record.artifact_id
-                == "automatic-release-decision-" + sha256_digest(decision)
-                and decision.input_digest in release_inputs
-                and decision.status == "passed"
-                and not decision.issue_codes
-                and not decision.market_policy_digests
-                and decision.regulatory_evidence_digests
+                == "automatic-release-decision-" + sha256_digest(release_decision)
+                and release_decision.input_digest in release_inputs
+                and release_decision.status == "passed"
+                and not release_decision.issue_codes
+                and not release_decision.market_policy_digests
+                and release_decision.regulatory_evidence_digests
                 == checks.regulatory_evidence_digests
             ):
                 allowed.update(checks.regulatory_evidence_digests)
@@ -348,9 +349,9 @@ def transfer_retained_annual_release(
             )
         verify_publication_pair(manifest, verification, trust_roots)
         source_membership = _membership(source, manifest, verification)
-        snapshots = {}
-        facts = {}
-        mappings = {}
+        snapshots: dict[str, SourceSnapshotV1] = {}
+        facts: dict[str, CanonicalFactV1] = {}
+        mappings: dict[str, CanonicalMappingV1] = {}
         artifacts: dict[str, ArtifactRecordV1] = {}
         contents: dict[tuple[str, str], RegisteredContentV1] = {}
         metadata_bytes = 0
@@ -392,19 +393,19 @@ def transfer_retained_annual_release(
                 snapshot, PostgresSnapshotRepository(source.metadata)
             )
             pending_snapshots.extend(component.snapshot_id for component in components)
-            for record in snapshot.source_records:
-                hashes.add(record.content_hash)
-                if record.parser_input_hash is not None:
-                    hashes.add(record.parser_input_hash)
-        for reference in manifest.snapshot_refs:
-            for fact_ref in reference.facts:
+            for source_record in snapshot.source_records:
+                hashes.add(source_record.content_hash)
+                if source_record.parser_input_hash is not None:
+                    hashes.add(source_record.parser_input_hash)
+        for snapshot_reference in manifest.snapshot_refs:
+            for fact_ref in snapshot_reference.facts:
                 fact = source.metadata.get_fact(fact_ref.fact_id)
                 facts[fact.fact_id] = fact
                 hashes.add(fact.source.content_hash)
                 account(fact)
-        for reference in manifest.mapping_refs:
-            mapping = source.metadata.get_mapping(reference.mapping_id)
-            mappings[reference.mapping_id] = mapping
+        for mapping_reference in manifest.mapping_refs:
+            mapping = source.metadata.get_mapping(mapping_reference.mapping_id)
+            mappings[mapping_reference.mapping_id] = mapping
             account(mapping)
         refs = (
             *manifest.artifact_refs,
@@ -545,9 +546,9 @@ def transfer_retained_annual_release(
             (target.metadata.get_data_release_manifest, manifest),
             (target.metadata.get_data_release_verification, verification),
         ):
-            previous = get(ANNUAL_MANIFEST)
-            if previous is not None:
-                _same(expected, previous)
+            stored_publication = get(ANNUAL_MANIFEST)
+            if stored_publication is not None:
+                _same(expected, stored_publication)
         for key, item in contents.items():
             raw = (spool / sha256_digest(key)).read_bytes()
             remaining()
@@ -618,7 +619,7 @@ def transfer_retained_annual_release(
         }
 
 
-@dataclass(frozen=True)
+@dataclass
 class _RetainedOnly:
     policy: SecRequestPolicy
 

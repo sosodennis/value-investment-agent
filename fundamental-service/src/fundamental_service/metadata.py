@@ -2437,10 +2437,7 @@ class PostgresMetadataStore:
         artifacts: list[ArtifactRecordV1] = []
         total_bytes = 0
         async with self._runner._engine.connect() as connection:
-            for table, destination, model in (
-                ("content_objects", contents, RegisteredContentV1),
-                ("artifact_references", artifacts, ArtifactRecordV1),
-            ):
+            for table in ("content_objects", "artifact_references"):
                 columns = (
                     "content_hash, media_type, byte_length"
                     if table == "content_objects"
@@ -2477,7 +2474,14 @@ class PostgresMetadataStore:
                             "RETAINED_METADATA_LIMIT",
                             "retained frontier exceeds metadata bounds",
                         )
-                    destination.append(model.model_validate(row["payload"]))
+                    if table == "content_objects":
+                        contents.append(
+                            RegisteredContentV1.model_validate(row["payload"])
+                        )
+                    else:
+                        artifacts.append(
+                            ArtifactRecordV1.model_validate(row["payload"])
+                        )
         _check_metadata_budget()
         return RetainedContentMetadataV1(
             contents=tuple(contents), artifacts=tuple(artifacts)
