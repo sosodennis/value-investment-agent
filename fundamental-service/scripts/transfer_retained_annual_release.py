@@ -25,6 +25,7 @@ from fundamental_service.automatic_data_release import (
     AutomaticStatementReleasePolicyV1,
 )
 from fundamental_service.automatic_mapping import AutomaticMappingDecisionV1
+from fundamental_service.arelle_parser import ArelleParseReportV1
 from fundamental_service.automatic_mapping_batch import StatementMappingBatchDecisionV1
 from fundamental_service.content_publication import (
     configured_content_publication_access,
@@ -60,6 +61,10 @@ from fundamental_service.retained_annual_mapping import retained_annual_mapping_
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import SnapshotError
 from fundamental_service.statement_contracts import StatementProfileV1
+from fundamental_service.taxonomy_evidence import (
+    require_original_taxonomy,
+    TaxonomyArchiveChecks,
+)
 from fundamental_service.statement_releases import (
     StatementReleaseChecksV1,
     read_statement_release,
@@ -201,6 +206,7 @@ def _verify_missing_dependencies(
         sha256_digest(request.content): request.content
         for request in release_inputs.values()
     }
+    taxonomy_checks = TaxonomyArchiveChecks()
     for record in artifacts.values():
         unresolved = missing.intersection(record.dependency_hashes)
         if not unresolved:
@@ -237,6 +243,35 @@ def _verify_missing_dependencies(
                 and batch.statement_profile == profile
             ):
                 allowed.update((policy.policy_digest, batch.statement_profile.digest))
+        elif record.artifact_id.startswith("automatic-mapping-parser-report-"):
+            parser_report = ArelleParseReportV1.model_validate_json(raw)
+            if (
+                raw == canonical_bytes(parser_report.model_dump(mode="json"))
+                and record.artifact_id
+                == "automatic-mapping-parser-report-" + record.content_hash
+                and set(record.dependency_hashes)
+                == {
+                    parser_report.source_content_hash,
+                    parser_report.taxonomy_cache_hash,
+                }
+                and parser_report.source_content_hash not in missing
+                and parser_report.taxonomy_cache_hash is not None
+            ):
+                taxonomy_refs = tuple(
+                    ref
+                    for ref in (*manifest.taxonomy_refs, *manifest.artifact_refs)
+                    if "taxonomy" in ref.role
+                )
+                require_original_taxonomy(
+                    parser_report.taxonomy_cache_hash,
+                    taxonomy_refs,
+                    {
+                        ref.content_hash: payload(artifacts[ref.artifact_id])
+                        for ref in taxonomy_refs
+                    },
+                    archive_checks=taxonomy_checks,
+                )
+                allowed.add(parser_report.taxonomy_cache_hash)
         elif record.artifact_id.startswith("sec-parser-action-result-"):
             result = read_action_result(raw)
             if (

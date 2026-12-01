@@ -613,3 +613,61 @@ def test_retained_only_owner_constructs_receipt_reader_and_denies_execution(case
         execution._request("https://data.sec.gov/submissions/CIK0000320193.json")
     with pytest.raises(RuntimeError, match="cannot execute a parser"):
         execution.validate_original_filing(None, deadline_at=datetime.now(UTC))
+
+
+def test_observed_mapping_report_uses_taxonomy_owner_tree_proof(
+    retained_parent_case, monkeypatch
+):
+    import gzip
+    import json
+    from fundamental_service.replay import ArtifactRecordV1
+
+    _, options = retained_parent_case
+    recorded = json.loads(
+        gzip.decompress(
+            (
+                Path(__file__).parent
+                / "fixtures/retained-annual-transfer/e45-observed-parser-report.json.gz"
+            ).read_bytes()
+        )
+    )
+    record = ArtifactRecordV1.model_validate_json(canonical_bytes(recorded["artifact"]))
+    raw = recorded["payload"].encode()
+    import hashlib
+
+    assert hashlib.sha256(raw).hexdigest() == record.content_hash
+    taxonomy_ref = options["manifest"].taxonomy_refs[0]
+    taxonomy_record = ArtifactRecordV1(
+        artifact_id=taxonomy_ref.artifact_id,
+        content_hash=taxonomy_ref.content_hash,
+        media_type=taxonomy_ref.media_type,
+    )
+    options["artifacts"] = {
+        record.artifact_id: record,
+        taxonomy_record.artifact_id: taxonomy_record,
+    }
+    options["payload"] = (
+        lambda item: raw
+        if item == record
+        else b"retained archive read by existing taxonomy owner"
+    )
+    calls = []
+
+    def prove(expected, refs, contents, *, archive_checks):
+        calls.append((expected, refs, contents))
+
+    monkeypatch.setattr(transfer, "require_original_taxonomy", prove)
+    tree_digest = "fbcd82b406a2420f37bf17c7afc8baa823e7cfadd2308ccb8bfecf88648a9691"
+    transfer._verify_missing_dependencies({tree_digest}, **options)
+    assert calls and calls[0][0] == tree_digest
+    assert taxonomy_ref in calls[0][1]
+
+    def refuse(*args, **kwargs):
+        raise DataReleaseError(
+            "DATA_RELEASE_TAXONOMY_MANIFEST_UNAVAILABLE", "tree proof refused"
+        )
+
+    monkeypatch.setattr(transfer, "require_original_taxonomy", refuse)
+    with pytest.raises(DataReleaseError) as error:
+        transfer._verify_missing_dependencies({tree_digest}, **options)
+    assert error.value.code == "DATA_RELEASE_TAXONOMY_MANIFEST_UNAVAILABLE"

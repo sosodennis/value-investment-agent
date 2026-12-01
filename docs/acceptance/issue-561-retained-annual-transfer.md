@@ -46,3 +46,5 @@ PYTHONPATH=fundamental-service/src:finance-agent-core python \
 | 薄 operator 接線 | `fundamental-service/scripts/transfer_retained_annual_release.py` | 驗同輸入 retry、完整 payload 衝突、target readback 與 membership。它不是新 source parser／mapping／display policy。 |
 
 `fiscal_preparation_executable_digest`、`display_executable_digest`、年度六檔 executable 與 retained mapping certificate 的 executing file 集合皆未包含 `metadata.py`。本次改動不因整包版本更新而要求原 parser 全重跑；新部署仍須實際 current/read、authenticated annual read、固定 125 格與四案 500，以及適用 #495 其餘 gate。原 PASS／FAIL 保留原身分與適用範圍。
+
+mapping parser report 的 `taxonomy_cache_hash` 是原 cache tree digest，亦可能沒有獨立 content registration。工具以 typed report、exact JSON/body identity及exact source/tree dependencies確認此邊，再將固定 signed taxonomy refs 的完整 archive bytes交給既有 `require_original_taxonomy`／`TaxonomyArchiveChecks`重算tree；source content hash仍必須有bytes。不能僅因report宣告tree digest便放行。
