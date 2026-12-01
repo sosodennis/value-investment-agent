@@ -1056,7 +1056,11 @@ Content 和 artifact reader 只驗現有 registration 與 byte length。缺 regi
 
 跨 UID reader 的部署在所有 writer 與 restore process 設定同一個 `FUNDAMENTAL_SERVICE_CONTENT_READER_GID`。未設定時維持 private publication，新檔案0600。空值、非法 GID 或 publisher 不屬於該群組時回 `CONTENT_PUBLICATION_ACCESS_UNAVAILABLE`，不降回 private。此群組可讀整個 content root，部署必須信任其全部成員。API 與 fiscal authority 的授權檢查仍各自執行。
 
-同一 content root 使用單一非 root publisher 數字 UID。Registry、source preparer、classifier 與 release 各自位於獨立 container、PID 與 mount namespace，只掛自己的 owner-only key 和 DB secret，使用各自非 admin DB role。Installed code、installation 與 orders 由部署 owner 保護。每個 container 設定 `cap_drop: [ALL]` 與 `no-new-privileges`，不掛 Docker socket、宿主 `/proc` 或他方 keys。Reader 使用另一 UID，加入 reader GID，無 key，DB 只有 SELECT，content mount 唯讀且沒有另一個可寫別名。
+同一 content root 使用單一非 root publisher 數字 UID。Registry、source preparer、classifier 與 release 各自位於獨立 container、PID 與 mount namespace，只掛當次 operation 所需的 owner-only key 和 DB secret。Installed code、installation 與 orders 由部署 owner 保護。每個 container 設定 `cap_drop: [ALL]` 與 `no-new-privileges`，不掛 Docker socket、宿主 `/proc` 或他方 keys。Reader 使用另一 UID，加入 reader GID，無 key，DB 只有 SELECT，content mount 唯讀且沒有另一個可寫別名。
+
+隔離驗收 runtime 可將多個 writer DB logins 合併為一個非 admin writer role，另保留一個 SELECT-only reader role。合併前核對實際 ACL 聯集、影響範圍與 reader 的有效權限，並在各 installation 寫入實際 writer role。此選擇減少部署帳號與 secrets，仍保留 source preparer、display approver、registry 與 release 的簽署身分和必要獨立性。不得將隔離環境的判定直接推廣至 production。
+
+已核對的部署以正式 owner 命令推進來源、candidate、display、release 與 read，不另增逐步人工批准或重複角色審閱。變更權限、keys、來源或契約時，重驗受影響邊界。最終獨立審閱與實際產品驗收仍須完成。
 
 Group publication 的新 content root 與 hash directory 由 publisher 擁有，GID 為 reader GID，mode0750。新 bytes 在原子發布前於 temp FD 設定 GID 與0640並 fsync。Restore 使用同一政策，staging directory 保持 owner-only。部署 owner 另行確認 root 以上路徑可供 reader traversal。所有既存目錄與物件只驗不修，不符時回 `CONTENT_ACCESS_INSTALL_REQUIRED`；OS 拒絕讀取回 `SOURCE_BYTES_FORBIDDEN`，不是 revoked 語義判定。
 
