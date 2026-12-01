@@ -5,6 +5,15 @@ state](fundamental-enterprise-grade-target-state.md). It describes the runtime
 controls for issue #280 and does not change the data, calculation, provenance,
 or release policies defined there.
 
+For the quarterly and TTM delivery in issue #495, the user-approved
+[acceptance timing policy](../../docs/acceptance/issue-495-timing-policy.md)
+records the doubled operation budgets and the later fiscal HTTP 30-second update.
+The HTTP update requires request cap 30000 ms, direct transport 35 seconds and
+Core caller 35 seconds, while the route stays 60 seconds and external driver
+stays 70 seconds. The policy records adoption requirements;
+it does not establish that a running deployment uses those values. Other workflows
+keep their existing budgets.
+
 ## Start and health
 
 Run only the isolated verification service from the repository root:
