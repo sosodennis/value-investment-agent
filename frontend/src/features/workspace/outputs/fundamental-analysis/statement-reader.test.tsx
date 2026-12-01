@@ -37,6 +37,58 @@ describe('saved statement reader', () => {
         expect(fetch).toHaveBeenCalledTimes(2);
     });
 
+    it('coalesces pending focus GETs and rechecks current access after completion', async () => {
+        openSaved('quarter');
+        let complete: (response: Response) => void = () => undefined;
+        let signal: AbortSignal | undefined;
+        const fetch = vi.fn().mockImplementation((_url: string, init?: RequestInit) => {
+            signal = init?.signal ?? undefined;
+            return new Promise<Response>((resolve) => { complete = resolve; });
+        });
+        vi.stubGlobal('fetch', fetch);
+        render(reader());
+        fireEvent(window, new Event('focus'));
+        fireEvent(window, new Event('focus'));
+        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(signal?.aborted).toBe(false);
+        await act(async () => complete(json(statementEnvelope('quarter'))));
+        await screen.findByRole('article', { name: 'Quarterly financial statements' });
+        fetch.mockResolvedValueOnce(json({ detail: 'Current access withdrawn.' }, 403));
+        fireEvent(window, new Event('focus'));
+        await screen.findByText('Current access withdrawn.');
+        expect(fetch).toHaveBeenCalledTimes(2);
+        expect(screen.queryByRole('article')).toBeNull();
+        fetch.mockResolvedValueOnce(json(statementEnvelope('quarter')));
+        fireEvent.click(screen.getByRole('button', { name: 'Retry saved report' }));
+        await screen.findByRole('article', { name: 'Quarterly financial statements' });
+        expect(fetch).toHaveBeenCalledTimes(3);
+    });
+
+    it('cancels an old saved identity and ignores its late response after navigation', async () => {
+        openSaved('quarter');
+        let late: (response: Response) => void = () => undefined;
+        let oldSignal: AbortSignal | undefined;
+        const fetch = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+            if (url.includes('saved-1')) {
+                oldSignal = init?.signal ?? undefined;
+                return new Promise<Response>((resolve) => { late = resolve; });
+            }
+            return Promise.resolve(json(statementEnvelope('ttm')));
+        });
+        vi.stubGlobal('fetch', fetch);
+        const view = render(reader());
+        await act(async () => {
+            window.history.pushState({}, '', '/workspace?statement_thread=thread-1&statement_artifact=saved-ttm&statement_frequency=ttm');
+            window.dispatchEvent(new PopStateEvent('popstate'));
+        });
+        await screen.findByRole('article', { name: 'TTM financial statements' });
+        expect(oldSignal?.aborted).toBe(true);
+        await act(async () => late(json(statementEnvelope('quarter'))));
+        expect(screen.queryByRole('article', { name: 'Quarterly financial statements' })).toBeNull();
+        expect(screen.getByRole('article', { name: 'TTM financial statements' })).toBeTruthy();
+        view.unmount();
+    });
+
     it('keeps legacy annual saved values and missing FX semantics', async () => {
         window.history.replaceState({}, '', '/workspace?statement_thread=thread-1&statement_artifact=saved-1');
         vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({ kind: 'financial_reports', version: 'v1', produced_by: 'fundamental_analysis', created_at: '2024-12-01T00:00:00Z', data: { status: 'done', ticker: 'TEST', company_name: 'Example Issuer', model_type: 'annual_statements', financial_reports: [], annual_statements: loadAnnualStatementFixture() } })));

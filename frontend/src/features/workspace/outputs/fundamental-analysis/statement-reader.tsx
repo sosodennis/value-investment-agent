@@ -39,6 +39,7 @@ type SavedSelection = ReturnType<typeof savedSelection>;
 type ArtifactState = { key: string; kind: 'loading' } | { key: string; kind: 'ready'; data: FundamentalAnalysisSuccess } | { key: string; kind: 'failed'; message: string };
 function useSavedStatement(saved: SavedSelection, expectation: SavedStatementExpectation) {
     const [retry, setRetry] = useState(0);
+    const pending = useRef<AbortController | null>(null);
     const [state, setState] = useState<ArtifactState | null>(null);
     const url = saved?.reference.download_url;
     const frequency = saved?.frequency;
@@ -46,13 +47,14 @@ function useSavedStatement(saved: SavedSelection, expectation: SavedStatementExp
     const invalidExpectation = expectation.kind === 'invalid';
     const key = url ? `${url}:${frequency}:${invalidExpectation}:${expectedIdentity}:${retry}` : null;
     useEffect(() => {
-        const recheck = () => setRetry((count) => count + 1);
+        const recheck = () => { if (pending.current === null) setRetry((count) => count + 1); };
         window.addEventListener('focus', recheck);
         return () => window.removeEventListener('focus', recheck);
     }, []);
     useEffect(() => {
         if (!url || !key) return;
         const controller = new AbortController();
+        pending.current = controller;
         void (async () => {
             try {
                 if (invalidExpectation) throw new TypeError('Saved statement history identity is invalid. Reopen the saved report link.');
@@ -69,9 +71,11 @@ function useSavedStatement(saved: SavedSelection, expectation: SavedStatementExp
                 if (!controller.signal.aborted) setState({ key, kind: 'ready', data });
             } catch (error) {
                 if (!controller.signal.aborted) setState({ key, kind: 'failed', message: error instanceof Error ? error.message : 'Saved statements unavailable.' });
+            } finally {
+                if (pending.current === controller) pending.current = null;
             }
         })();
-        return () => controller.abort();
+        return () => { controller.abort(); if (pending.current === controller) pending.current = null; };
     }, [url, frequency, key, retry, expectedIdentity, invalidExpectation]);
     return { state: state?.key === key ? state : key ? { key, kind: 'loading' } satisfies ArtifactState : null, retry: () => setRetry((count) => count + 1) };
 }

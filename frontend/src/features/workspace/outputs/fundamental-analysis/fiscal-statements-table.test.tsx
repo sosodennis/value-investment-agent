@@ -10,6 +10,27 @@ afterEach(cleanup);
 const reference = { artifact_id: 'saved-ttm', download_url: '/api/v1/artifacts/saved-ttm?thread_id=thread-1', type: 'financial_reports' };
 
 describe('fiscal statement table and source inspection', () => {
+    it('labels quarter FY as Q4 while retaining exact source periods and evidence', () => {
+        const saved = loadStatementReadFixture('quarter');
+        const original = JSON.stringify(saved);
+        const report = projectFiscalStatements({ saved, reference, threadId: 'thread-1' });
+        const finalQuarter = report.tables[0].columns.find((column) => column.period?.fiscal_period === 'FY');
+        expect(finalQuarter?.label).toMatch(/ · Q4$/);
+        expect(finalQuarter?.period?.fiscal_period).toBe('FY');
+        expect(report.evidence.some((item) => item.statementEvidence?.includes('"fiscal_period": "FY"'))).toBe(true);
+        expect(JSON.stringify(saved)).toBe(original);
+        render(<FiscalStatementsTable report={report} selectedPeriod={null} />);
+        expect(screen.getAllByRole('columnheader', { name: /Q4/ }).length).toBeGreaterThan(0);
+    });
+
+    it('keeps TTM labels and source periods unchanged', () => {
+        const saved = loadStatementReadFixture('ttm');
+        const original = JSON.stringify(saved);
+        const report = projectFiscalStatements({ saved, reference, threadId: 'thread-1' });
+        expect(report.tables[0].columns.every((column) => column.label.endsWith(' · TTM'))).toBe(true);
+        expect(JSON.stringify(saved)).toBe(original);
+    });
+
     it('follows TTM to the derived final quarter and signed YTD/FY original inputs', () => {
         const report = projectFiscalStatements({ saved: loadStatementReadFixture('ttm'), reference, threadId: 'thread-1' });
         function Harness() {

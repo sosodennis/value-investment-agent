@@ -110,7 +110,7 @@ export function projectFiscalStatements({ saved, reference, threadId }: {
                 const period = rows[0]?.cells[index].node.period;
                 return {
                     id: column.id, period,
-                    label: period ? `${period.fiscal_year} · ${period.fiscal_period}` : column.id,
+                    label: period ? `${period.fiscal_year} · ${request.frequency === 'quarter' && period.fiscal_period === 'FY' ? 'Q4' : period.fiscal_period}` : column.id,
                     quarters: column.quarters,
                     reported: rows.filter((row) => row.cells[index].kind === 'reported').length,
                     derived: rows.filter((row) => row.cells[index].kind === 'derived').length,
