@@ -1,0 +1,37 @@
+# 轉入保留的 Apple 年度 release
+
+此工具只轉入 #561 固定的年度 manifest `e45b21ec5ec2cf37dc3dbff2d09b98d2cb4958c5084372933fc425b16ef6b5fc`。它保留原 `31b2483d064e5aee8b3ea6bc79e391eeec6ae7a5` verification、parser、mapping、capture 與 artifact 身分，不重簽、不執行 parser、不向 SEC 請求資料。
+
+先由部署 owner 核對來源及目標身分、內容根目錄與既有角色。來源連線必須是原受保護的 SELECT-only 角色，工具會用公開 owner 檢查其有效權限。目標使用原 Service writer 連線，不新增角色。兩個 content root 必須不同。
+
+`--trust-roots` 必須指向目標部署已核准的 public trust roots。目標尚未准入原年度 verifier／mapping evaluator 時，先由部署 owner 核對原年度與既有 fiscal roots 的無衝突聯集；工具不從來源資料推導信任、不新增 key，也不跳過目標 trust 檢查。
+
+以受保護環境注入 `FUNDAMENTAL_ANNUAL_TRANSFER_SOURCE_DATABASE_URL` 與 `FUNDAMENTAL_SERVICE_DATABASE_URL`，不要把連線密碼放在 argv 或 receipt。設定既有的 `FUNDAMENTAL_SERVICE_CONTENT_READER_GID`，使新內容沿用目標 reader 權限。從 repository 根目錄執行：
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core python \
+  fundamental-service/scripts/transfer_retained_annual_release.py \
+  --source-content-root /protected/source/content \
+  --target-content-root /protected/target/content \
+  --source-readonly-role existing_source_reader \
+  --source-identity original-007d \
+  --target-identity fiscal-293c \
+  --trust-roots /protected/deployment/public-data-trust-roots.json \
+  --deadline-at 2026-12-02T18:00:00+00:00
+```
+
+每次使用尚未到期的 single absolute deadline，向下套用同一 metadata operation budget。最後的 candidate pair commit 亦使用既有 transaction deadline guard。stdout 的 JSON receipt 是完成 transfer 的證據，不是新 authenticated annual read 或 500 gate 的 PASS。
+
+工具先驗原 signed pair 與年度 membership，再收齊 snapshot/history components、facts、mappings、原 artifact metadata、registered content media/length 與遞迴 dependency bytes。原完整 payload 衝突一律拒絕，包含 fact digest 未涵蓋的 PIT annotations。每個 content 重新核對 full bytes/hash；容量沿用 recovery 的 100,000 objects、8 GiB bytes、1,000,000 rows、256 MiB metadata、8 MiB row 上限。每個 hash frontier 至多 512 hashes、4,096 metadata rows、2 MiB metadata。缺少登記的 dependency 不猜 artifact id 或 media type。
+
+所有不可變依賴先經公開 publication owner 寫入並讀回。target membership 通過後，最後才由公開 candidate owner 在同一 transaction 提交原 manifest／verification。中斷可留下未引用的 immutable dependencies；使用同一輸入可冪等續作。工具不 activate、不改 active pointer、authority、history origin、epoch 或 heads，不使用 full-backup restore。
+
+## 變更與證據適用範圍
+
+| 實際變更 | owner／binding | 必要重驗與可沿用證據 |
+| --- | --- | --- |
+| `metadata.py` 有界 hash 查詢 | metadata read owner，新 Service package bytes | 驗 source inventory、完整 closure、缺件／hash／metadata bounds；原 content bytes、refs、signed pair 與原 parser execution 可沿用，不能宣稱整包 runtime unchanged。 |
+| candidate transaction 採既有 commit guard | metadata publication owner | 驗到期拒絕、pair rollback、immutable conflict 與正常提交。未改原 signature payload、CAS 或 fiscal observation 驗證。 |
+| 薄 operator 接線 | `fundamental-service/scripts/transfer_retained_annual_release.py` | 驗同輸入 retry、完整 payload 衝突、target readback 與 membership。它不是新 source parser／mapping／display policy。 |
+
+`fiscal_preparation_executable_digest`、`display_executable_digest`、年度六檔 executable 與 retained mapping certificate 的 executing file 集合皆未包含 `metadata.py`。本次改動不因整包版本更新而要求原 parser 全重跑；新部署仍須實際 current/read、authenticated annual read、固定 125 格與四案 500，以及適用 #495 其餘 gate。原 PASS／FAIL 保留原身分與適用範圍。

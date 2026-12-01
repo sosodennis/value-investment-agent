@@ -28,6 +28,7 @@ from typing import Any, BinaryIO, Literal, TypeVar
 from uuid import uuid4
 
 import asyncpg
+from pydantic import Field
 from sqlalchemy import bindparam, event, text
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
@@ -39,6 +40,7 @@ from .contracts import (
     ReleaseManifestV1,
     SecIngestionResponseV1,
     SourceSnapshotV1,
+    StrictModel,
 )
 from .publication_codec import (
     ActivePublication,
@@ -84,6 +86,17 @@ from .snapshots import FilesystemContentStore, SnapshotError, SnapshotRepository
 SCHEMA = "fundamental"
 SCHEMA_VERSION = "fundamental-metadata-v2"
 _T = TypeVar("_T")
+
+
+class RegisteredContentV1(StrictModel):
+    content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    media_type: str = Field(min_length=1)
+    byte_length: int = Field(ge=0)
+
+
+class RetainedContentMetadataV1(StrictModel):
+    contents: tuple[RegisteredContentV1, ...]
+    artifacts: tuple[ArtifactRecordV1, ...]
 
 
 @dataclass(frozen=True)
@@ -1472,7 +1485,7 @@ class PostgresMetadataStore:
     ) -> None:
         from .fiscal_admission_history import PostgresFiscalAdmissionHistory
 
-        async with self._runner._engine.begin() as connection:
+        async with self._runner.transaction() as connection:
             if fiscal_observation is not None:
                 await PostgresFiscalAdmissionHistory(self).validate_activation(
                     fiscal_observation, connection
@@ -2390,6 +2403,85 @@ class PostgresMetadataStore:
                 ),
                 {"key": action_key, "artifact_id": artifact_id},
             )
+
+    def retained_content_metadata(
+        self,
+        content_hashes: tuple[str, ...],
+        *,
+        maximum_rows: int = 4096,
+        maximum_metadata_bytes: int = 2 * 1024 * 1024,
+    ) -> RetainedContentMetadataV1:
+        """Resolve a bounded dependency frontier without enumerating the registry."""
+        self._require_ready()
+        if (
+            not 1 <= len(content_hashes) <= 512
+            or len(set(content_hashes)) != len(content_hashes)
+            or any(
+                len(value) != 64 or any(c not in "0123456789abcdef" for c in value)
+                for value in content_hashes
+            )
+            or not 1 <= maximum_rows <= 4096
+            or not 1 <= maximum_metadata_bytes <= 2 * 1024 * 1024
+        ):
+            raise ValueError("retained metadata frontier exceeds its bounds")
+        return self._runner.run(
+            self._retained_content_metadata(
+                content_hashes, maximum_rows, maximum_metadata_bytes
+            )
+        )
+
+    async def _retained_content_metadata(
+        self, content_hashes: tuple[str, ...], maximum_rows: int, maximum_bytes: int
+    ) -> RetainedContentMetadataV1:
+        contents: list[RegisteredContentV1] = []
+        artifacts: list[ArtifactRecordV1] = []
+        total_bytes = 0
+        async with self._runner._engine.connect() as connection:
+            for table, destination, model in (
+                ("content_objects", contents, RegisteredContentV1),
+                ("artifact_references", artifacts, ArtifactRecordV1),
+            ):
+                columns = (
+                    "content_hash, media_type, byte_length"
+                    if table == "content_objects"
+                    else "artifact_id, content_hash, dependency_hashes, media_type, status, retention"
+                )
+                statement = text(
+                    "WITH candidates AS (SELECT row_to_json(record) AS payload "
+                    f"FROM (SELECT {columns} FROM fundamental.{table} "
+                    "WHERE content_hash IN :hashes ORDER BY content_hash, media_type "
+                    "LIMIT :row_limit) AS record), sized AS ("
+                    "SELECT payload, octet_length(payload::text) AS metadata_bytes FROM candidates), "
+                    "bounded AS (SELECT payload, metadata_bytes, "
+                    "SUM(metadata_bytes) OVER (ORDER BY payload::text ROWS UNBOUNDED PRECEDING) "
+                    "AS total_bytes FROM sized) SELECT CASE WHEN total_bytes <= :maximum_bytes "
+                    "THEN payload END AS payload, metadata_bytes FROM bounded"
+                ).bindparams(bindparam("hashes", expanding=True))
+                rows = await connection.execute(
+                    statement,
+                    {
+                        "hashes": content_hashes,
+                        "maximum_bytes": maximum_bytes - total_bytes,
+                        "row_limit": maximum_rows - len(contents) - len(artifacts) + 1,
+                    },
+                )
+                for row in rows.mappings():
+                    _check_metadata_budget()
+                    total_bytes += row["metadata_bytes"]
+                    if (
+                        len(contents) + len(artifacts) >= maximum_rows
+                        or total_bytes > maximum_bytes
+                        or row["payload"] is None
+                    ):
+                        raise SnapshotError(
+                            "RETAINED_METADATA_LIMIT",
+                            "retained frontier exceeds metadata bounds",
+                        )
+                    destination.append(model.model_validate(row["payload"]))
+        _check_metadata_budget()
+        return RetainedContentMetadataV1(
+            contents=tuple(contents), artifacts=tuple(artifacts)
+        )
 
     def retained_artifact_records(
         self, artifact_ids: tuple[str, ...]
