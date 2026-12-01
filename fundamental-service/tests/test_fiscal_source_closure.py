@@ -1012,8 +1012,19 @@ def test_retained_original_revalidation_has_a_new_identity_and_keeps_old_bytes(
     assert {
         identity: harness.artifacts.read(identity) for identity in receipt_bytes
     } == receipt_bytes
+    original_reads = []
+    read_original = current_service._read_retained_source_validation
+
+    def counted_original(reference, reader):
+        original_reads.append(reference.artifact_id)
+        return read_original(reference, reader)
+
+    monkeypatch.setattr(
+        current_service, "_read_retained_source_validation", counted_original
+    )
     reread = current_service.read(retained.artifact_id, deadline_at=harness.deadline)
     assert reread == retained
+    assert original_reads == [original_ref.artifact_id]
 
     def observe(request, outcome, *, artifacts, deadline_at):
         return SimpleNamespace(
@@ -1023,9 +1034,11 @@ def test_retained_original_revalidation_has_a_new_identity_and_keeps_old_bytes(
         )
 
     monkeypatch.setattr(source, "observe", observe, raising=False)
+    original_reads.clear()
     observation = current_service.observe(
         retained.artifact_id, deadline_at=harness.deadline
     )
+    assert original_reads == [original_ref.artifact_id]
     if prepared:
         observation = _PreparedFiscalSourceRead(
             **{

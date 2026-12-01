@@ -936,7 +936,6 @@ class FiscalSourceClosure:
         reader: FiscalArtifactRead,
         deadline_at: datetime,
     ) -> None:
-        self._verify_artifacts(evidence, reader)
         self._configured_source().verify(
             evidence.request,
             evidence.outcome,
@@ -947,7 +946,7 @@ class FiscalSourceClosure:
 
     def _verify_artifacts(
         self, evidence: FiscalOriginalValidationEvidenceV1, reader: FiscalArtifactRead
-    ) -> None:
+    ) -> FiscalOriginalValidationEvidenceV1 | None:
         request, outcome = evidence.request, evidence.outcome
         if isinstance(reader, _FiscalSourceArtifactRead):
             reader._validation_edges(evidence)
@@ -980,6 +979,8 @@ class FiscalSourceClosure:
                 == request.pin.declared_source_revision
             ):
                 raise _invalid("retained source lineage differs from its revalidation")
+            return original
+        return None
 
     def _read_retained_source_validation(
         self, reference: ArtifactRefV1, reader: _FiscalSourceArtifactRead
@@ -1000,7 +1001,6 @@ class FiscalSourceClosure:
                 raise ValueError("retained source bundle is not an original validation")
             if isinstance(evidence.outcome, FiscalValidationIncompleteV1):
                 raise ValueError("retained source validation is incomplete")
-            reader._validation_edges(evidence)
             self._verify_artifacts(evidence, reader)
             return evidence
         except (ValueError, DataReleaseError) as error:
@@ -1025,10 +1025,6 @@ class FiscalSourceClosure:
                 or canonical_bytes(evidence.model_dump(mode="json")) != raw
             ):
                 raise _invalid("fiscal validation closure identity differs")
-            if evidence.retained_source_ref is not None and isinstance(
-                reader, _FiscalSourceArtifactRead
-            ):
-                reader._validation_edges(evidence)
             request = expected_request or self._resolve(
                 evidence.request.selection,
                 reader,
@@ -1039,28 +1035,15 @@ class FiscalSourceClosure:
                 raise _invalid(
                     "fiscal validation request differs from current discovery"
                 )
-            if evidence.retained_source_ref is not None:
-                if not isinstance(reader, _FiscalSourceArtifactRead):
-                    raise _invalid(
-                        "retained source requires a closed fiscal artifact read"
-                    )
-                original = self._read_retained_source_validation(
-                    evidence.retained_source_ref, reader
-                )
+            original = self._verify_artifacts(evidence, reader)
+            if original is not None:
                 discovery = self._discovery._read_validation_inputs(
                     original.request.selection.discovery_ref.artifact_id,
                     original.request.filing.accession_number,
                     deadline_at=deadline_at,
                 )
                 if (
-                    original.request.selection.discovery_ref
-                    != evidence.request.selection.discovery_ref
-                    or original.request.filing != evidence.request.filing
-                    or original.request.valuation_timestamp
-                    != evidence.request.valuation_timestamp
-                    or original.request.pin.declared_source_revision
-                    == evidence.request.pin.declared_source_revision
-                    or discovery.evidence.request.declared_source_revision
+                    discovery.evidence.request.declared_source_revision
                     != original.request.pin.declared_source_revision
                     or discovery.target is None
                     or discovery.target.selected != (original.request.filing,)
@@ -1097,7 +1080,6 @@ class FiscalSourceClosure:
             source = self._configured_source()
             try:
                 evidence = self._read_evidence(artifact_id, reader, deadline_at)
-                self._verify_artifacts(evidence, reader)
                 validation = source.observe(
                     evidence.request,
                     evidence.outcome,
@@ -1142,16 +1124,6 @@ class FiscalSourceClosure:
                 allow_historical_discovery=evidence.retained_source_ref is not None,
             ):
                 raise _invalid("current source no longer matches its discovery root")
-            record = reader.get(artifact_id)
-            if (
-                evidence.artifact_id != artifact_id
-                or record.dependency_hashes != evidence.dependencies
-                or record.media_type != "application/json"
-                or canonical_bytes(evidence.model_dump(mode="json"))
-                != reader.read(artifact_id)
-            ):
-                raise _invalid("current source canonical evidence differs")
-            self._verify_artifacts(evidence, reader)
             source = self._configured_source()
             validation = source.observe_current(
                 evidence,
@@ -1394,6 +1366,7 @@ class FiscalSourceClosure:
                     evidence = FiscalOriginalValidationEvidenceV1.model_validate_json(
                         raw
                     )
+                    self._verify_artifacts(evidence, reader)
                     self._verify(evidence, reader, deadline_at)
                     artifact_id = evidence.artifact_id
                     publication = self._artifacts.put_bytes_with_receipt(
