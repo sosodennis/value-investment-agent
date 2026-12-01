@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import re
 from copy import deepcopy
 from collections.abc import Callable
@@ -58,8 +59,15 @@ from .replay import (
     ArtifactRecordV1,
     BoundedReadPrecondition,
 )
-from .sec_capture import RetainedSecSourceAdapter
+from .sec_capture import (
+    RetainedSecSourceAdapter,
+    SecCaptureScopeV1,
+    SecCaptureStore,
+    SecResponseReceiptV1,
+    sec_response_artifact_id,
+)
 from .sec_source import SecSourceError
+from .serialization import canonical_bytes
 from .snapshots import CapturedSource, SnapshotError
 
 if TYPE_CHECKING:
@@ -188,6 +196,82 @@ class _FiscalEvidencePublications:
         )
 
 
+class _RetainedCaptureReader:
+    def __init__(
+        self,
+        store: SecCaptureStore,
+        scope: SecCaptureScopeV1,
+        receipts: tuple[SecResponseReceiptV1, ...],
+        check_deadline: Callable[[], object],
+    ) -> None:
+        self._store = store
+        self._scope = scope
+        self._check_deadline = check_deadline
+        self._receipts: dict[str, SecResponseReceiptV1] = {}
+        self._consumed: set[str] = set()
+        for receipt in receipts:
+            identity = sec_response_artifact_id(scope, receipt.uri)
+            if receipt.scope != scope or identity in self._receipts:
+                raise SnapshotError(
+                    "FISCAL_RETAINED_INPUT_INVALID",
+                    "retained SEC capture set has a duplicate or mismatched receipt",
+                )
+            self._receipts[identity] = receipt
+
+    @property
+    def consumed(self) -> frozenset[str]:
+        return frozenset(self._consumed)
+
+    def get(self, artifact_id: str) -> ArtifactRecordV1:
+        self._check_deadline()
+        receipt = self._receipts.get(artifact_id)
+        if receipt is None:
+            raise SnapshotError(
+                "FISCAL_RETAINED_INPUT_INVALID",
+                "current parser requested a capture outside the retained source set",
+            )
+        record = self._store.get(artifact_id)
+        if (
+            record.artifact_id != artifact_id
+            or record.status != "valid"
+            or record.retention != "evidence"
+            or record.media_type != "application/json"
+            or record.dependency_hashes != (receipt.content_hash,)
+        ):
+            raise SnapshotError(
+                "SEC_CAPTURE_INVALID", "retained SEC receipt metadata differs"
+            )
+        self._check_deadline()
+        return record
+
+    def read(self, artifact_id: str) -> bytes:
+        expected = self._receipts.get(artifact_id)
+        if expected is None:
+            raise SnapshotError(
+                "FISCAL_RETAINED_INPUT_INVALID",
+                "current parser requested a capture outside the retained source set",
+            )
+        record = self.get(artifact_id)
+        raw = self._store.read(artifact_id)
+        try:
+            observed = SecResponseReceiptV1.model_validate_json(raw)
+        except ValueError as error:
+            raise SnapshotError(
+                "SEC_CAPTURE_INVALID", "retained SEC receipt is invalid"
+            ) from error
+        if (
+            canonical_bytes(observed) != raw
+            or observed != expected
+            or hashlib.sha256(raw).hexdigest() != record.content_hash
+        ):
+            raise SnapshotError(
+                "SEC_CAPTURE_INVALID", "retained SEC receipt bytes differ"
+            )
+        self._consumed.add(artifact_id)
+        self._check_deadline()
+        return raw
+
+
 class SecFiscalSourceValidation:
     def __init__(
         self,
@@ -267,6 +351,7 @@ class SecFiscalSourceValidation:
         retained: FiscalValidationMatchedV1
         | FiscalValidationCompleteRefusedV1
         | None = None,
+        capture_replay_reader: EvidenceArtifactReader | None = None,
         content_read: FiscalSourceContentRead | None = None,
         runtime_read: FiscalParserRuntimeRead | None = None,
     ) -> FiscalValidationMatchedV1 | FiscalValidationCompleteRefusedV1:
@@ -313,7 +398,13 @@ class SecFiscalSourceValidation:
             content=content_read if content_read is not None else owner.content_store,
             capture_lock=owner._capture_lock,
             check_deadline=check,
-            replay_reader=artifacts if retained is not None else None,
+            replay_reader=(
+                capture_replay_reader
+                if capture_replay_reader is not None
+                else artifacts
+                if retained is not None
+                else None
+            ),
             publish_receipt=publications.put_with_receipt,
         )
         package = owner._capture_fiscal_package(
@@ -541,6 +632,68 @@ class SecFiscalSourceValidation:
             return FiscalValidationIncompleteV1(
                 issue_codes=(error.code,), retryable=retryable
             )
+
+    def validate_retained(
+        self,
+        request: ResolvedFiscalValidationRequestV1,
+        receipts: tuple[SecResponseReceiptV1, ...],
+        *,
+        deadline_at: datetime,
+    ) -> FiscalValidationOutcomeV1:
+        check = partial(fiscal_validation_budget, deadline_at)
+        reader = _RetainedCaptureReader(
+            self.store,
+            request.scope,
+            receipts,
+            lambda: check(),
+        )
+        try:
+            outcome = self._collect(
+                request,
+                deadline_at=deadline_at,
+                artifacts=_FiscalEvidencePublications(self.store, check),
+                capture_replay_reader=reader,
+            )
+        except ArtifactPublicationDeadlineExceeded as error:
+            raise SecSourceError(error.code, error.message, retryable=True) from error
+        except (IncompleteParserClosure, OSError) as error:
+            raise SnapshotError(
+                "FISCAL_PARSER_BUILD_UNAVAILABLE",
+                "current parser build could not be verified",
+            ) from error
+        except (
+            SecSourceError,
+            SnapshotError,
+            ServiceError,
+            ArelleParserError,
+        ) as error:
+            fiscal_validation_budget(deadline_at)
+            retryable = (
+                error.code
+                in {"PARSER_CONCURRENCY_EXHAUSTED", "PARSER_RESOURCE_EXHAUSTED"}
+                if isinstance(error, ArelleParserError)
+                else error.retryable
+            )
+            return FiscalValidationIncompleteV1(
+                issue_codes=(error.code,), retryable=retryable
+            )
+        expected_ids = {
+            sec_response_artifact_id(request.scope, receipt.uri) for receipt in receipts
+        }
+        if reader.consumed != expected_ids:
+            raise SnapshotError(
+                "FISCAL_RETAINED_INPUT_INVALID",
+                "current validation did not consume the exact retained capture set",
+            )
+        if (
+            isinstance(outcome, FiscalValidationIncompleteV1)
+            or outcome.responses != receipts
+        ):
+            raise SnapshotError(
+                "FISCAL_RETAINED_INPUT_INVALID",
+                "current validation result differs from the retained capture set",
+            )
+        return outcome
 
     def verify(
         self,

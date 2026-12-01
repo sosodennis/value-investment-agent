@@ -132,6 +132,19 @@ class FiscalOriginalValidationRequestV1(_FiscalValidationModel):
     accession_number: Accession
 
 
+class FiscalRetainedOriginalCommandV1(_FiscalValidationModel):
+    protocol: Literal["fundamental.fiscal-retained-original-command.v1"] = (
+        "fundamental.fiscal-retained-original-command.v1"
+    )
+    retained_validation_ref: ArtifactRefV1
+
+    @model_validator(mode="after")
+    def check_ref(self) -> FiscalRetainedOriginalCommandV1:
+        if self.retained_validation_ref.role != "fiscal-original-validation":
+            raise ValueError("retained original requires a fiscal validation reference")
+        return self
+
+
 class ResolvedFiscalValidationRequestV1(_FiscalValidationModel):
     selection: FiscalOriginalValidationRequestV1
     filing: FiscalFilingV1
@@ -256,10 +269,18 @@ class FiscalOriginalValidationEvidenceV1(_FiscalValidationModel):
     )
     request: ResolvedFiscalValidationRequestV1
     outcome: FiscalValidationOutcomeV1
+    retained_source_ref: ArtifactRefV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def check_scope(self) -> FiscalOriginalValidationEvidenceV1:
         request, outcome = self.request, self.outcome
+        if self.retained_source_ref is not None and (
+            self.retained_source_ref.role != "fiscal-original-validation"
+            or self.retained_source_ref.artifact_id == self.artifact_id
+        ):
+            raise ValueError("retained source reference has the wrong identity")
         if isinstance(outcome, FiscalValidationIncompleteV1):
             return self
         runtime, claim, integrity = outcome.runtime, outcome.claim, outcome.integrity
@@ -331,6 +352,10 @@ class FiscalOriginalValidationEvidenceV1(_FiscalValidationModel):
 
     @property
     def artifact_id(self) -> str:
+        if self.retained_source_ref is not None:
+            return "fiscal-original-validation-retained:" + sha256_digest(
+                self.model_dump(mode="json")
+            )
         if (
             isinstance(self.outcome, FiscalValidationIncompleteV1)
             and self.outcome.retryable
@@ -345,6 +370,8 @@ class FiscalOriginalValidationEvidenceV1(_FiscalValidationModel):
             self.request.digest,
             self.request.selection.discovery_ref.content_hash,
         }
+        if self.retained_source_ref is not None:
+            values.add(self.retained_source_ref.content_hash)
         if not isinstance(self.outcome, FiscalValidationIncompleteV1):
             values.update(sha256_digest(receipt) for receipt in self.outcome.responses)
             values.update(receipt.content_hash for receipt in self.outcome.responses)

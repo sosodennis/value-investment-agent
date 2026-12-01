@@ -9,6 +9,7 @@ from threading import Event, Lock, Thread
 import pytest
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.sec_capture import RetainedSecSourceAdapter, SecCaptureScopeV1
+from fundamental_service.fiscal_source_validation import _RetainedCaptureReader
 from fundamental_service.sec_source import (
     SecEdgarSourceAdapter,
     SecRequestPolicy,
@@ -218,6 +219,76 @@ def test_retained_body_corruption_fails_closed_without_redownloading(tmp_path):
     with pytest.raises(SnapshotError):
         _adapter(tmp_path, provider).capture_submissions("0001539778")
     assert len(provider.calls) == 1
+
+
+def test_retained_capture_reader_replays_allowlisted_receipt_without_provider_io(
+    tmp_path,
+):
+    provider = _Provider()
+    scope = _scope()
+    receipts = ArtifactStore(tmp_path / "receipts")
+    content = FilesystemContentStore(tmp_path / "content")
+    original = RetainedSecSourceAdapter(
+        provider,
+        scope=scope,
+        receipts=receipts,
+        content=content,
+        capture_lock=_uncontended,
+    )
+    uri = "https://data.sec.gov/submissions/CIK0001539778.json"
+    first = original._request(uri)
+    retained_receipt = original.observed_responses[0]
+    reader = _RetainedCaptureReader(
+        receipts,
+        scope,
+        (retained_receipt,),
+        lambda: None,
+    )
+    replay = RetainedSecSourceAdapter(
+        provider,
+        scope=scope,
+        receipts=receipts,
+        content=content,
+        capture_lock=_uncontended,
+        replay_reader=reader,
+    )
+
+    second = replay._request(uri)
+
+    assert second == first
+    assert reader.consumed == frozenset(
+        {
+            "sec-response:"
+            + sha256_digest(
+                {"protocol": "sec-response-receipt.v1", "scope": scope, "uri": uri}
+            )
+        }
+    )
+    assert provider.calls == [uri]
+    with pytest.raises(SnapshotError, match="outside the retained source set"):
+        replay._request(uri + "/unlisted")
+    assert provider.calls == [uri]
+
+    missing_provider = _Provider()
+    missing_receipts = ArtifactStore(tmp_path / "missing-receipts")
+    missing_reader = _RetainedCaptureReader(
+        missing_receipts,
+        scope,
+        (retained_receipt,),
+        lambda: None,
+    )
+    missing = RetainedSecSourceAdapter(
+        missing_provider,
+        scope=scope,
+        receipts=missing_receipts,
+        content=content,
+        capture_lock=_uncontended,
+        replay_reader=missing_reader,
+    )
+    with pytest.raises(SnapshotError) as failure:
+        missing._request(uri)
+    assert failure.value.code == "SEC_CAPTURE_MISSING"
+    assert missing_provider.calls == []
 
 
 def test_parallel_captures_are_serialized_before_provider_io(tmp_path):

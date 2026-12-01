@@ -29,6 +29,7 @@ from .fiscal_source_validation import fiscal_validation_budget
 from .fiscal_validation_contracts import (
     FiscalOriginalValidationEvidenceV1,
     FiscalOriginalValidationRequestV1,
+    FiscalRetainedOriginalCommandV1,
 )
 from .metadata import metadata_operation_budget
 from .operations import ServiceError
@@ -168,6 +169,14 @@ async def _run(
             closure = acquisition.fiscal_source_closure(
                 declared_source_revision=args.source_revision
             )
+            if args.command == "validate-retained":
+                evidence, publication = closure.validate_retained_original(
+                    FiscalRetainedOriginalCommandV1.model_validate_json(
+                        _command_bytes(args.command_file, deadline_at)
+                    ),
+                    deadline_at=deadline_at,
+                )
+                return _FiscalCommandOutput(evidence=evidence, publication=publication)
             if args.command == "discover":
                 discovery = acquisition.fiscal_discovery()
                 request = FiscalDiscoveryRequestV1(
@@ -217,6 +226,8 @@ def main(argv: list[str] | None = None) -> int:
     validate = commands.add_parser("validate")
     validate.add_argument("--discovery-artifact-id", required=True)
     validate.add_argument("--accession", required=True)
+    validate_retained = commands.add_parser("validate-retained")
+    validate_retained.add_argument("--command-file", type=Path, required=True)
     read = commands.add_parser("read")
     read.add_argument("--artifact-id", required=True)
     witness = commands.add_parser("focus-witness")

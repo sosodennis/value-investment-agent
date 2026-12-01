@@ -39,7 +39,10 @@ from fundamental_service.fiscal_source_validation import (
     resolve_fiscal_validation_profile,
 )
 from fundamental_service.fiscal_source_runner import main as fiscal_command
-from fundamental_service.fiscal_validation_contracts import FISCAL_TAXONOMY_CACHE_SHA256
+from fundamental_service.fiscal_validation_contracts import (
+    FISCAL_TAXONOMY_CACHE_SHA256,
+    FiscalRetainedOriginalCommandV1,
+)
 from fundamental_service.ingestion import SecIngestionService
 from fundamental_service.metadata import _check_metadata_budget
 from fundamental_service.parser_action_contracts import ParserBuildIdentityV1
@@ -47,6 +50,10 @@ from fundamental_service.parser_action_identity import ParserBuildChecks
 from fundamental_service.parser_actions import ParserActions
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.sec_source import _SecResponse
+from fundamental_service.sec_capture import (
+    SecResponseReceiptV1,
+    sec_response_artifact_id,
+)
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import FilesystemSnapshotRepository, SnapshotError
 from fundamental_service.source_acquisition import (
@@ -332,6 +339,113 @@ def test_configured_fiscal_validation_and_retained_replay(
     assert evidence.outcome.claim.report.blocking_finding_codes() == (
         ("DQC.US.0015.5970",) if blocked else ()
     )
+    if not blocked and witness_case == "valid":
+        old_record = harness.artifacts.get(evidence.artifact_id)
+        old_ref = ArtifactRefV1(
+            role="fiscal-original-validation",
+            artifact_id=old_record.artifact_id,
+            content_hash=old_record.content_hash,
+            media_type=old_record.media_type,
+        )
+        old_bytes = harness.artifacts.read(old_ref.artifact_id)
+        old_receipt_bytes = {
+            sec_response_artifact_id(
+                receipt.scope, receipt.uri
+            ): harness.artifacts.read(
+                sec_response_artifact_id(receipt.scope, receipt.uri)
+            )
+            for receipt in evidence.outcome.responses
+        }
+        old_source_bodies = {
+            receipt.content_hash: harness.content.get(
+                receipt.content_hash, media_type=receipt.media_type
+            )
+            for receipt in evidence.outcome.responses
+        }
+        original_receipts = evidence.outcome.responses
+        provider_calls_before = tuple(fetches)
+        parse_calls_before = tuple(parsed)
+        current_revision = "b" * 40
+        old_build = build
+        build = build.model_copy(update={"runtime_digest": "4" * 64})
+        current_closure = acquisition.fiscal_source_closure(
+            declared_source_revision=current_revision
+        )
+        retained, retained_publication = current_closure.validate_retained_original(
+            FiscalRetainedOriginalCommandV1(retained_validation_ref=old_ref),
+            deadline_at=harness.deadline,
+        )
+        assert retained.request.pin.declared_source_revision == current_revision
+        assert retained.outcome.runtime.delivery_revision == current_revision
+        assert retained.outcome.runtime.parser_build == build
+        assert retained.outcome.responses == original_receipts
+        assert retained.retained_source_ref == old_ref
+        assert retained.artifact_id != old_ref.artifact_id
+        assert retained_publication.artifact.artifact_id == retained.artifact_id
+        assert tuple(fetches) == provider_calls_before
+        assert len(parsed) > len(parse_calls_before)
+        assert harness.artifacts.read(old_ref.artifact_id) == old_bytes
+        assert {
+            identity: harness.artifacts.read(identity) for identity in old_receipt_bytes
+        } == old_receipt_bytes
+
+        source_owner = current_closure._configured_source()
+        original_request = retained.request
+        extra_body = b"unselected retained SEC body"
+        extra_hash = harness.content.put(extra_body, media_type="text/plain")
+        extra = SecResponseReceiptV1(
+            scope=original_request.scope,
+            uri=f"{folder}/unselected.txt",
+            content_hash=extra_hash,
+            http_status=200,
+            media_type="text/plain",
+            captured_at=harness.now,
+            response_headers=(),
+            declared_size=len(extra_body),
+            received_size=len(extra_body),
+        )
+        harness.artifacts.put(
+            sec_response_artifact_id(extra.scope, extra.uri),
+            extra,
+            (extra.content_hash,),
+        )
+        with pytest.raises(SnapshotError, match="exact retained capture set"):
+            source_owner.validate_retained(
+                original_request,
+                (*original_receipts, extra),
+                deadline_at=harness.deadline,
+            )
+
+        missing_body = original_receipts[0]
+        harness.content._path(
+            missing_body.content_hash, missing_body.media_type
+        ).unlink()
+        with pytest.raises(SnapshotError):
+            current_closure.validate_retained_original(
+                FiscalRetainedOriginalCommandV1(retained_validation_ref=old_ref),
+                deadline_at=harness.deadline,
+            )
+        assert tuple(fetches) == provider_calls_before
+        harness.content.put(
+            old_source_bodies[missing_body.content_hash],
+            media_type=missing_body.media_type,
+        )
+
+        receipt_identity, receipt_bytes = next(iter(old_receipt_bytes.items()))
+        receipt_record = harness.artifacts.get(receipt_identity)
+        receipt_path = harness.artifacts._artifact_path(
+            receipt_record.content_hash, receipt_record.media_type
+        )
+        receipt_path.write_bytes(b"corrupt retained receipt")
+        with pytest.raises(SnapshotError):
+            current_closure.validate_retained_original(
+                FiscalRetainedOriginalCommandV1(retained_validation_ref=old_ref),
+                deadline_at=harness.deadline,
+            )
+        assert tuple(fetches) == provider_calls_before
+        receipt_path.write_bytes(receipt_bytes)
+        build = old_build
+        assert tuple(fetches) == provider_calls_before
     if blocked:
         assert evidence.outcome.rejection_ref is not None
         assert evidence.outcome.rejection_ref.content_hash in evidence.dependencies
@@ -970,13 +1084,13 @@ def test_configured_fiscal_validation_and_retained_replay(
     assert evidence.outcome.integrity.integrity_relation == (
         "normalized" if blocked else "exact"
     )
-    assert len(parsed) == (2 if blocked else 1)
+    assert len(parsed) == (2 if blocked or witness_case == "valid" else 1)
     assert len(fetches) == 4
     before = harness.inventory()
     assert closure.read(evidence.artifact_id, deadline_at=harness.deadline) == evidence
     repeated, publication = closure.execute(request, deadline_at=harness.deadline)
     assert (repeated, publication.wrote) == (evidence, False)
-    assert len(parsed) == (2 if blocked else 1)
+    assert len(parsed) == (2 if blocked or witness_case == "valid" else 1)
     assert len(fetches) == 4
     assert harness.inventory() == before
     source_observation = closure.observe(

@@ -71,6 +71,11 @@ def _install_acquisition(
             "--accession",
             "0000320193-25-000057",
         ],
+        [
+            "validate-retained",
+            "--command-file",
+            "/tmp/retained-original-command.json",
+        ],
         ["read", "--artifact-id", "synthetic"],
         ["focus-witness", "--source-artifact-id", "synthetic"],
         ["read-focus-witness", "--artifact-id", "synthetic"],
@@ -119,6 +124,11 @@ def test_cli_selects_fiscal_owner(
             "synthetic",
             "--accession",
             "0000320193-25-000057",
+        ],
+        [
+            "validate-retained",
+            "--command-file",
+            "/tmp/retained-original-command.json",
         ],
         ["read", "--artifact-id", "synthetic"],
         ["focus-witness", "--source-artifact-id", "synthetic"],

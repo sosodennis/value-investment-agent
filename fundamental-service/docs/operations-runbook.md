@@ -995,7 +995,11 @@ Microsoft FY2020 的 HTML block LF 表示差異只由 `sec_html_representation_r
 - `FUNDAMENTAL_FISCAL_FOCUS_AUTHORITY_FILE` 指向 `FiscalFocusValidatorAuthorityV1` JSON。它包含實際機器 `authority_id`、`principal_id`、role `fiscal-diagnostic-focus-validator-v1`、raw Ed25519 公鑰的 base64、`status` 與含時區的 `valid_until`。部署設定是 trust root，CLI 不接受 caller 傳入角色或公鑰。
 - `FUNDAMENTAL_FISCAL_FOCUS_PRIVATE_KEY_FILE` 指向對應的 Ed25519 PKCS8 PEM。限制檔案權限為 `600` 或更窄。兩個配置檔皆須是非 symlink 的一般檔案，且各不超過 16 KiB。缺檔、錯格式、非一般檔案或不符角色均具名拒絕。
 
-以相同固定 source revision 取得 retained discovery 與原件 validation。`discover` 使用 `--cik`、`--valuation-timestamp`，`validate` 使用 `--discovery-artifact-id`、`--accession`，`read` 使用 `--artifact-id`。這些命令由 `python -m fundamental_service.fiscal_source_runner` 執行，共用必要的 `--source-revision` 與 1 至 900 秒的 `--timeout-seconds`。
+以相同固定 source revision 取得 retained discovery 與原件 validation。`discover` 使用 `--cik`、`--valuation-timestamp`，`validate` 使用 `--discovery-artifact-id`、`--accession`，`read` 使用 `--artifact-id`。這些命令由 `python -m fundamental_service.fiscal_source_runner` 執行，共用必要的 `--source-revision` 與 1 至 1800 秒的 `--timeout-seconds`。
+
+需要以目前版本重新驗證保留原件時，使用 `validate-retained --command-file`。命令 JSON 為 `fundamental.fiscal-retained-original-command.v1`，只接收 `retained_validation_ref`，其 role 必須為 `fiscal-original-validation`。Service 從該 validation 取得原 discovery、完整 receipt 集合及 body hashes，透過既有 capture owner 讀取 exact bytes，禁止 provider fallback，再執行目前 parser 與資源 pins。缺原件或 receipt 不符即拒絕。新 validation 使用不同 artifact identity，`retained_source_ref` 綁定原 validation；舊 bytes 和 source revision 保持。相容的 Service readers 必須一起部署，此 lineage extension 不提供舊 reader 混版讀取保證。
+
+Content root 為 `FUNDAMENTAL_SERVICE_DATA_ROOT/content`。跨 runtime 恢復時先核原 tuple、receipt、hash 與長度，沿原版本的 persistence owner 備份及恢復至空隔離庫，再走正式 migration。不同 capture 可能使用同 receipt ID，不能合併覆寫。V1 備份不可改標 V2。參見 [#557 原件恢復紀錄](../../docs/acceptance/issue-557-retained-original-recovery.md)。
 
 原件必須已完成完整 EFM/DQC、metadata matched，且 raw refusal 只有唯一 active `DQC.US.0015.5970`，才能建立 witness。
 

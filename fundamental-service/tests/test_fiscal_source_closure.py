@@ -24,6 +24,7 @@ from fundamental_service.fiscal_source_closure import (
 from fundamental_service.fiscal_source_contracts import evaluate_fiscal_issuer
 from fundamental_service.fiscal_validation_contracts import (
     FiscalOriginalValidationRequestV1,
+    FiscalRetainedOriginalCommandV1,
     FiscalValidationCompleteRefusedV1,
     FiscalValidationIncompleteV1,
     FiscalValidationMatchedV1,
@@ -751,6 +752,11 @@ class SyntheticCompleteSource:
             )
         return FiscalValidationMatchedV1(**complete)
 
+    def validate_retained(self, request, receipts, *, deadline_at):
+        outcome = self.validate(request, deadline_at=deadline_at)
+        assert outcome.responses == receipts
+        return outcome
+
     def verify(self, request, outcome, *, artifacts, deadline_at):
         assert deadline_at == self.harness.deadline
         if outcome.runtime.parser_build.runtime_digest != self.current_runtime_digest:
@@ -921,6 +927,12 @@ def test_synthetic_complete_source_retains_raw_outcome_and_gates_matched_access(
     evidence, publication = service.execute(
         _selection(discovery, published), deadline_at=harness.deadline
     )
+    assert b'"retained_source_ref"' not in harness.artifacts.read(
+        publication.artifact.artifact_id
+    )
+    assert canonical_bytes(evidence.model_dump(mode="json")) == harness.artifacts.read(
+        publication.artifact.artifact_id
+    )
     ref = _ref(publication.artifact, "fiscal-original-validation")
     harness.artifacts = ArtifactStore(tmp_path / "artifacts")
     harness.content = FilesystemContentStore(tmp_path / "content")
@@ -951,6 +963,52 @@ def test_synthetic_complete_source_retains_raw_outcome_and_gates_matched_access(
             service.read_matched(ref, deadline_at=harness.deadline).outcome
             == evidence.outcome
         )
+
+
+def test_retained_original_revalidation_has_a_new_identity_and_keeps_old_bytes(
+    tmp_path,
+):
+    harness = DiscoveryHarness(tmp_path)
+    discovery, published = harness.publish()
+    source = SyntheticCompleteSource(harness, blocked=False)
+    original_service = _closure(harness, source)
+    original, original_publication = original_service.execute(
+        _selection(discovery, published), deadline_at=harness.deadline
+    )
+    original_ref = _ref(original_publication.artifact, "fiscal-original-validation")
+    original_bytes = harness.artifacts.read(original_ref.artifact_id)
+    receipt_bytes = {
+        sec_response_artifact_id(
+            original.request.scope, receipt.uri
+        ): harness.artifacts.read(
+            sec_response_artifact_id(original.request.scope, receipt.uri)
+        )
+        for receipt in original.outcome.responses
+    }
+    current_pin = FiscalValidationPinV1(
+        declared_source_revision="b" * 40,
+        taxonomy_manifest_id="synthetic-fiscal-cache",
+    )
+    current_service = _closure(harness, source, pin=current_pin)
+
+    retained, publication = current_service.validate_retained_original(
+        FiscalRetainedOriginalCommandV1(retained_validation_ref=original_ref),
+        deadline_at=harness.deadline,
+    )
+
+    assert retained.retained_source_ref == original_ref
+    assert retained.request.pin == current_pin
+    assert retained.outcome.runtime.delivery_revision == "b" * 40
+    assert retained.artifact_id.startswith("fiscal-original-validation-retained:")
+    assert retained.artifact_id != original.artifact_id
+    assert original_ref.content_hash in retained.dependencies
+    assert publication.artifact.artifact_id == retained.artifact_id
+    assert harness.artifacts.read(original_ref.artifact_id) == original_bytes
+    assert {
+        identity: harness.artifacts.read(identity) for identity in receipt_bytes
+    } == receipt_bytes
+    reread = current_service.read(retained.artifact_id, deadline_at=harness.deadline)
+    assert reread == retained
 
 
 def test_synthetic_parser_completion_without_actions_is_refused(tmp_path):
