@@ -1,8 +1,9 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from contextlib import contextmanager
 from datetime import date, timedelta
 from collections.abc import Callable
 import json
+from types import SimpleNamespace
 
 import pytest
 from pydantic import ValidationError
@@ -16,6 +17,7 @@ from fundamental_service.contracts import (
 from fundamental_service.data_releases import ArtifactRefV1
 from fundamental_service.fiscal_source_closure import (
     _CLOSURE_BUDGET,
+    _PreparedFiscalSourceRead,
     FiscalArtifactRead,
     FiscalSourceClosure,
     FiscalSourceContentReadSet,
@@ -965,8 +967,11 @@ def test_synthetic_complete_source_retains_raw_outcome_and_gates_matched_access(
         )
 
 
+@pytest.mark.parametrize("prepared", [False, True])
 def test_retained_original_revalidation_has_a_new_identity_and_keeps_old_bytes(
     tmp_path,
+    monkeypatch,
+    prepared,
 ):
     harness = DiscoveryHarness(tmp_path)
     discovery, published = harness.publish()
@@ -1009,6 +1014,47 @@ def test_retained_original_revalidation_has_a_new_identity_and_keeps_old_bytes(
     } == receipt_bytes
     reread = current_service.read(retained.artifact_id, deadline_at=harness.deadline)
     assert reread == retained
+
+    def observe(request, outcome, *, artifacts, deadline_at):
+        return SimpleNamespace(
+            check_current=lambda: source.verify(
+                request, outcome, artifacts=artifacts, deadline_at=deadline_at
+            )
+        )
+
+    monkeypatch.setattr(source, "observe", observe, raising=False)
+    observation = current_service.observe(
+        retained.artifact_id, deadline_at=harness.deadline
+    )
+    if prepared:
+        observation = _PreparedFiscalSourceRead(
+            **{
+                field.name: getattr(observation, field.name)
+                for field in fields(observation)
+            }
+        )
+    observation.check_current()
+    assert observation.evidence == retained
+
+    original_observation = original_service.observe(
+        original.artifact_id, deadline_at=harness.deadline
+    )
+    if prepared:
+        original_observation = _PreparedFiscalSourceRead(
+            **{
+                field.name: getattr(original_observation, field.name)
+                for field in fields(original_observation)
+            }
+        )
+    original_service._pin = current_pin
+    with pytest.raises(SnapshotError, match="discovery.*differs"):
+        original_observation.check_current()
+
+    harness.artifacts._artifact_path(
+        original_ref.content_hash, original_ref.media_type
+    ).write_bytes(b"changed retained original")
+    with pytest.raises(SnapshotError):
+        observation.check_current()
 
 
 def test_synthetic_parser_completion_without_actions_is_refused(tmp_path):

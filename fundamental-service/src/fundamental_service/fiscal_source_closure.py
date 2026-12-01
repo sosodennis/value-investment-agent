@@ -800,7 +800,11 @@ class FiscalSourceRead:
             raise _invalid("configured fiscal source owner changed")
         if (
             self.owner._resolve(
-                self._evidence.request.selection, self.reader, self.deadline_at
+                self._evidence.request.selection,
+                self.reader,
+                self.deadline_at,
+                allow_historical_discovery=self._evidence.retained_source_ref
+                is not None,
             )
             != self._evidence.request
         ):
@@ -819,7 +823,11 @@ class _PreparedFiscalSourceRead(FiscalSourceRead):
             or self.owner._artifacts is not self.artifacts
             or self.owner._discovery is not self.discovery
             or self.owner._resolve_current(
-                self._evidence.request.selection, self.reader, self.deadline_at
+                self._evidence.request.selection,
+                self.reader,
+                self.deadline_at,
+                allow_historical_discovery=self._evidence.retained_source_ref
+                is not None,
             )
             != self._evidence.request
         ):
