@@ -9,12 +9,12 @@ from pydantic import AwareDatetime, ConfigDict, Field, model_validator
 from .contracts import StrictModel
 from .data_releases import ArtifactRefV1
 from .fiscal_admission_history import FiscalHistoryHeadV1
-from .fiscal_candidate_contracts import Digest, FiscalCandidateContentV2
+from .fiscal_candidate_contracts import Digest
 from .fiscal_candidate_preparation import CurrentFiscalCandidate
+from .fiscal_source_closure import FiscalArtifactReadSet, FiscalSourceContentReadSet
 from .history_recovery_contracts import FiscalIssuanceContextV1
 from .replay import ArtifactPublicationV1, ArtifactRecordV1
 from .serialization import canonical_bytes, sha256_digest
-from .fiscal_source_closure import FiscalArtifactReadSet, FiscalSourceContentReadSet
 
 
 class FiscalDisplayRequestV2(StrictModel):
@@ -44,14 +44,12 @@ class FiscalDisplayRequestV2(StrictModel):
         return role + ":" + self.locator_digest
 
 
-class FiscalDisplayReviewScopeV2(StrictModel):
+class FiscalDisplayReviewScopeV3(StrictModel):
     model_config = ConfigDict(frozen=True)
     candidate_ref: ArtifactRefV1
     candidate_digest: Digest
-    content: FiscalCandidateContentV2
+    content_digest: Digest
     projection_digest: Digest
-    node_digests: tuple[tuple[str, Digest], ...] = Field(min_length=1)
-    observation_digests: tuple[tuple[str, Digest], ...] = Field(min_length=1)
     display_policy_digest: Digest
     executable_digest: Digest
 
@@ -75,20 +73,20 @@ class FiscalDisplayReviewExecutionV2(StrictModel):
         return self
 
 
-class FiscalDisplayReviewV2(StrictModel):
+class FiscalDisplayReviewV3(StrictModel):
     model_config = ConfigDict(frozen=True)
-    protocol: Literal["fundamental.fiscal-display-review.v2"] = (
-        "fundamental.fiscal-display-review.v2"
+    protocol: Literal["fundamental.fiscal-display-review.v3"] = (
+        "fundamental.fiscal-display-review.v3"
     )
     request: FiscalDisplayRequestV2
-    reviewed: FiscalDisplayReviewScopeV2
+    reviewed: FiscalDisplayReviewScopeV3
     execution: FiscalDisplayReviewExecutionV2
 
 
-class FiscalDecideDisplayCommandV2(StrictModel):
+class FiscalDecideDisplayCommandV3(StrictModel):
     model_config = ConfigDict(frozen=True)
-    protocol: Literal["fundamental.decide-fiscal-display.v2"] = (
-        "fundamental.decide-fiscal-display.v2"
+    protocol: Literal["fundamental.decide-fiscal-display.v3"] = (
+        "fundamental.decide-fiscal-display.v3"
     )
     request: FiscalDisplayRequestV2
     release_review_ref: ArtifactRefV1
@@ -98,14 +96,14 @@ class FiscalDecideDisplayCommandV2(StrictModel):
         return sha256_digest(self)
 
 
-class FiscalDisplayDecisionBodyV2(StrictModel):
+class FiscalDisplayDecisionBodyV3(StrictModel):
     model_config = ConfigDict(frozen=True)
-    command: FiscalDecideDisplayCommandV2
-    review: FiscalDisplayReviewV2
+    command: FiscalDecideDisplayCommandV3
+    review: FiscalDisplayReviewV3
     signed_at: AwareDatetime
 
     @model_validator(mode="after")
-    def exact_review(self) -> FiscalDisplayDecisionBodyV2:
+    def exact_review(self) -> FiscalDisplayDecisionBodyV3:
         if (
             self.command.request != self.review.request
             or not self.review.execution.completed_at
@@ -116,17 +114,17 @@ class FiscalDisplayDecisionBodyV2(StrictModel):
         return self
 
 
-class SignedFiscalDisplayDecisionV2(StrictModel):
+class SignedFiscalDisplayDecisionV3(StrictModel):
     model_config = ConfigDict(frozen=True)
-    protocol: Literal["fundamental.fiscal-display-decision.v2"] = (
-        "fundamental.fiscal-display-decision.v2"
+    protocol: Literal["fundamental.fiscal-display-decision.v3"] = (
+        "fundamental.fiscal-display-decision.v3"
     )
-    body: FiscalDisplayDecisionBodyV2
+    body: FiscalDisplayDecisionBodyV3
     signature: str = Field(pattern=r"^[0-9a-f]{128}$")
 
     @property
     def artifact_id(self) -> str:
-        return self.body.command.request.artifact_id("fiscal-display-decision-v2")
+        return self.body.command.request.artifact_id("fiscal-display-decision-v3")
 
     def signing_bytes(self) -> bytes:
         return canonical_bytes(self.body)
@@ -135,7 +133,7 @@ class SignedFiscalDisplayDecisionV2(StrictModel):
 @dataclass(frozen=True)
 class CurrentFiscalDisplay:
     reference: ArtifactRefV1
-    decision: SignedFiscalDisplayDecisionV2
+    decision: SignedFiscalDisplayDecisionV3
     candidate: CurrentFiscalCandidate
     publication: ArtifactPublicationV1
     consumed_metadata: tuple[ArtifactRecordV1, ...]

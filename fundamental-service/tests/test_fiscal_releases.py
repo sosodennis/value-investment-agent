@@ -136,6 +136,7 @@ def synthetic_workflow_canary_configuration(path, reader, monkeypatch):
     return path
 
 
+@pytest.mark.parametrize("display", ["aapl-historical", "aapl-current"], indirect=True)
 def test_registry_candidate_display_release_canary_activate_both_frequencies_and_revoke(
     release,
     tmp_path,
@@ -226,7 +227,7 @@ def test_registry_candidate_display_release_canary_activate_both_frequencies_and
         assert len(result.rows) == 25
         results.append(result)
     assert sum(len(row.cells) for result in results for row in result.rows) == 325
-    assert_frozen_candidate_projection(current.candidate, "aapl-historical")
+    assert_frozen_candidate_projection(current.candidate, display.case_id)
     originals = {node.node_id: node for node in current.candidate.projection.nodes}
     for result in results:
         for row in result.rows:
@@ -410,7 +411,9 @@ def test_authenticated_http_typed_dag_and_conditional_read(published):
         artifact_store=display.env.store,
         content_store=display.inputs.content,
         metadata_store=display.env.metadata,
-        config=OperationsConfig(service_token=TEST_SERVICE_TOKEN),
+        config=OperationsConfig(
+            service_token=TEST_SERVICE_TOKEN, max_request_ms=30_000
+        ),
         fiscal_reads=PostgresFiscalStatementReads(display.env.metadata, lambda: reader),
     )
     client = TestClient(app)

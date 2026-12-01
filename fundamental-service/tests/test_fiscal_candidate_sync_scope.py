@@ -209,9 +209,15 @@ def candidate_scope(monkeypatch):
         require_scope("intent")
         return "intent"
 
+    digest = preparation.sha256_digest
+    monkeypatch.setattr(
+        preparation,
+        "sha256_digest",
+        lambda value: "b" * 64 if value is signed.body else digest(value),
+    )
     monkeypatch.setattr(preparation, "FiscalArtifactRead", Read)
     monkeypatch.setattr(
-        preparation, "FiscalCandidateSigningIntentV2", lambda **kw: "marker"
+        preparation, "FiscalCandidateSigningIntentV3", lambda **kw: "marker"
     )
     monkeypatch.setattr(
         preparation,

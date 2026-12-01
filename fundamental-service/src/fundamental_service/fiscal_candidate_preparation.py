@@ -38,6 +38,7 @@ from .fiscal_admission_history import (
 )
 from .fiscal_authority_contracts import CurrentFiscalAuthorityV1
 from .fiscal_candidate_contracts import (
+    Digest,
     FiscalCandidateBodyV3,
     FiscalCandidateContentV2,
     FiscalCandidatePreparationExecutionV2,
@@ -50,12 +51,12 @@ from .fiscal_candidate_contracts import (
     _TrustedCandidateCorrectness,
 )
 from .fiscal_source_closure import (
+    _CLOSURE_BUDGET,
     FiscalArtifactRead,
     FiscalArtifactReadSet,
     FiscalClosureReadBudget,
-    _bind_owned_closure_budget,
-    _CLOSURE_BUDGET,
     FiscalSourceContentReadSet,
+    _bind_owned_closure_budget,
     fiscal_closure_read_operation,
 )
 from .fiscal_statement_contracts import FiscalProjectionResultV1
@@ -89,7 +90,7 @@ if TYPE_CHECKING:
 
 _ROLE = "fiscal-statement-candidate-v3"
 _INTENT = "fiscal-candidate-intent-v2"
-_SIGNING = "fiscal-candidate-signing-intent-v2"
+_SIGNING = "fiscal-candidate-signing-intent-v3"
 
 
 def fiscal_preparation_executable_digest() -> str:
@@ -125,13 +126,13 @@ class FiscalCandidateIntentV2(StrictModel):
     preparation_executable_digest: str
 
 
-class FiscalCandidateSigningIntentV2(StrictModel):
+class FiscalCandidateSigningIntentV3(StrictModel):
     model_config = ConfigDict(frozen=True)
-    protocol: Literal["fundamental.fiscal-candidate-signing-intent.v2"] = (
-        "fundamental.fiscal-candidate-signing-intent.v2"
+    protocol: Literal["fundamental.fiscal-candidate-signing-intent.v3"] = (
+        "fundamental.fiscal-candidate-signing-intent.v3"
     )
     intent_ref: ArtifactRefV1
-    body: FiscalCandidateBodyV3
+    body_digest: Digest
 
 
 @dataclass(frozen=True)
@@ -355,9 +356,10 @@ class FiscalCandidatePreparation:
 
     @staticmethod
     def _dependencies(
-        intent: FiscalCandidateIntentV2, marker: FiscalCandidateSigningIntentV2
+        intent: FiscalCandidateIntentV2,
+        marker: FiscalCandidateSigningIntentV3,
+        body: FiscalCandidateBodyV3,
     ) -> tuple[str, ...]:
-        body = marker.body
         return tuple(
             sorted(
                 {
@@ -395,11 +397,11 @@ class FiscalCandidatePreparation:
         if self._load(reader, reference) != signed:
             raise _invalid("candidate changed before completion")
         intent = self._intent(builder, signed.body.command)
-        marker = FiscalCandidateSigningIntentV2(
+        marker = FiscalCandidateSigningIntentV3(
             intent_ref=_ref(
                 reader.get(signed.body.command.artifact_id(_INTENT)), _INTENT
             ),
-            body=signed.body,
+            body_digest=sha256_digest(signed.body),
         )
         for role, value in ((_INTENT, intent), (_SIGNING, marker)):
             if read_retained_artifact(
@@ -412,7 +414,9 @@ class FiscalCandidatePreparation:
             self._intent_dependencies(signed.body.command)
         ):
             raise _invalid("candidate intent dependency metadata differs")
-        if publication.artifact.dependency_hashes != self._dependencies(intent, marker):
+        if publication.artifact.dependency_hashes != self._dependencies(
+            intent, marker, signed.body
+        ):
             raise _invalid("candidate dependency metadata differs")
         authority = self._authority(signed, deadline_at, reader)
         heads = {head.stream_id: head for head in authority.history_heads}
@@ -767,8 +771,9 @@ class FiscalCandidatePreparation:
                 issuance=issuance,
                 signed_at=self._now(),
             )
-            signing = FiscalCandidateSigningIntentV2(
-                intent_ref=_ref(intent_publication.artifact, _INTENT), body=body
+            signing = FiscalCandidateSigningIntentV3(
+                intent_ref=_ref(intent_publication.artifact, _INTENT),
+                body_digest=sha256_digest(body),
             )
             signing_publication = self._retain(
                 command.artifact_id(_SIGNING),
@@ -788,7 +793,10 @@ class FiscalCandidatePreparation:
             )
             budget()
             publication = self._retain(
-                signed.artifact_id, signed, self._dependencies(intent, signing), budget
+                signed.artifact_id,
+                signed,
+                self._dependencies(intent, signing, body),
+                budget,
             )
             reader.accept_own_publication(publication, canonical_bytes(signed))
             self._authority(signed, deadline_at)

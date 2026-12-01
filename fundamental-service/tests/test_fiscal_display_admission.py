@@ -64,6 +64,7 @@ class DisplayEnvironment:
     candidate_builder: object
     registry: FiscalRegistryRuntime
     registry_order: FiscalRegistryOrderV1
+    case_id: str
 
     def write(self, order):
         target = self.runtime.installation.orders_directory / (order.order_id + ".json")
@@ -83,11 +84,12 @@ def protected_deployment_root():
 
 
 @pytest.fixture
-def display(environment, tmp_path, protected_deployment_root):
+def display(environment, tmp_path, protected_deployment_root, request):
     env = environment
+    case_id = getattr(request, "param", "aapl-historical")
     source_builder, discovery_ref, _, _, _ = _case(
         tmp_path / "synthetic-retained-source",
-        "aapl-historical",
+        case_id,
         artifact_type=lambda _: env.store,
     )
     configuration = env.authorities._configured()
@@ -283,7 +285,16 @@ def display(environment, tmp_path, protected_deployment_root):
         valid_until=now + timedelta(minutes=15),
     )
     result = DisplayEnvironment(
-        env, runtime, display_order, candidate, inputs, config, builder, registry, order
+        env,
+        runtime,
+        display_order,
+        candidate,
+        inputs,
+        config,
+        builder,
+        registry,
+        order,
+        case_id,
     )
     result.write(display_order)
     return result
@@ -411,9 +422,9 @@ def test_durable_cuts_retry_exact_bytes_and_unknown_sign_refuses(
         nonlocal crashed
         result = put(identity, *args, **kwargs)
         prefix = {
-            "review": "fiscal-display-review-v2:",
-            "signing": "fiscal-display-signing-v2:",
-            "signed": "fiscal-display-decision-v2:",
+            "review": "fiscal-display-review-v3:",
+            "signing": "fiscal-display-signing-v3:",
+            "signed": "fiscal-display-decision-v3:",
         }.get(cut)
         if prefix and identity.startswith(prefix) and not crashed:
             crashed = True
@@ -445,7 +456,7 @@ def test_durable_cuts_retry_exact_bytes_and_unknown_sign_refuses(
     monkeypatch.setattr(display.env.store, "put_with_receipt", put)
     monkeypatch.setattr(display.runtime.history, "checkpoint", checkpoint)
     monkeypatch.setattr(display.runtime.history, "append_once", append)
-    identity = display.order.request.artifact_id("fiscal-display-decision-v2")
+    identity = display.order.request.artifact_id("fiscal-display-decision-v3")
     original = (
         display.env.store.read(identity)
         if cut in {"signed", "checkpoint", "control"}
@@ -635,7 +646,7 @@ def test_protected_order_binding_refuses_before_review(display, field, value):
     with pytest.raises(SnapshotError):
         display.runtime.apply(changed.order_id, deadline_at=deadline())
     with pytest.raises(SnapshotError) as missing:
-        display.env.store.get(changed.request.artifact_id("fiscal-display-review-v2"))
+        display.env.store.get(changed.request.artifact_id("fiscal-display-review-v3"))
     assert missing.value.code == "ARTIFACT_NOT_FOUND"
 
 
@@ -783,7 +794,7 @@ def test_old_signed_orphan_order_refuses_after_actual_restore(
 
     def stop_after_signed(identity, *args, **kwargs):
         result = put(identity, *args, **kwargs)
-        if identity.startswith("fiscal-display-decision-v2:"):
+        if identity.startswith("fiscal-display-decision-v3:"):
             raise RuntimeError("retained signed orphan before control")
         return result
 
@@ -792,7 +803,7 @@ def test_old_signed_orphan_order_refuses_after_actual_restore(
         display.runtime.apply(display.order.order_id, deadline_at=deadline())
     monkeypatch.setattr(display.env.store, "put_with_receipt", put)
     old_bytes = display.env.store.read(
-        display.order.request.artifact_id("fiscal-display-decision-v2")
+        display.order.request.artifact_id("fiscal-display-decision-v3")
     )
     receipt = asyncio.run(
         export_backup(
@@ -831,7 +842,7 @@ def test_old_signed_orphan_order_refuses_after_actual_restore(
                 runtime.apply(display.order.order_id, deadline_at=deadline())
             assert (
                 store.read(
-                    display.order.request.artifact_id("fiscal-display-decision-v2")
+                    display.order.request.artifact_id("fiscal-display-decision-v3")
                 )
                 == old_bytes
             )
@@ -847,7 +858,7 @@ def test_wrong_control_head_refuses_before_review(display):
     with pytest.raises(SnapshotError, match="head"):
         display.runtime.apply(changed.order_id, deadline_at=deadline())
     with pytest.raises(SnapshotError) as missing:
-        display.env.store.get(changed.request.artifact_id("fiscal-display-review-v2"))
+        display.env.store.get(changed.request.artifact_id("fiscal-display-review-v3"))
     assert missing.value.code == "ARTIFACT_NOT_FOUND"
 
 
@@ -874,9 +885,9 @@ def test_control_commit_before_seal_is_read_only_refusal_and_writer_exact_resume
     with pytest.raises(RuntimeError):
         display.runtime.apply(display.order.order_id, deadline_at=deadline())
     assert stopped
-    identity = display.order.request.artifact_id("fiscal-display-decision-v2")
+    identity = display.order.request.artifact_id("fiscal-display-decision-v3")
     record = display.env.store.get(identity)
-    ref = reference(record, "fiscal-display-decision-v2")
+    ref = reference(record, "fiscal-display-decision-v3")
     signed_bytes = display.env.store.read(identity)
     reader = build_fiscal_display_reader(
         candidates=display.runtime.candidates,
@@ -920,7 +931,7 @@ def test_closed_display_decision_rechecks_source_after_actual_review(
     assert changed
     with pytest.raises(SnapshotError) as absent:
         display.env.store.get(
-            display.order.request.artifact_id("fiscal-display-decision-v2")
+            display.order.request.artifact_id("fiscal-display-decision-v3")
         )
     assert absent.value.code == "ARTIFACT_NOT_FOUND"
 
@@ -936,7 +947,7 @@ def test_closed_display_terminal_rechecks_new_decision_body(display, monkeypatch
         nonlocal changed_path, original
         result = finish(session)
         record = display.env.store.get(
-            display.order.request.artifact_id("fiscal-display-decision-v2")
+            display.order.request.artifact_id("fiscal-display-decision-v3")
         )
         changed_path = display.env.store._content._filesystem._path(
             record.content_hash, record.media_type
@@ -988,3 +999,31 @@ def test_closed_display_runtime_rechecks_after_completed_owner(
     with pytest.raises(SnapshotError):
         display.runtime.apply(display.order.order_id, deadline_at=deadline())
     assert completed
+
+
+def test_compact_review_content_commitment_is_rechecked_before_signing(
+    display, monkeypatch
+):
+    from fundamental_service.fiscal_display_admission import FiscalDisplayAdmission
+
+    inspect = FiscalDisplayAdmission._inspect
+    calls = 0
+
+    def changed_first_commitment(owner, candidate, deadline_at):
+        nonlocal calls
+        scope = inspect(owner, candidate, deadline_at)
+        calls += 1
+        if calls == 1:
+            return scope.model_copy(update={"content_digest": "0" * 64})
+        return scope
+
+    monkeypatch.setattr(FiscalDisplayAdmission, "_inspect", changed_first_commitment)
+    with pytest.raises(SnapshotError) as failure:
+        display.runtime.apply(display.order.order_id, deadline_at=deadline())
+    assert failure.value.code == "FISCAL_DISPLAY_INVALID"
+    assert calls >= 2
+    with pytest.raises(SnapshotError) as missing:
+        display.env.store.get(
+            display.order.request.artifact_id("fiscal-display-decision-v3")
+        )
+    assert missing.value.code == "ARTIFACT_NOT_FOUND"

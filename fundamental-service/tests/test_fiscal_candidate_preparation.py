@@ -189,7 +189,7 @@ def test_prepare_refuses_independent_correctness_mismatch_before_signing(
     assert caught.value.code == "FISCAL_CANDIDATE_INVALID"
     assert len(observations) == 1
     with pytest.raises(SnapshotError):
-        env.store.get(command.artifact_id("fiscal-candidate-signing-intent-v2"))
+        env.store.get(command.artifact_id("fiscal-candidate-signing-intent-v3"))
 
 
 @pytest.mark.parametrize("retry", (False, True))
@@ -282,7 +282,7 @@ def test_durable_crash_cuts_preserve_bytes_and_unknown_signing_refuses(
         result = put(identity, *args, **kwargs)
         prefix = {
             "intent": "fiscal-candidate-intent-v2:",
-            "signing-intent": "fiscal-candidate-signing-intent-v2:",
+            "signing-intent": "fiscal-candidate-signing-intent-v3:",
             "signed": "fiscal-statement-candidate-v3:",
         }.get(cut)
         if prefix and identity.startswith(prefix) and not crashed:
@@ -946,7 +946,7 @@ def test_wrong_deployment_key_refuses_before_financial_work(
         builder.prepare(command, deadline_at=deadline())
     assert failure.value.code == "FISCAL_CANDIDATE_INVALID"
     with pytest.raises(SnapshotError):
-        env.store.get(command.artifact_id("fiscal-candidate-signing-intent-v2"))
+        env.store.get(command.artifact_id("fiscal-candidate-signing-intent-v3"))
 
 
 def test_read_refuses_unsigned_opaque_or_source_only_envelope(prepared_runtime):
@@ -1667,3 +1667,26 @@ def test_closed_replay_preserves_shorter_parent_metadata_deadline(prepared_runti
         with pytest.raises(SnapshotError) as refused:
             builder.replay_candidate(first.reference, deadline_at=deadline())
     assert refused.value is parent_error
+
+
+def test_compact_signing_marker_binds_the_complete_signed_body(
+    prepared_runtime, monkeypatch
+):
+    from fundamental_service.fiscal_candidate_preparation import (
+        FiscalCandidateSigningIntentV3,
+    )
+
+    env, _, _, builder, command, _ = prepared_runtime
+    put = env.store.put_with_receipt
+
+    def changed_marker(identity, value, *args, **kwargs):
+        if isinstance(value, FiscalCandidateSigningIntentV3):
+            value = value.model_copy(update={"body_digest": "0" * 64})
+        return put(identity, value, *args, **kwargs)
+
+    monkeypatch.setattr(env.store, "put_with_receipt", changed_marker)
+    with pytest.raises(SnapshotError):
+        builder.prepare(command, deadline_at=deadline())
+    monkeypatch.setattr(env.store, "put_with_receipt", put)
+    with pytest.raises(SnapshotError):
+        builder.prepare(command, deadline_at=deadline())

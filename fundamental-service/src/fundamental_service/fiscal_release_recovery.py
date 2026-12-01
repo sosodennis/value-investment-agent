@@ -1,12 +1,11 @@
 from __future__ import annotations
 
-from collections.abc import Callable
-
 import hashlib
+from collections.abc import Callable
 
 from .data_releases import ArtifactRefV1, DataReleaseTrustRootsV1
 from .fiscal_candidate_contracts import FiscalStatementCandidateV3
-from .fiscal_display_contracts import SignedFiscalDisplayDecisionV2
+from .fiscal_display_contracts import SignedFiscalDisplayDecisionV3
 from .fiscal_release_contracts import (
     FiscalReleaseCanaryV2,
     FiscalReleaseChecksV2,
@@ -61,13 +60,18 @@ def verify_retained_fiscal_publication(
     candidate = FiscalStatementCandidateV3.model_validate_json(
         read(envelope.approved.candidate_ref)
     )
-    decision = SignedFiscalDisplayDecisionV2.model_validate_json(
+    decision = SignedFiscalDisplayDecisionV3.model_validate_json(
         read(envelope.approved.decision_ref)
     )
     content = candidate.body.content
     if (
         decision.body.command.request.candidate_ref != envelope.approved.candidate_ref
-        or decision.body.review.reviewed.content != content
+        or decision.body.review.reviewed.candidate_ref
+        != envelope.approved.candidate_ref
+        or decision.body.review.reviewed.candidate_digest != candidate.candidate_digest
+        or decision.body.review.reviewed.content_digest != content.content_digest
+        or decision.body.review.reviewed.projection_digest
+        != content.projection_ref.content_hash
         or envelope.candidate_content_digest != content.content_digest
         or envelope.projection_ref != content.projection_ref
         or sha256_digest(candidate.body.correctness)

@@ -3,12 +3,12 @@
   "target_contract": "fundamental.fiscal-statements.v2",
   "source_origin_file": "fiscal-statements.origin.v1.json",
   "source_origin_sha256": "6c7948fa340e48d96df2e2dfdc58cafccb980f3afed570b85926ee6a887d8636",
-  "limitations": "Adapted transport payload only. This is not a V2 Service response, signed release, or formal SEC commissioning. All financial values, periods, DAG, source references and missing states are copied unchanged from the retained V1 transport fixture.",
+  "limitations": "Adapted transport payload only. This is not a V2 Service response, signed release, or formal SEC commissioning. All financial values, periods, DAG, source references and missing states are copied unchanged from the retained V1 transport fixture. The nested decision reference uses the V3 compact display contract; it is a synthetic reference and does not relabel retained signed decision bytes.",
   "responses": {
     "quarter": {
       "file": "fiscal-statements-quarter.v2.json.gz",
-      "sha256": "562b60fa36525a68b5e5bb0641a0f097bbdc38401f092ac2a0e31a963e83599e",
-      "gzip_sha256": "8f5fc63a3e7562efe2b62d8a283a8a960c712477e8db815484648295970043e2",
+      "sha256": "f1613ff4c364e7132846c7e7ff8feeb5968e0aefa553d0bccbf8c6c326b6d070",
+      "gzip_sha256": "7b9e46c4df3eda8d810576f1f10bd38978c09b91d349dcdfa51612d8810b4586",
       "bytes": 1671411,
       "cells": 200,
       "source_file": "fiscal-statements-quarter.v1.json.gz",
@@ -17,8 +17,8 @@
     },
     "ttm": {
       "file": "fiscal-statements-ttm.v2.json.gz",
-      "sha256": "eec6005f3aeb8902d0e37de787f35a8ebff64b3c820745c9a1c4f145d8044fe1",
-      "gzip_sha256": "a325a3aa4eb3636bfd6acca815d8ce90339f9d23dceb03c76020fe9618e130c9",
+      "sha256": "13cbdb645d22fbdf096bc8dceca98ffe01d6a3303e0ea277e88cf96b05b9b31d",
+      "gzip_sha256": "5ca394b3ee9634b5b8ea340f39d66b017d170a1f6f332580b862b8011b36cfd5",
       "bytes": 2242782,
       "cells": 125,
       "source_file": "fiscal-statements-ttm.v1.json.gz",

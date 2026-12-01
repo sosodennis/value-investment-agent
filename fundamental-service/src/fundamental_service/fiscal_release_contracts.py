@@ -24,7 +24,7 @@ class FiscalPublishV2(ReleaseModel):
     @model_validator(mode="after")
     def exact_refs(self) -> FiscalPublishV2:
         require_fiscal_ref(self.candidate_ref, "fiscal-statement-candidate-v3")
-        require_fiscal_ref(self.decision_ref, "fiscal-display-decision-v2")
+        require_fiscal_ref(self.decision_ref, "fiscal-display-decision-v3")
         return self
 
 

@@ -35,7 +35,7 @@ from .fiscal_display_admission import (
 from .fiscal_display_contracts import (
     CurrentFiscalDisplay,
     FiscalDisplayRequestV2,
-    SignedFiscalDisplayDecisionV2,
+    SignedFiscalDisplayDecisionV3,
 )
 from .history_recovery_contracts import FiscalIssuanceContextV1
 from .metadata import (
@@ -278,7 +278,7 @@ class FiscalDisplayRuntime:
         ):
             raise _refused("display decision was revoked, superseded or imported")
         raw = self._read_artifacts.read(latest.body.payload_ref.artifact_id)
-        signed = SignedFiscalDisplayDecisionV2.model_validate_json(raw)
+        signed = SignedFiscalDisplayDecisionV3.model_validate_json(raw)
         if signed.body.command.request != order.request:
             raise SnapshotError(
                 "FISCAL_DISPLAY_COMMAND_REUSED", "display command identity is immutable"
@@ -287,7 +287,7 @@ class FiscalDisplayRuntime:
             canonical_bytes(signed) != raw
             or hashlib.sha256(raw).hexdigest() != latest.body.payload_ref.content_hash
             or signed.artifact_id
-            != order.request.artifact_id("fiscal-display-decision-v2")
+            != order.request.artifact_id("fiscal-display-decision-v3")
             or latest.body.command_digest != signed.body.command.command_digest
             or order.expected_head is not None
             and order.expected_head != control.heads[0]

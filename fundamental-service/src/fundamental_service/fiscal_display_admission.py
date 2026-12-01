@@ -38,20 +38,20 @@ from .fiscal_candidate_preparation import (
     CurrentFiscalCandidate,
     FiscalCandidateOperation,
     FiscalCandidateRead,
+    _candidate_actor,
     _FiscalCandidateSession,
     _ReleaseCandidateLifetime,
-    _candidate_actor,
     _unretained_read_operation,
 )
 from .fiscal_display_contracts import (
     CurrentFiscalDisplay,
-    FiscalDecideDisplayCommandV2,
-    FiscalDisplayDecisionBodyV2,
+    FiscalDecideDisplayCommandV3,
+    FiscalDisplayDecisionBodyV3,
     FiscalDisplayRequestV2,
     FiscalDisplayReviewExecutionV2,
-    FiscalDisplayReviewScopeV2,
-    FiscalDisplayReviewV2,
-    SignedFiscalDisplayDecisionV2,
+    FiscalDisplayReviewScopeV3,
+    FiscalDisplayReviewV3,
+    SignedFiscalDisplayDecisionV3,
 )
 from .fiscal_source_closure import (
     FiscalArtifactRead,
@@ -71,10 +71,10 @@ from .snapshots import SnapshotError
 
 _ConsumedValue = TypeVar("_ConsumedValue")
 
-_REVIEW = "fiscal-display-review-v2"
-_DECISION = "fiscal-display-decision-v2"
+_REVIEW = "fiscal-display-review-v3"
+_DECISION = "fiscal-display-decision-v3"
 _INTENT = "fiscal-display-intent-v2"
-_SIGNING = "fiscal-display-signing-v2"
+_SIGNING = "fiscal-display-signing-v3"
 
 
 class FiscalCandidateReaderPort(Protocol):
@@ -109,7 +109,7 @@ class FiscalClosedDisplayRead(Protocol):
 
 @dataclass(frozen=True)
 class _DisplayDecisionOutcome:
-    signed: SignedFiscalDisplayDecisionV2
+    signed: SignedFiscalDisplayDecisionV3
     publication: ArtifactPublicationV1
     configuration: str
 
@@ -246,7 +246,7 @@ class FiscalDisplayAdmission:
 
     def _inspect(
         self, candidate: CurrentFiscalCandidate, deadline_at: datetime
-    ) -> FiscalDisplayReviewScopeV2:
+    ) -> FiscalDisplayReviewScopeV3:
         projection, content = candidate.projection, candidate.content
         policy = fiscal_statement_policy()
         rows: dict[str, FiscalRowPolicyV1] = {row.row_id: row for row in policy.rows}
@@ -396,27 +396,20 @@ class FiscalDisplayAdmission:
                 or tuple(edge.coefficient for edge in node.input_edges) != (1, -1)
             ):
                 raise _invalid("display quarter difference has wrong ordered operands")
-        return FiscalDisplayReviewScopeV2(
+        return FiscalDisplayReviewScopeV3(
             candidate_ref=candidate.reference,
             candidate_digest=candidate.candidate.candidate_digest,
-            content=content,
+            content_digest=content.content_digest,
             projection_digest=sha256_digest(projection),
-            node_digests=tuple(
-                (node.node_id, sha256_digest(node)) for node in projection.nodes
-            ),
-            observation_digests=tuple(
-                (item.observation_id, sha256_digest(item))
-                for item in projection.source_observations
-            ),
             display_policy_digest=fiscal_display_policy_digest(),
             executable_digest=fiscal_display_executable_digest(),
         )
 
     def _load_review(
         self, reader: FiscalArtifactRead, ref: ArtifactRefV1
-    ) -> FiscalDisplayReviewV2:
+    ) -> FiscalDisplayReviewV3:
         raw = read_retained_artifact(reader, ref)
-        review = FiscalDisplayReviewV2.model_validate_json(raw)
+        review = FiscalDisplayReviewV3.model_validate_json(raw)
         if (
             ref.role != _REVIEW
             or ref.artifact_id != review.request.artifact_id(_REVIEW)
@@ -427,9 +420,9 @@ class FiscalDisplayAdmission:
 
     def _load(
         self, reader: FiscalArtifactRead, ref: ArtifactRefV1
-    ) -> SignedFiscalDisplayDecisionV2:
+    ) -> SignedFiscalDisplayDecisionV3:
         raw = read_retained_artifact(reader, ref)
-        decision = SignedFiscalDisplayDecisionV2.model_validate_json(raw)
+        decision = SignedFiscalDisplayDecisionV3.model_validate_json(raw)
         if (
             ref.role != _DECISION
             or ref.artifact_id != decision.artifact_id
@@ -440,7 +433,7 @@ class FiscalDisplayAdmission:
 
     def _verify_review(
         self,
-        body: FiscalDisplayDecisionBodyV2,
+        body: FiscalDisplayDecisionBodyV3,
         candidate: CurrentFiscalCandidate,
         authority: CurrentFiscalAuthorityV1,
         deadline_at: datetime,
@@ -469,7 +462,7 @@ class FiscalDisplayAdmission:
 
     def _verify(
         self,
-        decision: SignedFiscalDisplayDecisionV2,
+        decision: SignedFiscalDisplayDecisionV3,
         candidate: CurrentFiscalCandidate,
         authority: CurrentFiscalAuthorityV1,
         deadline_at: datetime,
@@ -486,7 +479,7 @@ class FiscalDisplayAdmission:
 
     def _finish(
         self,
-        decision: SignedFiscalDisplayDecisionV2,
+        decision: SignedFiscalDisplayDecisionV3,
         publication: ArtifactPublicationV1,
         *,
         deadline_at: datetime,
@@ -702,7 +695,7 @@ class FiscalDisplayAdmission:
 
     def _write_decision(
         self,
-        value: FiscalDisplayRequestV2 | FiscalDecideDisplayCommandV2,
+        value: FiscalDisplayRequestV2 | FiscalDecideDisplayCommandV3,
         *,
         expected_head: FiscalHistoryHeadV1 | None,
         deadline_at: datetime,
@@ -716,17 +709,17 @@ class FiscalDisplayAdmission:
             candidate: _FiscalCandidateSession | None = None
             try:
                 value = (
-                    FiscalDecideDisplayCommandV2.model_validate_json(
+                    FiscalDecideDisplayCommandV3.model_validate_json(
                         canonical_bytes(value)
                     )
-                    if isinstance(value, FiscalDecideDisplayCommandV2)
+                    if isinstance(value, FiscalDecideDisplayCommandV3)
                     else FiscalDisplayRequestV2.model_validate_json(
                         canonical_bytes(value)
                     )
                 )
                 request = (
                     value.request
-                    if isinstance(value, FiscalDecideDisplayCommandV2)
+                    if isinstance(value, FiscalDecideDisplayCommandV3)
                     else value
                 )
                 candidate = self.candidates._open_display_candidate(
@@ -739,7 +732,7 @@ class FiscalDisplayAdmission:
                         expected_head=expected_head,
                         deadline_at=deadline_at,
                     )
-                    if isinstance(value, FiscalDecideDisplayCommandV2)
+                    if isinstance(value, FiscalDecideDisplayCommandV3)
                     else self._review_and_decide(
                         value,
                         candidate=candidate,
@@ -860,7 +853,7 @@ class FiscalDisplayAdmission:
                     current = candidate.sample()
                     reviewed = self._inspect(current, deadline_at)
                     identity = authority.grant.identity
-                    review = FiscalDisplayReviewV2(
+                    review = FiscalDisplayReviewV3(
                         request=request,
                         reviewed=reviewed,
                         execution=FiscalDisplayReviewExecutionV2(
@@ -890,7 +883,7 @@ class FiscalDisplayAdmission:
                         publication_budget=partial(self._budget, deadline_at),
                     ).artifact
                 return self._decide_release(
-                    FiscalDecideDisplayCommandV2(
+                    FiscalDecideDisplayCommandV3(
                         request=request, release_review_ref=_ref(review_record, _REVIEW)
                     ),
                     candidate=candidate,
@@ -904,7 +897,7 @@ class FiscalDisplayAdmission:
 
     def decide_release(
         self,
-        command: FiscalDecideDisplayCommandV2,
+        command: FiscalDecideDisplayCommandV3,
         *,
         expected_head: FiscalHistoryHeadV1 | None,
         deadline_at: datetime,
@@ -915,7 +908,7 @@ class FiscalDisplayAdmission:
 
     def _decide_release(
         self,
-        command: FiscalDecideDisplayCommandV2,
+        command: FiscalDecideDisplayCommandV3,
         *,
         candidate: _FiscalCandidateSession,
         expected_head: FiscalHistoryHeadV1 | None,
@@ -943,7 +936,7 @@ class FiscalDisplayAdmission:
                     "FISCAL_DISPLAY_SIGNING_OUTCOME_UNAVAILABLE",
                     "signing began without a durable exact outcome",
                 )
-            body = FiscalDisplayDecisionBodyV2(
+            body = FiscalDisplayDecisionBodyV3(
                 command=command, review=review, signed_at=self._now()
             )
             if key.public_key().public_bytes_raw() != base64.b64decode(
@@ -962,7 +955,7 @@ class FiscalDisplayAdmission:
                     "only first live invocation may sign frozen body",
                 )
             key = self._authorize(request, deadline_at)
-            signed = SignedFiscalDisplayDecisionV2(
+            signed = SignedFiscalDisplayDecisionV3(
                 body=body, signature=key.sign(canonical_bytes(body)).hex()
             )
             publication = self.artifacts.put_with_receipt(
@@ -1020,7 +1013,7 @@ class FiscalDisplayRead:
         self,
         owner: FiscalDisplayAdmission,
         candidate: FiscalCandidateRead,
-        signed: SignedFiscalDisplayDecisionV2,
+        signed: SignedFiscalDisplayDecisionV3,
         publication: ArtifactPublicationV1,
         configuration: str,
         deadline_at: datetime,
@@ -1158,7 +1151,7 @@ class _ReleaseDisplayRead:
         ):
             yield seal
 
-    def _load(self) -> tuple[SignedFiscalDisplayDecisionV2, ArtifactPublicationV1, str]:
+    def _load(self) -> tuple[SignedFiscalDisplayDecisionV3, ArtifactPublicationV1, str]:
         with self._scope() as seal:
             reader = FiscalArtifactRead(self._owner._read_artifacts, self._remaining)
             signed = self._owner._load(reader, self._decision_ref)
