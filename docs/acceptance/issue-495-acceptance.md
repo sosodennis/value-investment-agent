@@ -111,6 +111,14 @@ Checker 沿用凍結的原文 Decimal 預期。新版本的 325 格金融比較�
 
 證據位於本機 `~/.codex/issue-evidence/495/retained-original-recovery-20261201/msft-producer-929-next/` 的 `candidate-publication/`、`classification-readonly-limit-diagnostic/`、`compact-accounting-v4-validation/result.json`及`compact-accounting-v4-code-review.json`。新image／適用pins與accreditation／新producer執行／candidate產品驗收仍未完成；不能以codec測試或獨審取代這些gate。Apple兩條產品切片與年度500格保持原證據身分，全票1300格、Q01–Q14、restore、CI與main仍待完成。
 
+### V6 正式來源與 projection 儲存 V2
+
+`2ca5d98c` operator 已採用 V6，Microsoft historical/current 共18份 retained validation 完成，原293c capture bytes、facts及receipts保持。Historical classification CLI因最後讀取逾期仍為FAIL；獨立核對證實原signed結果及control在120秒內提交，可交正常candidate admission，不重簽或追溯改判。該candidate隨後173.129秒返回 `FISCAL_CLOSURE_LIMIT`：source279,558,075 bytes在384MiB內，derived已用5,361,195 bytes，讀取4,026,482-byte projection時只剩3,027,413 bytes。
+
+最小修正由既有projection owner保存版本化V2儲存表示。完整filing與basis observation在每份body中按canonical SHA去重，ordered proof refs還原原typed input/result；公開金融模型、數值、期間、proof順序、provenance及semantic digest不變。Candidate、envelope及依賴仍綁exact儲存wire hash。Display/read及backup recovery比較解碼後完整結果的semantic digest。V1沿原格式讀取，未改寫舊原件、簽章或已發布Apple snapshots。
+
+原首錯的exact input/result分別由3,460,509／4,026,482 bytes改為1,536,992／2,104,591 bytes，還原canonical bytes完全相同。只精簡input的中間版本在完整Microsoft factory兩案仍FAIL，最後candidate約1,056,454 bytes而derived只剩459,090 bytes，因此同一表示延伸到result，沒有提高derived8MiB。24項四案roundtrip、pool完整性、角色、期限、舊V1及原首錯bytes測試通過。Microsoft兩案完整PG factory在採用已核定candidate1800秒後通過，包含固定650格、重試、唯讀及分類失效拒絕；原60秒測試FAIL保留。這使用真retained facts及synthetic source runtime adapter，不能冒正式新parser或產品PASS。未作者actual diff審閱為 `PASS_SCOPED_CODE_REVIEW`；另10項published-serving與真PG發布/快照/備份還原檢查通過，還原後完整quarter payload及semantic digest相同，舊epoch audit仍拒絕。這是受控fixture驗證，正式新Microsoft candidate、release、產品與最終產品restore仍待執行。證據在 `projection-storage-v2-validation/` 及 `msft-v6-candidates/projection-storage-v2-independent-review.json`，原FAIL保留。
+
 ## 固定預期
 
 四案為 Apple 與 Microsoft 的 historical/current，每案八個實際 fiscal quarters。Cohort 保留 33 個不同 accessions、34 個 case bindings、800 個季度格及 500 個 TTM 格。另有 500 個年度格，只作 #494 frozen regression。固定範圍、原文重建、行項政策與獨立 Decimal 預期見[季度 fixtures](../../fundamental-service/tests/fixtures/quarterly-statements/README.md)。不得依 production 結果改成 expected missing。

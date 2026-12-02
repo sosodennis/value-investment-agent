@@ -6,6 +6,7 @@ from collections.abc import Callable
 from .data_releases import ArtifactRefV1, DataReleaseTrustRootsV1
 from .fiscal_candidate_contracts import FiscalStatementCandidateV3
 from .fiscal_display_contracts import SignedFiscalDisplayDecisionV3
+from .fiscal_projection_storage import read_projection_result
 from .fiscal_release_contracts import (
     FiscalReleaseCanaryV2,
     FiscalReleaseChecksV2,
@@ -64,14 +65,18 @@ def verify_retained_fiscal_publication(
         read(envelope.approved.decision_ref)
     )
     content = candidate.body.content
+    projection = read_projection_result(
+        read(content.projection_ref),
+        role=content.projection_ref.role,
+        check_deadline=lambda: None,
+    )
     if (
         decision.body.command.request.candidate_ref != envelope.approved.candidate_ref
         or decision.body.review.reviewed.candidate_ref
         != envelope.approved.candidate_ref
         or decision.body.review.reviewed.candidate_digest != candidate.candidate_digest
         or decision.body.review.reviewed.content_digest != content.content_digest
-        or decision.body.review.reviewed.projection_digest
-        != content.projection_ref.content_hash
+        or decision.body.review.reviewed.projection_digest != sha256_digest(projection)
         or envelope.candidate_content_digest != content.content_digest
         or envelope.projection_ref != content.projection_ref
         or sha256_digest(candidate.body.correctness)

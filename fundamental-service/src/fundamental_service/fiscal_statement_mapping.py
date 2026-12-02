@@ -131,6 +131,7 @@ def fiscal_mapping_policy_digest() -> str:
         "fiscal_statement_registry.py",
         "fiscal_statement_mapping.py",
         "fiscal_projection_builder.py",
+        "fiscal_projection_storage.py",
     )
     return sha256_digest(
         {

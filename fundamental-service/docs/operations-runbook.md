@@ -1115,3 +1115,9 @@ Authenticated fiscal read 使用 `fundamental.fiscal-statements.v2`；saved work
 使用者針對固定Microsoft九來源核定 `fundamental.fiscal-closure-resource-policy.v6`：每個operation的distinct canonical source body總量為384MiB，source單body仍16MiB，derived單body及集合仍8MiB，metadata/commitments/footprints共4096 entries。這是累積計數，nested owner共用同一budget，不按source重設。超額仍在body read/decode前拒絕，期限、完整hash/current、權限與CAS不變。V5的原FAIL與原證據身分保留，新值只用於新operation；不能因程式更新就宣稱部署已採用或候選已通。
 
 新producer的 `fiscal-accounting-replay-v4` 保存完整會計結果、來源/witness引用，以及validation、witness、scope、archive的exact commitments。原bytes仍由retained source owner保存；full verifier核對同一source並用原evaluator重現結果，沒有省略金融或來源驗證。V4封包上限256KiB，role與body protocol必須相符。舊V3只按原格式讀取，不重標為V4。更換版本前核對實際producer/policy/parser build與closure contract digest；依受影響owner產必要新execution/重簽，capture bytes、舊fixture/oracle及已發布immutable結果保原身分。
+
+### Projection input/result 儲存 V2
+
+新candidate將完整filing與basis observation在單一body內按canonical SHA去重，以ordered refs保存每份proof。儲存roles為 `fiscal-statement-projection-input-v2` 及 `fiscal-statement-projection-v2`，protocol分別為 `fundamental.fiscal-projection-input-storage.v2` 及 `fundamental.fiscal-projection-result-storage.v2`。既有owner按exact role讀取V1或V2，還原完整原typed model。Wire及還原後完整body各最多8MiB，derived累積仍8MiB；pool hash、missing/unused entries、proof slots、canonical bytes與deadline不符仍拒絕。
+
+Artifact refs、candidate/envelope與dependency commitments使用儲存wire hash。Display/read的 `projection_digest` 使用完整解碼結果semantic digest，backup recovery沿相同解碼核對。兩種digest不可互換。明確prepare/publish/revalidation/audit才讀完整來源圖；UI及saved artifact讀取已保存immutable結果，不引入新重驗鏈。更新實際parser build或相關契約時沿既有owner產必要新execution，保留capture lineage、oracle、歷史verdict及已發布結果。

@@ -38,7 +38,12 @@ class FiscalReleaseEnvelopeV2(ReleaseModel):
 
     @model_validator(mode="after")
     def exact_projection(self) -> FiscalReleaseEnvelopeV2:
-        require_fiscal_ref(self.projection_ref, "fiscal-statement-projection-v1")
+        if self.projection_ref.role not in {
+            "fiscal-statement-projection-v1",
+            "fiscal-statement-projection-v2",
+        }:
+            raise ValueError("fiscal release projection storage role differs")
+        require_fiscal_ref(self.projection_ref, self.projection_ref.role)
         return self
 
     @property

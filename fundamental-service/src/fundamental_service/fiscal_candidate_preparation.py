@@ -102,6 +102,7 @@ def fiscal_preparation_executable_digest() -> str:
                 "fiscal_candidate_preparation.py",
                 "fiscal_preparation_runtime.py",
                 "fiscal_projection_builder.py",
+                "fiscal_projection_storage.py",
                 "fiscal_candidate_contracts.py",
                 "fiscal_source_classification.py",
                 "fiscal_source_closure.py",

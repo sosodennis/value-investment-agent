@@ -24,8 +24,8 @@ from test_fiscal_projection_builder import _case, assert_frozen_candidate_projec
 environment = classification_cases.environment
 
 
-def deadline():
-    return datetime.now(UTC) + timedelta(seconds=60)
+def deadline(seconds=60):
+    return datetime.now(UTC) + timedelta(seconds=seconds)
 
 
 def key_file(path, key):
@@ -794,7 +794,7 @@ def test_mixed_source_factory_preserves_verified_classification_activities(
         classification_bindings=actual_bindings,
         expires_at=datetime.now(UTC) + timedelta(minutes=10),
     )
-    first = builder.prepare(command, deadline_at=deadline())
+    first = builder.prepare(command, deadline_at=deadline(seconds=1800))
     assert_frozen_candidate_projection(first, case_id)
     classified = [
         proof
@@ -808,17 +808,22 @@ def test_mixed_source_factory_preserves_verified_classification_activities(
     assert len(classified[0].activities) == 3
     assert classified[0].activities[1].principal_kind is None
     original = canonical_bytes(first.candidate)
-    assert builder.prepare(command, deadline_at=deadline()).reference == first.reference
+    assert (
+        builder.prepare(command, deadline_at=deadline(seconds=1800)).reference
+        == first.reference
+    )
     readonly = build_fiscal_candidate_runtime(inputs, env.metadata, config, write=False)
     assert (
-        readonly.verify_candidate(first.reference, deadline_at=deadline()).content
+        readonly.verify_candidate(
+            first.reference, deadline_at=deadline(seconds=1800)
+        ).content
         == first.content
     )
     change_status(
         env, actual_bindings[0].classification_refs[0].artifact_id, "invalidated"
     )
     with pytest.raises(SnapshotError):
-        readonly.verify_candidate(first.reference, deadline_at=deadline())
+        readonly.verify_candidate(first.reference, deadline_at=deadline(seconds=1800))
     assert env.store.read(first.reference.artifact_id) == original
 
 

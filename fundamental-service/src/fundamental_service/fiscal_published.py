@@ -22,7 +22,7 @@ from .fiscal_release_contracts import (
     FiscalReleaseEnvelopeV2,
     FiscalReleaseManifestV2,
 )
-from .fiscal_statement_contracts import FiscalProjectionResultV1
+from .fiscal_projection_storage import read_projection_result
 from .fiscal_statement_policy import fiscal_statement_policy
 from .publication_codec import PublicationManifest
 from .replay import ArtifactPublicationV1, ArtifactRecordV1
@@ -220,7 +220,11 @@ def prepare_published_fiscal_snapshot(
         raise _unavailable(
             "explicit snapshot preparation requires the original published row policy version"
         )
-    projection = load(envelope.projection_ref, FiscalProjectionResultV1)
+    projection = read_projection_result(
+        raw_reference(envelope.projection_ref),
+        role=envelope.projection_ref.role,
+        check_deadline=budget,
+    )
     sources = []
     for index, use in enumerate(content.source_uses):
         source = json.loads(raw_reference(use.scope.source_validation_ref))

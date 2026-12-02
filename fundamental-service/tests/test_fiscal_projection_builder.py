@@ -691,7 +691,12 @@ def test_source_revoked_during_candidate_publication_refuses_and_retry_stays_ref
         def put_with_receipt(self, artifact_id, *args, **kwargs):
             result = super().put_with_receipt(artifact_id, *args, **kwargs)
             if (
-                artifact_id.startswith("fiscal-statement-projection-v1:")
+                artifact_id.startswith(
+                    (
+                        "fiscal-statement-projection-v1:",
+                        "fiscal-statement-projection-v2:",
+                    )
+                )
                 and self.source_identity is not None
             ):
                 self.invalidate(self.source_identity)

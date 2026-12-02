@@ -40,6 +40,14 @@ from .fiscal_candidate_contracts import (
 )
 from .fiscal_discovery import FiscalDiscovery, FiscalDiscoveryEvidenceV1
 from .fiscal_parser_evidence import fiscal_source_closure_contract_digest
+from .fiscal_projection_storage import (
+    INPUT_STORAGE_ROLE,
+    RESULT_STORAGE_ROLE,
+    encode_projection_input,
+    encode_projection_result,
+    read_projection_input,
+    read_projection_result,
+)
 from .fiscal_source_closure import (
     FiscalArtifactRead,
     FiscalArtifactReadSet,
@@ -527,6 +535,7 @@ class FiscalProjectionBuilder:
                         "fiscal_candidate_contracts.py",
                         "fiscal_admission_authority.py",
                         "fiscal_projection_builder.py",
+                        "fiscal_projection_storage.py",
                         "fiscal_discovery.py",
                         "fiscal_classification_source.py",
                         "fiscal_focus_witness.py",
@@ -843,14 +852,21 @@ class FiscalProjectionBuilder:
             deadline_at=deadline_at,
         )
         projection_raw = read_retained_artifact(read.basis_read, content.projection_ref)
-        projection = FiscalProjectionResultV1.model_validate_json(projection_raw)
+        projection = read_projection_result(
+            projection_raw,
+            role=content.projection_ref.role,
+            check_deadline=partial(self._budget, deadline_at),
+        )
         input_raw = read_retained_artifact(
             read.basis_read, content.projection_input_ref
         )
-        projection_input = FiscalProjectionInputV1.model_validate_json(input_raw)
+        projection_input = read_projection_input(
+            input_raw,
+            role=content.projection_input_ref.role,
+            check_deadline=partial(self._budget, deadline_at),
+        )
         if (
-            canonical_bytes(projection_input) != input_raw
-            or projection_input.observations
+            projection_input.observations
             != tuple(
                 item
                 for use in content.source_uses
@@ -872,8 +888,12 @@ class FiscalProjectionBuilder:
                 "prepared full projection input differs from typed source, period or basis roots"
             )
         self._retain(
-            projection_input,
-            "fiscal-statement-projection-input-v1",
+            encode_projection_input(
+                projection_input, check_deadline=partial(self._budget, deadline_at)
+            )
+            if content.projection_input_ref.role == INPUT_STORAGE_ROLE
+            else projection_input,
+            content.projection_input_ref.role,
             tuple(ref.content_hash for ref in content.mapping_refs)
             + (content.basis_review_ref.content_hash, content.source_set_digest),
             read.basis_read,
@@ -881,8 +901,7 @@ class FiscalProjectionBuilder:
             deadline_at=deadline_at,
         )
         if (
-            canonical_bytes(projection) != projection_raw
-            or projection.executable_digest != content.executable_digest
+            projection.executable_digest != content.executable_digest
             or sha256_digest((projection.quarter_periods, projection.ttm_windows))
             != content.period_set_digest
             or sha256_digest(
@@ -901,8 +920,12 @@ class FiscalProjectionBuilder:
         ):
             raise _invalid("prepared projection or exact source lineage differs")
         self._retain(
-            projection,
-            "fiscal-statement-projection-v1",
+            encode_projection_result(
+                projection, check_deadline=partial(self._budget, deadline_at)
+            )
+            if content.projection_ref.role == RESULT_STORAGE_ROLE
+            else projection,
+            content.projection_ref.role,
             tuple(ref.content_hash for ref in content.mapping_refs)
             + tuple(
                 proof.review_evidence_ref.content_hash
@@ -1662,8 +1685,8 @@ class FiscalProjectionBuilder:
             canonical_bytes(projection_input)
         )
         projection_input_ref = self._retain(
-            projection_input,
-            "fiscal-statement-projection-input-v1",
+            encode_projection_input(projection_input, check_deadline=budget),
+            INPUT_STORAGE_ROLE,
             tuple(ref.content_hash for ref in mapping_refs)
             + (review_ref.content_hash, source_set_digest),
             read.basis_read,
@@ -1673,8 +1696,8 @@ class FiscalProjectionBuilder:
         projection = project_fiscal_statements(projection_input)
         budget()
         projection_ref = self._retain(
-            projection,
-            "fiscal-statement-projection-v1",
+            encode_projection_result(projection, check_deadline=budget),
+            RESULT_STORAGE_ROLE,
             tuple(ref.content_hash for ref in mapping_refs)
             + tuple(item.review_evidence_ref.content_hash for item in proofs),
             read.basis_read,

@@ -894,10 +894,35 @@ def test_actual_backup_restore_retains_pair_and_refuses_old_epoch(published, tmp
     from test_fiscal_admission_history import _temporary_database
     from test_fiscal_history_recovery import target_pin
     from test_fiscal_projection_builder import SyntheticRetainedSourcePort
+    from fundamental_service.fiscal_published import (
+        PublishedFiscalStatementReader,
+        prepare_published_fiscal_snapshot,
+    )
 
     display, _, service, reader, receipt = published
     roots = reader.trust_roots()
     active = service.activate(activation(receipt), deadline_at=deadline())
+    manifest_before = display.env.metadata.get_published_data_release_manifest(
+        receipt.manifest_digest
+    )
+    request = FiscalReadRequestV2(
+        manifest_digest=receipt.manifest_digest,
+        scope=manifest_before.scope,
+        cutoff_at=manifest_before.cutoff_at,
+        frequency="quarter",
+    )
+    prepare_published_fiscal_snapshot(
+        display.env.metadata,
+        display.env.store,
+        receipt.manifest_digest,
+        deadline_at=deadline(),
+    )
+    before = PublishedFiscalStatementReader(
+        display.env.metadata, display.env.store
+    ).read(request, deadline_at=deadline())
+    assert before.binding.projection_digest == sha256_digest(
+        published[1].candidate.projection
+    )
     with pytest.raises(RecoveryError, match="verification"):
         asyncio.run(
             export_backup(
@@ -954,6 +979,11 @@ def test_actual_backup_restore_retains_pair_and_refuses_old_epoch(published, tmp
                 ),
                 read_only=True,
             )
+            assert canonical_bytes(
+                PublishedFiscalStatementReader(metadata, store).read(
+                    request, deadline_at=deadline()
+                )
+            ) == canonical_bytes(before)
             inputs = replace(
                 display.inputs,
                 artifacts=store,

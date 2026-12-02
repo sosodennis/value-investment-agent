@@ -182,7 +182,17 @@ class FiscalCandidateContentV2(StrictModel):
         scopes = tuple(item.scope for item in self.source_uses)
         if (
             self.basis_review_ref.role != "fiscal-basis-review-v1"
-            or self.projection_input_ref.role != "fiscal-statement-projection-input-v1"
+            or self.projection_ref.role
+            not in {
+                "fiscal-statement-projection-v1",
+                "fiscal-statement-projection-v2",
+            }
+            or self.projection_ref.media_type != "application/json"
+            or self.projection_input_ref.role
+            not in {
+                "fiscal-statement-projection-input-v1",
+                "fiscal-statement-projection-input-v2",
+            }
             or self.projection_input_ref.media_type != "application/json"
             or self.basis_review_ref.media_type != "application/json"
             or tuple(item.source_validation_ref for item in self.source_replay_refs)
