@@ -18,21 +18,21 @@ Core commit `078fb55bfe4d72cad7afce258f514b6e42a85d60` 移除 saved GET 的 `Fis
 
 ### Published statement serving 切片，2026-12-02
 
-Serving policy 是 `published-statement-serving-v1`。Service 從正式 fiscal release 準備 immutable quarter 和 TTM 結果。正常 API read 讀取已發布 snapshot。Core saved artifact GET 讀取已保存 payload；兩條路徑都不重跑來源、candidate、parser、resource、完整 hash、replay 或 release 驗證。完整驗證仍由明確 prepare、publish 與 audit 作業承擔。
+Serving policy 是 `published-statement-serving-v1`。Service 從正式 fiscal release 準備 immutable quarter 和 TTM 結果。正常 API read 讀取已發布 snapshot。Core saved artifact GET 讀取已保存 payload；兩條路徑都不遍歷來源 closure，也不重跑 candidate、parser、resource、replay 或 release 驗證。返回 payload 自身的 bytes、hash、schema 與 binding 檢查保留。完整發布驗證仍由明確 prepare、publish 與 audit 作業承擔。
 
 本次 Service image 是 `sha256:037a4d8a59aefee2786eb869cabd932da98b837d1996db4768887239f0cebc5a`，來自 commit `12f0dc5bb477f06f35d2593b65285b3afcec6e0f`。映像中的252份 Service Python 檔案與該 commit 相同。Materialization 仍沿用原 commit `3b78c8f556f763c6b53d0c94e73485788cb85ff9`、release manifest `84040c6ee70e782df929f4b9f05a6e7e60c72ae6cae2cbbebd68ccafa9ff744c`、原293c capture lineage 與 cutoff `2026-11-24T00:00:00Z`。這次 serving build 沒有重新擷取或驗證來源，也沒有改寫 release 身分。
 
-在隔離 runtime 中，writer 使用既有 PostgreSQL login 明確準備該 release 的快照，exit 0，耗時8.081秒。結果 artifact ID 為 `fiscal-published-result-v1:84040c6ee70e782df929f4b9f05a6e7e60c72ae6cae2cbbebd68ccafa9ff744c`，SHA-256 為 `96933931d229937de631e46a17a40f74a47f0638eef2e23dfe6ce1e0c2f92c1e`。只讀 Service 僅掛載該 runtime 的唯讀 content root，沒有 source、parser 或簽署私鑰掛載。正式 settings readiness 為 ready。
+在隔離 runtime 中，writer 使用既有 PostgreSQL login 明確準備該 release 的快照，exit 0，耗時8.081秒。結果 artifact ID 為 `fiscal-published-result-v1:84040c6ee70e782df929f4b9f05a6e7e60c72ae6cae2cbbebd68ccafa9ff744c`，SHA-256 為 `96933931d229937de631e46a17a40f74a47f0638eef2e23dfe6ce1e0c2f92c1e`。只讀 Service 將該 runtime 的 content root 掛為唯讀，並載入既有的 static model trust roots 以符合通用 readiness。它沒有 source、parser 或簽署私鑰掛載。Service readiness 為 ready，SEC identity resolution 為 false，符合此次只讀已發布結果的 serving 範圍；來源 validation 的原 runtime 與證據身分分開保留。
 
 認證 Service API quarter 與 TTM 都回 HTTP 200，signed deadline 30000 毫秒，HTTP transport 35000 毫秒。完整結果和原 release 輸出相等。Quarter SHA-256 digest 為 `785fc2f2c3e2e38f1352ead14706c421f30aa4a451f118ad682faba09dcfb220`，TTM 為 `d23ba1b38733b8c672836d776e021ef5167ebf1d8f61a4e75b423274a4e5cc75`。未認證仍為 401，錯 issuer scope 仍拒絕，沒有財務 payload。
 
 同一 Core 與前端 runtime 已建立並保存 quarter、TTM 與 annual 報表。三頻的逐次切換都顯示保存的資料。Quarter 有八季及三張表，TTM 有五個連續的364天期間及三張表，年度有五期及缺失 FX 標示維持原樣。UI inspector 顯示完整精度、quarter Q4 的 `fiscal_year_minus_nine_months` 公式與 signed inputs。年度 report reload 後仍能讀取。
 
-另停用 published Service 並測試既有 quarter 與 TTM saved GET。兩個 GET 都回 HTTP 200，完整 JSON 與原結果相等，耗時分別0.448秒與0.378秒。各自 payload SHA-256 仍為 `34f9d7c4460d811fb01b676b071ca56134c1d98ab1868f4a112d236f3c201851` 與 `85f6c284a206779672a36800d5e3393134109832b796626c6ccb9370dbeb9e8b`。這證明 saved artifact GET 不依賴 Service 可用性。停止 Service 時的 UI reload 亦保留年度結果；quarter 與 TTM 離線 UI 操作仍未執行。
+另停用 published Service 並測試既有 quarter 與 TTM saved GET。兩個 GET 都回 HTTP 200，完整 JSON 與原結果相等，耗時分別0.448秒與0.378秒。各自 payload SHA-256 仍為 `34f9d7c4460d811fb01b676b071ca56134c1d98ab1868f4a112d236f3c201851` 與 `85f6c284a206779672a36800d5e3393134109832b796626c6ccb9370dbeb9e8b`。這證明 saved artifact GET 不依賴 Service 可用性。停止 Service 時的年度 reload 與 TTM saved URL 也能載入結果。這是 saved GET 驗證，不聲稱停機期間可以建立新報表或取得尚未保存的頻率。
 
 證據檔保存在本機驗收目錄 `~/.codex/issue-evidence/495/retained-original-recovery-20261201/published-service-12f0dc5b/`，包含 image source equality、快照準備與 Service API 結果、Compose/preflight/runtime tuple、App create/read HTTP receipts 與 saved GET offline receipts。CUA 曾驗證線上季度和 TTM render、切頻、inspector 與年度 reload。瀏覽器操作觀察不代表325格都已點擊。所有身份、organization、thread、artifact ownership 仍按 Core boundary 檢查。
 
-Core 不可用 Service 時的失敗 POST 保留於本機 receipt，不做重試，也不改寫歷史 verdict。新 Service 接回後，create 和正常切頻已成功。舊 Service 的 HTTP 500、503 歷史 verdict 保留。它們基於逐次完整重驗的舊顯示設計，不作新 saved-read 的必要 blocker。
+舊 driver 在停機測試時誤執行了兩次 create POST，覆寫本輪先前的兩份成功 create 收據。失敗的503與說明保留，既有 artifact 及其完整相等的 saved GET 收據不受影響。服務恢復後的 create 驗證使用新的獨立目錄，driver 禁止覆寫證據。先前的 workspace 切頻成功觀察仍保留。舊 Service 的 HTTP 500、503 歷史 verdict 保留。它們基於逐次完整重驗的舊顯示設計，不作新 saved-read 的必要 blocker。
 
 這是 Apple 一案的真實服務與 workspace 切片。其他三案、1300個 fiscal 格、500個 annual 格、Q01–Q14、完整 restore、最終獨立審閱、CI 全完成及 main 交付仍未完成。PR #562 保持 Draft。
 
