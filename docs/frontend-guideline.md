@@ -71,6 +71,14 @@ Use names that state the operation and owner. Keep request state separate when o
 - Disable duplicate submissions while a mutation is pending. Preserve the previous successful result when a refresh fails.
 - Represent workflow status with a discriminated union when states have different data or allowed actions. Avoid optional-field bags that permit contradictory combinations.
 
+### Read published financial statements
+
+Follow the [published statement serving design](../fundamental-service/docs/fundamental-enterprise-grade-target-state.md#serve-published-statements-without-rerunning-release-verification), approved on 2026-12-02. Annual, quarter and TTM render, saved URL reload, focus, navigation and frequency changes read the selected published result or saved artifact. They must not trigger source, candidate or release revalidation. An initial statement selection also consumes a published projection instead of starting a preparation operation.
+
+Keep the edition, manifest, cutoff, frequency, exact values and provenance pinned. Parse the returned payload at the UI boundary and preserve normal authenticated access. Inspectors open saved formulas and source references. Show recorded as-of and quality information; do not present an old saved snapshot as newly verified.
+
+Make refresh/revalidation an explicit action with its own state and result. An audit or refresh failure does not hide an accessible published result. Access denial or a missing/corrupt saved artifact still produces an explicit error. Do not recreate the expensive verification chain through a focus handler, automatic retry or stale-query callback.
+
 ### Ticker selection interactions
 
 - Ticker selection is the supported human-required workflow interaction. Valid valuation inputs calculate directly. Evidence review and edits remain available in the Fundamental report.
