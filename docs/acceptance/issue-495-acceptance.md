@@ -119,6 +119,20 @@ Checker 沿用凍結的原文 Decimal 預期。新版本的 325 格金融比較�
 
 原首錯的exact input/result分別由3,460,509／4,026,482 bytes改為1,536,992／2,104,591 bytes，還原canonical bytes完全相同。只精簡input的中間版本在完整Microsoft factory兩案仍FAIL，最後candidate約1,056,454 bytes而derived只剩459,090 bytes，因此同一表示延伸到result，沒有提高derived8MiB。24項四案roundtrip、pool完整性、角色、期限、舊V1及原首錯bytes測試通過。Microsoft兩案完整PG factory在採用已核定candidate1800秒後通過，包含固定650格、重試、唯讀及分類失效拒絕；原60秒測試FAIL保留。這使用真retained facts及synthetic source runtime adapter，不能冒正式新parser或產品PASS。未作者actual diff審閱為 `PASS_SCOPED_CODE_REVIEW`；另10項published-serving與真PG發布/快照/備份還原檢查通過，還原後完整quarter payload及semantic digest相同，舊epoch audit仍拒絕。這是受控fixture驗證，正式新Microsoft candidate、release、產品與最終產品restore仍待執行。證據在 `projection-storage-v2-validation/` 及 `msft-v6-candidates/projection-storage-v2-independent-review.json`，原FAIL保留。
 
+## Microsoft 正式候選與 display，implementation `5d14e73d`
+
+`5d14e73dd27a603a71a90e41bd2a0e5f86306173` 已提交並推送至PR #562，exact head的14個CI checks均為success或適用skip。Operator image為 `sha256:9eaa0d55352bfe71a32d555bfcdb5d81fa9ab478679ddebb4a3cbf93b1bfdc81`，254份Python source逐份hash與Git相同。兩案共18個正常retained validation完成，current與historical各8 matched、1原始DQC refused，原293c capture、facts、receipts與cutoff不變；兩組未作者來源審閱各重算164個保留物件hash。沒有SEC recapture。
+
+兩案classifier CLI均在120秒工作期限後回報FAIL。各一次exact readonly觀察與未作者審閱確認final signed artifact、control、Ed25519、current grant、epoch、V4 commitments、16 facts及5 bridges完整。Control記錄分別在開始109.025432／108.202802秒，實體commit acknowledgement時刻未獨立量測；後續觀察時已committed。這些ref可交原normal candidate admission，不能把CLI FAIL追溯改PASS，也未重簽或重跑分類。
+
+Historical candidate於397.795秒PASS，current於402.946秒PASS；兩份candidate的未作者審閱各直接比對固定325個Decimal、availability、期間與PIT，合計650格一致，沒有呼叫production金融derivation生成oracle。Historical display於114.263秒、current於116.386秒正式PASS，兩份decision的signature、grant、issuance及完整projection semantic digest已獨審。這650格屬正式candidate驗證，不能與既有Apple產品650格相加後冒稱全1300格產品驗收完成。
+
+Historical signed publish於123.838秒FAIL `REQUEST_DEADLINE_EXCEEDED`，工作120秒、transport135秒，無OOM或transport timeout，activation未執行。一次exact manifest與本次時間窗SELECT-only觀察證明，envelope／checks在開始80.283／80.293秒已保存，沒有canary、signing或signed artifacts，manifest／verification pair不存在。其後單次正常唯讀canary owner亦在120秒工作期限FAIL，未寫資料、簽章或重跑publish。這定位必要發布驗證的時間缺口，不能據此宣稱300秒一定足夠。僅調整publish120→300秒的政策問題仍待使用者決定；本記錄未提高期限。
+
+公共設定沿用既有roles、keys、grants及accounting accreditation。為保留已簽Apple release的exact suite映射，舊verifier ID維持 `effdca10…`，新 `issue495-73a00e4e-release-verifier-v2` 採 `8f8caca0…`，共用原public key及workflow。最終config volume為 `value-investment-agent-denniswong-495-projection-v2-config-v4-5d14e73d`。12份檔案hash、display對root檔案hash、embedded reader及verifier suite跨檔綁定均直接核對；最終mixed-version restore仍須實測。原origin路徑、helper名稱重用、暫時daemon失聯、共享dict錯值及stale display trust hash的操作失敗／修正記錄均保留，沒有改產品金融值或source identity。
+
+證據位於 `retained-original-recovery-20261201/` 的 `projection-v2-{operator,sources,producer,candidates,delivery-corrected-config,current-delivery}/`。兩案Microsoft release／authenticated API／artifact／workspace、全票Q01–Q14、最終restore、完整審閱及main仍未完成，PR保持Draft。原生Chrome已觀察真200% browser zoom，手機393×852可顯示；touch因原生視窗輸入定位失敗及可用瀏覽器未提供touch控制，仍為UNRUN，Q13保持partial。
+
 ## 固定預期
 
 四案為 Apple 與 Microsoft 的 historical/current，每案八個實際 fiscal quarters。Cohort 保留 33 個不同 accessions、34 個 case bindings、800 個季度格及 500 個 TTM 格。另有 500 個年度格，只作 #494 frozen regression。固定範圍、原文重建、行項政策與獨立 Decimal 預期見[季度 fixtures](../../fundamental-service/tests/fixtures/quarterly-statements/README.md)。不得依 production 結果改成 expected missing。
