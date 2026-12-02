@@ -584,9 +584,32 @@ def _metadata_state(model: type[RecordT], row: BackupRow) -> RecordT:
         raise RecoveryError("mutable metadata state has an invalid contract") from error
 
 
-_RELEASE_TRUST_ROOTS: ContextVar[DataReleaseTrustRootsV1 | None] = ContextVar(
-    "release_recovery_trust_roots", default=None
-)
+_RELEASE_TRUST_ROOTS: ContextVar[
+    dict[tuple[str, str, str], DataReleaseTrustRootsV1]
+] = ContextVar("release_recovery_trust_roots", default={})
+
+
+def _recovery_verifier_bindings(
+    roots: DataReleaseTrustRootsV1 | tuple[DataReleaseTrustRootsV1, ...] | None,
+) -> dict[tuple[str, str, str], DataReleaseTrustRootsV1]:
+    configured = (roots,) if isinstance(roots, DataReleaseTrustRootsV1) else roots or ()
+    if len(configured) > 16:
+        raise RecoveryError("recovery release trust roots exceed their file limit")
+    bindings: dict[tuple[str, str, str], DataReleaseTrustRootsV1] = {}
+    for root in configured:
+        for verifier_id, verifier in root.verifiers.items():
+            identity = (
+                verifier_id,
+                verifier.workflow_identity,
+                verifier.verification_suite_digest,
+            )
+            previous = bindings.get(identity)
+            if previous is not None and (
+                previous.verifiers[verifier_id].public_key() != verifier.public_key()
+            ):
+                raise RecoveryError("recovery verifier binding has conflicting keys")
+            bindings[identity] = root
+    return bindings
 
 
 def _verify_release_activation_state(
@@ -802,7 +825,14 @@ def _verify_rows(
             if isinstance(publication, FiscalReleaseManifestV2) and isinstance(
                 verification, FiscalStoredVerificationV2
             ):
-                roots = _RELEASE_TRUST_ROOTS.get()
+                signed = verification.signed
+                roots = _RELEASE_TRUST_ROOTS.get().get(
+                    (
+                        signed.verifier_id,
+                        signed.workflow_identity,
+                        signed.verification_suite_digest,
+                    )
+                )
                 if roots is None:
                     raise ValueError(
                         "fiscal recovery requires external retained release trust roots"
@@ -1631,7 +1661,9 @@ async def export_backup(
     *,
     source_revision: str,
     deadline_at: datetime | None = None,
-    release_trust_roots: DataReleaseTrustRootsV1 | None = None,
+    release_trust_roots: DataReleaseTrustRootsV1
+    | tuple[DataReleaseTrustRootsV1, ...]
+    | None = None,
 ) -> RecoveryReceiptV2:
     deadline = deadline_at or datetime.now(UTC) + timedelta(seconds=300)
     if deadline.utcoffset() is None:
@@ -1639,8 +1671,9 @@ async def export_backup(
     remaining = (deadline - datetime.now(UTC)).total_seconds()
     if remaining <= 0 or remaining > 3600:
         raise RecoveryError("persistence recovery deadline is invalid or expired")
+    bindings = _recovery_verifier_bindings(release_trust_roots)
     token = _OPERATION_DEADLINE.set(deadline)
-    roots_token = _RELEASE_TRUST_ROOTS.set(release_trust_roots)
+    roots_token = _RELEASE_TRUST_ROOTS.set(bindings)
     try:
         async with asyncio.timeout(remaining):
             result = await _export_backup(
@@ -1664,7 +1697,9 @@ async def restore_backup(
     authorization_path: Path,
     deadline_at: datetime | None = None,
     publication_access: ContentPublicationAccess = PrivateContentPublication(),
-    release_trust_roots: DataReleaseTrustRootsV1 | None = None,
+    release_trust_roots: DataReleaseTrustRootsV1
+    | tuple[DataReleaseTrustRootsV1, ...]
+    | None = None,
 ) -> RecoveryReceiptV2:
     deadline = deadline_at or datetime.now(UTC) + timedelta(seconds=300)
     if deadline.utcoffset() is None:
@@ -1672,8 +1707,9 @@ async def restore_backup(
     remaining = (deadline - datetime.now(UTC)).total_seconds()
     if remaining <= 0 or remaining > 3600:
         raise RecoveryError("persistence recovery deadline is invalid or expired")
+    bindings = _recovery_verifier_bindings(release_trust_roots)
     token = _OPERATION_DEADLINE.set(deadline)
-    roots_token = _RELEASE_TRUST_ROOTS.set(release_trust_roots)
+    roots_token = _RELEASE_TRUST_ROOTS.set(bindings)
     try:
         async with asyncio.timeout(remaining):
             result = await _restore_backup(
@@ -1704,13 +1740,17 @@ def main(argv: list[str] | None = None) -> int:
     restore.add_argument("--manifest-digest", required=True)
     restore.add_argument("--authorization", type=Path, required=True)
     parser.add_argument("--deadline-seconds", type=int, default=300)
-    parser.add_argument("--release-trust-roots", type=Path)
+    parser.add_argument("--release-trust-roots", type=Path, action="append", default=[])
     args = parser.parse_args(argv)
+    deadline_at = datetime.now(UTC) + timedelta(seconds=args.deadline_seconds)
     try:
-        release_roots = (
-            DataReleaseTrustRootsV1.from_file(args.release_trust_roots)
-            if args.release_trust_roots
-            else None
+        if len(args.release_trust_roots) > 16:
+            raise RecoveryError("recovery release trust roots exceed their file limit")
+        release_roots = tuple(
+            DataReleaseTrustRootsV1.model_validate_json(
+                _read_regular_file(path, 1024 * 1024)
+            )
+            for path in args.release_trust_roots
         )
         database_url = os.environ["FUNDAMENTAL_SERVICE_DATABASE_URL"]
         content_root = Path(os.environ["FUNDAMENTAL_SERVICE_DATA_ROOT"]) / "content"
@@ -1722,8 +1762,7 @@ def main(argv: list[str] | None = None) -> int:
                     args.destination,
                     source_revision=args.source_revision,
                     release_trust_roots=release_roots,
-                    deadline_at=datetime.now(UTC)
-                    + timedelta(seconds=args.deadline_seconds),
+                    deadline_at=deadline_at,
                 )
             )
         else:
@@ -1736,8 +1775,7 @@ def main(argv: list[str] | None = None) -> int:
                     authorization_path=args.authorization,
                     publication_access=configured_content_publication_access(),
                     release_trust_roots=release_roots,
-                    deadline_at=datetime.now(UTC)
-                    + timedelta(seconds=args.deadline_seconds),
+                    deadline_at=deadline_at,
                 )
             )
     except RecoveryRecordError as error:

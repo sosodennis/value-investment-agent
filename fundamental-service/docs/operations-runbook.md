@@ -610,6 +610,26 @@ An existing corrupt bundle is rejected.
 Record the receipt and exact command in acceptance evidence. Export is not an
 independent mapping review or a release signature.
 
+For retained fiscal publications, supply their independently retained public
+trust roots to both export and restore. Repeat `--release-trust-roots` when the
+database contains historical suites under the same verifier ID:
+
+```sh
+fundamental-persistence \
+  --release-trust-roots /run/config/current-release-roots.json \
+  --release-trust-roots /run/config/historical-release-roots.json \
+  export --source-revision "$VERIFIED_IMPLEMENTATION_COMMIT" \
+  --destination /backups/fundamental
+```
+
+Recovery matches the complete verifier ID, workflow and suite before invoking
+the existing signature and retained-publication checks. Conflicting public keys
+for the same complete binding refuse recovery. The command accepts at most 16
+regular root files, each at most 1 MiB, within the original operation deadline.
+Root files come from independently trusted deployment records, never from the
+backup itself. Keep current roots and historical signed bytes unchanged. These
+historical bindings do not change normal publication or reader trust settings.
+
 Point the environment at a **new, isolated database and content root**, then use
 the recorded digest, obtained independently of the backup's current contents:
 
