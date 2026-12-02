@@ -36,6 +36,30 @@ Serving policy 是 `published-statement-serving-v1`。Service 從正式 fiscal r
 
 這是 Apple 一案的真實服務與 workspace 切片。其他三案、1300個 fiscal 格、500個 annual 格、Q01–Q14、完整 restore、最終獨立審閱、CI 全完成及 main 交付仍未完成。PR #562 保持 Draft。
 
+### Apple historical 的第二條完整產品切片
+
+Serving commit `a0bf62a78a8597ee028872a1b4f16a01963e5b14` 的獨立 Service checker 已通過 Apple historical 的200個季度格與125個TTM格。另以 Decimal 重算196個DAG節點及56個crosschecks，核對原件、PIT、真期間、來源及簽章。Materialization 和原293c capture lineage 保持原身分。Manifest 為 `9234ac31d9da82c770409eab3e650f5780071f373c9c44dff1de133b53363e41`，cutoff 為 `2024-11-02T00:00:00Z`。
+
+原 publish 在120秒期限失敗，維持 FAIL。後續唯讀核對確認同一 manifest／verification pair 已持久保存，並由既有 activation owner 完成 pinned read、授權及同交易 CAS，43.007秒、exit 0，revision `0/null → 1`。這是獨立的恢復與 activation 成功，不追溯變更原 publish 判定。明確 snapshot preparation 及新季度、TTM 認證 Service API 均成功。
+
+同一 App 已接入 `Apple historical statements`，真實頁面完成新建季度報表、切換 TTM／年度、TTM saved URL reload 及快速季度／TTM切換。頁面顯示八季三表、五個TTM windows，保留FY2023第一季98天及首個TTM的371天。Q4 Revenue 完整值 `89498000000`，公式 `fiscal_year_minus_nine_months`；inspector 可追到全年 `383285000000`、九個月輸入及 SEC accession `0000320193-24-000123`。TTM Revenue 完整值 `383285000000`，保留四個連續季度輸入。FX 仍為 `required_quarter_unavailable`，沒有補零。年度FY2023同值保留 later comparative 與原期間。
+
+未作者以原 session 對上述UI建立的三個artifact各執行一次GET，均為200。季度與TTM完整結果等於已獨審325格的Service輸出；年度完整response等於獨立annual500中的historical輸出。這同時涵蓋完整provenance、edition、cutoff、frequency與digest。UI仍是指定值抽查，沒有宣稱逐格點擊。
+
+| UI建立的報表 | Artifact |
+| --- | --- |
+| Quarter | `e71deb73-cec6-4fa9-b1bb-9dcb97dbc14e` |
+| TTM | `95387cd6-0c55-4e6c-bf09-f3a4e52036d8` |
+| Annual | `efc1e76b-1fa3-4d1e-9a1f-50299f462fb6` |
+
+三者 thread 為 `thread_4adf8275-5fb7-571e-9b0e-1c6b088b53b0`。本機證據在 `~/.codex/issue-evidence/495/retained-original-recovery-20261201/published-service-a0bf62a7/apple-historical/`，包含當前runtime tuple、HTTP receipts、`independent-service325-review.md`及`ui-artifact-review/`。一般UI與saved GET讀取已發布內容，不增加來源重驗或角色。
+
+### 四案年度 Service API 回歸
+
+同一 serving commit 已接回四案年度 release。Apple current先前已轉入，其餘三案本輪沿既有transfer owner接回。未作者 checker 通過500格，490 reported、10 missing FX，四案回應與原31b版本完整相等，沒有改寫凍結golden。Microsoft historical FY2020稅前收入的later comparative QName採原31b profile已允許的概念，原primary-year QName不當成所有後續比較期的固定context。checker v1的首錯與v2的選樣修正分開保留。
+
+證據在上述serving目錄的 `annual-four-cases-json-boundary/independent-annual500-v2-review.md`。這是四案年度Service API回歸，兩案Microsoft的App／workspace及季度／TTM仍未完成。全1300格、Q01–Q14、restore、最終獨審及main交付保持未完成；PR #562保持Draft。
+
 ## Apple current 的原發布與舊讀取設計
 
 
