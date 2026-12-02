@@ -1,8 +1,10 @@
 # 重構經驗提煉：從單體流程到領域模組化
 
-## 目的
+Status: Historical design proposal. Use the [engineering runbook](../engineering-runbook.md#find-the-owner-before-adding-a-fix) and [backend ownership procedure](../backend-guideline.md#required-architecture-change-procedure) for current work. The templates below preserve the original proposal; they do not prescribe new packages, subdomains, or a second refactor workflow.
 
-建立一份可重複使用的重構參考：把「膨脹的流程型模組」拆解成可獨立演進的領域模組，並以薄編排層串接流程。此文檔可作為後續其他模組重構的通用指南，不限定於某一個子系統。
+## 原始提案目的
+
+建立一份可重複使用的重構參考：把「膨脹的流程型模組」拆解成可獨立演進的領域模組，並以薄編排層串接流程。目前實作指引已整合至上列權威入口，以下保留原始設計背景。
 
 ## 要解決的問題
 

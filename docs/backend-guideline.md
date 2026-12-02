@@ -14,7 +14,7 @@ This guide defines backend ownership, contracts, naming, resource lifecycle, err
 - Put code in `shared/` only when more than one feature needs the same stable, domain-neutral contract. Service operation schemas, provider choices, and feature policy stay with their owners.
 - Do not split a module to meet a line-count target. Split it when the new boundary makes ownership, dependencies, testing, or change review clearer.
 
-Agent-specific graph and dependency rules are defined by the [Agent Architecture Standard](../.agents/skills/architecture-standard-enforcer/references/cross-agent-architecture-standard.md). The [cross-agent refactor playbook](../finance-agent-core/docs/standards/refactor_lessons_and_cross_agent_playbook.md) records implementation lessons. Do not copy those rules into a second standard.
+Agent-specific graph and dependency rules are defined by the [Agent Architecture Standard](../.agents/skills/architecture-standard-enforcer/references/cross-agent-architecture-standard.md). The [Agent refactor decisions](../finance-agent-core/docs/standards/refactor_lessons_and_cross_agent_playbook.md) supplement the shared engineering runbook with workflow state and projection decisions. Do not copy those rules into a second standard.
 
 ## 2. Name code and contracts consistently
 

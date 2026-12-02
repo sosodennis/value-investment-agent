@@ -1,0 +1,67 @@
+# Engineering runbook
+
+Use this guide when deciding how to investigate, change, or verify the system. Start with the matching situation. Use the [documentation index](README.md) for coding rules, product contracts, operations, and module supplements.
+
+## Find the owner before adding a fix
+
+**When:** A fix crosses layers, duplicates a rule, or needs another wrapper or compatibility path.
+
+**Decide and act:** Trace the caller to the boundary that owns the decision. Check its canonical contract and existing implementation before designing another mechanism. Prefer changing that owner and its callers in one verifiable slice. Apply the [backend ownership procedure](backend-guideline.md#required-architecture-change-procedure) or [frontend guide](frontend-guideline.md#1-organize-code-by-feature).
+
+**Boundary:** A distinct trust, state, or release boundary can justify another component. File length alone does not. Keep financial rules and calculations at their domain owner.
+
+**Verify:** Exercise the public entrypoint and inspect its dependencies. Confirm that callers use the same authoritative rule and that the old path is removed or has an explicit migration endpoint.
+
+## Revalidate what a change can affect
+
+**When:** Code, policy, parser, configuration, or evidence changes after a successful check.
+
+**Decide and act:** List the changed inputs and the results that depend on them. Rerun those checks and any required integration gate. Keep unchanged capture bytes and historical evidence under their original identities. Record why other results remain applicable, with the original input, version, and result references. Use the [Fundamental supplement](../fundamental-service/docs/engineering-runbook.md#separate-source-execution-and-publication-identities) for financial-source identities.
+
+**Boundary:** An unrelated UI layout change does not invalidate source parsing. A parser change does invalidate results derived from that parser, even if the original bytes are unchanged. Reading an existing published result follows its serving contract; it does not implicitly request a new release. Access and payload-integrity checks still apply. Follow the [merge evidence rules](issue-worktree-lifecycle.md#require-evidence-before-merge); never label an old run as a new one.
+
+**Verify:** Record a short changed-input → affected-result map in the issue or PR. Check both an affected path and an unchanged control. Explain any reused evidence instead of silently replaying or relabeling it.
+
+## Test the shared premise before another patch
+
+**When:** Several fixes fail at the same point, or a synthetic example suggests a broader defect.
+
+**Decide and act:** State the hypothesis and identify the first observable divergence. Trace the real supported caller, then run the smallest check that can distinguish competing explanations. Test the harness against one normal result and one known failure before trusting its verdict. Check subprocess exit status, output shape, async completion, and retained outputs, rather than assuming an empty report means success.
+
+**Boundary:** A synthetic case can establish a mechanism defect. It does not establish real-source frequency or full-path reachability. Apply [finding impact assessment](issue-worktree-lifecycle.md#assess-findings-before-expanding-scope) before adding blockers, expanding syntax support, or deleting protections. Preserve severe contract risks even when frequency is unknown.
+
+**Verify:** Keep the original counterexample and verdict, the supported-path result, and the reason for the disposition. Stop broad mutation searches when the bounded decision is resolved. Escalate a demonstrated contract gap at its owner.
+
+## Recover partial success before retrying
+
+**When:** A request times out, a process crashes, or a multi-step operation only partly completes.
+
+**Decide and act:** Distinguish the caller's timeout from the operation's commit state. Query the owning operation or stored result by its stable identity. Reuse successful immutable work, resume missing stages, and make retries converge through the owner's idempotency mechanism. Verify that recovery can locate the retained inputs before starting another expensive run.
+
+**Boundary:** A timeout proves that the caller stopped waiting. It does not prove rollback. Retrying a non-idempotent external action requires its documented recovery procedure. A missing object, empty result, and failed request must remain distinguishable.
+
+**Verify:** Interrupt at the commit boundary, inspect what persisted, and retry with the same identity. Confirm no duplicate effect and no false success. Use disposable isolated inputs when testing interruption.
+
+## Measure the complete path before increasing a limit
+
+**When:** A timeout, payload cap, or resource limit blocks an otherwise valid operation.
+
+**Decide and act:** Measure stage time, queueing, serialization, storage, and the final response. Inspect nested deadlines and the total request graph, including aggregate payload and stored-artifact growth. First determine whether the slow work belongs on this user action. Then compare a bounded limit increase with removing repeated work or changing the owning operation.
+
+**Boundary:** A larger request timeout does not fix expensive work placed on every UI read. A limit protects a resource or contract; changing it requires capacity evidence and explicit scope. Keep mutable numerical budgets in their operational or acceptance owner, not in this guide.
+
+**Verify:** Compare the same representative workload before and after the change. Record data size, environment, warm or cold state, stage durations, end-to-end outcome, and remaining limit. Exercise the aggregate path rather than only one item below the cap.
+
+## Finish a verifiable slice before broadening work
+
+**When:** Many components pass separately but there is still no usable end-to-end result.
+
+**Decide and act:** Choose a supported real input and complete its path through the owning service, authenticated API, saved result, and user action. Resolve actual shared-contract blockers. Track unrelated findings separately using their impact assessment. Inspect the actual output and error paths, not just test counts or a checker summary.
+
+**Boundary:** One completed slice does not satisfy a promised cohort or all acceptance criteria. Follow the [issue lifecycle](issue-worktree-lifecycle.md#deliver-an-issue-to-main), including required checks and review. Broaden or repeat tests when changed behavior or unresolved risk requires them.
+
+**Verify:** Report what users can now do, the exact remaining gate, and the evidence identity. For a document change, demonstrate that representative tasks lead to the correct owner and action. A link checker cannot establish that advice is correct.
+
+## Maintain this guide
+
+Before adding advice, follow the [documentation maintenance rules](README.md#maintain-engineering-experience). Reuse a decision that already answers the situation. Keep incident details and run evidence in their issues, reports, or acceptance records.

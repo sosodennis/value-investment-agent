@@ -14,6 +14,8 @@ stays 70 seconds. The policy records adoption requirements;
 it does not establish that a running deployment uses those values. Other workflows
 keep their existing budgets.
 
+For engineering decisions about source identity, period interpretation, and exact-evidence recovery, use the [Fundamental engineering runbook](engineering-runbook.md). Keep operator commands and current runtime budgets here or in their linked acceptance policy.
+
 ## Separate statement display from verification operations
 
 The user-approved 2026-12-02 [published statement serving design](fundamental-enterprise-grade-target-state.md#serve-published-statements-without-rerunning-release-verification) replaces complete per-display revalidation. Annual, quarter and TTM UI reads, saved artifact GET, reload and focus consume published immutable results with ordinary access and payload-integrity checks. Full source/current-build/candidate/replay/release checks belong to preparation, publication or an explicit audit/revalidation operation. Later command descriptions of those checks apply to those operator operations, not to every UI read.
