@@ -4,6 +4,8 @@ This directory contains the independently deployable Fundamental domain service.
 
 Read the [Fundamental service target state](docs/fundamental-enterprise-grade-target-state.md) for the only normative definition of the service's data contracts, model registry, calculations, calibration, provenance, verification, and delivery stages.
 
+Use the [engineering runbook](docs/engineering-runbook.md) for source identity, period, independent-oracle, and recovery decisions. It supplements the [shared engineering runbook](../docs/engineering-runbook.md).
+
 Runtime startup, health, auth, deadline, budget, recovery, and Compose checks
 are documented in the [operations runbook](docs/operations-runbook.md), which
 remains subordinate to the target state.

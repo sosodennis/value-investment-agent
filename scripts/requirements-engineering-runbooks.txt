@@ -1,0 +1,9 @@
+# Isolated documentation tooling; no product dependencies.
+markdown-it-py==4.0.0
+mdurl==0.1.2
+github-slugger==0.0.3
+pytest==8.4.2
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+Pygments==2.21.0
