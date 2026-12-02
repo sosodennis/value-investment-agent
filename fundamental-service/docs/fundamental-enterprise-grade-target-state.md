@@ -1550,6 +1550,77 @@ Run the candidate through compatibility checks, mapping-scope and review gates, 
 
 Use release-aware cache keys that include the full dependency set. Activation does not require a global cache flush. Use expand-and-contract database migrations so old and new API replicas can read compatible schemas during a rollout. Keep the previous release readable until no request or retained artifact depends on it. Zero-downtime activation does not remove the service availability requirements for PostgreSQL, content storage, or other dependencies.
 
+#### Serve published statements without rerunning release verification
+
+Product decision `published-statement-serving-v1`, approved by the user on
+2026-12-02, applies to annual, quarterly and TTM statements, their saved
+artifacts, and the workspace. It supersedes requirements that make UI display
+depend on a fresh, complete source/candidate/release verification. This is the
+required design; publication of this specification does not establish that the
+current implementation follows it.
+
+Source acquisition, parser/EFM/DQC validation, mapping, period arithmetic,
+candidate correctness, independent review, signing, replay, and activation belong
+to preparation and publication operations. Full revalidation and investigation
+remain explicit operator/audit operations outside the display request path.
+Their evidence remains available for future compliance and debugging. Display
+must not trigger them on render, artifact GET, reload, browser focus, navigation,
+frequency change, or a stored-result miss.
+
+Before a statement release is offered in the catalog, persist its validated
+annual, quarter and TTM projections as applicable, with exact Decimal values,
+periods, missing/quality states, formula inputs and provenance. The owning
+Service publishes these immutable results and their release identities. Core
+consumes the published result to create an owner-scoped saved artifact; it does
+not calculate financial values. This durable result is the record of a completed
+publication, not a performance cache that must be reconstructed on each miss.
+
+| User operation | Required read path | Work excluded from the read path |
+| --- | --- | --- |
+| Open a published edition or change frequency | Authenticate, authorize access, select the pinned published projection, and return it | Source acquisition, materialization, financial recomputation and complete release verification |
+| GET a saved artifact, reload or restore navigation | Check current user/organization/thread/artifact access and read the saved payload | Calling `read_fiscal_statements` to obtain a second complete result just to compare digests |
+| Open a formula or source inspector | Read the saved formula, lineage and source references | Traversing and revalidating the complete retained source closure |
+| Explicit refresh/revalidate or operator investigation | Execute the declared preparation, validation and publication operation | Hiding the operation inside an ordinary display GET |
+
+Ordinary reads retain request/schema validation, access checks, bounded storage
+I/O, and integrity validation of the payload actually returned. Payload integrity
+does not require recursively hashing all source artifacts, scanning parser/DTS
+resources or comparing the viewer's installed build with the publication build.
+The latter identities are recorded publication evidence, not a display prerequisite.
+Service, storage and Core readers must not hide the full verification chain
+behind a method named `current`, a cache accessor or a lightweight status check.
+
+A saved artifact pins its edition, manifest, cutoff, frequency and result. New
+source data, build changes or later expiry of the publication actors' execution
+credentials do not automatically invalidate or rewrite that historical result.
+Show its recorded as-of date, version and quality limitations. Explicit access
+denial still refuses access. If an existing product policy explicitly withdraws
+a published release, enforce its recorded serving status through a bounded
+metadata lookup; do not derive that status by rerunning source or signing work.
+This decision does not require a new revocation framework.
+
+Failure of an optional refresh or an audit dependency does not destroy an already
+published, accessible result. A missing/corrupt saved payload or denied access
+returns a named error without substituting another edition or triggering an
+implicit rebuild. Where Core already owns a valid saved payload, ordinary GET
+must not depend on the Fundamental revalidation endpoint being available.
+
+Migrate Service published-result reads, Core statement creation and saved artifact
+GET, frontend query/focus handling, and their contracts/tests together. Remove
+the obsolete per-GET complete re-read/digest-comparison requirement. Retain
+publication-time checks and the independent financial oracle. Preserve old
+failures and review verdicts as evidence of the old design; they are not new
+display acceptance requirements after this explicit product decision.
+
+Acceptance must demonstrate real authenticated annual/quarter/TTM creation,
+artifact GET, frequency switching, source inspection and saved URL reload, with
+exact published/saved values and provenance. A saved GET must succeed while the
+full revalidation endpoint is unavailable, with zero calls to full fiscal reads,
+source/parser/replay/resource-scan or publication operations. Access-denied and
+missing/corrupt payload cases must still refuse correctly. Record display
+latency and the actual downstream calls separately from publication timings;
+raising the old 30/60-second work budgets is not the implementation of this design.
+
 ### 26.5 Why the response mapping cost is acceptable
 
 The response mapping is a controlled cost when the service returns a narrow, versioned projection and immutable artifact references. It is a risk when the agent receives service internals or a second copy of the calculation graph.
