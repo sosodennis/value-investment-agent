@@ -12,6 +12,8 @@
 
 此核定允許沿既有 owner、相同 candidate／decision 與原有效 order 執行一次新 publish，先核對 partial artifacts 與冪等性，不重跑未受影響的來源或 display，不延長 credential／grant 有效期。原 publish 120 秒及 readonly canary 120 秒 FAIL 保留；300 秒不保證成功，也不授權無限重試。UI／saved GET 仍讀已發布 immutable snapshot。正式產品、完整 cohort、Q01–Q14、restore、獨立審閱、CI 與 main 仍須實際通過。
 
+使用者另核定條件式 `issue-495-publish360-v1`：若正常publish300因工作期限到期失敗，下一次明確publish可採work360／transport375；其他拒絕按實際原因修正，360後不再自動加時。現已執行的300秒操作回generic unavailable，原首因unknown，不能只由elapsed將條件宣稱成立；具體結果及後續選擇見[驗收紀錄](issue-495-acceptance.md)。CLIcap仍300，新預算尚未採用。
+
 ## HTTP 30 秒更新 v3
 
 使用者於 2026-11-30 追加核定，將 authenticated Fundamental Service fiscal HTTP read 的正式可接受預算改為 30 秒。政策 ID 為 `issue-495-http30-v3`。本節只取代 v2 表中的下列三項；v2 的其他數值及限制保持。
