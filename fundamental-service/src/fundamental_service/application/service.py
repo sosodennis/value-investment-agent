@@ -143,8 +143,7 @@ from ..statement_contracts import (
     AnnualStatementsReadResponseV1,
 )
 from ..statement_releases import (
-    read_statement_release,
-    verify_statement_release_membership,
+    read_published_statement_result,
 )
 from ..snapshots import (
     ContentAddressedStore,
@@ -1406,68 +1405,49 @@ class FundamentalApplication:
         *,
         deadline_at: datetime | None = None,
     ) -> AnnualStatementsReadResponseV1:
-        if (
-            self.annual_reads is None
-            or self.snapshot_repository is None
-            or self.fact_repository is None
-        ):
+        if self.metadata_store is None or self.artifact_store is None:
             raise ServiceError(
                 "STATEMENT_READING_UNAVAILABLE",
-                "annual statement source dependencies are unavailable",
+                "published statement storage is unavailable",
                 status_code=503,
                 retryable=True,
             )
-        manifest = self._data_release_manifest(request.data_release_manifest_digest)
         try:
             guard_execution_deadline(deadline_at)
-            reads = self.annual_reads()
-            self._verify_current_release_artifacts(
-                manifest,
-                deadline_at=deadline_at,
-                artifacts=reads.artifacts,
+            manifest = self.metadata_store.get_published_data_release_manifest(
+                request.data_release_manifest_digest
             )
-            envelope = read_statement_release(manifest, artifacts=reads.artifacts)
-            if envelope is None:
-                raise ServiceError(
+            if not isinstance(manifest, DataReleaseManifestV1):
+                raise DataReleaseError(
                     "STATEMENT_RELEASE_REQUIRED",
-                    "the pinned release does not contain annual statements",
-                    status_code=422,
-                    retryable=False,
+                    "published annual release is unavailable",
                 )
-            if envelope.projection.cutoff_at != request.cutoff_at:
+            result = read_published_statement_result(
+                manifest,
+                artifacts=self.artifact_store,
+                check_deadline=lambda: guard_execution_deadline(deadline_at),
+            )
+            if result.cutoff_at != request.cutoff_at:
                 raise ServiceError(
                     "STATEMENT_CUTOFF_MISMATCH",
-                    "the requested cutoff differs from the immutable statement release",
+                    "requested scope or cutoff differs from the published result",
                     status_code=422,
                     retryable=False,
                 )
-            verification = self.metadata_store.get_data_release_verification(
-                manifest.manifest_digest
-            )
-            if not isinstance(verification, DataReleaseVerificationV1):
-                raise DataReleaseError(
-                    "DATA_RELEASE_VERIFICATION_UNAVAILABLE",
-                    "statement release verification is unavailable",
+            if (
+                self.metadata_store.get_published_data_release_manifest(
+                    manifest.manifest_digest
                 )
-            verify_statement_release_membership(
-                manifest,
-                envelope,
-                originals=reads.originals,
-                content=reads.content,
-                snapshots=self.snapshot_repository,
-                facts=self.fact_repository,
-                mappings=self.metadata_store,
-                artifacts=reads.artifacts,
-                source_revision=verification.source_revision,
-                retained_mapping=reads.retained_mapping,
-            )
-            if reads.retained_mapping is not None:
-                reads.retained_mapping.finish()
+                != manifest
+            ):
+                raise DataReleaseError(
+                    "STATEMENT_RELEASE_UNAVAILABLE", "publication changed during read"
+                )
             guard_execution_deadline(deadline_at)
             return AnnualStatementsReadResponseV1(
                 contract_version="fundamental.annual-statements.v1",
                 data_release_manifest_digest=manifest.manifest_digest,
-                statements=envelope.statements,
+                statements=result,
             )
         except DataReleaseError as error:
             raise _data_release_error(error) from error

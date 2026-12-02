@@ -327,7 +327,7 @@ def test_authenticated_statement_read_preserves_release_cutoff_values_and_reject
         value.artifacts.read(receipt.candidate_publication.artifact.artifact_id)
     )
     metadata = SimpleNamespace(
-        get_data_release_manifest=lambda digest: candidate.manifest
+        get_published_data_release_manifest=lambda digest: candidate.manifest
         if digest == candidate.manifest.manifest_digest
         else None,
         get_data_release_verification=lambda digest: candidate.verification,
@@ -380,7 +380,7 @@ def test_authenticated_statement_read_preserves_release_cutoff_values_and_reject
         monkeypatch.setattr(content, "put", forbidden)
     app = create_app(
         snapshot_repository=options["snapshots"],
-        artifact_store=value.artifacts,
+        artifact_store=artifacts,
         content_store=value.acquisition.content_store,
         fact_repository=options["facts"],
         metadata_store=metadata,
@@ -400,24 +400,25 @@ def test_authenticated_statement_read_preserves_release_cutoff_values_and_reject
         json=make_internal_envelope(payload),
     )
     assert response.status_code == 200, response.text
-    assert factory_calls == [True]
+    assert factory_calls == []
     if reader_only:
         content_metadata.register_content.assert_not_called()
     result = response.json()["result"]
     assert result["data_release_manifest_digest"] == candidate.manifest.manifest_digest
     assert result["statements"] == statement.statements.model_dump(mode="json")
+    # Source content failure is not withdrawal of the already published result.
     with monkeypatch.context() as scoped:
         scoped.setattr(content, "get", lambda *_args, **_kwargs: b"corrupt")
-        corrupted = client.post(
+        preserved = client.post(
             "/v1/data/annual-statements",
             headers=auth_headers(),
             json=make_internal_envelope(payload),
         )
-        assert corrupted.status_code == 503
-        assert corrupted.json()["error"]["code"] == "SEC_CAPTURE_HASH_MISMATCH"
+        assert preserved.status_code == 200
+        assert preserved.json()["result"] == result
     with monkeypatch.context() as scoped:
         get_record = artifacts.get
-        read_bytes = artifacts.read
+        read_bounded = artifacts.read_bounded_checked
         changed = set()
 
         def current_record(key):
@@ -428,24 +429,24 @@ def test_authenticated_statement_read_preserves_release_cutoff_values_and_reject
                 else record
             )
 
-        def invalidate_after_read(key):
-            raw = read_bytes(key)
+        def invalidate_result_after_read(key, *, before):
+            record, raw = read_bounded(key, before=before)
             changed.add(key)
-            return raw
+            return record, raw
 
         scoped.setattr(artifacts, "get", current_record)
-        scoped.setattr(artifacts, "read", invalidate_after_read)
+        scoped.setattr(artifacts, "read_bounded_checked", invalidate_result_after_read)
         invalidated = client.post(
             "/v1/data/annual-statements",
             headers=auth_headers(),
             json=make_internal_envelope(payload),
         )
         assert invalidated.status_code == 503
-        assert invalidated.json()["error"]["code"] == "ARTIFACT_EVIDENCE_CHANGED"
+        assert invalidated.json()["error"]["code"] == "STATEMENT_RELEASE_UNAVAILABLE"
     missing = TestClient(
         create_app(
             snapshot_repository=options["snapshots"],
-            artifact_store=value.artifacts,
+            artifact_store=artifacts,
             content_store=value.acquisition.content_store,
             fact_repository=options["facts"],
             metadata_store=metadata,
@@ -458,8 +459,8 @@ def test_authenticated_statement_read_preserves_release_cutoff_values_and_reject
         headers=auth_headers(),
         json=make_internal_envelope(payload),
     )
-    assert unavailable.status_code == 503
-    assert unavailable.json()["error"]["code"] == "STATEMENT_READING_UNAVAILABLE"
+    assert unavailable.status_code == 200
+    assert unavailable.json()["result"] == result
     if not reader_only:
         published = value.artifacts.put("writer-still-available", {"writer": True})
         assert value.artifacts.read(published.artifact_id) == b'{"writer":true}'

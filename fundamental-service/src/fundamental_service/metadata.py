@@ -1587,6 +1587,70 @@ class PostgresMetadataStore:
         self._require_data_release_capability()
         return self._runner.run(self._get_data_release_manifest(manifest_digest))
 
+    def get_published_data_release_manifest(
+        self, manifest_digest: str
+    ) -> PublicationManifest | None:
+        """Look up a completed publication without revalidating its original trust chain."""
+        self._require_data_release_capability()
+        return self._runner.run(
+            self._get_published_data_release_manifest(manifest_digest)
+        )
+
+    async def _get_published_data_release_manifest(
+        self, manifest_digest: str
+    ) -> PublicationManifest | None:
+        async with self._runner._engine.connect() as connection:
+            payload = await connection.scalar(
+                text(
+                    "SELECT manifest.payload FROM fundamental.data_release_manifests AS manifest "
+                    "JOIN fundamental.data_release_verifications AS verification USING (manifest_digest) "
+                    "WHERE manifest.manifest_digest=:manifest_digest"
+                ),
+                {"manifest_digest": manifest_digest},
+            )
+        if payload is None:
+            return None
+        manifest = decode_release_manifest(canonical_bytes(payload))
+        if manifest.manifest_digest != manifest_digest:
+            raise DataReleaseError(
+                "DATA_RELEASE_VERIFICATION_MISMATCH",
+                "stored publication identity differs",
+            )
+        return manifest
+
+    def get_published_fiscal_identity(
+        self, manifest_digest: str
+    ) -> tuple[str, str] | None:
+        """Return original publication provenance for explicit snapshot preparation."""
+        self._require_data_release_capability()
+        return self._runner.run(self._get_published_fiscal_identity(manifest_digest))
+
+    async def _get_published_fiscal_identity(
+        self, manifest_digest: str
+    ) -> tuple[str, str] | None:
+        async with self._runner._engine.connect() as connection:
+            row = (
+                (
+                    await connection.execute(
+                        text(
+                            "SELECT verification.payload->'signed'->>'source_revision' AS source_revision, "
+                            "verification.verification_digest FROM fundamental.data_release_verifications AS verification "
+                            "JOIN fundamental.data_release_manifests AS manifest USING (manifest_digest) "
+                            "WHERE manifest.manifest_digest=:manifest_digest "
+                            "AND verification.payload->>'protocol'='fundamental.fiscal-stored-verification.v2'"
+                        ),
+                        {"manifest_digest": manifest_digest},
+                    )
+                )
+                .mappings()
+                .one_or_none()
+            )
+        return (
+            (str(row["source_revision"]), str(row["verification_digest"]))
+            if row
+            else None
+        )
+
     def get_data_release_verification(
         self, manifest_digest: str
     ) -> PublicationVerification | None:

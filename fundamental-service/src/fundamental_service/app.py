@@ -23,6 +23,7 @@ from src.shared.internal_services import INTERNAL_CONTRACT_VERSION
 from starlette.concurrency import run_in_threadpool
 
 from .fiscal_execution import FiscalStatementsReaderPort, PostgresFiscalStatementReads
+from .fiscal_published import PublishedFiscalStatementReader
 from .application import (
     AnnualReadDependencies,
     FundamentalApplication,
@@ -32,7 +33,6 @@ from .application.service import normalize_uncertainty_payload
 from .original_preparation import OriginalPreparation
 from .retained_annual_mapping import retained_annual_mapping_policy
 from .parser_action_contracts import ParserBuildIdentityV1
-from .parser_action_identity import ParserBuildChecks
 from .statement_contracts import (
     AnnualStatementsReadRequestV1,
     AnnualStatementsReadResponseV1,
@@ -1497,12 +1497,12 @@ def create_runtime_app() -> FastAPI:
         fiscal_reads: FiscalStatementsReaderPort | None = None
         fiscal_reader_path = os.getenv("FUNDAMENTAL_FISCAL_RELEASE_READER_FILE")
         if fiscal_reader_path:
-            if fiscal_sec_acquisition is None:
-                raise ValueError(
-                    "fiscal release reader requires configured fiscal acquisition"
-                )
 
             def configured_reader() -> FiscalReleaseReader:
+                if fiscal_sec_acquisition is None:
+                    raise ValueError(
+                        "fiscal audit reader requires configured acquisition"
+                    )
                 return configured_fiscal_release_reader(
                     fiscal_sec_acquisition,
                     metadata_store,
@@ -1513,10 +1513,14 @@ def create_runtime_app() -> FastAPI:
                 )
 
             fiscal_reader_factory = configured_reader
-            fiscal_reads = PostgresFiscalStatementReads(
-                metadata_store, configured_reader
-            )
 
+        fiscal_reads = PostgresFiscalStatementReads(
+            metadata_store,
+            lambda: PublishedFiscalStatementReader(
+                metadata_store,
+                PostgresArtifactStore(metadata_store, content_store, read_only=True),
+            ),
+        )
         artifacts = PostgresArtifactStore(metadata_store, content_store)
         statement_originals = (
             sec_acquisition.original_preparation()
@@ -1541,11 +1545,6 @@ def create_runtime_app() -> FastAPI:
             annual_reads = configured_annual_reads
 
         app = create_app(
-            _initialize_fiscal_build=(
-                ParserBuildChecks().current
-                if fiscal_reader_factory is not None
-                else None
-            ),
             fiscal_reads=fiscal_reads,
             fiscal_reader_factory=fiscal_reader_factory,
             snapshot_repository=snapshot_repository,

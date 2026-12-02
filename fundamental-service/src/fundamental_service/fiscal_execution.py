@@ -1,12 +1,12 @@
-"""Closed fiscal statement reads and their database execution owner."""
+"""Published fiscal statement reads and their bounded database execution owner."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
 
+from .fiscal_published import PublishedFiscalStatementReader
 from .fiscal_read_contracts import FiscalReadRequestV2, FiscalReadResultV2
-from .fiscal_releases import FiscalReleaseReader
 from .metadata import PostgresMetadataStore
 from .snapshots import SnapshotError
 
@@ -20,7 +20,7 @@ class FiscalStatementsReaderPort(Protocol):
 @dataclass(frozen=True)
 class PostgresFiscalStatementReads:
     metadata: PostgresMetadataStore
-    factory: Callable[[], FiscalReleaseReader]
+    factory: Callable[[], PublishedFiscalStatementReader]
 
     def read(
         self, request: FiscalReadRequestV2, *, deadline_at: datetime
