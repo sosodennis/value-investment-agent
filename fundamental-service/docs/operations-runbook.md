@@ -14,6 +14,12 @@ stays 70 seconds. The policy records adoption requirements;
 it does not establish that a running deployment uses those values. Other workflows
 keep their existing budgets.
 
+## Separate statement display from verification operations
+
+The user-approved 2026-12-02 [published statement serving design](fundamental-enterprise-grade-target-state.md#serve-published-statements-without-rerunning-release-verification) replaces complete per-display revalidation. Annual, quarter and TTM UI reads, saved artifact GET, reload and focus consume published immutable results with ordinary access and payload-integrity checks. Full source/current-build/candidate/replay/release checks belong to preparation, publication or an explicit audit/revalidation operation. Later command descriptions of those checks apply to those operator operations, not to every UI read.
+
+The prior HTTP timing budgets remain records of the old execution path and of applicable explicit operations. Increasing a timeout is not the display fix. Serving migration is not yet verified by this documentation change. Preserve previous timeout/503/500 results and verify the new saved GET without the full fiscal-read dependency, then exercise real workspace switching, evidence inspection and reload.
+
 ## Start and health
 
 Run only the isolated verification service from the repository root:

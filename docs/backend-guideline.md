@@ -123,6 +123,14 @@ zero documented findings.
 
 The [internal capability service contract](../finance-agent-core/src/shared/internal_services/README.md), [LLM Provider contract](llm-provider-contract.md), [Search contract](search-service-contract.md), and [Inference contract](issue-121-inference-boundary.md) define their service-specific wire shapes.
 
+### Serve published statement artifacts
+
+The [published statement serving design](../fundamental-service/docs/fundamental-enterprise-grade-target-state.md#serve-published-statements-without-rerunning-release-verification) separates statement preparation/publication from display. Service reads return persisted published projections. Core creates and retrieves saved artifacts from those results, retaining authentication, organization/thread/artifact ownership, schema checks and integrity of the returned payload.
+
+A saved artifact GET must not call a complete fiscal read to compare its current result digest, recursively verify source dependencies, or invoke parser/resource/replay/release work. Persisted publication identity and explicit serving/access metadata provide the read boundary; actor/build freshness checks remain in the operations that own preparation, publication and explicit audit. Remove obsolete per-read requirements when migrating callers, rather than keeping them as a hidden fallback.
+
+Verify this boundary with forbidden-call tests and the real authenticated saved GET while the revalidation endpoint is unavailable. Keep financial correctness and source validation tests at publication. Display latency and publication duration are separate measurements.
+
 ## 5. Manage asynchronous work and resources by lifecycle
 
 - Use FastAPI lifespan to create and close process-scoped clients, database engines, checkpointers, and service connections.
