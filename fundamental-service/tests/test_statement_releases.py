@@ -307,8 +307,9 @@ def test_caller_cannot_relabel_mapping_abstention_as_not_applicable(
     assert receipt.candidate_publication is None
 
 
+@pytest.mark.parametrize("reader_only", (False, True))
 def test_authenticated_statement_read_preserves_release_cutoff_values_and_rejects_mismatch(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, reader_only
 ):
     from datetime import timedelta
     from fastapi.testclient import TestClient
@@ -326,19 +327,65 @@ def test_authenticated_statement_read_preserves_release_cutoff_values_and_reject
         value.artifacts.read(receipt.candidate_publication.artifact.artifact_id)
     )
     metadata = SimpleNamespace(
-        get_data_release_manifest=lambda digest: candidate.manifest
+        get_published_data_release_manifest=lambda digest: candidate.manifest
         if digest == candidate.manifest.manifest_digest
         else None,
         get_data_release_verification=lambda digest: candidate.verification,
         get_mapping=options["mappings"].get_mapping,
     )
+    from copy import copy
+    from fundamental_service.application import AnnualReadDependencies
+
+    artifacts = copy(value.artifacts)
+    content = copy(value.acquisition.content_store)
+    if reader_only:
+        from unittest.mock import Mock
+        from fundamental_service.metadata import (
+            PostgresContentStore,
+            PostgresMetadataStore,
+        )
+
+        content_metadata = Mock(spec=PostgresMetadataStore)
+        content_metadata.content_byte_length.side_effect = (
+            lambda digest, *, media_type: value.acquisition.content_store._path(
+                digest, media_type
+            )
+            .stat()
+            .st_size
+        )
+        content = PostgresContentStore(
+            value.acquisition.content_store.root, content_metadata, read_only=True
+        )
+    originals = value.service.with_readers(artifacts, content)
+    factory_calls = []
+
+    def annual_reads():
+        factory_calls.append(True)
+        return AnnualReadDependencies(artifacts, content, originals)
+
+    if reader_only:
+
+        def forbidden(*args, **kwargs):
+            pytest.fail("annual read used a publication-capable store")
+
+        monkeypatch.setattr(value.artifacts, "get", forbidden)
+        monkeypatch.setattr(value.artifacts, "read", forbidden)
+        monkeypatch.setattr(value.acquisition.content_store, "get", forbidden)
+        monkeypatch.setattr(value.service, "read_with_validations", forbidden)
+        monkeypatch.setattr(
+            "fundamental_service.snapshots.ensure_publication_directory", forbidden
+        )
+        monkeypatch.setattr(artifacts, "put_with_receipt", forbidden)
+        monkeypatch.setattr(artifacts, "put_bytes_with_receipt", forbidden)
+        monkeypatch.setattr(content, "put", forbidden)
     app = create_app(
         snapshot_repository=options["snapshots"],
-        artifact_store=value.artifacts,
+        artifact_store=artifacts,
         content_store=value.acquisition.content_store,
         fact_repository=options["facts"],
         metadata_store=metadata,
         statement_originals=value.service,
+        annual_reads=annual_reads,
         config=OperationsConfig(service_token=TEST_SERVICE_TOKEN),
     )
     client = TestClient(app)
@@ -353,9 +400,70 @@ def test_authenticated_statement_read_preserves_release_cutoff_values_and_reject
         json=make_internal_envelope(payload),
     )
     assert response.status_code == 200, response.text
+    assert factory_calls == []
+    if reader_only:
+        content_metadata.register_content.assert_not_called()
     result = response.json()["result"]
     assert result["data_release_manifest_digest"] == candidate.manifest.manifest_digest
     assert result["statements"] == statement.statements.model_dump(mode="json")
+    # Source content failure is not withdrawal of the already published result.
+    with monkeypatch.context() as scoped:
+        scoped.setattr(content, "get", lambda *_args, **_kwargs: b"corrupt")
+        preserved = client.post(
+            "/v1/data/annual-statements",
+            headers=auth_headers(),
+            json=make_internal_envelope(payload),
+        )
+        assert preserved.status_code == 200
+        assert preserved.json()["result"] == result
+    with monkeypatch.context() as scoped:
+        get_record = artifacts.get
+        read_bounded = artifacts.read_bounded_checked
+        changed = set()
+
+        def current_record(key):
+            record = get_record(key)
+            return (
+                record.model_copy(update={"status": "invalidated"})
+                if key in changed
+                else record
+            )
+
+        def invalidate_result_after_read(key, *, before):
+            record, raw = read_bounded(key, before=before)
+            changed.add(key)
+            return record, raw
+
+        scoped.setattr(artifacts, "get", current_record)
+        scoped.setattr(artifacts, "read_bounded_checked", invalidate_result_after_read)
+        invalidated = client.post(
+            "/v1/data/annual-statements",
+            headers=auth_headers(),
+            json=make_internal_envelope(payload),
+        )
+        assert invalidated.status_code == 503
+        assert invalidated.json()["error"]["code"] == "STATEMENT_RELEASE_UNAVAILABLE"
+    missing = TestClient(
+        create_app(
+            snapshot_repository=options["snapshots"],
+            artifact_store=artifacts,
+            content_store=value.acquisition.content_store,
+            fact_repository=options["facts"],
+            metadata_store=metadata,
+            statement_originals=value.service,
+            config=OperationsConfig(service_token=TEST_SERVICE_TOKEN),
+        )
+    )
+    unavailable = missing.post(
+        "/v1/data/annual-statements",
+        headers=auth_headers(),
+        json=make_internal_envelope(payload),
+    )
+    assert unavailable.status_code == 200
+    assert unavailable.json()["result"] == result
+    if not reader_only:
+        published = value.artifacts.put("writer-still-available", {"writer": True})
+        assert value.artifacts.read(published.artifact_id) == b'{"writer":true}'
     wrong = payload | {
         "cutoff_at": (statement.projection.cutoff_at + timedelta(days=1)).isoformat()
     }

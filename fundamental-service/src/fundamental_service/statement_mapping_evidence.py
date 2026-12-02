@@ -18,6 +18,7 @@ from .automatic_mapping_batch import (
 )
 from .automatic_mapping_evidence import AutomaticMappingEvidenceChecks
 from .data_releases import ArtifactRefV1, DataReleaseError
+from .retained_annual_mapping import RetainedAnnualMappingPolicy
 from .mapping_input_storage import read_mapping_batch_input
 from .original_issuer import OriginalIssuerEvidenceV1
 from .serialization import canonical_bytes
@@ -44,6 +45,8 @@ def verify_statement_mapping_outcomes(
     profile: StatementProfileV1,
     mapping_version: str,
     evidence_checks: AutomaticMappingEvidenceChecks | None = None,
+    retained_policy: RetainedAnnualMappingPolicy | None = None,
+    manifest_digest: str = "",
 ) -> StatementMappingBatchDecisionV1:
     checks = evidence_checks or AutomaticMappingEvidenceChecks()
     reader = checks.reader(artifacts)
@@ -58,13 +61,25 @@ def verify_statement_mapping_outcomes(
             original_checks=checks.originals,
             input_digests=checks.identities,
         )
+        policy_digest = automatic_mapping_policy_digest()
+        replay = None
+        if batch.policy_digest != policy_digest and retained_policy is not None:
+            retained_policy.require_context(
+                policy_digest=batch.policy_digest,
+                source_revision=source_revision,
+                manifest_digest=manifest_digest,
+                profile=profile,
+                mapping_version=mapping_version,
+            )
+            replay = retained_policy
+            policy_digest = replay.policy_digest
         if (
             request.original != original
             or request.statement_profile != profile
             or batch.statement_profile != profile
             or request.source_revision != source_revision
             or batch.source_revision != source_revision
-            or batch.policy_digest != automatic_mapping_policy_digest()
+            or batch.policy_digest != policy_digest
             or request.mapping_version != mapping_version
         ):
             raise DataReleaseError(
@@ -115,8 +130,12 @@ def verify_statement_mapping_outcomes(
                     },
                     context=checks.originals,
                 )
-                expected = evaluate_automatic_mapping(
-                    single, contents=contents, evidence_checks=checks
+                expected = (
+                    replay.evaluate(single, contents=contents, evidence_checks=checks)
+                    if replay is not None
+                    else evaluate_automatic_mapping(
+                        single, contents=contents, evidence_checks=checks
+                    )
                 )
                 if outcome.decision is None:
                     raise DataReleaseError(

@@ -141,3 +141,121 @@ def test_running_service_requires_exact_config_health_project_and_binding(monkey
     container["State"]["Health"]["Status"] = "starting"
     with pytest.raises(ValueError, match="not healthy"):
         preflight.check_container(service, service, ["docker", "compose"], [])
+
+
+def test_shared_resource_requires_declared_compose_owner_and_exact_identity(
+    monkeypatch,
+):
+    service = service_manifest()["runtime"]["fundamental"]
+    service["resource_ownership"] = {
+        "networks": {
+            "retained_default": {
+                "owner_project": "retained",
+                "inspect_identity": {"Id": "network-id"},
+            }
+        }
+    }
+    resource = {
+        "Name": "retained_default",
+        "Id": "network-id",
+        "Labels": {"com.docker.compose.project": "retained"},
+    }
+    monkeypatch.setattr(preflight, "run", lambda *_: json.dumps([resource]).encode())
+    resolved = [
+        {
+            "name": service["compose_project"],
+            "networks": {"shared": {"external": True, "name": "retained_default"}},
+        }
+    ]
+    preflight.check_resource("network", "retained_default", service, resolved, [])
+    resource["Id"] = "recreated-network"
+    with pytest.raises(ValueError, match="inspect identity"):
+        preflight.check_resource("network", "retained_default", service, resolved, [])
+    resource["Id"] = "network-id"
+    resource["Labels"]["com.docker.compose.project"] = "other"
+    with pytest.raises(ValueError, match="recorded Compose project"):
+        preflight.check_resource("network", "retained_default", service, resolved, [])
+    resource["Labels"]["com.docker.compose.project"] = "retained"
+    resolved[0]["networks"]["shared"]["external"] = False
+    with pytest.raises(ValueError, match="explicitly external"):
+        preflight.check_resource("network", "retained_default", service, resolved, [])
+
+
+def test_unlabelled_external_volume_requires_exact_creation_identity(monkeypatch):
+    service = service_manifest()["runtime"]["fundamental"]
+    identity = {
+        "CreatedAt": "2026-12-02T00:00:00Z",
+        "Driver": "local",
+        "Scope": "local",
+    }
+    service["resource_ownership"] = {
+        "volumes": {"config-v3": {"owner_project": None, "inspect_identity": identity}}
+    }
+    resource = {"Name": "config-v3", "Labels": None, **identity}
+    monkeypatch.setattr(preflight, "run", lambda *_: json.dumps([resource]).encode())
+    resolved = [
+        {
+            "name": service["compose_project"],
+            "volumes": {"config": {"name": "config-v3", "external": True}},
+        }
+    ]
+    preflight.check_resource("volume", "config-v3", service, resolved, [])
+    resource["CreatedAt"] = "2026-12-03T00:00:00Z"
+    with pytest.raises(ValueError, match="inspect identity"):
+        preflight.check_resource("volume", "config-v3", service, resolved, [])
+
+
+def test_dependency_context_checks_env_digest_before_docker(tmp_path, monkeypatch):
+    env = tmp_path / "db.env"
+    env.write_text("DB_NAME=retained\n")
+    context = {
+        "compose_project": "retained",
+        "compose_files": [str(tmp_path / "db.yml")],
+        "env_files": [{"path": str(env), "sha256": "a" * 64}],
+    }
+    monkeypatch.setattr(
+        preflight, "run", lambda *_: pytest.fail("must reject before Docker")
+    )
+    with pytest.raises(ValueError, match="env file digest changed"):
+        preflight.compose_context(context, [])
+
+
+def test_external_dependency_uses_its_recorded_compose_project_and_config(monkeypatch):
+    service = service_manifest()["runtime"]["fundamental"]
+    dependency = service["dependencies"][0]
+    context = {"compose_project": "retained"}
+    compose = ["docker", "compose", "-p", "retained", "-f", "/tmp/db.yml"]
+    container = {
+        "Config": {
+            "Labels": {
+                "com.docker.compose.project": "retained",
+                "com.docker.compose.service": dependency["service"],
+                "com.docker.compose.config-hash": "config-hash",
+            }
+        },
+        "State": {"Running": True, "Health": {"Status": "healthy"}},
+    }
+    calls = []
+
+    def run(command, results):
+        calls.append(command)
+        if command[:2] == ["docker", "inspect"]:
+            return json.dumps([container]).encode()
+        assert command[: len(compose)] == compose
+        if "--hash" in command:
+            return f"{dependency['service']} config-hash".encode()
+        if "port" in command:
+            return f"{dependency['published_host']}:{dependency['published_port']}".encode()
+        return b"retained-db-1\n"
+
+    monkeypatch.setattr(preflight, "run", run)
+    preflight.check_container(context, dependency, compose, [])
+    container["Config"]["Labels"]["com.docker.compose.project"] = service[
+        "compose_project"
+    ]
+    with pytest.raises(ValueError, match="another Compose project"):
+        preflight.check_container(context, dependency, compose, [])
+    container["Config"]["Labels"]["com.docker.compose.project"] = "retained"
+    container["Config"]["Labels"]["com.docker.compose.config-hash"] = "changed"
+    with pytest.raises(ValueError, match="different Compose configuration"):
+        preflight.check_container(context, dependency, compose, [])

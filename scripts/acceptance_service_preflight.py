@@ -204,15 +204,9 @@ def check_container(
     return ids[0], container
 
 
-def verify(manifest: dict[str, Any]) -> dict[str, Any]:
-    errors = validate_manifest(manifest, require_sec_identity=True)
-    require(not errors, "; ".join(errors))
-    require(
-        manifest["schema_version"] == 2, "service preflight requires schema_version=2"
-    )
-    results: list[dict[str, Any]] = []
-    head = check_git(manifest, results)
-    service = manifest["runtime"]["fundamental"]
+def compose_context(
+    service: dict[str, Any], results: list[dict[str, Any]], *, require_sec: bool = False
+) -> list[str]:
     env_files = [Path(entry["path"]) for entry in service["env_files"]]
     for entry, path in zip(service["env_files"], env_files, strict=True):
         require(
@@ -226,7 +220,7 @@ def verify(manifest: dict[str, Any]) -> dict[str, Any]:
         env_files=env_files,
         compose_files=compose_files,
         require_paths=True,
-        require_sec_user_agent=True,
+        require_sec_user_agent=require_sec,
     )
     require(not errors, "; ".join(errors))
     compose = ["docker", "compose"]
@@ -236,6 +230,58 @@ def verify(manifest: dict[str, Any]) -> dict[str, Any]:
     for path in compose_files:
         compose.extend(["-f", str(path)])
     run([*compose, "config", "--quiet"], results)
+    return compose
+
+
+def check_resource(
+    kind: str,
+    name: str,
+    service: dict[str, Any],
+    resolved: list[dict[str, Any]],
+    results: list[dict[str, Any]],
+) -> None:
+    resource = json.loads(run(["docker", kind, "inspect", name], results))[0]
+    key = "networks" if kind == "network" else "volumes"
+    record = service.get("resource_ownership", {}).get(key, {}).get(name)
+    project = service["compose_project"]
+    if record is not None:
+        require(
+            any(
+                value.get("name") == name
+                and (
+                    value.get("external") is True
+                    or context["name"] == record["owner_project"]
+                )
+                for context in resolved
+                for value in context.get(key, {}).values()
+            ),
+            f"{kind} is not explicitly external in serving Compose: {name}",
+        )
+        project = record["owner_project"]
+        require(
+            resource.get("Name") == name
+            and all(
+                resource.get(field) == value
+                for field, value in record["inspect_identity"].items()
+            ),
+            f"{kind} inspect identity differs: {name}",
+        )
+    require(
+        (resource.get("Labels") or {}).get("com.docker.compose.project") == project,
+        f"{kind} is not owned by recorded Compose project: {name}",
+    )
+
+
+def verify(manifest: dict[str, Any]) -> dict[str, Any]:
+    errors = validate_manifest(manifest, require_sec_identity=True)
+    require(not errors, "; ".join(errors))
+    require(
+        manifest["schema_version"] == 2, "service preflight requires schema_version=2"
+    )
+    results: list[dict[str, Any]] = []
+    head = check_git(manifest, results)
+    service = manifest["runtime"]["fundamental"]
+    compose = compose_context(service, results, require_sec=True)
     if os.environ.get("START_ACCEPTANCE_STACK", "0") == "1":
         args = [*compose, "up", "-d", "--wait"]
         if os.environ.get("ACCEPTANCE_BUILD", "0") == "1":
@@ -244,15 +290,26 @@ def verify(manifest: dict[str, Any]) -> dict[str, Any]:
             [
                 *args,
                 service["service"],
-                *[d["service"] for d in service["dependencies"]],
+                *[d["service"] for d in service["dependencies"] if "compose" not in d],
             ],
             results,
         )
     main_id, main = check_container(service, service, compose, results)
     containers = [main]
+    resolved = [json.loads(run([*compose, "config", "--format", "json"], results))]
     for dependency in service["dependencies"]:
-        _, container = check_container(service, dependency, compose, results)
+        context = dependency.get("compose", service)
+        dependency_compose = (
+            compose_context(context, results) if "compose" in dependency else compose
+        )
+        _, container = check_container(context, dependency, dependency_compose, results)
         containers.append(container)
+        if "compose" in dependency:
+            resolved.append(
+                json.loads(
+                    run([*dependency_compose, "config", "--format", "json"], results)
+                )
+            )
     networks = set().union(*(set(c["NetworkSettings"]["Networks"]) for c in containers))
     volumes = {
         m["Name"] for c in containers for m in c["Mounts"] if m["Type"] == "volume"
@@ -266,12 +323,7 @@ def verify(manifest: dict[str, Any]) -> dict[str, Any]:
     )
     for kind, names in (("network", networks), ("volume", volumes)):
         for name in sorted(names):
-            resource = json.loads(run(["docker", kind, "inspect", name], results))[0]
-            require(
-                resource.get("Labels", {}).get("com.docker.compose.project")
-                == service["compose_project"],
-                f"{kind} is not owned by this Compose project: {name}",
-            )
+            check_resource(kind, name, service, resolved, results)
     require(
         main["Image"] == service["image_id"],
         "running Fundamental image differs from runtime tuple",

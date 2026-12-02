@@ -238,3 +238,30 @@ def test_service_passing_checks_require_exact_commit_and_digests() -> None:
     assert any("commit must match" in error for error in errors)
     assert any("input_digest" in error for error in errors)
     assert any("output_digest" in error for error in errors)
+
+
+def test_service_shared_runtime_requires_explicit_resource_identity():
+    manifest = service_manifest()
+    service = manifest["runtime"]["fundamental"]
+    service["dependencies"][0]["compose"] = {
+        "compose_project": "retained",
+        "compose_files": ["/tmp/db.yml"],
+        "env_files": [{"path": "/tmp/db.env", "sha256": "a" * 64}],
+    }
+    service["networks"] = ["retained_default"]
+    service["resource_ownership"] = {
+        "networks": {
+            "retained_default": {
+                "owner_project": "retained",
+                "inspect_identity": {"Id": "exact-network-id"},
+            }
+        }
+    }
+    assert validate_manifest(manifest) == []
+    service["dependencies"][0]["compose"]["env_files"][0]["sha256"] = "invalid"
+    assert any("SHA-256" in error for error in validate_manifest(manifest))
+    service["dependencies"][0]["compose"]["env_files"][0]["sha256"] = "a" * 64
+    service["resource_ownership"]["networks"]["retained_default"][
+        "inspect_identity"
+    ] = {}
+    assert any("inspect_identity" in error for error in validate_manifest(manifest))

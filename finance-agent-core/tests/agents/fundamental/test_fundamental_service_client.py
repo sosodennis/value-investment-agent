@@ -765,3 +765,43 @@ def test_release_selector_environment_requires_a_complete_valid_tuple(
     monkeypatch.setenv("FUNDAMENTAL_DATA_RELEASE_PROFILE_ID", "../another-profile")
     with pytest.raises(ValidationError):
         load_fundamental_release_selector()
+
+
+@pytest.mark.asyncio
+async def test_timing_v2_caller_preserves_shorter_parent_deadline() -> None:
+    captured: list[httpx.Request] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        captured.append(request)
+        body = json.loads(request.content)
+        return httpx.Response(200, json=_success(body["context"]["correlation_id"]))
+
+    settings = FundamentalServiceClientSettings(
+        base_url="https://fundamental.test",
+        service_token="fundamental-token",
+        timeout_seconds=20.0,
+        max_attempts=1,
+    )
+    client = HttpFundamentalServiceClient(
+        settings, client=httpx.AsyncClient(transport=httpx.MockTransport(respond))
+    )
+    parent_deadline = datetime.now(UTC) + timedelta(seconds=2)
+    try:
+        await client.execute(
+            "validate",
+            {
+                "contract_version": "fundamental.v1",
+                "assumptions": {"terminal_growth": "0.02"},
+            },
+            principal=_principal(),
+            correlation_id="timing-v2-shorter-parent",
+            deadline_at=parent_deadline,
+        )
+    finally:
+        await client.aclose()
+    assert len(captured) == 1
+    assert 0 < captured[0].extensions["timeout"]["read"] <= 2
+    context = json.loads(captured[0].content)["context"]
+    assert datetime.fromisoformat(context["deadline_at"].replace("Z", "+00:00")) == (
+        parent_deadline
+    )

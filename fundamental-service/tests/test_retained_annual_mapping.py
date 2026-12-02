@@ -1,0 +1,96 @@
+import inspect
+import json
+from pathlib import Path
+
+import pytest
+
+from fundamental_service.automatic_mapping import evaluate_automatic_mapping
+from fundamental_service.data_releases import DataReleaseError
+from fundamental_service.retained_annual_mapping import retained_annual_mapping_policy
+from fundamental_service.serialization import sha256_digest
+
+
+def certificate():
+    return json.loads(
+        (
+            Path(__file__).parents[1]
+            / "src/fundamental_service/resources/retained-annual-mapping-31b.json"
+        ).read_bytes()
+    )
+
+
+def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_current():
+    descriptor = certificate()
+    policy = retained_annual_mapping_policy()
+    assert policy.policy_digest == sha256_digest(descriptor["original_policy"])
+    assert len(descriptor["original_policy"]["sources"]) == 51
+    assert len(descriptor["manifest_digests"]) == 4
+    assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
+        "request",
+        "contents",
+        "evidence_checks",
+    }
+
+
+def test_changed_executing_source_refuses_without_running_mapping(monkeypatch):
+    policy = retained_annual_mapping_policy()
+    original = Path.read_bytes
+
+    def changed(path):
+        raw = original(path)
+        return raw + b"\n" if path.name == "automatic_mapping.py" else raw
+
+    monkeypatch.setattr(Path, "read_bytes", changed)
+    with pytest.raises(DataReleaseError, match="not approved"):
+        policy.finish()
+
+
+def test_certificate_cannot_be_selected_from_untrusted_bytes(monkeypatch):
+    original = Path.read_bytes
+
+    def changed(path):
+        raw = original(path)
+        return raw + b" " if path.name == "retained-annual-mapping-31b.json" else raw
+
+    monkeypatch.setattr(Path, "read_bytes", changed)
+    with pytest.raises(DataReleaseError, match="not approved"):
+        retained_annual_mapping_policy()
+
+
+def test_retained_policy_rejects_unknown_policy_or_wrong_source_or_manifest():
+    from fundamental_service.statement_profiles import annual_statement_profile
+
+    descriptor = certificate()
+    policy = retained_annual_mapping_policy()
+    profile = annual_statement_profile(
+        executable_digest="1366c464dd6eaf91f5f948fe17e4758cf9087651e068d3dc3d996d6958eb3a95"
+    )
+    context = dict(
+        policy_digest=policy.policy_digest,
+        source_revision=descriptor["source_revision"],
+        manifest_digest=descriptor["manifest_digests"][0],
+        profile=profile,
+        mapping_version=descriptor["mapping_version"],
+    )
+    policy.require_context(**context)
+    for field in (
+        "policy_digest",
+        "source_revision",
+        "manifest_digest",
+        "mapping_version",
+    ):
+        with pytest.raises(DataReleaseError):
+            policy.require_context(**(context | {field: "unsupported"}))
+
+
+def test_only_deployment_loader_can_issue_retained_capability():
+    from fundamental_service.retained_annual_mapping import (
+        RetainedAnnualMappingCertificateV1,
+        RetainedAnnualMappingPolicy,
+    )
+
+    with pytest.raises(DataReleaseError):
+        RetainedAnnualMappingPolicy(
+            RetainedAnnualMappingCertificateV1.model_validate(certificate()),
+            approval=object(),
+        )

@@ -1207,6 +1207,68 @@ def test_metadata_startup_failure_log_omits_exception_text(caplog):
     assert "private database connection detail" not in caplog.text
 
 
+@pytest.mark.parametrize("initialization_fails", [False, True])
+def test_fiscal_build_initialization_gates_serving_and_closes_resources(
+    monkeypatch: pytest.MonkeyPatch, initialization_fails: bool
+) -> None:
+    from fundamental_service.parser_action_contracts import ParserBuildIdentityV1
+
+    events: list[str] = []
+
+    class MetadataStore:
+        def start(self) -> None:
+            events.append("metadata_started")
+
+        def publish_model(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def publish_policy(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def close(self) -> None:
+            events.append("metadata_closed")
+
+    def initialize() -> ParserBuildIdentityV1:
+        assert events == ["metadata_started"]
+        assert not getattr(app.state, "accepting_requests", False)
+        events.append("build_initialized")
+        if initialization_fails:
+            raise RuntimeError("immutable build unavailable")
+        return ParserBuildIdentityV1(
+            implementation_digest="1" * 64,
+            runtime_digest="2" * 64,
+            output_schema_digest="3" * 64,
+        )
+
+    app = create_app(
+        metadata_store=MetadataStore(), _initialize_fiscal_build=initialize
+    )
+    sink = app.state.valuation_diagnostic_sink
+    close_sink = sink.close
+
+    def close_diagnostics() -> None:
+        events.append("diagnostics_closed")
+        close_sink()
+
+    monkeypatch.setattr(sink, "close", close_diagnostics)
+    if initialization_fails:
+        with pytest.raises(RuntimeError, match="immutable build unavailable"):
+            with TestClient(app):
+                pytest.fail("failed startup accepted traffic")
+    else:
+        with TestClient(app) as client:
+            assert app.state.accepting_requests
+            assert client.get("/livez").status_code == 200
+            assert events == ["metadata_started", "build_initialized"]
+    assert not app.state.accepting_requests
+    assert events == [
+        "metadata_started",
+        "build_initialized",
+        "diagnostics_closed",
+        "metadata_closed",
+    ]
+
+
 def test_sec_ingestion_route_requires_a_valid_signed_context():
     client = TestClient(create_app())
     missing_context = client.post(
@@ -1690,7 +1752,8 @@ def test_runtime_injects_deployment_data_release_trust_roots(
     monkeypatch.setattr(
         fundamental_app,
         "PostgresMetadataStore",
-        lambda *_, **kwargs: captured.update(kwargs) or object(),
+        lambda *_, **kwargs: captured.update(kwargs)
+        or SimpleNamespace(close=lambda: None),
     )
     monkeypatch.setattr(
         fundamental_app.ModelInventory,
@@ -1707,7 +1770,26 @@ def test_runtime_injects_deployment_data_release_trust_roots(
         "PolicyRegistry",
     ):
         monkeypatch.setattr(fundamental_app, name, lambda *_args, **_kwargs: object())
-    originals = object()
+    original_readers = object()
+    read_artifacts, read_content = object(), object()
+    reader_bindings = []
+
+    class Originals:
+        def with_readers(self, artifacts, content):
+            reader_bindings.append((artifacts, content))
+            return original_readers
+
+    originals = Originals()
+    monkeypatch.setattr(
+        fundamental_app,
+        "PostgresArtifactStore",
+        lambda *_args, **_kwargs: SimpleNamespace(as_read_only=lambda: read_artifacts),
+    )
+    monkeypatch.setattr(
+        fundamental_app,
+        "PostgresContentStore",
+        lambda *_args, **_kwargs: SimpleNamespace(as_read_only=lambda: read_content),
+    )
 
     class Acquisition:
         def original_preparation(self):
@@ -1727,6 +1809,14 @@ def test_runtime_injects_deployment_data_release_trust_roots(
     assert composed["source_use_policy"] == source_use_policy
     assert composed["sec_acquisition"] is acquisition
     assert composed["statement_originals"] is originals
+
+    assert reader_bindings == []
+    assert not (tmp_path / "data" / "content").exists()
+    reads = composed["annual_reads"]()
+    assert reads.artifacts is read_artifacts
+    assert reads.content is read_content
+    assert reads.originals is original_readers
+    assert reader_bindings == [(read_artifacts, read_content)]
 
 
 def test_snapshot_resolution_pins_only_active_release_facts():

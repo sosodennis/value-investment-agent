@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
 from datetime import datetime
@@ -32,6 +32,7 @@ from ..forward_evidence import (
     ForwardEvidenceReviewRequestV1,
     ForwardEvidenceReviewResponseV1,
 )
+from ..fiscal_execution import FiscalStatementsReaderPort
 from ..calculator import (
     CalculationRefusal,
     calculate,
@@ -136,14 +137,12 @@ from ..replay import (
 )
 from ..serialization import canonical_bytes, is_digest, sha256_digest
 from ..original_preparation import OriginalPreparation
+from ..retained_annual_mapping import RetainedAnnualMappingPolicy
 from ..statement_contracts import (
     AnnualStatementsReadRequestV1,
     AnnualStatementsReadResponseV1,
 )
-from ..statement_releases import (
-    read_statement_release,
-    verify_statement_release_membership,
-)
+from ..statement_published import read_published_statement_result
 from ..snapshots import (
     ContentAddressedStore,
     SnapshotError,
@@ -181,6 +180,11 @@ from ..conditional_reinvestment_release import (
     valuation_release_conditional_reinvestment,
 )
 
+
+from ..fiscal_read_contracts import FiscalReadRequestV2, FiscalReadResultV2
+from ..fiscal_release_contracts import ActiveFiscalReleaseV2, FiscalReleaseManifestV2
+from ..fiscal_releases import FiscalReleaseReader
+from ..publication_codec import ActivePublication, active_publication
 
 from ..forecast_timeline import ForecastTimelineError, verify_forecast_timeline_sources
 
@@ -423,6 +427,14 @@ def _data_release_error(error: DataReleaseError) -> ServiceError:
 
 
 @dataclass(frozen=True)
+class AnnualReadDependencies:
+    artifacts: EvidenceArtifactReader
+    content: ContentAddressedStore
+    originals: OriginalPreparation
+    retained_mapping: RetainedAnnualMappingPolicy | None = None
+
+
+@dataclass(frozen=True)
 class FundamentalApplication:
     """Owns use cases while keeping transport and dependency assembly outside."""
 
@@ -441,6 +453,9 @@ class FundamentalApplication:
     reference_providers: tuple[MarketReferenceProviderPort, ...] = ()
     source_use_policy: SourceUsePolicyV1 | None = None
     statement_originals: OriginalPreparation | None = None
+    annual_reads: Callable[[], AnnualReadDependencies] | None = None
+    fiscal_reads: FiscalStatementsReaderPort | None = None
+    fiscal_reader_factory: Callable[[], FiscalReleaseReader] | None = None
     release_cache: CacheLifecycle = dataclass_field(
         default_factory=lambda: CacheLifecycle(max_entries=256),
         repr=False,
@@ -588,6 +603,13 @@ class FundamentalApplication:
                 status_code=404,
                 retryable=False,
             )
+        if not isinstance(manifest, DataReleaseManifestV1):
+            raise ServiceError(
+                "DATA_RELEASE_PURPOSE_MISMATCH",
+                "this operation requires a canonical data release",
+                status_code=422,
+                retryable=False,
+            )
         if manifest.manifest_digest != manifest_digest:
             raise ServiceError(
                 "DATA_RELEASE_MANIFEST_MISMATCH",
@@ -599,7 +621,11 @@ class FundamentalApplication:
 
     @timed_valuation_stage("release.current_artifacts")
     def _verify_current_release_artifacts(
-        self, manifest: DataReleaseManifestV1, *, deadline_at: datetime | None = None
+        self,
+        manifest: DataReleaseManifestV1,
+        *,
+        deadline_at: datetime | None = None,
+        artifacts: EvidenceArtifactReader | None = None,
     ) -> None:
         """Re-check every retained release dependency before serving valuation.
 
@@ -609,7 +635,8 @@ class FundamentalApplication:
         them. This boundary only reads the pinned bytes and current metadata. The
         domain consumers below continue to validate their own evidence semantics.
         """
-        if self.artifact_store is None:
+        artifacts = artifacts if artifacts is not None else self.artifact_store
+        if artifacts is None:
             raise ServiceError(
                 "ARTIFACT_UNAVAILABLE",
                 "release dependencies are unavailable",
@@ -653,7 +680,7 @@ class FundamentalApplication:
             ),
         ]
         with retained_artifact_operation(
-            self.artifact_store, tuple(ref.artifact_id for ref in refs)
+            artifacts, tuple(ref.artifact_id for ref in refs)
         ) as artifacts:
             self._verify_retained_release_artifacts(
                 artifacts, refs, deadline_at=deadline_at
@@ -759,7 +786,7 @@ class FundamentalApplication:
             verification_digest=verification.verification_digest,
         )
 
-    def active_data_release(self, profile_id: str) -> ActiveDataReleaseWithManifestV1:
+    def active_data_release(self, profile_id: str) -> ActivePublication:
         if self.metadata_store is None:
             raise ServiceError(
                 "DATA_RELEASE_UNAVAILABLE",
@@ -791,8 +818,10 @@ class FundamentalApplication:
 
     @staticmethod
     def _active_release_response(
-        active: ActiveDataReleaseWithManifestV1,
-    ) -> ActiveDataReleaseWithManifestV1:
+        active: ActivePublication,
+    ) -> ActivePublication:
+        if isinstance(active, ActiveFiscalReleaseV2):
+            return active
         try:
             return active.model_copy(
                 update={"automatic_model": automatic_release_model(active.manifest)}
@@ -808,7 +837,8 @@ class FundamentalApplication:
         actor_id: str,
         organization_id: str,
         correlation_id: str,
-    ) -> ActiveDataReleaseWithManifestV1:
+        deadline_at: datetime | None = None,
+    ) -> ActivePublication:
         if self.metadata_store is None:
             raise ServiceError(
                 "DATA_RELEASE_UNAVAILABLE",
@@ -829,10 +859,36 @@ class FundamentalApplication:
             reason=request.reason,
         )
         try:
-            active = self.metadata_store.compare_and_swap_data_release(command)
+            candidate = self.metadata_store.get_data_release_manifest(
+                command.manifest_digest
+            )
+            if isinstance(candidate, FiscalReleaseManifestV2):
+                if self.fiscal_reader_factory is None:
+                    raise ServiceError(
+                        "FISCAL_READING_UNAVAILABLE",
+                        "fiscal release reader is unavailable",
+                        status_code=503,
+                        retryable=True,
+                    )
+                if deadline_at is None:
+                    raise ServiceError(
+                        "REQUEST_DEADLINE_REQUIRED",
+                        "fiscal activation requires an absolute deadline",
+                        status_code=422,
+                        retryable=False,
+                    )
+                active = self.fiscal_reader_factory().activate(
+                    command, self.metadata_store, deadline_at=deadline_at
+                )
+            else:
+                active = self.metadata_store.compare_and_swap_data_release(command)
             manifest = self.metadata_store.get_data_release_manifest(
                 active.manifest_digest
             )
+        except SnapshotError as error:
+            raise _snapshot_error(error) from error
+        except ServiceError:
+            raise
         except DataReleaseError as error:
             raise _data_release_error(error) from error
         except Exception as error:  # pragma: no cover - persistence boundary
@@ -849,9 +905,7 @@ class FundamentalApplication:
                 status_code=503,
                 retryable=True,
             )
-        return self._active_release_response(
-            ActiveDataReleaseWithManifestV1(active=active, manifest=manifest)
-        )
+        return self._active_release_response(active_publication(active, manifest))
 
     @timed_valuation_stage("release.snapshot_facts")
     def _release_snapshot_facts(
@@ -1326,66 +1380,72 @@ class FundamentalApplication:
                 retryable=True,
             ) from error
 
+    def read_fiscal_statements(
+        self, request: FiscalReadRequestV2, *, deadline_at: datetime
+    ) -> FiscalReadResultV2:
+        if self.fiscal_reads is None:
+            raise ServiceError(
+                "FISCAL_READING_UNAVAILABLE",
+                "fiscal release reader is unavailable",
+                status_code=503,
+                retryable=True,
+            )
+        try:
+            return self.fiscal_reads.read(request, deadline_at=deadline_at)
+        except SnapshotError as error:
+            raise _snapshot_error(error) from error
+        except DataReleaseError as error:
+            raise _data_release_error(error) from error
+
     def read_annual_statements(
         self,
         request: AnnualStatementsReadRequestV1,
         *,
         deadline_at: datetime | None = None,
     ) -> AnnualStatementsReadResponseV1:
-        if (
-            self.statement_originals is None
-            or self.content_store is None
-            or self.snapshot_repository is None
-            or self.fact_repository is None
-        ):
+        if self.metadata_store is None or self.artifact_store is None:
             raise ServiceError(
                 "STATEMENT_READING_UNAVAILABLE",
-                "annual statement source dependencies are unavailable",
+                "published statement storage is unavailable",
                 status_code=503,
                 retryable=True,
             )
-        manifest = self._data_release_manifest(request.data_release_manifest_digest)
         try:
-            self._verify_current_release_artifacts(manifest, deadline_at=deadline_at)
-            envelope = read_statement_release(manifest, artifacts=self.artifact_store)
-            if envelope is None:
-                raise ServiceError(
+            guard_execution_deadline(deadline_at)
+            manifest = self.metadata_store.get_published_data_release_manifest(
+                request.data_release_manifest_digest
+            )
+            if not isinstance(manifest, DataReleaseManifestV1):
+                raise DataReleaseError(
                     "STATEMENT_RELEASE_REQUIRED",
-                    "the pinned release does not contain annual statements",
-                    status_code=422,
-                    retryable=False,
+                    "published annual release is unavailable",
                 )
-            if envelope.projection.cutoff_at != request.cutoff_at:
+            result = read_published_statement_result(
+                manifest,
+                artifacts=self.artifact_store,
+                check_deadline=lambda: guard_execution_deadline(deadline_at),
+            )
+            if result.cutoff_at != request.cutoff_at:
                 raise ServiceError(
                     "STATEMENT_CUTOFF_MISMATCH",
-                    "the requested cutoff differs from the immutable statement release",
+                    "requested scope or cutoff differs from the published result",
                     status_code=422,
                     retryable=False,
                 )
-            verification = self.metadata_store.get_data_release_verification(
-                manifest.manifest_digest
-            )
-            if not isinstance(verification, DataReleaseVerificationV1):
-                raise DataReleaseError(
-                    "DATA_RELEASE_VERIFICATION_UNAVAILABLE",
-                    "statement release verification is unavailable",
+            if (
+                self.metadata_store.get_published_data_release_manifest(
+                    manifest.manifest_digest
                 )
-            verify_statement_release_membership(
-                manifest,
-                envelope,
-                originals=self.statement_originals,
-                content=self.content_store,
-                snapshots=self.snapshot_repository,
-                facts=self.fact_repository,
-                mappings=self.metadata_store,
-                artifacts=self.artifact_store,
-                source_revision=verification.source_revision,
-            )
+                != manifest
+            ):
+                raise DataReleaseError(
+                    "STATEMENT_RELEASE_UNAVAILABLE", "publication changed during read"
+                )
             guard_execution_deadline(deadline_at)
             return AnnualStatementsReadResponseV1(
                 contract_version="fundamental.annual-statements.v1",
                 data_release_manifest_digest=manifest.manifest_digest,
-                statements=envelope.statements,
+                statements=result,
             )
         except DataReleaseError as error:
             raise _data_release_error(error) from error
@@ -2101,6 +2161,13 @@ class FundamentalApplication:
                     "no active data release is available for this profile",
                     status_code=503,
                     retryable=True,
+                )
+            if not isinstance(active_release.manifest, DataReleaseManifestV1):
+                raise ServiceError(
+                    "DATA_RELEASE_PURPOSE_MISMATCH",
+                    "snapshot resolution requires a canonical data release",
+                    status_code=422,
+                    retryable=False,
                 )
             if not set(request.required_fields).issubset(
                 active_release.manifest.required_fields
