@@ -458,7 +458,8 @@ def test_release_runner_publishes_for_trusted_group(environment, tmp_path, monke
         def __init__(self, *, artifacts, **kwargs):
             self.artifacts = artifacts
 
-        def apply(self, order_id, *, deadline_at):
+        def apply(self, order_id, *, deadline_at, work_seconds=120):
+            assert work_seconds == 120
             return self.artifacts.put_bytes_with_receipt(
                 "constructor-publication",
                 b'{"exact":"release"}',

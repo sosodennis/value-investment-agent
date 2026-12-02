@@ -26,7 +26,9 @@ from .snapshots import SnapshotError
 _INSTALLATION = Path("/etc/fundamental/fiscal-release/installation.json")
 
 
-async def _run(order_id: str, deadline_at: datetime) -> bytes:
+async def _run(
+    order_id: str, deadline_at: datetime, *, work_seconds: float = 120
+) -> bytes:
     raw = protected_release_file(_INSTALLATION, owner=0)
     installation = FiscalReleaseInstallationV2.model_validate_json(raw)
     if canonical_bytes(installation.model_dump(mode="json")) != raw:
@@ -68,7 +70,9 @@ async def _run(order_id: str, deadline_at: datetime) -> bytes:
             metadata=metadata,
             installation_file=_INSTALLATION,
         )
-        return canonical_bytes(runtime.apply(order_id, deadline_at=deadline_at))
+        return canonical_bytes(
+            runtime.apply(order_id, deadline_at=deadline_at, work_seconds=work_seconds)
+        )
 
 
 def main() -> int:
@@ -76,11 +80,17 @@ def main() -> int:
     parser.add_argument("protected_order_id")
     parser.add_argument("--deadline-seconds", type=float, default=120)
     args = parser.parse_args()
-    if not 0 < args.deadline_seconds <= 300:
-        parser.error("deadline-seconds must be within (0, 300]")
+    if not 0 < args.deadline_seconds <= 360:
+        parser.error("deadline-seconds must be within (0, 360]")
     deadline_at = datetime.now(UTC) + timedelta(seconds=args.deadline_seconds)
     try:
-        payload = asyncio.run(_run(args.protected_order_id, deadline_at))
+        payload = asyncio.run(
+            _run(
+                args.protected_order_id,
+                deadline_at,
+                work_seconds=args.deadline_seconds,
+            )
+        )
         if datetime.now(UTC) >= deadline_at:
             raise SnapshotError(
                 "REQUEST_DEADLINE_EXCEEDED",

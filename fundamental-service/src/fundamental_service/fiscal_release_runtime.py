@@ -563,10 +563,12 @@ class FiscalReleaseRuntime:
         self.installation_file = installation_file
 
     def apply(
-        self, order_id: str, *, deadline_at: datetime
+        self, order_id: str, *, deadline_at: datetime, work_seconds: float = 120
     ) -> FiscalReleaseCandidateReceiptV2 | ActiveDataReleaseV1:
         return self.metadata._runner._run_fiscal(
-            lambda: self._apply_owned(order_id, deadline_at=deadline_at),
+            lambda: self._apply_owned(
+                order_id, deadline_at=deadline_at, work_seconds=work_seconds
+            ),
             deadline_at=deadline_at,
             expired=lambda: SnapshotError(
                 "REQUEST_DEADLINE_EXCEEDED",
@@ -576,7 +578,7 @@ class FiscalReleaseRuntime:
         )
 
     def _apply_owned(
-        self, order_id: str, *, deadline_at: datetime
+        self, order_id: str, *, deadline_at: datetime, work_seconds: float = 120
     ) -> FiscalReleaseCandidateReceiptV2 | ActiveDataReleaseV1:
         installation = self.installation
         if re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}", order_id) is None:
@@ -588,6 +590,10 @@ class FiscalReleaseRuntime:
         order = FiscalReleaseOrderV2.model_validate_json(raw)
         if canonical_bytes(order) != raw or order.order_id != order_id:
             raise ValueError("release order canonical identity differs")
+        if work_seconds > 300 and order.operation != "publish":
+            raise ValueError(
+                "extended release budget requires a protected publish order"
+            )
         history = PostgresFiscalAdmissionHistory(self.metadata)
         lease = self.metadata.try_acquire_ingestion_lock(
             sha256_digest(("fiscal-release", order.approved))
