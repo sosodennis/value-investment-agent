@@ -568,7 +568,11 @@ class FiscalReleaseRuntime:
         return self.metadata._runner._run_fiscal(
             lambda: self._apply_owned(order_id, deadline_at=deadline_at),
             deadline_at=deadline_at,
-            expired=lambda: ValueError("fiscal release order or deadline expired"),
+            expired=lambda: SnapshotError(
+                "REQUEST_DEADLINE_EXCEEDED",
+                "fiscal release deadline expired",
+                retryable=True,
+            ),
         )
 
     def _apply_owned(
@@ -601,12 +605,16 @@ class FiscalReleaseRuntime:
                 approved: FiscalPublishV2, deadline: datetime
             ) -> Ed25519PrivateKey:
                 now = datetime.now(UTC)
-                if (
-                    deadline.utcoffset() is None
-                    or now >= deadline
-                    or not order.valid_from <= now < order.valid_until
-                ):
-                    raise ValueError("fiscal release order or deadline expired")
+                if deadline.utcoffset() is None:
+                    raise ValueError("fiscal release deadline requires a timezone")
+                if now >= deadline:
+                    raise SnapshotError(
+                        "REQUEST_DEADLINE_EXCEEDED",
+                        "fiscal release deadline expired",
+                        retryable=True,
+                    )
+                if not order.valid_from <= now < order.valid_until:
+                    raise ValueError("fiscal release order expired")
                 if (
                     self.candidates.current_configuration_digest()
                     != candidate_generation

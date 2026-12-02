@@ -127,13 +127,44 @@ Checker 沿用凍結的原文 Decimal 預期。新版本的 325 格金融比較�
 
 Historical candidate於397.795秒PASS，current於402.946秒PASS；兩份candidate的未作者審閱各直接比對固定325個Decimal、availability、期間與PIT，合計650格一致，沒有呼叫production金融derivation生成oracle。Historical display於114.263秒、current於116.386秒正式PASS，兩份decision的signature、grant、issuance及完整projection semantic digest已獨審。這650格屬正式candidate驗證，不能與既有Apple產品650格相加後冒稱全1300格產品驗收完成。
 
-Historical signed publish於123.838秒FAIL `REQUEST_DEADLINE_EXCEEDED`，工作120秒、transport135秒，無OOM或transport timeout，activation未執行。一次exact manifest與本次時間窗SELECT-only觀察證明，envelope／checks在開始80.283／80.293秒已保存，沒有canary、signing或signed artifacts，manifest／verification pair不存在。其後單次正常唯讀canary owner亦在120秒工作期限FAIL，未寫資料、簽章或重跑publish。這定位必要發布驗證的時間缺口，不能據此宣稱300秒一定足夠。僅調整publish120→300秒的政策問題仍待使用者決定；本記錄未提高期限。
+Historical signed publish於123.838秒FAIL `REQUEST_DEADLINE_EXCEEDED`，工作120秒、transport135秒，無OOM或transport timeout，activation未執行。一次exact manifest與本次時間窗SELECT-only觀察證明，envelope／checks在開始80.283／80.293秒已保存，沒有canary、signing或signed artifacts，manifest／verification pair不存在。其後單次正常唯讀canary owner亦在120秒工作期限FAIL，未寫資料、簽章或重跑publish。這定位必要發布驗證的時間缺口，不能據此宣稱300秒一定足夠。使用者其後核定僅publish採300秒、transport315秒，政策為 `issue-495-publish300-v1`，詳見[時間政策](issue-495-timing-policy.md)。舊兩項FAIL及原signed bytes保持，新操作另記身分與實際結果。
+
+其後正常publish300沿同一image、原order、candidate及decision，實際305.055秒exit1，回傳 `FISCAL_RELEASE_UNAVAILABLE`，無OOM或外層transport timeout，其他runtime未變。一次exactmanifest與本次時間窗唯讀觀察：正式pair仍不存在，只新增canary `f0ce5ff1ca338aa776ffa48ffc33ad628bd169384ecbe704d30fcf7584a283f3`，其recorded_at距operation開始284.078493秒，沒有signing marker或signed verification。未activate，current publish仍未執行。未作者診斷指出finite deadline的ValueError與設定／order／儲存錯誤被同一generic catch合併；時間與逾時一致但不唯一，實際首因及exclusive limiter保持unknown，不能將FAIL追溯改判timeout。證據在 `projection-v2-publish300/`，未自動重試。
+
+後續最小程式修正將 `FiscalReleaseRuntime.apply` 的finite expiry及authorize實際workdeadline分支改成既有 `SnapshotError/REQUEST_DEADLINE_EXCEEDED`，與timezone、order window、設定及儲存拒絕分開。沒有改metadata取消／提交owner、absolute deadline、CLIcap或其他政策。4項focused boundary tests、Ruff0.14.10、mypy1.19.1與兩項architecture guards通過，未作者delta審閱無必要finding；尚未部署新image或執行新publish，不由新錯誤分類反推原300秒首因。使用者條件式360秒授權已記錄，對此次unknown是否直接採用的新選擇仍待答覆。
 
 公共設定沿用既有roles、keys、grants及accounting accreditation。為保留已簽Apple release的exact suite映射，舊verifier ID維持 `effdca10…`，新 `issue495-73a00e4e-release-verifier-v2` 採 `8f8caca0…`，共用原public key及workflow。最終config volume為 `value-investment-agent-denniswong-495-projection-v2-config-v4-5d14e73d`。12份檔案hash、display對root檔案hash、embedded reader及verifier suite跨檔綁定均直接核對；最終mixed-version restore仍須實測。原origin路徑、helper名稱重用、暫時daemon失聯、共享dict錯值及stale display trust hash的操作失敗／修正記錄均保留，沒有改產品金融值或source identity。
 
 證據位於 `retained-original-recovery-20261201/` 的 `projection-v2-{operator,sources,producer,candidates,delivery-corrected-config,current-delivery}/`。兩案Microsoft release／authenticated API／artifact／workspace、全票Q01–Q14、最終restore、完整審閱及main仍未完成，PR保持Draft。原生Chrome已觀察真200% browser zoom，手機393×852可顯示；touch因原生視窗輸入定位失敗及可用瀏覽器未提供touch控制，仍為UNRUN，Q13保持partial。
 
+後續沿repository既有Playwright觸控方式，在正式Apple historical保存頁面完成390×844 Chromium行動觸控模擬：21個trusted touch事件、tap開啟TTM Revenue inspector（完整值383285000000、371days、四季公式）、tap關閉並回焦、原生browser-protocol水平swipe使表格scrollLeft由0至361、quarter↔TTM與同保存URL重載成功，沒有啟動workflow run。兩張截圖已直接視覺核對：完整精度、期間、公式／inputs可讀，頁面不橫向溢出。這補上touch操作證據，不冒實體手機或全cohort UI；原nativeChrome失敗紀錄保留。證據在 `ui-playwright-touch-q13/`。
+
+`ff2108627420d25e468f163013864e2dffefe2c5` 的CI run `46867915808` 已完成13項SUCCESS及1項適用SKIPPED。同head的63檔actual diff限定靜態審閱未見新增必要finding；reviewer曾撰寫部分原Service，故不聲稱whole-PR獨立PASS。該區回鏈既有未作者e038十檔與6d856六檔實質code review，並保留後續delta及最終產品審閱責任。Reference重現已另獲未作者限定PASS，未以測試或靜態結論替代正式產品。
+
+## Q01–Q14 證據與剩餘範圍
+
+下表對照原固定驗收，不把candidate、reference、unit boundary或UI抽查合併冒稱全產品完成。精確來源、命令與review身分沿上方各切片。
+
+| 驗收 | 已有最強證據 | 尚待完成或確認 |
+| --- | --- | --- |
+| Q01 | Apple兩案正式產品650格；MSFT兩案candidate650格及display；四案各八季coverage固定 | MSFT兩案release→API/artifact/workspace |
+| Q02 | 原件reference全1300重現；Apple歷史196 DAG nodes／56 crosschecks獨立Decimal，MSFT兩案固定325各獨審 | 全產品輸出與上述預期的終端核對 |
+| Q03 | 固定direct/derived選樣、衝突、precision、修訂／dimension／unit／cash-basis boundary定義及projection tests | 將exact CI執行與每項既有boundary回鏈；不新增假設變異 |
+| Q04 | 四案20個TTM reference windows；Apple歷史完整圖與missing傳遞；既有gap／overlap／duplicate negatives | 既有負例執行映射及MSFT終端結果 |
+| Q05 | Apple真53週／371days、MSFT非十二月年結及真日期reference；真UI371days | 轉換財年明確拒絕與dated eligibility不放寬的既有證據回鏈 |
+| Q06 | 全cohort原文instant／cash boundaries reference及Apple完整DAG | MSFT終端輸出與既有cash-boundary negatives回鏈 |
+| Q07 | 固定25行policy；EPS／weighted shares／margin明確unsupported reference boundaries | exact執行結果與具體reason回鏈，不新增聚合公式 |
+| Q08 | 四案cutoff／basis／availability reference重現；candidate PIT獨審 | 既有amendment／look-ahead／revision negatives執行回鏈 |
+| Q09 | 1300 reference完整lineage；Apple終端完整payload、MSFT candidate proofs | MSFT API/artifact的完整provenance核對 |
+| Q10 | 已審Core auth/org/thread/artifact boundary、source拒絕、storage corruption／caps；原no-auth401及scope拒絕 | 將既有必要owner負例的exact執行逐項回鏈 |
+| Q11 | Apple兩案三頻、inspector、quick switch、保存重載、完整artifact equality及離線saved GET | MSFT workspace、遲到回應的必要實測證據回鏈 |
+| Q12 | 同原件reference重播不變、lossless V2、Apple immutable serving、受控PG restore | 最終完整發布集合重啟／mixed-version restore |
+| Q13 | 既有窄pane／viewport／theme、原生Chrome真200%與鍵盤focus；新trusted touch操作 | 將320/390/768/1440及light/dark各實測精確回鏈並終審，不以touch單片覆蓋全項 |
+| Q14 | 四案年度Service500格獨審（490有值＋10missing FX），Apple三頻artifact；ff210 CI13成功＋1skip | MSFT年度Core/workspace、最終受影響回歸／獨審／CI及main |
+
 ## 固定預期
+
+2026-12-02 已從原固定保存位置逐份核對132個申報response bodies及2個catalog的SHA-256／length，涵蓋33個accessions及34個case-filing bindings。其capture profile為 `issue495-quarterly-golden-source-capture-v1`，與正式293c capture各保lineage。一次正常離線 `reproduce_fiscal_statement_sources.py --verify` 退出0、11.551秒，`differences=[]`：800個季度格、500個TTM格、500個年度reference、2061個原始observations、784個季度及490個TTM basis rows均重播相符，fixtures逐檔hash未變，未SEC recapture、未導入production金融計算器。這是reference驗證，不冒Microsoft正式產品1300格已通。證據位於 `retained-original-recovery-20261201/reference1300-verification/`。
 
 四案為 Apple 與 Microsoft 的 historical/current，每案八個實際 fiscal quarters。Cohort 保留 33 個不同 accessions、34 個 case bindings、800 個季度格及 500 個 TTM 格。另有 500 個年度格，只作 #494 frozen regression。固定範圍、原文重建、行項政策與獨立 Decimal 預期見[季度 fixtures](../../fundamental-service/tests/fixtures/quarterly-statements/README.md)。不得依 production 結果改成 expected missing。
 
