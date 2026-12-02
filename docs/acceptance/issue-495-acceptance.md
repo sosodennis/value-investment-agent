@@ -2,6 +2,18 @@
 
 狀態為 WIP。PR [#523](https://github.com/sosodennis/value-investment-agent/pull/523) 尚未完成全票驗收。實作票 [#495](https://github.com/sosodennis/value-investment-agent/issues/495)，parent [#490](https://github.com/sosodennis/value-investment-agent/issues/490)。已發布切片與未完成範圍分別記錄，本紀錄不授予估值資格。
 
+## 最新狀態：四案產品成功，最終備份恢復待完成
+
+Microsoft current 已完成第四條真來源、signed release、authenticated Service、Core/API/artifact 與 workspace 切片。正式 `a886f9bd` operator 的 display、publish、activation 分別為101.675、339.199、95.088秒，均正常exit0。Publish採使用者核定的work360秒及transport375秒，沒有提高其他期限。Manifest為 `af7c2b0ad2cf5bc5a708a3efde319ebfc6795aec6e5bcfc62977770e0d2f84b5`。來源、classification保存結果、candidate、release、Service325格及三頻App/workspace均有未作者限定審閱。Classification CLI的124.635秒deadline FAIL保持；一次exact唯讀確認完整signed artifact與control已提交，未重簽或追溯改判。
+
+實際workspace完成季度、Q4來源、TTM四輸入、saved reload、年度與再次切頻。FY2026 Q4 Revenue為 `90007000000`，91天；年度及TTM為 `331839000000`，TTM365天，原文 `331,839`、scale6、accession `0001193125-26-323660`。Thread為 `thread_804ddcb3-cbf8-555e-91eb-e8f70a12e67a`。Quarter、TTM、annual artifact分別為 `2a1aeb39-39b1-457d-8b35-15e16a136022`、`3aaa3cb4-6cd5-4b4e-863e-4fd254097cc4`、`44645de7-d7ad-4e4f-b3ed-a0e9cf7fc4fb`。未作者各GET一次，完整結果與原Service response相同，未宣稱逐格點擊。
+
+四案共1300個fiscal格及500個annual格已經正式產品與獨立數值核對，年度保留490 reported及10 Apple missing FX。Q01–Q14四案產品addendum保留原邊界測試及UI抽樣限制；最終restore、restart及main仍未完成。`082786b5`的CI為13成功及1項適用skip，不將其冒稱未來head的CI。[四案產品紀錄](https://github.com/sosodennis/value-investment-agent/issues/495#issuecomment-7351190466)保留實際執行與證據身分。
+
+最終inventory的8組publication pair及4份snapshot獨審通過後，已排除writer並暫停本票三個來源API。一次官方export使用work300秒、transport315秒，在58.362秒後exit2，原錯誤為 `persistence recovery failed validation or storage access`，非transport timeout或OOM。失敗暫存檔已由owner清除，沒有完整backup bundle；target-init、restore、repeat、restart仍為UNRUN。首因unknown，先作一次有界唯讀診斷，不自動重試、加時或改驗收。[恢復首錯紀錄](https://github.com/sosodennis/value-investment-agent/issues/532#issuecomment-7351434469)與原FAIL保留。PR [#562](https://github.com/sosodennis/value-investment-agent/pull/562)保持Draft。
+
+以下各節保留當時切片狀態，不以較早的未完成描述覆蓋上述最新結果。
+
 ## Microsoft historical 的正式 publish 與第三條產品切片
 
 使用者直接核定 `issue-495-publish360-v1` 後，以正式程式 `a886f9bd`、image `sha256:93ff50dae4ac293835c76f74600a7ec11b6060b983ed88582d23849955fdac12` 執行一次 normal publish，work360秒、transport375秒。九份來源沿原293c bytes與receipts執行retained validation，8 matched及1 raw DQC refused，原負數finding保持。Classification CLI在123.492秒回報 `REQUEST_DEADLINE_EXCEEDED`，保留FAIL；一次exact唯讀與未作者審閱確認完整signed artifact與control已保存，可供既有candidate owner正常准入。沒有重分類、重簽或延長grant。
