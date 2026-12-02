@@ -48,7 +48,7 @@ from .fiscal_source_closure import (
     FiscalSourceContentRead,
     FiscalSourceContentReadSet,
     FiscalSourceRead,
-    bound_fiscal_closure_value,
+    fiscal_closure_value_digest,
 )
 from .fiscal_statement_contracts import (
     FiscalBasisFilingV1,
@@ -556,7 +556,7 @@ class FiscalProjectionBuilder:
             policy: str,
             footprint: object,
         ) -> None:
-            bound_fiscal_closure_value((owner, path), footprint)
+            footprint_digest = fiscal_closure_value_digest((owner, path), footprint)
             owners.append(
                 FiscalOwnerCorrectnessV1(
                     owner=owner,
@@ -565,7 +565,7 @@ class FiscalProjectionBuilder:
                     contract_digest=contract,
                     executable_digest=contract,
                     policy_digest=policy,
-                    input_footprint_digest=sha256_digest(footprint),
+                    input_footprint_digest=footprint_digest,
                 )
             )
 

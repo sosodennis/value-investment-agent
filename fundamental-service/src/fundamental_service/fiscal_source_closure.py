@@ -199,10 +199,12 @@ def fiscal_closure_read_operation() -> Iterator[None]:
         _CLOSURE_BUDGET.reset(token)
 
 
-def bound_fiscal_closure_value(identity: tuple[str, ...], value: object) -> None:
+def fiscal_closure_value_digest(identity: tuple[str, ...], value: object) -> str:
+    raw = canonical_bytes(value)
     budget = _CLOSURE_BUDGET.get()
     if budget is not None:
-        budget.consume(("canonical", *identity), len(canonical_bytes(value)))
+        budget.consume(("canonical", *identity), len(raw))
+    return hashlib.sha256(raw).hexdigest()
 
 
 def read_fiscal_artifact_bytes(

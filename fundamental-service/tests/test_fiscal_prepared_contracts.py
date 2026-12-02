@@ -14,7 +14,7 @@ from fundamental_service.fiscal_source_closure import (
     FiscalArtifactRead,
     FiscalClosureReadBudget,
     _CLOSURE_BUDGET,
-    bound_fiscal_closure_value,
+    fiscal_closure_value_digest,
     fiscal_closure_read_operation,
     read_fiscal_artifact_bytes,
 )
@@ -366,9 +366,9 @@ def test_nested_canonical_bodies_metadata_and_footprints_share_eight_mib():
         budget.consume(("body", "quarter"), 5 * 1024 * 1024)
         budget.consume(("metadata", "retained"), 2 * 1024 * 1024)
         with fiscal_closure_read_operation():
-            bound_fiscal_closure_value(("owner",), "x" * (1024 * 1024 - 4))
+            fiscal_closure_value_digest(("owner",), "x" * (1024 * 1024 - 4))
             with pytest.raises(SnapshotError, match="bound"):
-                bound_fiscal_closure_value(("overflow",), "x")
+                fiscal_closure_value_digest(("overflow",), "x")
 
 
 @pytest.mark.parametrize("remaining", [None, 8 * 1024 * 1024, 1024 * 1024])
@@ -683,3 +683,49 @@ def test_source_selection_contract_refuses_ambiguous_bindings(mutation):
                 }
             )
         )
+
+
+@pytest.mark.parametrize("active_budget", [False, True])
+def test_closure_value_digest_serializes_once_and_preserves_exact_digest(
+    monkeypatch, active_budget
+):
+    from contextlib import nullcontext
+    from decimal import Decimal
+    from fundamental_service import fiscal_source_closure as closure
+
+    value = {
+        "amount": Decimal("123.4500"),
+        "period": ("FY", "2025-09-27"),
+        "missing": None,
+    }
+    expected = sha256_digest(value)
+    raw = canonical_bytes(value)
+    calls = []
+
+    def serialize(item):
+        calls.append(item)
+        return canonical_bytes(item)
+
+    monkeypatch.setattr(closure, "canonical_bytes", serialize)
+    with fiscal_closure_read_operation() if active_budget else nullcontext():
+        assert fiscal_closure_value_digest(("owner", "path"), value) == expected
+        if active_budget:
+            budget = _CLOSURE_BUDGET.get()
+            assert budget is not None
+            assert budget._items == {("canonical", "owner", "path"): len(raw)}
+    assert calls == [value]
+
+
+def test_closure_value_overflow_refuses_before_hashing(monkeypatch):
+    from fundamental_service import fiscal_source_closure as closure
+
+    def unexpected_hash(raw):
+        pytest.fail("over-budget canonical bytes must be refused before hashing")
+
+    with fiscal_closure_read_operation():
+        budget = _CLOSURE_BUDGET.get()
+        assert budget is not None
+        budget.consume(("body", "full"), 8 * 1024 * 1024)
+        monkeypatch.setattr(closure.hashlib, "sha256", unexpected_hash)
+        with pytest.raises(SnapshotError, match="aggregate bound"):
+            fiscal_closure_value_digest(("owner", "path"), "overflow")
