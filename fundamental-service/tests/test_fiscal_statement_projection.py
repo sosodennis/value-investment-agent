@@ -933,6 +933,74 @@ def test_frozen_synthetic_domain_boundaries(spec):
         assert any(candidate.outcome == "rejected" for candidate in node.candidates)
 
 
+@pytest.mark.parametrize("days", (79, 106))
+def test_irregular_quarter_duration_is_explicitly_unavailable(days):
+    request = _synthetic_input()
+    baseline = project_fiscal_statements(_synthetic_proofs(request))
+    assert next(
+        node.value
+        for node in baseline.quarter_nodes
+        if node.row_id == "revenue" and node.period.fiscal_period == "Q1"
+    ) == Decimal(100)
+    target = request.quarter_targets[0]
+    period = FiscalDurationPeriodV1.model_validate(
+        {
+            **target.period.model_dump(),
+            "end": target.period.start + timedelta(days=days - 1),
+            "inclusive_days": days,
+        }
+    )
+    changed = request.model_copy(
+        update={
+            "quarter_targets": (target.model_copy(update={"period": period}),),
+            "ttm_windows": (),
+        }
+    )
+    actual = project_fiscal_statements(_synthetic_proofs(changed))
+    quarter = next(node for node in actual.quarter_nodes if node.row_id == "revenue")
+    assert quarter.availability == "unavailable"
+    assert quarter.value is None
+    assert quarter.reason_code == "irregular_fiscal_period_unsupported"
+
+
+@pytest.mark.parametrize("days", (87, 96), ids=("348-days", "384-days"))
+def test_irregular_ttm_duration_is_explicitly_unavailable(days):
+    request = _synthetic_input()
+    baseline = project_fiscal_statements(_synthetic_proofs(request))
+    assert next(
+        node.value for node in baseline.ttm_nodes if node.row_id == "revenue"
+    ) == Decimal(490)
+    start = request.quarter_targets[0].period.start
+    targets = tuple(
+        target.model_copy(
+            update={
+                "period": FiscalDurationPeriodV1.model_validate(
+                    {
+                        **target.period.model_dump(),
+                        "start": start + timedelta(days=index * days),
+                        "end": start + timedelta(days=(index + 1) * days - 1),
+                        "inclusive_days": days,
+                    }
+                )
+            }
+        )
+        for index, target in enumerate(request.quarter_targets)
+    )
+    changed = request.model_copy(
+        update={
+            "quarter_targets": targets,
+            "ttm_windows": (
+                request.ttm_windows[0].model_copy(update={"quarters": targets}),
+            ),
+        }
+    )
+    actual = project_fiscal_statements(_synthetic_proofs(changed))
+    ttm = next(node for node in actual.ttm_nodes if node.row_id == "revenue")
+    assert ttm.availability == "unavailable"
+    assert ttm.value is None
+    assert ttm.reason_code == "irregular_ttm_period_unsupported"
+
+
 def test_decimal_precision_dag_and_cash_reconciliations():
     request = _synthetic_input()
     base = project_fiscal_statements(_synthetic_proofs(request))
