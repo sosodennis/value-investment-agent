@@ -18,7 +18,6 @@ from src.agents.fundamental.application.fundamental_service_port import (
     FundamentalServiceFailure,
 )
 from src.agents.fundamental.application.statement_reader import (
-    FiscalArtifactCurrentReader,
     StatementReaderService,
 )
 from src.agents.fundamental.application.statement_reader_contracts import (
@@ -29,7 +28,7 @@ from src.agents.fundamental.infrastructure.fundamental_service_client import (
     FundamentalServiceClientSettings,
     HttpFundamentalServiceClient,
 )
-from src.artifacts.public import ArtifactCurrentReadFailure, ArtifactService
+from src.artifacts.public import ArtifactService
 from src.auth.entrypoint import (
     Principal,
     require_current_user,
@@ -285,36 +284,6 @@ async def test_typed_signed_service_get_rejects_mismatched_request_binding(misma
                 deadline_at=limit(),
             )
             assert actual == result()
-
-
-@pytest.mark.asyncio
-async def test_current_reader_uses_exact_retained_request_and_named_revocation():
-    value = result()
-    request = FiscalReadRequestV2(
-        manifest_digest=value.binding.manifest_digest,
-        scope=value.binding.scope,
-        cutoff_at=value.binding.cutoff_at,
-        frequency="quarter",
-    )
-    artifact = FiscalSavedReadV3(
-        request=request,
-        result=value,
-        result_digest=fiscal_digest(value),
-    )
-    client = SimpleNamespace(read_fiscal_statements=AsyncMock(return_value=value))
-    reader = FiscalArtifactCurrentReader(client)
-    await reader.check_current(
-        artifact, principal=principal(), correlation_id="saved", deadline_at=limit()
-    )
-    assert client.read_fiscal_statements.await_args.args == (request,)
-    client.read_fiscal_statements.side_effect = FundamentalServiceFailure(
-        "FISCAL_AUTHORITY_REVOKED", "revoked", retryable=False, status_code=409
-    )
-    with pytest.raises(ArtifactCurrentReadFailure) as error:
-        await reader.check_current(
-            artifact, principal=principal(), correlation_id="saved", deadline_at=limit()
-        )
-    assert error.value.code == "FISCAL_AUTHORITY_REVOKED"
 
 
 @pytest.mark.asyncio
@@ -920,33 +889,6 @@ def test_fiscal_saved_read_binds_exact_request_and_full_result(field):
         raw["result_digest"] = "b" * 64
     with pytest.raises(ValidationError, match="exact read request"):
         FiscalSavedReadV3.model_validate(raw)
-
-
-@pytest.mark.asyncio
-async def test_current_reader_refuses_complete_result_digest_change():
-    value = result()
-    saved = FiscalSavedReadV3(
-        request=FiscalReadRequestV2(
-            manifest_digest=value.binding.manifest_digest,
-            scope=value.binding.scope,
-            cutoff_at=value.binding.cutoff_at,
-            frequency="quarter",
-        ),
-        result=value,
-        result_digest=fiscal_digest(value),
-    )
-    changed_wire = value.model_dump(mode="json")
-    changed_wire["rows"][0]["row"]["label"] += " (current)"
-    changed = FiscalReadResultV2.model_validate(changed_wire)
-    client = SimpleNamespace(read_fiscal_statements=AsyncMock(return_value=changed))
-    with pytest.raises(ArtifactCurrentReadFailure) as error:
-        await FiscalArtifactCurrentReader(client).check_current(
-            saved,
-            principal=principal(),
-            correlation_id="mismatch",
-            deadline_at=limit(),
-        )
-    assert error.value.code == "STATEMENT_ARTIFACT_CURRENT_MISMATCH"
 
 
 @pytest.mark.parametrize("frequency", ["quarter", "ttm"])

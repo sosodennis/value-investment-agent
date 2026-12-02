@@ -20,8 +20,6 @@ from src.agents.fundamental.infrastructure.valuation_revision_source_reader impo
     ArtifactFundamentalRevisionSourceReader,
 )
 from src.artifacts.public import (
-    FiscalArtifactCurrentReadPort,
-    FiscalCurrentReadContext,
     build_default_artifact_service,
 )
 from src.auth.entrypoint import get_ownership_service
@@ -155,21 +153,3 @@ def build_default_statement_router() -> APIRouter:
             await client.aclose()
 
     return build_statement_router(factory)
-
-
-def build_default_fiscal_artifact_current_reader() -> FiscalCurrentReadContext:
-    from contextlib import asynccontextmanager
-
-    from src.agents.fundamental.application.statement_reader import (
-        FiscalArtifactCurrentReader,
-    )
-
-    @asynccontextmanager
-    async def factory() -> AsyncIterator[FiscalArtifactCurrentReadPort]:
-        client = HttpFundamentalServiceClient()
-        try:
-            yield FiscalArtifactCurrentReader(client)
-        finally:
-            await client.aclose()
-
-    return factory()

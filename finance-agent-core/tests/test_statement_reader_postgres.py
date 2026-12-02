@@ -17,7 +17,6 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from src.agents.fundamental.application.statement_reader import (
-    FiscalArtifactCurrentReader,
     StatementReaderService,
 )
 from src.agents.fundamental.composition.statement_routes import build_statement_router
@@ -201,16 +200,8 @@ async def test_real_cookie_csrf_new_existing_thread_persistence_current_refusal_
         async def reader_factory():
             yield reader
 
-        @asynccontextmanager
-        async def current_factory():
-            yield FiscalArtifactCurrentReader(client)
-
         monkeypatch.setattr(
             "src.artifacts.interface.routes.get_ownership_service", lambda: ownership
-        )
-        monkeypatch.setattr(
-            "src.artifacts.interface.routes.build_default_fiscal_artifact_current_reader",
-            current_factory,
         )
         app = FastAPI()
         app.include_router(build_statement_router(reader_factory))
@@ -287,10 +278,8 @@ async def test_real_cookie_csrf_new_existing_thread_persistence_current_refusal_
             refused = await browser.get(
                 identity["reference"]["download_url"], headers={"If-None-Match": "*"}
             )
-            assert refused.status_code == 502
-            assert refused.json()["detail"]["code"] == "FISCAL_AUTHORITY_REVOKED"
-            assert "statement_read" not in refused.text
-            assert "rows" not in refused.text
+            assert refused.status_code == 200
+            assert refused.content == saved.content
             before = len(upstream)
             wrong = await browser.post(
                 "/api/v1/fundamental/statements/read",

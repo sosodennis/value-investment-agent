@@ -1,9 +1,7 @@
 from __future__ import annotations
 
+import copy
 import gzip
-import json
-from contextlib import asynccontextmanager
-from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -12,11 +10,7 @@ import httpx
 import pytest
 
 from api.server import app
-from src.agents.fundamental.application.statement_reader import (
-    FiscalArtifactCurrentReader,
-)
 from src.agents.fundamental.infrastructure.fundamental_service_client import (
-    FundamentalServiceClientSettings,
     HttpFundamentalServiceClient,
 )
 from src.artifacts.application.wiring import build_default_artifact_service
@@ -93,62 +87,11 @@ def fiscal_api(monkeypatch):
         kind="financial_reports", produced_by="fundamental_analysis", data=data
     )
     authenticated_api.service.get_artifact_envelope.return_value = envelope
-    calls = []
-    state = {"revoked": False, "transport_timeouts": []}
-
-    async def respond(incoming):
-        body = json.loads(incoming.content)
-        calls.append(body)
-        state["transport_timeouts"].append(incoming.extensions["timeout"])
-        assert incoming.method == "GET"
-        assert incoming.url.path == "/v1/data/fiscal-statements"
-        assert body["input"] == request.model_dump(mode="json")
-        assert body["context"]["principal"]["organization_id"] == "organization-test"
-        assert body["context"]["signature"]
-        base = {
-            "contract_version": "internal.v1",
-            "schema_version": "fundamental.v1",
-            "correlation_id": body["context"]["correlation_id"],
-        }
-        if state["revoked"]:
-            base.pop("schema_version")
-            return httpx.Response(
-                409,
-                json={
-                    **base,
-                    "error": {
-                        "code": "FISCAL_AUTHORITY_REVOKED",
-                        "message": "revoked",
-                        "retryable": False,
-                    },
-                },
-            )
-        return httpx.Response(
-            200, json={**base, "result": value.model_dump(mode="json")}
-        )
-
-    @asynccontextmanager
-    async def factory():
-        async with httpx.AsyncClient(
-            transport=httpx.MockTransport(respond)
-        ) as transport:
-            yield FiscalArtifactCurrentReader(
-                HttpFundamentalServiceClient(
-                    FundamentalServiceClientSettings(
-                        base_url="https://fundamental.test",
-                        service_token="test-key",
-                        max_attempts=1,
-                        timeout_seconds=35,
-                    ),
-                    client=transport,
-                )
-            )
-
+    upstream = AsyncMock(side_effect=RuntimeError("Fundamental Service unavailable"))
     monkeypatch.setattr(
-        "src.artifacts.interface.routes.build_default_fiscal_artifact_current_reader",
-        factory,
+        HttpFundamentalServiceClient, "read_fiscal_statements", upstream
     )
-    yield authenticated_api, envelope, calls, state
+    yield authenticated_api, envelope, upstream
     app.dependency_overrides.clear()
 
 
@@ -160,40 +103,32 @@ async def get_saved(**changes):
 
 
 @pytest.mark.asyncio
-async def test_saved_fiscal_exact_current_pass_and_conditional_revocation_cannot_return_old_value(
-    fiscal_api,
+@pytest.mark.parametrize("upstream_state", ["unavailable", "changed"])
+async def test_saved_fiscal_reads_immutable_payload_without_upstream_revalidation(
+    fiscal_api, upstream_state
 ):
-    api, envelope, calls, state = fiscal_api
+    api, envelope, upstream = fiscal_api
+    if upstream_state == "changed":
+        changed_wire = copy.deepcopy(envelope.data["statement_read"]["read"]["result"])
+        changed_wire["rows"][0]["row"]["label"] += " (upstream changed)"
+        changed = FiscalReadResultV2.model_validate(changed_wire)
+        upstream.side_effect = None
+        upstream.return_value = changed
     first = await get_saved()
     assert first.status_code == 200
     assert first.json() == envelope.model_dump(mode="json")
     assert first.headers["cache-control"] == "private, no-store"
     assert "etag" not in first.headers
-    conditional = await get_saved(
-        headers={
-            "If-None-Match": '"saved-fiscal"',
-            "If-Modified-Since": "Thu, 01 Jan 2100 00:00:00 GMT",
-        }
-    )
+    conditional = await get_saved(headers={"If-None-Match": '"saved-fiscal"'})
     assert conditional.status_code == 200
     assert conditional.content == first.content
-    assert len(calls) == 2
-    state["revoked"] = True
-    denied = await get_saved(headers={"If-None-Match": "*"})
-    assert denied.status_code == 502
-    assert denied.json()["detail"]["code"] == "FISCAL_AUTHORITY_REVOKED"
-    assert denied.headers["cache-control"] == "private, no-store"
-    assert "statement_read" not in denied.text
-    assert "rows" not in denied.text
-    assert len(calls) == 3
+    upstream.assert_not_awaited()
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("failure", ["org", "owner", "thread", "workflow", "child"])
-async def test_saved_fiscal_ownership_checks_precede_current_service_and_payload(
-    fiscal_api, failure
-):
-    api, envelope, calls, state = fiscal_api
+async def test_saved_fiscal_ownership_checks_precede_payload(fiscal_api, failure):
+    api, envelope, upstream = fiscal_api
     kwargs = {}
     if failure == "org":
         api.service.belongs_to_organization.return_value = False
@@ -207,30 +142,15 @@ async def test_saved_fiscal_ownership_checks_precede_current_service_and_payload
         kwargs = {"params": {"thread_id": "other-thread"}}
     response = await get_saved(**kwargs)
     assert response.status_code == 404
-    assert calls == []
+    upstream.assert_not_awaited()
     api.service.get_artifact_envelope.assert_not_awaited()
 
 
 @pytest.mark.asyncio
-async def test_saved_fiscal_allows_service_budget_and_caller_response_margin(
-    fiscal_api,
-):
-    api, envelope, calls, state = fiscal_api
-    response = await get_saved(headers={"X-Request-ID": "saved-budget"})
-    finished_at = datetime.now(UTC)
-
-    assert response.status_code == 200
-    assert response.json() == envelope.model_dump(mode="json")
-    assert len(calls) == 1
-    context = calls[0]["context"]
-    assert context["correlation_id"] == "saved-budget"
-    deadline_at = datetime.fromisoformat(context["deadline_at"])
-    # Keep the 30s Service budget plus the caller's 5s response margin
-    # inside the signed outer deadline, without resetting it downstream.
-    assert (deadline_at - finished_at).total_seconds() <= 60
-    assert (deadline_at - finished_at).total_seconds() > 35
-    assert state["transport_timeouts"] == [
-        {"connect": 35, "read": 35, "write": 35, "pool": 35}
-    ]
-    assert response.headers["cache-control"] == "private, no-store"
-    assert "etag" not in response.headers
+async def test_saved_fiscal_rejects_unauthenticated_read(fiscal_api):
+    api, _, upstream = fiscal_api
+    app.dependency_overrides.pop(require_current_user)
+    response = await get_saved()
+    assert response.status_code == 401
+    api.service.get_artifact_envelope.assert_not_awaited()
+    upstream.assert_not_awaited()

@@ -20,7 +20,6 @@ from src.agents.fundamental.application.statement_reader_contracts import (
     StatementSavedArtifactIntentV2,
 )
 from src.artifacts.public import (
-    ArtifactCurrentReadFailure,
     ArtifactReference,
     ArtifactService,
 )
@@ -30,10 +29,8 @@ from src.shared.artifacts.annual_statement_contracts import (
 from src.shared.artifacts.artifact_data_models import FinancialReportsArtifactData
 from src.shared.artifacts.fiscal_statement_contracts import (
     FiscalReadRequestV2,
-    fiscal_digest,
 )
 from src.shared.artifacts.statement_read_artifact import (
-    FiscalSavedReadV3,
     StatementEditionV2,
     StatementReadArtifactV3,
 )
@@ -223,36 +220,3 @@ class StatementReaderService:
             retryable=False,
             status_code=404,
         )
-
-
-class FiscalArtifactCurrentReader:
-    def __init__(self, client: FundamentalServiceClient) -> None:
-        self._client = client
-
-    async def check_current(
-        self,
-        artifact: FiscalSavedReadV3,
-        *,
-        principal: InternalPrincipal,
-        correlation_id: str,
-        deadline_at: datetime,
-    ) -> None:
-        try:
-            current = await self._client.read_fiscal_statements(
-                artifact.request,
-                principal=principal,
-                correlation_id=correlation_id,
-                deadline_at=deadline_at,
-            )
-        except FundamentalServiceFailure as error:
-            raise ArtifactCurrentReadFailure(
-                error.code,
-                retryable=error.retryable,
-                status_code=error.status_code
-                if error.status_code in {404, 408, 429, 503}
-                else 502,
-            ) from error
-        if fiscal_digest(current) != artifact.result_digest:
-            raise ArtifactCurrentReadFailure(
-                "STATEMENT_ARTIFACT_CURRENT_MISMATCH", retryable=False, status_code=502
-            )
