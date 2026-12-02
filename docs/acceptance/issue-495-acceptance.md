@@ -2,6 +2,22 @@
 
 狀態為 WIP。PR [#523](https://github.com/sosodennis/value-investment-agent/pull/523) 尚未完成全票驗收。實作票 [#495](https://github.com/sosodennis/value-investment-agent/issues/495)，parent [#490](https://github.com/sosodennis/value-investment-agent/issues/490)。已發布切片與未完成範圍分別記錄，本紀錄不授予估值資格。
 
+## Microsoft historical 的正式 publish 與第三條產品切片
+
+使用者直接核定 `issue-495-publish360-v1` 後，以正式程式 `a886f9bd`、image `sha256:93ff50dae4ac293835c76f74600a7ec11b6060b983ed88582d23849955fdac12` 執行一次 normal publish，work360秒、transport375秒。九份來源沿原293c bytes與receipts執行retained validation，8 matched及1 raw DQC refused，原負數finding保持。Classification CLI在123.492秒回報 `REQUEST_DEADLINE_EXCEEDED`，保留FAIL；一次exact唯讀與未作者審閱確認完整signed artifact與control已保存，可供既有candidate owner正常准入。沒有重分類、重簽或延長grant。
+
+新candidate於336.320秒完成，固定325格獨審通過。實際candidate封包沿用v3配置volume，消費的roster、focus authority與mapping roots均逐檔核對相同，並記錄此差異；display與release使用新a886配置。Display於97.372秒、publish於332.050秒、activation於95.145秒正常exit0，無OOM或transport timeout。Manifest為 `3b8bda41c910bb94a9cb8e6def789fe2180a5c023e52e71a6de735387bfa7230`，cutoff為 `2024-11-02T00:00:00Z`。Exact pair、Ed25519、新verification suite、canary/checks、snapshot與activation獨審通過。原publish120／300 FAIL及原300首因unknown保留。
+
+既有published Service的quarter與TTM認證HTTP均為200。獨立checker從實際HTTP bytes核對全部325個Decimal與availability，另重算173個DAG節點及96個crosschecks，核PIT、真期間、完整provenance與snapshot相等。Core沿原image只增加真manifest的Microsoft historical catalog；正式Compose／preflight通過，其他running containers未變。三頻create與saved GET成功，quarter／TTM的conditional GET保留完整相同payload。
+
+真workspace完成季度→TTM→年度切換、Q4 lineage、TTM reload及再次切頻。FY2024 Q4 Revenue為 `64727000000`，91天，公式 `fiscal_year_minus_nine_months`；年度輸入 `245122000000`、原文 `245,122`、scale6、accession `0000950170-24-087843`。TTM Revenue為 `245122000000`，366天，保留四個連續季度輸入。年度FY2020–2024及FY2024同一原值可讀。未作者對頁面實際三個artifact各GET一次，完整fiscal payload等於Service，annual等於原年度response。不同artifact的created_at不要求相同；兩次checker過嚴的envelope／cache header斷言保留，沒有重試GET或改金融預期。
+
+頁面thread為 `thread_28fc13ad-9658-558f-8165-8a887177a48c`，quarter artifact為 `379cb5af-001c-4495-a22b-d49033e90ea3`，TTM為 `fbdaa84c-07f1-4f0c-a7c0-3acd4527646f`，annual為 `6905c15f-e013-4110-b50f-ecb9892687f3`。本機證據在 `retained-original-recovery-20261201/publish360-{sources-historical,producer,candidates,delivery,product-historical}/`。[正式publish結果](https://github.com/sosodennis/value-investment-agent/issues/495#issuecomment-7348554189)保留實際操作身分與限制。
+
+原Q05要求的不規則期間拒絕另以test-only commit `3d4816ea`補齊：79／106天季度、348／384天TTM精確拒絕原因與正常100／490控制。Focused6項通過並獲未作者審閱；dated annual FCFF原准入契約與既有CI回鏈通過。正式程式與執行中的a886來源身分不因這個測試提交改寫。
+
+目前三案真產品共975個fiscal格通過限定獨審。Microsoft current的325格與年度Core/workspace、最終完整restore、適用Q01–Q14綜合判定、最終CI與main仍待完成。Current前兩份來源成功後，第三份在啟動前遇Docker socket斷線；原錯誤保留。Daemon自行恢復後核對原containers/env/capacity未變，只續未啟動七份，不重跑已完成項目。PR #562保持Draft。
+
 ## 顯示已發布結果的新產品驗收
 
 使用者於 2026-12-02 核定 `published-statement-serving-v1`，規範見 [canonical 設計](../../fundamental-service/docs/fundamental-enterprise-grade-target-state.md#serve-published-statements-without-rerunning-release-verification)與 [PR #563](https://github.com/sosodennis/value-investment-agent/pull/563)。一般 render、saved GET、reload、focus、初次開啟及切頻讀取保存的已發布結果。完整來源、candidate、parser、resource、replay 與 release 驗證留在 prepare、publish 或明確 audit 作業。舊 per-read 完整重驗的 FAIL 與 verdict 保留原義，不再作新顯示路徑的驗收前置。
@@ -151,20 +167,20 @@ Historical signed publish於123.838秒FAIL `REQUEST_DEADLINE_EXCEEDED`，工作1
 
 | 驗收 | 已有最強證據 | 尚待完成或確認 |
 | --- | --- | --- |
-| Q01 | Apple兩案正式產品650格；MSFT兩案candidate650格及display；四案各八季coverage固定 | MSFT兩案release→API/artifact/workspace |
+| Q01 | 三案正式產品975格；MSFT current原candidate325格；四案各八季coverage固定 | MSFT current正式release→API/artifact/workspace |
 | Q02 | 原件reference全1300重現；Apple歷史196 DAG nodes／56 crosschecks獨立Decimal，MSFT兩案固定325各獨審 | 全產品輸出與上述預期的終端核對 |
 | Q03 | 固定direct/derived選樣、衝突、precision、修訂／dimension／unit／cash-basis boundary；40項既有synthetic boundary cases（含正向與負向）與ff210實際CI／test hashes已回鏈獨審 | 固定支持路徑的最終綜合判定；不新增假設變異 |
 | Q04 | 四案20個TTM reference windows；Apple歷史完整圖與missing傳遞；既有gap／overlap／duplicate negatives的exact CI回鏈 | MSFT終端結果 |
-| Q05 | Apple真53週／371days、MSFT非十二月年結及真日期reference；真UI371days | 轉換財年明確拒絕與dated eligibility不放寬的既有證據回鏈 |
-| Q06 | 全cohort原文instant／cash boundaries reference及Apple完整DAG | MSFT終端輸出與既有cash-boundary negatives回鏈 |
+| Q05 | Apple真53週／371days、MSFT非十二月年結；79/106日季度與348/384日TTM拒絕focused6PASS及獨審；dated年度准入與CI已回鏈 | 最終綜合判定，展示支援不擴張估值資格 |
+| Q06 | 全cohort原文instant／cash boundaries reference、三案終端DAG及cash-boundary negatives已回鏈 | MSFT current終端輸出 |
 | Q07 | 固定25行policy；EPS／weighted shares／margin明確unsupported synthetic boundaries及其exact CI執行回鏈已獨審 | 最終綜合判定，不新增聚合公式 |
-| Q08 | 四案cutoff／basis／availability reference重現；candidate PIT獨審 | 既有amendment／look-ahead／revision negatives執行回鏈 |
+| Q08 | 四案cutoff／basis／availability reference、candidate PIT及amendment／look-ahead／revision negatives執行已回鏈 | 最終全cohort綜合判定 |
 | Q09 | 1300 reference完整lineage；Apple終端完整payload、MSFT candidate proofs | MSFT API/artifact的完整provenance核對 |
-| Q10 | 已審Core auth/org/thread/artifact boundary、source拒絕、storage corruption／caps；原no-auth401及scope拒絕 | 將既有必要owner負例的exact執行逐項回鏈 |
-| Q11 | Apple兩案三頻、inspector、quick switch、保存重載、完整artifact equality及離線saved GET；1500ms真網路延遲下取消舊quarter／新TTM成功，annual touch/history獨審 | MSFT workspace；不冒稱已收到quarter遲到200 |
+| Q10 | 已審Core auth/org/thread/artifact boundary、source拒絕、storage corruption／caps；原no-auth401及scope拒絕 | 指定owner負例已回鏈；最終綜合判定保留其實際支援範圍 |
+| Q11 | Apple兩案三頻、inspector、quick switch、保存重載、完整artifact equality及離線saved GET；1500ms真網路延遲下取消舊quarter／新TTM成功，annual touch/history獨審 | MSFT current workspace；不冒稱已收到quarter遲到200 |
 | Q12 | 同原件reference重播不變、lossless V2、Apple immutable serving、受控PG restore | 最終完整發布集合重啟／mixed-version restore |
 | Q13 | 原生Chrome真200%與鍵盤focus；trusted touch、annual touch/history；新320/390/768/1440×light/dark八組實測與窄pane局部scroll | 適用操作的最終綜合審閱，不以單片覆蓋全cohort |
-| Q14 | 四案年度Service500格獨審（490有值＋10missing FX），Apple三頻artifact；ff210 CI13成功＋1skip | MSFT年度Core/workspace、最終受影響回歸／獨審／CI及main |
+| Q14 | 四案年度Service500格獨審（490有值＋10missing FX），Apple三頻artifact；ff210 CI13成功＋1skip | MSFT current年度Core/workspace、最終受影響回歸／獨審／CI及main |
 
 ## 固定預期
 
