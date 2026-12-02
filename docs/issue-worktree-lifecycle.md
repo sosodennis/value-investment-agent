@@ -84,7 +84,7 @@ The pull request author records evidence that matches the change. Include:
 
 Run tests that exercise behavior at the layer that owns it. Run type checks, lint, contract checks, and security checks that cover the diff. Verify required Docker services are healthy. For browser workflows, exercise the real route and user action; mocked tests do not establish end-to-end behavior. Resolve blockers in their owning layer before marking work `VERIFIED`, merging it, or closing its issue.
 
-Verify the exact commit that will merge. If the pull request changes after a check, rerun affected checks. Do not reuse evidence from an older commit. If a required acceptance criterion needs deployment, track deployment as a separate release or rollout issue unless deployment is explicitly part of the issue's outcome.
+Verify the exact commit that will merge. If the pull request changes after a check, identify changed inputs and rerun affected checks, including required final integration gates. Evidence for unchanged inputs may remain applicable when the PR records the dependency analysis and original identities. Do not present an older run as a check executed on the new commit. Use [selective revalidation](engineering-runbook.md#revalidate-what-a-change-can-affect) to document that distinction. Exact-commit acceptance policies below still govern their declared checks. If a required acceptance criterion needs deployment, track deployment as a separate release or rollout issue unless deployment is explicitly part of the issue's outcome.
 
 ## Record one canonical runtime tuple
 

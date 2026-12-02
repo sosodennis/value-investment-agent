@@ -1,0 +1,38 @@
+name: Engineering runbooks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  engineering-runbooks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install isolated documentation tools
+        run: python -m pip install -r scripts/requirements-engineering-runbooks.txt
+      - name: Test documentation policy behavior
+        run: python -m pytest scripts/tests/test_check_engineering_runbooks.py -q
+      - name: Check runbooks and incoming references
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BASE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          base="${PR_BASE:-${PUSH_BASE:-}}"
+          if [[ -n "$base" && ! "$base" =~ ^0+$ ]]; then
+            python scripts/check_engineering_runbooks.py --base "$base"
+          else
+            python scripts/check_engineering_runbooks.py
+          fi

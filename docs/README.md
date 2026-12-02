@@ -11,11 +11,15 @@ Root `AGENTS.md` contains finance-domain constraints, agent skill routing, and r
 - [Backend engineering guide](backend-guideline.md)
 - [Issue and worktree lifecycle](issue-worktree-lifecycle.md) defines parent integration branches, child issue merges, verification, and cleanup.
 
+## Engineering decisions
+
+- [Shared engineering runbook](engineering-runbook.md) guides ownership, investigation, selective revalidation, recovery, capacity, and delivery decisions.
+- [Fundamental supplement](../fundamental-service/docs/engineering-runbook.md) adds source identities, financial periods, independent numeric checks, and exact-evidence recovery.
+- [Agent refactor decisions](../finance-agent-core/docs/standards/refactor_lessons_and_cross_agent_playbook.md) adds workflow state and projection decisions at its retained path.
+
 ## Specialized architecture rules
 
 - [Agent Architecture Standard](../.agents/skills/architecture-standard-enforcer/references/cross-agent-architecture-standard.md) defines hard dependency and graph rules for agent work.
-- [Cross-agent refactor playbook](../finance-agent-core/docs/standards/refactor_lessons_and_cross_agent_playbook.md) records implementation lessons and review steps. It does not replace the standard.
-- [Frontend UI design guide](frontend-ui-guideline.md) describes the product's visual direction and semantic token usage.
 - [Fundamental service target state](../fundamental-service/docs/fundamental-enterprise-grade-target-state.md) is the single normative source for the isolated service's valuation data, model definitions, calculations, calibration, provenance, and release gates.
 
 ## Contracts and service references
@@ -39,6 +43,7 @@ Root `AGENTS.md` contains finance-domain constraints, agent skill routing, and r
 - [Discussion #131: SSE transport and recovery](https://github.com/sosodennis/value-investment-agent/discussions/131)
 - [Discussion #140: backend guidelines, module boundaries, and SSE](https://github.com/sosodennis/value-investment-agent/discussions/140)
 - Accepted architecture decisions include the [Analysis Workspace runtime durability ADR](analysis-workspace-runtime-durability-adr-2026-03-21.md), its [detailed companion](analysis-workspace-runtime-durability-detailed-adr-2026-03-21.md), and the [observability backbone ADR](technical-decision-observability-backbone-adr-2026-03-21.md).
+- The [historical modularization proposal](research-paper/refactor-modularization-playbook.md) retains its original templates for context; current refactor decisions use the engineering runbook and backend ownership procedure.
 - Research and audit reports live in [`research-paper/`](research-paper/) and [`reports/`](reports/). Verification scripts write raw benchmark outputs to the ignored root `reports/` directory.
 
 Fundamental-specific backlog, runbook, research, and report files under `finance-agent-core/docs/`, `research-paper/`, and `reports/` are supporting or historical references. They do not define a second Fundamental contract. Resolve conflicts in favor of the [Fundamental service target state](../fundamental-service/docs/fundamental-enterprise-grade-target-state.md).
@@ -49,3 +54,32 @@ ADRs record decisions for a specific system change. Contracts describe a service
 
 - [Root workflow entrypoint migration](archive/root-workflow-entrypoint-migration-2026-10-25.md) records the completed migration and its validation.
 - [2026-03 technical strategy proposals](archive/strategy/technical-strategy-master-roadmap.md) and their supporting [quant priorities](archive/strategy/technical-quant-feature-priorities-free-data.md), [calibration roadmap](archive/strategy/calibration-upgrade-roadmap-and-roi.md), and [project advancement report](archive/strategy/project-advancement-report-2026-03.md) are historical proposals, not current project commitments.
+
+## Maintain engineering experience
+
+Keep one shared guide at `docs/engineering-runbook.md`. Add a module supplement only for a different domain decision, at `<module>/docs/engineering-runbook.md`, where `<module>` is an existing top-level code module with tracked files under `src/`. Use the exact lowercase filename with hyphens. Do not add dated, numbered, issue-specific, `final`, or `latest` variants. Existing Agent references keep their established path; do not mass-rename historical files.
+
+Name each decision heading by the action, such as "Recover partial success before retrying". Describe the situation, decision and action, applicability boundary, and verification. Keep short examples only when they distinguish decisions. Do not assign rule IDs or repeat the incident timeline.
+
+Before adding or changing advice:
+
+1. Search the shared guide, relevant supplement, coding guides, and canonical contract. Improve the existing entry if it already covers the decision. If the failure was discoverability or an unenforced existing rule, fix the route or an appropriate check.
+2. Add a condition to an existing decision when the action is the same. Add a new decision only when readers need a different action. Use the [finding assessment](issue-worktree-lifecycle.md#assess-findings-before-expanding-scope) when changing scope, gates, or protections.
+3. Keep product requirements and mutable budgets with their product or acceptance owner. Keep commands in the operations reference, rationale for a specific system change in its ADR, and dated evidence in its issue or report. Link those owners instead of copying them.
+4. Consolidate duplicate active guidance and update incoming links in the same change. Preserve original evidence and historical verdicts. Archive only confirmed superseded guidance with a link to its replacement; low usage alone is not a reason to delete it.
+5. Walk through representative tasks to check that the wording leads to the correct owner and action. Maintain advice when reuse exposes drift; ordinary code edits do not require a runbook edit. Do not count new rules or deleted lines as success.
+
+Run the offline documentation checks from the repository root:
+
+```sh
+uv venv /tmp/engineering-runbooks-venv
+uv pip install --python /tmp/engineering-runbooks-venv/bin/python -r scripts/requirements-engineering-runbooks.txt
+/tmp/engineering-runbooks-venv/bin/python -m pytest scripts/tests/test_check_engineering_runbooks.py -q
+/tmp/engineering-runbooks-venv/bin/python scripts/check_engineering_runbooks.py
+```
+
+The checker validates runbook names and locations, and local Markdown links in the guides and their entry documents. With `--base <commit>`, it also rejects new broken incoming Markdown links to changed or removed documents, including heading changes. Existing unrelated broken links are not a migration prerequisite. It uses markdown-it-py and GitHub heading slugs. Code examples, external URLs, raw HTML links or IDs, and rendered-site routes are outside its link guarantee. It does not assess financial correctness, semantic duplication, or prose quality. Review those through representative decisions and the normal PR process.
+
+The `engineering-runbooks` CI job always reports a result on pull requests and main pushes, including changes with no applicable documents. It has no Docker, database, network-link, or product acceptance step. Historical documents remain outside its full-document scope; there is no repository-wide metadata migration.
+
+This maintenance approach follows [Google's small, maintained documentation sets](https://google.github.io/styleguide/docguide/best_practices.html) and KCS practices to [search before creating](https://library.serviceinnovation.org/KCS/KCS_v6/KCS_v6_Practices_Guide/030/030/030/010) and [review through reuse](https://library.serviceinnovation.org/KCS/KCS_v6/KCS_v6_Practices_Guide/030/030/040/020).
