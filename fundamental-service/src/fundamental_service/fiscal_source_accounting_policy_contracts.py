@@ -19,6 +19,7 @@ from pydantic import (
 )
 
 from .contracts import StrictModel
+from .data_releases import ArtifactRefV1
 from .fiscal_candidate_contracts import FiscalSourceUseScopeV1
 from .fiscal_classification_contracts import FiscalSourceAccountingReviewV1
 from .fiscal_classification_source import FiscalClassificationSource
@@ -258,6 +259,111 @@ class AccountingReplayRecordV3(_FrozenRecord):
         return None
 
 
+class AccountingReplayRecordV4(_FrozenRecord):
+    protocol: Literal["fundamental.fiscal-accounting-replay.v4"]
+    source_validation_ref: ArtifactRefV1
+    witness_ref: ArtifactRefV1
+    result: AccountingVerdict
+    _scope: FiscalSourceUseScopeV1 = PrivateAttr()
+
+    def review(self) -> FiscalSourceAccountingReviewV1 | None:
+        if isinstance(self.result, AccountingSupport):
+            return self.result._review(self._scope)
+        return None
+
+
+def _bound_source(
+    record: AccountingReplayRecordV4,
+    source: FiscalClassificationSource,
+    check: Callable[[], float],
+) -> None:
+    check()
+    if (
+        record.source_validation_ref != source.scope.source_validation_ref
+        or record.witness_ref != source.scope.witness_ref
+        or record.source_validation_ref.artifact_id != source.evidence.artifact_id
+        or record.witness_ref.artifact_id != source.witness.artifact_id
+    ):
+        raise ValueError("Accounting record source references differ")
+    originals = (
+        (
+            lambda: canonical_bytes(source.evidence.model_dump(mode="json")),
+            record.result.source_evidence_sha256,
+            _POLICY.max_validation,
+        ),
+        (
+            lambda: canonical_bytes(source.witness),
+            record.result.witness_sha256,
+            _POLICY.max_witness,
+        ),
+        (
+            lambda: canonical_bytes(source.scope),
+            record.result.scope_sha256,
+            _POLICY.max_scope,
+        ),
+        (
+            lambda: source.archive,
+            record.result.archive_sha256,
+            _POLICY.max_capsule_archive,
+        ),
+    )
+    for original, expected, maximum in originals:
+        check()
+        raw = original()
+        check()
+        _budget(
+            len(raw) <= maximum, "Original accounting input exceeds its record limit"
+        )
+        if hashlib.sha256(raw).hexdigest() != expected:
+            raise ValueError("Accounting record commitments differ from current source")
+    if (
+        record.source_validation_ref.content_hash
+        != record.result.source_evidence_sha256
+        or record.witness_ref.content_hash != record.result.witness_sha256
+        or record.source_validation_ref.role != "fiscal-original-validation"
+        or record.witness_ref.role != "fiscal-diagnostic-focus-witness-v1"
+        or record.source_validation_ref.media_type != "application/json"
+        or record.witness_ref.media_type != "application/json"
+    ):
+        raise ValueError("Accounting record source commitments differ from references")
+    record._scope = source.scope
+
+
+def encode_bound_accounting_record(
+    live: EvaluatedSourceAccounting, *, check_deadline: Callable[[], float]
+) -> bytes:
+    source = live._source
+    witness_ref = source.scope.witness_ref
+    if witness_ref is None:
+        raise ValueError("Accounting record requires its exact witness reference")
+    record = AccountingReplayRecordV4(
+        protocol="fundamental.fiscal-accounting-replay.v4",
+        source_validation_ref=source.scope.source_validation_ref,
+        witness_ref=witness_ref,
+        result=live.result,
+    )
+    _bound_source(record, source, check_deadline)
+    raw = canonical_bytes(record)
+    _budget(len(raw) <= _POLICY.max_claim, "Accounting record exceeds its byte limit")
+    check_deadline()
+    return raw
+
+
+def _read_bound_record(
+    raw: bytes,
+    source: FiscalClassificationSource | None,
+    check: Callable[[], float],
+) -> AccountingReplayRecordV4:
+    if source is None:
+        raise ValueError("Bound accounting record requires its retained source owner")
+    _budget(len(raw) <= _POLICY.max_claim, "Accounting record exceeds its byte limit")
+    record = AccountingReplayRecordV4.model_validate_json(raw, strict=True)
+    if canonical_bytes(record) != raw:
+        raise ValueError("Accounting record differs from canonical JSON")
+    _bound_source(record, source, check)
+    return record
+
+
 def encode_accounting_record(
     live: EvaluatedSourceAccounting, *, check_deadline: Callable[[], float]
 ) -> bytes:
@@ -318,11 +424,34 @@ def encode_accounting_record(
 
 
 def read_accounting_record(
-    raw: bytes, *, check_deadline: Callable[[], float]
-) -> AccountingReplayRecordV3:
+    raw: bytes,
+    *,
+    check_deadline: Callable[[], float],
+    source: FiscalClassificationSource | None = None,
+    expected_role: str | None = None,
+) -> AccountingReplayRecordV3 | AccountingReplayRecordV4:
     check_deadline()
-    _budget(len(raw) <= _POLICY.max_outer, "Accounting record exceeds its byte limit")
-    _json(raw, check_deadline, outer=True)
+    maximum = (
+        _POLICY.max_claim
+        if expected_role == "fiscal-accounting-replay-v4"
+        else _POLICY.max_outer
+    )
+    _budget(len(raw) <= maximum, "Accounting record exceeds its byte limit")
+    value = _json(raw, check_deadline, outer=True)
+    _require_record_version(value, expected_role)
+    if (
+        isinstance(value, dict)
+        and value.get("protocol") == "fundamental.fiscal-accounting-replay.v4"
+    ):
+        bound_record = _read_bound_record(raw, source, check_deadline)
+        assert source is not None
+        actual = _evaluate_original_disclosures(source, check_deadline=check_deadline)
+        if canonical_bytes(bound_record.result) != canonical_bytes(actual):
+            raise ValueError(
+                "Claimed accounting result differs from complete original replay"
+            )
+        check_deadline()
+        return bound_record
     return TypeAdapter(AccountingReplayRecordV3).validate_json(
         raw, strict=True, context={"check_deadline": check_deadline}
     )
@@ -334,15 +463,42 @@ class _PreparedAccountingRecordV3(_FrozenRecord):
     result: AccountingVerdict
 
 
+def _require_record_version(value: object, expected_role: str | None) -> None:
+    if expected_role is not None and (
+        not isinstance(value, dict)
+        or (expected_role, value.get("protocol"))
+        not in (
+            ("fiscal-accounting-replay-v3", "fundamental.fiscal-accounting-replay.v3"),
+            ("fiscal-accounting-replay-v4", "fundamental.fiscal-accounting-replay.v4"),
+        )
+    ):
+        raise ValueError("Accounting record version differs from its reference")
+
+
 def read_prepared_accounting_record(
     raw: bytes,
     source: FiscalClassificationSource,
     *,
     check_deadline: Callable[[], float],
-) -> _PreparedAccountingRecordV3:
+    expected_role: str | None = None,
+) -> _PreparedAccountingRecordV3 | AccountingReplayRecordV4:
     check_deadline()
-    _budget(len(raw) <= _POLICY.max_outer, "Accounting record exceeds its byte limit")
-    _json(raw, check_deadline, outer=True)
+    maximum = (
+        _POLICY.max_claim
+        if expected_role == "fiscal-accounting-replay-v4"
+        else _POLICY.max_outer
+    )
+    _budget(len(raw) <= maximum, "Accounting record exceeds its byte limit")
+    value = _json(raw, check_deadline, outer=True)
+    _require_record_version(value, expected_role)
+    if (
+        isinstance(value, dict)
+        and value.get("protocol") == "fundamental.fiscal-accounting-replay.v4"
+    ):
+        bound_record = _read_bound_record(raw, source, check_deadline)
+        _load_resources()
+        check_deadline()
+        return bound_record
     record = _PreparedAccountingRecordV3.model_validate_json(raw, strict=True)
     expected = _OriginalBytes(
         validation_json_b64=base64.b64encode(

@@ -1109,3 +1109,9 @@ Release installation/order 使用 V2。Installation 必須指定受保護的 `ca
 發布固定按 initial current、retain proposed envelope/checks、獨立 full readonly canary、成功 terminal、retain deterministic report、durable signing marker、workflow 簽 canary/checks/manifest/correctness/replay versions、fresh final current、原 same-transaction publication 順序執行。Canary report 不反綁尚未存在的 signature。Marker 已寫但 signature outcome 不確定時拒絕重簽。Activation 保留獨立 pre-CAS、terminal/seal、same-tx CAS、post-CAS 及 pointer wait 後的期限與 epoch 檢查。
 
 Authenticated fiscal read 使用 `fundamental.fiscal-statements.v2`；saved workspace payload 使用 `workspace.statement-read.v3`。數值、Decimal、期間、DAG、missing 與年度契約不改。GET 固定一個 manifest，真 current 驗證 signed canary/proof，source-document/graph/rows 均在最後完整 readset 內投影，不重算財務。`FiscalReleaseReader.replay_canary` 才是正式完整重播入口。V1 retained fixture/origin 保原 bytes；V2 contract-migration fixture 另檔明標 synthetic，不代表正式 V2 materialization 或 commissioning。
+
+### Source canonical 容量政策 V6 與 compact accounting V4
+
+使用者針對固定Microsoft九來源核定 `fundamental.fiscal-closure-resource-policy.v6`：每個operation的distinct canonical source body總量為384MiB，source單body仍16MiB，derived單body及集合仍8MiB，metadata/commitments/footprints共4096 entries。這是累積計數，nested owner共用同一budget，不按source重設。超額仍在body read/decode前拒絕，期限、完整hash/current、權限與CAS不變。V5的原FAIL與原證據身分保留，新值只用於新operation；不能因程式更新就宣稱部署已採用或候選已通。
+
+新producer的 `fiscal-accounting-replay-v4` 保存完整會計結果、來源/witness引用，以及validation、witness、scope、archive的exact commitments。原bytes仍由retained source owner保存；full verifier核對同一source並用原evaluator重現結果，沒有省略金融或來源驗證。V4封包上限256KiB，role與body protocol必須相符。舊V3只按原格式讀取，不重標為V4。更換版本前核對實際producer/policy/parser build與closure contract digest；依受影響owner產必要新execution/重簽，capture bytes、舊fixture/oracle及已發布immutable結果保原身分。

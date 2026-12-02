@@ -97,6 +97,20 @@ Checker 沿用凍結的原文 Decimal 預期。新版本的 325 格金融比較�
 
 認證 Core annual create 與 saved artifact GET 均為 200。原 #494 golden 獨立核對 125 格，120 reported、5 missing FX，原 provisional 與 valuation 限制保留。正式頁面亦已從同一 saved edition 切換至年度三表，抽查 FY2026 收入完整值 `478834000000`、實際期間與 SEC 入口。此結果不代表另外三案年度回歸或全 500 格已完成。
 
+## Microsoft candidate 容量首錯與會計封包清理
+
+正常 operator `9294696a8e73fddc8b6b586c2c75ad3e41166f81` 在 historical 九來源 mixed candidate 首次執行125.185秒後返回 exit 2、`FISCAL_CLOSURE_LIMIT`。工作期限1800秒、transport1815秒；沒有timeout或OOM。原FAIL保留，current candidate及相依display/release未執行。此問題由既有[#554](https://github.com/sosodennis/value-investment-agent/issues/554#issuecomment-7336731897)承擔，與被取代的逐次UI重驗要求不同。
+
+唯讀分類准入直接定位至 producer evidence verifier 讀取 accounting basis：registered length8,351,560 bytes，derived集合當時已用1,009,983 bytes，只剩7,378,625 bytes，故在讀取/解碼前拒絕。這不是缺少source-origin的猜測。一次早期診斷在Docker create前遇daemon不可連線；恢復後的materialization只讀診斷因未供retained mapping approvals而提前停止，兩者均保留，不算candidate成功。針對原signed scope的分類准入診斷才取得上述精確邊界。
+
+新producer寫入 `fundamental.fiscal-accounting-replay.v4`／`fiscal-accounting-replay-v4`。封包保存來源與witness引用、完整typed會計結果及四份輸入commitments；原validation/witness/scope/archive bytes由既有source owner保存，不再重複base64。Full verifier核對相同source bytes/refs/hash，再由原evaluator重現完整會計判定；current verifier保留既有prepared語義。Role與protocol必須一致，V4在JSON解碼前最多256KiB。舊V3保留原版本audit reader及身分，沒有改寫舊basis、簽章或歷史verdict。此變更沒有新增角色、key、DB權限或流程。
+
+使用929兩份已簽來源的真實bytes作codec與會計重播核對，historical/current新封包各65,613 bytes；各16個facts、5個bridges及完整review與原signed classification相同。這是新codec對舊來源的行為證據，沒有把它冒稱新operator執行或新簽章。相關17項真來源、舊V3、輸入綁定、偽造結果、期限/上限測試及1項CLI邊界通過；Ruff、mypy1.19.1三份production檔案與architecture guard通過。未作者對相同四檔實際diff審閱為 `PASS_BOUNDED_V4_CODE_REVIEW_RUNTIME_PENDING`，修正了其指出的版本交叉綁定缺口，沒有未解diff finding。另以新V6上限執行73項source capacity／source closure測試通過，確認384MiB滿額後拒絕、16MiB單體上限、derived不得提升為source、typed來源與完整性檢查；mypy擴為四份production檔案通過。
+
+另一個獨立缺口仍未解：九來源72個不同source canonical bodies的完整hash核對下限，historical為278,642,018 bytes，current為305,319,718 bytes，均超過operation的256MiB。它計算累積distinct bytes，同identity與hash去重、GC或streaming不能消除此差額。使用者已明確選擇「採384MiB版本化上限」，resource policy由V5改V6；source operation aggregate為402,653,184 bytes，單body16MiB、derived8MiB及4096 entries保持。程式與超限拒絕測試已採新值，runtime尚未採用。不按source reset、不刪必要原件、不減coverage、不重跑成功來源或將FAIL改PASS。
+
+證據位於本機 `~/.codex/issue-evidence/495/retained-original-recovery-20261201/msft-producer-929-next/` 的 `candidate-publication/`、`classification-readonly-limit-diagnostic/`、`compact-accounting-v4-validation/result.json`及`compact-accounting-v4-code-review.json`。新image／適用pins與accreditation／新producer執行／candidate產品驗收仍未完成；不能以codec測試或獨審取代這些gate。Apple兩條產品切片與年度500格保持原證據身分，全票1300格、Q01–Q14、restore、CI與main仍待完成。
+
 ## 固定預期
 
 四案為 Apple 與 Microsoft 的 historical/current，每案八個實際 fiscal quarters。Cohort 保留 33 個不同 accessions、34 個 case bindings、800 個季度格及 500 個 TTM 格。另有 500 個年度格，只作 #494 frozen regression。固定範圍、原文重建、行項政策與獨立 Decimal 預期見[季度 fixtures](../../fundamental-service/tests/fixtures/quarterly-statements/README.md)。不得依 production 結果改成 expected missing。

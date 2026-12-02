@@ -51,7 +51,7 @@ from .fiscal_source_accounting_policy import (
     evaluate_source_accounting,
     source_accounting_policy_identity,
 )
-from .fiscal_source_accounting_policy_contracts import encode_accounting_record
+from .fiscal_source_accounting_policy_contracts import encode_bound_accounting_record
 from .fiscal_source_accounting_policy_contracts import read_accounting_record
 from .fiscal_source_classification import (
     ClassificationCommand,
@@ -1009,6 +1009,8 @@ class _ProducerJob:
             record = read_accounting_record(
                 read_retained_artifact(reader, negative.accounting_basis_ref),
                 check_deadline=partial(_budget, self.deadline_at),
+                source=source,
+                expected_role=negative.accounting_basis_ref.role,
             )
             if (
                 record.review() is not None
@@ -1049,13 +1051,13 @@ class _ProducerJob:
             live = evaluate_source_accounting(
                 source, check_deadline=partial(_budget, self.deadline_at)
             )
-            basis_raw = encode_accounting_record(
+            basis_raw = encode_bound_accounting_record(
                 live, check_deadline=partial(_budget, self.deadline_at)
             )
             basis_ref = self.retain(
                 ":basis:" + invocation.attempt_id,
                 None,
-                role="fiscal-accounting-replay-v3",
+                role="fiscal-accounting-replay-v4",
                 raw=basis_raw,
             )
             review = live.review()

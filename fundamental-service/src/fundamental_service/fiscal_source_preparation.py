@@ -364,8 +364,13 @@ class FiscalSourceProducerEvidenceVerifier:
             raise producer_invalid(
                 "classifier execution differs from its trusted policy job"
             )
+        if proof.accounting_basis_ref.role not in {
+            "fiscal-accounting-replay-v3",
+            "fiscal-accounting-replay-v4",
+        }:
+            raise producer_invalid("accounting basis version differs")
         basis_raw = _body(
-            reader, proof.accounting_basis_ref, "fiscal-accounting-replay-v3"
+            reader, proof.accounting_basis_ref, proof.accounting_basis_ref.role
         )
         result, reproduced_review = read_result(basis_raw, source, check_deadline)
         if (
@@ -401,7 +406,12 @@ class FiscalSourceProducerEvidenceVerifier:
         def read_result(
             raw: bytes, source: FiscalClassificationSource, check: Callable[[], float]
         ) -> tuple[AccountingVerdict, FiscalSourceAccountingReviewV1 | None]:
-            record = read_accounting_record(raw, check_deadline=check)
+            record = read_accounting_record(
+                raw,
+                source=source,
+                check_deadline=check,
+                expected_role=proof.accounting_basis_ref.role,
+            )
             return record.result, record.review()
 
         return self._verify(
@@ -431,7 +441,12 @@ class FiscalSourceProducerEvidenceVerifier:
         def read_result(
             raw: bytes, source: FiscalClassificationSource, check: Callable[[], float]
         ) -> tuple[AccountingVerdict, FiscalSourceAccountingReviewV1 | None]:
-            record = read_prepared_accounting_record(raw, source, check_deadline=check)
+            record = read_prepared_accounting_record(
+                raw,
+                source,
+                check_deadline=check,
+                expected_role=proof.accounting_basis_ref.role,
+            )
             reproduced = (
                 record.result._review(source.scope)
                 if isinstance(record.result, AccountingSupport)

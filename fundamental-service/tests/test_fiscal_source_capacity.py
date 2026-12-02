@@ -35,7 +35,7 @@ def test_source_distinct_capacity_accepts_five_plus_four_and_keeps_one_global_ke
 
 def test_source_distinct_capacity_is_per_operation_and_never_promotes_derived_bytes():
     budget = FiscalClosureReadBudget()
-    for index in range(16):
+    for index in range(24):
         budget._consume_source_body(str(index), "a" * 64, 16 * MIB)
     assert budget._source_remaining("new-source") == 0
     with pytest.raises(SnapshotError, match="bound"):
@@ -54,7 +54,7 @@ def test_source_distinct_capacity_is_per_operation_and_never_promotes_derived_by
         budget._consume_source_body("source", "b" * 64, 1)
 
 
-@pytest.mark.parametrize("used", [0, 255 * MIB])
+@pytest.mark.parametrize("used", [0, 383 * MIB])
 def test_source_preflight_refuses_registered_overflow_before_returning_body(
     tmp_path, used
 ):
@@ -85,7 +85,7 @@ def test_source_preflight_refuses_registered_overflow_before_returning_body(
     port = RegisteredPort()
     with fiscal_closure_read_operation():
         reader = _FiscalSourceArtifactRead(port, lambda: None, "source")
-        for index in range(15):
+        for index in range(23):
             if used:
                 reader._source_budget._consume_source_body(
                     str(index), "a" * 64, 16 * MIB

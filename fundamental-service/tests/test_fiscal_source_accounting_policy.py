@@ -34,7 +34,9 @@ from fundamental_service.fiscal_source_accounting_policy import (
 )
 from fundamental_service.fiscal_source_accounting_policy_contracts import (
     AccountingReplayRecordV3,
+    AccountingReplayRecordV4,
     encode_accounting_record,
+    encode_bound_accounting_record,
     read_accounting_record,
     read_prepared_accounting_record,
 )
@@ -449,6 +451,90 @@ def test_cutoff_scopes_remain_distinct(sources):
     assert historical.review().scope.witness_ref != current.review().scope.witness_ref
     assert historical.review().scope.cutoff_at != current.review().scope.cutoff_at
     assert historical.result.archive_sha256 == current.result.archive_sha256
+
+
+@pytest.mark.parametrize("case", ("historical", "current"))
+def test_bound_accounting_record_reuses_source_without_embedding_originals(
+    sources, case
+):
+    source = sources[case]
+    live = evaluate_source_accounting(source, check_deadline=_deadline)
+    raw = encode_bound_accounting_record(live, check_deadline=_deadline)
+    record = read_accounting_record(
+        raw,
+        source=source,
+        check_deadline=_deadline,
+        expected_role="fiscal-accounting-replay-v4",
+    )
+    assert isinstance(record, AccountingReplayRecordV4)
+    assert record.result == live.result
+    assert record.review() == live.review()
+    assert len(record.review().facts) == 16
+    assert "inputs" not in json.loads(raw)
+    assert len(raw) + 1_009_983 < 8 * 1024 * 1024
+    prepared = read_prepared_accounting_record(raw, source, check_deadline=_deadline)
+    assert prepared.result == record.result
+    with pytest.raises(ValueError, match="requires its retained source owner"):
+        read_accounting_record(raw, check_deadline=_deadline)
+    for read in (
+        lambda: read_accounting_record(
+            raw,
+            source=source,
+            check_deadline=_deadline,
+            expected_role="fiscal-accounting-replay-v3",
+        ),
+        lambda: read_prepared_accounting_record(
+            raw,
+            source,
+            check_deadline=_deadline,
+            expected_role="fiscal-accounting-replay-v3",
+        ),
+    ):
+        with pytest.raises(ValueError, match="version differs from its reference"):
+            read()
+    retained_v3 = encode_accounting_record(live, check_deadline=_deadline)
+    with pytest.raises(SnapshotError) as raised:
+        read_accounting_record(
+            retained_v3,
+            source=source,
+            check_deadline=_deadline,
+            expected_role="fiscal-accounting-replay-v4",
+        )
+    assert raised.value.code == "FISCAL_ACCOUNTING_BUDGET_EXCEEDED"
+
+
+@pytest.mark.parametrize(
+    "field",
+    ("source_evidence_sha256", "witness_sha256", "scope_sha256", "archive_sha256"),
+)
+def test_bound_accounting_record_rejects_changed_input_commitments(sources, field):
+    source = sources["historical"]
+    live = evaluate_source_accounting(source, check_deadline=_deadline)
+    payload = json.loads(encode_bound_accounting_record(live, check_deadline=_deadline))
+    payload["result"][field] = "0" * 64
+    raw = canonical_bytes(payload)
+    for read in (
+        lambda: read_accounting_record(raw, source=source, check_deadline=_deadline),
+        lambda: read_prepared_accounting_record(raw, source, check_deadline=_deadline),
+    ):
+        with pytest.raises(ValueError, match="commitments differ"):
+            read()
+
+
+def test_bound_accounting_record_rejects_changed_scope_and_claim(sources):
+    source = sources["historical"]
+    live = evaluate_source_accounting(source, check_deadline=_deadline)
+    raw = encode_bound_accounting_record(live, check_deadline=_deadline)
+    with pytest.raises(ValueError):
+        read_accounting_record(raw, source=sources["current"], check_deadline=_deadline)
+    payload = json.loads(raw)
+    payload["result"]["primary_sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="differs from complete original replay"):
+        read_accounting_record(
+            canonical_bytes(payload), source=source, check_deadline=_deadline
+        )
+    with pytest.raises(ValueError, match="differs from canonical JSON"):
+        read_prepared_accounting_record(raw + b"\n", source, check_deadline=_deadline)
 
 
 @pytest.mark.parametrize(
