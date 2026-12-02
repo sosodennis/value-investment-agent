@@ -2,7 +2,19 @@
 
 狀態為 WIP。PR [#523](https://github.com/sosodennis/value-investment-agent/pull/523) 尚未完成全票驗收。實作票 [#495](https://github.com/sosodennis/value-investment-agent/issues/495)，parent [#490](https://github.com/sosodennis/value-investment-agent/issues/490)。已發布切片與未完成範圍分別記錄，本紀錄不授予估值資格。
 
-## 最新狀態：四案產品成功，最終備份恢復待完成
+## 最新狀態：四案產品、恢復與重啟通過，待main交付
+
+### 恢復與重啟追加結果
+
+上節所記export首錯已定位並以recovery-only修正 `86da6b83ce7e9d5669b44d42f34bb089b955e1f1` 處理。全庫實際另有第9份歷史publication，其verifier ID與Apple原發布相同但suite不同。原歷史roots的部署記錄、SHA及Ed25519獨核通過。Recovery明確載入現用與歷史兩份外部roots，依完整verifier/workflow/suite選公鑰，同tuple異key拒絕。正常publish/reader、原簽章與來源身分不改。9項focused、Ruff、mypy及architecture通過，未作者小diff審閱無finding。
+
+修後一次正式export於61.238秒成功。Manifest為 `84a39bca25b6cabfc0c65f7bd4d8eae88a1b9ce6bd350b6155642ae60b85b73f`，完整4,157,584,906 bytes、26張表、15,801列及5,463份content獨核通過，全部9份pair簽章與4份snapshot保持。空隔離target的實際reader登入、ACL、OS及canonical授權pin通過。正式restore於223.424秒成功，同pin repeat於119.844秒回 `wrote=false`，相同activation保持。兩者均沿原work300秒及transport315秒。
+
+新origin為 `4e350f20-6603-42e5-9422-664aa6df8666`，來源origin `d3748813-d0b1-456f-b9a5-68496cc91d81` 保留。實際PostgreSQL commit timestamp確認 `F < C <= U`，26表僅增加必要origin、restore link及activation三列。既有history owner拒絕將imported old authority作current。四案12份認證HTTP回應與原完整結果相同，涵蓋1300 fiscal及500 annual的期間、Decimal與provenance；受控Service重啟保持PG/container/content身分，均獲未作者獨審。
+
+Core沿原image及登入，只將Service URL接往還原環境，四edition/catalog與其他容器身分保持，正式preflight通過。Root在新thread實際完成季度、Q4來源、TTM四季輸入、saved reload與年度切換。三份頁面artifact各一次GET的未作者核對通過，完整typed payload與原Service及restored response相同。原export首錯與啟動前runner、JSON boundary、image alias及Docker socket錯誤保留，沒有改expected或追溯PASS。[正式恢復紀錄](https://github.com/sosodennis/value-investment-agent/issues/495#issuecomment-7352997688)包含身分與限制。
+
+PR #562已指向main。`86da6b83`的[必要PR CI](https://github.com/sosodennis/value-investment-agent/actions/runs/46926729331)全完成，13成功及1適用skip；Service為6765 passed、863 skipped，資源條件skip不替代本票已實際執行的來源驗證。手動workflow另觸發既有估值prod-cohort校準gate，過期profile及live-cohort仍FAIL，保留其結果，不宣稱季度交付授予估值資格。未作者最終矩陣已判定Q01–Q14適用pre-main範圍全部PASS；UI抽樣、Q11舊quarter請求實際取消及資源條件測試skip限制保持。可分享[evidence release](https://github.com/sosodennis/value-investment-agent/releases/tag/issue-495-quarterly-ttm-v1)保存完整審閱與實際驗收紀錄。Main合併與交付核對仍待完成，不提前關票。
 
 Microsoft current 已完成第四條真來源、signed release、authenticated Service、Core/API/artifact 與 workspace 切片。正式 `a886f9bd` operator 的 display、publish、activation 分別為101.675、339.199、95.088秒，均正常exit0。Publish採使用者核定的work360秒及transport375秒，沒有提高其他期限。Manifest為 `af7c2b0ad2cf5bc5a708a3efde319ebfc6795aec6e5bcfc62977770e0d2f84b5`。來源、classification保存結果、candidate、release、Service325格及三頻App/workspace均有未作者限定審閱。Classification CLI的124.635秒deadline FAIL保持；一次exact唯讀確認完整signed artifact與control已提交，未重簽或追溯改判。
 
