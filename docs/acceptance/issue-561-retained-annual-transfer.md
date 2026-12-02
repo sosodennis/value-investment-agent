@@ -1,6 +1,15 @@
-# 轉入保留的 Apple 年度 release
+# 轉入固定四案的保留年度 release
 
-此工具只轉入 #561 固定的年度 manifest `e45b21ec5ec2cf37dc3dbff2d09b98d2cb4958c5084372933fc425b16ef6b5fc`。它保留原 `31b2483d064e5aee8b3ea6bc79e391eeec6ae7a5` verification、parser、mapping、capture 與 artifact 身分，不重簽、不執行 parser、不向 SEC 請求資料。
+此工具沿用 #561 的 transfer owner，以必要的 `--case` 選擇 #494 已發布的固定四案。它保留原 `31b2483d064e5aee8b3ea6bc79e391eeec6ae7a5` verification、parser、mapping、capture 與 artifact 身分，不重簽、不執行 parser、不向 SEC 請求資料。
+
+| `--case` | 固定原 manifest digest |
+| --- | --- |
+| `aapl-historical` | `600620653102d3457969e6ccb9ea6d7befada3e885939037270faa6fc4c0f8b0` |
+| `aapl-current` | `e45b21ec5ec2cf37dc3dbff2d09b98d2cb4958c5084372933fc425b16ef6b5fc` |
+| `msft-historical` | `754215bbc008595f6e190abdc05c859c20b90a56cc24eb695cc804d7ba0e7647` |
+| `msft-current` | `f29edbcfa650ec2bf6a0b348c31fee4cfc4d0c7dafd46b2934679addec6dca34` |
+
+每次只轉入所選 case。未知 case 或來源回傳另一個 manifest 都拒絕，不支援任意 release 導入。新增 selector 不代表三案已完成新 runtime 驗收。
 
 先由部署 owner 核對來源及目標身分、內容根目錄與既有角色。來源連線必須是原受保護的 SELECT-only 角色，工具會用公開 owner 檢查其有效權限。目標使用原 Service writer 連線，不新增角色。兩個 content root 必須不同。
 
@@ -11,10 +20,11 @@
 ```sh
 PYTHONPATH=fundamental-service/src:finance-agent-core python \
   fundamental-service/scripts/transfer_retained_annual_release.py \
+  --case aapl-current \
   --source-content-root /protected/source/content \
   --target-content-root /protected/target/content \
   --source-readonly-role existing_source_reader \
-  --source-identity original-007d \
+  --source-identity original-annual-31b \
   --target-identity fiscal-293c \
   --trust-roots /protected/deployment/public-data-trust-roots.json \
   --deadline-at 2026-12-02T18:00:00+00:00
@@ -33,7 +43,7 @@ PYTHONPATH=fundamental-service/src:finance-agent-core python \
 | release content report | 原 typed content request 的重算 digest、signed manifest digest；snapshot、fact、artifact 與 regulatory checks 必須符合原來源 membership 回傳與固定 refs。 |
 | release decision | 原來源 membership 公開回傳的 regulatory evidence digests，並核 passed decision 的 exact body、input 與原身分。 |
 
-任何父 artifact 無法以這些明確 binding 解釋的 missing dependency 仍拒絕，不將全部 missing hashes 當 allowlist。這些分類只用於固定 #561 年度 transfer，不新增通用 digest registry。
+任何父 artifact 無法以這些明確 binding 解釋的 missing dependency 仍拒絕，不將全部 missing hashes 當 allowlist。這些分類只用於固定四案年度 transfer，不新增通用 digest registry。
 
 所有不可變依賴先經公開 publication owner 寫入並讀回。target membership 通過後，最後才由公開 candidate owner 在同一 transaction 提交原 manifest／verification。中斷可留下未引用的 immutable dependencies；使用同一輸入可冪等續作。工具不 activate、不改 active pointer、authority、history origin、epoch 或 heads，不使用 full-backup restore。
 
@@ -45,6 +55,6 @@ PYTHONPATH=fundamental-service/src:finance-agent-core python \
 | candidate transaction 採既有 commit guard | metadata publication owner | 驗到期拒絕、pair rollback、immutable conflict 與正常提交。未改原 signature payload、CAS 或 fiscal observation 驗證。 |
 | 薄 operator 接線 | `fundamental-service/scripts/transfer_retained_annual_release.py` | 驗同輸入 retry、完整 payload 衝突、target readback 與 membership。它不是新 source parser／mapping／display policy。 |
 
-`fiscal_preparation_executable_digest`、`display_executable_digest`、年度六檔 executable 與 retained mapping certificate 的 executing file 集合皆未包含 `metadata.py`。本次改動不因整包版本更新而要求原 parser 全重跑；新部署仍須實際 current/read、authenticated annual read、固定 125 格與四案 500，以及適用 #495 其餘 gate。原 PASS／FAIL 保留原身分與適用範圍。
+`fiscal_preparation_executable_digest`、`display_executable_digest`、年度六檔 executable 與 retained mapping certificate 的 executing file 集合皆未包含 `metadata.py`。本次改動不因整包版本更新而要求原 parser 全重跑；Transfer 操作仍須驗原來源與目標的 membership。正常已發布結果讀取依 `published-statement-serving-v1` 核對保存 payload 自身及存取邊界，不逐次重驗來源。四案仍須實際 authenticated annual read、固定 500 格與適用 #495 其餘 gate。原 PASS／FAIL 保留原身分與適用範圍。
 
 mapping parser report 的 `taxonomy_cache_hash` 是原 cache tree digest，亦可能沒有獨立 content registration。工具以 typed report、exact JSON/body identity及exact source/tree dependencies確認此邊，再將固定 signed taxonomy refs 的完整 archive bytes交給既有 `require_original_taxonomy`／`TaxonomyArchiveChecks`重算tree；source content hash仍必須有bytes。不能僅因report宣告tree digest便放行。

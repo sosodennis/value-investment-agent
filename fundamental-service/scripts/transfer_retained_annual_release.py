@@ -11,6 +11,7 @@ from collections.abc import Callable
 from contextlib import ExitStack, nullcontext
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from enum import StrEnum
 from pathlib import Path
 from time import monotonic
 from typing import NoReturn
@@ -71,7 +72,20 @@ from fundamental_service.statement_releases import (
     verify_statement_release_membership,
 )
 
-ANNUAL_MANIFEST = "e45b21ec5ec2cf37dc3dbff2d09b98d2cb4958c5084372933fc425b16ef6b5fc"
+
+class RetainedAnnualCase(StrEnum):
+    AAPL_HISTORICAL = "aapl-historical"
+    AAPL_CURRENT = "aapl-current"
+    MSFT_HISTORICAL = "msft-historical"
+    MSFT_CURRENT = "msft-current"
+
+
+ANNUAL_MANIFESTS = {
+    RetainedAnnualCase.AAPL_HISTORICAL: "600620653102d3457969e6ccb9ea6d7befada3e885939037270faa6fc4c0f8b0",
+    RetainedAnnualCase.AAPL_CURRENT: "e45b21ec5ec2cf37dc3dbff2d09b98d2cb4958c5084372933fc425b16ef6b5fc",
+    RetainedAnnualCase.MSFT_HISTORICAL: "754215bbc008595f6e190abdc05c859c20b90a56cc24eb695cc804d7ba0e7647",
+    RetainedAnnualCase.MSFT_CURRENT: "f29edbcfa650ec2bf6a0b348c31fee4cfc4d0c7dafd46b2934679addec6dca34",
+}
 MAX_OBJECTS = 100_000
 MAX_BYTES = 8 * 1024**3
 MAX_ROWS = 1_000_000
@@ -350,6 +364,7 @@ def transfer_retained_annual_release(
     deadline_at: datetime,
     source_identity: str,
     target_identity: str,
+    case_id: RetainedAnnualCase,
 ) -> dict[str, object]:
     """Keep dependencies immutable; publish the original signed pair last."""
     if deadline_at.utcoffset() is None or source_identity == target_identity:
@@ -363,14 +378,15 @@ def transfer_retained_annual_release(
             raise _expired()
         return value
 
+    manifest_digest = ANNUAL_MANIFESTS[case_id]
     started = monotonic()
     with (
         metadata_operation_budget(remaining, _expired),
         tempfile.TemporaryDirectory(prefix="annual-retained-transfer-") as temporary,
     ):
         remaining()
-        manifest = source.metadata.get_data_release_manifest(ANNUAL_MANIFEST)
-        verification = source.metadata.get_data_release_verification(ANNUAL_MANIFEST)
+        manifest = source.metadata.get_data_release_manifest(manifest_digest)
+        verification = source.metadata.get_data_release_verification(manifest_digest)
         if (
             type(manifest) is not DataReleaseManifestV1
             or type(verification) is not DataReleaseVerificationV1
@@ -378,7 +394,7 @@ def transfer_retained_annual_release(
             raise SnapshotError(
                 "ANNUAL_TRANSFER_PAIR", "pinned annual signed pair is unavailable"
             )
-        if manifest.manifest_digest != ANNUAL_MANIFEST:
+        if manifest.manifest_digest != manifest_digest:
             raise SnapshotError(
                 "ANNUAL_TRANSFER_PAIR", "source returned another release"
             )
@@ -581,7 +597,7 @@ def transfer_retained_annual_release(
             (target.metadata.get_data_release_manifest, manifest),
             (target.metadata.get_data_release_verification, verification),
         ):
-            stored_publication = get(ANNUAL_MANIFEST)
+            stored_publication = get(manifest_digest)
             if stored_publication is not None:
                 _same(expected, stored_publication)
         for key, item in contents.items():
@@ -628,13 +644,13 @@ def transfer_retained_annual_release(
         _membership(target, manifest, verification)
         remaining()
         target.metadata.publish_data_release_candidate(manifest, verification)
-        _same(manifest, target.metadata.get_data_release_manifest(ANNUAL_MANIFEST))
+        _same(manifest, target.metadata.get_data_release_manifest(manifest_digest))
         _same(
-            verification, target.metadata.get_data_release_verification(ANNUAL_MANIFEST)
+            verification, target.metadata.get_data_release_verification(manifest_digest)
         )
         return {
             "protocol": "retained-annual-transfer.v1",
-            "manifest_digest": ANNUAL_MANIFEST,
+            "manifest_digest": manifest_digest,
             "verification_digest": verification.verification_digest,
             "source_revision": verification.source_revision,
             "source_identity": source_identity,
@@ -703,6 +719,12 @@ def _owners(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--case",
+        type=RetainedAnnualCase,
+        choices=tuple(RetainedAnnualCase),
+        required=True,
+    )
     parser.add_argument("--source-content-root", type=Path, required=True)
     parser.add_argument("--target-content-root", type=Path, required=True)
     parser.add_argument("--source-readonly-role", required=True)
@@ -754,6 +776,7 @@ def main() -> int:
                 deadline_at=deadline,
                 source_identity=args.source_identity,
                 target_identity=args.target_identity,
+                case_id=args.case,
             )
     print(canonical_bytes(receipt).decode())
     return 0

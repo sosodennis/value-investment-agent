@@ -155,7 +155,11 @@ def case(tmp_path, monkeypatch):
         target, target_content, target_artifacts, None
     )
     calls = []
-    monkeypatch.setattr(transfer, "ANNUAL_MANIFEST", manifest.manifest_digest)
+    monkeypatch.setitem(
+        transfer.ANNUAL_MANIFESTS,
+        transfer.RetainedAnnualCase.AAPL_CURRENT,
+        manifest.manifest_digest,
+    )
     # Financial membership has separate owner tests. This fixture isolates transfer publication.
     monkeypatch.setattr(transfer, "_membership", lambda owner, *_: calls.append(owner))
 
@@ -169,6 +173,7 @@ def case(tmp_path, monkeypatch):
             ),
             source_identity="retained-source",
             target_identity="fiscal-target",
+            case_id=kwargs.pop("case_id", transfer.RetainedAnnualCase.AAPL_CURRENT),
             **kwargs,
         )
 
@@ -200,6 +205,18 @@ def test_transfer_success_and_same_input_retry_preserve_fiscal_state(case):
     assert case.target.pointer == pointer
     assert case.target.pair == case.source.pair
     assert case.calls == [case.source_owners, case.target_owners] * 2
+
+
+def test_selected_case_refuses_another_release_without_publishing(case):
+    before = canonical_bytes(
+        (case.target.pair, case.target.artifacts, case.target.contents)
+    )
+    with pytest.raises(SnapshotError, match="source returned another release"):
+        case.run(case_id=transfer.RetainedAnnualCase.MSFT_HISTORICAL)
+    assert (
+        canonical_bytes((case.target.pair, case.target.artifacts, case.target.contents))
+        == before
+    )
 
 
 @pytest.mark.parametrize("kind", ("fact", "snapshot", "mapping", "artifact"))
