@@ -1,10 +1,25 @@
 # #495 季度與 TTM 驗收紀錄
 
-狀態為 WIP。PR [#523](https://github.com/sosodennis/value-investment-agent/pull/523) 尚未完成正式功能驗收。實作票 [#495](https://github.com/sosodennis/value-investment-agent/issues/495)，parent [#490](https://github.com/sosodennis/value-investment-agent/issues/490)。本紀錄不授予展示或估值資格。
+狀態為 WIP。PR [#523](https://github.com/sosodennis/value-investment-agent/pull/523) 尚未完成全票驗收。實作票 [#495](https://github.com/sosodennis/value-investment-agent/issues/495)，parent [#490](https://github.com/sosodennis/value-investment-agent/issues/490)。已發布切片與未完成範圍分別記錄，本紀錄不授予估值資格。
 
-## Apple current 的正式產品切片
+## 顯示已發布結果的新產品驗收
 
-2026-12-02 的整合交付位於 [PR #562](https://github.com/sosodennis/value-investment-agent/pull/562)，前端修正 commit 為 `7ac40188c10453428716236f8687ad9f7ebdbf36`。Service materialization 使用 `3b78c8f556f763c6b53d0c94e73485788cb85ff9`，image 為 `sha256:168fc265647957d844422f9e41e9fd09b427f3c7a491053e1ad3b34b772d726e`。後續 operator、preflight 與前端修改沒有變更該 Service package 或 Core 執行程式。原 source-stage 證據保留原版本。
+使用者於 2026-12-02 核定 `published-statement-serving-v1`，規範見 [canonical 設計](../../fundamental-service/docs/fundamental-enterprise-grade-target-state.md#serve-published-statements-without-rerunning-release-verification)與 [PR #563](https://github.com/sosodennis/value-investment-agent/pull/563)。一般 render、saved GET、reload、focus、初次開啟及切頻讀取保存的已發布結果。完整來源、candidate、parser、resource、replay 與 release 驗證留在 prepare、publish 或明確 audit 作業。舊 per-read 完整重驗的 FAIL 與 verdict 保留原義，不再作新顯示路徑的驗收前置。
+
+Core commit `078fb55bfe4d72cad7afce258f514b6e42a85d60` 移除 saved GET 的 `FiscalArtifactCurrentReader` 及唯一 caller 的 port、factory、export。登入、organization/thread/artifact/run-reference ownership、保存 payload 的 schema/digest consistency 與 fiscal `private, no-store` 保留。此 diff 的獨審 head 為 `ad5761f8`，兩者 tree 相同；未作者 focused 79 PASS，architecture guard 通過。
+
+正式 Core image 為 `sha256:45e6c0c68d99d9095d3e5048f251d48e16ee9d973a5d48a90ed1f6cdf1f84f15`。832 份部署 source files 與該版本相同。僅替換 Core，其他 33 個 running runtimes 的 IDs、images、start times 保持，DB/session、前端及原 Service 沒有重置。
+
+將 Core 的完整重驗依賴刻意設為不可連線，並從容器內確認 connection refused。正式 frontend 24201 的季度及 TTM saved artifact GET 均回傳 200，單次耗時分別為 0.320、0.324 秒。兩份完整金融 graph、provenance、edition、manifest、cutoff、frequency 與原獨立 325 格已核的 `3b78c8f5` 結果完全相同。這是新路徑的顯示觀察，不是原驗證作業的速度比較。未登入回傳 401，錯 thread 回傳 404，均無財務 payload。
+
+真正 IAB 頁面已 reload 原季度 saved URL，顯示八季三表並打開 Q4 Revenue `102466000000`、全年輸入 `416161000000` 及 SEC 原文入口。另重開 TTM saved URL，查到 `478834000000`、實際 364 天與四個季度輸入。完整重驗依賴仍不可用。這是 UI 抽樣，沒有冒稱逐格點擊。完整結果的核對由另存的 API equality 記錄涵蓋。
+
+[正式 saved GET 與 UI 結果](https://github.com/sosodennis/value-investment-agent/issues/495#issuecomment-7332165059)記錄此切片。初次 create、切頻 POST 及 Service 的 published-result reader 尚待完成。其他三案、完整 1300 fiscal 格與 500 annual 格、Q01–Q14、restore、最終獨審、CI 及 main 交付仍未完成，PR #562 保持 Draft。
+
+## Apple current 的原發布與舊讀取設計
+
+
+2026-12-02 的整合交付位於 [PR #562](https://github.com/sosodennis/value-investment-agent/pull/562)，前端修正 commit 為 `7ac40188c10453428716236f8687ad9f7ebdbf36`。Service materialization 使用 `3b78c8f556f763c6b53d0c94e73485788cb85ff9`，image 為 `sha256:168fc265647957d844422f9e41e9fd09b427f3c7a491053e1ad3b34b772d726e`。該階段的 operator、preflight 與前端修改沒有變更 Service package 或 Core 執行程式；Core 的後續變更另見上方新產品驗收。原 source-stage 證據保留原版本。
 
 八份 Apple current 原件沿保留的 `293c` capture 重新執行當前 validation，均為 `complete_matched`、offline、network attempts 0。未重新擷取 SEC，也未改固定預期。八份來源及 candidate、display 已通過未作者審閱。最後一份的 Docker 容量後置檢查曾失聯，原 ERROR 與過時的 UNRUN 保留。追加核對證實原容器身分未變，來源程序確實 exit 0。
 
@@ -24,7 +39,7 @@ Checker 沿用凍結的原文 Decimal 預期。新版本的 325 格金融比較�
 
 正式 workspace 已用 edition `aapl-current-3b78c8f5` 顯示八季及五個 TTM windows 的三表。實際操作包括 Q4 全年減九個月、全年與 YTD 原文輸入、SEC 入口、FX 缺失理由、TTM 四季輸入及季末現金存量。另核 saved URL 重開、同 edition 年度切換及焦點返回。UI 是抽樣操作，325 格的完整核對由獨立 checker 完成，沒有宣稱逐格點擊。
 
-隔離 runtime 已合併為一個非 admin writer 及一個 SELECT-only reader，保留必要簽署身分。已安裝的正常命令不另加逐步人工批准。前端只合併同 identity 在途 GET 的 focus 事件，完成後仍重新檢查 current 與權限。Quarter 的 FY 鏈標記僅在表頭顯示 Q4，原金融 payload 與 evidence 不變。這四檔修正已經未作者審閱，25 項 focused tests、typecheck、ESLint 與 hooks 通過。前端 image 為 `sha256:fa2bb8c324c8c99b51b069dd2d295f4370ecdecb452312b436db8f228dc39530`。
+隔離 runtime 已合併為一個非 admin writer 及一個 SELECT-only reader，保留必要簽署身分。已安裝的正常命令不另加逐步人工批准。當時前端只合併同 identity 在途 GET 的 focus 事件，完成後仍重新檢查 current 與權限；完整 current 重驗要求現已由上方新產品決策取代。Quarter 的 FY 鏈標記僅在表頭顯示 Q4，原金融 payload 與 evidence 不變。這四檔修正已經未作者審閱，25 項 focused tests、typecheck、ESLint 與 hooks 通過。前端 image 為 `sha256:fa2bb8c324c8c99b51b069dd2d295f4370ecdecb452312b436db8f228dc39530`。
 
 修後頁面在 320、390、768、1440px 均無整頁橫向溢出，表格保留局部橫捲。Light、dark、鍵盤 Tab、Escape 及原按鈕焦點返回已實測。真正 200% browser zoom 與 touch 尚未完成，Q13 保持 partial。
 
@@ -73,7 +88,7 @@ Validation artifact 為 `fiscal-original-validation:8b9ee0010f489ee672d64d6949d0
 
 四個正式來源代表另由未參與實作的 reviewer 直接讀取 SGML、DEI、index、ZIP、兩種表示的 raw reports、metadata、action、delivery、current build 與掛載資源，限定來源審閱通過。Reviewer 也獨立對 30 個已完成快照的 1,842 次 observations 直比，全部相符。比較工具的 case/cutoff 與 fixture 完整性 findings 已修正，另一輪獨立審閱以 12 個暫存正反案例核對後通過。
 
-這完成固定 build 的原始來源驗證與 replay 關卡。#521 展示准入、季度與 TTM 推導、release/read、core/artifact、workspace、Q01–Q14 及 main 交付仍待完成。後續 production source build 改變時，依當前 action identity 重新 materialize，不將本次 artifacts 改標新版本。
+這完成固定 build 的原始來源驗證與 replay 關卡。#521 展示准入、季度與 TTM 推導、release/read、core/artifact、workspace、Q01–Q14 及 main 交付仍待完成。新的 prepare/publish 作業依其實際 source executable、policy 與 resource identity 判定受影響的重驗範圍，不將舊 artifacts 改標新版本。Serving build 改變不自動觸發重驗或取消既有已發布結果的顯示資格。
 
 ## 修正與未解關卡
 
