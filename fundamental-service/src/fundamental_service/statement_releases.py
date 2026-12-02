@@ -1,22 +1,18 @@
 from __future__ import annotations
 
-import hashlib
-import json
-from collections.abc import Callable
-from datetime import datetime
 from typing import Final, Literal, Protocol
+from datetime import datetime
 
 from pydantic import Field, model_validator
 
-from .annual_discovery import AnnualFilingV1
 from .annual_statements import project_annual_statements
+from .annual_discovery import AnnualFilingV1
 from .artifact_evidence import (
     EvidenceArtifactReader,
     read_retained_artifact,
     retained_artifact_operation,
 )
 from .automatic_mapping_evidence import AutomaticMappingEvidenceChecks
-from .command_artifacts import EvidenceArtifactStore
 from .contracts import (
     CanonicalFactV1,
     MissingValueV1,
@@ -32,37 +28,36 @@ from .data_releases import (
 )
 from .facts import CanonicalMappingV1, canonical_fact_digest
 from .issuer_classification import IssuerClassificationRequestV1
-from .original_issuer import IssuerOperatingSourceV1
 from .original_preparation import OriginalPreparation
+from .original_issuer import IssuerOperatingSourceV1
 from .registered_statement_rows import (
     primary_statement_scope_evidence,
     require_registered_primary_statement_scope,
     statement_cash_basis,
 )
-from .replay import ArtifactRecordV1
-from .retained_annual_mapping import RetainedAnnualMappingPolicy
 from .serialization import canonical_bytes, sha256_digest
 from .snapshots import ContentAddressedStore
 from .statement_contracts import (
     AnnualStatementsV1,
     DurationStatementPeriodV1,
-    StatementAnnualColumnV1,
     StatementAvailableSourceV1,
-    StatementMissingEvidenceV1,
     StatementProjectionInputV1,
     StatementScopeV1,
+    StatementMissingEvidenceV1,
     StatementUnavailableSourceV1,
+    StatementAnnualColumnV1,
     UnresolvedStatementPeriodV1,
 )
 from .statement_issuer_scope import (
     reproduce_statement_issuer_classification,
     require_statement_issuer_scope,
 )
+from .statement_profiles import annual_statement_profile, statement_executable_digest
+from .retained_annual_mapping import RetainedAnnualMappingPolicy
 from .statement_mapping_evidence import (
     statement_missing_evidence,
     verify_statement_mapping_outcomes,
 )
-from .statement_profiles import annual_statement_profile, statement_executable_digest
 
 STATEMENT_RELEASE_ROLE: Final = "annual-statement-release-input-v1"
 
@@ -168,75 +163,6 @@ def read_statement_release(
             "statement envelope differs from its exact release namespace and profile",
         )
     return envelope
-
-
-def read_published_statement_result(
-    manifest: DataReleaseManifestV1,
-    *,
-    artifacts: EvidenceArtifactStore,
-    check_deadline: Callable[[], object],
-) -> AnnualStatementsV1:
-    """Read the saved annual transport; full membership/replay remains a publication operation."""
-    check_deadline()
-    refs = tuple(
-        ref for ref in manifest.artifact_refs if ref.role == STATEMENT_RELEASE_ROLE
-    )
-    if len(refs) != 1 or refs[0].media_type != "application/json":
-        raise DataReleaseError(
-            "STATEMENT_RELEASE_REQUIRED", "published annual result is unavailable"
-        )
-    reference = refs[0]
-    maximum = 32 * 1024 * 1024
-
-    def before(record: ArtifactRecordV1 | None) -> int:
-        check_deadline()
-        if (
-            record is None
-            or record.content_hash != reference.content_hash
-            or record.status != "valid"
-            or record.retention != "evidence"
-            or record.media_type != reference.media_type
-        ):
-            raise DataReleaseError(
-                "STATEMENT_RELEASE_UNAVAILABLE",
-                "published annual result is missing or withdrawn",
-            )
-        return maximum
-
-    record, raw = artifacts.read_bounded_checked(reference.artifact_id, before=before)
-    if len(raw) > maximum or hashlib.sha256(raw).hexdigest() != reference.content_hash:
-        raise DataReleaseError(
-            "STATEMENT_RELEASE_ENVELOPE_INVALID", "published annual result bytes differ"
-        )
-    try:
-        fields = json.loads(raw)
-        if fields["protocol"] != STATEMENT_RELEASE_ROLE:
-            raise ValueError("annual publication purpose differs")
-        result = AnnualStatementsV1.model_validate_json(
-            canonical_bytes(fields["statements"])
-        )
-    except (ValueError, KeyError, TypeError) as error:
-        raise DataReleaseError(
-            "STATEMENT_RELEASE_ENVELOPE_INVALID", "published annual result is invalid"
-        ) from error
-    if (
-        manifest.profile_id
-        != statement_release_namespace(
-            result.scope, result.cutoff_at, result.profile.digest
-        )
-        or manifest.quality_profile_digest != result.profile.digest
-    ):
-        raise DataReleaseError(
-            "STATEMENT_RELEASE_CONTEXT_MISMATCH",
-            "published annual result binding differs",
-        )
-    if artifacts.get(reference.artifact_id) != record:
-        raise DataReleaseError(
-            "STATEMENT_RELEASE_UNAVAILABLE",
-            "published annual result changed during read",
-        )
-    check_deadline()
-    return result
 
 
 class StatementSnapshotReader(Protocol):

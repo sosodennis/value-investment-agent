@@ -503,7 +503,7 @@ def test_runtime_without_fiscal_configuration_preserves_annual_owner(
 
 
 @pytest.mark.parametrize("configured_reader", [False, True])
-def test_serving_runtime_initializes_build_only_for_configured_fiscal_reader(
+def test_statement_serving_does_not_initialize_parser_build(
     sec_resources: tuple[str, str],
     runtime_metadata: list[PostgresMetadataStore],
     monkeypatch: pytest.MonkeyPatch,
@@ -538,8 +538,7 @@ def test_serving_runtime_initializes_build_only_for_configured_fiscal_reader(
     monkeypatch.setattr(metadata, "publish_policy", lambda *args, **kwargs: None)
     with TestClient(app) as client:
         assert client.get("/livez").status_code == 200
-        assert bool(builds) is configured_reader
-        assert len(builds) <= 1
+        assert not builds
     assert not app.state.accepting_requests
 
 

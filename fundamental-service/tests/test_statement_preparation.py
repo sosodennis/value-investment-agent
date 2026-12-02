@@ -42,6 +42,7 @@ def operator_case(tmp_path, monkeypatch):
     manifests, verifications = {}, {}
     metadata = SimpleNamespace(
         get_data_release_manifest=lambda digest: manifests.get(digest),
+        get_published_data_release_manifest=lambda digest: manifests.get(digest),
         get_data_release_verification=lambda digest: verifications.get(digest),
         get_mapping=options["mappings"].get_mapping,
         publish_data_release_candidate=lambda manifest, verification: (

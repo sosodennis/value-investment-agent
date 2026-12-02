@@ -142,9 +142,7 @@ from ..statement_contracts import (
     AnnualStatementsReadRequestV1,
     AnnualStatementsReadResponseV1,
 )
-from ..statement_releases import (
-    read_published_statement_result,
-)
+from ..statement_published import read_published_statement_result
 from ..snapshots import (
     ContentAddressedStore,
     SnapshotError,

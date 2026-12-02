@@ -42,10 +42,8 @@ from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import SnapshotError
 from fundamental_service.statement_contracts import AnnualStatementsV1
 from fundamental_service.statement_profiles import annual_statement_profile
-from fundamental_service.statement_releases import (
-    read_published_statement_result,
-    statement_release_namespace,
-)
+from fundamental_service.statement_published import read_published_statement_result
+from fundamental_service.statement_releases import statement_release_namespace
 from fundamental_service.testsupport import (
     TEST_SERVICE_TOKEN,
     auth_headers,
