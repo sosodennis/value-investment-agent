@@ -802,3 +802,312 @@ def test_configured_preparer_separates_closure_writer_from_read_only_content(
     with pytest.raises(SnapshotError) as refused:
         configured.content.put(b"reader must not publish", media_type="text/plain")
     assert refused.value.code == "READ_ONLY_STORAGE"
+
+
+def retained_order(order, reference):
+    from fundamental_service.fiscal_source_producer_contracts import (
+        FiscalRetainedProducerOrderV2,
+    )
+
+    return FiscalRetainedProducerOrderV2.model_validate(
+        {
+            **{
+                key: value
+                for key, value in order.model_dump().items()
+                if key
+                not in {
+                    "protocol",
+                    "source_request",
+                    "preparation_ref",
+                    "witness_ref",
+                    "security_id",
+                    "expected_head",
+                }
+            },
+            "order_id": "prepare-retained-ref",
+            "selected_ref": reference.model_dump(mode="json"),
+        }
+    )
+
+
+def test_current_retained_ref_prepares_without_source_execution(preparer, monkeypatch):
+    runtime, capture_order, env, source = preparer
+    evidence, publication = runtime.sources.execute(
+        capture_order.source_request, deadline_at=deadline()
+    )
+    selected = producer_reference(publication.artifact, "fiscal-original-validation")
+    order = retained_order(capture_order, selected)
+    path = runtime.installation.orders_directory / (order.order_id + ".json")
+    path.write_bytes(canonical_bytes(order))
+    path.chmod(0o600)
+    monkeypatch.setattr(
+        runtime.sources,
+        "execute",
+        lambda *args, **kwargs: pytest.fail("retained ref must not execute parser"),
+    )
+    prepared = runtime.run(order.order_id, deadline_at=deadline())
+    signed = read_source_preparation(
+        FiscalArtifactRead(env.store, lambda: 60), prepared
+    )
+    assert signed.preparation.mode == "retained_then_replayed"
+    assert signed.preparation.execution.source_validation_ref == selected
+    assert selected in signed.preparation.consumed_refs
+    assert signed.preparation.request == evidence.request.selection
+    assert signed.preparation.source_content_refs
+    assert runtime.run(order.order_id, deadline_at=deadline()) == prepared
+    assert source.calls == 1
+
+
+def test_retained_order_preserves_v1_bytes_and_rejects_capture_or_classifier_fields(
+    tmp_path,
+):
+    from pydantic import ValidationError
+    from fundamental_service.fiscal_source_producer_contracts import (
+        PRODUCER_ORDER,
+        FiscalRetainedProducerOrderV2,
+    )
+    from fundamental_service.history_recovery_contracts import FiscalIssuanceContextV1
+    from fundamental_service.data_releases import ArtifactRefV1
+
+    now = datetime.now(UTC)
+    ref = ArtifactRefV1(
+        role="fiscal-original-validation",
+        artifact_id="source-one",
+        content_hash="a" * 64,
+        media_type="application/json",
+    )
+    order = FiscalRetainedProducerOrderV2(
+        order_id="retained-one",
+        audience="preparer",
+        authority_id="preparer",
+        deployment_digest="b" * 64,
+        executable_digest="c" * 64,
+        issuance=FiscalIssuanceContextV1(
+            origin_id="00000000-0000-0000-0000-000000000001"
+        ),
+        selected_ref=ref,
+        valid_from=now,
+        expires_at=now + timedelta(minutes=1),
+    )
+    assert PRODUCER_ORDER.validate_json(canonical_bytes(order)) == order
+    for field, value in [
+        ("source_request", None),
+        ("role", "classifier"),
+        ("preparation_ref", ref.model_dump(mode="json")),
+    ]:
+        with pytest.raises(ValidationError):
+            PRODUCER_ORDER.validate_python({**order.model_dump(), field: value})
+    for field, value in [("role", "wrong-role"), ("media_type", "text/html")]:
+        with pytest.raises(ValidationError):
+            PRODUCER_ORDER.validate_python(
+                {
+                    **order.model_dump(),
+                    "selected_ref": {**ref.model_dump(mode="json"), field: value},
+                }
+            )
+    legacy = FiscalProducerOrderV1(
+        order_id="classify-one",
+        role="classifier",
+        audience="classifier",
+        authority_id="classifier",
+        deployment_digest="b" * 64,
+        executable_digest="c" * 64,
+        issuance=order.issuance,
+        preparation_ref=ref,
+        witness_ref=ref,
+        valid_from=now,
+        expires_at=now + timedelta(minutes=1),
+    )
+    raw = canonical_bytes(legacy)
+    assert isinstance(PRODUCER_ORDER.validate_json(raw), FiscalProducerOrderV1)
+    assert canonical_bytes(PRODUCER_ORDER.validate_json(raw)) == raw
+
+
+@pytest.mark.parametrize(
+    "failure", [None, "v1-capture", "hash", "not-current", "not-refused"]
+)
+def test_retained_ref_job_reads_real_closure_and_signs_without_parser(
+    tmp_path, monkeypatch, failure
+):
+    from types import SimpleNamespace
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from fundamental_service.data_releases import ArtifactRefV1
+    from fundamental_service.fiscal_source_producer_contracts import (
+        FiscalProducerInvocationV1,
+        FiscalRetainedProducerOrderV2,
+    )
+    from fundamental_service.fiscal_source_producer_runtime import _ProducerJob
+    from fundamental_service.history_recovery_contracts import FiscalIssuanceContextV1
+
+    harness = DiscoveryHarness(tmp_path)
+    discovery, publication = harness.publish()
+    source = CountedSyntheticSource(harness, blocked=failure != "not-refused")
+    closure = _closure(harness, source)
+    evidence, publication = closure.execute(
+        _selection(discovery, publication), deadline_at=harness.deadline
+    )
+    selected = producer_reference(publication.artifact, "fiscal-original-validation")
+    if failure == "hash":
+        selected = selected.model_copy(update={"content_hash": "f" * 64})
+    now = datetime.now(UTC)
+    order = FiscalRetainedProducerOrderV2(
+        order_id="retained-test",
+        audience="preparer",
+        authority_id="preparer",
+        deployment_digest="b" * 64,
+        executable_digest="c" * 64,
+        issuance=FiscalIssuanceContextV1(
+            origin_id="00000000-0000-0000-0000-000000000001"
+        ),
+        selected_ref=selected,
+        valid_from=now - timedelta(seconds=1),
+        expires_at=now + timedelta(minutes=1),
+    )
+    if failure == "v1-capture":
+        order = FiscalProducerOrderV1.model_validate(
+            {
+                **{
+                    key: value
+                    for key, value in order.model_dump().items()
+                    if key not in {"protocol", "selected_ref"}
+                },
+                "source_request": evidence.request.selection.model_dump(mode="json"),
+            }
+        )
+    key = Ed25519PrivateKey.generate()
+    job = object.__new__(_ProducerJob)
+    job.order = order
+    job.deadline_at = harness.deadline
+    job.prefix = "retained-test-job"
+    job.invocation = None
+    identity = SimpleNamespace(
+        authority_id="preparer",
+        principal_id="preparer",
+        principal_kind="machine",
+        key_id="d" * 64,
+    )
+    job.authority = SimpleNamespace(
+        grant=SimpleNamespace(identity=identity),
+        grant_ref=ArtifactRefV1(
+            role="authority",
+            artifact_id="grant",
+            content_hash="e" * 64,
+            media_type="application/json",
+        ),
+    )
+    job.runtime = SimpleNamespace(
+        sources=closure,
+        artifacts=harness.artifacts,
+        content=harness.content,
+        _key=lambda _: key,
+    )
+    job.live = lambda: None
+
+    def read(suffix):
+        try:
+            return harness.artifacts.read(job.prefix + suffix)
+        except SnapshotError:
+            return None
+
+    def retain(suffix, body, role="fiscal-source-producer-dependency-v1"):
+        publication = harness.artifacts.put_bytes_with_receipt(
+            job.prefix + suffix,
+            canonical_bytes(body),
+            (),
+            media_type="application/json",
+        )
+        return producer_reference(publication.artifact, role)
+
+    def start():
+        order_ref = retain(
+            ":order",
+            order,
+            "fiscal-source-producer-order-v1"
+            if failure == "v1-capture"
+            else "fiscal-source-producer-order-v2",
+        )
+        job.invocation = FiscalProducerInvocationV1(
+            order_ref=order_ref,
+            attempt_id="attempt-one",
+            executable_digest=order.executable_digest,
+            installation_digest="a" * 64,
+            deployment_digest=order.deployment_digest,
+            issuance=order.issuance,
+            started_at=datetime.now(UTC),
+        )
+        return retain(
+            ":invocation", job.invocation, "fiscal-source-producer-invocation-v1"
+        )
+
+    job.read, job.retain, job.start = read, retain, start
+    if failure != "v1-capture":
+        monkeypatch.setattr(
+            closure,
+            "execute",
+            lambda *args, **kwargs: pytest.fail(
+                "must not execute current parser again"
+            ),
+        )
+    if failure == "not-current":
+        source.current_runtime_digest = "4" * 64
+    if failure not in {None, "v1-capture"}:
+        from fundamental_service.data_releases import DataReleaseError
+
+        with pytest.raises((SnapshotError, DataReleaseError)) as refused:
+            job.prepare()
+        assert refused.value.code in {
+            "ARTIFACT_EVIDENCE_INVALID",
+            "FISCAL_RUNTIME_PIN_MISMATCH",
+            "FISCAL_SOURCE_PRODUCER_INVALID",
+            "SYNTHETIC_BUILD_CHANGED",
+        }
+        assert read(":preparation") is None
+        return
+    prepared = job.prepare()
+    signed = read_source_preparation(
+        FiscalArtifactRead(harness.artifacts, lambda: 60), prepared
+    )
+    key.public_key().verify(bytes.fromhex(signed.signature), signed.signing_bytes())
+    assert signed.preparation.execution.source_validation_ref == selected
+    assert signed.preparation.request == evidence.request.selection
+    assert signed.preparation.mode == "retained_then_replayed"
+    assert selected in signed.preparation.consumed_refs
+    assert signed.preparation.execution.started_at >= now
+    assert (
+        signed.preparation.execution.completed_at
+        >= signed.preparation.execution.started_at
+    )
+    assert source.calls == 1
+    assert job.prepare() == prepared
+    for field in ("request",) if failure == "v1-capture" else ("request", "source_ref"):
+        preparation = signed.preparation
+        if field == "request":
+            preparation = preparation.model_copy(
+                update={
+                    "request": preparation.request.model_copy(
+                        update={"accession_number": "0000320193-25-000001"}
+                    )
+                }
+            )
+        else:
+            preparation = preparation.model_copy(
+                update={
+                    "execution": preparation.execution.model_copy(
+                        update={
+                            "source_validation_ref": selected.model_copy(
+                                update={"content_hash": "0" * 64}
+                            )
+                        }
+                    )
+                }
+            )
+        tampered = signed.model_copy(update={"preparation": preparation})
+        ref = retain(
+            ":tampered-" + field, tampered, "fiscal-source-preparation-execution-v2"
+        )
+        with pytest.raises(
+            SnapshotError, match="actual source invocation|exact source closure"
+        ):
+            read_source_preparation(
+                FiscalArtifactRead(harness.artifacts, lambda: 60), ref
+            )

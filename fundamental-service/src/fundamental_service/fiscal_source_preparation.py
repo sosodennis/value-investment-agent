@@ -25,7 +25,10 @@ from .fiscal_source_producer_contracts import (
     FiscalAccountingAccreditationV1,
     FiscalClassifierReviewExecutionV2,
     FiscalProducerInvocationV1,
+    FiscalProducerOrder,
     FiscalProducerOrderV1,
+    FiscalRetainedProducerOrderV2,
+    PRODUCER_ORDER,
     SignedFiscalSourcePreparationExecutionV2,
 )
 from .serialization import canonical_bytes, sha256_digest
@@ -165,14 +168,25 @@ def read_producer_invocation(
     ref: ArtifactRefV1,
     *,
     role: str,
-) -> tuple[FiscalProducerInvocationV1, FiscalProducerOrderV1]:
+) -> tuple[FiscalProducerInvocationV1, FiscalProducerOrder]:
     raw = _body(reader, ref, "fiscal-source-producer-invocation-v1")
     invocation = FiscalProducerInvocationV1.model_validate_json(raw)
-    order_raw = _body(reader, invocation.order_ref, "fiscal-source-producer-order-v1")
-    order = FiscalProducerOrderV1.model_validate_json(order_raw)
+    if invocation.order_ref.role not in {
+        "fiscal-source-producer-order-v1",
+        "fiscal-source-producer-order-v2",
+    }:
+        raise producer_invalid("producer order reference role differs")
+    order_raw = _body(reader, invocation.order_ref, invocation.order_ref.role)
+    order = PRODUCER_ORDER.validate_json(order_raw)
     if (
         canonical_bytes(invocation) != raw
         or canonical_bytes(order) != order_raw
+        or invocation.order_ref.role
+        != (
+            "fiscal-source-producer-order-v2"
+            if isinstance(order, FiscalRetainedProducerOrderV2)
+            else "fiscal-source-producer-order-v1"
+        )
         or order.role != role
         or invocation.executable_digest != order.executable_digest
         or invocation.deployment_digest != order.deployment_digest
@@ -196,7 +210,12 @@ def read_source_preparation(
         reader, preparation.invocation_ref, role="source_preparer"
     )
     if (
-        order.source_request != preparation.request
+        (
+            execution.source_validation_ref != order.selected_ref
+            or preparation.mode != "retained_then_replayed"
+            if isinstance(order, FiscalRetainedProducerOrderV2)
+            else order.source_request != preparation.request
+        )
         or order.authority_id != execution.authority_id
         or invocation.issuance != execution.issuance
         or invocation.started_at != execution.started_at
@@ -214,6 +233,7 @@ def read_source_preparation(
     if (
         canonical_bytes(evidence.model_dump(mode="json")) != source_raw
         or source_content_references(evidence) != preparation.source_content_refs
+        or preparation.request != evidence.request.selection
     ):
         raise producer_invalid(
             "preparation source content differs from exact source closure"
@@ -319,7 +339,9 @@ class FiscalSourceProducerEvidenceVerifier:
             reader, prep.invocation_ref, role="source_preparer"
         )
         if (
-            invocation.executable_digest != accreditation.classifier_executable_digest
+            not isinstance(order, FiscalProducerOrderV1)
+            or invocation.executable_digest
+            != accreditation.classifier_executable_digest
             or invocation.issuance != execution.issuance
             or invocation.started_at != execution.started_at
             or invocation.attempt_id != execution.execution_id

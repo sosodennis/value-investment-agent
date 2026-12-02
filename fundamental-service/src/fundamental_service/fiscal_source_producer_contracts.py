@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal, TypeAlias
 
-from pydantic import AwareDatetime, ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, ConfigDict, Field, TypeAdapter, model_validator
 
 from .contracts import StrictModel
 from .data_releases import ArtifactRefV1
@@ -72,6 +72,41 @@ class FiscalProducerOrderV1(_ProducerModel):
         ):
             raise ValueError("producer order requires an exact role selection")
         return self
+
+
+class FiscalRetainedProducerOrderV2(_ProducerModel):
+    protocol: Literal["fundamental.fiscal-source-producer-order.v2"] = (
+        "fundamental.fiscal-source-producer-order.v2"
+    )
+    order_id: str = Field(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$")
+    role: Literal["source_preparer"] = "source_preparer"
+    audience: Identity
+    authority_id: Identity
+    deployment_digest: Digest
+    executable_digest: Digest
+    issuance: FiscalIssuanceContextV1
+    selected_ref: ArtifactRefV1
+    valid_from: AwareDatetime
+    expires_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def exact_selection(self) -> FiscalRetainedProducerOrderV2:
+        if (
+            self.valid_from >= self.expires_at
+            or self.selected_ref.role != "fiscal-original-validation"
+            or self.selected_ref.media_type != "application/json"
+        ):
+            raise ValueError(
+                "retained preparer requires an exact source validation ref"
+            )
+        return self
+
+
+FiscalProducerOrder: TypeAlias = FiscalProducerOrderV1 | FiscalRetainedProducerOrderV2
+ProducerOrderWire: TypeAlias = Annotated[
+    FiscalProducerOrder, Field(discriminator="protocol")
+]
+PRODUCER_ORDER: TypeAdapter[FiscalProducerOrder] = TypeAdapter(ProducerOrderWire)
 
 
 class FiscalProducerInvocationV1(_ProducerModel):

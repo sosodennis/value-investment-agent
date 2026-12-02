@@ -74,7 +74,10 @@ from .fiscal_source_producer_contracts import (
     FiscalAccountingRefusalExecutionV1,
     FiscalClassifierReviewExecutionV2,
     FiscalProducerInvocationV1,
+    FiscalProducerOrder,
     FiscalProducerOrderV1,
+    FiscalRetainedProducerOrderV2,
+    PRODUCER_ORDER,
     FiscalSourcePreparationExecutionV2,
     SignedFiscalSourcePreparationExecutionV2,
 )
@@ -189,7 +192,7 @@ class FiscalSourceProducerInstallationV1(StrictModel):
 
 class _Intent(StrictModel):
     model_config = ConfigDict(frozen=True)
-    order: FiscalProducerOrderV1
+    order: FiscalProducerOrder
     installation_digest: str
 
 
@@ -347,7 +350,7 @@ class FiscalSourceProducerRuntime:
             raise producer_invalid("producer authority roster is not canonical")
         return deployment
 
-    def _order(self, identity: str) -> FiscalProducerOrderV1:
+    def _order(self, identity: str) -> FiscalProducerOrder:
         if _ID.fullmatch(identity) is None:
             raise producer_invalid("producer order identifier is invalid")
         raw = _protected(
@@ -355,7 +358,7 @@ class FiscalSourceProducerRuntime:
             owner=self.installation.deployment_uid,
         )
         try:
-            result = FiscalProducerOrderV1.model_validate_json(raw)
+            result = PRODUCER_ORDER.validate_json(raw)
         except ValueError as error:
             raise producer_invalid("producer order failed typed decoding") from error
         if canonical_bytes(result) != raw or result.order_id != identity:
@@ -389,7 +392,7 @@ class FiscalSourceProducerRuntime:
 
     def _require(
         self,
-        order: FiscalProducerOrderV1,
+        order: FiscalProducerOrder,
         lease: IngestionLockLease,
         generation: str,
         deadline_at: datetime,
@@ -542,7 +545,7 @@ class _ProducerJob:
     def __init__(
         self,
         runtime: FiscalSourceProducerRuntime,
-        order: FiscalProducerOrderV1,
+        order: FiscalProducerOrder,
         lease: IngestionLockLease,
         generation: str,
         authority: CurrentFiscalAuthorityV1,
@@ -625,7 +628,11 @@ class _ProducerJob:
     def start(self) -> ArtifactRefV1:
         self.live()
         order_ref = self.retain(
-            ":order", self.order, role="fiscal-source-producer-order-v1"
+            ":order",
+            self.order,
+            role="fiscal-source-producer-order-v2"
+            if isinstance(self.order, FiscalRetainedProducerOrderV2)
+            else "fiscal-source-producer-order-v1",
         )
         self.invocation = FiscalProducerInvocationV1(
             order_ref=order_ref,
@@ -720,23 +727,49 @@ class _ProducerJob:
                 "preparation signing outcome is unknown",
             )
         invocation_ref = self.start()
-        if self.order.source_request is None or self.invocation is None:
-            raise producer_invalid("source preparer requires a source-only request")
-        evidence, publication = self.runtime.sources.execute(
-            self.order.source_request, deadline_at=self.deadline_at
-        )
-        replay = self.runtime.sources.read_with_metadata(
-            evidence.artifact_id, deadline_at=self.deadline_at
-        )
+        if self.invocation is None:
+            raise producer_invalid("source preparer requires an actual invocation")
+        mode: Literal["captured_then_replayed", "retained_then_replayed"]
+        if isinstance(self.order, FiscalRetainedProducerOrderV2):
+            source_ref = self.order.selected_ref
+            source_raw = read_retained_artifact(
+                FiscalArtifactRead(
+                    self.runtime.artifacts, partial(_budget, self.deadline_at)
+                ),
+                source_ref,
+            )
+            if hashlib.sha256(source_raw).hexdigest() != source_ref.content_hash:
+                raise producer_invalid("selected source bytes differ from exact hash")
+            replay = self.runtime.sources.read_with_metadata(
+                source_ref.artifact_id, deadline_at=self.deadline_at
+            )
+            evidence = replay.evidence
+            if canonical_bytes(evidence.model_dump(mode="json")) != source_raw:
+                raise producer_invalid("selected source differs from replayed evidence")
+            mode = "retained_then_replayed"
+        else:
+            if self.order.source_request is None:
+                raise producer_invalid("source preparer requires a source-only request")
+            evidence, publication = self.runtime.sources.execute(
+                self.order.source_request, deadline_at=self.deadline_at
+            )
+            replay = self.runtime.sources.read_with_metadata(
+                evidence.artifact_id, deadline_at=self.deadline_at
+            )
+            source_ref = producer_reference(
+                publication.artifact, "fiscal-original-validation"
+            )
+            mode = (
+                "captured_then_replayed"
+                if publication.wrote
+                else "retained_then_replayed"
+            )
         if replay.evidence != evidence or not isinstance(
             evidence.outcome, FiscalValidationCompleteRefusedV1
         ):
             raise producer_invalid(
                 "preparation requires exact replayed raw-refused source"
             )
-        source_ref = producer_reference(
-            publication.artifact, "fiscal-original-validation"
-        )
         consumed = tuple(
             producer_reference(record, "fiscal-source-dependency-v1")
             for _, record in replay.records
@@ -777,10 +810,8 @@ class _ProducerJob:
             preparation=FiscalSourcePreparationExecutionV2(
                 execution=execution,
                 invocation_ref=invocation_ref,
-                request=self.order.source_request,
-                mode="captured_then_replayed"
-                if publication.wrote
-                else "retained_then_replayed",
+                request=evidence.request.selection,
+                mode=mode,
                 consumed_refs=consumed,
                 source_content_refs=content_refs,
             ),
@@ -802,7 +833,12 @@ class _ProducerJob:
         execution = signed.preparation.execution
         if (
             execution.issuance != self.order.issuance
-            or signed.preparation.request != self.order.source_request
+            or (
+                execution.source_validation_ref != self.order.selected_ref
+                or signed.preparation.mode != "retained_then_replayed"
+                if isinstance(self.order, FiscalRetainedProducerOrderV2)
+                else signed.preparation.request != self.order.source_request
+            )
             or execution.authority_grant_ref != self.authority.grant_ref
             or not self.order.valid_from
             <= execution.started_at
@@ -833,6 +869,7 @@ class _ProducerJob:
             or execution.source_binding_digest
             != sha256_digest(replay.evidence.model_dump(mode="json"))
             or execution.runtime != replay.evidence.outcome.runtime
+            or signed.preparation.request != replay.evidence.request.selection
         ):
             raise producer_invalid("source preparation replay changed")
         if (
@@ -848,6 +885,8 @@ class _ProducerJob:
         reader.check_current()
 
     def classify(self) -> FiscalClassificationPublicationV2 | ArtifactRefV1:
+        if not isinstance(self.order, FiscalProducerOrderV1):
+            raise producer_invalid("retained preparer order cannot classify")
         if (
             self.order.preparation_ref is None
             or self.order.witness_ref is None
