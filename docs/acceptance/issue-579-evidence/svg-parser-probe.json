@@ -1,0 +1,1 @@
+{"baseline":{"version":"16.4.3","detected":"image/avif"},"candidate":{"version":"16.4.6","detected":"image/svg+xml"},"input":"vendor-regression SVG with XML ftypavif comment","status":"PASS"}

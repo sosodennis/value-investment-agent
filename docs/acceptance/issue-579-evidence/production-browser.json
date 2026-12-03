@@ -1,0 +1,87 @@
+{
+  "status": "PASS",
+  "run_id": "d3d594bb-a2ae-4dc6-a085-50c37d6a4309",
+  "browser": "Chromium 156.0.8078.4",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "frontend_url": "http://127.0.0.1:43579",
+  "backend_url": "http://127.0.0.1:48579",
+  "commit": "d3ccc72d5334149c4baa9847f99fed6890dca48c",
+  "image_id": "sha256:e092198d9b26706e5e19d2a684bae102f4f6696b266e424bab57836f17445c86",
+  "checks": [
+    {
+      "check": "independent-backend-fixtures",
+      "status": "PASS",
+      "distinct_users": true,
+      "distinct_organizations": true
+    },
+    {
+      "check": "anonymous-me-refused",
+      "status": "PASS",
+      "http_status": 401
+    },
+    {
+      "check": "ui-login-exact-identity-and-cookie-privacy",
+      "status": "PASS",
+      "fixture": "alice",
+      "workspace_rendered": true
+    },
+    {
+      "check": "ui-login-exact-identity-and-cookie-privacy",
+      "status": "PASS",
+      "fixture": "bob",
+      "workspace_rendered": true
+    },
+    {
+      "check": "alternating-browser-sessions-retain-exact-identity",
+      "status": "PASS"
+    },
+    {
+      "check": "organization-ui-and-own-list",
+      "status": "PASS",
+      "http_status": 200,
+      "matches_fixture": true
+    },
+    {
+      "check": "cross-organization-resource-refused",
+      "status": "PASS",
+      "http_status": 404,
+      "code": "resource_not_found"
+    },
+    {
+      "check": "missing-and-incorrect-csrf-refused",
+      "status": "PASS",
+      "http_status": 403
+    },
+    {
+      "check": "valid-csrf-organization-selection",
+      "status": "PASS",
+      "http_status": 200
+    },
+    {
+      "check": "existing-public-svg-endpoint-pass-through-safeguards",
+      "status": "PASS",
+      "http_status": 200,
+      "attachment": true,
+      "sandbox_csp": true
+    },
+    {
+      "check": "image-disallowed-remote-and-local-origins-refused",
+      "status": "PASS",
+      "http_status": 400
+    },
+    {
+      "check": "ui-logout-invalidates-session-and-replay-preserves-other-user",
+      "status": "PASS",
+      "logout_status": 204,
+      "expired_me_status": 401,
+      "other_user_status": 200
+    },
+    {
+      "check": "browser-no-unhandled-page-errors",
+      "status": "PASS"
+    }
+  ]
+}
