@@ -43,6 +43,7 @@ export function projectAnnualStatements({ response, reference, threadId, company
             cells: row.cells.map((cell) => {
                 const column = table.columns.find((item) => item.period_id === cell.period_id);
                 const base: EvidenceSelection = {
+                    category: 'fact', frequency: 'annual',
                     ...identity, id: `${reference?.artifact_id ?? statement.statement_id}:statement:${cell.cell_id}`,
                     title: `${row.definition.label} · ${column?.fiscal_label ?? cell.period_id}`,
                     cellId: cell.cell_id, rowId: cell.row_id, periodId: cell.period_id,

@@ -183,6 +183,7 @@ function amount(raw: string | null | undefined, currency: string, basis: ExactAm
     return {
         ...exactNumber(raw), currency, basis,
         evidence: {
+            category: scope === 'base' ? 'node' : 'scenario',
             id: evidenceKey(identity, 'result', `${scope}:${result.result_hash}:${basis}`), title,
             value: raw, displayValue: formatReportNumber(raw, semantic), unit: `${currency}${basis === 'per-share' ? ' / share' : ''}`,
             formula: node?.formula, inputs: node?.inputs, period: result.valuation_timestamp,
@@ -232,6 +233,7 @@ function factModel(fact: Fact, snapshotId: string, snapshotDigest: string, ident
         unit: fact.unit, scale: fact.scale, currency: fact.currency ?? null,
         dimensions: fact.context.dimensions, quality: fact.quality, issueCodes: fact.issue_codes,
         evidence: {
+            category: 'fact',
             id: evidenceKey(identity, 'fact', fact.fact_id), title: `Service fact · ${label}`,
             value: rawValue, displayValue: formatReportDatum(value), period, source: `${fact.source.source_role} · ${fact.source.source_url}`,
             sourceUrl: fact.source.source_url, dataQuality: fact.quality, ...evidenceIdentity(identity),
@@ -265,6 +267,7 @@ function calculationModel(result: Calculation, currency: string, identity: Funda
                 semantic: nodeNumberSemantic(node.node_id, node.unit, currency),
                 unit: node.unit, formula: node.formula, inputs: node.inputs,
                 evidence: {
+                    category: scope === 'base' ? 'node' : 'scenario',
                     id: evidenceKey(identity, 'node', `${scope}:${result.result_hash}:${node.node_id}`), title: `Calculation · ${node.node_id}`,
                     value: node.value ?? 'Unavailable', unit: node.unit,
                     displayValue: node.value == null ? 'Unavailable' : formatReportNumber(node.value, nodeNumberSemantic(node.node_id, node.unit, currency)),
@@ -323,6 +326,7 @@ function preparationSummary(preparation: Contracts['FundamentalValuationPreparat
                 path: item.path, value: exactNumber(item.value), semantic: assumptionNumberSemantic(item.path, currency), method: item.method, editable: item.editable,
                 isManual, originalPreparationDigest: item.manual_provenance?.automatic_preparation_digest ?? null, revisionLabel, formula: item.formula,
                 evidence: {
+                    category: 'assumption',
                     id: evidenceKey(identity, 'assumption', `${item.path}:${index}`), title: `${revisionLabel ?? 'Assumption'} · ${item.path}`,
                     value: item.value, displayValue: formatReportNumber(item.value, assumptionNumberSemantic(item.path, currency)), formula: item.formula,
                     source: item.manual_provenance?.forward_reference?.source_url ?? item.source_refs.join(', '),
@@ -344,6 +348,7 @@ function preparationSummary(preparation: Contracts['FundamentalValuationPreparat
                 id: metric.metric_id, year: metric.fiscal_year, value: exactNumber(metric.value), semantic,
                 unit: metric.unit, periodEnd: metric.period_end, formula: metric.formula, factIds: metric.fact_ids,
                 evidence: {
+                    category: 'node',
                     id: evidenceKey(identity, 'historical-metric', `${metric.metric_id}:${metric.fiscal_year}:${index}`),
                     title: `Historical metric · ${metric.metric_id} · FY${metric.fiscal_year}`,
                     value: metric.value, displayValue: formatReportNumber(metric.value, semantic), unit: metric.unit,
@@ -402,6 +407,7 @@ export function projectFundamentalReport({ artifact, reference, threadId = null,
                         const aliasOf = result.quantile_basis != null && result.quantile_contract?.bear === 'p05' && result.quantile_contract?.base === 'p50' && result.quantile_contract?.bull === 'p95'
                             && target && result.quantiles?.[target] === raw ? target : null;
                         const evidence: EvidenceSelection = {
+                            category: 'other',
                             id: evidenceKey(identity, 'quantile', label), title: `Model quantile · ${label}`,
                             value: raw, displayValue: formatReportNumber(raw, { kind: 'per-share', currency }), unit: `${currency} / share`, dataQuality: result.status, period: result.base.valuation_timestamp,
                             source: result.artifact_references.map((item) => `${item.artifact_type} · ${item.artifact_id}`).join(', '),

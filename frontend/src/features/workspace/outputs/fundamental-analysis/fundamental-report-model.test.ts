@@ -39,6 +39,11 @@ describe('Fundamental report projection', () => {
         const report = project(source);
         if (report.kind !== 'valuation' || report.uncertainty.kind !== 'provided') throw new Error('Expected valuation.');
         expect(report.base.perShare?.evidence).toMatchObject({ value: '25.1234567890123456789', displayValue: 'USD 25.12 / share', inputDigest: baseDigest, resultHash: baseHash });
+        expect(report.base.nodes.every((node) => node.evidence.category === 'node')).toBe(true);
+        expect(report.facts.every((fact) => fact.evidence.category === 'fact')).toBe(true);
+        expect(report.preparationSummary?.assumptions[0]?.evidence.category).toBe('assumption');
+        expect(report.uncertainty.scenarios[0]?.nodes.every((node) => node.evidence.category === 'scenario')).toBe(true);
+        expect(report.uncertainty.scenarios[0]?.perShare?.evidence.category).toBe('scenario');
         expect(report.uncertainty.scenarios[0]?.perShare?.evidence).toMatchObject({ title: 'Service scenario 1 per share', inputDigest: rootDigest, resultHash: rootHash });
         expect(report.base.perShare?.evidence.id).not.toBe(report.uncertainty.scenarios[0]?.perShare?.evidence.id);
         expect(report.preparationSummary?.assumptions[0]?.originalPreparationDigest).toBe(baseDigest);

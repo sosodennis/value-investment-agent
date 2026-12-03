@@ -38,6 +38,7 @@ export function projectFiscalStatements({ saved, reference, threadId }: {
         return references ? [{ id: id(parent.node_id), label: `${labels[parent.row_id] ?? parent.row_id} · ${parent.frequency} · ${fiscalPeriodText(parent.period)}`, relationship: 'parent' }] : [];
     });
     const nodeItems: EvidenceSelection[] = graph.nodes.map((node) => ({
+        category: 'node', frequency: request.frequency,
         ...identity, id: id(node.node_id), title: `${labels[node.row_id] ?? node.row_id} · ${node.frequency} · ${fiscalPeriodText(node.period)}`,
         value: node.value ?? `${node.availability} · ${node.reason_code ?? 'No reason supplied'}`,
         ...(node.value === null ? {} : { displayValue: formatReportNumber(node.value, { kind: 'money', currency: binding.scope.currency }) }),
@@ -67,6 +68,7 @@ export function projectFiscalStatements({ saved, reference, threadId }: {
             : observation.period.kind === 'unsupported_duration' ? `${observation.period.start} to ${observation.period.end} · ${observation.period.reason}`
                 : fiscalPeriodText(observation.period.period);
         return {
+            category: 'fact', frequency: request.frequency,
             ...identity, id: id(observation.observation_id),
             title: `${labels[observation.row_id] ?? observation.row_id} · ${observation.period.kind.replaceAll('_', ' ')} · ${period}`,
             value: observation.value ?? 'Unavailable', rawText: observation.raw_text,

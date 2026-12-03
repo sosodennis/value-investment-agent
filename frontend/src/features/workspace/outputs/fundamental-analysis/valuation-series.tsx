@@ -4,8 +4,16 @@ import { chartColorCssVariable } from '@/lib/chart-theme';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { FundamentalReportModel, FundamentalValuationModel } from './fundamental-report-model';
 import { formatReportNumber, formatReportSeries } from './fundamental-number-format';
-import { projectForecastSeries, projectHistoricalSeries, type ReportSeries } from './fundamental-report-series';
+import { projectForecastSeries, projectHistoricalSeries, type ForecastCoverage, type ReportSeries } from './fundamental-report-series';
 import type { EvidenceActionProps } from './report-value';
+
+function coverageText(coverage: ForecastCoverage): string {
+    if (coverage.kind === 'not-supplied') return 'Coverage unavailable: the service did not supply forecast periods.';
+    const included = `${coverage.includedDays < coverage.fullPeriodDays ? 'Partial year' : 'Full year'}, ${coverage.includedDays}/${coverage.fullPeriodDays} days`;
+    return coverage.valueBasis === 'annual'
+        ? `Full annual value (${coverage.fullPeriodDays} days). Future FCFF included: ${included.toLowerCase()}.`
+        : `${included} of future FCFF included.`;
+}
 
 function SeriesChart({ series, onSelectEvidence }: EvidenceActionProps & { series: ReportSeries }) {
     const [activeIndex, setActiveIndex] = useState(0);
@@ -22,6 +30,9 @@ function SeriesChart({ series, onSelectEvidence }: EvidenceActionProps & { serie
     return <figure aria-label={`${series.label} trend`} className="min-w-0 rounded-md border bg-muted/10 p-3">
         <figcaption className="text-sm font-medium">{series.label}</figcaption>
         <p className="mb-1 text-xs text-muted-foreground">{series.currency} billions (B) · separate scale</p>
+        {series.points[0]?.coverage && <p aria-label="First forecast point coverage" className="mb-2 text-xs text-muted-foreground [overflow-wrap:anywhere]">
+            <span className="font-medium">{series.points[0].label}</span> · {coverageText(series.points[0].coverage)}
+        </p>}
         <div className="h-52 min-w-0">
             <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 400, height: 208 }}>
                 <LineChart data={points} margin={{ top: 18, right: 18, bottom: 4, left: 0 }}>
@@ -42,7 +53,7 @@ function SeriesChart({ series, onSelectEvidence }: EvidenceActionProps & { serie
             </ResponsiveContainer>
         </div>
         <p id={readoutId} role="status" aria-label={`${series.label} selected point`} className="min-h-10 text-sm">
-            {active?.value && <><span className="text-muted-foreground">{active.period ?? active.label}</span><span className="ml-2 whitespace-nowrap font-mono tabular-nums">{display(active.value.raw)}</span></>}
+            {active?.value && <><span className="text-muted-foreground">{active.period ?? active.label}</span><span className="ml-2 whitespace-nowrap font-mono tabular-nums">{display(active.value.raw)}</span>{active.coverage && <span className="mt-1 block text-xs text-muted-foreground">{coverageText(active.coverage)}</span>}</>}
         </p>
         <p className="text-xs text-muted-foreground">Hover or focus a point to read its value{onSelectEvidence ? '; activate it to inspect its source' : ''}. Missing points remain gaps.</p>
     </figure>;
@@ -59,7 +70,7 @@ function SeriesTable({ series, onSelectEvidence, caption }: EvidenceActionProps 
                 <TableCaption>{caption}. {formatted.some((item) => item.precision === 6) ? 'Small nonzero values extend series precision to six places or scientific notation.' : 'Values are rounded to two decimal places.'}</TableCaption>
                 <TableHeader><TableRow><TableHead scope="col">Period</TableHead>{series.map((item) => <TableHead key={item.id} scope="col">{item.label}</TableHead>)}</TableRow></TableHeader>
                 <TableBody>{labels.map((label, index) => <TableRow key={label}>
-                    <TableHead scope="row" className="whitespace-nowrap">{label}{series[0]?.points[index]?.period && <span className="block text-xs font-normal text-muted-foreground">{series[0].points[index].period}</span>}</TableHead>
+                    <TableHead scope="row" className="whitespace-nowrap">{label}{series[0]?.points[index]?.period && <span className="block text-xs font-normal text-muted-foreground">{series[0].points[index].period}</span>}{series[0]?.points[index]?.coverage && <span className="block max-w-64 whitespace-normal text-xs font-normal text-muted-foreground">{coverageText(series[0].points[index].coverage)}</span>}</TableHead>
                     {series.map((item, column) => {
                         const point = item.points[index];
                         const evidence = point?.evidence;

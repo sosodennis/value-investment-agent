@@ -1,7 +1,10 @@
 import type { EvidenceSelection } from '../../workspace-evidence-inspector';
 import { exactNumber, type ExactNumber, type FundamentalFactModel, type FundamentalReportModel, type FundamentalValuationModel } from './fundamental-report-model';
 
-export type ReportSeriesPoint = { label: string; period?: string; value: ExactNumber | null; evidence: EvidenceSelection | null };
+export type ForecastCoverage =
+    | { kind: 'supplied'; includedDays: number; fullPeriodDays: number; valueBasis: 'annual' | 'included' }
+    | { kind: 'not-supplied' };
+export type ReportSeriesPoint = { label: string; period?: string; coverage?: ForecastCoverage; value: ExactNumber | null; evidence: EvidenceSelection | null };
 export type ReportSeries = { id: string; label: string; currency: string; points: ReportSeriesPoint[] };
 export type HistoricalSeries =
     | { kind: 'comparable'; series: ReportSeries; periods: string[] }
@@ -29,7 +32,15 @@ export function projectForecastSeries(report: FundamentalValuationModel): Report
             const node = report.base.nodes.find((item) => item.id === `${field.id}_${index + 1}`);
             const usable = node?.semantic.kind === 'money' && node.semantic.currency === report.currency;
             const period = periods?.[index];
-            return { label: period ? `${period.period_end.slice(0, 4)}E` : `Year ${index + 1}`, period: period ? `Year ending ${period.period_end}` : undefined, value: usable ? node.value : null, evidence: node?.evidence ?? null };
+            return {
+                label: period ? `${period.period_end.slice(0, 4)}E` : `Year ${index + 1}`,
+                period: period ? `Year ending ${period.period_end}` : undefined,
+                coverage: period ? {
+                    kind: 'supplied', includedDays: period.included_days, fullPeriodDays: period.full_period_days,
+                    valueBasis: field.id === 'revenue' || field.id === 'fcff' ? 'annual' : 'included',
+                } : { kind: 'not-supplied' },
+                value: usable ? node.value : null, evidence: node?.evidence ?? null,
+            };
         }),
     }));
 }

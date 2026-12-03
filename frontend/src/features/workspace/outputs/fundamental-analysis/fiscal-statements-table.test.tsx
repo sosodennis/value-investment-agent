@@ -33,6 +33,8 @@ describe('fiscal statement table and source inspection', () => {
 
     it('follows TTM to the derived final quarter and signed YTD/FY original inputs', () => {
         const report = projectFiscalStatements({ saved: loadStatementReadFixture('ttm'), reference, threadId: 'thread-1' });
+        expect(report.evidence.filter((item) => item.factId).every((item) => item.category === 'fact')).toBe(true);
+        expect(report.tables.flatMap((table) => table.rows.flatMap((row) => row.cells)).every((cell) => cell.evidence.category === 'node')).toBe(true);
         function Harness() {
             const [selected, setSelected] = useState<EvidenceSelection | null>(null);
             return <><FiscalStatementsTable report={report} selectedPeriod={null} onSelectEvidence={setSelected} /><EvidenceInspector items={report.evidence} selected={selected} onSelect={setSelected} /></>;
