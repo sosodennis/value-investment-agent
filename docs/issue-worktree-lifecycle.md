@@ -135,7 +135,7 @@ docker compose --env-file "$FUNDAMENTAL_ENV_FILE" -p "$FUNDAMENTAL_COMPOSE_PROJE
   -f compose/verification/docker-compose.issue312-sec-ingestion.yml port fundamental-service 8080
 ```
 
-Use `scripts/acceptance_preflight.sh` with the recorded tuple. It checks the worktree, branch, tested implementation commit, clean status when required, env-file SHA-256, required Compose variables, shell overrides, required SEC asset paths, Compose configuration, running services, published ports, application `/health`, and Fundamental `/readyz`. For SEC-backed acceptance set `REQUIRE_SEC_IDENTITY_RESOLUTION=1`; the preflight then requires the SEC ingestion overlay, a non-placeholder SEC contact, and the `identity_resolution_configured` readiness capability. A healthy container alone is not feature acceptance.
+Use `scripts/acceptance_preflight.sh` with the recorded tuple. It checks the worktree, branch, tested implementation commit, clean status when required, env-file SHA-256, required Compose variables, shell overrides, required SEC asset paths, Compose configuration, running services, published ports, application `/health`, and Fundamental `/readyz`. For acceptance that produces SEC sources or requires SEC identity resolution, set `REQUIRE_SEC_IDENTITY_RESOLUTION=1`; the preflight then requires the SEC ingestion overlay, a non-placeholder SEC contact, and the `identity_resolution_configured` readiness capability. Retained-publication operations follow their declared acceptance profile below. A healthy container alone is not feature acceptance.
 
 Store the tuple in `docs/acceptance/issue-<issue>-runtime.json` and run the preflight from that manifest:
 
