@@ -1,6 +1,6 @@
 # #496 versioned financial health metrics acceptance
 
-Status: WIP; required final CI is pending. PR [#574](https://github.com/sosodennis/value-investment-agent/pull/574) targets `main`. This record does not close #496, #572, #573 or #575 before delivery. Parent #490 and #497 remain outside this issue's completion scope.
+Status: VERIFIED for pre-merge acceptance; main delivery remains pending. PR [#574](https://github.com/sosodennis/value-investment-agent/pull/574) targets `main`. This record does not close #496, #572, #573 or #575 before delivery. Parent #490 and #497 remain outside this issue's completion scope.
 
 ## Delivered behavior
 
@@ -125,7 +125,11 @@ Commands were run from the recorded worktree. Applicable checks include:
   modules, generated health contract/schema parity, architecture guard and
   `git diff --check`: exit 0. Contract-codegen CI also covers unchanged public API
   and generated frontend contracts; no frontend implementation changed.
-- Full service suite with both real PostgreSQL configurations: final CI pending.
+- Full service suite with both real PostgreSQL configurations: 6,780 passed,
+  863 skipped, 5 warnings at `454acc65`, exit 0. [Final implementation CI](https://github.com/sosodennis/value-investment-agent/actions/runs/47047451056)
+  completed successfully; all applicable jobs passed and the manual-only calibration
+  gate was skipped as designed. The 863 resource/platform conditions do not replace
+  this issue's real-source and PostgreSQL acceptance.
   The initial local full run was 6,777 passed, 866 skipped and one failure: a new
   Core integration test was in the service tests, violating the existing service
   import guard. The test was moved to `scripts/tests`, not exempted. Resource
@@ -144,9 +148,16 @@ DTO/test to their owners. Their final closure awaits main delivery.
 
 ## Remaining delivery
 
-Wait for the final complete service suite and required CI, publish the portable
-review/evidence summary, mark the manifest VERIFIED, obtain its evidence review,
-then merge normally through branch protection. Verify the main commit/tree and
+The final complete service suite, required implementation CI and non-author
+reviews have passed. [Portable evidence](https://github.com/sosodennis/value-investment-agent/releases/tag/issue-496-health-metrics-v1)
+contains nineteen allowlisted reports/tools plus inventory; archive SHA-256
+`232df8b11072e1b97993a3a649e9f6d49002b7af3271ba5d4ddb229713109bc6`.
+A non-author reviewer independently downloaded the GitHub asset and checked the
+archive hash and all member hashes/sizes. The immutable original package retains
+its preparation-time WIP/full-suite-pending wording; this record and the separate
+final CI summary supply the later pass without rewriting that evidence.
+
+Run necessary metadata-head checks, then merge normally through branch protection. Verify the main commit/tree and
 applicable checks, close #496 and its resolved blockers, update only #490 T04 and
 clean only #496 resources. Preserve original sources, backups and other engineers'
 services/WIP.
