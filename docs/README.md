@@ -2,7 +2,7 @@
 
 This index separates coding rules from contracts, decisions, research, and operations. Only the two guides below define general frontend and backend coding standards.
 
-Root `AGENTS.md` contains finance-domain constraints, agent skill routing, and repository-specific instructions. It points to these guides for general coding rules.
+Root [`AGENTS.md`](../AGENTS.md) keeps required boundaries and task-specific reading and skill routes. The [README architecture overview](../README.md#agent-workflow) describes the product agents; the [shared artifact reference](../finance-agent-core/src/shared/artifacts/README.md#traceable-values) describes agent provenance contracts. Read the relevant owner rather than loading every guide for every task.
 
 ## Canonical guides
 

@@ -86,6 +86,18 @@ Run tests that exercise behavior at the layer that owns it. Run type checks, lin
 
 Verify the exact commit that will merge. If the pull request changes after a check, identify changed inputs and rerun affected checks, including required final integration gates. Evidence for unchanged inputs may remain applicable when the PR records the dependency analysis and original identities. Do not present an older run as a check executed on the new commit. Use [selective revalidation](engineering-runbook.md#revalidate-what-a-change-can-affect) to document that distinction. Exact-commit acceptance policies below still govern their declared checks. If a required acceptance criterion needs deployment, track deployment as a separate release or rollout issue unless deployment is explicitly part of the issue's outcome.
 
+## Reset disposable data during refactors
+
+When disposable data blocks a large refactor or schema migration, rebuild it in the target shape. Do not add migrations, aliases, backfills, or shims whose only purpose is preserving obsolete disposable records.
+
+Before deleting data:
+
+1. Verify that it belongs to the disposable local or refactor environment. Identify the exact database, volume, paths, and owning worktree involved.
+2. Record the reset scope and rebuild source in the issue or PR. Regenerate the canonical fixtures or seeds for the target model.
+3. Perform only the recorded reset, then verify the rebuilt data and the affected behavior.
+
+Never implicitly delete production or explicitly retained staging data. If retained data cannot satisfy the target model, stop and record a linked issue labeled `blocker` with an explicit reset decision and recovery evidence. The [resource cleanup rules](#retire-branches-worktrees-and-compose-resources) still apply to Compose volumes and bind mounts.
+
 ## Record one canonical runtime tuple
 
 Every issue acceptance run must record one canonical runtime tuple and re-read it before every resume and before acceptance. The tuple is the join key between the GitHub issue, the exact commit, the Compose stacks, and the browser session. Do not infer any field from memory or from a stale browser tab.
