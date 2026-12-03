@@ -71,6 +71,7 @@ jobs:
           scripts/tests/test_fundamental_preparation_boundary.py -q
           scripts/tests/test_health_client_boundary.py
           scripts/tests/test_segment_client_boundary.py
+          scripts/tests/test_check_isolated_storage.py
 
       - name: Check Fundamental Service lint
         run: uvx --from ruff==0.14.10 ruff check fundamental-service
