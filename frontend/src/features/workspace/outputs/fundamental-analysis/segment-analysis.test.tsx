@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadSegmentFixture, segmentWire } from '@/test-fixtures/segment-analysis';
 import { parseStatementRead } from '@/types/agents/statement-read';
 import { record } from '@/types/agents/fundamental-parser-primitives';
-import { projectSegmentAnalysis } from './segment-analysis-model';
+import { projectSegmentAnalysis, segmentPeriodForStatement } from './segment-analysis-model';
 import { SegmentAnalysisPanel } from './segment-analysis';
 
 afterEach(cleanup);
@@ -70,6 +70,41 @@ describe('source-bound segment report', () => {
         if (!Array.isArray(result.facts)) throw new Error('Facts required');
         record(result.facts[0], 'fact').value = 66952000000;
         expect(() => parseStatementRead(wire)).toThrow(/violates the statement contract/);
+    });
+
+    it.each(['aapl-historical', 'msft-historical'])('shows the exact selected statement duration and instant in %s without health configuration', (caseName) => {
+        const { saved, model } = project(caseName);
+        if (saved.read.kind !== 'annual' || saved.segments?.kind !== 'published') throw new Error('Annual segment fixture required');
+        expect(saved.health).toBeUndefined();
+        const columns = saved.read.response.statements.tables.flatMap((table) => table.columns);
+        for (const year of [2023, 2024]) {
+            const expected = saved.segments.result.periods.find((period) => period.fiscal_year === year);
+            if (!expected) throw new Error(`Reviewed FY${year} period required`);
+            for (const kind of ['duration', 'instant']) {
+                const column = columns.find((candidate) => candidate.fiscal_label === `FY${year}` && candidate.period.kind === kind);
+                if (!column) throw new Error(`Real selected FY${year} ${kind} required`);
+                const selection = segmentPeriodForStatement(saved, column.period_id);
+                expect(selection).toBe(expected.period_id);
+                const { unmount } = render(<SegmentAnalysisPanel attachment={saved.segments} model={model} selectedPeriod={selection} />);
+                expect(screen.getByRole('region', { name: 'Segment calculations' })).toBeTruthy();
+                expect(screen.queryAllByText(/outside the reviewed FY2023/)).toHaveLength(0);
+                expect(within(screen.getByRole('region', { name: 'Segment calculations' })).queryByRole('columnheader', { name: new RegExp(`FY${year === 2023 ? 2024 : 2023}`) })).toBeNull();
+                unmount();
+            }
+        }
+        const current = columns.find((column) => column.fiscal_label === 'FY2024' && column.period.kind === 'duration');
+        const instant = columns.find((column) => column.fiscal_label === 'FY2024' && column.period.kind === 'instant');
+        const expected = saved.segments.result.periods.find((period) => period.fiscal_year === 2024);
+        if (!current || !instant || !expected) throw new Error('Current exact period required');
+        const old = columns.find((column) => column.fiscal_label === 'FY2020');
+        if (!old) throw new Error('Actual outside-coverage period required');
+        expect(segmentPeriodForStatement(saved, old.period_id)).toBe(old.period_id);
+        current.period = { kind: 'duration', period_start: '2024-01-01', period_end: expected.end };
+        expect(segmentPeriodForStatement(saved, current.period_id)).toBe(current.period_id);
+        expect(segmentPeriodForStatement(saved, 'unknown-period')).toBe('unknown-period');
+        expect(segmentPeriodForStatement(saved, null)).toBeNull();
+        saved.segments.result.periods.push({ ...expected, period_id: 'ambiguous-same-end', start: '2024-01-01' });
+        expect(segmentPeriodForStatement(saved, instant.period_id)).toBe(instant.period_id);
     });
 
     it('shows outside-coverage and optional failure without hiding existing statements', () => {
