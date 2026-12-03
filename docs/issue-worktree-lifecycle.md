@@ -170,6 +170,14 @@ passes.
 For Fundamental service work with no application workflow, use acceptance
 schema version 2 with `acceptance_scope: fundamental-service`. This scope omits
 `runtime.app` and `runtime.browser_session`; it must not invent either value.
+Issue #496 uses profile `published-health-metrics-v1` with original/Decimal
+oracle, formula/refusal, publication persistence, replay, immutable reads,
+service/downstream, restart/restore, deterministic repeat, complete service
+suite, architecture, lint, types, diff and independent review checks. Its
+preflight verifies the same exact source/runtime/Compose tuple. It composes SEC
+resources only when `sec_identity_required=true`; health preparation consumes
+previously admitted publications rather than acquiring sources. This profile
+cannot replace the SEC valuation profile for another issue.
 The existing schema version 1 and the #351–#355 app/browser contracts remain
 required for those issues. #361 is gated by the service scope in the same
 required `contract-policy` job.

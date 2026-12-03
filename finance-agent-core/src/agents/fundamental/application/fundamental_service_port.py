@@ -28,6 +28,10 @@ from src.shared.artifacts.fundamental_contracts import (
     FundamentalValuationEvidenceReadResultV1,
     FundamentalValuationPreparationResultV1,
 )
+from src.shared.artifacts.health_metric_contracts import (
+    HealthMetricsV1,
+    HealthReadRequestV1,
+)
 from src.shared.internal_services import InternalPrincipal
 
 FundamentalOperation = Literal[
@@ -37,6 +41,7 @@ FundamentalOperation = Literal[
     "read_facts",
     "read_annual_statements",
     "read_fiscal_statements",
+    "read_health_metrics",
     "read_active_release",
     "read_valuation_evidence",
     "prepare_valuation",
@@ -130,6 +135,15 @@ class FundamentalServiceClient(Protocol):
         correlation_id: str,
         deadline_at: datetime,
     ) -> FiscalReadResultV2: ...
+
+    async def read_health_metrics(
+        self,
+        request: HealthReadRequestV1,
+        *,
+        principal: InternalPrincipal,
+        correlation_id: str,
+        deadline_at: datetime,
+    ) -> HealthMetricsV1: ...
 
     async def prepare_valuation(
         self,

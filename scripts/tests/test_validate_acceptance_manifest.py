@@ -7,6 +7,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1]))
 
 from validate_acceptance_manifest import (
+    HEALTH_METRICS_PROFILE,
+    HEALTH_METRICS_CHECKS,
     VALUATION_FLOW_CHECKS,
     VALUATION_FLOW_PROFILE,
     emit_preflight_env,
@@ -149,6 +151,51 @@ def test_service_scope_does_not_require_app_or_browser(capsys) -> None:
     )
     emit_preflight_env(manifest)
     assert capsys.readouterr().out == "ACCEPTANCE_SCOPE\tfundamental-service\n"
+
+
+def health_manifest():
+    manifest = service_manifest()
+    manifest.update(
+        issue=496,
+        acceptance_profile=HEALTH_METRICS_PROFILE,
+        sec_identity_required=False,
+    )
+    manifest["readiness"]["capabilities"]["identity_resolution_configured"] = False
+    manifest["runtime"]["fundamental"]["compose_files"] = [
+        "compose/verification/docker-compose.issue280-operations.yml"
+    ]
+    manifest["checks"] = [
+        {"name": name, "command": "pending", "status": "not_run"}
+        for name in sorted(HEALTH_METRICS_CHECKS)
+    ]
+    return manifest
+
+
+def test_health_profile_requires_its_evidence_and_cannot_replace_valuation_scope():
+    manifest = health_manifest()
+    assert validate_manifest(manifest) == []
+    manifest["checks"] = []
+    assert any(
+        "missing published health metrics checks" in error
+        for error in validate_manifest(manifest)
+    )
+    manifest = health_manifest()
+    manifest["issue"] = 361
+    assert any(
+        "acceptance_profile=persistent-valuation-flow-v1" in error
+        for error in validate_manifest(manifest)
+    )
+    manifest = health_manifest()
+    manifest["acceptance_profile"] = "arbitrary-profile"
+    assert any(
+        "acceptance_profile=published-health-metrics-v1" in error
+        for error in validate_manifest(manifest)
+    )
+    manifest = health_manifest()
+    assert any(
+        "identity_resolution_configured=true" in error
+        for error in validate_manifest(manifest, require_sec_identity=True)
+    )
 
 
 def test_service_scope_cannot_silently_downgrade_app_contract() -> None:

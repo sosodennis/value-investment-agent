@@ -143,6 +143,25 @@ from ..statement_contracts import (
     AnnualStatementsReadResponseV1,
 )
 from ..statement_published import read_published_statement_result
+from ..health_contracts import (
+    HealthMetricsV1,
+    HealthPrepareRequestV1,
+    HealthReadRequestV1,
+)
+from ..health_inputs import (
+    annual_inputs,
+    fiscal_inputs,
+    health_executable_digest,
+    mapping_digest,
+    mapping_profile,
+)
+from ..health_metrics import health_policy
+from ..health_publications import (
+    publish_health_metrics,
+    read_health_metrics,
+    read_health_originals,
+    replay_health_metrics,
+)
 from ..snapshots import (
     ContentAddressedStore,
     SnapshotError,
@@ -1379,6 +1398,131 @@ class FundamentalApplication:
                 status_code=503,
                 retryable=True,
             ) from error
+
+    def prepare_health_metrics(
+        self,
+        request: HealthPrepareRequestV1,
+        *,
+        organization_id: str | None,
+        deadline_at: datetime,
+    ) -> HealthMetricsV1:
+        if (
+            organization_id is None
+            or organization_id
+            not in self.config.release_publish_authorized_organizations
+        ):
+            raise ServiceError(
+                "HEALTH_PUBLICATION_FORBIDDEN",
+                "organization is not authorized to publish health metrics",
+                status_code=403,
+                retryable=False,
+            )
+        policy = health_policy(
+            mapping_digest=mapping_digest(),
+            executable_digest=health_executable_digest(),
+        )
+
+        def check() -> None:
+            guard_execution_deadline(deadline_at)
+
+        try:
+            if request.frequency == "annual":
+                annual = self.read_annual_statements(
+                    AnnualStatementsReadRequestV1(
+                        contract_version="fundamental.annual-statements.v1",
+                        data_release_manifest_digest=request.manifest_digest,
+                        cutoff_at=request.cutoff_at,
+                    ),
+                    deadline_at=deadline_at,
+                )
+                if annual.statements.scope != request.scope:
+                    raise ServiceError(
+                        "HEALTH_SOURCE_SCOPE_MISMATCH",
+                        "health source scope differs from the publication",
+                        status_code=422,
+                        retryable=False,
+                    )
+                originals = read_health_originals(
+                    annual,
+                    artifacts=self.artifact_store,
+                    registered_accessions=frozenset(
+                        entry.accession_number for entry in mapping_profile().sources
+                    ),
+                    check_deadline=check,
+                )
+                bundle = annual_inputs(annual, originals, policy)
+            else:
+                fiscal = self.read_fiscal_statements(
+                    FiscalReadRequestV2(
+                        manifest_digest=request.manifest_digest,
+                        scope=request.scope,
+                        cutoff_at=request.cutoff_at,
+                        frequency=request.frequency,
+                    ),
+                    deadline_at=deadline_at,
+                )
+                bundle = fiscal_inputs(fiscal, policy)
+            return publish_health_metrics(
+                bundle,
+                artifacts=self.artifact_store,
+                organization_id=organization_id,
+                check_deadline=check,
+            )
+        except SnapshotError as error:
+            raise _snapshot_error(error) from error
+
+    def read_health_metrics(
+        self,
+        request: HealthReadRequestV1,
+        *,
+        organization_id: str | None,
+        deadline_at: datetime,
+    ) -> HealthMetricsV1:
+        if organization_id is None:
+            raise ServiceError(
+                "HEALTH_PUBLICATION_FORBIDDEN",
+                "health metrics require organization scope",
+                status_code=403,
+                retryable=False,
+            )
+        try:
+            return read_health_metrics(
+                request,
+                artifacts=self.artifact_store,
+                organization_id=organization_id,
+                check_deadline=lambda: guard_execution_deadline(deadline_at),
+            )
+        except SnapshotError as error:
+            raise _snapshot_error(error) from error
+
+    def replay_health_metrics(
+        self,
+        request: HealthReadRequestV1,
+        *,
+        organization_id: str | None,
+        deadline_at: datetime,
+    ) -> HealthMetricsV1:
+        if (
+            organization_id is None
+            or organization_id
+            not in self.config.release_publish_authorized_organizations
+        ):
+            raise ServiceError(
+                "HEALTH_PUBLICATION_FORBIDDEN",
+                "organization is not authorized to replay health metrics",
+                status_code=403,
+                retryable=False,
+            )
+        try:
+            return replay_health_metrics(
+                request,
+                artifacts=self.artifact_store,
+                organization_id=organization_id,
+                installed_executable_digest=health_executable_digest(),
+                check_deadline=lambda: guard_execution_deadline(deadline_at),
+            )
+        except SnapshotError as error:
+            raise _snapshot_error(error) from error
 
     def read_fiscal_statements(
         self, request: FiscalReadRequestV2, *, deadline_at: datetime

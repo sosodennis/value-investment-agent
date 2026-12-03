@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 import acceptance_service_preflight as preflight
 import validate_issue_acceptance_policy as policy
 from test_validate_acceptance_manifest import service_manifest
+from test_validate_acceptance_manifest import health_manifest
 from validate_acceptance_manifest import acceptance_metadata_path
 
 
@@ -28,6 +29,63 @@ def test_content_addressed_report_repeat_preserves_bytes_and_mtime(tmp_path):
     path.write_bytes(b"corrupt")
     with pytest.raises(ValueError, match="content digest"):
         preflight.publish(tmp_path, report)
+
+
+def test_health_preflight_checks_exact_runtime_without_composing_source_engine(
+    monkeypatch,
+):
+    from io import StringIO
+
+    manifest = health_manifest()
+    service = manifest["runtime"]["fundamental"]
+    container = {
+        "Image": service["image_id"],
+        "NetworkSettings": {"Networks": {name: {} for name in service["networks"]}},
+        "Mounts": [{"Type": "volume", "Name": name} for name in service["volumes"]],
+    }
+    monkeypatch.setattr(preflight, "check_resource", lambda *_: None)
+    monkeypatch.setattr(preflight, "check_git", lambda *_: manifest["commit"])
+    contexts = []
+
+    def compose(value, results, **kwargs):
+        contexts.append(kwargs.get("require_sec", False))
+        return ["docker", "compose"]
+
+    monkeypatch.setattr(preflight, "compose_context", compose)
+    monkeypatch.setattr(
+        preflight, "check_container", lambda *_: ("container", container)
+    )
+    monkeypatch.setattr(preflight, "source_files", lambda *_: {"source.py": "digest"})
+
+    def run(command, results):
+        if command[:2] == ["docker", "exec"]:
+            assert preflight.CONTAINER_SEC_RESOURCES not in command
+            return json.dumps(
+                {
+                    "files": {"source.py": "digest"},
+                    "runtime_pins": service["runtime_pins"],
+                }
+            ).encode()
+        return b"{}"
+
+    monkeypatch.setattr(preflight, "run", run)
+    monkeypatch.setattr(
+        preflight,
+        "urlopen",
+        lambda *_args, **_kwargs: StringIO(
+            '{"status":"ready","capabilities":{"identity_resolution_configured":false}}'
+        ),
+    )
+    report = preflight.verify(manifest)
+    assert (
+        report["output"]["status"] == "pass"
+        and report["output"]["sec_resources"] is None
+    )
+    assert contexts == [False]
+    # Container source mismatch remains a hard gate with this profile.
+    monkeypatch.setattr(preflight, "source_files", lambda *_: {"source.py": "changed"})
+    with pytest.raises(ValueError, match="installed Fundamental source differs"):
+        preflight.verify(manifest)
 
 
 def test_service_policy_gates_361_without_weakening_previous_scopes(

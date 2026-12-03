@@ -15,6 +15,7 @@ from typing import Any
 from urllib.request import urlopen
 
 from validate_acceptance_manifest import (
+    HEALTH_METRICS_PROFILE,
     acceptance_metadata_path,
     load_manifest,
     validate_manifest,
@@ -273,7 +274,10 @@ def check_resource(
 
 
 def verify(manifest: dict[str, Any]) -> dict[str, Any]:
-    errors = validate_manifest(manifest, require_sec_identity=True)
+    require_sec = manifest.get("acceptance_profile") != HEALTH_METRICS_PROFILE or bool(
+        manifest.get("sec_identity_required")
+    )
+    errors = validate_manifest(manifest, require_sec_identity=require_sec)
     require(not errors, "; ".join(errors))
     require(
         manifest["schema_version"] == 2, "service preflight requires schema_version=2"
@@ -281,7 +285,7 @@ def verify(manifest: dict[str, Any]) -> dict[str, Any]:
     results: list[dict[str, Any]] = []
     head = check_git(manifest, results)
     service = manifest["runtime"]["fundamental"]
-    compose = compose_context(service, results, require_sec=True)
+    compose = compose_context(service, results, require_sec=require_sec)
     if os.environ.get("START_ACCEPTANCE_STACK", "0") == "1":
         args = [*compose, "up", "-d", "--wait"]
         if os.environ.get("ACCEPTANCE_BUILD", "0") == "1":
@@ -353,20 +357,25 @@ def verify(manifest: dict[str, Any]) -> dict[str, Any]:
     )
     # Fresh composition checks mounted resources through the same startup guards;
     # the already running process can outlive deleted or changed bind-mount bytes.
-    sec_resources = json.loads(
-        run(
-            ["docker", "exec", main_id, "python", "-c", CONTAINER_SEC_RESOURCES],
-            results,
+    sec_resources = (
+        json.loads(
+            run(
+                ["docker", "exec", main_id, "python", "-c", CONTAINER_SEC_RESOURCES],
+                results,
+            )
         )
+        if require_sec
+        else None
     )
     url = service["url"].rstrip("/") + "/readyz"
     with urlopen(url, timeout=10) as response:
         ready = json.load(response)
     require(ready.get("status") == "ready", "Fundamental /readyz is not ready")
-    require(
-        ready.get("capabilities", {}).get("identity_resolution_configured") is True,
-        "Fundamental SEC identity capability is not configured",
-    )
+    if require_sec:
+        require(
+            ready.get("capabilities", {}).get("identity_resolution_configured") is True,
+            "Fundamental SEC identity capability is not configured",
+        )
     inputs = {"manifest": manifest, "head": head}
     output = {
         "status": "pass",

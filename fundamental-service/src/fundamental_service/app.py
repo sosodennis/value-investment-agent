@@ -24,6 +24,11 @@ from starlette.concurrency import run_in_threadpool
 
 from .fiscal_execution import FiscalStatementsReaderPort, PostgresFiscalStatementReads
 from .fiscal_published import PublishedFiscalStatementReader
+from .health_contracts import (
+    HealthMetricsV1,
+    HealthPrepareRequestV1,
+    HealthReadRequestV1,
+)
 from .application import (
     AnnualReadDependencies,
     FundamentalApplication,
@@ -744,6 +749,89 @@ def create_app(
         response.headers["Cache-Control"] = "private, no-store"
         return response
 
+    @app.post(
+        "/v1/data/health-metrics/prepare",
+        response_model=TypedFundamentalResponseEnvelopeV1[HealthMetricsV1],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/FundamentalHealthPrepareRequestEnvelopeV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def prepare_health_metrics(request: Request) -> JSONResponse:
+        value = decode_input(request, HealthPrepareRequestV1)
+        result = await run_valuation_operation(
+            request,
+            application.prepare_health_metrics,
+            value,
+            organization_id=request.state.context.principal.organization_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
+    @app.post(
+        "/v1/data/health-metrics",
+        response_model=TypedFundamentalResponseEnvelopeV1[HealthMetricsV1],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/FundamentalHealthReadRequestEnvelopeV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def get_health_metrics(request: Request) -> JSONResponse:
+        value = decode_input(request, HealthReadRequestV1)
+        result = await run_valuation_operation(
+            request,
+            application.read_health_metrics,
+            value,
+            organization_id=request.state.context.principal.organization_id,
+            deadline_at=request.state.deadline,
+        )
+        response = success_response(request, result)
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
+
+    @app.post(
+        "/v1/data/health-metrics/replay",
+        response_model=TypedFundamentalResponseEnvelopeV1[HealthMetricsV1],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/FundamentalHealthReadRequestEnvelopeV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def replay_health_metrics(request: Request) -> JSONResponse:
+        value = decode_input(request, HealthReadRequestV1)
+        result = await run_valuation_operation(
+            request,
+            application.replay_health_metrics,
+            value,
+            organization_id=request.state.context.principal.organization_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
     @app.get(
         "/v1/data/facts",
         response_model=TypedFundamentalResponseEnvelopeV1[FactsReadResponseV1],
@@ -1330,6 +1418,14 @@ def create_app(
             (
                 "FundamentalAnnualStatementsRequestEnvelopeV1",
                 TypedFundamentalRequestEnvelopeV1[AnnualStatementsReadRequestV1],
+            ),
+            (
+                "FundamentalHealthPrepareRequestEnvelopeV1",
+                TypedFundamentalRequestEnvelopeV1[HealthPrepareRequestV1],
+            ),
+            (
+                "FundamentalHealthReadRequestEnvelopeV1",
+                TypedFundamentalRequestEnvelopeV1[HealthReadRequestV1],
             ),
             (
                 "FundamentalIdentityResolutionRequestEnvelopeV1",

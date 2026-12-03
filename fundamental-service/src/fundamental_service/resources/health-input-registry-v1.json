@@ -1,0 +1,1272 @@
+{
+  "protocol": "fundamental.health-source-mapping.v1",
+  "sources": [
+    {
+      "issuer_id": "0000320193",
+      "accession_number": "0000320193-23-000106",
+      "primary_sha256": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+      "facts": [
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-1",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-1",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetIncomeLoss",
+          "context_id": "c-1",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetIncomeLoss",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "c-1",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "c-23",
+          "dates": [
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:CommercialPaper",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:CommercialPaper",
+          "context_id": "c-23",
+          "dates": [
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LongTermDebtCurrent",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LongTermDebtCurrent",
+          "context_id": "c-23",
+          "dates": [
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "c-23",
+          "dates": [
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:CommonStockSharesOutstanding",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:CommonStockSharesOutstanding",
+          "context_id": "c-23",
+          "dates": [
+            "2022-09-24"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:StockholdersEquity",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:StockholdersEquity",
+          "context_id": "c-23",
+          "dates": [
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:ShareBasedCompensation",
+          "context_id": "c-1",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:ShareBasedCompensation",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "c-1",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "c-1",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:InterestExpense",
+          "context_id": "c-1",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:InterestExpense",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "c-1",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "unit": "xbrli:pure"
+        },
+        {
+          "concept": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "unit": "xbrli:pure"
+        },
+        {
+          "concept": "us-gaap:AssetsCurrent",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LiabilitiesCurrent",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        }
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "accession_number": "0000320193-24-000123",
+      "primary_sha256": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+      "facts": [
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-1",
+          "dates": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-19",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-1",
+          "dates": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-19",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetIncomeLoss",
+          "context_id": "c-1",
+          "dates": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetIncomeLoss",
+          "context_id": "c-19",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetIncomeLoss",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "c-1",
+          "dates": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "c-19",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:CommercialPaper",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:CommercialPaper",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LongTermDebtCurrent",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LongTermDebtCurrent",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:CommonStockSharesOutstanding",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:CommonStockSharesOutstanding",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:StockholdersEquity",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:StockholdersEquity",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:StockholdersEquity",
+          "context_id": "c-23",
+          "dates": [
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:ShareBasedCompensation",
+          "context_id": "c-1",
+          "dates": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:ShareBasedCompensation",
+          "context_id": "c-19",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:ShareBasedCompensation",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "c-1",
+          "dates": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "c-19",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "c-1",
+          "dates": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "c-19",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "c-1",
+          "dates": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "unit": "xbrli:pure"
+        },
+        {
+          "concept": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "c-19",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "unit": "xbrli:pure"
+        },
+        {
+          "concept": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "unit": "xbrli:pure"
+        },
+        {
+          "concept": "us-gaap:AssetsCurrent",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LiabilitiesCurrent",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "unit": "iso4217:USD"
+        }
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "accession_number": "0000950170-23-035122",
+      "primary_sha256": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+      "facts": [
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_efe853fc-8e8a-4899-b65b-e33c17faff7c",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_efe853fc-8e8a-4899-b65b-e33c17faff7c",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetIncomeLoss",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetIncomeLoss",
+          "context_id": "C_efe853fc-8e8a-4899-b65b-e33c17faff7c",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "C_efe853fc-8e8a-4899-b65b-e33c17faff7c",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548",
+          "dates": [
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "C_c0e12f72-c285-4bcf-b8be-db117bbc796a",
+          "dates": [
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LongTermDebtCurrent",
+          "context_id": "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548",
+          "dates": [
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LongTermDebtCurrent",
+          "context_id": "C_c0e12f72-c285-4bcf-b8be-db117bbc796a",
+          "dates": [
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548",
+          "dates": [
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "C_c0e12f72-c285-4bcf-b8be-db117bbc796a",
+          "dates": [
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:CommonStockSharesOutstanding",
+          "context_id": "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548",
+          "dates": [
+            "2023-06-30"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:CommonStockSharesOutstanding",
+          "context_id": "C_c0e12f72-c285-4bcf-b8be-db117bbc796a",
+          "dates": [
+            "2022-06-30"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:StockholdersEquity",
+          "context_id": "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548",
+          "dates": [
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:StockholdersEquity",
+          "context_id": "C_c0e12f72-c285-4bcf-b8be-db117bbc796a",
+          "dates": [
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:ShareBasedCompensation",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:ShareBasedCompensation",
+          "context_id": "C_efe853fc-8e8a-4899-b65b-e33c17faff7c",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "C_efe853fc-8e8a-4899-b65b-e33c17faff7c",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "C_efe853fc-8e8a-4899-b65b-e33c17faff7c",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:InterestExpense",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:InterestExpense",
+          "context_id": "C_efe853fc-8e8a-4899-b65b-e33c17faff7c",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "unit": "xbrli:pure"
+        },
+        {
+          "concept": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "C_efe853fc-8e8a-4899-b65b-e33c17faff7c",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "unit": "xbrli:pure"
+        },
+        {
+          "concept": "us-gaap:AssetsCurrent",
+          "context_id": "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548",
+          "dates": [
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LiabilitiesCurrent",
+          "context_id": "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548",
+          "dates": [
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        }
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "accession_number": "0000950170-24-087843",
+      "primary_sha256": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+      "facts": [
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "dates": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_ed99bc14-2e8b-442d-834c-3815de823d07",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "dates": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_ed99bc14-2e8b-442d-834c-3815de823d07",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetIncomeLoss",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "dates": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetIncomeLoss",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetIncomeLoss",
+          "context_id": "C_ed99bc14-2e8b-442d-834c-3815de823d07",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "dates": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "C_ed99bc14-2e8b-442d-834c-3815de823d07",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "dates": [
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:CommercialPaper",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:CommercialPaper",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "dates": [
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LongTermDebtCurrent",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LongTermDebtCurrent",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "dates": [
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "dates": [
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:CommonStockSharesOutstanding",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:CommonStockSharesOutstanding",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "dates": [
+            "2023-06-30"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:StockholdersEquity",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:StockholdersEquity",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "dates": [
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:ShareBasedCompensation",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "dates": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:ShareBasedCompensation",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:ShareBasedCompensation",
+          "context_id": "C_ed99bc14-2e8b-442d-834c-3815de823d07",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "dates": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "C_ed99bc14-2e8b-442d-834c-3815de823d07",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "dates": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "C_ed99bc14-2e8b-442d-834c-3815de823d07",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:StockholdersEquity",
+          "context_id": "C_d9f97fb3-b311-45ac-a050-051db066016d",
+          "dates": [
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:InterestExpense",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "dates": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:InterestExpense",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:InterestExpense",
+          "context_id": "C_ed99bc14-2e8b-442d-834c-3815de823d07",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "dates": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "unit": "xbrli:pure"
+        },
+        {
+          "concept": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "unit": "xbrli:pure"
+        },
+        {
+          "concept": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "C_ed99bc14-2e8b-442d-834c-3815de823d07",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "unit": "xbrli:pure"
+        },
+        {
+          "concept": "us-gaap:CommonStockSharesOutstanding",
+          "context_id": "C_d9f97fb3-b311-45ac-a050-051db066016d",
+          "dates": [
+            "2022-06-30"
+          ],
+          "unit": "xbrli:shares"
+        },
+        {
+          "concept": "us-gaap:AssetsCurrent",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "unit": "iso4217:USD"
+        },
+        {
+          "concept": "us-gaap:LiabilitiesCurrent",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "unit": "iso4217:USD"
+        }
+      ]
+    }
+  ]
+}
