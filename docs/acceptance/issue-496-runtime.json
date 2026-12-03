@@ -1,0 +1,295 @@
+{
+  "schema_version": 2,
+  "issue": 496,
+  "acceptance_profile": "published-health-metrics-v1",
+  "acceptance_scope": "fundamental-service",
+  "commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+  "branch": "codex/issue-496-health-metrics",
+  "status": "VERIFIED",
+  "sec_identity_required": false,
+  "runtime": {
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-496-health-metrics/value-investment-agent",
+    "fundamental": {
+      "compose_project": "value-investment-agent-496-recovery",
+      "compose_files": [
+        "/Users/denniswong/.codex/issue-evidence/496/runtime-recovery/compose.resolved.private.json"
+      ],
+      "compose_file_hashes": {
+        "/Users/denniswong/.codex/issue-evidence/496/runtime-recovery/compose.resolved.private.json": "0313033fe6e18508c44eee2a08f47ddfb9c8e380f28cf43b467ef6783ec467a4"
+      },
+      "env_files": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/496/runtime-recovery/writer.env",
+          "sha256": "9e2ecc8f70f4c6c26ddd08b15620d1fcc065936ba8b2656a50c690c26473c35c"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/496/runtime-recovery/postgres.env",
+          "sha256": "2333f8f7c6facac5b3520f9a897354dc330b02338118657109b12d6faa23a274"
+        }
+      ],
+      "image_id": "sha256:6dc7600de7315b9cd8b5ee8e08a718c830faef857fa0049c3a58de842954fa37",
+      "container_id": "8b7978b0c2fa0a3070adaad659b6d8c68fc16065e08b77f43d4f9ae4b17fe144",
+      "started_at": "2026-12-03T06:05:40.747262752Z",
+      "runtime_pins": {
+        "python": "3.12.16",
+        "arelle-release": "2.47.4",
+        "pydantic": "2.14.2"
+      },
+      "published_host": "127.0.0.1",
+      "published_port": 24499,
+      "container_port": 8080,
+      "service": "fundamental-service",
+      "url": "http://127.0.0.1:24499",
+      "dependencies": [
+        {
+          "service": "fundamental-postgres",
+          "published_host": "127.0.0.1",
+          "published_port": 24498,
+          "container_port": 5432
+        }
+      ],
+      "networks": [
+        "value-investment-agent-496-recovery_default"
+      ],
+      "volumes": [
+        "value-investment-agent-496-recovery_postgres-data"
+      ],
+      "mounts": [
+        {
+          "source": "/Users/denniswong/.codex/issue-evidence/496/runtime-recovery/data",
+          "target": "/var/lib/fundamental",
+          "read_only": false
+        },
+        {
+          "source": "/Users/denniswong/.codex/diagnostics/issue-494-annual-statements/runtime/operator-public/model-trust-roots.json",
+          "target": "/run/fundamental/model-trust-roots.json",
+          "read_only": true
+        }
+      ],
+      "source": {
+        "repository_path": "fundamental-service/src/fundamental_service",
+        "container_path": "/app/src/fundamental_service",
+        "file_count": 260,
+        "all_sha256_equal": true,
+        "sha256": "3286d8db3ce216891978fdca259fe6a644c323d05ebd13233da15087ac50956e"
+      },
+      "resources": {
+        "memory_bytes": 536870912,
+        "nano_cpus": 500000000
+      },
+      "request_deadline_ms": 30000,
+      "release_publish_authorized_organizations": [
+        "issue496"
+      ]
+    },
+    "allowed_untracked_paths": []
+  },
+  "readiness": {
+    "status": "ready",
+    "contract_version": "internal.v1",
+    "capabilities": {
+      "identity_resolution_configured": false
+    }
+  },
+  "notes": "Health preparation consumes immutable admitted publications; no SEC runtime. Compose v5.3 normalization required a private resolved configuration matching actual service and PostgreSQL labels; original raw files and first preflight failure retained. Same service identity as the twelve-case HTTP run.",
+  "image_build_commit": "2165d579446073987092413b40acabca7f27838b",
+  "source_inventory_includes_health_registry": true,
+  "blockers": [],
+  "next_step": "Merge reviewed PR #574 normally after required checks on metadata head; verify main and retire only issue-owned resources.",
+  "checks": [
+    {
+      "name": "original_oracle",
+      "command": "python independent_decimal_checker.py --repo <checkout> --sha 9a3f78debf72d2d55742b4b146a97256f1dd83d2 --index <HTTP index> --output <report> --raw-base <retained originals>",
+      "status": "pass",
+      "exit_code": 0,
+      "commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+      "input_digest": "b85a8ea5358184bf5215ac600c3750bcab98d9847630cd47e3acc4d917a9fdb2",
+      "output_digest": "c1df0f150541c56a52ddefacaec28fb5387e7fc07d19e33b79644eab23d63fa2",
+      "evidence": "independent-acceptance/9a3f78de-report.json",
+      "applicability": "Original HTTP/oracle runs retain 9a3f78de execution identity. Entire Fundamental source/resource tree unchanged through 454acc65; final source equality, client ownership and CI checked separately."
+    },
+    {
+      "name": "health_formulas",
+      "command": "uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests/test_health_metrics.py -q",
+      "status": "pass",
+      "exit_code": 0,
+      "commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+      "input_digest": "a8068897b97bbc85ad9c6e6914beb21d1fd743d1977faf072f9cbdd8ba27ea7a",
+      "output_digest": "5cff43200e06ac0c7e20a99405dc70fe3d5ee2ae85500fbab3b086a843de54ec",
+      "evidence": "synthetic-controls.json",
+      "applicability": "Original HTTP/oracle runs retain 9a3f78de execution identity. Entire Fundamental source/resource tree unchanged through 454acc65; final source equality, client ownership and CI checked separately."
+    },
+    {
+      "name": "rejection_states",
+      "command": "uv run --frozen --extra dev --project fundamental-service python <evidence>/synthetic_controls.py and withdrawn_control.py; signed HTTP rejection controls",
+      "status": "pass",
+      "exit_code": 0,
+      "commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+      "input_digest": "78b46471b6d2c7870efb66983e4d1f4b57bacec8a4451a6cbce572cc0badde08",
+      "output_digest": "03da76da27ebe964140b650e25a49e7e35278b11a7fcfdb601625459a496c42e",
+      "evidence": "withdrawn-corrupt-controls.json",
+      "applicability": "Original HTTP/oracle runs retain 9a3f78de execution identity. Entire Fundamental source/resource tree unchanged through 454acc65; final source equality, client ownership and CI checked separately."
+    },
+    {
+      "name": "publication_persistence",
+      "command": "signed POST /v1/data/health-metrics/prepare then saved read, four cases x three frequencies",
+      "status": "pass",
+      "exit_code": 0,
+      "commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+      "input_digest": "9295c88a9b1ea29622de39965ccbff484e11256792d8403daeec227dfef0ea00",
+      "output_digest": "7080eddf01b49380b97678c7c87020b27c1e7f9f1d5ace6615ba31ea8f1d1775",
+      "evidence": "published-result-summary.json",
+      "applicability": "Original HTTP/oracle runs retain 9a3f78de execution identity. Entire Fundamental source/resource tree unchanged through 454acc65; final source equality, client ownership and CI checked separately."
+    },
+    {
+      "name": "replay",
+      "command": "signed POST /v1/data/health-metrics/replay for all twelve immutable results",
+      "status": "pass",
+      "exit_code": 0,
+      "commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+      "input_digest": "fb588da64ee7444f0cba6ec33d47356afe7e7f328701ae7b391ed7ea7d6cee64",
+      "output_digest": "37a7b21599c90e22fc1aef9522fd506fca2addc9932bb94d7c46be25325b297b",
+      "evidence": "independent-acceptance/9a3f78de-lifecycle-equality.json",
+      "applicability": "Original HTTP/oracle runs retain 9a3f78de execution identity. Entire Fundamental source/resource tree unchanged through 454acc65; final source equality, client ownership and CI checked separately."
+    },
+    {
+      "name": "immutable_read",
+      "command": "restricted reader controlled ASGI helper with 193 forbidden paths and read-only source store",
+      "status": "pass",
+      "exit_code": 0,
+      "commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+      "input_digest": "bb4ecf718daf9f08242a20dbeecfa02919f6912c65919be2da3a4496771def8f",
+      "output_digest": "042af58ab760e013cf624701b4c495dd346e1a3210dcf0743976458936e3b3f8",
+      "evidence": "runtime-recovery/no-source-saved-read.stdout",
+      "applicability": "Original HTTP/oracle runs retain 9a3f78de execution identity. Entire Fundamental source/resource tree unchanged through 454acc65; final source equality, client ownership and CI checked separately."
+    },
+    {
+      "name": "service_acceptance",
+      "command": "signed HTTP prepare/read/replay/repeat; twelve saved HTTP and Core reads after controlled restart",
+      "status": "pass",
+      "exit_code": 0,
+      "commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+      "input_digest": "98233229fdd6c955a3b263f7d67c9a3f88cb1dc789a3b1b9cf338f17091045cd",
+      "output_digest": "e1c1fad46f982547624ce2c8b3a220ef8b89a41136e0057de3994889020857ae",
+      "evidence": "saved-after-restart/report.json",
+      "applicability": "Original HTTP/oracle runs retain 9a3f78de execution identity. Entire Fundamental source/resource tree unchanged through 454acc65; final source equality, client ownership and CI checked separately."
+    },
+    {
+      "name": "downstream_contract",
+      "command": "uv run --frozen --project finance-agent-core pytest client/readers/entrypoint tests -q; CI cross-boundary test_health_client_boundary.py",
+      "status": "pass",
+      "exit_code": 0,
+      "commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+      "input_digest": "c735ae49574db3ea7e1f752004aaf8728d66d1584aeae33e7a99abf253f0353a",
+      "output_digest": "70a5b114e27e4c79079621fee44c112c040802dd0903c113bff531827f97467b",
+      "evidence": "downstream-focused-9a3.log",
+      "applicability": "Original HTTP/oracle runs retain 9a3f78de execution identity. Entire Fundamental source/resource tree unchanged through 454acc65; final source equality, client ownership and CI checked separately."
+    },
+    {
+      "name": "restart_restore",
+      "command": "official complete backup restore; restart only recorded Fundamental service; compare twelve saved payloads and Core responses",
+      "status": "pass",
+      "exit_code": 0,
+      "commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+      "input_digest": "ab9019c0e059ab9b2aaf1897e7407472eb173c419ca0c972c28e8a4e01d124a2",
+      "output_digest": "200d9d57dcaf1d18fb504baa15829afb7ab2b7aa0fe395c7b514bbb85b3dc74c",
+      "evidence": "runtime-recovery/controlled-restart-verification.json",
+      "applicability": "Original HTTP/oracle runs retain 9a3f78de execution identity. Entire Fundamental source/resource tree unchanged through 454acc65; final source equality, client ownership and CI checked separately."
+    },
+    {
+      "name": "deterministic_repeat",
+      "command": "repeat identical signed preparation and explicit replay; full results and identities equal",
+      "status": "pass",
+      "exit_code": 0,
+      "commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+      "input_digest": "57bc6ad50b8f5bcfe078c90b2d24c4d6d91219515411f05973e215d6d83be43c",
+      "output_digest": "37a7b21599c90e22fc1aef9522fd506fca2addc9932bb94d7c46be25325b297b",
+      "evidence": "independent-acceptance/9a3f78de-lifecycle-equality.json",
+      "applicability": "Original HTTP/oracle runs retain 9a3f78de execution identity. Entire Fundamental source/resource tree unchanged through 454acc65; final source equality, client ownership and CI checked separately."
+    },
+    {
+      "name": "architecture",
+      "command": "python3 scripts/architecture_guard.py; Core ownership fitness and service architecture guard",
+      "status": "pass",
+      "exit_code": 0,
+      "commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+      "input_digest": "9e782ad39c274133f4412a5d30acd9457b6e8a45c8aadd8d56b4c424393ec1c4",
+      "output_digest": "836eced6f91d8a06714134982043694bff5c7021c4a94df1a7447af6e1a4f41d",
+      "evidence": "review-454acc65.md",
+      "applicability": "Original HTTP/oracle runs retain 9a3f78de execution identity. Entire Fundamental source/resource tree unchanged through 454acc65; final source equality, client ownership and CI checked separately."
+    },
+    {
+      "name": "ruff",
+      "command": "uvx --from ruff==0.14.10 ruff check fundamental-service; changed-file ruff format --check",
+      "status": "pass",
+      "exit_code": 0,
+      "commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+      "input_digest": "e08f7eed22e81179cb25cc076a658e286a4520cd9da95ccb27cbedf21219b0ff",
+      "output_digest": "f776e1b59c9c0e8c6734b41193b65e90ca79d5550e38313f9d691dedd1cfd92b",
+      "evidence": "final-service-ci-454.log",
+      "applicability": "Original HTTP/oracle runs retain 9a3f78de execution identity. Entire Fundamental source/resource tree unchanged through 454acc65; final source equality, client ownership and CI checked separately."
+    },
+    {
+      "name": "types",
+      "command": "MYPYPATH=finance-agent-core uv run --frozen --project fundamental-service --with mypy==1.19.1 mypy --no-incremental --follow-imports=silent --ignore-missing-imports <eight changed modules>",
+      "status": "pass",
+      "exit_code": 0,
+      "commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+      "input_digest": "6d46102188127b44b5b3399cae13c16b284acb7bd62e64d4bfa85922aaf3980b",
+      "output_digest": "f776e1b59c9c0e8c6734b41193b65e90ca79d5550e38313f9d691dedd1cfd92b",
+      "evidence": "final-service-ci-454.log",
+      "applicability": "Original HTTP/oracle runs retain 9a3f78de execution identity. Entire Fundamental source/resource tree unchanged through 454acc65; final source equality, client ownership and CI checked separately."
+    },
+    {
+      "name": "diff",
+      "command": "git diff --check; independent exact-commit review and generated schema/DTO parity",
+      "status": "pass",
+      "exit_code": 0,
+      "commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+      "input_digest": "dec9fdc164b03ae35a260bff782437afb332006b64c4c7b496b2e5c68f75523f",
+      "output_digest": "836eced6f91d8a06714134982043694bff5c7021c4a94df1a7447af6e1a4f41d",
+      "evidence": "review-454acc65.md",
+      "applicability": "Original HTTP/oracle runs retain 9a3f78de execution identity. Entire Fundamental source/resource tree unchanged through 454acc65; final source equality, client ownership and CI checked separately."
+    },
+    {
+      "name": "review",
+      "command": "independent gpt-6.1-sol code, primary-source/Decimal, actual service, durability and portable asset reviews",
+      "status": "pass",
+      "exit_code": 0,
+      "commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+      "input_digest": "1978fdb8284ccedc24f22063283ab935c1cf548a7e271f029f3330905107291f",
+      "output_digest": "e54e133880be7f64b0b84f72ff623b617b4a39095f464f9a24dc98976fefee7d",
+      "evidence": "independent-financial-service-review.md",
+      "applicability": "Original HTTP/oracle runs retain 9a3f78de execution identity. Entire Fundamental source/resource tree unchanged through 454acc65; final source equality, client ownership and CI checked separately."
+    },
+    {
+      "name": "full_service_suite",
+      "command": "FUNDAMENTAL_TEST_DATABASE_URL=<isolated tracking-on PG> FUNDAMENTAL_TEST_TRACKING_OFF_DATABASE_URL=<isolated tracking-off PG> PYTHONHASHSEED=0 uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests -ra",
+      "status": "pass",
+      "exit_code": 0,
+      "commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+      "input_digest": "c8893a6b50b79a87911095ae103e85f6b5a2df13e7a843f036e68a8dccb7d39d",
+      "output_digest": "23420c7ae8c2f88d4cae379afe8f8fac2f0fe37d9835b154c940d4a38938e3e1",
+      "evidence": "final-ci-summary.json",
+      "applicability": "Original HTTP/oracle runs retain 9a3f78de execution identity. Entire Fundamental source/resource tree unchanged through 454acc65; final source equality, client ownership and CI checked separately."
+    }
+  ],
+  "unchanged_fundamental_source_resources_since_image_build": true,
+  "core_changes_after_image_build": "Generated DTO moved to owning Fundamental interface; typed port/client imports, cross-boundary tests and CI updated. Core client was exercised against actual service after those changes.",
+  "unrelated_container_identities_preserved_at_initial_setup": 22,
+  "other_running_container_identities_preserved_at_restart": 23,
+  "full_service_result": {
+    "passed": 6780,
+    "skipped": 863,
+    "warnings": 5,
+    "run": "https://github.com/sosodennis/value-investment-agent/actions/runs/47047451056",
+    "implementation_commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+    "skip_scope": "Existing source/resource/platform conditions; separate actual source/restore/API acceptance is not replaced by skips."
+  },
+  "verification_inputs": {
+    "implementation_commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
+    "frozen_fixture_sha256": "c9c34e618cac8dadc405d45e651dfa229322d228caef5046cbd695ecd52adfe4",
+    "restored_source_backup_manifest": "84a39bca25b6cabfc0c65f7bd4d8eae88a1b9ce6bd350b6155642ae60b85b73f",
+    "published_identity_summary_sha256": "7080eddf01b49380b97678c7c87020b27c1e7f9f1d5ace6615ba31ea8f1d1775"
+  }
+}

@@ -34,6 +34,10 @@ from src.agents.fundamental.interface.fundamental_service_contracts import (
     FundamentalServiceErrorV1,
     FundamentalServiceResponseV1,
 )
+from src.agents.fundamental.interface.health_metric_contracts import (
+    HealthMetricsV1,
+    HealthReadRequestV1,
+)
 from src.shared.artifacts.annual_statement_contracts import (
     AnnualStatementsReadRequestV1,
     AnnualStatementsReadResponseV1,
@@ -65,6 +69,7 @@ _OPERATION_PATHS: dict[FundamentalOperation, str] = {
     "read_facts": "/v1/data/facts",
     "read_annual_statements": "/v1/data/annual-statements",
     "read_fiscal_statements": "/v1/data/fiscal-statements",
+    "read_health_metrics": "/v1/data/health-metrics",
     "read_active_release": "/v1/data/releases/{profile_id}",
     "read_valuation_evidence": "/v1/valuation/evidence/facts",
     "prepare_valuation": "/v1/valuation/prepare",
@@ -402,6 +407,39 @@ class HttpFundamentalServiceClient:
                 retryable=False,
                 status_code=502,
             ) from exc
+
+    async def read_health_metrics(
+        self,
+        request: HealthReadRequestV1,
+        *,
+        principal: InternalPrincipal,
+        correlation_id: str,
+        deadline_at: datetime,
+    ) -> HealthMetricsV1:
+        response = await self.execute(
+            "read_health_metrics",
+            request.model_dump(mode="json"),
+            principal=principal,
+            correlation_id=correlation_id,
+            deadline_at=deadline_at,
+        )
+        try:
+            result = HealthMetricsV1.model_validate_json(json.dumps(response.result))
+        except (ValidationError, ValueError) as error:
+            raise FundamentalServiceFailure(
+                "UPSTREAM_MALFORMED",
+                "Fundamental service returned invalid health metrics",
+                retryable=False,
+                status_code=502,
+            ) from error
+        if result.result_id != request.result_id or result.binding != request.binding:
+            raise FundamentalServiceFailure(
+                "HEALTH_READ_BINDING_MISMATCH",
+                "Health metrics do not match the requested publication",
+                retryable=False,
+                status_code=502,
+            )
+        return result
 
     async def read_annual_statements(
         self,

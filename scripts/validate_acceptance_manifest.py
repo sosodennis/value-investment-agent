@@ -19,6 +19,25 @@ SENSITIVE_KEY_RE = re.compile(
 STATUSES = {"WIP", "BLOCKED", "VERIFIED"}
 CHECK_STATUSES = {"pass", "fail", "not_run"}
 VALUATION_FLOW_PROFILE = "persistent-valuation-flow-v1"
+HEALTH_METRICS_PROFILE = "published-health-metrics-v1"
+HEALTH_METRICS_CHECKS = {
+    "original_oracle",
+    "health_formulas",
+    "rejection_states",
+    "publication_persistence",
+    "replay",
+    "immutable_read",
+    "service_acceptance",
+    "downstream_contract",
+    "restart_restore",
+    "deterministic_repeat",
+    "architecture",
+    "ruff",
+    "types",
+    "diff",
+    "review",
+    "full_service_suite",
+}
 VALUATION_FLOW_CHECKS = {
     "source_acquisition",
     "source_reuse",
@@ -351,9 +370,14 @@ def validate_manifest(
         errors.append("schema_version must be 1 or 2")
     if service_only and manifest.get("acceptance_scope") != "fundamental-service":
         errors.append("schema_version 2 requires acceptance_scope=fundamental-service")
-    if service_only and manifest.get("acceptance_profile") != VALUATION_FLOW_PROFILE:
+    expected_profile = (
+        HEALTH_METRICS_PROFILE
+        if manifest.get("issue") == 496
+        else VALUATION_FLOW_PROFILE
+    )
+    if service_only and manifest.get("acceptance_profile") != expected_profile:
         errors.append(
-            f"schema_version 2 requires acceptance_profile={VALUATION_FLOW_PROFILE}"
+            f"schema_version 2 requires acceptance_profile={expected_profile}"
         )
     if not service_only and "acceptance_scope" in manifest:
         errors.append("schema_version 1 retains the app and browser acceptance scope")
@@ -458,11 +482,19 @@ def validate_manifest(
         names = [check.get("name") for check in checks if isinstance(check, dict)]
         if len(names) != len(set(str(name) for name in names)):
             errors.append("checks must have unique names")
-        missing = VALUATION_FLOW_CHECKS - set(str(name) for name in names)
+        required_checks = (
+            HEALTH_METRICS_CHECKS
+            if expected_profile == HEALTH_METRICS_PROFILE
+            else VALUATION_FLOW_CHECKS
+        )
+        missing = required_checks - set(str(name) for name in names)
         if missing:
-            errors.append(
-                f"missing persistent valuation flow checks: {', '.join(sorted(missing))}"
+            check_label = (
+                "published health metrics"
+                if expected_profile == HEALTH_METRICS_PROFILE
+                else "persistent valuation flow"
             )
+            errors.append(f"missing {check_label} checks: {', '.join(sorted(missing))}")
 
     blockers = manifest.get("blockers", [])
     if not isinstance(blockers, list) or any(

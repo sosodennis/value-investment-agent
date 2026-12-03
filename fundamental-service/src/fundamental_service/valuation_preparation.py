@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from .historical_metric_arithmetic import operating_margin, revenue_growth
+
 import hashlib
 import re
 from collections.abc import Iterable
@@ -494,7 +496,7 @@ def _derive_historical_metrics(
                 _metric(
                     "operating_margin",
                     period,
-                    operating_income / revenue,
+                    operating_margin(operating_income, revenue),
                     "operating_income / revenue",
                     (fields["operating_income"], fields["revenue"]),
                 ),
@@ -532,7 +534,7 @@ def _derive_historical_metrics(
         growth = _metric(
             "revenue_growth",
             period,
-            revenue / previous_revenue.value - Decimal(1),
+            revenue_growth(revenue, previous_revenue.value),
             "revenue / prior_revenue - 1",
             (fields["revenue"], previous_revenue),
         )
