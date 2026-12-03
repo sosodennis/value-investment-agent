@@ -4,7 +4,9 @@ from typing import TypeVar
 
 from pydantic import BaseModel
 
-from src.artifacts.application.ports import ArtifactStoragePort
+from src.artifacts.application.ports import (
+    ArtifactStoragePort,
+)
 from src.artifacts.application.service import ArtifactService
 from src.artifacts.application.typed_artifact_port import (
     TypedArtifactPort,

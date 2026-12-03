@@ -674,7 +674,27 @@ def evaluate_automatic_mapping(
     evidence_checks: AutomaticMappingEvidenceChecks | None = None,
 ) -> AutomaticMappingDecisionV1:
     """Approve or retain abstention without providers, publication or signatures."""
-    policy_digest = automatic_mapping_policy_digest()
+    return _evaluate_automatic_mapping(
+        request,
+        contents=contents,
+        evidence_checks=evidence_checks,
+        policy=_MappingPolicyIdentity(automatic_mapping_policy_digest()),
+    )
+
+
+@dataclass(frozen=True)
+class _MappingPolicyIdentity:
+    digest: str
+
+
+def _evaluate_automatic_mapping(
+    request: AutomaticMappingRequestV1,
+    *,
+    contents: dict[str, bytes],
+    evidence_checks: AutomaticMappingEvidenceChecks | None,
+    policy: _MappingPolicyIdentity,
+) -> AutomaticMappingDecisionV1:
+    policy_digest = policy.digest
     checks = (
         evidence_checks
         if evidence_checks is not None

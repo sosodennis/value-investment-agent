@@ -1,0 +1,151 @@
+"""Deployment-approved replay of one retained annual mapping policy."""
+
+from __future__ import annotations
+
+import hashlib
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, JsonValue
+
+from .automatic_mapping import (
+    AutomaticMappingDecisionV1,
+    AutomaticMappingRequestV1,
+    _MappingPolicyIdentity,
+    _evaluate_automatic_mapping,
+)
+from .automatic_mapping_evidence import AutomaticMappingEvidenceChecks
+from .data_releases import DataReleaseError
+from .serialization import sha256_digest
+from .statement_contracts import StatementProfileV1
+
+_CERTIFICATE_SHA256 = "c6661def80c55dfb98c770d8c1e9709a38e6beae05ee490f1ac3eb02a51180f2"
+_APPROVED = object()
+
+
+class RetainedAnnualMappingCertificateV1(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    protocol: Literal["retained-annual-mapping-certificate.v1"]
+    approval_id: Literal["issue556-annual31b-v1"]
+    source_revision: Literal["31b2483d064e5aee8b3ea6bc79e391eeec6ae7a5"]
+    manifest_digests: tuple[str, ...]
+    profile_digest: str
+    original_protocol: Literal["original-issuer-operating-v2"]
+    mapping_version: Literal["annual-statements-v1"]
+    original_policy: dict[str, JsonValue]
+    original_policy_digest: str
+    executing_sources: dict[str, str]
+    executing_closure_digest: str
+
+
+def _unavailable() -> DataReleaseError:
+    return DataReleaseError(
+        "RETAINED_ANNUAL_MAPPING_POLICY_UNAVAILABLE",
+        "retained annual mapping policy is not approved for this deployment",
+    )
+
+
+class RetainedAnnualMappingPolicy:
+    def __init__(
+        self, certificate: RetainedAnnualMappingCertificateV1, *, approval: object
+    ) -> None:
+        if approval is not _APPROVED:
+            raise _unavailable()
+        self._certificate = certificate
+
+    def require_context(
+        self,
+        *,
+        policy_digest: str,
+        source_revision: str,
+        manifest_digest: str,
+        profile: StatementProfileV1,
+        mapping_version: str,
+    ) -> None:
+        certificate = self._certificate
+        if (
+            policy_digest != certificate.original_policy_digest
+            or source_revision != certificate.source_revision
+            or manifest_digest not in certificate.manifest_digests
+            or profile.digest != certificate.profile_digest
+            or mapping_version != certificate.mapping_version
+        ):
+            raise _unavailable()
+
+    def _require_current(self) -> None:
+        root = Path(__file__).parent
+        for name, digest in self._certificate.executing_sources.items():
+            if hashlib.sha256((root / name).read_bytes()).hexdigest() != digest:
+                raise _unavailable()
+
+    def finish(self) -> None:
+        self._require_current()
+
+    @property
+    def policy_digest(self) -> str:
+        return self._certificate.original_policy_digest
+
+    def evaluate(
+        self,
+        request: AutomaticMappingRequestV1,
+        *,
+        contents: dict[str, bytes],
+        evidence_checks: AutomaticMappingEvidenceChecks,
+    ) -> AutomaticMappingDecisionV1:
+        if (
+            request.source_revision != self._certificate.source_revision
+            or request.proposal.mapping_version != self._certificate.mapping_version
+            or request.original.policy_version != self._certificate.original_protocol
+        ):
+            raise _unavailable()
+        action_refs = [
+            ref
+            for ref in request.evidence_refs
+            if ref.role.startswith("sec-parser-action-")
+        ]
+        if not action_refs or any(
+            ref.role
+            not in {"sec-parser-action-report-v1", "sec-parser-action-result-v1"}
+            for ref in action_refs
+        ):
+            raise _unavailable()
+        for ref in action_refs:
+            raw = contents.get(ref.content_hash)
+            if raw is None or hashlib.sha256(raw).hexdigest() != ref.content_hash:
+                raise _unavailable()
+            if ref.role == "sec-parser-action-result-v1":
+                from .parser_action_contracts import (
+                    ParserActionInputV1,
+                    ParserActionResultV1,
+                )
+
+                action = ParserActionResultV1.model_validate_json(raw)
+                if type(action.request) is not ParserActionInputV1:
+                    raise _unavailable()
+        result = _evaluate_automatic_mapping(
+            request,
+            contents=contents,
+            evidence_checks=evidence_checks,
+            policy=_MappingPolicyIdentity(self.policy_digest),
+        )
+        return result
+
+
+def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
+    path = Path(__file__).parent / "resources/retained-annual-mapping-31b.json"
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != _CERTIFICATE_SHA256:
+        raise _unavailable()
+    certificate = RetainedAnnualMappingCertificateV1.model_validate_json(raw)
+    if (
+        sha256_digest(certificate.original_policy) != certificate.original_policy_digest
+        or certificate.original_policy_digest
+        != "0889a4c5a45d7215fb8650a2301f1bdfba803bb15456a0f0c59bbe03b0d94bd4"
+        or sha256_digest(certificate.executing_sources)
+        != certificate.executing_closure_digest
+    ):
+        raise _unavailable()
+    policy = RetainedAnnualMappingPolicy(certificate, approval=_APPROVED)
+    policy._require_current()
+    return policy

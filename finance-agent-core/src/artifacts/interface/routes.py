@@ -2,12 +2,16 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
 
 from src.artifacts.application.service import ArtifactService
-from src.artifacts.application.wiring import build_default_artifact_service
+from src.artifacts.application.wiring import (
+    build_default_artifact_service,
+)
 from src.artifacts.interface.api_models import (
     ArtifactApiResponse,
     validate_artifact_api_response,
 )
 from src.auth.entrypoint import Principal, get_ownership_service, require_current_user
+from src.shared.artifacts.artifact_data_models import FinancialReportsArtifactData
+from src.shared.artifacts.statement_read_artifact import FiscalSavedReadV3
 
 router = APIRouter(prefix="/api/v1/artifacts", tags=["Artifacts"])
 
@@ -91,6 +95,15 @@ async def get_artifact(
     validated = validate_artifact_api_response(
         envelope.model_dump(mode="json"), context=f"artifact {artifact_id}"
     )
+    if envelope.kind == "financial_reports":
+        data = FinancialReportsArtifactData.model_validate(envelope.data)
+        if data.statement_read is not None and isinstance(
+            data.statement_read.read, FiscalSavedReadV3
+        ):
+            return JSONResponse(
+                content=validated.model_dump(mode="json"),
+                headers={"Cache-Control": "private, no-store"},
+            )
     return JSONResponse(
         content=validated.model_dump(mode="json"),
         headers={

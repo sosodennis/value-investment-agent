@@ -64,6 +64,25 @@ def _digest(value: Any, path: str, errors: list[str]) -> None:
         errors.append(f"{path} must be a 64-character lowercase SHA-256")
 
 
+def _compose_context(context: dict[str, Any], path: str, errors: list[str]) -> None:
+    _string(context.get("compose_project"), f"{path}.compose_project", errors)
+    for key in ("compose_files", "env_files"):
+        values = context.get(key)
+        if not isinstance(values, list) or not values:
+            errors.append(f"{path}.{key} must be a non-empty ordered list")
+            continue
+        for index, value in enumerate(values):
+            item = f"{path}.{key}[{index}]"
+            if key == "env_files":
+                if not isinstance(value, dict):
+                    errors.append(f"{item} must be an object")
+                    continue
+                _string(value.get("path"), f"{item}.path", errors)
+                _digest(value.get("sha256"), f"{item}.sha256", errors)
+            else:
+                _string(value, item, errors)
+
+
 def _service_evidence(service: dict[str, Any], errors: list[str]) -> None:
     prefix = "runtime.fundamental"
     if service.get("published_host") not in {"127.0.0.1", "0.0.0.0", "[::1]", "[::]"}:
@@ -119,6 +138,11 @@ def _service_evidence(service: dict[str, Any], errors: list[str]) -> None:
                 errors.append(f"{path} must be an object")
                 continue
             _string(dependency.get("service"), f"{path}.service", errors)
+            if "compose" in dependency:
+                if not isinstance(dependency["compose"], dict):
+                    errors.append(f"{path}.compose must be an object")
+                else:
+                    _compose_context(dependency["compose"], f"{path}.compose", errors)
             if dependency.get("published_host") not in {
                 "127.0.0.1",
                 "0.0.0.0",
@@ -130,18 +154,49 @@ def _service_evidence(service: dict[str, Any], errors: list[str]) -> None:
                 )
             for key in ("container_port", "published_port"):
                 _positive_int(dependency.get(key), f"{path}.{key}", errors)
+    ownership = service.get("resource_ownership", {})
+    if not isinstance(ownership, dict) or set(ownership) - {"networks", "volumes"}:
+        errors.append(f"{prefix}.resource_ownership must contain networks/volumes")
+        ownership = {}
     for key in ("networks", "volumes"):
         values = service.get(key)
+        declared = ownership.get(key, {})
+        if not isinstance(declared, dict):
+            errors.append(f"{prefix}.resource_ownership.{key} must be an object")
+            declared = {}
         if (
             not isinstance(values, list)
             or not values
-            or any(
-                not isinstance(value, str)
-                or not value.startswith(str(service.get("compose_project")) + "_")
-                for value in values
-            )
+            or any(not isinstance(value, str) or not value for value in values)
         ):
-            errors.append(f"{prefix}.{key} must list project-owned resource names")
+            errors.append(f"{prefix}.{key} must list resource names")
+            continue
+        if set(declared) - set(values):
+            errors.append(f"{prefix}.resource_ownership.{key} has unlisted resources")
+        for value in values:
+            record = declared.get(value)
+            if record is None:
+                if not value.startswith(str(service.get("compose_project")) + "_"):
+                    errors.append(
+                        f"{prefix}.{key} must list project-owned resource names"
+                    )
+                continue
+            path = f"{prefix}.resource_ownership.{key}.{value}"
+            if not isinstance(record, dict) or set(record) != {
+                "owner_project",
+                "inspect_identity",
+            }:
+                errors.append(f"{path} must record owner_project and inspect_identity")
+                continue
+            if record["owner_project"] is not None:
+                _string(record["owner_project"], f"{path}.owner_project", errors)
+            identity = record["inspect_identity"]
+            fields = {"Id"} if key == "networks" else {"CreatedAt", "Driver", "Scope"}
+            if not isinstance(identity, dict) or set(identity) != fields:
+                errors.append(f"{path}.inspect_identity must pin {sorted(fields)}")
+            else:
+                for field, field_value in identity.items():
+                    _string(field_value, f"{path}.inspect_identity.{field}", errors)
 
 
 def _required(mapping: dict[str, Any], key: str, path: str, errors: list[str]) -> Any:

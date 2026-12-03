@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 from fundamental_service.app import create_app
+from fundamental_service.application import AnnualReadDependencies
 from fundamental_service.automatic_data_release import AutomaticDataReleaseService
 from fundamental_service.data_releases import DataReleaseError
 from fundamental_service.dqc_rulesets import DQC_V18_PROFILE_ID
@@ -41,6 +42,7 @@ def operator_case(tmp_path, monkeypatch):
     manifests, verifications = {}, {}
     metadata = SimpleNamespace(
         get_data_release_manifest=lambda digest: manifests.get(digest),
+        get_published_data_release_manifest=lambda digest: manifests.get(digest),
         get_data_release_verification=lambda digest: verifications.get(digest),
         get_mapping=options["mappings"].get_mapping,
         publish_data_release_candidate=lambda manifest, verification: (
@@ -55,6 +57,9 @@ def operator_case(tmp_path, monkeypatch):
         content_store=value.acquisition.content_store,
         metadata_store=metadata,
         statement_originals=value.service,
+        annual_reads=lambda: AnnualReadDependencies(
+            value.artifacts, value.acquisition.content_store, value.service
+        ),
         config=OperationsConfig(
             release_publish_authorized_organizations=frozenset({"org"})
         ),
