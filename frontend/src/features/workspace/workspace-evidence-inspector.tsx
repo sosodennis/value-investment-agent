@@ -4,12 +4,17 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import type { AgentOutputViewModel } from '@/types/agents/output-adapter';
 import type { AgentInfo } from '@/types/agents';
 import { cn } from '@/lib/cn';
 
+export type EvidenceCategory = 'fact' | 'assumption' | 'node' | 'scenario' | 'other';
+
 export interface EvidenceSelection {
     id: string;
+    category?: EvidenceCategory;
+    frequency?: 'annual' | 'quarter' | 'ttm';
     title: string;
     value: string;
     displayValue?: string;
@@ -133,6 +138,9 @@ export function EvidenceInspector({
     className?: string;
     headerAction?: ReactNode;
 }) {
+    const current = selected && items.some((item) => item.id === selected.id && evidenceScopeKey(item) === evidenceScopeKey(selected)) ? selected : null;
+    const scopedItems = current?.artifactId ? items.filter((item) => item.artifactId === current.artifactId) : items;
+    const scopeKey = JSON.stringify([...new Set(scopedItems.map(evidenceScopeKey))].sort());
     return (
         <aside aria-label="Evidence inspector" className={cn('flex min-h-0 min-w-0 flex-col bg-muted/10', className)}>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-3">
@@ -143,35 +151,78 @@ export function EvidenceInspector({
                         <p className="text-xs text-muted-foreground">Select a report value to inspect its source.</p>
                     </div>
                 </div>
-                <Badge variant="outline" className="shrink-0">{items.length} items</Badge>
+                <Badge variant="outline" className="shrink-0">{scopedItems.length} items</Badge>
                 {headerAction}
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-3">
-                {selected ? <EvidenceDetail key={`detail:${selected.id}`} item={selected} items={items} onSelect={onSelect} /> : null}
-                {items.length === 0 ? (
+                {current ? <EvidenceDetail key={`detail:${scopeKey}:${current.id}`} item={current} items={scopedItems} onSelect={onSelect} /> : null}
+                {scopedItems.length === 0 ? (
                     <div className="grid min-h-40 place-items-center border border-dashed p-4 text-center text-sm text-muted-foreground">
                         <p>Evidence becomes available when a report artifact is loaded.</p>
                     </div>
                 ) : (
-                    <EvidenceInventory key={`inventory:${selected?.id ?? 'unselected'}`} items={items} selected={selected} onSelect={onSelect} />
+                    <EvidenceInventory key={scopeKey} items={scopedItems} selected={current} onSelect={onSelect} />
                 )}
             </div>
         </aside>
     );
 }
 
+function evidenceScopeKey(item: EvidenceSelection): string {
+    return JSON.stringify([item.threadId, item.runId, item.artifactId, item.artifactUrl, item.preparationDigest, item.editionId, item.statementRelease, item.statementCutoff, item.frequency]);
+}
+
+const EVIDENCE_CATEGORIES = [
+    { id: 'fact', label: 'Facts' }, { id: 'assumption', label: 'Assumptions' },
+    { id: 'node', label: 'Nodes' }, { id: 'scenario', label: 'Scenarios' }, { id: 'other', label: 'Other' },
+] satisfies { id: EvidenceCategory; label: string }[];
+const EVIDENCE_FILTERS = [{ id: 'all', label: 'All' }, ...EVIDENCE_CATEGORIES] satisfies { id: EvidenceCategory | 'all'; label: string }[];
+
+function searchableEvidence(item: EvidenceSelection): string {
+    return [item.title, item.value, item.displayValue, item.source, item.sourceUrl, item.citation,
+        item.period, item.formula, item.rationale, item.factId, item.concept, item.accessionNumber,
+        item.unit, item.dataQuality, item.assumptionMethod, item.rowId, item.selectionKind,
+        ...(item.inputs ?? []), ...(item.issueCodes ?? []), ...(item.dimensions ?? [])].filter(Boolean).join(' ').toLowerCase();
+}
+
 function EvidenceInventory({ items, selected, onSelect }: { items: EvidenceSelection[]; selected: EvidenceSelection | null; onSelect: (item: EvidenceSelection) => void }) {
-    const [open, setOpen] = useState(selected === null);
+    const [open, setOpen] = useState(false);
+    const [query, setQuery] = useState('');
+    const [category, setCategory] = useState<EvidenceCategory | 'all'>('all');
+    const queryId = useId();
+    const searchInput = useRef<HTMLInputElement>(null);
+    const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const matches = (item: EvidenceSelection) => (category === 'all' || (item.category ?? 'other') === category)
+        && terms.every((term) => searchableEvidence(item).includes(term));
+    const results = items.filter(matches);
+    const selectedOutsideFilter = selected !== null && !matches(selected);
     return <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)} className="mt-3 min-w-0">
-        <summary className="cursor-pointer rounded-sm py-2 text-sm font-medium">Browse all evidence ({items.length})</summary>
-        {open && <div className="grid gap-2">{items.map((item) => <Button
+        <summary className="cursor-pointer rounded-sm py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Browse all evidence ({items.length})</summary>
+        {open && <div className="min-w-0 space-y-3">
+            <p className="text-xs text-muted-foreground">Search the current report artifact. Categories come from its evidence owner.</p>
+            <div className="space-y-1">
+                <label htmlFor={queryId} className="text-xs font-medium">Search evidence</label>
+                <Input ref={searchInput} id={queryId} type="search" value={query} placeholder="Name, value, source, period or formula" onChange={(event) => setQuery(event.target.value)} />
+            </div>
+            <div role="group" aria-label="Evidence category" className="flex flex-wrap gap-1">
+                {EVIDENCE_FILTERS.map((option) => <Button
+                    key={option.id} type="button" size="sm" variant={category === option.id ? 'secondary' : 'outline'}
+                    aria-pressed={category === option.id} className="h-auto min-h-9 whitespace-normal text-xs"
+                    onClick={() => setCategory(option.id)}
+                >{option.label} ({option.id === 'all' ? items.length : items.filter((item) => (item.category ?? 'other') === option.id).length})</Button>)}
+            </div>
+            <p role="status" className="text-xs text-muted-foreground">{results.length} of {items.length} items{selectedOutsideFilter ? '. Selected evidence is outside these filters and remains above.' : '.'}</p>
+            {(query !== '' || category !== 'all') && <Button type="button" variant="ghost" size="sm" onClick={() => { setQuery(''); setCategory('all'); searchInput.current?.focus(); }}>Clear filters</Button>}
+            {results.length === 0 && <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">No evidence matches these filters. Try another search or clear the filters.</p>}
+            <div className="grid gap-2">{results.map((item) => <Button
             key={item.id} type="button" variant={selected?.id === item.id ? 'secondary' : 'ghost'}
             className="h-auto min-w-0 justify-start whitespace-normal border border-transparent px-3 py-2 text-left hover:border-border"
+            aria-pressed={selected?.id === item.id}
             onClick={() => onSelect(item)}
         ><span className="min-w-0">
-            <span className="block truncate text-xs font-semibold">{item.title}</span>
+            <span className="block truncate text-xs font-semibold">{item.title}</span>{' '}
             <span className="mt-1 block text-xs font-normal text-muted-foreground [overflow-wrap:anywhere]">{item.displayValue ?? item.value}</span>
-        </span></Button>)}</div>}
+        </span></Button>)}</div></div>}
     </details>;
 }
 

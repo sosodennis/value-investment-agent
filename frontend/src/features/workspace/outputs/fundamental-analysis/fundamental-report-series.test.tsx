@@ -47,6 +47,10 @@ describe('Fundamental series reading', () => {
         screen.getByText(/This assumption does not use observed year-to-date cash flows/);
         screen.getByText(/annual Gordon growth approximation/);
         const chart = within(screen.getByRole('figure', { name: 'Revenue trend' }));
+        expect(chart.getByLabelText('First forecast point coverage').textContent).toContain('Full annual value (365 days). Future FCFF included: partial year, 219/365 days.');
+        const discounted = within(screen.getByRole('figure', { name: 'Discounted future FCFF trend' }));
+        expect(discounted.getByLabelText('First forecast point coverage').textContent).toContain('Partial year, 219/365 days of future FCFF included.');
+        expect(screen.getByText('Forecast periods and included coverage').closest('details')?.open).toBe(false);
         fireEvent.focus(chart.getByRole('button', { name: /^Inspect Revenue · 2027E/ }));
         expect(chart.getByRole('status').textContent).toContain('Year ending 2027-06-30');
         const table = within(screen.getByRole('region', { name: 'Forecast annual values' }));
@@ -60,6 +64,20 @@ describe('Fundamental series reading', () => {
         }));
         fireEvent.click(screen.getByText('Forecast periods and included coverage'));
         screen.getByText('2026-07-01 → 2027-06-30 · included 2026-11-24 → 2027-06-30 (219/365 days)');
+    });
+
+    it('displays supplied coverage changes and leap-year days without using the browser date', () => {
+        const report = project(valuationReport({ service_result: datedCalculation() }));
+        if (report.kind !== 'valuation' || report.base.forecastTimeline.kind !== 'dated') throw new Error('Expected dated valuation.');
+        report.base.forecastTimeline.timeline.periods[0].included_days = 137;
+        const secondNode = report.base.nodes.find((node) => node.id === 'revenue_1');
+        if (!secondNode) throw new Error('Expected revenue node.');
+        report.base.nodes.push({ ...secondNode, id: 'revenue_2' });
+        render(<ValuationForecast report={report} />);
+        const chart = within(screen.getByRole('figure', { name: 'Revenue trend' }));
+        expect(chart.getByLabelText('First forecast point coverage').textContent).toContain('137/365 days');
+        fireEvent.focus(chart.getByRole('button', { name: /^Read Revenue · 2028E/ }));
+        expect(chart.getByRole('status').textContent).toContain('Full annual value (366 days). Future FCFF included: full year, 366/366 days.');
     });
 
     it.each(['missing', 'old-model', 'invalid-date', 'invalid-ordinal', 'wrong-valuation'])('rejects incompatible or malformed timeline %s', (mutation) => {
@@ -103,6 +121,7 @@ describe('Fundamental series reading', () => {
         const onSelectEvidence = vi.fn();
         render(<ValuationForecast report={report} onSelectEvidence={onSelectEvidence} />);
         const chart = screen.getByRole('figure', { name: 'Revenue trend' });
+        expect(within(chart).getByLabelText('First forecast point coverage').textContent).toContain('Coverage unavailable: the service did not supply forecast periods.');
         const curves = [...chart.querySelectorAll('path.recharts-line-curve')].map((path) => path.getAttribute('d'));
         expect(curves.length).toBeGreaterThan(0);
         expect(curves.join(''), 'Isolated Year 1 and Year 3 points have no connecting line').not.toMatch(/[LC]/);

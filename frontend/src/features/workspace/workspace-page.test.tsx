@@ -530,7 +530,7 @@ describe('WorkspacePage', () => {
         screen.getByText(/Positive outlook/);
     });
 
-    it('keeps the desktop workbench resizable and exposes selected report evidence', () => {
+    it('keeps the desktop workbench resizable and exposes selected report evidence on demand', async () => {
         Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 });
         const output: StandardAgentOutput = {
             kind: 'debate.output', version: 'v1', summary: 'Evidence-backed debate.',
@@ -546,7 +546,9 @@ describe('WorkspacePage', () => {
 
         expect(screen.getAllByRole('separator', { name: 'Resize workspace panel' })).toHaveLength(2);
         fireEvent.click(screen.getByRole('tab', { name: 'Debate' }));
-        fireEvent.click(screen.getByRole('button', { name: /Verdict Display/i }));
+        expect(screen.queryByRole('button', { name: /Verdict Display/i })).toBeNull();
+        fireEvent.click(screen.getByText(/^Browse all evidence/));
+        fireEvent.click(await screen.findByRole('button', { name: /Verdict Display/i }));
 
         expect(screen.getByRole('heading', { name: 'Evidence inspector' })).toBeTruthy();
         expect(screen.getByText('Artifact artifact-debate-1')).toBeTruthy();

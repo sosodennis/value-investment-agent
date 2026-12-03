@@ -1,13 +1,22 @@
+import { Fragment, useId, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { StatementKeyTrends, StatementTrendChart } from './statement-trends';
 import { Badge } from '@/components/ui/badge';
 import { TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { EvidenceSelection } from '../../workspace-evidence-inspector';
 import type { AnnualStatementModel } from './annual-statements-model';
 import { InspectionValue } from './report-value';
 
-export function AnnualStatementsTable({ report, selectedPeriod = null, onSelectEvidence }: {
-    report: AnnualStatementModel; selectedPeriod?: string | null; onSelectEvidence?: (item: EvidenceSelection) => void;
-}) {
-    return <article aria-label="Annual financial statements" className="min-w-0 space-y-5 rounded-lg border bg-card p-3 @min-[36rem]:p-4">
+type StatementTableProps = { report: AnnualStatementModel; selectedPeriod?: string | null; onSelectEvidence?: (item: EvidenceSelection) => void };
+
+export function AnnualStatementsTable(props: StatementTableProps) {
+    return <AnnualStatementsContent key={JSON.stringify([props.report.statementId, props.report.releaseDigest, props.report.cutoffAt, props.report.evidence[0]?.artifactId, props.report.evidence[0]?.threadId])} {...props} />;
+}
+
+function AnnualStatementsContent({ report, selectedPeriod = null, onSelectEvidence }: StatementTableProps) {
+    const [expandedRow, setExpandedRow] = useState<string | null>(null);
+    const trendId = useId();
+    return <article aria-label="Annual financial statements" className="@container min-w-0 space-y-5 rounded-lg border bg-card p-3 @min-[36rem]:p-4">
         <header className="min-w-0 space-y-2">
             <p className="text-xs text-muted-foreground">Annual financial statements</p>
             <h2 tabIndex={-1} className="text-lg font-semibold [overflow-wrap:anywhere]">{report.companyName} · {report.ticker}</h2>
@@ -17,6 +26,7 @@ export function AnnualStatementsTable({ report, selectedPeriod = null, onSelectE
             <p className="text-xs text-muted-foreground">Coverage target · {report.targetYears} annual periods. These are the supported main line items, not complete statements and notes. Valuation eligibility has not been evaluated.</p>
             <p className="text-xs text-muted-foreground">Inspect any value or missing entry for its original value, filing version and selection evidence. Scroll each table horizontally to compare periods.</p>
         </header>
+        <StatementKeyTrends trends={report.tables.flatMap((table) => table.rows.map((row) => row.trend))} onSelectEvidence={onSelectEvidence} />
         {report.tables.length === 0 && <p>No statement tables were supplied.</p>}
         {report.tables.map((table) => <section key={table.kind} aria-label={table.title} className="min-w-0 space-y-3">
             <h3 className="font-semibold">{table.title}</h3>
@@ -32,13 +42,18 @@ export function AnnualStatementsTable({ report, selectedPeriod = null, onSelectE
                             {column.coverage && <span className="mt-1 block text-xs">{column.coverage.reported_rows}/{column.coverage.declared_rows} rows reported</span>}
                         </TableHead>)}
                     </TableRow></TableHeader>
-                    <TableBody>{table.rows.map((row) => <TableRow key={row.id}>
-                        <TableHead scope="row" className="whitespace-normal py-3 font-medium text-foreground">{row.label}</TableHead>
+                    <TableBody>{table.rows.map((row) => <Fragment key={row.id}><TableRow>
+                        <TableHead scope="row" className="whitespace-normal py-3 font-medium text-foreground">
+                            <span className="block">{row.label}</span>
+                            <Button type="button" size="sm" variant="ghost" className="mt-1 h-auto min-h-9 whitespace-normal px-1 text-xs" aria-label={`View trend for ${row.label}`} aria-expanded={expandedRow === row.id} aria-controls={`${trendId}-${row.id}`} onClick={() => setExpandedRow(expandedRow === row.id ? null : row.id)}>View trend</Button>
+                        </TableHead>
                         {row.cells.map((cell) => <TableCell key={cell.id} className="align-top">
                             <InspectionValue evidence={cell.evidence} onSelectEvidence={onSelectEvidence} />
                             <span className="mt-1 block text-xs text-muted-foreground [overflow-wrap:anywhere]">{cell.reason}</span>
                         </TableCell>)}
-                    </TableRow>)}</TableBody>
+                    </TableRow>{expandedRow === row.id && <TableRow id={`${trendId}-${row.id}`}><TableCell colSpan={table.columns.length + 1} className="p-3">
+                        <div className="w-[min(40rem,calc(100cqw-3rem))] max-w-[calc(100vw-5rem)]"><StatementTrendChart trend={row.trend} onSelectEvidence={onSelectEvidence} /></div>
+                    </TableCell></TableRow>}</Fragment>)}</TableBody>
                 </table>
             </div>
             <details className="min-w-0 rounded-md border px-3 py-2">

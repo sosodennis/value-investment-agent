@@ -2,6 +2,8 @@ import type { components } from '@/types/generated/api-contract';
 import type { ArtifactReference } from '@/types/agents';
 import type { EvidenceSelection } from '../../workspace-evidence-inspector';
 import { formatReportNumber } from './fundamental-number-format';
+import { exactNumber } from './fundamental-report-model';
+import type { StatementTrend } from './statement-trend-model';
 
 type Contracts = components['schemas'];
 type FiscalPeriod = Contracts['FiscalValueNodeV1']['period'];
@@ -38,6 +40,7 @@ export function projectFiscalStatements({ saved, reference, threadId }: {
         return references ? [{ id: id(parent.node_id), label: `${labels[parent.row_id] ?? parent.row_id} · ${parent.frequency} · ${fiscalPeriodText(parent.period)}`, relationship: 'parent' }] : [];
     });
     const nodeItems: EvidenceSelection[] = graph.nodes.map((node) => ({
+        category: 'node', frequency: request.frequency,
         ...identity, id: id(node.node_id), title: `${labels[node.row_id] ?? node.row_id} · ${node.frequency} · ${fiscalPeriodText(node.period)}`,
         value: node.value ?? `${node.availability} · ${node.reason_code ?? 'No reason supplied'}`,
         ...(node.value === null ? {} : { displayValue: formatReportNumber(node.value, { kind: 'money', currency: binding.scope.currency }) }),
@@ -67,6 +70,7 @@ export function projectFiscalStatements({ saved, reference, threadId }: {
             : observation.period.kind === 'unsupported_duration' ? `${observation.period.start} to ${observation.period.end} · ${observation.period.reason}`
                 : fiscalPeriodText(observation.period.period);
         return {
+            category: 'fact', frequency: request.frequency,
             ...identity, id: id(observation.observation_id),
             title: `${labels[observation.row_id] ?? observation.row_id} · ${observation.period.kind.replaceAll('_', ' ')} · ${period}`,
             value: observation.value ?? 'Unavailable', rawText: observation.raw_text,
@@ -96,14 +100,38 @@ export function projectFiscalStatements({ saved, reference, threadId }: {
         ? binding.columns.periods.map((period) => ({ id: period.period_id, quarters: [period] }))
         : binding.columns.windows.map((window) => ({ id: window.window_id, quarters: window.quarters }));
     const tables = Object.entries(TITLES).map(([kind, title]) => {
-        const rows = result.rows.filter(({ row }) => row.statement === kind).map(({ row, cells }) => ({
-            id: row.row_id, label: row.label, aggregation: row.aggregation,
-            cells: cells.map((cell, index) => ({
-                id: `${row.row_id}:${columns[index].id}`, kind: cell.kind,
-                periodId: columns[index].id, node: nodes[cell.node_id], evidence: items[id(cell.node_id)],
-                reason: cell.kind === 'reported' || cell.kind === 'derived' ? cell.kind : cell.reason_code.replaceAll('_', ' '),
-            })),
-        }));
+        const rows = result.rows.filter(({ row }) => row.statement === kind).map(({ row, cells }) => {
+            const trend: StatementTrend = {
+                id: row.row_id, label: row.label, currency: binding.scope.currency, frequency: request.frequency,
+                periodBasis: row.aggregation === 'instant' ? 'Period-end balances at the supplied instants, including for TTM.'
+                    : row.aggregation === 'cash_opening' ? 'Opening cash balances at the supplied instants.'
+                        : row.aggregation === 'cash_closing' ? 'Closing cash balances at the supplied instants.'
+                            : `${request.frequency === 'quarter' ? 'Quarterly' : 'Trailing twelve month'} flows over the supplied dates.`,
+                limitations: cells.flatMap((cell) => {
+                    const node = nodes[cell.node_id];
+                    return node.value !== null && (!node.reporting_basis || node.quality !== 'verified')
+                        ? [`${fiscalPeriodText(node.period)} · ${node.quality} · ${node.reporting_basis ? 'Review the saved source basis.' : 'Reporting basis unavailable.'}`] : [];
+                }),
+                points: cells.map((cell) => {
+                    const node = nodes[cell.node_id];
+                    return {
+                        label: node.period.kind === 'instant' ? node.period.instant : node.period.end,
+                        period: fiscalPeriodText(node.period),
+                        value: (cell.kind === 'reported' || cell.kind === 'derived') && node.value !== null ? exactNumber(node.value) : null,
+                        evidence: items[id(cell.node_id)],
+                    };
+                }),
+                missing: cells.flatMap((cell) => cell.kind === 'reported' || cell.kind === 'derived' ? [] : [{ period: fiscalPeriodText(nodes[cell.node_id].period), reason: cell.reason_code.replaceAll('_', ' ') }]),
+            };
+            return {
+                id: row.row_id, label: row.label, aggregation: row.aggregation, trend,
+                cells: cells.map((cell, index) => ({
+                    id: `${row.row_id}:${columns[index].id}`, kind: cell.kind,
+                    periodId: columns[index].id, node: nodes[cell.node_id], evidence: items[id(cell.node_id)],
+                    reason: cell.kind === 'reported' || cell.kind === 'derived' ? cell.kind : cell.reason_code.replaceAll('_', ' '),
+                })),
+            };
+        });
         return {
             kind, title, rows,
             columns: columns.map((column, index) => {
