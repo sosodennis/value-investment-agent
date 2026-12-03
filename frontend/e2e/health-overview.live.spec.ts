@@ -121,7 +121,8 @@ test.describe('Published financial health workspace', () => {
                 await expect(inspector.getByRole('heading', { name: 'FCF · CFO minus cash PP&E CapEx · FY2024', exact: true })).toBeVisible();
                 await expect(inspector.getByLabel('Original value · full precision')).toHaveValue('108807000000');
                 if (width < 1440) {
-                    await page.getByRole('dialog').getByRole('button', { name: 'Close evidence inspector', exact: true }).click();
+                    if (theme === 'dark') await page.keyboard.press('Escape');
+                    else await page.getByRole('dialog').getByRole('button', { name: 'Close evidence inspector', exact: true }).click();
                     await expect(trigger).toBeFocused();
                 }
                 expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -145,5 +146,54 @@ test.describe('Published financial health workspace', () => {
         await page.screenshot({ path: info.outputPath('health-actual-narrow-pane.png') });
         expect(observed).toEqual([]);
         await writeFile(info.outputPath('display-requests.json'), JSON.stringify({ unexpectedMutations: observed, paneBefore: before, paneAfter: after }, null, 2));
+    });
+
+    test('touch evidence, honest loading and failed saved reads recover without calculation', async ({ browser }, info) => {
+        const context = await browser.newContext({ baseURL: process.env.HEALTH_OVERVIEW_BASE_URL, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+        const page = await context.newPage();
+        await login(page);
+        const sample = (await samples()).find((item) => item.case === 'msft-historical' && item.frequency === 'annual');
+        if (!sample) throw new Error('Microsoft sample required');
+        const url = new URL(sample.url);
+        const artifact = url.searchParams.get('statement_artifact');
+        const artifactRoute = `**/api/v1/artifacts/${artifact}?*`;
+        let release = () => {};
+        const held = new Promise<void>((resolve) => { release = resolve; });
+        await page.route(artifactRoute, async (route) => { await held; await route.continue(); });
+        await page.goto(sample.url);
+        await page.getByRole('tab', { name: 'Fundamental', exact: true }).click();
+        await expect(page.getByText('Checking saved statement access…', { exact: true })).toBeVisible();
+        expect(await page.getByRole('region', { name: 'Health metrics by actual period', exact: true }).count()).toBe(0);
+        release();
+        await expect(page.getByRole('region', { name: 'Health metrics by actual period', exact: true })).toBeVisible();
+        await page.unroute(artifactRoute);
+        const trigger = page.getByRole('region', { name: 'Health metrics by actual period', exact: true }).getByRole('button', { name: 'Inspect FCF · CFO minus cash PP&E CapEx · FY2024', exact: true });
+        await trigger.tap();
+        const sheet = page.getByRole('dialog');
+        await expect(sheet.getByLabel('Original value · full precision')).toHaveValue('74071000000');
+        const close = sheet.getByRole('button', { name: 'Close evidence inspector', exact: true });
+        const closeBox = await close.boundingBox();
+        if (!closeBox) throw new Error('Visible close geometry required');
+        expect(closeBox.x + closeBox.width).toBeLessThanOrEqual(390);
+        await close.tap();
+        await expect(trigger).toBeFocused();
+        await page.screenshot({ path: info.outputPath('health-touch.png') });
+        const mutations: string[] = [];
+        page.on('request', (request) => { if (new URL(request.url()).pathname.startsWith('/api/v1/') && request.method() !== 'GET') mutations.push(request.url()); });
+        await page.route(artifactRoute, (route) => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ detail: { code: 'CONTROLLED_SAVED_READ_FAILURE', message: 'Controlled saved-read failure' } }) }));
+        await page.reload();
+        await expect(page.getByText('Saved statements unavailable', { exact: true })).toBeVisible();
+        await expect(page.getByRole('region', { name: 'Health metrics by actual period', exact: true })).toHaveCount(0);
+        await page.unroute(artifactRoute);
+        await page.getByRole('button', { name: 'Retry saved report', exact: true }).click();
+        await expect(page.getByRole('region', { name: 'Health metrics by actual period', exact: true })).toBeVisible();
+        const result = await saved(page);
+        expect((await page.request.get(`/api/v1/artifacts/${result.artifact}?thread_id=another-thread`)).status()).toBe(404);
+        const anonymous = await browser.newContext({ baseURL: process.env.HEALTH_OVERVIEW_BASE_URL });
+        expect((await anonymous.request.get(`/api/v1/artifacts/${result.artifact}?thread_id=${result.thread}`)).status()).toBe(401);
+        await anonymous.close();
+        expect(mutations).toEqual([]);
+        await writeFile(info.outputPath('touch-and-controlled-states.json'), JSON.stringify({ artifact: result.artifact, healthResult: result.model.result.result_id, controlledFailure: 'HTTP503 saved-read only', retryReadsOnly: true, closeBox }, null, 2));
+        await context.close();
     });
 });
