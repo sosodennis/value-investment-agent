@@ -3,11 +3,11 @@
   "issue": 502,
   "status": "WIP",
   "branch": "codex/issue-502-segments-drivers",
-  "commit": "c39dae9c9e21425d9ec8e980c51ba14b0032c6ef",
+  "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
   "sec_identity_required": false,
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-502-segments-drivers/value-investment-agent",
-    "browser_session": "Fresh Playwright Chromium issue502-published-v3 on25021, after two real annual segment publications; no context reuse",
+    "browser_session": "Fresh Playwright Chromium issue502-health-coexistence-v4 on25021; twelve retained health publications enabled and two segment publications",
     "allowed_untracked_paths": [],
     "app": {
       "compose_project": "value-investment-agent-502-app",
@@ -23,7 +23,7 @@
       "private_env_files": [
         {
           "path": "/Users/denniswong/.codex/issue-evidence/502/runtime/backend.env",
-          "sha256": "88a2c96e990929bde8a934982e763e1ff4770c8366201c1110d45663a13ac5c4"
+          "sha256": "b224b5778f414bb76db70c2e94bf0e9b42bef89b36cc57a8d444488b75382d8e"
         },
         {
           "path": "/Users/denniswong/.codex/issue-evidence/502/runtime/postgres.env",
