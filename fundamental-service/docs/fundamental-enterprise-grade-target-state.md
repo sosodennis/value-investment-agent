@@ -1371,6 +1371,72 @@ not authorize display or valuation. Missing or multiple target findings or
 focus objects, incomplete execution, a report mismatch, another blocking
 finding, or any changed dependency prevents witness creation.
 
+### 25.4.2 Published segment analysis v1
+
+`fundamental.segment-analysis.v1` adds descriptive annual segment analysis to a
+published statement edition. The initial reviewed source coverage is Apple and
+Microsoft FY2024 originals, their FY2023 comparative columns, and the separate
+FY2023 originals used to preserve disclosure-version differences. This does not
+release SOTP valuation, quarterly segment analysis, other issuers or other years.
+The fixed source and expected-result identities are recorded in
+[`issue502-source-freeze.json`](../tests/fixtures/segment-analysis/issue502-source-freeze.json).
+An implementation or fixture alone does not establish completed product acceptance.
+
+The Service owns segment definitions, source mapping, Decimal calculations,
+comparison admission and reconciliation. A report retains the issuer, accession,
+original hashes, availability and capture timestamps, parser and mapping versions,
+actual fiscal dates, currency, unit, scale, QName, context and complete dimensions.
+Reportable segments, their geographic or business organization, product/service
+categories, and consolidated observations remain distinct. A definition version
+is bound to its reviewed disclosure; matching labels or axis/member QNames cannot
+authorize a comparison across versions.
+
+Comparisons within one reviewed disclosure retain its company-provided prior
+column and actual dates. Calendar fiscal years may contain 365 or 366 days. V1
+refuses a growth calculation across Apple's 52/53-week difference rather than
+normalizing the reported amounts. A changed KPI definition, an unreviewed bridge,
+or a missing operand has an explicit comparison reason and no invented change.
+Originally disclosed observations and later company comparatives retain separate
+source/version identities. A general recast statement does not prove that every
+segment changed definition.
+
+Segment operating margin reuses the Service's reported-history arithmetic only
+when revenue and segment operating income share the exact period and reviewed
+scope. It is a segment performance measure, not consolidated profitability or
+investment eligibility. Revenue shares use the matching consolidated revenue.
+Only a complete reviewed segment set can reconcile to a consolidated observation;
+reported corporate, unallocated or elimination adjustments stay explicit operands.
+Missing adjustments and partial sets produce an unresolved reconciliation. All
+values and intermediate calculations use the fixed Service Decimal context.
+
+The result distinguishes reported facts, Service calculations and attributed
+research judgments. Judgments retain their supporting observations or original
+locators, period, cutoff and evidence limitation. A filing's explanation is
+attributed to the issuer; co-movement alone cannot establish causation.
+Research authorship time remains separate from the evidence cutoff; analysis
+prepared later is retrospective and does not claim to have existed at that cutoff.
+Appropriate product/service measures keep their own definitions and do not become reportable
+segments. Retention, ARR and unit economics absent from the reviewed source scope
+have no numeric value, retain that bounded absence review and its original links,
+and make no claim about all possible issuer disclosures. A registered disclosed
+witness missing from parser output is a source failure, not nondisclosure.
+Industry context reuses the existing SEC submission-header classification adapter
+and preserves its exact submission evidence. This profile grants no GICS or new
+IR-source rights and does not authorize raw filing redistribution.
+
+Explicit publisher-authorized preparation reads the pinned published annual
+statement and its admitted retained originals, applies the versioned mapping and
+policy, and persists an organization-scoped immutable input and result. Its
+execution identity is distinct from the original capture and parser execution.
+The read operation checks organization authority, exact statement binding, bounded
+saved payload and its integrity. It does not reopen original dependencies, parse,
+calculate, refresh, replay or rerun release verification. Explicit replay remains
+an operator action. Core saves the result with the existing authenticated
+statement artifact; the frontend validates that payload before rendering.
+Unpublished, unsupported or failed segment analysis cannot hide accessible
+statements or health metrics. Saved reload and focus preserve the selected result
+and provenance even when preparation or source services are unavailable.
+
 ### 25.5 Target-compatible service contract chain
 
 The isolated service must create the contracts that the enterprise stage will consume from its first release. It must not expose a temporary payload and plan to replace it later.

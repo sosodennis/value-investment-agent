@@ -1,0 +1,3841 @@
+{
+  "protocol": "issue502-segments-source-freeze-v1",
+  "baseline": "e9c8bc42926cb5faa27ef4b1bdaab305cdd263b8",
+  "cutoff_at": "2024-11-02T00:00:00Z",
+  "supported_history_threshold": null,
+  "expectations_frozen_before_production": true,
+  "coverage": {
+    "issuers": [
+      "0000320193",
+      "0000789019"
+    ],
+    "frequency": "annual",
+    "periods": [
+      "FY2023",
+      "FY2024"
+    ],
+    "source_edition": "FY2024 originals and company-provided prior-year comparisons; FY2023 originals retain separate definition versions",
+    "excluded": [
+      "other issuers",
+      "other fiscal years",
+      "quarterly/TTM segments",
+      "undisclosed retention, ARR, unit economics",
+      "SOTP valuation",
+      "IR providers",
+      "GICS"
+    ]
+  },
+  "filings": [
+    {
+      "issuer_id": "0000320193",
+      "accession_number": "0000320193-23-000106",
+      "accepted_at": "2023-11-02T22:08:27Z",
+      "available_at": "2023-11-02T22:08:27Z",
+      "form": "10-K",
+      "report_period_end": "2023-09-30",
+      "primary_sha256": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+      "source_records": [
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/0000320193-23-000106-xbrl.zip",
+          "content_hash": "8e49e035c72c5efcc461e7751ab24a9f755542eb0b979c667efeaac6e6569def",
+          "http_status": 200,
+          "media_type": "application/zip",
+          "captured_at": "2026-11-24T02:44:05.497828Z",
+          "response_headers": [
+            [
+              "content-length",
+              "403710"
+            ],
+            [
+              "content-type",
+              "application/zip"
+            ],
+            [
+              "date",
+              "Tue, 24 Nov 2026 02:44:05 GMT"
+            ],
+            [
+              "last-modified",
+              "Fri, 03 Nov 2023 10:01:54 GMT"
+            ]
+          ],
+          "declared_size": 403710,
+          "received_size": 403710,
+          "receipt_refs": [
+            {
+              "artifact_id": "sec-response:38b9a66e2c2ede2fea1b7b22aca3d1a105300caec6df6d019f1be085e5635f5b",
+              "content_hash": "d65ba73f40e3837bdeaf53f527eedeaf81ec95441599f30c2c9ac147395a5543",
+              "retained_path": "artifacts/d65ba73f40e3837bdeaf53f527eedeaf81ec95441599f30c2c9ac147395a5543.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000320193-23-000106",
+                "cik": "0000320193",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2024-11-02T00:00:00Z"
+              }
+            },
+            {
+              "artifact_id": "sec-response:6c30cb0467edd6620b0c1d1a6f8022a64efdc7b8d022dd8b96b2ce17e8ff8e7c",
+              "content_hash": "eeacd747e2d97a47d01dd2a77e656dca0d480d7d597c324e7a11a221e8e75b76",
+              "retained_path": "artifacts/eeacd747e2d97a47d01dd2a77e656dca0d480d7d597c324e7a11a221e8e75b76.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000320193-23-000106",
+                "cik": "0000320193",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2026-11-24T00:00:00Z"
+              }
+            }
+          ]
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/0000320193-23-000106.txt",
+          "content_hash": "a3bea4a328315b94271d83ef4e183884458a277c317c3d0b4f82ccc6a09c6c76",
+          "http_status": 200,
+          "media_type": "text/plain",
+          "captured_at": "2026-11-24T02:44:07.680025Z",
+          "response_headers": [
+            [
+              "content-type",
+              "text/plain"
+            ],
+            [
+              "date",
+              "Tue, 24 Nov 2026 02:44:06 GMT"
+            ],
+            [
+              "last-modified",
+              "Fri, 03 Nov 2023 10:01:54 GMT"
+            ]
+          ],
+          "declared_size": null,
+          "received_size": 9569569,
+          "receipt_refs": [
+            {
+              "artifact_id": "sec-response:94d02fabb4e4418d9f78c5abe9383ab8ef191f97f4c0cf1df6ae6c686452e244",
+              "content_hash": "f10e1b8947bcbe8466c6b4a35c084972ffa52ece1d4c02b7c13117dc64b35d23",
+              "retained_path": "artifacts/f10e1b8947bcbe8466c6b4a35c084972ffa52ece1d4c02b7c13117dc64b35d23.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000320193-23-000106",
+                "cik": "0000320193",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2024-11-02T00:00:00Z"
+              }
+            },
+            {
+              "artifact_id": "sec-response:8ee8567f01f7c80788fffa1d56ed3fa581d8ec95355957d3398a4f6a50a96e47",
+              "content_hash": "9454e6fe05ff26d492628db606ca86e113c999de44c1027200252d18be744dc5",
+              "retained_path": "artifacts/9454e6fe05ff26d492628db606ca86e113c999de44c1027200252d18be744dc5.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000320193-23-000106",
+                "cik": "0000320193",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2026-11-24T00:00:00Z"
+              }
+            }
+          ]
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm",
+          "content_hash": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "http_status": 200,
+          "media_type": "text/html",
+          "captured_at": "2026-11-24T02:44:06.355286Z",
+          "response_headers": [
+            [
+              "content-type",
+              "text/html"
+            ],
+            [
+              "date",
+              "Tue, 24 Nov 2026 02:44:05 GMT"
+            ],
+            [
+              "last-modified",
+              "Fri, 03 Nov 2023 10:02:03 GMT"
+            ],
+            [
+              "x-akamai-transformed",
+              "0 - 0 -"
+            ]
+          ],
+          "declared_size": null,
+          "received_size": 1559040,
+          "receipt_refs": [
+            {
+              "artifact_id": "sec-response:34dbfd61ab45176b03e7a41bd6593d45402ab2b0ba9e7ddd92e27c4ff6b6c37e",
+              "content_hash": "eaf5a5894890e509180550613cdc350e9a016908b8a447066638686a3b9bed78",
+              "retained_path": "artifacts/eaf5a5894890e509180550613cdc350e9a016908b8a447066638686a3b9bed78.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000320193-23-000106",
+                "cik": "0000320193",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2024-11-02T00:00:00Z"
+              }
+            },
+            {
+              "artifact_id": "sec-response:c3b596b0d74aefbbdd1fccd1597a18d941ae1d69d5d4415d3e33d39f43b24add",
+              "content_hash": "3ad6d25c7fc3f2daa827e8011e67455a28c36e55bd6b7cff7208dbda8567a113",
+              "retained_path": "artifacts/3ad6d25c7fc3f2daa827e8011e67455a28c36e55bd6b7cff7208dbda8567a113.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000320193-23-000106",
+                "cik": "0000320193",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2026-11-24T00:00:00Z"
+              }
+            }
+          ]
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/index.json",
+          "content_hash": "b5ae9ad79fc64bd506babd69e570006c1e6e0d84995b10cd41df96aec649b12f",
+          "http_status": 200,
+          "media_type": "application/json",
+          "captured_at": "2026-11-24T02:44:04.897169Z",
+          "response_headers": [
+            [
+              "content-length",
+              "9494"
+            ],
+            [
+              "content-type",
+              "application/json; charset=utf-8"
+            ],
+            [
+              "date",
+              "Tue, 24 Nov 2026 02:44:04 GMT"
+            ]
+          ],
+          "declared_size": 9494,
+          "received_size": 9494,
+          "receipt_refs": [
+            {
+              "artifact_id": "sec-response:4d59af56c89a8c4f1bba071e36bb5f420870bdd9efa611b2f99a5fe6d494d3fb",
+              "content_hash": "bd09a6815bc9af5d8c039f62037841f9eb03820107e1e485c80a4d88604e75a7",
+              "retained_path": "artifacts/bd09a6815bc9af5d8c039f62037841f9eb03820107e1e485c80a4d88604e75a7.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000320193-23-000106",
+                "cik": "0000320193",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2024-11-02T00:00:00Z"
+              }
+            },
+            {
+              "artifact_id": "sec-response:ad016e891e18c961b491f89d5309ded4982c4f734730f954aba5a7a673bb7eb7",
+              "content_hash": "2fff611271ff40382dcaa0c463e15edd431e08cd0b3a512f7c67e035e4685875",
+              "retained_path": "artifacts/2fff611271ff40382dcaa0c463e15edd431e08cd0b3a512f7c67e035e4685875.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000320193-23-000106",
+                "cik": "0000320193",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2026-11-24T00:00:00Z"
+              }
+            }
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-17",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "us-gaap:ServiceMember"
+            ]
+          ],
+          "raw_text": "85,200",
+          "value": "85200000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-66",
+          "xpath": "/*/*[2]/*[510]/*/*[6]/*[2]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-17"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-1",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [],
+          "raw_text": "383,285",
+          "value": "383285000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-69",
+          "xpath": "/*/*[2]/*[510]/*/*[7]/*[2]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-1"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-1",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [],
+          "raw_text": "114,301",
+          "value": "114301000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-93",
+          "xpath": "/*/*[2]/*[510]/*/*[20]/*[2]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-1"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-162",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:AmericasSegmentMember"
+            ]
+          ],
+          "raw_text": "162,560",
+          "value": "162560000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1081",
+          "xpath": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[4]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-162"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-162",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:AmericasSegmentMember"
+            ]
+          ],
+          "raw_text": "60,508",
+          "value": "60508000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1084",
+          "xpath": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[5]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-162"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-165",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:EuropeSegmentMember"
+            ]
+          ],
+          "raw_text": "94,294",
+          "value": "94294000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1087",
+          "xpath": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[8]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-165"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-165",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:EuropeSegmentMember"
+            ]
+          ],
+          "raw_text": "36,098",
+          "value": "36098000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1090",
+          "xpath": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[9]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-165"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-168",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:GreaterChinaSegmentMember"
+            ]
+          ],
+          "raw_text": "72,559",
+          "value": "72559000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1093",
+          "xpath": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[12]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-168"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-168",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:GreaterChinaSegmentMember"
+            ]
+          ],
+          "raw_text": "30,328",
+          "value": "30328000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1096",
+          "xpath": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[13]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-168"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-171",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:JapanSegmentMember"
+            ]
+          ],
+          "raw_text": "24,257",
+          "value": "24257000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1099",
+          "xpath": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[16]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-171"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-171",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:JapanSegmentMember"
+            ]
+          ],
+          "raw_text": "11,888",
+          "value": "11888000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1102",
+          "xpath": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[17]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-171"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-174",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:RestOfAsiaPacificSegmentMember"
+            ]
+          ],
+          "raw_text": "29,615",
+          "value": "29615000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1105",
+          "xpath": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[20]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-174"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-174",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:RestOfAsiaPacificSegmentMember"
+            ]
+          ],
+          "raw_text": "12,066",
+          "value": "12066000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1108",
+          "xpath": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[21]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-174"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-177",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:OperatingSegmentsMember"
+            ]
+          ],
+          "raw_text": "150,888",
+          "value": "150888000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1112",
+          "xpath": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[3]/*[2]/*/*[3]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-177"
+        },
+        {
+          "concept": "us-gaap:ResearchAndDevelopmentExpense",
+          "context_id": "c-180",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:MaterialReconcilingItemsMember"
+            ]
+          ],
+          "raw_text": "29,915",
+          "value": "29915000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1115",
+          "xpath": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[3]/*[2]/*/*[4]/*[2]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-23-000106:us-gaap:ResearchAndDevelopmentExpense:c-180"
+        },
+        {
+          "concept": "us-gaap:OtherGeneralAndAdministrativeExpense",
+          "context_id": "c-183",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:CorporateNonSegmentMember"
+            ]
+          ],
+          "raw_text": "6,672",
+          "value": "6672000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1118",
+          "xpath": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[3]/*[2]/*/*[5]/*[2]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-23-000106:us-gaap:OtherGeneralAndAdministrativeExpense:c-183"
+        }
+      ],
+      "narrative_witnesses": [],
+      "reviewed_kpi_searches": {
+        "net revenue retention": 0,
+        "annual recurring revenue": 0,
+        "unit economics": 0,
+        "customer lifetime value": 0,
+        "ARR_word": 0
+      },
+      "kpi_conclusion": "not separately disclosed as these measures in these reviewed originals; no issuer-wide absence claim",
+      "source_use": "SEC factual analysis/derived display with attribution; no raw filing redistribution"
+    },
+    {
+      "issuer_id": "0000320193",
+      "accession_number": "0000320193-24-000123",
+      "accepted_at": "2024-11-01T10:01:36Z",
+      "available_at": "2024-11-01T10:01:36Z",
+      "form": "10-K",
+      "report_period_end": "2024-09-28",
+      "primary_sha256": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+      "source_records": [
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/0000320193-24-000123-xbrl.zip",
+          "content_hash": "c19944b22ee101abbfd69b2e6fa4f30e0ec511ad276fdbb3cf3ef5dce3938fee",
+          "http_status": 200,
+          "media_type": "application/zip",
+          "captured_at": "2026-11-24T02:44:08.690762Z",
+          "response_headers": [
+            [
+              "content-length",
+              "458550"
+            ],
+            [
+              "content-type",
+              "application/zip"
+            ],
+            [
+              "date",
+              "Tue, 24 Nov 2026 02:44:08 GMT"
+            ],
+            [
+              "last-modified",
+              "Fri, 01 Nov 2024 10:05:02 GMT"
+            ]
+          ],
+          "declared_size": 458550,
+          "received_size": 458550,
+          "receipt_refs": [
+            {
+              "artifact_id": "sec-response:70af4b0b24222185fa6a8ba0457a95b7d593f31e5eeede21b667d9ed554c6625",
+              "content_hash": "92244d9ca6acd4a479e156f1c9e9822cdb151fb5d9f93e764db64cbbb429ea95",
+              "retained_path": "artifacts/92244d9ca6acd4a479e156f1c9e9822cdb151fb5d9f93e764db64cbbb429ea95.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000320193-24-000123",
+                "cik": "0000320193",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2024-11-02T00:00:00Z"
+              }
+            },
+            {
+              "artifact_id": "sec-response:8979f7fca7b33c75a46a9b62b7855928aa18f4d6e7180753d86c2d01cb41c5b6",
+              "content_hash": "d78084f1a5125f1cb0d61b4e4d6b5130293167606d7b638df4b0952cb845b8cd",
+              "retained_path": "artifacts/d78084f1a5125f1cb0d61b4e4d6b5130293167606d7b638df4b0952cb845b8cd.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000320193-24-000123",
+                "cik": "0000320193",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2026-11-24T00:00:00Z"
+              }
+            }
+          ]
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/0000320193-24-000123.txt",
+          "content_hash": "347c28e05fd61467c0ce9f4c0b8a264670011b9afb07930e2233a46dbb73914b",
+          "http_status": 200,
+          "media_type": "text/plain",
+          "captured_at": "2026-11-24T02:44:11.191803Z",
+          "response_headers": [
+            [
+              "content-type",
+              "text/plain"
+            ],
+            [
+              "date",
+              "Tue, 24 Nov 2026 02:44:10 GMT"
+            ],
+            [
+              "last-modified",
+              "Fri, 01 Nov 2024 10:05:02 GMT"
+            ]
+          ],
+          "declared_size": null,
+          "received_size": 9759333,
+          "receipt_refs": [
+            {
+              "artifact_id": "sec-response:0bbebcfb1e2eaef3ac54e7997d30feba6efb2dd6c6155745519f83e33c5047b8",
+              "content_hash": "1780121b8cb25e5932fd700aa98fa0a69e4ab1b3e40c5e12b15894319f342e11",
+              "retained_path": "artifacts/1780121b8cb25e5932fd700aa98fa0a69e4ab1b3e40c5e12b15894319f342e11.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000320193-24-000123",
+                "cik": "0000320193",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2024-11-02T00:00:00Z"
+              }
+            },
+            {
+              "artifact_id": "sec-response:74a62fd472944a1b5112436e277bc5989695fa6beb03f11fb075496b20c76e46",
+              "content_hash": "ac0d3fa8ecbea3ae055059dd06a1ef786717c20a5da9776b6ec2810094a1c644",
+              "retained_path": "artifacts/ac0d3fa8ecbea3ae055059dd06a1ef786717c20a5da9776b6ec2810094a1c644.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000320193-24-000123",
+                "cik": "0000320193",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2026-11-24T00:00:00Z"
+              }
+            }
+          ]
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+          "content_hash": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "http_status": 200,
+          "media_type": "text/html",
+          "captured_at": "2026-11-24T02:44:10.021248Z",
+          "response_headers": [
+            [
+              "content-type",
+              "text/html"
+            ],
+            [
+              "date",
+              "Tue, 24 Nov 2026 02:44:09 GMT"
+            ],
+            [
+              "last-modified",
+              "Fri, 01 Nov 2024 10:05:09 GMT"
+            ],
+            [
+              "x-akamai-transformed",
+              "0 - 0 -"
+            ]
+          ],
+          "declared_size": null,
+          "received_size": 1503896,
+          "receipt_refs": [
+            {
+              "artifact_id": "sec-response:4329a303f5847f78440e76f1209e063c8119f3585588f20495bbbe7a84b54279",
+              "content_hash": "a6f9e29f6cefa04f86b25f0739f83a56507e85a0fbbc9abe7d099974095dfa7d",
+              "retained_path": "artifacts/a6f9e29f6cefa04f86b25f0739f83a56507e85a0fbbc9abe7d099974095dfa7d.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000320193-24-000123",
+                "cik": "0000320193",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2024-11-02T00:00:00Z"
+              }
+            },
+            {
+              "artifact_id": "sec-response:1bfb82613882d16554b77f36c2b481f54817bea99e9317fe7a40dec2d948b4f4",
+              "content_hash": "ca4818266fb18dc342ee1171971d3e3db6b9749cfbdd16676f90a971b97cbddd",
+              "retained_path": "artifacts/ca4818266fb18dc342ee1171971d3e3db6b9749cfbdd16676f90a971b97cbddd.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000320193-24-000123",
+                "cik": "0000320193",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2026-11-24T00:00:00Z"
+              }
+            }
+          ]
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/index.json",
+          "content_hash": "556272b4254475f458cdf6395db66c5aaee90d0a0618dc429767bfe96a75bace",
+          "http_status": 200,
+          "media_type": "application/json",
+          "captured_at": "2026-11-24T02:44:08.043129Z",
+          "response_headers": [
+            [
+              "content-length",
+              "10170"
+            ],
+            [
+              "content-type",
+              "application/json; charset=utf-8"
+            ],
+            [
+              "date",
+              "Tue, 24 Nov 2026 02:44:08 GMT"
+            ]
+          ],
+          "declared_size": 10170,
+          "received_size": 10170,
+          "receipt_refs": [
+            {
+              "artifact_id": "sec-response:600ab56ee3def4eead580a8ecd8433b2e20bb37727de7fe0c9ed0caf28f13dcd",
+              "content_hash": "c17113f52f36360ffd16230af39132c2b5c44b8144b059d47c6744130316dfca",
+              "retained_path": "artifacts/c17113f52f36360ffd16230af39132c2b5c44b8144b059d47c6744130316dfca.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000320193-24-000123",
+                "cik": "0000320193",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2024-11-02T00:00:00Z"
+              }
+            },
+            {
+              "artifact_id": "sec-response:dc7b82094180e29f4b456a90f232ab7eac2298561b51c72d30ec9223885b27bd",
+              "content_hash": "c2aa753063b5df88bd544dca1788542ecc5250319c4357a27f829253c6e1e510",
+              "retained_path": "artifacts/c2aa753063b5df88bd544dca1788542ecc5250319c4357a27f829253c6e1e510.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000320193-24-000123",
+                "cik": "0000320193",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2026-11-24T00:00:00Z"
+              }
+            }
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-16",
+          "period": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "us-gaap:ServiceMember"
+            ]
+          ],
+          "raw_text": "96,169",
+          "value": "96169000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-63",
+          "xpath": "/*/*[2]/*[543]/*/*[6]/*[2]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-16"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-17",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "us-gaap:ServiceMember"
+            ]
+          ],
+          "raw_text": "85,200",
+          "value": "85200000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-64",
+          "xpath": "/*/*[2]/*[543]/*/*[6]/*[5]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-17"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-1",
+          "period": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [],
+          "raw_text": "391,035",
+          "value": "391035000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-66",
+          "xpath": "/*/*[2]/*[543]/*/*[7]/*[2]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-1"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-19",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [],
+          "raw_text": "383,285",
+          "value": "383285000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-67",
+          "xpath": "/*/*[2]/*[543]/*/*[7]/*[5]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-19"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-1",
+          "period": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [],
+          "raw_text": "123,216",
+          "value": "123216000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-90",
+          "xpath": "/*/*[2]/*[543]/*/*[20]/*[2]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-1"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-19",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [],
+          "raw_text": "114,301",
+          "value": "114301000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-91",
+          "xpath": "/*/*[2]/*[543]/*/*[20]/*[5]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-19"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-149",
+          "period": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:AmericasSegmentMember"
+            ]
+          ],
+          "raw_text": "167,045",
+          "value": "167045000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1042",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[4]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-149"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-150",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:AmericasSegmentMember"
+            ]
+          ],
+          "raw_text": "162,560",
+          "value": "162560000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1043",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[4]/*[7]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-150"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-149",
+          "period": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:AmericasSegmentMember"
+            ]
+          ],
+          "raw_text": "67,656",
+          "value": "67656000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1045",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[5]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-149"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-150",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:AmericasSegmentMember"
+            ]
+          ],
+          "raw_text": "60,508",
+          "value": "60508000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1046",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[5]/*[7]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-150"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-152",
+          "period": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:EuropeSegmentMember"
+            ]
+          ],
+          "raw_text": "101,328",
+          "value": "101328000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1048",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[8]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-152"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-153",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:EuropeSegmentMember"
+            ]
+          ],
+          "raw_text": "94,294",
+          "value": "94294000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1049",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[8]/*[7]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-153"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-152",
+          "period": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:EuropeSegmentMember"
+            ]
+          ],
+          "raw_text": "41,790",
+          "value": "41790000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1051",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[9]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-152"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-153",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:EuropeSegmentMember"
+            ]
+          ],
+          "raw_text": "36,098",
+          "value": "36098000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1052",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[9]/*[7]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-153"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-155",
+          "period": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:GreaterChinaSegmentMember"
+            ]
+          ],
+          "raw_text": "66,952",
+          "value": "66952000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1054",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[12]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-155"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-156",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:GreaterChinaSegmentMember"
+            ]
+          ],
+          "raw_text": "72,559",
+          "value": "72559000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1055",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[12]/*[7]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-156"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-155",
+          "period": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:GreaterChinaSegmentMember"
+            ]
+          ],
+          "raw_text": "27,082",
+          "value": "27082000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1057",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[13]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-155"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-156",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:GreaterChinaSegmentMember"
+            ]
+          ],
+          "raw_text": "30,328",
+          "value": "30328000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1058",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[13]/*[7]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-156"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-158",
+          "period": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:JapanSegmentMember"
+            ]
+          ],
+          "raw_text": "25,052",
+          "value": "25052000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1060",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[16]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-158"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-159",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:JapanSegmentMember"
+            ]
+          ],
+          "raw_text": "24,257",
+          "value": "24257000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1061",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[16]/*[7]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-159"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-158",
+          "period": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:JapanSegmentMember"
+            ]
+          ],
+          "raw_text": "12,454",
+          "value": "12454000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1063",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[17]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-158"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-159",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:JapanSegmentMember"
+            ]
+          ],
+          "raw_text": "11,888",
+          "value": "11888000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1064",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[17]/*[7]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-159"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-161",
+          "period": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:RestOfAsiaPacificSegmentMember"
+            ]
+          ],
+          "raw_text": "30,658",
+          "value": "30658000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1066",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[20]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-161"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-162",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:RestOfAsiaPacificSegmentMember"
+            ]
+          ],
+          "raw_text": "29,615",
+          "value": "29615000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1067",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[20]/*[7]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-162"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-161",
+          "period": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:RestOfAsiaPacificSegmentMember"
+            ]
+          ],
+          "raw_text": "13,062",
+          "value": "13062000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1069",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[21]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-161"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-162",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:RestOfAsiaPacificSegmentMember"
+            ]
+          ],
+          "raw_text": "12,066",
+          "value": "12066000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1070",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[21]/*[7]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-162"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-164",
+          "period": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:OperatingSegmentsMember"
+            ]
+          ],
+          "raw_text": "162,044",
+          "value": "162044000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1073",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[2]/*[2]/*/*[3]/*[3]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-164"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-165",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:OperatingSegmentsMember"
+            ]
+          ],
+          "raw_text": "150,888",
+          "value": "150888000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1074",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[2]/*[2]/*/*[3]/*[7]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-165"
+        },
+        {
+          "concept": "us-gaap:ResearchAndDevelopmentExpense",
+          "context_id": "c-167",
+          "period": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:MaterialReconcilingItemsMember"
+            ]
+          ],
+          "raw_text": "31,370",
+          "value": "31370000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1076",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[2]/*[2]/*/*[4]/*[2]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000320193-24-000123:us-gaap:ResearchAndDevelopmentExpense:c-167"
+        },
+        {
+          "concept": "us-gaap:ResearchAndDevelopmentExpense",
+          "context_id": "c-168",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:MaterialReconcilingItemsMember"
+            ]
+          ],
+          "raw_text": "29,915",
+          "value": "29915000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1077",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[2]/*[2]/*/*[4]/*[5]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-24-000123:us-gaap:ResearchAndDevelopmentExpense:c-168"
+        },
+        {
+          "concept": "us-gaap:OtherGeneralAndAdministrativeExpense",
+          "context_id": "c-170",
+          "period": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:CorporateNonSegmentMember"
+            ]
+          ],
+          "raw_text": "7,458",
+          "value": "7458000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1079",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[2]/*[2]/*/*[5]/*[2]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000320193-24-000123:us-gaap:OtherGeneralAndAdministrativeExpense:c-170"
+        },
+        {
+          "concept": "us-gaap:OtherGeneralAndAdministrativeExpense",
+          "context_id": "c-171",
+          "period": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "entity": [
+            "0000320193"
+          ],
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:CorporateNonSegmentMember"
+            ]
+          ],
+          "raw_text": "6,672",
+          "value": "6672000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "usd",
+          "locator_id": "f-1080",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[2]/*[2]/*/*[5]/*[5]/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000320193-24-000123:us-gaap:OtherGeneralAndAdministrativeExpense:c-171"
+        }
+      ],
+      "narrative_witnesses": [
+        {
+          "phrase": "The Company manages its business primarily on a geographic basis.",
+          "xpath": "/*/*[2]/*[106]",
+          "text_sha256": "58f59c57639a10f5de298ca9d3fc60e14b20bceef3a53d31ed70f6e6af30360c",
+          "source_text_length": 771,
+          "locator_id": "i7bfbfbe54b9647b1b4ba4ff4e0aba09d_25",
+          "witness_id": "0000320193-24-000123:narrative:0"
+        },
+        {
+          "phrase": "Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store",
+          "xpath": "/*/*[2]/*[442]/*[1]",
+          "text_sha256": "33734b66f6a896d923ec2d23bc31bed4d3ed898c5317a40f2a1946ae50324995",
+          "source_text_length": 123,
+          "locator_id": "i7bfbfbe54b9647b1b4ba4ff4e0aba09d_136",
+          "witness_id": "0000320193-24-000123:narrative:1"
+        },
+        {
+          "phrase": "The Company\u2019s fiscal years 2024 and 2022 spanned 52 weeks each, whereas fiscal year 2023 spanned 53 weeks.",
+          "xpath": "/*/*[2]/*[394]",
+          "text_sha256": "730fc3fa5e5ddfaa278faba5c5a68fffd78bbe7ef2efcdd099dacf71b6832814",
+          "source_text_length": 399,
+          "locator_id": "i7bfbfbe54b9647b1b4ba4ff4e0aba09d_97",
+          "witness_id": "0000320193-24-000123:narrative:2"
+        },
+        {
+          "phrase": "A reconciliation of the Company\u2019s segment operating income to the Consolidated Statements of Operations for 2024, 2023 and 2022 is as follows",
+          "xpath": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[2]/*[1]",
+          "text_sha256": "ca22a143de4e1ae6e7c7d9cc3cb59b5e0170d7d9b400b4adc1a6295cc56a4482",
+          "source_text_length": 156,
+          "locator_id": "f-1072",
+          "witness_id": "0000320193-24-000123:narrative:3"
+        },
+        {
+          "phrase": "The Company\u2019s business can be impacted by political events, trade and other international disputes, geopolitical tensions, conflict, terrorism, natural disasters, public health issues, industrial accidents and other business interruptions.",
+          "xpath": "/*/*[2]/*[173]",
+          "text_sha256": "2fa48ab8552b103125e2df8fed087e83510296e3a5bf929b6be2556699f4e2a6",
+          "source_text_length": 239,
+          "locator_id": "i7bfbfbe54b9647b1b4ba4ff4e0aba09d_55",
+          "witness_id": "0000320193-24-000123:narrative:4"
+        }
+      ],
+      "reviewed_kpi_searches": {
+        "net revenue retention": 0,
+        "annual recurring revenue": 0,
+        "unit economics": 0,
+        "customer lifetime value": 0,
+        "ARR_word": 0
+      },
+      "kpi_conclusion": "not separately disclosed as these measures in these reviewed originals; no issuer-wide absence claim",
+      "source_use": "SEC factual analysis/derived display with attribution; no raw filing redistribution"
+    },
+    {
+      "issuer_id": "0000789019",
+      "accession_number": "0000950170-23-035122",
+      "accepted_at": "2023-07-27T20:01:56Z",
+      "available_at": "2023-07-27T20:01:56Z",
+      "form": "10-K",
+      "report_period_end": "2023-06-30",
+      "primary_sha256": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+      "source_records": [
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/0000950170-23-035122-xbrl.zip",
+          "content_hash": "914cb7a2643efe16eec2e34949afc8a5c1effcfd0bd188d71995eabbfc165180",
+          "http_status": 200,
+          "media_type": "application/zip",
+          "captured_at": "2026-11-24T02:44:20.655432Z",
+          "response_headers": [
+            [
+              "content-length",
+              "526992"
+            ],
+            [
+              "content-type",
+              "application/zip"
+            ],
+            [
+              "date",
+              "Tue, 24 Nov 2026 02:44:20 GMT"
+            ],
+            [
+              "last-modified",
+              "Thu, 27 Jul 2023 20:03:09 GMT"
+            ]
+          ],
+          "declared_size": 526992,
+          "received_size": 526992,
+          "receipt_refs": [
+            {
+              "artifact_id": "sec-response:560c232514d5528ad72c31e75ce41eb71f20ba606e857be69d113d85ea4b6a7c",
+              "content_hash": "6b8f1908f8df6c38ef98830db3cf6c59047f0effa9c2b6ae2008126a96713c6f",
+              "retained_path": "artifacts/6b8f1908f8df6c38ef98830db3cf6c59047f0effa9c2b6ae2008126a96713c6f.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000950170-23-035122",
+                "cik": "0000789019",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2024-11-02T00:00:00Z"
+              }
+            },
+            {
+              "artifact_id": "sec-response:72a1491596eca308fc0e8e0daa7b45148ca346eb50c525497ac8ae682a82addb",
+              "content_hash": "7771675d753807d01155a8999ed50558c4d6cf9ef22000bad260eb1164793939",
+              "retained_path": "artifacts/7771675d753807d01155a8999ed50558c4d6cf9ef22000bad260eb1164793939.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000950170-23-035122",
+                "cik": "0000789019",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2026-11-24T00:00:00Z"
+              }
+            }
+          ]
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/0000950170-23-035122.txt",
+          "content_hash": "25643504869832e040eb3c2716af7609dd7289854381fa847be2eeebe4c9f5b2",
+          "http_status": 200,
+          "media_type": "text/plain",
+          "captured_at": "2026-11-24T02:44:23.838240Z",
+          "response_headers": [
+            [
+              "content-type",
+              "text/plain"
+            ],
+            [
+              "date",
+              "Tue, 24 Nov 2026 02:44:22 GMT"
+            ],
+            [
+              "last-modified",
+              "Thu, 27 Jul 2023 20:03:10 GMT"
+            ]
+          ],
+          "declared_size": null,
+          "received_size": 40966463,
+          "receipt_refs": [
+            {
+              "artifact_id": "sec-response:f80aa199ad44c61b6fcacd5ab0f50d9939162410ef5cbbc9906dd9ca7c92f5b7",
+              "content_hash": "d74d84c03e088e5223c9b5091686dfb939a851ddf6a5215218fbc91e53dcce65",
+              "retained_path": "artifacts/d74d84c03e088e5223c9b5091686dfb939a851ddf6a5215218fbc91e53dcce65.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000950170-23-035122",
+                "cik": "0000789019",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2024-11-02T00:00:00Z"
+              }
+            },
+            {
+              "artifact_id": "sec-response:20624bd0beedcec7804dbdb473af73e23f017dfdb1acac284e6e70c8e583d094",
+              "content_hash": "ace026ca6394d1ff33bfb869cd006e474799ac9bb2c96f65a4113930c25f2fbf",
+              "retained_path": "artifacts/ace026ca6394d1ff33bfb869cd006e474799ac9bb2c96f65a4113930c25f2fbf.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000950170-23-035122",
+                "cik": "0000789019",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2026-11-24T00:00:00Z"
+              }
+            }
+          ]
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/index.json",
+          "content_hash": "822271d894ee7bcac93cb0b0cc14ae934171a565d8ee75072091d21eed970b5e",
+          "http_status": 200,
+          "media_type": "application/json",
+          "captured_at": "2026-11-24T02:44:19.801800Z",
+          "response_headers": [
+            [
+              "content-length",
+              "12890"
+            ],
+            [
+              "content-type",
+              "application/json; charset=utf-8"
+            ],
+            [
+              "date",
+              "Tue, 24 Nov 2026 02:44:19 GMT"
+            ]
+          ],
+          "declared_size": 12890,
+          "received_size": 12890,
+          "receipt_refs": [
+            {
+              "artifact_id": "sec-response:88f9be1993225713eaba9425efff27f53d13b46f82bda672ed09caee60ece5cb",
+              "content_hash": "7be65f143de7e2566ff48a7fb4ad27866c19b83ce5805c3d522d229895c71a41",
+              "retained_path": "artifacts/7be65f143de7e2566ff48a7fb4ad27866c19b83ce5805c3d522d229895c71a41.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000950170-23-035122",
+                "cik": "0000789019",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2024-11-02T00:00:00Z"
+              }
+            },
+            {
+              "artifact_id": "sec-response:52c5995f23a9a27003195ee2dab7ef859c2fe92251dc4e586a02092cacc6a789",
+              "content_hash": "84a7d08710188a538e7cac45424bcc652664cc2f52ecffa88ca092400152e52a",
+              "retained_path": "artifacts/84a7d08710188a538e7cac45424bcc652664cc2f52ecffa88ca092400152e52a.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000950170-23-035122",
+                "cik": "0000789019",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2026-11-24T00:00:00Z"
+              }
+            }
+          ]
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm",
+          "content_hash": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+          "http_status": 200,
+          "media_type": "text/html",
+          "captured_at": "2026-11-24T02:44:21.781634Z",
+          "response_headers": [
+            [
+              "content-type",
+              "text/html"
+            ],
+            [
+              "date",
+              "Tue, 24 Nov 2026 02:44:20 GMT"
+            ],
+            [
+              "last-modified",
+              "Thu, 27 Jul 2023 20:03:24 GMT"
+            ],
+            [
+              "x-akamai-transformed",
+              "0 - 0 -"
+            ]
+          ],
+          "declared_size": null,
+          "received_size": 9963707,
+          "receipt_refs": [
+            {
+              "artifact_id": "sec-response:fa2e11384380b2b907ee811924628973206a660df3f97b4881ce51c215532c5b",
+              "content_hash": "1cc4a75d38271605d09c78a3f817b47a42e5118045f0ab303231722f5346213b",
+              "retained_path": "artifacts/1cc4a75d38271605d09c78a3f817b47a42e5118045f0ab303231722f5346213b.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000950170-23-035122",
+                "cik": "0000789019",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2024-11-02T00:00:00Z"
+              }
+            },
+            {
+              "artifact_id": "sec-response:3e23203313bb62b3fa9c2cfbf807eb5f1d267c623ccf4f5db22173f7a2ac8e26",
+              "content_hash": "b102aa913889d1919877c11e138777eac8a242903456736187b6b8784432c4dc",
+              "retained_path": "artifacts/b102aa913889d1919877c11e138777eac8a242903456736187b6b8784432c4dc.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000950170-23-035122",
+                "cik": "0000789019",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2026-11-24T00:00:00Z"
+              }
+            }
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "period": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [],
+          "raw_text": "211,915",
+          "value": "211915000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_1574d8d7-79cc-48b4-b29c-3394ed5cb819",
+          "xpath": "/*/*[2]/*[949]/*[12]/*[4]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "period": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [],
+          "raw_text": "88,523",
+          "value": "88523000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_1815dec1-a18d-4a8d-98a0-bb61a45c47ae",
+          "xpath": "/*/*[2]/*[949]/*[29]/*[4]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000950170-23-035122:us-gaap:OperatingIncomeLoss:C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_61491255-55c7-4a7c-b6f5-28a23226601a",
+          "period": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:ProductivityAndBusinessProcessesMember"
+            ]
+          ],
+          "raw_text": "69,274",
+          "value": "69274000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_ce9c8bdf-56bf-4d14-9a81-d670c62737fe",
+          "xpath": "/*/*[2]/*[1065]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[9]/*[4]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_61491255-55c7-4a7c-b6f5-28a23226601a"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_cf091b20-d3fe-441c-9558-4a0bbb07bd17",
+          "period": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:IntelligentCloudMember"
+            ]
+          ],
+          "raw_text": "87,907",
+          "value": "87907000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_92d6155a-bc83-4b5f-917c-9d0060bc3d00",
+          "xpath": "/*/*[2]/*[1065]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[10]/*[4]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_cf091b20-d3fe-441c-9558-4a0bbb07bd17"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_3a58d1c7-e7d4-4ca4-8d99-62fb5b751ce7",
+          "period": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:MorePersonalComputingMember"
+            ]
+          ],
+          "raw_text": "54,734",
+          "value": "54734000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_daeea258-f8bb-43d1-92b1-fc4f3963e1e4",
+          "xpath": "/*/*[2]/*[1065]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[11]/*[4]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_3a58d1c7-e7d4-4ca4-8d99-62fb5b751ce7"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_61491255-55c7-4a7c-b6f5-28a23226601a",
+          "period": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:ProductivityAndBusinessProcessesMember"
+            ]
+          ],
+          "raw_text": "34,189",
+          "value": "34189000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_151c0ead-7a3a-47ac-b76b-0670a3cb391c",
+          "xpath": "/*/*[2]/*[1065]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[19]/*[4]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000950170-23-035122:us-gaap:OperatingIncomeLoss:C_61491255-55c7-4a7c-b6f5-28a23226601a"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_cf091b20-d3fe-441c-9558-4a0bbb07bd17",
+          "period": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:IntelligentCloudMember"
+            ]
+          ],
+          "raw_text": "37,884",
+          "value": "37884000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_57d7dc44-1c71-46a7-849e-aec1314c35cc",
+          "xpath": "/*/*[2]/*[1065]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[20]/*[4]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000950170-23-035122:us-gaap:OperatingIncomeLoss:C_cf091b20-d3fe-441c-9558-4a0bbb07bd17"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_3a58d1c7-e7d4-4ca4-8d99-62fb5b751ce7",
+          "period": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:MorePersonalComputingMember"
+            ]
+          ],
+          "raw_text": "16,450",
+          "value": "16450000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_c16d0cc2-d673-4b2a-b331-ad412e0ee161",
+          "xpath": "/*/*[2]/*[1065]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[21]/*[4]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000950170-23-035122:us-gaap:OperatingIncomeLoss:C_3a58d1c7-e7d4-4ca4-8d99-62fb5b751ce7"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_bb8dacb9-5d8a-47c7-a8ee-270d1bfebe44",
+          "period": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "msft:ServerProductsAndCloudServicesMember"
+            ]
+          ],
+          "raw_text": "79,970",
+          "value": "79970000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_9c2b7715-24ea-4008-b51d-21599e93cf2d",
+          "xpath": "/*/*[2]/*[1065]/ix:nonNumeric/*[29]/ix:nonNumeric/*[3]/*[7]/*[4]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_bb8dacb9-5d8a-47c7-a8ee-270d1bfebe44"
+        }
+      ],
+      "narrative_witnesses": [],
+      "reviewed_kpi_searches": {
+        "net revenue retention": 0,
+        "annual recurring revenue": 0,
+        "unit economics": 0,
+        "customer lifetime value": 0,
+        "ARR_word": 0
+      },
+      "kpi_conclusion": "not separately disclosed as these measures in these reviewed originals; no issuer-wide absence claim",
+      "source_use": "SEC factual analysis/derived display with attribution; no raw filing redistribution"
+    },
+    {
+      "issuer_id": "0000789019",
+      "accession_number": "0000950170-24-087843",
+      "accepted_at": "2024-07-30T20:06:22Z",
+      "available_at": "2024-07-30T20:06:22Z",
+      "form": "10-K",
+      "report_period_end": "2024-06-30",
+      "primary_sha256": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+      "source_records": [
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/0000950170-24-087843-xbrl.zip",
+          "content_hash": "5a7653632f53c2529c4da82d25043fc52f05bfbe536837345aa5904560d92a82",
+          "http_status": 200,
+          "media_type": "application/zip",
+          "captured_at": "2026-11-24T02:44:24.798849Z",
+          "response_headers": [
+            [
+              "content-length",
+              "551435"
+            ],
+            [
+              "content-type",
+              "application/zip"
+            ],
+            [
+              "date",
+              "Tue, 24 Nov 2026 02:44:24 GMT"
+            ],
+            [
+              "last-modified",
+              "Tue, 30 Jul 2024 20:09:20 GMT"
+            ]
+          ],
+          "declared_size": 551435,
+          "received_size": 551435,
+          "receipt_refs": [
+            {
+              "artifact_id": "sec-response:ae0414afcd84a8a4bb7553139304f10ea9476d164d1cd5cf63cf903006264269",
+              "content_hash": "215d749b2f320fab7bb559f692fa0169c121c84390fe482d1afaa11681f4246d",
+              "retained_path": "artifacts/215d749b2f320fab7bb559f692fa0169c121c84390fe482d1afaa11681f4246d.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000950170-24-087843",
+                "cik": "0000789019",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2024-11-02T00:00:00Z"
+              }
+            },
+            {
+              "artifact_id": "sec-response:cca5052a6e17b1c31e337effccf5bfcf2bac805b8eee9961485219539235d954",
+              "content_hash": "b69e471da08eaf9fa7e176968b3e672cb2580c3c3911c30dddafaa364dc3d25e",
+              "retained_path": "artifacts/b69e471da08eaf9fa7e176968b3e672cb2580c3c3911c30dddafaa364dc3d25e.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000950170-24-087843",
+                "cik": "0000789019",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2026-11-24T00:00:00Z"
+              }
+            }
+          ]
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/0000950170-24-087843.txt",
+          "content_hash": "56c7efc2d90a2372035653cc9fd873829b83f4adb178c1f32e484a48e0d809bb",
+          "http_status": 200,
+          "media_type": "text/plain",
+          "captured_at": "2026-11-24T02:44:27.731413Z",
+          "response_headers": [
+            [
+              "content-type",
+              "text/plain"
+            ],
+            [
+              "date",
+              "Tue, 24 Nov 2026 02:44:26 GMT"
+            ],
+            [
+              "last-modified",
+              "Tue, 30 Jul 2024 20:09:20 GMT"
+            ]
+          ],
+          "declared_size": null,
+          "received_size": 30375960,
+          "receipt_refs": [
+            {
+              "artifact_id": "sec-response:f7c4be8db98a477dfea0ee985e1a4d58c12452591a70a66289def3eea16f85d3",
+              "content_hash": "7f10c82100084e656797747a8cd68eed38560040b8db2bc313779def59588b61",
+              "retained_path": "artifacts/7f10c82100084e656797747a8cd68eed38560040b8db2bc313779def59588b61.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000950170-24-087843",
+                "cik": "0000789019",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2024-11-02T00:00:00Z"
+              }
+            },
+            {
+              "artifact_id": "sec-response:07d6802950051ec706e12acef37dc09de20b2d7b76fb8159b8e23e9477bea885",
+              "content_hash": "57764da58f677188c24ccbe70067b0c258ab32d9bfad32bd699265ccd2d767b5",
+              "retained_path": "artifacts/57764da58f677188c24ccbe70067b0c258ab32d9bfad32bd699265ccd2d767b5.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000950170-24-087843",
+                "cik": "0000789019",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2026-11-24T00:00:00Z"
+              }
+            }
+          ]
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/index.json",
+          "content_hash": "5692bbfccc76991d2cba6f4ddf2a8db9487dfce51ac5dded0b2607660a65a966",
+          "http_status": 200,
+          "media_type": "application/json",
+          "captured_at": "2026-11-24T02:44:24.170133Z",
+          "response_headers": [
+            [
+              "content-length",
+              "13604"
+            ],
+            [
+              "content-type",
+              "application/json; charset=utf-8"
+            ],
+            [
+              "date",
+              "Tue, 24 Nov 2026 02:44:24 GMT"
+            ]
+          ],
+          "declared_size": 13604,
+          "received_size": 13604,
+          "receipt_refs": [
+            {
+              "artifact_id": "sec-response:a1b657ce5c0e11fd8cd307fa4765957ca172e278c0ba8c20d44658d1e631cf39",
+              "content_hash": "7998eb3eb80c667febc080ecedcebcdfd1a73501e7aa2ba26c23f4887e2bb881",
+              "retained_path": "artifacts/7998eb3eb80c667febc080ecedcebcdfd1a73501e7aa2ba26c23f4887e2bb881.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000950170-24-087843",
+                "cik": "0000789019",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2024-11-02T00:00:00Z"
+              }
+            },
+            {
+              "artifact_id": "sec-response:6b228fffdf6e0b2ab040b8c3e8a7f7ff50dfe8bb5b94ba5a08cd213c0c2435f4",
+              "content_hash": "6016521d3ace8e7dd3c79e91c9986a9666b987b1d993fb3447f645c93bb070b5",
+              "retained_path": "artifacts/6016521d3ace8e7dd3c79e91c9986a9666b987b1d993fb3447f645c93bb070b5.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000950170-24-087843",
+                "cik": "0000789019",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2026-11-24T00:00:00Z"
+              }
+            }
+          ]
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/msft-20240630.htm",
+          "content_hash": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "http_status": 200,
+          "media_type": "text/html",
+          "captured_at": "2026-11-24T02:44:25.895280Z",
+          "response_headers": [
+            [
+              "content-type",
+              "text/html"
+            ],
+            [
+              "date",
+              "Tue, 24 Nov 2026 02:44:25 GMT"
+            ],
+            [
+              "last-modified",
+              "Tue, 30 Jul 2024 20:09:31 GMT"
+            ],
+            [
+              "x-akamai-transformed",
+              "0 - 0 -"
+            ]
+          ],
+          "declared_size": null,
+          "received_size": 6861027,
+          "receipt_refs": [
+            {
+              "artifact_id": "sec-response:2a59a46aae0a527b5f835089d6c8a399dda5bf3cf43aa85e162faac7f176dc88",
+              "content_hash": "16fce710e24b24b7f30609b2f6288d6307811c18c4e48c9fa9a264decd1c2ff3",
+              "retained_path": "artifacts/16fce710e24b24b7f30609b2f6288d6307811c18c4e48c9fa9a264decd1c2ff3.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000950170-24-087843",
+                "cik": "0000789019",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2024-11-02T00:00:00Z"
+              }
+            },
+            {
+              "artifact_id": "sec-response:430a0ffab05a6935ee68b3d6e47d50aadab758c16a1c9e12c81535a6c6cd6c7c",
+              "content_hash": "40fdb33d646060c4009d9739202eabd7e1f45e77abdb31366082aabfa935c1ba",
+              "retained_path": "artifacts/40fdb33d646060c4009d9739202eabd7e1f45e77abdb31366082aabfa935c1ba.bacb769b46f6d169.artifact",
+              "schema_version": "sec-response-receipt.v1",
+              "scope": {
+                "accession_number": "0000950170-24-087843",
+                "cik": "0000789019",
+                "source_profile": "issue494-original-inspection-v1",
+                "valuation_timestamp": "2026-11-24T00:00:00Z"
+              }
+            }
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "period": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [],
+          "raw_text": "245,122",
+          "value": "245122000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_3c083f9d-9cbe-4037-b6c1-310e199227a1",
+          "xpath": "/*/*[2]/*[822]/*[12]/*[4]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_6dbdb3a2-9baf-41b4-922d-f59879124337"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "period": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [],
+          "raw_text": "211,915",
+          "value": "211915000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_f6620662-6db2-4b98-bd6a-3b5658226fae",
+          "xpath": "/*/*[2]/*[822]/*[12]/*[8]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_ae7e339c-3219-4fd1-a57c-be06046f6b58"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "period": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [],
+          "raw_text": "109,433",
+          "value": "109433000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_9f7b7768-a2fe-467b-a8b5-4ef00c08bfd6",
+          "xpath": "/*/*[2]/*[822]/*[29]/*[4]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_6dbdb3a2-9baf-41b4-922d-f59879124337"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "period": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [],
+          "raw_text": "88,523",
+          "value": "88523000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_a4e99565-d0ea-49e5-ae7a-fb3bd3124594",
+          "xpath": "/*/*[2]/*[822]/*[29]/*[8]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_ae7e339c-3219-4fd1-a57c-be06046f6b58"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_29f10342-bd9b-45e0-b1ad-816ac430c3f3",
+          "period": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:ProductivityAndBusinessProcessesMember"
+            ]
+          ],
+          "raw_text": "77,728",
+          "value": "77728000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_9b7df341-db96-4d2b-8377-e2c4d39dadd0",
+          "xpath": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[9]/*[4]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_29f10342-bd9b-45e0-b1ad-816ac430c3f3"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_8fac4c12-ed47-42c6-8b66-f07f8b77e3d3",
+          "period": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:ProductivityAndBusinessProcessesMember"
+            ]
+          ],
+          "raw_text": "69,274",
+          "value": "69274000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_2716dff0-3505-43cd-ad75-2a7ef1092bcf",
+          "xpath": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[9]/*[8]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_8fac4c12-ed47-42c6-8b66-f07f8b77e3d3"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_9f17c1ce-5e2a-4aee-8513-da36b03335a2",
+          "period": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:IntelligentCloudMember"
+            ]
+          ],
+          "raw_text": "105,362",
+          "value": "105362000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_311644ea-1694-406b-84d6-fe1a2ac91cfe",
+          "xpath": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[10]/*[4]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_9f17c1ce-5e2a-4aee-8513-da36b03335a2"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_868bd4c2-2d38-4031-a370-3a8eb61c1234",
+          "period": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:IntelligentCloudMember"
+            ]
+          ],
+          "raw_text": "87,907",
+          "value": "87907000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_47144ecb-e93a-4e78-955a-5571d273194e",
+          "xpath": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[10]/*[8]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_868bd4c2-2d38-4031-a370-3a8eb61c1234"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_e350faf6-aca2-4f22-8495-8fa406f67c9d",
+          "period": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:MorePersonalComputingMember"
+            ]
+          ],
+          "raw_text": "62,032",
+          "value": "62032000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_1501afd5-2d6d-4cd4-babb-a1b4a3a02481",
+          "xpath": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[11]/*[4]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_e350faf6-aca2-4f22-8495-8fa406f67c9d"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_0e081bb5-0b66-445e-b994-73a52a7b1f15",
+          "period": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:MorePersonalComputingMember"
+            ]
+          ],
+          "raw_text": "54,734",
+          "value": "54734000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_bfeba70d-6b63-410b-96d5-ecbe2d9d020b",
+          "xpath": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[11]/*[8]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_0e081bb5-0b66-445e-b994-73a52a7b1f15"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_29f10342-bd9b-45e0-b1ad-816ac430c3f3",
+          "period": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:ProductivityAndBusinessProcessesMember"
+            ]
+          ],
+          "raw_text": "40,540",
+          "value": "40540000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_5faa257c-a4c0-4a2b-adf0-89d2452249e2",
+          "xpath": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[19]/*[4]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_29f10342-bd9b-45e0-b1ad-816ac430c3f3"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_8fac4c12-ed47-42c6-8b66-f07f8b77e3d3",
+          "period": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:ProductivityAndBusinessProcessesMember"
+            ]
+          ],
+          "raw_text": "34,189",
+          "value": "34189000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_eab4b62f-2704-4fc6-b401-57014bd6011c",
+          "xpath": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[19]/*[8]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_8fac4c12-ed47-42c6-8b66-f07f8b77e3d3"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_9f17c1ce-5e2a-4aee-8513-da36b03335a2",
+          "period": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:IntelligentCloudMember"
+            ]
+          ],
+          "raw_text": "49,584",
+          "value": "49584000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_29152833-e1ed-4420-a8bb-d3d704ba4e92",
+          "xpath": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[20]/*[4]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_9f17c1ce-5e2a-4aee-8513-da36b03335a2"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_868bd4c2-2d38-4031-a370-3a8eb61c1234",
+          "period": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:IntelligentCloudMember"
+            ]
+          ],
+          "raw_text": "37,884",
+          "value": "37884000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_b026644a-5cd2-43d5-92f7-06b0451d08a3",
+          "xpath": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[20]/*[8]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_868bd4c2-2d38-4031-a370-3a8eb61c1234"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_e350faf6-aca2-4f22-8495-8fa406f67c9d",
+          "period": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:MorePersonalComputingMember"
+            ]
+          ],
+          "raw_text": "19,309",
+          "value": "19309000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_423b2daa-1fc5-40c1-b49a-8bf3d3972e7d",
+          "xpath": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[21]/*[4]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_e350faf6-aca2-4f22-8495-8fa406f67c9d"
+        },
+        {
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_0e081bb5-0b66-445e-b994-73a52a7b1f15",
+          "period": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:MorePersonalComputingMember"
+            ]
+          ],
+          "raw_text": "16,450",
+          "value": "16450000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_2540f7a3-a744-4e5c-8c28-8a4c3dc41af3",
+          "xpath": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[21]/*[8]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_0e081bb5-0b66-445e-b994-73a52a7b1f15"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_e12162c4-dc85-4afb-b48a-954d810e7cb3",
+          "period": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "msft:ServerProductsAndCloudServicesMember"
+            ]
+          ],
+          "raw_text": "97,726",
+          "value": "97726000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_c28ea721-c9c5-4991-bbfc-03fa4bb8de8e",
+          "xpath": "/*/*[2]/*[910]/ix:nonNumeric/*[30]/ix:nonNumeric/*[3]/*[7]/*[4]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2024,
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_e12162c4-dc85-4afb-b48a-954d810e7cb3"
+        },
+        {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_86543b3c-1102-4192-b794-fd784b8e80c9",
+          "period": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "entity": [
+            "0000789019"
+          ],
+          "dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "msft:ServerProductsAndCloudServicesMember"
+            ]
+          ],
+          "raw_text": "79,970",
+          "value": "79970000000",
+          "scale": 6,
+          "sign": null,
+          "decimals": "-6",
+          "unit_ref": "U_USD",
+          "locator_id": "F_1db7b66f-a800-43e1-8e0c-030e293dd757",
+          "xpath": "/*/*[2]/*[910]/ix:nonNumeric/*[30]/ix:nonNumeric/*[3]/*[7]/*[8]/*/*/ix:nonFraction",
+          "unit": "iso4217:USD",
+          "fiscal_year": 2023,
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_86543b3c-1102-4192-b794-fd784b8e80c9"
+        }
+      ],
+      "narrative_witnesses": [
+        {
+          "phrase": "During the periods presented, we reported our financial performance based on the following segments:",
+          "xpath": "/*/*[2]/*[910]/ix:nonNumeric/*[2]",
+          "text_sha256": "3ad1ca7e65152ebffb527f51fd5e1cedc298749c17d227b7806d528642ccfe89",
+          "source_text_length": 459,
+          "locator_id": "F_59574a84-5d62-4b32-8362-c7d41ce6cca1",
+          "witness_id": "0000950170-24-087843:narrative:0"
+        },
+        {
+          "phrase": "We have recast certain prior period amounts to conform to the way we internally manage and monitor our business.",
+          "xpath": "/*/*[2]/*[910]/ix:nonNumeric/*[30]/ix:nonNumeric/*[5]",
+          "text_sha256": "f30dd325524ed39cbccf19b220a9ff1e3b40188767171931fa847021d0248a9c",
+          "source_text_length": 112,
+          "locator_id": "F_42b5347d-c8c9-4bef-bb43-e0c53d0e6967",
+          "witness_id": "0000950170-24-087843:narrative:1"
+        },
+        {
+          "phrase": "Azure and other cloud services revenue grew 30% driven by growth in our consumption-based services.",
+          "xpath": "/*/*[2]/*[638]/*[2]",
+          "text_sha256": "4b47753045da879ad2b0b833b78fce6640ce2968f18ebcaa3ff8bb8ad6ff8229",
+          "source_text_length": 382,
+          "locator_id": "item_7_managements_discussion_analysis_f",
+          "witness_id": "0000950170-24-087843:narrative:2"
+        },
+        {
+          "phrase": "expanding our Microsoft 365 Consumer subscribers metric to include Microsoft 365 Basic subscribers",
+          "xpath": "/*/*[2]/*[582]",
+          "text_sha256": "2a19681fe0ece04444715eff0e9735a3b273b80a0a5e1612604878f8d993b62b",
+          "source_text_length": 340,
+          "locator_id": "item_7_managements_discussion_analysis_f",
+          "witness_id": "0000950170-24-087843:narrative:3"
+        },
+        {
+          "phrase": "Our datacenters depend on the availability of permitted and buildable land, predictable energy, networking supplies, and servers, including graphics processing units",
+          "xpath": "/*/*[2]/*[242]",
+          "text_sha256": "d5643f0799237b08c7032fb5dbe9978bd7ae7302bf28c62a71ec927dfb0410fd",
+          "source_text_length": 516,
+          "locator_id": "item_1_business",
+          "witness_id": "0000950170-24-087843:narrative:4"
+        }
+      ],
+      "reviewed_kpi_searches": {
+        "net revenue retention": 0,
+        "annual recurring revenue": 0,
+        "unit economics": 0,
+        "customer lifetime value": 0,
+        "ARR_word": 0
+      },
+      "kpi_conclusion": "not separately disclosed as these measures in these reviewed originals; no issuer-wide absence claim",
+      "source_use": "SEC factual analysis/derived display with attribution; no raw filing redistribution"
+    }
+  ],
+  "expected_calculations": [
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2023,
+      "metric": "segment_operating_margin",
+      "member": "aapl:AmericasSegmentMember",
+      "value": "0.37221948818897637795275590551181102362204724409449",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-150",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-150"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2023,
+      "metric": "segment_revenue_share",
+      "member": "aapl:AmericasSegmentMember",
+      "value": "0.42412304160089750446795465515217136073678855159998",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-150",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-19"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2023,
+      "metric": "segment_operating_margin",
+      "member": "aapl:EuropeSegmentMember",
+      "value": "0.38282393365431522684370161410057904002375548815407",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-153",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-153"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2023,
+      "metric": "segment_revenue_share",
+      "member": "aapl:EuropeSegmentMember",
+      "value": "0.24601536715498910732222758521726652490966252266590",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-153",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-19"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2023,
+      "metric": "segment_operating_margin",
+      "member": "aapl:GreaterChinaSegmentMember",
+      "value": "0.41797709450240493942860293002935542110558304276520",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-156",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-156"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2023,
+      "metric": "segment_revenue_share",
+      "member": "aapl:GreaterChinaSegmentMember",
+      "value": "0.18930821712302855577442373168790847541646555435251",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-156",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-19"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2023,
+      "metric": "segment_operating_margin",
+      "member": "aapl:JapanSegmentMember",
+      "value": "0.49008533619161479160654656387846807107226779898586",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-159",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-159"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2023,
+      "metric": "segment_revenue_share",
+      "member": "aapl:JapanSegmentMember",
+      "value": "0.063287110113883924494827608698488070234942666684060",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-159",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-19"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2023,
+      "metric": "segment_operating_margin",
+      "member": "aapl:RestOfAsiaPacificSegmentMember",
+      "value": "0.40742866790477798412966402161067026844504474084079",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-162",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-162"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2023,
+      "metric": "segment_revenue_share",
+      "member": "aapl:RestOfAsiaPacificSegmentMember",
+      "value": "0.077266264007200907940566419244165568702140704697549",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-162",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-19"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2023,
+      "metric": "product_service_revenue_share",
+      "member": "us-gaap:ServiceMember",
+      "value": "0.22228889729574598536337190341390871022868100760531",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-17",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-19"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2023,
+      "metric": "revenue_reconciliation",
+      "value": "0",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-150",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-153",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-156",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-159",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-162",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-19"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2023,
+      "metric": "operating_income_reconciliation",
+      "value": "0",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-150",
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-153",
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-156",
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-159",
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-162",
+        "0000320193-24-000123:us-gaap:ResearchAndDevelopmentExpense:c-168",
+        "0000320193-24-000123:us-gaap:OtherGeneralAndAdministrativeExpense:c-171",
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-19"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2024,
+      "metric": "segment_operating_margin",
+      "member": "aapl:AmericasSegmentMember",
+      "value": "0.40501661229010146966386303091981202669939237929899",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-149",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-149"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2024,
+      "metric": "segment_revenue_share",
+      "member": "aapl:AmericasSegmentMember",
+      "value": "0.42718682470878565857276202897438848184945081642308",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-149",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-1"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2024,
+      "metric": "segment_operating_margin",
+      "member": "aapl:EuropeSegmentMember",
+      "value": "0.41242302226432970156324017053529133112269066792989",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-152",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-152"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2024,
+      "metric": "segment_revenue_share",
+      "member": "aapl:EuropeSegmentMember",
+      "value": "0.25912769956653496490084007825386474356515401434654",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-152",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-1"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2024,
+      "metric": "segment_operating_margin",
+      "member": "aapl:GreaterChinaSegmentMember",
+      "value": "0.40449874536981718245907515832238021268968813478313",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-155",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-155"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2024,
+      "metric": "segment_revenue_share",
+      "member": "aapl:GreaterChinaSegmentMember",
+      "value": "0.17121741020624752260027874742670093469893999258378",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-155",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-1"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2024,
+      "metric": "segment_operating_margin",
+      "member": "aapl:JapanSegmentMember",
+      "value": "0.49712597796583107137154718186172760657831710043110",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-158",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-158"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2024,
+      "metric": "segment_revenue_share",
+      "member": "aapl:JapanSegmentMember",
+      "value": "0.064065876456071707136189855128057590752745917884588",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-158",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-1"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2024,
+      "metric": "segment_operating_margin",
+      "member": "aapl:RestOfAsiaPacificSegmentMember",
+      "value": "0.42605518951007893535129493117620197012199099745580",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-161",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-161"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2024,
+      "metric": "segment_revenue_share",
+      "member": "aapl:RestOfAsiaPacificSegmentMember",
+      "value": "0.078402189062360146789929290216988249133709258762003",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-161",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-1"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2024,
+      "metric": "product_service_revenue_share",
+      "member": "us-gaap:ServiceMember",
+      "value": "0.24593450714130448681064354853146137813750687278632",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-16",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-1"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2024,
+      "metric": "revenue_reconciliation",
+      "value": "0",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-149",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-152",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-155",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-158",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-161",
+        "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-1"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "fiscal_year": 2024,
+      "metric": "operating_income_reconciliation",
+      "value": "0",
+      "inputs": [
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-149",
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-152",
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-155",
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-158",
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-161",
+        "0000320193-24-000123:us-gaap:ResearchAndDevelopmentExpense:c-167",
+        "0000320193-24-000123:us-gaap:OtherGeneralAndAdministrativeExpense:c-170",
+        "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-1"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2023,
+      "metric": "segment_operating_margin",
+      "member": "msft:IntelligentCloudMember",
+      "value": "0.43095544154617948513770234452318927957955566678422",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_868bd4c2-2d38-4031-a370-3a8eb61c1234",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_868bd4c2-2d38-4031-a370-3a8eb61c1234"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2023,
+      "metric": "segment_revenue_share",
+      "member": "msft:IntelligentCloudMember",
+      "value": "0.41482198051105396031427695066418139348323620319468",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_868bd4c2-2d38-4031-a370-3a8eb61c1234",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_ae7e339c-3219-4fd1-a57c-be06046f6b58"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2023,
+      "metric": "segment_operating_margin",
+      "member": "msft:MorePersonalComputingMember",
+      "value": "0.30054445134651222275002740526911974275587386268133",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_0e081bb5-0b66-445e-b994-73a52a7b1f15",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_0e081bb5-0b66-445e-b994-73a52a7b1f15"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2023,
+      "metric": "segment_revenue_share",
+      "member": "msft:MorePersonalComputingMember",
+      "value": "0.25828280206686643229596772290776962461364226222778",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_0e081bb5-0b66-445e-b994-73a52a7b1f15",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_ae7e339c-3219-4fd1-a57c-be06046f6b58"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2023,
+      "metric": "segment_operating_margin",
+      "member": "msft:ProductivityAndBusinessProcessesMember",
+      "value": "0.49353292721656032566330802321217195484597395848370",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_8fac4c12-ed47-42c6-8b66-f07f8b77e3d3",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_8fac4c12-ed47-42c6-8b66-f07f8b77e3d3"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2023,
+      "metric": "segment_revenue_share",
+      "member": "msft:ProductivityAndBusinessProcessesMember",
+      "value": "0.32689521742207960738975532642804898190312153457754",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_8fac4c12-ed47-42c6-8b66-f07f8b77e3d3",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_ae7e339c-3219-4fd1-a57c-be06046f6b58"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2023,
+      "metric": "product_service_revenue_share",
+      "member": "msft:ServerProductsAndCloudServicesMember",
+      "value": "0.37736828445367246301583181936153646509213599792370",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_86543b3c-1102-4192-b794-fd784b8e80c9",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_ae7e339c-3219-4fd1-a57c-be06046f6b58"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2023,
+      "metric": "revenue_reconciliation",
+      "value": "0",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_8fac4c12-ed47-42c6-8b66-f07f8b77e3d3",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_868bd4c2-2d38-4031-a370-3a8eb61c1234",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_0e081bb5-0b66-445e-b994-73a52a7b1f15",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_ae7e339c-3219-4fd1-a57c-be06046f6b58"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2023,
+      "metric": "operating_income_reconciliation",
+      "value": "0",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_8fac4c12-ed47-42c6-8b66-f07f8b77e3d3",
+        "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_868bd4c2-2d38-4031-a370-3a8eb61c1234",
+        "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_0e081bb5-0b66-445e-b994-73a52a7b1f15",
+        "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_ae7e339c-3219-4fd1-a57c-be06046f6b58"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2024,
+      "metric": "segment_operating_margin",
+      "member": "msft:IntelligentCloudMember",
+      "value": "0.47060610087128186632751846016590421594123118391830",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_9f17c1ce-5e2a-4aee-8513-da36b03335a2",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_9f17c1ce-5e2a-4aee-8513-da36b03335a2"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2024,
+      "metric": "segment_revenue_share",
+      "member": "msft:IntelligentCloudMember",
+      "value": "0.42983493933633048033224271995169752205024436811057",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_9f17c1ce-5e2a-4aee-8513-da36b03335a2",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_6dbdb3a2-9baf-41b4-922d-f59879124337"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2024,
+      "metric": "segment_revenue_yoy_growth",
+      "member": "msft:IntelligentCloudMember",
+      "value": "0.1985621167825087876960879110878542095623784226512",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_9f17c1ce-5e2a-4aee-8513-da36b03335a2",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_868bd4c2-2d38-4031-a370-3a8eb61c1234"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2024,
+      "metric": "segment_operating_margin",
+      "member": "msft:MorePersonalComputingMember",
+      "value": "0.31127482589631158111942223368583956667526437967501",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_e350faf6-aca2-4f22-8495-8fa406f67c9d",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_e350faf6-aca2-4f22-8495-8fa406f67c9d"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2024,
+      "metric": "segment_revenue_share",
+      "member": "msft:MorePersonalComputingMember",
+      "value": "0.25306582028540889842608986545475314333270779448601",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_e350faf6-aca2-4f22-8495-8fa406f67c9d",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_6dbdb3a2-9baf-41b4-922d-f59879124337"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2024,
+      "metric": "segment_revenue_yoy_growth",
+      "member": "msft:MorePersonalComputingMember",
+      "value": "0.1333357693572550882449665655716739138378338875288",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_e350faf6-aca2-4f22-8495-8fa406f67c9d",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_0e081bb5-0b66-445e-b994-73a52a7b1f15"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2024,
+      "metric": "segment_operating_margin",
+      "member": "msft:ProductivityAndBusinessProcessesMember",
+      "value": "0.52156237134623301770275833676410045286125977768629",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_29f10342-bd9b-45e0-b1ad-816ac430c3f3",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_29f10342-bd9b-45e0-b1ad-816ac430c3f3"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2024,
+      "metric": "segment_revenue_share",
+      "member": "msft:ProductivityAndBusinessProcessesMember",
+      "value": "0.31709924037826062124166741459354933461704783740342",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_29f10342-bd9b-45e0-b1ad-816ac430c3f3",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_6dbdb3a2-9baf-41b4-922d-f59879124337"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2024,
+      "metric": "segment_revenue_yoy_growth",
+      "member": "msft:ProductivityAndBusinessProcessesMember",
+      "value": "0.1220371279267834974160579726881658342235182030776",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_29f10342-bd9b-45e0-b1ad-816ac430c3f3",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_8fac4c12-ed47-42c6-8b66-f07f8b77e3d3"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2024,
+      "metric": "product_service_revenue_share",
+      "member": "msft:ServerProductsAndCloudServicesMember",
+      "value": "0.39868310473968064881977137914997429851257741043236",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_e12162c4-dc85-4afb-b48a-954d810e7cb3",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_6dbdb3a2-9baf-41b4-922d-f59879124337"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2024,
+      "metric": "revenue_reconciliation",
+      "value": "0",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_29f10342-bd9b-45e0-b1ad-816ac430c3f3",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_9f17c1ce-5e2a-4aee-8513-da36b03335a2",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_e350faf6-aca2-4f22-8495-8fa406f67c9d",
+        "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_6dbdb3a2-9baf-41b4-922d-f59879124337"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "fiscal_year": 2024,
+      "metric": "operating_income_reconciliation",
+      "value": "0",
+      "inputs": [
+        "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_29f10342-bd9b-45e0-b1ad-816ac430c3f3",
+        "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_9f17c1ce-5e2a-4aee-8513-da36b03335a2",
+        "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_e350faf6-aca2-4f22-8495-8fa406f67c9d",
+        "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_6dbdb3a2-9baf-41b4-922d-f59879124337"
+      ]
+    }
+  ],
+  "expected_refusals": [
+    {
+      "case": "apple-fy2024-vs-fy2023-growth",
+      "status": "incomparable",
+      "reason": "fiscal_week_count_differs",
+      "actual_days": [
+        364,
+        371
+      ]
+    },
+    {
+      "case": "microsoft-fy2024-vs-fy2023-segment-growth",
+      "status": "comparable",
+      "basis": "same reviewed FY2024 filing definition and calendar fiscal year; actual 366/365 days retained"
+    },
+    {
+      "case": "microsoft-m365-consumer-original-vs-basic-inclusive",
+      "status": "incomparable",
+      "reason": "definition_changed",
+      "evidence": "FY2024 MD&A Metrics explicitly adds Microsoft 365 Basic subscribers"
+    },
+    {
+      "case": "cross-original-same-member",
+      "status": "incomparable",
+      "reason": "definition_bridge_not_reviewed"
+    },
+    {
+      "case": "retention-arr-unit-economics",
+      "status": "missing",
+      "reason": "not_separately_disclosed_in_reviewed_originals",
+      "value": null
+    },
+    {
+      "case": "registered-witness-not-parsed",
+      "status": "source_failure",
+      "reason": "disclosed_fact_not_parsed"
+    },
+    {
+      "case": "other-issuer-period-or-frequency",
+      "status": "unsupported",
+      "reason": "outside_reviewed_coverage"
+    },
+    {
+      "case": "partial-segment-set",
+      "status": "incomplete",
+      "reason": "complete_segment_set_required"
+    }
+  ],
+  "required_witness_ids": [
+    "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-1",
+    "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-162",
+    "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-165",
+    "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-168",
+    "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-171",
+    "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-174",
+    "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-177",
+    "0000320193-23-000106:us-gaap:OtherGeneralAndAdministrativeExpense:c-183",
+    "0000320193-23-000106:us-gaap:ResearchAndDevelopmentExpense:c-180",
+    "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-1",
+    "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-162",
+    "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-165",
+    "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-168",
+    "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-17",
+    "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-171",
+    "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-174",
+    "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-1",
+    "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-149",
+    "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-150",
+    "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-152",
+    "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-153",
+    "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-155",
+    "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-156",
+    "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-158",
+    "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-159",
+    "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-161",
+    "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-162",
+    "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-164",
+    "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-165",
+    "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-19",
+    "0000320193-24-000123:us-gaap:OtherGeneralAndAdministrativeExpense:c-170",
+    "0000320193-24-000123:us-gaap:OtherGeneralAndAdministrativeExpense:c-171",
+    "0000320193-24-000123:us-gaap:ResearchAndDevelopmentExpense:c-167",
+    "0000320193-24-000123:us-gaap:ResearchAndDevelopmentExpense:c-168",
+    "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-1",
+    "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-149",
+    "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-150",
+    "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-152",
+    "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-153",
+    "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-155",
+    "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-156",
+    "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-158",
+    "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-159",
+    "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-16",
+    "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-161",
+    "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-162",
+    "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-17",
+    "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-19",
+    "0000950170-23-035122:us-gaap:OperatingIncomeLoss:C_3a58d1c7-e7d4-4ca4-8d99-62fb5b751ce7",
+    "0000950170-23-035122:us-gaap:OperatingIncomeLoss:C_61491255-55c7-4a7c-b6f5-28a23226601a",
+    "0000950170-23-035122:us-gaap:OperatingIncomeLoss:C_cf091b20-d3fe-441c-9558-4a0bbb07bd17",
+    "0000950170-23-035122:us-gaap:OperatingIncomeLoss:C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+    "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_3a58d1c7-e7d4-4ca4-8d99-62fb5b751ce7",
+    "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_61491255-55c7-4a7c-b6f5-28a23226601a",
+    "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_bb8dacb9-5d8a-47c7-a8ee-270d1bfebe44",
+    "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_cf091b20-d3fe-441c-9558-4a0bbb07bd17",
+    "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+    "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_0e081bb5-0b66-445e-b994-73a52a7b1f15",
+    "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_29f10342-bd9b-45e0-b1ad-816ac430c3f3",
+    "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+    "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_868bd4c2-2d38-4031-a370-3a8eb61c1234",
+    "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_8fac4c12-ed47-42c6-8b66-f07f8b77e3d3",
+    "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_9f17c1ce-5e2a-4aee-8513-da36b03335a2",
+    "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+    "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_e350faf6-aca2-4f22-8495-8fa406f67c9d",
+    "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_0e081bb5-0b66-445e-b994-73a52a7b1f15",
+    "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_29f10342-bd9b-45e0-b1ad-816ac430c3f3",
+    "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+    "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_86543b3c-1102-4192-b794-fd784b8e80c9",
+    "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_868bd4c2-2d38-4031-a370-3a8eb61c1234",
+    "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_8fac4c12-ed47-42c6-8b66-f07f8b77e3d3",
+    "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_9f17c1ce-5e2a-4aee-8513-da36b03335a2",
+    "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+    "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_e12162c4-dc85-4afb-b48a-954d810e7cb3",
+    "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_e350faf6-aca2-4f22-8495-8fa406f67c9d"
+  ],
+  "expected_witness_sets": {
+    "numeric": [
+      "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-1",
+      "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-162",
+      "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-165",
+      "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-168",
+      "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-171",
+      "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-174",
+      "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-177",
+      "0000320193-23-000106:us-gaap:OtherGeneralAndAdministrativeExpense:c-183",
+      "0000320193-23-000106:us-gaap:ResearchAndDevelopmentExpense:c-180",
+      "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-1",
+      "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-162",
+      "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-165",
+      "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-168",
+      "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-17",
+      "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-171",
+      "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-174",
+      "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-1",
+      "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-149",
+      "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-150",
+      "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-152",
+      "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-153",
+      "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-155",
+      "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-156",
+      "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-158",
+      "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-159",
+      "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-161",
+      "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-162",
+      "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-164",
+      "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-165",
+      "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-19",
+      "0000320193-24-000123:us-gaap:OtherGeneralAndAdministrativeExpense:c-170",
+      "0000320193-24-000123:us-gaap:OtherGeneralAndAdministrativeExpense:c-171",
+      "0000320193-24-000123:us-gaap:ResearchAndDevelopmentExpense:c-167",
+      "0000320193-24-000123:us-gaap:ResearchAndDevelopmentExpense:c-168",
+      "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-1",
+      "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-149",
+      "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-150",
+      "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-152",
+      "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-153",
+      "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-155",
+      "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-156",
+      "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-158",
+      "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-159",
+      "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-16",
+      "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-161",
+      "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-162",
+      "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-17",
+      "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-19",
+      "0000950170-23-035122:us-gaap:OperatingIncomeLoss:C_3a58d1c7-e7d4-4ca4-8d99-62fb5b751ce7",
+      "0000950170-23-035122:us-gaap:OperatingIncomeLoss:C_61491255-55c7-4a7c-b6f5-28a23226601a",
+      "0000950170-23-035122:us-gaap:OperatingIncomeLoss:C_cf091b20-d3fe-441c-9558-4a0bbb07bd17",
+      "0000950170-23-035122:us-gaap:OperatingIncomeLoss:C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+      "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_3a58d1c7-e7d4-4ca4-8d99-62fb5b751ce7",
+      "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_61491255-55c7-4a7c-b6f5-28a23226601a",
+      "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_bb8dacb9-5d8a-47c7-a8ee-270d1bfebe44",
+      "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_cf091b20-d3fe-441c-9558-4a0bbb07bd17",
+      "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+      "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_0e081bb5-0b66-445e-b994-73a52a7b1f15",
+      "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_29f10342-bd9b-45e0-b1ad-816ac430c3f3",
+      "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+      "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_868bd4c2-2d38-4031-a370-3a8eb61c1234",
+      "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_8fac4c12-ed47-42c6-8b66-f07f8b77e3d3",
+      "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_9f17c1ce-5e2a-4aee-8513-da36b03335a2",
+      "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+      "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_e350faf6-aca2-4f22-8495-8fa406f67c9d",
+      "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_0e081bb5-0b66-445e-b994-73a52a7b1f15",
+      "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_29f10342-bd9b-45e0-b1ad-816ac430c3f3",
+      "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+      "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_86543b3c-1102-4192-b794-fd784b8e80c9",
+      "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_868bd4c2-2d38-4031-a370-3a8eb61c1234",
+      "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_8fac4c12-ed47-42c6-8b66-f07f8b77e3d3",
+      "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_9f17c1ce-5e2a-4aee-8513-da36b03335a2",
+      "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+      "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_e12162c4-dc85-4afb-b48a-954d810e7cb3",
+      "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_e350faf6-aca2-4f22-8495-8fa406f67c9d"
+    ],
+    "narrative": [
+      "0000320193-24-000123:narrative:0",
+      "0000320193-24-000123:narrative:1",
+      "0000320193-24-000123:narrative:2",
+      "0000320193-24-000123:narrative:3",
+      "0000320193-24-000123:narrative:4",
+      "0000950170-24-087843:narrative:0",
+      "0000950170-24-087843:narrative:1",
+      "0000950170-24-087843:narrative:2",
+      "0000950170-24-087843:narrative:3",
+      "0000950170-24-087843:narrative:4"
+    ],
+    "absence_review": [
+      "0000320193-23-000106:ARR_word",
+      "0000320193-23-000106:annual recurring revenue",
+      "0000320193-23-000106:customer lifetime value",
+      "0000320193-23-000106:net revenue retention",
+      "0000320193-23-000106:unit economics",
+      "0000320193-24-000123:ARR_word",
+      "0000320193-24-000123:annual recurring revenue",
+      "0000320193-24-000123:customer lifetime value",
+      "0000320193-24-000123:net revenue retention",
+      "0000320193-24-000123:unit economics",
+      "0000950170-23-035122:ARR_word",
+      "0000950170-23-035122:annual recurring revenue",
+      "0000950170-23-035122:customer lifetime value",
+      "0000950170-23-035122:net revenue retention",
+      "0000950170-23-035122:unit economics",
+      "0000950170-24-087843:ARR_word",
+      "0000950170-24-087843:annual recurring revenue",
+      "0000950170-24-087843:customer lifetime value",
+      "0000950170-24-087843:net revenue retention",
+      "0000950170-24-087843:unit economics"
+    ],
+    "sic": [
+      "0000320193:3571",
+      "0000789019:7372"
+    ]
+  }
+}

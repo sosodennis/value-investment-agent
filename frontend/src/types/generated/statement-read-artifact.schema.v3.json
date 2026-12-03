@@ -300,6 +300,39 @@
       "title": "FailedHealthAttachmentV1",
       "type": "object"
     },
+    "FailedSegmentAttachmentV1": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        },
+        "kind": {
+          "const": "failed",
+          "default": "failed",
+          "title": "Kind",
+          "type": "string"
+        },
+        "message": {
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "title": "Retryable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "code",
+        "message",
+        "retryable"
+      ],
+      "title": "FailedSegmentAttachmentV1",
+      "type": "object"
+    },
     "FiscalBasisFilingV1": {
       "additionalProperties": false,
       "properties": {
@@ -3929,6 +3962,29 @@
       "title": "MissingHealthAttachmentV1",
       "type": "object"
     },
+    "MissingSegmentAttachmentV1": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "const": "SEGMENT_PUBLICATION_NOT_CONFIGURED",
+          "default": "SEGMENT_PUBLICATION_NOT_CONFIGURED",
+          "title": "Code",
+          "type": "string"
+        },
+        "kind": {
+          "const": "not_published",
+          "default": "not_published",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "code"
+      ],
+      "title": "MissingSegmentAttachmentV1",
+      "type": "object"
+    },
     "OriginalFiscalRevisionV1": {
       "additionalProperties": false,
       "properties": {
@@ -4174,6 +4230,26 @@
         "result"
       ],
       "title": "PublishedHealthAttachmentV1",
+      "type": "object"
+    },
+    "PublishedSegmentAttachmentV1": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "published",
+          "default": "published",
+          "title": "Kind",
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/SegmentAnalysisV1"
+        }
+      },
+      "required": [
+        "kind",
+        "result"
+      ],
+      "title": "PublishedSegmentAttachmentV1",
       "type": "object"
     },
     "QualityStatus": {
@@ -4440,6 +4516,1291 @@
         "period"
       ],
       "title": "ReportedYtdV1",
+      "type": "object"
+    },
+    "SegmentAdjustmentV1": {
+      "additionalProperties": false,
+      "properties": {
+        "definition_id": {
+          "title": "Definition Id",
+          "type": "string"
+        },
+        "metric": {
+          "enum": [
+            "research_and_development",
+            "corporate_expense"
+          ],
+          "title": "Metric",
+          "type": "string"
+        }
+      },
+      "required": [
+        "definition_id",
+        "metric"
+      ],
+      "title": "SegmentAdjustmentV1",
+      "type": "object"
+    },
+    "SegmentAnalysisV1": {
+      "additionalProperties": false,
+      "properties": {
+        "binding": {
+          "$ref": "#/$defs/SegmentBindingV1"
+        },
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/SegmentCitationV1"
+          },
+          "title": "Citations",
+          "type": "array"
+        },
+        "claims": {
+          "items": {
+            "$ref": "#/$defs/SegmentClaimV1"
+          },
+          "title": "Claims",
+          "type": "array"
+        },
+        "comparisons": {
+          "items": {
+            "$ref": "#/$defs/SegmentComparisonV1"
+          },
+          "title": "Comparisons",
+          "type": "array"
+        },
+        "contract_version": {
+          "const": "fundamental.segment-analysis.v1",
+          "default": "fundamental.segment-analysis.v1",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "definitions": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "business_reportable_segment": "#/$defs/SegmentDimensionDefinitionV1",
+                "consolidated": "#/$defs/SegmentConsolidatedDefinitionV1",
+                "geographic_reportable_segment": "#/$defs/SegmentDimensionDefinitionV1",
+                "product_service": "#/$defs/SegmentDimensionDefinitionV1",
+                "reconciling_item": "#/$defs/SegmentDimensionDefinitionV1"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/SegmentDimensionDefinitionV1"
+              },
+              {
+                "$ref": "#/$defs/SegmentConsolidatedDefinitionV1"
+              }
+            ]
+          },
+          "title": "Definitions",
+          "type": "array"
+        },
+        "disclosure_changes": {
+          "items": {
+            "$ref": "#/$defs/SegmentComparisonV1"
+          },
+          "title": "Disclosure Changes",
+          "type": "array"
+        },
+        "facts": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "available": "#/$defs/SegmentReportedFactV1",
+                "source_failure": "#/$defs/SegmentUnavailableFactV1",
+                "unsupported": "#/$defs/SegmentUnavailableFactV1"
+              },
+              "propertyName": "status"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/SegmentReportedFactV1"
+              },
+              {
+                "$ref": "#/$defs/SegmentUnavailableFactV1"
+              }
+            ]
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "industry": {
+          "$ref": "#/$defs/SegmentIndustryV1"
+        },
+        "input_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Input Digest",
+          "type": "string"
+        },
+        "metrics": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "available": "#/$defs/SegmentAvailableMetricV1",
+                "incomparable": "#/$defs/SegmentUnavailableMetricV1",
+                "incomplete": "#/$defs/SegmentUnavailableMetricV1",
+                "invalid_denominator": "#/$defs/SegmentUnavailableMetricV1",
+                "missing_input": "#/$defs/SegmentUnavailableMetricV1",
+                "source_failure": "#/$defs/SegmentUnavailableMetricV1",
+                "unsupported": "#/$defs/SegmentUnavailableMetricV1"
+              },
+              "propertyName": "status"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/SegmentAvailableMetricV1"
+              },
+              {
+                "$ref": "#/$defs/SegmentUnavailableMetricV1"
+              }
+            ]
+          },
+          "title": "Metrics",
+          "type": "array"
+        },
+        "missing_kpis": {
+          "items": {
+            "$ref": "#/$defs/SegmentMissingKpiV1"
+          },
+          "title": "Missing Kpis",
+          "type": "array"
+        },
+        "periods": {
+          "items": {
+            "$ref": "#/$defs/SegmentPeriodV1"
+          },
+          "title": "Periods",
+          "type": "array"
+        },
+        "policy": {
+          "$ref": "#/$defs/SegmentPolicyV1"
+        },
+        "protocol": {
+          "const": "fundamental.segment-inputs.v1",
+          "default": "fundamental.segment-inputs.v1",
+          "title": "Protocol",
+          "type": "string"
+        },
+        "quality": {
+          "const": "provisional",
+          "default": "provisional",
+          "title": "Quality",
+          "type": "string"
+        },
+        "result_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Result Id",
+          "type": "string"
+        },
+        "segment_sets": {
+          "items": {
+            "$ref": "#/$defs/SegmentSetV1"
+          },
+          "title": "Segment Sets",
+          "type": "array"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/SegmentSourceV1"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "supported_history_threshold": {
+          "default": null,
+          "title": "Supported History Threshold",
+          "type": "null"
+        },
+        "valuation_eligibility": {
+          "const": "not_evaluated",
+          "default": "not_evaluated",
+          "title": "Valuation Eligibility",
+          "type": "string"
+        }
+      },
+      "required": [
+        "protocol",
+        "binding",
+        "policy",
+        "periods",
+        "sources",
+        "definitions",
+        "segment_sets",
+        "facts",
+        "citations",
+        "industry",
+        "disclosure_changes",
+        "claims",
+        "missing_kpis",
+        "contract_version",
+        "input_digest",
+        "result_id",
+        "metrics",
+        "comparisons",
+        "quality",
+        "valuation_eligibility",
+        "supported_history_threshold"
+      ],
+      "title": "SegmentAnalysisV1",
+      "type": "object"
+    },
+    "SegmentAvailableMetricV1": {
+      "additionalProperties": false,
+      "properties": {
+        "definition_id": {
+          "title": "Definition Id",
+          "type": "string"
+        },
+        "formula": {
+          "title": "Formula",
+          "type": "string"
+        },
+        "input_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Input Ids",
+          "type": "array"
+        },
+        "interpretation": {
+          "default": "descriptive_measure_only",
+          "title": "Interpretation",
+          "type": "string"
+        },
+        "kind": {
+          "const": "service_calculation",
+          "default": "service_calculation",
+          "title": "Kind",
+          "type": "string"
+        },
+        "metric_id": {
+          "enum": [
+            "segment_operating_margin",
+            "segment_revenue_share",
+            "segment_revenue_yoy_growth",
+            "product_service_revenue_share",
+            "revenue_reconciliation",
+            "operating_income_reconciliation"
+          ],
+          "title": "Metric Id",
+          "type": "string"
+        },
+        "period_id": {
+          "title": "Period Id",
+          "type": "string"
+        },
+        "policy_version": {
+          "const": "segment-analysis-v1",
+          "default": "segment-analysis-v1",
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "representation": {
+          "enum": [
+            "decimal_ratio",
+            "currency_amount"
+          ],
+          "title": "Representation",
+          "type": "string"
+        },
+        "status": {
+          "const": "available",
+          "default": "available",
+          "title": "Status",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "metric_id",
+        "definition_id",
+        "period_id",
+        "input_ids",
+        "formula",
+        "policy_version",
+        "status",
+        "value",
+        "unit",
+        "representation",
+        "interpretation"
+      ],
+      "title": "SegmentAvailableMetricV1",
+      "type": "object"
+    },
+    "SegmentBindingV1": {
+      "additionalProperties": false,
+      "properties": {
+        "cutoff_at": {
+          "format": "date-time",
+          "title": "Cutoff At",
+          "type": "string"
+        },
+        "frequency": {
+          "const": "annual",
+          "default": "annual",
+          "title": "Frequency",
+          "type": "string"
+        },
+        "manifest_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Manifest Digest",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/StatementScopeV1"
+        },
+        "source_kind": {
+          "const": "annual_statement",
+          "default": "annual_statement",
+          "title": "Source Kind",
+          "type": "string"
+        },
+        "source_result_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Result Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_kind",
+        "manifest_digest",
+        "source_result_digest",
+        "scope",
+        "cutoff_at",
+        "frequency"
+      ],
+      "title": "SegmentBindingV1",
+      "type": "object"
+    },
+    "SegmentCitationV1": {
+      "additionalProperties": false,
+      "properties": {
+        "citation_id": {
+          "minLength": 1,
+          "title": "Citation Id",
+          "type": "string"
+        },
+        "locator": {
+          "minLength": 1,
+          "title": "Locator",
+          "type": "string"
+        },
+        "locator_id": {
+          "minLength": 1,
+          "title": "Locator Id",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_text_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Text Sha256",
+          "type": "string"
+        },
+        "summary": {
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "citation_id",
+        "source_id",
+        "locator",
+        "locator_id",
+        "source_text_sha256",
+        "summary"
+      ],
+      "title": "SegmentCitationV1",
+      "type": "object"
+    },
+    "SegmentClaimV1": {
+      "additionalProperties": false,
+      "properties": {
+        "author": {
+          "minLength": 1,
+          "title": "Author",
+          "type": "string"
+        },
+        "authored_at": {
+          "format": "date-time",
+          "title": "Authored At",
+          "type": "string"
+        },
+        "claim_id": {
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "evidence_cutoff_at": {
+          "format": "date-time",
+          "title": "Evidence Cutoff At",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "reported_explanation",
+            "risk_disclosure",
+            "research_judgment"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "limitation": {
+          "minLength": 1,
+          "title": "Limitation",
+          "type": "string"
+        },
+        "period_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Period Ids",
+          "type": "array"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "claim_id",
+        "kind",
+        "title",
+        "text",
+        "period_ids",
+        "evidence_ids",
+        "evidence_cutoff_at",
+        "authored_at",
+        "author",
+        "limitation"
+      ],
+      "title": "SegmentClaimV1",
+      "type": "object"
+    },
+    "SegmentComparisonV1": {
+      "additionalProperties": false,
+      "properties": {
+        "citation_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Citation Ids",
+          "type": "array"
+        },
+        "comparison_id": {
+          "title": "Comparison Id",
+          "type": "string"
+        },
+        "earlier_definition_version": {
+          "title": "Earlier Definition Version",
+          "type": "string"
+        },
+        "earlier_period_id": {
+          "title": "Earlier Period Id",
+          "type": "string"
+        },
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        },
+        "later_definition_version": {
+          "title": "Later Definition Version",
+          "type": "string"
+        },
+        "later_period_id": {
+          "title": "Later Period Id",
+          "type": "string"
+        },
+        "reason_code": {
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "comparable",
+            "incomparable"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "comparison_id",
+        "earlier_period_id",
+        "later_period_id",
+        "earlier_definition_version",
+        "later_definition_version",
+        "status",
+        "reason_code",
+        "explanation",
+        "citation_ids"
+      ],
+      "title": "SegmentComparisonV1",
+      "type": "object"
+    },
+    "SegmentConsolidatedDefinitionV1": {
+      "additionalProperties": false,
+      "properties": {
+        "citation_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Citation Ids",
+          "type": "array"
+        },
+        "definition_id": {
+          "minLength": 1,
+          "title": "Definition Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "consolidated",
+          "default": "consolidated",
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "version": {
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "definition_id",
+        "label",
+        "version",
+        "source_id",
+        "citation_ids",
+        "kind"
+      ],
+      "title": "SegmentConsolidatedDefinitionV1",
+      "type": "object"
+    },
+    "SegmentDimensionDefinitionV1": {
+      "additionalProperties": false,
+      "properties": {
+        "citation_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Citation Ids",
+          "type": "array"
+        },
+        "definition_id": {
+          "minLength": 1,
+          "title": "Definition Id",
+          "type": "string"
+        },
+        "dimensions": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 1,
+          "title": "Dimensions",
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "geographic_reportable_segment",
+            "business_reportable_segment",
+            "product_service",
+            "reconciling_item"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "version": {
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "definition_id",
+        "label",
+        "version",
+        "source_id",
+        "citation_ids",
+        "kind",
+        "dimensions"
+      ],
+      "title": "SegmentDimensionDefinitionV1",
+      "type": "object"
+    },
+    "SegmentIndustryV1": {
+      "additionalProperties": false,
+      "properties": {
+        "available_at": {
+          "format": "date-time",
+          "title": "Available At",
+          "type": "string"
+        },
+        "captured_at": {
+          "format": "date-time",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "code": {
+          "pattern": "^[0-9]{4}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "locator": {
+          "title": "Locator",
+          "type": "string"
+        },
+        "scheme": {
+          "const": "sec-sic-v1",
+          "default": "sec-sic-v1",
+          "title": "Scheme",
+          "type": "string"
+        },
+        "source_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "source_value": {
+          "title": "Source Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scheme",
+        "code",
+        "source_value",
+        "source_url",
+        "source_sha256",
+        "locator",
+        "available_at",
+        "captured_at"
+      ],
+      "title": "SegmentIndustryV1",
+      "type": "object"
+    },
+    "SegmentMissingKpiV1": {
+      "additionalProperties": false,
+      "properties": {
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        },
+        "metric_id": {
+          "enum": [
+            "net_revenue_retention",
+            "arr",
+            "unit_economics"
+          ],
+          "title": "Metric Id",
+          "type": "string"
+        },
+        "period_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Period Ids",
+          "type": "array"
+        },
+        "reason_code": {
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "reviewed_terms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reviewed Terms",
+          "type": "array"
+        },
+        "source_ids": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "missing",
+            "unsupported",
+            "source_failure"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "metric_id",
+        "status",
+        "reason_code",
+        "source_ids",
+        "period_ids",
+        "reviewed_terms",
+        "explanation"
+      ],
+      "title": "SegmentMissingKpiV1",
+      "type": "object"
+    },
+    "SegmentPeriodV1": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "fiscal_label": {
+          "minLength": 1,
+          "title": "Fiscal Label",
+          "type": "string"
+        },
+        "fiscal_year": {
+          "title": "Fiscal Year",
+          "type": "integer"
+        },
+        "period_id": {
+          "minLength": 1,
+          "title": "Period Id",
+          "type": "string"
+        },
+        "start": {
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "period_id",
+        "start",
+        "end",
+        "fiscal_year",
+        "fiscal_label"
+      ],
+      "title": "SegmentPeriodV1",
+      "type": "object"
+    },
+    "SegmentPolicyV1": {
+      "additionalProperties": false,
+      "properties": {
+        "executable_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Executable Digest",
+          "type": "string"
+        },
+        "mapping_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Mapping Digest",
+          "type": "string"
+        },
+        "numerical_policy": {
+          "const": "decimal-50-end-of-year-v1",
+          "default": "decimal-50-end-of-year-v1",
+          "title": "Numerical Policy",
+          "type": "string"
+        },
+        "policy_id": {
+          "const": "segment-analysis-v1",
+          "default": "segment-analysis-v1",
+          "title": "Policy Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "policy_id",
+        "mapping_digest",
+        "executable_digest",
+        "numerical_policy"
+      ],
+      "title": "SegmentPolicyV1",
+      "type": "object"
+    },
+    "SegmentReadRequestV1": {
+      "additionalProperties": false,
+      "properties": {
+        "binding": {
+          "$ref": "#/$defs/SegmentBindingV1"
+        },
+        "contract_version": {
+          "const": "fundamental.segment-analysis.v1",
+          "default": "fundamental.segment-analysis.v1",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "result_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Result Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract_version",
+        "result_id",
+        "binding"
+      ],
+      "title": "SegmentReadRequestV1",
+      "type": "object"
+    },
+    "SegmentReportedFactV1": {
+      "additionalProperties": false,
+      "properties": {
+        "definition_id": {
+          "minLength": 1,
+          "title": "Definition Id",
+          "type": "string"
+        },
+        "disclosure_basis": {
+          "enum": [
+            "original_period",
+            "company_comparative"
+          ],
+          "title": "Disclosure Basis",
+          "type": "string"
+        },
+        "fact": {
+          "$ref": "#/$defs/ParsedXbrlFactV1"
+        },
+        "kind": {
+          "const": "reported_fact",
+          "default": "reported_fact",
+          "title": "Kind",
+          "type": "string"
+        },
+        "locator": {
+          "title": "Locator",
+          "type": "string"
+        },
+        "locator_id": {
+          "title": "Locator Id",
+          "type": "string"
+        },
+        "metric": {
+          "enum": [
+            "revenue",
+            "operating_income",
+            "research_and_development",
+            "corporate_expense"
+          ],
+          "title": "Metric",
+          "type": "string"
+        },
+        "period_id": {
+          "minLength": 1,
+          "title": "Period Id",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "status": {
+          "const": "available",
+          "default": "available",
+          "title": "Status",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "witness_id": {
+          "minLength": 1,
+          "title": "Witness Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "witness_id",
+        "definition_id",
+        "period_id",
+        "metric",
+        "source_id",
+        "locator_id",
+        "locator",
+        "disclosure_basis",
+        "status",
+        "value",
+        "unit",
+        "fact"
+      ],
+      "title": "SegmentReportedFactV1",
+      "type": "object"
+    },
+    "SegmentSetV1": {
+      "additionalProperties": false,
+      "properties": {
+        "citation_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Citation Ids",
+          "type": "array"
+        },
+        "completeness": {
+          "const": "reviewed_complete_set",
+          "default": "reviewed_complete_set",
+          "title": "Completeness",
+          "type": "string"
+        },
+        "definition_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Definition Ids",
+          "type": "array"
+        },
+        "operating_adjustments": {
+          "items": {
+            "$ref": "#/$defs/SegmentAdjustmentV1"
+          },
+          "title": "Operating Adjustments",
+          "type": "array"
+        },
+        "set_id": {
+          "title": "Set Id",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "set_id",
+        "source_id",
+        "completeness",
+        "definition_ids",
+        "citation_ids",
+        "operating_adjustments"
+      ],
+      "title": "SegmentSetV1",
+      "type": "object"
+    },
+    "SegmentSourceV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accession_number": {
+          "title": "Accession Number",
+          "type": "string"
+        },
+        "available_at": {
+          "format": "date-time",
+          "title": "Available At",
+          "type": "string"
+        },
+        "captured_at": {
+          "format": "date-time",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "disclosure_role": {
+          "enum": [
+            "selected_disclosure",
+            "separate_original"
+          ],
+          "title": "Disclosure Role",
+          "type": "string"
+        },
+        "filed_at": {
+          "format": "date-time",
+          "title": "Filed At",
+          "type": "string"
+        },
+        "issuer_id": {
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "original_ref": {
+          "$ref": "#/$defs/ArtifactRefV1"
+        },
+        "parser_input_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parser Input Sha256",
+          "type": "string"
+        },
+        "parser_version": {
+          "title": "Parser Version",
+          "type": "string"
+        },
+        "primary_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Primary Sha256",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_revision": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Source Revision",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "taxonomy_version": {
+          "title": "Taxonomy Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "issuer_id",
+        "accession_number",
+        "primary_sha256",
+        "parser_input_sha256",
+        "source_url",
+        "filed_at",
+        "available_at",
+        "captured_at",
+        "parser_version",
+        "taxonomy_version",
+        "source_revision",
+        "original_ref",
+        "disclosure_role"
+      ],
+      "title": "SegmentSourceV1",
+      "type": "object"
+    },
+    "SegmentUnavailableFactV1": {
+      "additionalProperties": false,
+      "properties": {
+        "definition_id": {
+          "minLength": 1,
+          "title": "Definition Id",
+          "type": "string"
+        },
+        "disclosure_basis": {
+          "enum": [
+            "original_period",
+            "company_comparative"
+          ],
+          "title": "Disclosure Basis",
+          "type": "string"
+        },
+        "kind": {
+          "const": "reported_fact",
+          "default": "reported_fact",
+          "title": "Kind",
+          "type": "string"
+        },
+        "locator": {
+          "title": "Locator",
+          "type": "string"
+        },
+        "locator_id": {
+          "title": "Locator Id",
+          "type": "string"
+        },
+        "metric": {
+          "enum": [
+            "revenue",
+            "operating_income",
+            "research_and_development",
+            "corporate_expense"
+          ],
+          "title": "Metric",
+          "type": "string"
+        },
+        "period_id": {
+          "minLength": 1,
+          "title": "Period Id",
+          "type": "string"
+        },
+        "reason_code": {
+          "minLength": 1,
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "source_failure",
+            "unsupported"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "witness_id": {
+          "minLength": 1,
+          "title": "Witness Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "witness_id",
+        "definition_id",
+        "period_id",
+        "metric",
+        "source_id",
+        "locator_id",
+        "locator",
+        "disclosure_basis",
+        "status",
+        "reason_code"
+      ],
+      "title": "SegmentUnavailableFactV1",
+      "type": "object"
+    },
+    "SegmentUnavailableMetricV1": {
+      "additionalProperties": false,
+      "properties": {
+        "definition_id": {
+          "title": "Definition Id",
+          "type": "string"
+        },
+        "formula": {
+          "title": "Formula",
+          "type": "string"
+        },
+        "input_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Input Ids",
+          "type": "array"
+        },
+        "kind": {
+          "const": "service_calculation",
+          "default": "service_calculation",
+          "title": "Kind",
+          "type": "string"
+        },
+        "metric_id": {
+          "enum": [
+            "segment_operating_margin",
+            "segment_revenue_share",
+            "segment_revenue_yoy_growth",
+            "product_service_revenue_share",
+            "revenue_reconciliation",
+            "operating_income_reconciliation"
+          ],
+          "title": "Metric Id",
+          "type": "string"
+        },
+        "period_id": {
+          "title": "Period Id",
+          "type": "string"
+        },
+        "policy_version": {
+          "const": "segment-analysis-v1",
+          "default": "segment-analysis-v1",
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "reason_codes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "missing_input",
+            "source_failure",
+            "incomparable",
+            "unsupported",
+            "invalid_denominator",
+            "incomplete"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "metric_id",
+        "definition_id",
+        "period_id",
+        "input_ids",
+        "formula",
+        "policy_version",
+        "status",
+        "reason_codes"
+      ],
+      "title": "SegmentUnavailableMetricV1",
       "type": "object"
     },
     "StatementArtifactRefV1": {
@@ -6370,6 +7731,47 @@
         }
       ],
       "title": "Read"
+    },
+    "segment_publication": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SegmentReadRequestV1"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "segments": {
+      "anyOf": [
+        {
+          "discriminator": {
+            "mapping": {
+              "failed": "#/$defs/FailedSegmentAttachmentV1",
+              "not_published": "#/$defs/MissingSegmentAttachmentV1",
+              "published": "#/$defs/PublishedSegmentAttachmentV1"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/PublishedSegmentAttachmentV1"
+            },
+            {
+              "$ref": "#/$defs/MissingSegmentAttachmentV1"
+            },
+            {
+              "$ref": "#/$defs/FailedSegmentAttachmentV1"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Segments"
     }
   },
   "required": [

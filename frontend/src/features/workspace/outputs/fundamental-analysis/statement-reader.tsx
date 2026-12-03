@@ -20,6 +20,8 @@ import { projectFiscalStatements } from './fiscal-statements-model';
 import { FiscalStatementsTable } from './fiscal-statements-table';
 import { healthPeriodForStatement, projectHealthOverview } from './health-overview-model';
 import { HealthOverview } from './health-overview';
+import { projectSegmentAnalysis } from './segment-analysis-model';
+import { SegmentAnalysisPanel } from './segment-analysis';
 
 import { retainStatementCreationId, savedStatementExpectation, saveStatementPeriod, saveStatementReference, statementLocationSnapshot, statementServerLocationSnapshot, subscribeStatementLocation, type SavedStatementExpectation } from '../../workspace-statement-location';
 const FREQUENCIES = [{ id: 'annual', label: 'Annual' }, { id: 'quarter', label: 'Quarterly' }, { id: 'ttm', label: 'TTM' }] satisfies { id: StatementFrequency; label: string }[];
@@ -120,7 +122,8 @@ function StatementReaderSession({ threadId, ticker, onSelectEvidence, onEvidence
     }) : null, [annualResponse, data, saved]);
     const fiscalReport = useMemo(() => data?.statement_read?.read.kind === 'fiscal' && saved ? projectFiscalStatements({ saved: data.statement_read, reference: saved.reference, threadId: saved.threadId }) : null, [data, saved]);
     const healthReport = useMemo(() => data?.statement_read && saved ? projectHealthOverview({ saved: data.statement_read, reference: saved.reference, threadId: saved.threadId, fiscalEvidence: fiscalReport?.evidence }) : null, [data, saved, fiscalReport]);
-    const evidence = useMemo(() => canShowSaved ? [...annualReport?.evidence ?? fiscalReport?.evidence ?? [], ...healthReport?.evidence ?? []] : [], [annualReport, canShowSaved, fiscalReport, healthReport]);
+    const segmentReport = useMemo(() => data?.statement_read && saved ? projectSegmentAnalysis({ saved: data.statement_read, reference: saved.reference, threadId: saved.threadId }) : null, [data, saved]);
+    const evidence = useMemo(() => canShowSaved ? [...annualReport?.evidence ?? fiscalReport?.evidence ?? [], ...healthReport?.evidence ?? [], ...segmentReport?.evidence ?? []] : [], [annualReport, canShowSaved, fiscalReport, healthReport, segmentReport]);
     useEffect(() => onEvidenceItems(evidence), [evidence, onEvidenceItems]);
     const periods = useMemo(() => annualReport ? [...new Map(annualReport.tables.flatMap((table) => table.columns.map((column) => [column.id, { id: column.id, label: `${column.label} · ${column.period}` }] satisfies [string, { id: string; label: string }]))).values()]
         : fiscalReport?.columns.map((column) => ({ id: column.id, label: column.quarters.map((quarter) => quarter.period.kind === 'instant' ? `As of ${quarter.period.instant}` : `${quarter.period.start} to ${quarter.period.end}`).join(' · ') })) ?? [], [annualReport, fiscalReport]);
@@ -195,6 +198,7 @@ function StatementReaderSession({ threadId, ticker, onSelectEvidence, onEvidence
         {canShowSaved && artifact.state?.kind === 'loading' && <p role="status" className="text-sm">Checking saved statement access…</p>}
         {canShowSaved && artifact.state?.kind === 'failed' && <Alert variant="warning"><AlertTitle>Saved statements unavailable</AlertTitle><AlertDescription>{artifact.state.message}<Button type="button" variant="outline" size="sm" onClick={artifact.retry}>Retry saved report</Button></AlertDescription></Alert>}
         {canShowSaved && data?.statement_read && <HealthOverview health={data.statement_read.health} model={healthReport} selectedPeriod={healthPeriodForStatement(data.statement_read, validPeriod)} onSelectEvidence={onSelectEvidence} />}
+        {canShowSaved && data?.statement_read && <SegmentAnalysisPanel attachment={data.statement_read.segments} model={segmentReport} selectedPeriod={healthPeriodForStatement(data.statement_read, validPeriod)} onSelectEvidence={onSelectEvidence} />}
         {canShowSaved && annualReport && <AnnualStatementsTable report={annualReport} selectedPeriod={validPeriod} onSelectEvidence={onSelectEvidence} />}
         {canShowSaved && fiscalReport && <FiscalStatementsTable report={fiscalReport} selectedPeriod={validPeriod} onSelectEvidence={onSelectEvidence} />}
     </section>;

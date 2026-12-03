@@ -6,6 +6,7 @@ from pydantic import TypeAdapter
 
 from src.agents.fundamental.application.statement_reader_contracts import (
     StatementHealthPublicationV1,
+    StatementSegmentPublicationV1,
 )
 from src.shared.artifacts.statement_read_artifact import (
     StatementEditionV2,
@@ -24,4 +25,10 @@ def load_statement_reader_editions() -> tuple[StatementEditionV2, ...]:
 def load_statement_health_publications() -> tuple[StatementHealthPublicationV1, ...]:
     return TypeAdapter(tuple[StatementHealthPublicationV1, ...]).validate_json(
         os.getenv("FUNDAMENTAL_STATEMENT_HEALTH_PUBLICATIONS_V1", "[]")
+    )
+
+
+def load_statement_segment_publications() -> tuple[StatementSegmentPublicationV1, ...]:
+    return TypeAdapter(tuple[StatementSegmentPublicationV1, ...]).validate_json(
+        os.getenv("FUNDAMENTAL_STATEMENT_SEGMENT_PUBLICATIONS_V1", "[]")
     )

@@ -137,6 +137,7 @@ def build_default_statement_router() -> APIRouter:
     from src.agents.fundamental.infrastructure.statement_reader_config import (
         load_statement_health_publications,
         load_statement_reader_editions,
+        load_statement_segment_publications,
     )
 
     @asynccontextmanager
@@ -148,6 +149,7 @@ def build_default_statement_router() -> APIRouter:
                 artifacts=build_default_artifact_service(),
                 editions=load_statement_reader_editions(),
                 health_publications=load_statement_health_publications(),
+                segment_publications=load_statement_segment_publications(),
                 owns_thread=_owns_scoped_thread,
                 claim_thread=_claim_scoped_thread,
             )

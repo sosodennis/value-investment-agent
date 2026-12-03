@@ -1,0 +1,2252 @@
+{
+  "protocol": "segment-reviewed-source-mapping-v1",
+  "authored_at": "2026-12-03T18:11:44Z",
+  "author": "Codex issue #502 implementation",
+  "source_use": "SEC factual analysis and derived display with attribution; raw filing redistribution is not authorized by this profile",
+  "issuers": [
+    {
+      "issuer_id": "0000320193",
+      "selected_accession": "0000320193-24-000123",
+      "source_accessions": [
+        "0000320193-23-000106",
+        "0000320193-24-000123"
+      ],
+      "periods": [
+        {
+          "period_id": "annual:2023-09-30",
+          "start": "2022-09-25",
+          "end": "2023-09-30",
+          "fiscal_year": 2023,
+          "fiscal_label": "FY2023"
+        },
+        {
+          "period_id": "annual:2024-09-28",
+          "start": "2023-10-01",
+          "end": "2024-09-28",
+          "fiscal_year": 2024,
+          "fiscal_label": "FY2024"
+        }
+      ],
+      "definitions": [
+        {
+          "definition_id": "0000320193-23-000106:srt:ProductOrServiceAxis=us-gaap:ServiceMember",
+          "label": "Services",
+          "version": "0000320193-23-000106",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "citation_ids": [],
+          "kind": "product_service",
+          "dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "us-gaap:ServiceMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000320193-23-000106:consolidated",
+          "label": "Consolidated",
+          "version": "0000320193-23-000106",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "citation_ids": [],
+          "kind": "consolidated"
+        },
+        {
+          "definition_id": "0000320193-23-000106:us-gaap:StatementBusinessSegmentsAxis=aapl:AmericasSegmentMember",
+          "label": "Americas",
+          "version": "0000320193-23-000106",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "citation_ids": [],
+          "kind": "geographic_reportable_segment",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:AmericasSegmentMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000320193-23-000106:us-gaap:StatementBusinessSegmentsAxis=aapl:EuropeSegmentMember",
+          "label": "Europe",
+          "version": "0000320193-23-000106",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "citation_ids": [],
+          "kind": "geographic_reportable_segment",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:EuropeSegmentMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000320193-23-000106:us-gaap:StatementBusinessSegmentsAxis=aapl:GreaterChinaSegmentMember",
+          "label": "Greater China",
+          "version": "0000320193-23-000106",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "citation_ids": [],
+          "kind": "geographic_reportable_segment",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:GreaterChinaSegmentMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000320193-23-000106:us-gaap:StatementBusinessSegmentsAxis=aapl:JapanSegmentMember",
+          "label": "Japan",
+          "version": "0000320193-23-000106",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "citation_ids": [],
+          "kind": "geographic_reportable_segment",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:JapanSegmentMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000320193-23-000106:us-gaap:StatementBusinessSegmentsAxis=aapl:RestOfAsiaPacificSegmentMember",
+          "label": "Rest of Asia Pacific",
+          "version": "0000320193-23-000106",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "citation_ids": [],
+          "kind": "geographic_reportable_segment",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:RestOfAsiaPacificSegmentMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000320193-23-000106:srt:ConsolidationItemsAxis=us-gaap:OperatingSegmentsMember",
+          "label": "Reported segment operating income subtotal",
+          "version": "0000320193-23-000106",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "citation_ids": [],
+          "kind": "reconciling_item",
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:OperatingSegmentsMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000320193-23-000106:srt:ConsolidationItemsAxis=us-gaap:MaterialReconcilingItemsMember",
+          "label": "Corporate research and development",
+          "version": "0000320193-23-000106",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "citation_ids": [],
+          "kind": "reconciling_item",
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:MaterialReconcilingItemsMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000320193-23-000106:srt:ConsolidationItemsAxis=us-gaap:CorporateNonSegmentMember",
+          "label": "Other corporate expenses",
+          "version": "0000320193-23-000106",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "citation_ids": [],
+          "kind": "reconciling_item",
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:CorporateNonSegmentMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000320193-24-000123:srt:ProductOrServiceAxis=us-gaap:ServiceMember",
+          "label": "Services",
+          "version": "0000320193-24-000123",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "citation_ids": [
+            "0000320193-24-000123:narrative:0",
+            "0000320193-24-000123:narrative:1",
+            "0000320193-24-000123:narrative:2",
+            "0000320193-24-000123:narrative:3",
+            "0000320193-24-000123:narrative:4"
+          ],
+          "kind": "product_service",
+          "dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "us-gaap:ServiceMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000320193-24-000123:consolidated",
+          "label": "Consolidated",
+          "version": "0000320193-24-000123",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "citation_ids": [
+            "0000320193-24-000123:narrative:0",
+            "0000320193-24-000123:narrative:1",
+            "0000320193-24-000123:narrative:2",
+            "0000320193-24-000123:narrative:3",
+            "0000320193-24-000123:narrative:4"
+          ],
+          "kind": "consolidated"
+        },
+        {
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:AmericasSegmentMember",
+          "label": "Americas",
+          "version": "0000320193-24-000123",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "citation_ids": [
+            "0000320193-24-000123:narrative:0",
+            "0000320193-24-000123:narrative:1",
+            "0000320193-24-000123:narrative:2",
+            "0000320193-24-000123:narrative:3",
+            "0000320193-24-000123:narrative:4"
+          ],
+          "kind": "geographic_reportable_segment",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:AmericasSegmentMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:EuropeSegmentMember",
+          "label": "Europe",
+          "version": "0000320193-24-000123",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "citation_ids": [
+            "0000320193-24-000123:narrative:0",
+            "0000320193-24-000123:narrative:1",
+            "0000320193-24-000123:narrative:2",
+            "0000320193-24-000123:narrative:3",
+            "0000320193-24-000123:narrative:4"
+          ],
+          "kind": "geographic_reportable_segment",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:EuropeSegmentMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:GreaterChinaSegmentMember",
+          "label": "Greater China",
+          "version": "0000320193-24-000123",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "citation_ids": [
+            "0000320193-24-000123:narrative:0",
+            "0000320193-24-000123:narrative:1",
+            "0000320193-24-000123:narrative:2",
+            "0000320193-24-000123:narrative:3",
+            "0000320193-24-000123:narrative:4"
+          ],
+          "kind": "geographic_reportable_segment",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:GreaterChinaSegmentMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:JapanSegmentMember",
+          "label": "Japan",
+          "version": "0000320193-24-000123",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "citation_ids": [
+            "0000320193-24-000123:narrative:0",
+            "0000320193-24-000123:narrative:1",
+            "0000320193-24-000123:narrative:2",
+            "0000320193-24-000123:narrative:3",
+            "0000320193-24-000123:narrative:4"
+          ],
+          "kind": "geographic_reportable_segment",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:JapanSegmentMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:RestOfAsiaPacificSegmentMember",
+          "label": "Rest of Asia Pacific",
+          "version": "0000320193-24-000123",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "citation_ids": [
+            "0000320193-24-000123:narrative:0",
+            "0000320193-24-000123:narrative:1",
+            "0000320193-24-000123:narrative:2",
+            "0000320193-24-000123:narrative:3",
+            "0000320193-24-000123:narrative:4"
+          ],
+          "kind": "geographic_reportable_segment",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:RestOfAsiaPacificSegmentMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000320193-24-000123:srt:ConsolidationItemsAxis=us-gaap:OperatingSegmentsMember",
+          "label": "Reported segment operating income subtotal",
+          "version": "0000320193-24-000123",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "citation_ids": [
+            "0000320193-24-000123:narrative:0",
+            "0000320193-24-000123:narrative:1",
+            "0000320193-24-000123:narrative:2",
+            "0000320193-24-000123:narrative:3",
+            "0000320193-24-000123:narrative:4"
+          ],
+          "kind": "reconciling_item",
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:OperatingSegmentsMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000320193-24-000123:srt:ConsolidationItemsAxis=us-gaap:MaterialReconcilingItemsMember",
+          "label": "Corporate research and development",
+          "version": "0000320193-24-000123",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "citation_ids": [
+            "0000320193-24-000123:narrative:0",
+            "0000320193-24-000123:narrative:1",
+            "0000320193-24-000123:narrative:2",
+            "0000320193-24-000123:narrative:3",
+            "0000320193-24-000123:narrative:4"
+          ],
+          "kind": "reconciling_item",
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:MaterialReconcilingItemsMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000320193-24-000123:srt:ConsolidationItemsAxis=us-gaap:CorporateNonSegmentMember",
+          "label": "Other corporate expenses",
+          "version": "0000320193-24-000123",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "citation_ids": [
+            "0000320193-24-000123:narrative:0",
+            "0000320193-24-000123:narrative:1",
+            "0000320193-24-000123:narrative:2",
+            "0000320193-24-000123:narrative:3",
+            "0000320193-24-000123:narrative:4"
+          ],
+          "kind": "reconciling_item",
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:CorporateNonSegmentMember"
+            ]
+          ]
+        }
+      ],
+      "segment_sets": [
+        {
+          "set_id": "0000320193-24-000123",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "completeness": "reviewed_complete_set",
+          "definition_ids": [
+            "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:AmericasSegmentMember",
+            "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:EuropeSegmentMember",
+            "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:GreaterChinaSegmentMember",
+            "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:JapanSegmentMember",
+            "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:RestOfAsiaPacificSegmentMember"
+          ],
+          "citation_ids": [
+            "0000320193-24-000123:narrative:0"
+          ],
+          "operating_adjustments": [
+            {
+              "definition_id": "0000320193-24-000123:srt:ConsolidationItemsAxis=us-gaap:MaterialReconcilingItemsMember",
+              "metric": "research_and_development"
+            },
+            {
+              "definition_id": "0000320193-24-000123:srt:ConsolidationItemsAxis=us-gaap:CorporateNonSegmentMember",
+              "metric": "corporate_expense"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "selected_accession": "0000950170-24-087843",
+      "source_accessions": [
+        "0000950170-23-035122",
+        "0000950170-24-087843"
+      ],
+      "periods": [
+        {
+          "period_id": "annual:2023-06-30",
+          "start": "2022-07-01",
+          "end": "2023-06-30",
+          "fiscal_year": 2023,
+          "fiscal_label": "FY2023"
+        },
+        {
+          "period_id": "annual:2024-06-30",
+          "start": "2023-07-01",
+          "end": "2024-06-30",
+          "fiscal_year": 2024,
+          "fiscal_label": "FY2024"
+        }
+      ],
+      "definitions": [
+        {
+          "definition_id": "0000950170-23-035122:consolidated",
+          "label": "Consolidated",
+          "version": "0000950170-23-035122",
+          "source_id": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+          "citation_ids": [],
+          "kind": "consolidated"
+        },
+        {
+          "definition_id": "0000950170-23-035122:us-gaap:StatementBusinessSegmentsAxis=msft:ProductivityAndBusinessProcessesMember",
+          "label": "Productivity and Business Processes",
+          "version": "0000950170-23-035122",
+          "source_id": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+          "citation_ids": [],
+          "kind": "business_reportable_segment",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:ProductivityAndBusinessProcessesMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000950170-23-035122:us-gaap:StatementBusinessSegmentsAxis=msft:IntelligentCloudMember",
+          "label": "Intelligent Cloud",
+          "version": "0000950170-23-035122",
+          "source_id": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+          "citation_ids": [],
+          "kind": "business_reportable_segment",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:IntelligentCloudMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000950170-23-035122:us-gaap:StatementBusinessSegmentsAxis=msft:MorePersonalComputingMember",
+          "label": "More Personal Computing",
+          "version": "0000950170-23-035122",
+          "source_id": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+          "citation_ids": [],
+          "kind": "business_reportable_segment",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:MorePersonalComputingMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000950170-23-035122:srt:ProductOrServiceAxis=msft:ServerProductsAndCloudServicesMember",
+          "label": "Server products and cloud services",
+          "version": "0000950170-23-035122",
+          "source_id": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+          "citation_ids": [],
+          "kind": "product_service",
+          "dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "msft:ServerProductsAndCloudServicesMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000950170-24-087843:consolidated",
+          "label": "Consolidated",
+          "version": "0000950170-24-087843",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "citation_ids": [
+            "0000950170-24-087843:narrative:0",
+            "0000950170-24-087843:narrative:1",
+            "0000950170-24-087843:narrative:2",
+            "0000950170-24-087843:narrative:3",
+            "0000950170-24-087843:narrative:4"
+          ],
+          "kind": "consolidated"
+        },
+        {
+          "definition_id": "0000950170-24-087843:us-gaap:StatementBusinessSegmentsAxis=msft:ProductivityAndBusinessProcessesMember",
+          "label": "Productivity and Business Processes",
+          "version": "0000950170-24-087843",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "citation_ids": [
+            "0000950170-24-087843:narrative:0",
+            "0000950170-24-087843:narrative:1",
+            "0000950170-24-087843:narrative:2",
+            "0000950170-24-087843:narrative:3",
+            "0000950170-24-087843:narrative:4"
+          ],
+          "kind": "business_reportable_segment",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:ProductivityAndBusinessProcessesMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000950170-24-087843:us-gaap:StatementBusinessSegmentsAxis=msft:IntelligentCloudMember",
+          "label": "Intelligent Cloud",
+          "version": "0000950170-24-087843",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "citation_ids": [
+            "0000950170-24-087843:narrative:0",
+            "0000950170-24-087843:narrative:1",
+            "0000950170-24-087843:narrative:2",
+            "0000950170-24-087843:narrative:3",
+            "0000950170-24-087843:narrative:4"
+          ],
+          "kind": "business_reportable_segment",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:IntelligentCloudMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000950170-24-087843:us-gaap:StatementBusinessSegmentsAxis=msft:MorePersonalComputingMember",
+          "label": "More Personal Computing",
+          "version": "0000950170-24-087843",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "citation_ids": [
+            "0000950170-24-087843:narrative:0",
+            "0000950170-24-087843:narrative:1",
+            "0000950170-24-087843:narrative:2",
+            "0000950170-24-087843:narrative:3",
+            "0000950170-24-087843:narrative:4"
+          ],
+          "kind": "business_reportable_segment",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:MorePersonalComputingMember"
+            ]
+          ]
+        },
+        {
+          "definition_id": "0000950170-24-087843:srt:ProductOrServiceAxis=msft:ServerProductsAndCloudServicesMember",
+          "label": "Server products and cloud services",
+          "version": "0000950170-24-087843",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "citation_ids": [
+            "0000950170-24-087843:narrative:0",
+            "0000950170-24-087843:narrative:1",
+            "0000950170-24-087843:narrative:2",
+            "0000950170-24-087843:narrative:3",
+            "0000950170-24-087843:narrative:4"
+          ],
+          "kind": "product_service",
+          "dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "msft:ServerProductsAndCloudServicesMember"
+            ]
+          ]
+        }
+      ],
+      "segment_sets": [
+        {
+          "set_id": "0000950170-24-087843",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "completeness": "reviewed_complete_set",
+          "definition_ids": [
+            "0000950170-24-087843:us-gaap:StatementBusinessSegmentsAxis=msft:ProductivityAndBusinessProcessesMember",
+            "0000950170-24-087843:us-gaap:StatementBusinessSegmentsAxis=msft:IntelligentCloudMember",
+            "0000950170-24-087843:us-gaap:StatementBusinessSegmentsAxis=msft:MorePersonalComputingMember"
+          ],
+          "citation_ids": [
+            "0000950170-24-087843:narrative:0"
+          ],
+          "operating_adjustments": []
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "issuer_id": "0000320193",
+      "accession_number": "0000320193-23-000106",
+      "primary_sha256": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+      "disclosure_role": "separate_original",
+      "facts": [
+        {
+          "witness_id": "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-17",
+          "definition_id": "0000320193-23-000106:srt:ProductOrServiceAxis=us-gaap:ServiceMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "revenue",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "locator_id": "f-66",
+          "locator": "/*/*[2]/*[510]/*/*[6]/*[2]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "c-17",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "us-gaap:ServiceMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-1",
+          "definition_id": "0000320193-23-000106:consolidated",
+          "period_id": "annual:2023-09-30",
+          "metric": "revenue",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "locator_id": "f-69",
+          "locator": "/*/*[2]/*[510]/*/*[7]/*[2]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "c-1",
+          "unit": "iso4217:USD",
+          "dimensions": [],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-1",
+          "definition_id": "0000320193-23-000106:consolidated",
+          "period_id": "annual:2023-09-30",
+          "metric": "operating_income",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "locator_id": "f-93",
+          "locator": "/*/*[2]/*[510]/*/*[20]/*[2]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "c-1",
+          "unit": "iso4217:USD",
+          "dimensions": [],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-162",
+          "definition_id": "0000320193-23-000106:us-gaap:StatementBusinessSegmentsAxis=aapl:AmericasSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "revenue",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "locator_id": "f-1081",
+          "locator": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[4]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "c-162",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:AmericasSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-162",
+          "definition_id": "0000320193-23-000106:us-gaap:StatementBusinessSegmentsAxis=aapl:AmericasSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "operating_income",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "locator_id": "f-1084",
+          "locator": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[5]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "c-162",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:AmericasSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-165",
+          "definition_id": "0000320193-23-000106:us-gaap:StatementBusinessSegmentsAxis=aapl:EuropeSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "revenue",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "locator_id": "f-1087",
+          "locator": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[8]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "c-165",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:EuropeSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-165",
+          "definition_id": "0000320193-23-000106:us-gaap:StatementBusinessSegmentsAxis=aapl:EuropeSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "operating_income",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "locator_id": "f-1090",
+          "locator": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[9]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "c-165",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:EuropeSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-168",
+          "definition_id": "0000320193-23-000106:us-gaap:StatementBusinessSegmentsAxis=aapl:GreaterChinaSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "revenue",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "locator_id": "f-1093",
+          "locator": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[12]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "c-168",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:GreaterChinaSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-168",
+          "definition_id": "0000320193-23-000106:us-gaap:StatementBusinessSegmentsAxis=aapl:GreaterChinaSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "operating_income",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "locator_id": "f-1096",
+          "locator": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[13]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "c-168",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:GreaterChinaSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-171",
+          "definition_id": "0000320193-23-000106:us-gaap:StatementBusinessSegmentsAxis=aapl:JapanSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "revenue",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "locator_id": "f-1099",
+          "locator": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[16]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "c-171",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:JapanSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-171",
+          "definition_id": "0000320193-23-000106:us-gaap:StatementBusinessSegmentsAxis=aapl:JapanSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "operating_income",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "locator_id": "f-1102",
+          "locator": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[17]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "c-171",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:JapanSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-23-000106:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-174",
+          "definition_id": "0000320193-23-000106:us-gaap:StatementBusinessSegmentsAxis=aapl:RestOfAsiaPacificSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "revenue",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "locator_id": "f-1105",
+          "locator": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[20]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "c-174",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:RestOfAsiaPacificSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-174",
+          "definition_id": "0000320193-23-000106:us-gaap:StatementBusinessSegmentsAxis=aapl:RestOfAsiaPacificSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "operating_income",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "locator_id": "f-1108",
+          "locator": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[2]/*[2]/*/*[21]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "c-174",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:RestOfAsiaPacificSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-23-000106:us-gaap:OperatingIncomeLoss:c-177",
+          "definition_id": "0000320193-23-000106:srt:ConsolidationItemsAxis=us-gaap:OperatingSegmentsMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "operating_income",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "locator_id": "f-1112",
+          "locator": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[3]/*[2]/*/*[3]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "c-177",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:OperatingSegmentsMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-23-000106:us-gaap:ResearchAndDevelopmentExpense:c-180",
+          "definition_id": "0000320193-23-000106:srt:ConsolidationItemsAxis=us-gaap:MaterialReconcilingItemsMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "research_and_development",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "locator_id": "f-1115",
+          "locator": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[3]/*[2]/*/*[4]/*[2]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:ResearchAndDevelopmentExpense",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "c-180",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:MaterialReconcilingItemsMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-23-000106:us-gaap:OtherGeneralAndAdministrativeExpense:c-183",
+          "definition_id": "0000320193-23-000106:srt:ConsolidationItemsAxis=us-gaap:CorporateNonSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "corporate_expense",
+          "source_id": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+          "locator_id": "f-1118",
+          "locator": "/*/*[2]/ix:continuation[22]/ix:nonNumeric[3]/*[2]/*/*[5]/*[2]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OtherGeneralAndAdministrativeExpense",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "c-183",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:CorporateNonSegmentMember"
+            ]
+          ],
+          "scale": 6
+        }
+      ],
+      "citations": [],
+      "absence_terms": [
+        "net revenue retention",
+        "annual recurring revenue",
+        "ARR",
+        "unit economics",
+        "customer lifetime value"
+      ]
+    },
+    {
+      "issuer_id": "0000320193",
+      "accession_number": "0000320193-24-000123",
+      "primary_sha256": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+      "disclosure_role": "selected_disclosure",
+      "facts": [
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-16",
+          "definition_id": "0000320193-24-000123:srt:ProductOrServiceAxis=us-gaap:ServiceMember",
+          "period_id": "annual:2024-09-28",
+          "metric": "revenue",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-63",
+          "locator": "/*/*[2]/*[543]/*/*[6]/*[2]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-16",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "us-gaap:ServiceMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-17",
+          "definition_id": "0000320193-24-000123:srt:ProductOrServiceAxis=us-gaap:ServiceMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "revenue",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-64",
+          "locator": "/*/*[2]/*[543]/*/*[6]/*[5]/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-17",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "us-gaap:ServiceMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-1",
+          "definition_id": "0000320193-24-000123:consolidated",
+          "period_id": "annual:2024-09-28",
+          "metric": "revenue",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-66",
+          "locator": "/*/*[2]/*[543]/*/*[7]/*[2]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-1",
+          "unit": "iso4217:USD",
+          "dimensions": [],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-19",
+          "definition_id": "0000320193-24-000123:consolidated",
+          "period_id": "annual:2023-09-30",
+          "metric": "revenue",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-67",
+          "locator": "/*/*[2]/*[543]/*/*[7]/*[5]/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-19",
+          "unit": "iso4217:USD",
+          "dimensions": [],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-1",
+          "definition_id": "0000320193-24-000123:consolidated",
+          "period_id": "annual:2024-09-28",
+          "metric": "operating_income",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-90",
+          "locator": "/*/*[2]/*[543]/*/*[20]/*[2]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-1",
+          "unit": "iso4217:USD",
+          "dimensions": [],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-19",
+          "definition_id": "0000320193-24-000123:consolidated",
+          "period_id": "annual:2023-09-30",
+          "metric": "operating_income",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-91",
+          "locator": "/*/*[2]/*[543]/*/*[20]/*[5]/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-19",
+          "unit": "iso4217:USD",
+          "dimensions": [],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-149",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:AmericasSegmentMember",
+          "period_id": "annual:2024-09-28",
+          "metric": "revenue",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1042",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[4]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-149",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:AmericasSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-150",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:AmericasSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "revenue",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1043",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[4]/*[7]/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-150",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:AmericasSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-149",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:AmericasSegmentMember",
+          "period_id": "annual:2024-09-28",
+          "metric": "operating_income",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1045",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[5]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-149",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:AmericasSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-150",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:AmericasSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "operating_income",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1046",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[5]/*[7]/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-150",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:AmericasSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-152",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:EuropeSegmentMember",
+          "period_id": "annual:2024-09-28",
+          "metric": "revenue",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1048",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[8]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-152",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:EuropeSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-153",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:EuropeSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "revenue",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1049",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[8]/*[7]/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-153",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:EuropeSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-152",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:EuropeSegmentMember",
+          "period_id": "annual:2024-09-28",
+          "metric": "operating_income",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1051",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[9]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-152",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:EuropeSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-153",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:EuropeSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "operating_income",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1052",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[9]/*[7]/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-153",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:EuropeSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-155",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:GreaterChinaSegmentMember",
+          "period_id": "annual:2024-09-28",
+          "metric": "revenue",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1054",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[12]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-155",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:GreaterChinaSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-156",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:GreaterChinaSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "revenue",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1055",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[12]/*[7]/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-156",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:GreaterChinaSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-155",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:GreaterChinaSegmentMember",
+          "period_id": "annual:2024-09-28",
+          "metric": "operating_income",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1057",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[13]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-155",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:GreaterChinaSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-156",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:GreaterChinaSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "operating_income",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1058",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[13]/*[7]/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-156",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:GreaterChinaSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-158",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:JapanSegmentMember",
+          "period_id": "annual:2024-09-28",
+          "metric": "revenue",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1060",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[16]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-158",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:JapanSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-159",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:JapanSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "revenue",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1061",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[16]/*[7]/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-159",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:JapanSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-158",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:JapanSegmentMember",
+          "period_id": "annual:2024-09-28",
+          "metric": "operating_income",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1063",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[17]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-158",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:JapanSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-159",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:JapanSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "operating_income",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1064",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[17]/*[7]/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-159",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:JapanSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-161",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:RestOfAsiaPacificSegmentMember",
+          "period_id": "annual:2024-09-28",
+          "metric": "revenue",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1066",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[20]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-161",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:RestOfAsiaPacificSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:c-162",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:RestOfAsiaPacificSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "revenue",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1067",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[20]/*[7]/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-162",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:RestOfAsiaPacificSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-161",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:RestOfAsiaPacificSegmentMember",
+          "period_id": "annual:2024-09-28",
+          "metric": "operating_income",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1069",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[21]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-161",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:RestOfAsiaPacificSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-162",
+          "definition_id": "0000320193-24-000123:us-gaap:StatementBusinessSegmentsAxis=aapl:RestOfAsiaPacificSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "operating_income",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1070",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[1]/*[2]/*/*[21]/*[7]/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-162",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "aapl:RestOfAsiaPacificSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-164",
+          "definition_id": "0000320193-24-000123:srt:ConsolidationItemsAxis=us-gaap:OperatingSegmentsMember",
+          "period_id": "annual:2024-09-28",
+          "metric": "operating_income",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1073",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[2]/*[2]/*/*[3]/*[3]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-164",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:OperatingSegmentsMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:OperatingIncomeLoss:c-165",
+          "definition_id": "0000320193-24-000123:srt:ConsolidationItemsAxis=us-gaap:OperatingSegmentsMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "operating_income",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1074",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[2]/*[2]/*/*[3]/*[7]/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-165",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:OperatingSegmentsMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:ResearchAndDevelopmentExpense:c-167",
+          "definition_id": "0000320193-24-000123:srt:ConsolidationItemsAxis=us-gaap:MaterialReconcilingItemsMember",
+          "period_id": "annual:2024-09-28",
+          "metric": "research_and_development",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1076",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[2]/*[2]/*/*[4]/*[2]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:ResearchAndDevelopmentExpense",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-167",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:MaterialReconcilingItemsMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:ResearchAndDevelopmentExpense:c-168",
+          "definition_id": "0000320193-24-000123:srt:ConsolidationItemsAxis=us-gaap:MaterialReconcilingItemsMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "research_and_development",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1077",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[2]/*[2]/*/*[4]/*[5]/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:ResearchAndDevelopmentExpense",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-168",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:MaterialReconcilingItemsMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:OtherGeneralAndAdministrativeExpense:c-170",
+          "definition_id": "0000320193-24-000123:srt:ConsolidationItemsAxis=us-gaap:CorporateNonSegmentMember",
+          "period_id": "annual:2024-09-28",
+          "metric": "corporate_expense",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1079",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[2]/*[2]/*/*[5]/*[2]/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OtherGeneralAndAdministrativeExpense",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-170",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:CorporateNonSegmentMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000320193-24-000123:us-gaap:OtherGeneralAndAdministrativeExpense:c-171",
+          "definition_id": "0000320193-24-000123:srt:ConsolidationItemsAxis=us-gaap:CorporateNonSegmentMember",
+          "period_id": "annual:2023-09-30",
+          "metric": "corporate_expense",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator_id": "f-1080",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[2]/*[2]/*/*[5]/*[5]/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:OtherGeneralAndAdministrativeExpense",
+          "namespace_uri": "http://fasb.org/us-gaap/2024",
+          "context_id": "c-171",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "srt:ConsolidationItemsAxis",
+              "us-gaap:CorporateNonSegmentMember"
+            ]
+          ],
+          "scale": 6
+        }
+      ],
+      "citations": [
+        {
+          "citation_id": "0000320193-24-000123:narrative:0",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator": "/*/*[2]/*[106]",
+          "locator_id": "i7bfbfbe54b9647b1b4ba4ff4e0aba09d_25",
+          "source_text_sha256": "58f59c57639a10f5de298ca9d3fc60e14b20bceef3a53d31ed70f6e6af30360c",
+          "summary": "Apple organizes its reportable segments geographically and names the five regions."
+        },
+        {
+          "citation_id": "0000320193-24-000123:narrative:1",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator": "/*/*[2]/*[442]/*[1]",
+          "locator_id": "i7bfbfbe54b9647b1b4ba4ff4e0aba09d_136",
+          "source_text_sha256": "33734b66f6a896d923ec2d23bc31bed4d3ed898c5317a40f2a1946ae50324995",
+          "summary": "Apple attributes higher FY2024 Services sales primarily to advertising and the App Store."
+        },
+        {
+          "citation_id": "0000320193-24-000123:narrative:2",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator": "/*/*[2]/*[394]",
+          "locator_id": "i7bfbfbe54b9647b1b4ba4ff4e0aba09d_97",
+          "source_text_sha256": "730fc3fa5e5ddfaa278faba5c5a68fffd78bbe7ef2efcdd099dacf71b6832814",
+          "summary": "Apple reports 52 weeks for FY2024 and 53 weeks for FY2023."
+        },
+        {
+          "citation_id": "0000320193-24-000123:narrative:3",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator": "/*/*[2]/ix:continuation[21]/ix:nonNumeric[2]/*[1]",
+          "locator_id": "f-1072",
+          "source_text_sha256": "ca22a143de4e1ae6e7c7d9cc3cb59b5e0170d7d9b400b4adc1a6295cc56a4482",
+          "summary": "The segment note reconciles reported segment operating income to consolidated operating income with corporate adjustments."
+        },
+        {
+          "citation_id": "0000320193-24-000123:narrative:4",
+          "source_id": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+          "locator": "/*/*[2]/*[173]",
+          "locator_id": "i7bfbfbe54b9647b1b4ba4ff4e0aba09d_55",
+          "source_text_sha256": "2fa48ab8552b103125e2df8fed087e83510296e3a5bf929b6be2556699f4e2a6",
+          "summary": "Apple discloses exposure to political events, international trade disputes and business interruptions."
+        }
+      ],
+      "absence_terms": [
+        "net revenue retention",
+        "annual recurring revenue",
+        "ARR",
+        "unit economics",
+        "customer lifetime value"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "accession_number": "0000950170-23-035122",
+      "primary_sha256": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+      "disclosure_role": "separate_original",
+      "facts": [
+        {
+          "witness_id": "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "definition_id": "0000950170-23-035122:consolidated",
+          "period_id": "annual:2023-06-30",
+          "metric": "revenue",
+          "source_id": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+          "locator_id": "F_1574d8d7-79cc-48b4-b29c-3394ed5cb819",
+          "locator": "/*/*[2]/*[949]/*[12]/*[4]/*/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "unit": "iso4217:USD",
+          "dimensions": [],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-23-035122:us-gaap:OperatingIncomeLoss:C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "definition_id": "0000950170-23-035122:consolidated",
+          "period_id": "annual:2023-06-30",
+          "metric": "operating_income",
+          "source_id": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+          "locator_id": "F_1815dec1-a18d-4a8d-98a0-bb61a45c47ae",
+          "locator": "/*/*[2]/*[949]/*[29]/*[4]/*/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "unit": "iso4217:USD",
+          "dimensions": [],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_61491255-55c7-4a7c-b6f5-28a23226601a",
+          "definition_id": "0000950170-23-035122:us-gaap:StatementBusinessSegmentsAxis=msft:ProductivityAndBusinessProcessesMember",
+          "period_id": "annual:2023-06-30",
+          "metric": "revenue",
+          "source_id": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+          "locator_id": "F_ce9c8bdf-56bf-4d14-9a81-d670c62737fe",
+          "locator": "/*/*[2]/*[1065]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[9]/*[4]/*/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_61491255-55c7-4a7c-b6f5-28a23226601a",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:ProductivityAndBusinessProcessesMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_cf091b20-d3fe-441c-9558-4a0bbb07bd17",
+          "definition_id": "0000950170-23-035122:us-gaap:StatementBusinessSegmentsAxis=msft:IntelligentCloudMember",
+          "period_id": "annual:2023-06-30",
+          "metric": "revenue",
+          "source_id": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+          "locator_id": "F_92d6155a-bc83-4b5f-917c-9d0060bc3d00",
+          "locator": "/*/*[2]/*[1065]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[10]/*[4]/*/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_cf091b20-d3fe-441c-9558-4a0bbb07bd17",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:IntelligentCloudMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_3a58d1c7-e7d4-4ca4-8d99-62fb5b751ce7",
+          "definition_id": "0000950170-23-035122:us-gaap:StatementBusinessSegmentsAxis=msft:MorePersonalComputingMember",
+          "period_id": "annual:2023-06-30",
+          "metric": "revenue",
+          "source_id": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+          "locator_id": "F_daeea258-f8bb-43d1-92b1-fc4f3963e1e4",
+          "locator": "/*/*[2]/*[1065]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[11]/*[4]/*/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_3a58d1c7-e7d4-4ca4-8d99-62fb5b751ce7",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:MorePersonalComputingMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-23-035122:us-gaap:OperatingIncomeLoss:C_61491255-55c7-4a7c-b6f5-28a23226601a",
+          "definition_id": "0000950170-23-035122:us-gaap:StatementBusinessSegmentsAxis=msft:ProductivityAndBusinessProcessesMember",
+          "period_id": "annual:2023-06-30",
+          "metric": "operating_income",
+          "source_id": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+          "locator_id": "F_151c0ead-7a3a-47ac-b76b-0670a3cb391c",
+          "locator": "/*/*[2]/*[1065]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[19]/*[4]/*/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_61491255-55c7-4a7c-b6f5-28a23226601a",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:ProductivityAndBusinessProcessesMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-23-035122:us-gaap:OperatingIncomeLoss:C_cf091b20-d3fe-441c-9558-4a0bbb07bd17",
+          "definition_id": "0000950170-23-035122:us-gaap:StatementBusinessSegmentsAxis=msft:IntelligentCloudMember",
+          "period_id": "annual:2023-06-30",
+          "metric": "operating_income",
+          "source_id": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+          "locator_id": "F_57d7dc44-1c71-46a7-849e-aec1314c35cc",
+          "locator": "/*/*[2]/*[1065]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[20]/*[4]/*/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_cf091b20-d3fe-441c-9558-4a0bbb07bd17",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:IntelligentCloudMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-23-035122:us-gaap:OperatingIncomeLoss:C_3a58d1c7-e7d4-4ca4-8d99-62fb5b751ce7",
+          "definition_id": "0000950170-23-035122:us-gaap:StatementBusinessSegmentsAxis=msft:MorePersonalComputingMember",
+          "period_id": "annual:2023-06-30",
+          "metric": "operating_income",
+          "source_id": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+          "locator_id": "F_c16d0cc2-d673-4b2a-b331-ad412e0ee161",
+          "locator": "/*/*[2]/*[1065]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[21]/*[4]/*/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_3a58d1c7-e7d4-4ca4-8d99-62fb5b751ce7",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:MorePersonalComputingMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-23-035122:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_bb8dacb9-5d8a-47c7-a8ee-270d1bfebe44",
+          "definition_id": "0000950170-23-035122:srt:ProductOrServiceAxis=msft:ServerProductsAndCloudServicesMember",
+          "period_id": "annual:2023-06-30",
+          "metric": "revenue",
+          "source_id": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+          "locator_id": "F_9c2b7715-24ea-4008-b51d-21599e93cf2d",
+          "locator": "/*/*[2]/*[1065]/ix:nonNumeric/*[29]/ix:nonNumeric/*[3]/*[7]/*[4]/*/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_bb8dacb9-5d8a-47c7-a8ee-270d1bfebe44",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "msft:ServerProductsAndCloudServicesMember"
+            ]
+          ],
+          "scale": 6
+        }
+      ],
+      "citations": [],
+      "absence_terms": [
+        "net revenue retention",
+        "annual recurring revenue",
+        "ARR",
+        "unit economics",
+        "customer lifetime value"
+      ]
+    },
+    {
+      "issuer_id": "0000789019",
+      "accession_number": "0000950170-24-087843",
+      "primary_sha256": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+      "disclosure_role": "selected_disclosure",
+      "facts": [
+        {
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "definition_id": "0000950170-24-087843:consolidated",
+          "period_id": "annual:2024-06-30",
+          "metric": "revenue",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator_id": "F_3c083f9d-9cbe-4037-b6c1-310e199227a1",
+          "locator": "/*/*[2]/*[822]/*[12]/*[4]/*/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "unit": "iso4217:USD",
+          "dimensions": [],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "definition_id": "0000950170-24-087843:consolidated",
+          "period_id": "annual:2023-06-30",
+          "metric": "revenue",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator_id": "F_f6620662-6db2-4b98-bd6a-3b5658226fae",
+          "locator": "/*/*[2]/*[822]/*[12]/*[8]/*/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "unit": "iso4217:USD",
+          "dimensions": [],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "definition_id": "0000950170-24-087843:consolidated",
+          "period_id": "annual:2024-06-30",
+          "metric": "operating_income",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator_id": "F_9f7b7768-a2fe-467b-a8b5-4ef00c08bfd6",
+          "locator": "/*/*[2]/*[822]/*[29]/*[4]/*/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "unit": "iso4217:USD",
+          "dimensions": [],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "definition_id": "0000950170-24-087843:consolidated",
+          "period_id": "annual:2023-06-30",
+          "metric": "operating_income",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator_id": "F_a4e99565-d0ea-49e5-ae7a-fb3bd3124594",
+          "locator": "/*/*[2]/*[822]/*[29]/*[8]/*/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "unit": "iso4217:USD",
+          "dimensions": [],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_29f10342-bd9b-45e0-b1ad-816ac430c3f3",
+          "definition_id": "0000950170-24-087843:us-gaap:StatementBusinessSegmentsAxis=msft:ProductivityAndBusinessProcessesMember",
+          "period_id": "annual:2024-06-30",
+          "metric": "revenue",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator_id": "F_9b7df341-db96-4d2b-8377-e2c4d39dadd0",
+          "locator": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[9]/*[4]/*/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_29f10342-bd9b-45e0-b1ad-816ac430c3f3",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:ProductivityAndBusinessProcessesMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_8fac4c12-ed47-42c6-8b66-f07f8b77e3d3",
+          "definition_id": "0000950170-24-087843:us-gaap:StatementBusinessSegmentsAxis=msft:ProductivityAndBusinessProcessesMember",
+          "period_id": "annual:2023-06-30",
+          "metric": "revenue",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator_id": "F_2716dff0-3505-43cd-ad75-2a7ef1092bcf",
+          "locator": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[9]/*[8]/*/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_8fac4c12-ed47-42c6-8b66-f07f8b77e3d3",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:ProductivityAndBusinessProcessesMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_9f17c1ce-5e2a-4aee-8513-da36b03335a2",
+          "definition_id": "0000950170-24-087843:us-gaap:StatementBusinessSegmentsAxis=msft:IntelligentCloudMember",
+          "period_id": "annual:2024-06-30",
+          "metric": "revenue",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator_id": "F_311644ea-1694-406b-84d6-fe1a2ac91cfe",
+          "locator": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[10]/*[4]/*/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_9f17c1ce-5e2a-4aee-8513-da36b03335a2",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:IntelligentCloudMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_868bd4c2-2d38-4031-a370-3a8eb61c1234",
+          "definition_id": "0000950170-24-087843:us-gaap:StatementBusinessSegmentsAxis=msft:IntelligentCloudMember",
+          "period_id": "annual:2023-06-30",
+          "metric": "revenue",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator_id": "F_47144ecb-e93a-4e78-955a-5571d273194e",
+          "locator": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[10]/*[8]/*/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_868bd4c2-2d38-4031-a370-3a8eb61c1234",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:IntelligentCloudMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_e350faf6-aca2-4f22-8495-8fa406f67c9d",
+          "definition_id": "0000950170-24-087843:us-gaap:StatementBusinessSegmentsAxis=msft:MorePersonalComputingMember",
+          "period_id": "annual:2024-06-30",
+          "metric": "revenue",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator_id": "F_1501afd5-2d6d-4cd4-babb-a1b4a3a02481",
+          "locator": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[11]/*[4]/*/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_e350faf6-aca2-4f22-8495-8fa406f67c9d",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:MorePersonalComputingMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_0e081bb5-0b66-445e-b994-73a52a7b1f15",
+          "definition_id": "0000950170-24-087843:us-gaap:StatementBusinessSegmentsAxis=msft:MorePersonalComputingMember",
+          "period_id": "annual:2023-06-30",
+          "metric": "revenue",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator_id": "F_bfeba70d-6b63-410b-96d5-ecbe2d9d020b",
+          "locator": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[11]/*[8]/*/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_0e081bb5-0b66-445e-b994-73a52a7b1f15",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:MorePersonalComputingMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_29f10342-bd9b-45e0-b1ad-816ac430c3f3",
+          "definition_id": "0000950170-24-087843:us-gaap:StatementBusinessSegmentsAxis=msft:ProductivityAndBusinessProcessesMember",
+          "period_id": "annual:2024-06-30",
+          "metric": "operating_income",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator_id": "F_5faa257c-a4c0-4a2b-adf0-89d2452249e2",
+          "locator": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[19]/*[4]/*/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_29f10342-bd9b-45e0-b1ad-816ac430c3f3",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:ProductivityAndBusinessProcessesMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_8fac4c12-ed47-42c6-8b66-f07f8b77e3d3",
+          "definition_id": "0000950170-24-087843:us-gaap:StatementBusinessSegmentsAxis=msft:ProductivityAndBusinessProcessesMember",
+          "period_id": "annual:2023-06-30",
+          "metric": "operating_income",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator_id": "F_eab4b62f-2704-4fc6-b401-57014bd6011c",
+          "locator": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[19]/*[8]/*/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_8fac4c12-ed47-42c6-8b66-f07f8b77e3d3",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:ProductivityAndBusinessProcessesMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_9f17c1ce-5e2a-4aee-8513-da36b03335a2",
+          "definition_id": "0000950170-24-087843:us-gaap:StatementBusinessSegmentsAxis=msft:IntelligentCloudMember",
+          "period_id": "annual:2024-06-30",
+          "metric": "operating_income",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator_id": "F_29152833-e1ed-4420-a8bb-d3d704ba4e92",
+          "locator": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[20]/*[4]/*/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_9f17c1ce-5e2a-4aee-8513-da36b03335a2",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:IntelligentCloudMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_868bd4c2-2d38-4031-a370-3a8eb61c1234",
+          "definition_id": "0000950170-24-087843:us-gaap:StatementBusinessSegmentsAxis=msft:IntelligentCloudMember",
+          "period_id": "annual:2023-06-30",
+          "metric": "operating_income",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator_id": "F_b026644a-5cd2-43d5-92f7-06b0451d08a3",
+          "locator": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[20]/*[8]/*/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_868bd4c2-2d38-4031-a370-3a8eb61c1234",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:IntelligentCloudMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_e350faf6-aca2-4f22-8495-8fa406f67c9d",
+          "definition_id": "0000950170-24-087843:us-gaap:StatementBusinessSegmentsAxis=msft:MorePersonalComputingMember",
+          "period_id": "annual:2024-06-30",
+          "metric": "operating_income",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator_id": "F_423b2daa-1fc5-40c1-b49a-8bf3d3972e7d",
+          "locator": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[21]/*[4]/*/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_e350faf6-aca2-4f22-8495-8fa406f67c9d",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:MorePersonalComputingMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-24-087843:us-gaap:OperatingIncomeLoss:C_0e081bb5-0b66-445e-b994-73a52a7b1f15",
+          "definition_id": "0000950170-24-087843:us-gaap:StatementBusinessSegmentsAxis=msft:MorePersonalComputingMember",
+          "period_id": "annual:2023-06-30",
+          "metric": "operating_income",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator_id": "F_2540f7a3-a744-4e5c-8c28-8a4c3dc41af3",
+          "locator": "/*/*[2]/*[910]/ix:nonNumeric/*[24]/ix:nonNumeric/*/ix:nonNumeric/*[3]/*[21]/*[8]/*/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_0e081bb5-0b66-445e-b994-73a52a7b1f15",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "us-gaap:StatementBusinessSegmentsAxis",
+              "msft:MorePersonalComputingMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_e12162c4-dc85-4afb-b48a-954d810e7cb3",
+          "definition_id": "0000950170-24-087843:srt:ProductOrServiceAxis=msft:ServerProductsAndCloudServicesMember",
+          "period_id": "annual:2024-06-30",
+          "metric": "revenue",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator_id": "F_c28ea721-c9c5-4991-bbfc-03fa4bb8de8e",
+          "locator": "/*/*[2]/*[910]/ix:nonNumeric/*[30]/ix:nonNumeric/*[3]/*[7]/*[4]/*/*/ix:nonFraction",
+          "disclosure_basis": "original_period",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_e12162c4-dc85-4afb-b48a-954d810e7cb3",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "msft:ServerProductsAndCloudServicesMember"
+            ]
+          ],
+          "scale": 6
+        },
+        {
+          "witness_id": "0000950170-24-087843:us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax:C_86543b3c-1102-4192-b794-fd784b8e80c9",
+          "definition_id": "0000950170-24-087843:srt:ProductOrServiceAxis=msft:ServerProductsAndCloudServicesMember",
+          "period_id": "annual:2023-06-30",
+          "metric": "revenue",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator_id": "F_1db7b66f-a800-43e1-8e0c-030e293dd757",
+          "locator": "/*/*[2]/*[910]/ix:nonNumeric/*[30]/ix:nonNumeric/*[3]/*[7]/*[8]/*/*/ix:nonFraction",
+          "disclosure_basis": "company_comparative",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "namespace_uri": "http://fasb.org/us-gaap/2023",
+          "context_id": "C_86543b3c-1102-4192-b794-fd784b8e80c9",
+          "unit": "iso4217:USD",
+          "dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "msft:ServerProductsAndCloudServicesMember"
+            ]
+          ],
+          "scale": 6
+        }
+      ],
+      "citations": [
+        {
+          "citation_id": "0000950170-24-087843:narrative:0",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator": "/*/*[2]/*[910]/ix:nonNumeric/*[2]",
+          "locator_id": "F_59574a84-5d62-4b32-8362-c7d41ce6cca1",
+          "source_text_sha256": "3ad1ca7e65152ebffb527f51fd5e1cedc298749c17d227b7806d528642ccfe89",
+          "summary": "Microsoft names Productivity and Business Processes, Intelligent Cloud and More Personal Computing as its reportable segments."
+        },
+        {
+          "citation_id": "0000950170-24-087843:narrative:1",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator": "/*/*[2]/*[910]/ix:nonNumeric/*[30]/ix:nonNumeric/*[5]",
+          "locator_id": "F_42b5347d-c8c9-4bef-bb43-e0c53d0e6967",
+          "source_text_sha256": "f30dd325524ed39cbccf19b220a9ff1e3b40188767171931fa847021d0248a9c",
+          "summary": "Microsoft states that certain prior product amounts have been recast; this alone does not establish which segment definitions changed."
+        },
+        {
+          "citation_id": "0000950170-24-087843:narrative:2",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator": "/*/*[2]/*[638]/*[2]",
+          "locator_id": "item_7_managements_discussion_analysis_f",
+          "source_text_sha256": "4b47753045da879ad2b0b833b78fce6640ce2968f18ebcaa3ff8bb8ad6ff8229",
+          "summary": "Microsoft reports 30% growth in Azure and other cloud services and attributes it to consumption-based services."
+        },
+        {
+          "citation_id": "0000950170-24-087843:narrative:3",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator": "/*/*[2]/*[582]",
+          "locator_id": "item_7_managements_discussion_analysis_f",
+          "source_text_sha256": "2a19681fe0ece04444715eff0e9735a3b273b80a0a5e1612604878f8d993b62b",
+          "summary": "Microsoft states that the FY2024 Microsoft 365 Consumer subscriber definition expanded to include Basic subscribers."
+        },
+        {
+          "citation_id": "0000950170-24-087843:narrative:4",
+          "source_id": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+          "locator": "/*/*[2]/*[242]",
+          "locator_id": "item_1_business",
+          "source_text_sha256": "d5643f0799237b08c7032fb5dbe9978bd7ae7302bf28c62a71ec927dfb0410fd",
+          "summary": "Microsoft discloses that datacenters depend on land, energy, networking equipment and servers, including GPUs."
+        }
+      ],
+      "absence_terms": [
+        "net revenue retention",
+        "annual recurring revenue",
+        "ARR",
+        "unit economics",
+        "customer lifetime value"
+      ]
+    }
+  ]
+}

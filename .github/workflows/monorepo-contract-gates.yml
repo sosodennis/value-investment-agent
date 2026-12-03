@@ -70,6 +70,8 @@ jobs:
           uv run --frozen --extra dev --project fundamental-service pytest
           scripts/tests/test_fundamental_preparation_boundary.py -q
           scripts/tests/test_health_client_boundary.py
+          scripts/tests/test_segment_client_boundary.py
+          scripts/tests/test_check_isolated_storage.py
 
       - name: Check Fundamental Service lint
         run: uvx --from ruff==0.14.10 ruff check fundamental-service
@@ -686,6 +688,7 @@ jobs:
           tests/agents/fundamental/test_annual_statement_reader.py
           tests/agents/fundamental/test_statement_reader_v2.py
           tests/agents/fundamental/test_statement_health_overview.py
+          tests/agents/fundamental/test_statement_segment_analysis.py
           tests/agents/fundamental/test_fundamental_service_client.py
           tests/test_artifact_api_contract.py
           tests/test_fiscal_artifact_current_read.py
@@ -872,8 +875,8 @@ jobs:
 
       - name: Ensure generated contracts are committed
         run: |
-          if [[ -n "$(git status --porcelain -- contracts/openapi.json contracts/search-service-openapi.json frontend/src/types/generated/statement-read-artifact.schema.v3.json frontend/src/types/generated/statement-catalog.schema.v2.json frontend/src/types/generated/api-contract.ts finance-agent-core/src/shared/artifacts/fiscal_statement_contracts.py)" ]]; then
+          if [[ -n "$(git status --porcelain -- contracts/openapi.json contracts/search-service-openapi.json contracts/fundamental-segment-analysis.schema.v1.json finance-agent-core/src/shared/artifacts/segment_analysis_contracts.py frontend/src/types/generated/statement-read-artifact.schema.v3.json frontend/src/types/generated/statement-catalog.schema.v2.json frontend/src/types/generated/api-contract.ts finance-agent-core/src/shared/artifacts/fiscal_statement_contracts.py)" ]]; then
             echo "Generated contract artifacts are out of sync. Run: bash scripts/generate-contracts.sh"
-            git status --porcelain -- contracts/openapi.json contracts/search-service-openapi.json frontend/src/types/generated/statement-read-artifact.schema.v3.json frontend/src/types/generated/statement-catalog.schema.v2.json frontend/src/types/generated/api-contract.ts finance-agent-core/src/shared/artifacts/fiscal_statement_contracts.py
+            git status --porcelain -- contracts/openapi.json contracts/search-service-openapi.json contracts/fundamental-segment-analysis.schema.v1.json finance-agent-core/src/shared/artifacts/segment_analysis_contracts.py frontend/src/types/generated/statement-read-artifact.schema.v3.json frontend/src/types/generated/statement-catalog.schema.v2.json frontend/src/types/generated/api-contract.ts finance-agent-core/src/shared/artifacts/fiscal_statement_contracts.py
             exit 1
           fi

@@ -1,0 +1,28 @@
+{
+  "protocol": "issue502-wire-regression-fixtures-v1",
+  "source_oracle": "fundamental-service/tests/fixtures/segment-analysis/issue502-source-freeze.json",
+  "samples": [
+    {
+      "case": "aapl-historical",
+      "result_id": "eb74f35029117959482aa9f095c2c4330b87b0d7b77fd12cbf46f7dbba39d64d",
+      "input_digest": "44c33fe9b377bcb4ce21d7fa1dfbf484990b358822a9d2241f00e6dadc39d354",
+      "file_sha256": "17a674a4aafff0233af340d9e1ab8f7ef5944edf224a8f8797b0b354f0d006c6",
+      "facts": 48,
+      "source_original_hashes": [
+        "793bc1c6be5be0f849bbd3d60eca7708e58ff68307ef36648072dec6a32a940a",
+        "4108b35c4a894e236df8c3f2ad3b0e5f1f0fac4d40ec434abcd2664bb1f8e4a2"
+      ]
+    },
+    {
+      "case": "msft-historical",
+      "result_id": "158663dea40b9d4da0464abbdad52f9e49970fb4c47e76c3de82d5437681bfbe",
+      "input_digest": "c069324f3e1d4b5ca9484aec330269e532d2a2e7a6e495fae95ae631d8921f3d",
+      "file_sha256": "1c3f3ee1f43b3d2ccb8f2ef14e46b5dd0923577e2f5dda6f434b166eed4a6eea",
+      "facts": 27,
+      "source_original_hashes": [
+        "a16e3bdffa282b8c149ef4396e22dd97b393440ba8157572d1d3ec51c625220c",
+        "87f409ac7f890c145a7e4f64d38f08aab7216e42e16c26a6d3a0c8db76421b04"
+      ]
+    }
+  ]
+}

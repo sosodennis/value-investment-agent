@@ -7,6 +7,7 @@ import type { components } from '@/types/generated/api-contract';
 import { parseAnnualStatements } from './annual-statements';
 import { decimal } from './fundamental-parser-primitives';
 import { validateStatementHealth } from './health-metrics';
+import { validateStatementSegments } from './segment-analysis';
 
 type Contracts = components['schemas'];
 type SavedRead = Contracts['StatementReadArtifactV3'];
@@ -42,6 +43,7 @@ export function parseStatementRead(value: unknown, context = 'statement read'): 
     const saved = value;
     const { edition, read } = saved;
     validateStatementHealth(saved, context);
+    validateStatementSegments(saved, context);
     if (read.kind === 'annual') {
         const response = parseAnnualStatements(read.response, `${context}.annual`);
         if (response.data_release_manifest_digest !== edition.annual_manifest_digest || scopeKey(response.statements.scope) !== scopeKey(edition.scope)

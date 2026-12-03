@@ -162,6 +162,24 @@ from ..health_publications import (
     read_health_originals,
     replay_health_metrics,
 )
+from ..segment_contracts import (
+    SegmentAnalysisV1,
+    SegmentBindingV1,
+    SegmentPrepareRequestV1,
+    SegmentPrepareResponseV1,
+    SegmentReadPublicationV1,
+    SegmentReadRequestV1,
+)
+from ..segment_inputs import (
+    segment_executable_digest,
+    segment_inputs,
+    segment_mapping_profile,
+)
+from ..segment_publications import (
+    publish_segment_analysis,
+    read_segment_analysis,
+    replay_segment_analysis,
+)
 from ..snapshots import (
     ContentAddressedStore,
     SnapshotError,
@@ -1519,6 +1537,158 @@ class FundamentalApplication:
                 artifacts=self.artifact_store,
                 organization_id=organization_id,
                 installed_executable_digest=health_executable_digest(),
+                check_deadline=lambda: guard_execution_deadline(deadline_at),
+            )
+        except SnapshotError as error:
+            raise _snapshot_error(error) from error
+
+    def prepare_segment_analysis(
+        self,
+        request: SegmentPrepareRequestV1,
+        *,
+        organization_id: str | None,
+        deadline_at: datetime,
+    ) -> SegmentPrepareResponseV1:
+        if (
+            organization_id is None
+            or organization_id
+            not in self.config.release_publish_authorized_organizations
+        ):
+            raise ServiceError(
+                "SEGMENT_PUBLICATION_FORBIDDEN",
+                "organization is not authorized to publish segment analysis",
+                status_code=403,
+                retryable=False,
+            )
+        if self.artifact_store is None or self.content_store is None:
+            raise ServiceError(
+                "SEGMENT_PUBLICATION_UNAVAILABLE",
+                "segment publication storage is unavailable",
+                status_code=503,
+                retryable=True,
+            )
+
+        def check() -> None:
+            guard_execution_deadline(deadline_at)
+
+        try:
+            annual = self.read_annual_statements(
+                AnnualStatementsReadRequestV1(
+                    contract_version="fundamental.annual-statements.v1",
+                    data_release_manifest_digest=request.manifest_digest,
+                    cutoff_at=request.cutoff_at,
+                ),
+                deadline_at=deadline_at,
+            )
+            if annual.statements.scope != request.scope:
+                raise ServiceError(
+                    "SEGMENT_SOURCE_SCOPE_MISMATCH",
+                    "segment source scope differs from the published statement",
+                    status_code=422,
+                    retryable=False,
+                )
+            profile = segment_mapping_profile()
+            registered = frozenset(
+                source.accession_number
+                for source in profile.sources
+                if source.issuer_id == request.scope.issuer_id
+            )
+            originals = read_health_originals(
+                annual,
+                artifacts=self.artifact_store,
+                registered_accessions=registered,
+                check_deadline=check,
+            )
+            bundle = segment_inputs(
+                SegmentBindingV1(
+                    manifest_digest=request.manifest_digest,
+                    source_result_digest=annual.statements.statement_id,
+                    scope=request.scope,
+                    cutoff_at=request.cutoff_at,
+                ),
+                originals,
+                content=self.content_store,
+                check_deadline=check,
+                executable_digest=segment_executable_digest(),
+            )
+            result = publish_segment_analysis(
+                bundle,
+                artifacts=self.artifact_store,
+                organization_id=organization_id,
+                check_deadline=check,
+            )
+            return SegmentPrepareResponseV1(
+                result=result,
+                publication=SegmentReadPublicationV1(
+                    result_id=result.result_id,
+                    binding=result.binding,
+                ),
+            )
+        except SnapshotError as error:
+            raise _snapshot_error(error) from error
+
+    def read_segment_analysis(
+        self,
+        request: SegmentReadRequestV1,
+        *,
+        organization_id: str | None,
+        deadline_at: datetime,
+    ) -> SegmentAnalysisV1:
+        if organization_id is None:
+            raise ServiceError(
+                "SEGMENT_PUBLICATION_FORBIDDEN",
+                "segment analysis requires organization scope",
+                status_code=403,
+                retryable=False,
+            )
+        if self.artifact_store is None:
+            raise ServiceError(
+                "SEGMENT_PUBLICATION_UNAVAILABLE",
+                "segment publication storage is unavailable",
+                status_code=503,
+                retryable=True,
+            )
+        try:
+            return read_segment_analysis(
+                request,
+                artifacts=self.artifact_store,
+                organization_id=organization_id,
+                check_deadline=lambda: guard_execution_deadline(deadline_at),
+            )
+        except SnapshotError as error:
+            raise _snapshot_error(error) from error
+
+    def replay_segment_analysis(
+        self,
+        request: SegmentReadRequestV1,
+        *,
+        organization_id: str | None,
+        deadline_at: datetime,
+    ) -> SegmentAnalysisV1:
+        if (
+            organization_id is None
+            or organization_id
+            not in self.config.release_publish_authorized_organizations
+        ):
+            raise ServiceError(
+                "SEGMENT_PUBLICATION_FORBIDDEN",
+                "organization is not authorized to replay segment analysis",
+                status_code=403,
+                retryable=False,
+            )
+        if self.artifact_store is None:
+            raise ServiceError(
+                "SEGMENT_PUBLICATION_UNAVAILABLE",
+                "segment publication storage is unavailable",
+                status_code=503,
+                retryable=True,
+            )
+        try:
+            return replay_segment_analysis(
+                request,
+                artifacts=self.artifact_store,
+                organization_id=organization_id,
+                installed_executable_digest=segment_executable_digest(),
                 check_deadline=lambda: guard_execution_deadline(deadline_at),
             )
         except SnapshotError as error:

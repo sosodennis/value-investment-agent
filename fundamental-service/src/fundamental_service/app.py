@@ -29,6 +29,12 @@ from .health_contracts import (
     HealthPrepareRequestV1,
     HealthReadRequestV1,
 )
+from .segment_contracts import (
+    SegmentAnalysisV1,
+    SegmentPrepareRequestV1,
+    SegmentPrepareResponseV1,
+    SegmentReadRequestV1,
+)
 from .application import (
     AnnualReadDependencies,
     FundamentalApplication,
@@ -832,6 +838,89 @@ def create_app(
         )
         return success_response(request, result)
 
+    @app.post(
+        "/v1/data/segment-analysis/prepare",
+        response_model=TypedFundamentalResponseEnvelopeV1[SegmentPrepareResponseV1],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/FundamentalSegmentPrepareRequestEnvelopeV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def prepare_segment_analysis(request: Request) -> JSONResponse:
+        value = decode_input(request, SegmentPrepareRequestV1)
+        result = await run_valuation_operation(
+            request,
+            application.prepare_segment_analysis,
+            value,
+            organization_id=request.state.context.principal.organization_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
+    @app.post(
+        "/v1/data/segment-analysis",
+        response_model=TypedFundamentalResponseEnvelopeV1[SegmentAnalysisV1],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/FundamentalSegmentReadRequestEnvelopeV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def get_segment_analysis(request: Request) -> JSONResponse:
+        value = decode_input(request, SegmentReadRequestV1)
+        result = await run_valuation_operation(
+            request,
+            application.read_segment_analysis,
+            value,
+            organization_id=request.state.context.principal.organization_id,
+            deadline_at=request.state.deadline,
+        )
+        response = success_response(request, result)
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
+
+    @app.post(
+        "/v1/data/segment-analysis/replay",
+        response_model=TypedFundamentalResponseEnvelopeV1[SegmentAnalysisV1],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/FundamentalSegmentReadRequestEnvelopeV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def replay_segment_analysis_route(request: Request) -> JSONResponse:
+        value = decode_input(request, SegmentReadRequestV1)
+        result = await run_valuation_operation(
+            request,
+            application.replay_segment_analysis,
+            value,
+            organization_id=request.state.context.principal.organization_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
     @app.get(
         "/v1/data/facts",
         response_model=TypedFundamentalResponseEnvelopeV1[FactsReadResponseV1],
@@ -1426,6 +1515,14 @@ def create_app(
             (
                 "FundamentalHealthReadRequestEnvelopeV1",
                 TypedFundamentalRequestEnvelopeV1[HealthReadRequestV1],
+            ),
+            (
+                "FundamentalSegmentPrepareRequestEnvelopeV1",
+                TypedFundamentalRequestEnvelopeV1[SegmentPrepareRequestV1],
+            ),
+            (
+                "FundamentalSegmentReadRequestEnvelopeV1",
+                TypedFundamentalRequestEnvelopeV1[SegmentReadRequestV1],
             ),
             (
                 "FundamentalIdentityResolutionRequestEnvelopeV1",
