@@ -10,10 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OWNER = ROOT / "fundamental-service/src/fundamental_service"
-OUTPUT = (
-    ROOT
-    / "finance-agent-core/src/agents/fundamental/interface/health_metric_contracts.py"
-)
+OUTPUT = ROOT / "finance-agent-core/src/shared/artifacts/health_metric_contracts.py"
 SCHEMA = ROOT / "contracts/fundamental-health-metrics.schema.v1.json"
 HEADER = '''"""Generated Fundamental health-metrics.v1 consumer; contains no financial formulas.
 

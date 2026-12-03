@@ -31,7 +31,7 @@ def test_core_typed_client_consumes_exact_service_values_and_rejects_wrong_bindi
     from src.agents.fundamental.application.fundamental_service_port import (
         FundamentalServiceFailure,
     )
-    from src.agents.fundamental.interface.health_metric_contracts import (
+    from src.shared.artifacts.health_metric_contracts import (
         HealthReadRequestV1 as CoreRead,
     )
     from src.shared.internal_services import InternalPrincipal

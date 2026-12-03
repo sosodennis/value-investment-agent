@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import asyncio
 import json
 from collections.abc import Awaitable, Callable
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from urllib.parse import quote
 from uuid import NAMESPACE_URL, uuid5
 
@@ -16,6 +17,7 @@ from src.agents.fundamental.application.statement_reader_contracts import (
     StatementArtifactResponseV2,
     StatementCatalogV2,
     StatementExistingThreadIntentV2,
+    StatementHealthPublicationV1,
     StatementReadIntentV2,
     StatementSavedArtifactIntentV2,
 )
@@ -29,8 +31,14 @@ from src.shared.artifacts.annual_statement_contracts import (
 from src.shared.artifacts.artifact_data_models import FinancialReportsArtifactData
 from src.shared.artifacts.fiscal_statement_contracts import (
     FiscalReadRequestV2,
+    fiscal_digest,
 )
+from src.shared.artifacts.health_metric_contracts import HealthReadRequestV1
 from src.shared.artifacts.statement_read_artifact import (
+    FailedHealthAttachmentV1,
+    HealthAttachmentV1,
+    MissingHealthAttachmentV1,
+    PublishedHealthAttachmentV1,
     StatementEditionV2,
     StatementReadArtifactV3,
 )
@@ -46,6 +54,7 @@ class StatementReaderService:
         editions: tuple[StatementEditionV2, ...],
         owns_thread: Callable[[str, str, str], Awaitable[bool]],
         claim_thread: Callable[[str, str, str], Awaitable[bool]],
+        health_publications: tuple[StatementHealthPublicationV1, ...] = (),
     ) -> None:
         if len({item.edition_id for item in editions}) != len(editions):
             raise ValueError("Statement edition selectors must be unique")
@@ -54,6 +63,17 @@ class StatementReaderService:
         self._artifacts = artifacts
         self._owns_thread = owns_thread
         self._claim_thread = claim_thread
+        self._health_publications = {
+            (
+                entry.organization_id,
+                fiscal_digest(entry.publication.binding),
+            ): entry.publication
+            for entry in health_publications
+        }
+        if len(self._health_publications) != len(health_publications):
+            raise ValueError(
+                "Health publication bindings must be unique per organization"
+            )
 
     def catalog(self) -> StatementCatalogV2:
         return StatementCatalogV2(entries=tuple(self._editions.values()))
@@ -68,7 +88,9 @@ class StatementReaderService:
     ) -> StatementArtifactResponseV2:
         if isinstance(intent, StatementSavedArtifactIntentV2):
             thread_id = intent.thread_id
-            edition = await self._saved_edition(intent, principal)
+            previous = await self._saved_selection(intent, principal)
+            edition = previous.edition
+            health_publications = previous.health_publications
         else:
             selected = self._editions.get(intent.edition_id)
             if selected is None:
@@ -79,6 +101,19 @@ class StatementReaderService:
                     status_code=404,
                 )
             edition = selected
+            health_publications = tuple(
+                entry
+                for (organization, _), entry in self._health_publications.items()
+                if organization == principal.organization_id
+                and entry.binding.scope == edition.scope
+                and entry.binding.cutoff_at == edition.cutoff_at
+                and entry.binding.manifest_digest
+                == (
+                    edition.annual_manifest_digest
+                    if entry.binding.frequency == "annual"
+                    else edition.fiscal_manifest_digest
+                )
+            )
             if isinstance(intent, StatementExistingThreadIntentV2):
                 thread_id = intent.thread_id
                 check = self._owns_thread
@@ -148,6 +183,19 @@ class StatementReaderService:
                     retryable=False,
                     status_code=502,
                 ) from error
+        health = await self._read_health(
+            saved,
+            health_publications=health_publications,
+            principal=principal,
+            correlation_id=correlation_id,
+            deadline_at=deadline_at,
+        )
+        saved = StatementReadArtifactV3(
+            edition=saved.edition,
+            read=saved.read,
+            health=health,
+            health_publications=health_publications,
+        )
         payload = FinancialReportsArtifactData(
             statement_read=saved, model_type="statement_read", status="done"
         )
@@ -168,9 +216,71 @@ class StatementReaderService:
             ),
         )
 
-    async def _saved_edition(
+    async def _read_health(
+        self,
+        saved: StatementReadArtifactV3,
+        *,
+        health_publications: tuple[HealthReadRequestV1, ...],
+        principal: InternalPrincipal,
+        correlation_id: str,
+        deadline_at: datetime,
+    ) -> HealthAttachmentV1:
+        publication = next(
+            (
+                item
+                for item in health_publications
+                if item.binding == saved.health_binding
+            ),
+            None,
+        )
+        if publication is None:
+            return MissingHealthAttachmentV1()
+        # Optional diagnostics leave time to persist the successful statements.
+        health_deadline = min(
+            deadline_at - timedelta(seconds=2),
+            datetime.now(UTC) + timedelta(seconds=10),
+        )
+        remaining = (health_deadline - datetime.now(UTC)).total_seconds()
+        if remaining <= 0:
+            return FailedHealthAttachmentV1(
+                code="HEALTH_READ_DEADLINE_EXCEEDED",
+                message="The health read budget expired. Published statements remain available.",
+                retryable=True,
+            )
+        try:
+            async with asyncio.timeout(remaining):
+                result = await self._client.read_health_metrics(
+                    publication,
+                    principal=principal,
+                    correlation_id=correlation_id,
+                    deadline_at=health_deadline,
+                )
+            if (
+                result.result_id != publication.result_id
+                or result.binding != saved.health_binding
+            ):
+                return FailedHealthAttachmentV1(
+                    code="HEALTH_READ_BINDING_MISMATCH",
+                    message="Published health metrics differ from the selected statements.",
+                    retryable=False,
+                )
+            return PublishedHealthAttachmentV1(result=result)
+        except TimeoutError:
+            return FailedHealthAttachmentV1(
+                code="HEALTH_READ_DEADLINE_EXCEEDED",
+                message="The health read timed out. Published statements remain available.",
+                retryable=True,
+            )
+        except FundamentalServiceFailure as error:
+            return FailedHealthAttachmentV1(
+                code=error.code,
+                message="Published health metrics could not be read.",
+                retryable=error.retryable,
+            )
+
+    async def _saved_selection(
         self, intent: StatementSavedArtifactIntentV2, principal: InternalPrincipal
-    ) -> StatementEditionV2:
+    ) -> StatementReadArtifactV3:
         if not principal.organization_id or not await self._owns_thread(
             principal.subject_id, intent.thread_id, principal.organization_id
         ):
@@ -210,7 +320,7 @@ class StatementReaderService:
             raise self._selection_unavailable() from error
         if payload.statement_read is None:
             raise self._selection_unavailable()
-        return payload.statement_read.edition
+        return payload.statement_read
 
     @staticmethod
     def _selection_unavailable() -> FundamentalServiceFailure:

@@ -34,10 +34,6 @@ from src.agents.fundamental.interface.fundamental_service_contracts import (
     FundamentalServiceErrorV1,
     FundamentalServiceResponseV1,
 )
-from src.agents.fundamental.interface.health_metric_contracts import (
-    HealthMetricsV1,
-    HealthReadRequestV1,
-)
 from src.shared.artifacts.annual_statement_contracts import (
     AnnualStatementsReadRequestV1,
     AnnualStatementsReadResponseV1,
@@ -50,6 +46,10 @@ from src.shared.artifacts.fundamental_contracts import (
     FundamentalFactsReadResultV1,
     FundamentalValuationEvidenceReadResultV1,
     FundamentalValuationPreparationResultV1,
+)
+from src.shared.artifacts.health_metric_contracts import (
+    HealthMetricsV1,
+    HealthReadRequestV1,
 )
 from src.shared.internal_services import (
     InternalPrincipal,

@@ -1904,6 +1904,20 @@ export interface components {
             /** Total Score */
             total_score?: number | null;
         };
+        /** FailedHealthAttachmentV1 */
+        FailedHealthAttachmentV1: {
+            /** Code */
+            code: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "failed";
+            /** Message */
+            message: string;
+            /** Retryable */
+            retryable: boolean;
+        };
         /** FilingMetadataModel */
         FilingMetadataModel: {
             /** Accepted Datetime */
@@ -4296,6 +4310,343 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HealthAvailableInputV1 */
+        HealthAvailableInputV1: {
+            /** Evidence */
+            evidence: components["schemas"]["HealthCanonicalEvidenceV1"] | components["schemas"]["HealthFiscalEvidenceV1"] | components["schemas"]["HealthMappedEvidenceV1"];
+            /** Input Id */
+            input_id: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /** Period Id */
+            period_id: string;
+            /** Period Start */
+            period_start: string | null;
+            quality: components["schemas"]["QualityStatus"];
+            /** Role */
+            role: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "available";
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: string;
+        };
+        /** HealthAvailableMetricV1 */
+        HealthAvailableMetricV1: {
+            /** Comparison Period Id */
+            comparison_period_id: string | null;
+            /** Expression */
+            expression: string;
+            /**
+             * Formula Version
+             * @default 1
+             * @constant
+             */
+            formula_version: "1";
+            /** Input Ids */
+            input_ids: string[];
+            /**
+             * Metric Id
+             * @enum {string}
+             */
+            metric_id: "revenue_yoy_growth" | "operating_margin" | "cfo_to_net_income" | "cfo_minus_cash_capex" | "roic_reported_tax_ex_leases" | "sbc_cash_flow_addback_to_revenue" | "period_end_common_shares_yoy" | "diluted_weighted_average_shares_yoy" | "net_debt_ex_leases" | "ebit_to_gross_interest_expense" | "current_ratio";
+            /** Period Id */
+            period_id: string;
+            quality: components["schemas"]["QualityStatus"];
+            /**
+             * Representation
+             * @enum {string}
+             */
+            representation: "decimal_ratio" | "currency_amount";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "available";
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: string;
+        };
+        /** HealthBindingV1 */
+        HealthBindingV1: {
+            /**
+             * Cutoff At
+             * Format: date-time
+             */
+            cutoff_at: string;
+            /**
+             * Frequency
+             * @enum {string}
+             */
+            frequency: "annual" | "quarter" | "ttm";
+            /** Manifest Digest */
+            manifest_digest: string;
+            scope: components["schemas"]["StatementScopeV1"];
+            /**
+             * Source Kind
+             * @enum {string}
+             */
+            source_kind: "annual_statement" | "fiscal_statement";
+            /** Source Result Digest */
+            source_result_digest: string;
+        };
+        /** HealthCanonicalEvidenceV1 */
+        HealthCanonicalEvidenceV1: {
+            fact: components["schemas"]["StatementNumericFactV1"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "canonical_fact";
+            /** Mapping Digest */
+            mapping_digest: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Snapshot Manifest Digest */
+            snapshot_manifest_digest: string;
+        };
+        /** HealthFiscalEvidenceV1 */
+        HealthFiscalEvidenceV1: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "fiscal_node";
+            node: components["schemas"]["FiscalValueNodeV1"];
+            /** Source Result Digest */
+            source_result_digest: string;
+        };
+        /** HealthMappedEvidenceV1 */
+        HealthMappedEvidenceV1: {
+            /** Accession Number */
+            accession_number: string;
+            /**
+             * Available At
+             * Format: date-time
+             */
+            available_at: string;
+            /**
+             * Candidate Facts
+             * @default []
+             */
+            candidate_facts: components["schemas"]["ParsedXbrlFactV1"][];
+            fact: components["schemas"]["ParsedXbrlFactV1"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "health_source_mapping";
+            /** Mapping Policy Digest */
+            mapping_policy_digest: string;
+            original_ref: components["schemas"]["ArtifactRefV1"];
+            /** Parser Version */
+            parser_version: string;
+            /**
+             * Selection Policy
+             * @default reviewed-original-exact-context-pit-v1
+             * @constant
+             */
+            selection_policy: "reviewed-original-exact-context-pit-v1";
+            /**
+             * Selection Reason
+             * @default latest eligible disclosure; greatest consistent reported precision
+             */
+            selection_reason: string;
+            /** Source Content Hash */
+            source_content_hash: string;
+            /** Source Url */
+            source_url: string;
+            /** Taxonomy Version */
+            taxonomy_version: string;
+        };
+        /** HealthMetricDefinitionV1 */
+        HealthMetricDefinitionV1: {
+            /** Accounting Policy */
+            accounting_policy: string;
+            /** Denominator Policy */
+            denominator_policy: string;
+            /** Expression */
+            expression: string;
+            /**
+             * Formula Version
+             * @default 1
+             * @constant
+             */
+            formula_version: "1";
+            /** Frequencies */
+            frequencies: ("annual" | "quarter" | "ttm")[];
+            /**
+             * Metric Id
+             * @enum {string}
+             */
+            metric_id: "revenue_yoy_growth" | "operating_margin" | "cfo_to_net_income" | "cfo_minus_cash_capex" | "roic_reported_tax_ex_leases" | "sbc_cash_flow_addback_to_revenue" | "period_end_common_shares_yoy" | "diluted_weighted_average_shares_yoy" | "net_debt_ex_leases" | "ebit_to_gross_interest_expense" | "current_ratio";
+            /**
+             * Representation
+             * @enum {string}
+             */
+            representation: "decimal_ratio" | "currency_amount";
+            /** Roles */
+            roles: string[];
+        };
+        /** HealthMetricsV1 */
+        HealthMetricsV1: {
+            binding: components["schemas"]["HealthBindingV1"];
+            /**
+             * Contract Version
+             * @default fundamental.health-metrics.v1
+             * @constant
+             */
+            contract_version: "fundamental.health-metrics.v1";
+            fiscal_evidence?: components["schemas"]["FiscalDisplayGraphV1"] | null;
+            /** Input Digest */
+            input_digest: string;
+            /** Inputs */
+            inputs: (components["schemas"]["HealthAvailableInputV1"] | components["schemas"]["HealthUnavailableInputV1"])[];
+            /** Metrics */
+            metrics: (components["schemas"]["HealthAvailableMetricV1"] | components["schemas"]["HealthUnavailableMetricV1"])[];
+            /** Periods */
+            periods: components["schemas"]["HealthPeriodV1"][];
+            policy: components["schemas"]["HealthPolicyV1"];
+            /** Result Id */
+            result_id: string;
+            /** Source Refs */
+            source_refs: components["schemas"]["ArtifactRefV1"][];
+            /**
+             * Valuation Eligibility
+             * @default not_evaluated
+             * @constant
+             */
+            valuation_eligibility: "not_evaluated";
+        };
+        /** HealthPeriodV1 */
+        HealthPeriodV1: {
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Fiscal Label */
+            fiscal_label: string;
+            /** Fiscal Slot */
+            fiscal_slot?: ("Q1" | "Q2" | "Q3" | "FY" | "TTM") | null;
+            /** Fiscal Year */
+            fiscal_year?: number | null;
+            /**
+             * Frequency
+             * @enum {string}
+             */
+            frequency: "annual" | "quarter" | "ttm";
+            /** Period Id */
+            period_id: string;
+            /** Start */
+            start: string | null;
+        };
+        /** HealthPolicyV1 */
+        HealthPolicyV1: {
+            /**
+             * Decimal Precision
+             * @default 28
+             * @constant
+             */
+            decimal_precision: 28;
+            /** Definitions */
+            definitions: components["schemas"]["HealthMetricDefinitionV1"][];
+            /** Executable Digest */
+            executable_digest: string;
+            /** Mapping Policy Digest */
+            mapping_policy_digest: string;
+            /**
+             * Policy Id
+             * @default us-gaap-nonfinancial-health-v1
+             * @constant
+             */
+            policy_id: "us-gaap-nonfinancial-health-v1";
+            /**
+             * Rounding
+             * @default ROUND_HALF_EVEN
+             * @constant
+             */
+            rounding: "ROUND_HALF_EVEN";
+            /** Supported History Threshold */
+            supported_history_threshold?: null;
+        };
+        /** HealthReadRequestV1 */
+        HealthReadRequestV1: {
+            binding: components["schemas"]["HealthBindingV1"];
+            /**
+             * Contract Version
+             * @default fundamental.health-metrics.v1
+             * @constant
+             */
+            contract_version: "fundamental.health-metrics.v1";
+            /** Result Id */
+            result_id: string;
+        };
+        /** HealthUnavailableInputV1 */
+        HealthUnavailableInputV1: {
+            /** Evidence */
+            evidence?: (components["schemas"]["HealthCanonicalEvidenceV1"] | components["schemas"]["HealthFiscalEvidenceV1"] | components["schemas"]["HealthMappedEvidenceV1"]) | null;
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["ArtifactRefV1"][];
+            /** Input Id */
+            input_id: string;
+            /** Period Id */
+            period_id: string;
+            /** @default abstain */
+            quality: components["schemas"]["QualityStatus"];
+            /** Reason Code */
+            reason_code: string;
+            /** Role */
+            role: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "conflict" | "incomparable" | "invalid_denominator" | "invalid_input" | "missing_input" | "not_applicable" | "purpose_unconfirmed" | "source_failure" | "unsupported";
+        };
+        /** HealthUnavailableMetricV1 */
+        HealthUnavailableMetricV1: {
+            /** Comparison Period Id */
+            comparison_period_id: string | null;
+            /** Expression */
+            expression: string;
+            /**
+             * Formula Version
+             * @default 1
+             * @constant
+             */
+            formula_version: "1";
+            /** Input Ids */
+            input_ids: string[];
+            /**
+             * Metric Id
+             * @enum {string}
+             */
+            metric_id: "revenue_yoy_growth" | "operating_margin" | "cfo_to_net_income" | "cfo_minus_cash_capex" | "roic_reported_tax_ex_leases" | "sbc_cash_flow_addback_to_revenue" | "period_end_common_shares_yoy" | "diluted_weighted_average_shares_yoy" | "net_debt_ex_leases" | "ebit_to_gross_interest_expense" | "current_ratio";
+            /** Period Id */
+            period_id: string;
+            quality: components["schemas"]["QualityStatus"];
+            /** Reason Codes */
+            reason_codes: string[];
+            /** Required Inputs */
+            required_inputs: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "conflict" | "incomparable" | "invalid_denominator" | "invalid_input" | "missing_input" | "not_applicable" | "purpose_unconfirmed" | "source_failure" | "unsupported";
+        };
         /** IndustrialExtensionModel */
         IndustrialExtensionModel: {
             accounts_receivable?: components["schemas"]["TraceableFieldModel"] | null;
@@ -4501,6 +4852,20 @@ export interface components {
              * @enum {string}
              */
             status: "fresh" | "stale" | "unavailable";
+        };
+        /** MissingHealthAttachmentV1 */
+        MissingHealthAttachmentV1: {
+            /**
+             * Code
+             * @default HEALTH_PUBLICATION_NOT_CONFIGURED
+             * @constant
+             */
+            code: "HEALTH_PUBLICATION_NOT_CONFIGURED";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "not_published";
         };
         /** ModelOptionResponse */
         ModelOptionResponse: {
@@ -4817,6 +5182,68 @@ export interface components {
              */
             kind: "original";
         };
+        /** ParsedXbrlFactV1 */
+        ParsedXbrlFactV1: {
+            /** Concept */
+            concept: string;
+            /**
+             * Consolidation Scope
+             * @default unknown
+             */
+            consolidation_scope: string;
+            /** Context Id */
+            context_id: string;
+            /** Decimals */
+            decimals?: string | null;
+            /**
+             * Dimension Namespace Uris
+             * @default []
+             */
+            dimension_namespace_uris: [
+                string,
+                string | null,
+                string | null
+            ][];
+            /**
+             * Dimensions
+             * @default []
+             */
+            dimensions: [
+                string,
+                string
+            ][];
+            /** Entity Identifier */
+            entity_identifier?: string | null;
+            /** Entity Scheme */
+            entity_scheme?: string | null;
+            /** Instant */
+            instant?: string | null;
+            /**
+             * Is Numeric
+             * @default false
+             */
+            is_numeric: boolean;
+            /** Namespace Uri */
+            namespace_uri?: string | null;
+            /** Period End */
+            period_end?: string | null;
+            /** Period Start */
+            period_start?: string | null;
+            /**
+             * Scale
+             * @default 0
+             */
+            scale: number;
+            /**
+             * Security Scope
+             * @default unknown
+             */
+            security_scope: string;
+            /** Unit */
+            unit?: string | null;
+            /** Value */
+            value: string;
+        };
         /** PriceSeriesArtifactData */
         PriceSeriesArtifactData: {
             /** Price Series */
@@ -5051,6 +5478,15 @@ export interface components {
             priority: number;
             /** Provider */
             provider: string;
+        };
+        /** PublishedHealthAttachmentV1 */
+        PublishedHealthAttachmentV1: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "published";
+            result: components["schemas"]["HealthMetricsV1"];
         };
         /**
          * QualityStatus
@@ -5907,6 +6343,13 @@ export interface components {
              */
             contract_version: "workspace.statement-read.v3";
             edition: components["schemas"]["StatementEditionV2"];
+            /** Health */
+            health?: (components["schemas"]["PublishedHealthAttachmentV1"] | components["schemas"]["MissingHealthAttachmentV1"] | components["schemas"]["FailedHealthAttachmentV1"]) | null;
+            /**
+             * Health Publications
+             * @default []
+             */
+            health_publications: components["schemas"]["HealthReadRequestV1"][];
             /** Read */
             read: components["schemas"]["AnnualSavedReadV2"] | components["schemas"]["FiscalSavedReadV3"];
         };

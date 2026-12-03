@@ -2600,6 +2600,38 @@
         "title": "EvidenceScorecardSummaryModel",
         "type": "object"
       },
+      "FailedHealthAttachmentV1": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "kind": {
+            "const": "failed",
+            "default": "failed",
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "retryable": {
+            "title": "Retryable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ],
+        "title": "FailedHealthAttachmentV1",
+        "type": "object"
+      },
       "FilingMetadataModel": {
         "properties": {
           "accepted_datetime": {
@@ -9052,6 +9084,925 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HealthAvailableInputV1": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "discriminator": {
+              "mapping": {
+                "canonical_fact": "#/components/schemas/HealthCanonicalEvidenceV1",
+                "fiscal_node": "#/components/schemas/HealthFiscalEvidenceV1",
+                "health_source_mapping": "#/components/schemas/HealthMappedEvidenceV1"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HealthCanonicalEvidenceV1"
+              },
+              {
+                "$ref": "#/components/schemas/HealthFiscalEvidenceV1"
+              },
+              {
+                "$ref": "#/components/schemas/HealthMappedEvidenceV1"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "input_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Input Id",
+            "type": "string"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_id": {
+            "title": "Period Id",
+            "type": "string"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/QualityStatus"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "const": "available",
+            "default": "available",
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input_id",
+          "role",
+          "period_id",
+          "period_start",
+          "period_end",
+          "value",
+          "unit",
+          "quality",
+          "evidence"
+        ],
+        "title": "HealthAvailableInputV1",
+        "type": "object"
+      },
+      "HealthAvailableMetricV1": {
+        "additionalProperties": false,
+        "properties": {
+          "comparison_period_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comparison Period Id"
+          },
+          "expression": {
+            "title": "Expression",
+            "type": "string"
+          },
+          "formula_version": {
+            "const": "1",
+            "default": "1",
+            "title": "Formula Version",
+            "type": "string"
+          },
+          "input_ids": {
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "title": "Input Ids",
+            "type": "array"
+          },
+          "metric_id": {
+            "enum": [
+              "revenue_yoy_growth",
+              "operating_margin",
+              "cfo_to_net_income",
+              "cfo_minus_cash_capex",
+              "roic_reported_tax_ex_leases",
+              "sbc_cash_flow_addback_to_revenue",
+              "period_end_common_shares_yoy",
+              "diluted_weighted_average_shares_yoy",
+              "net_debt_ex_leases",
+              "ebit_to_gross_interest_expense",
+              "current_ratio"
+            ],
+            "title": "Metric Id",
+            "type": "string"
+          },
+          "period_id": {
+            "title": "Period Id",
+            "type": "string"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/QualityStatus"
+          },
+          "representation": {
+            "enum": [
+              "decimal_ratio",
+              "currency_amount"
+            ],
+            "title": "Representation",
+            "type": "string"
+          },
+          "status": {
+            "const": "available",
+            "default": "available",
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric_id",
+          "period_id",
+          "comparison_period_id",
+          "expression",
+          "input_ids",
+          "value",
+          "unit",
+          "representation",
+          "quality"
+        ],
+        "title": "HealthAvailableMetricV1",
+        "type": "object"
+      },
+      "HealthBindingV1": {
+        "additionalProperties": false,
+        "properties": {
+          "cutoff_at": {
+            "format": "date-time",
+            "title": "Cutoff At",
+            "type": "string"
+          },
+          "frequency": {
+            "enum": [
+              "annual",
+              "quarter",
+              "ttm"
+            ],
+            "title": "Frequency",
+            "type": "string"
+          },
+          "manifest_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Manifest Digest",
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/StatementScopeV1"
+          },
+          "source_kind": {
+            "enum": [
+              "annual_statement",
+              "fiscal_statement"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "source_result_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Result Digest",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_kind",
+          "manifest_digest",
+          "source_result_digest",
+          "scope",
+          "cutoff_at",
+          "frequency"
+        ],
+        "title": "HealthBindingV1",
+        "type": "object"
+      },
+      "HealthCanonicalEvidenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "fact": {
+            "$ref": "#/components/schemas/StatementNumericFactV1"
+          },
+          "kind": {
+            "const": "canonical_fact",
+            "default": "canonical_fact",
+            "title": "Kind",
+            "type": "string"
+          },
+          "mapping_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Mapping Digest",
+            "type": "string"
+          },
+          "snapshot_id": {
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "snapshot_manifest_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Snapshot Manifest Digest",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fact",
+          "snapshot_id",
+          "snapshot_manifest_digest",
+          "mapping_digest"
+        ],
+        "title": "HealthCanonicalEvidenceV1",
+        "type": "object"
+      },
+      "HealthFiscalEvidenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "fiscal_node",
+            "default": "fiscal_node",
+            "title": "Kind",
+            "type": "string"
+          },
+          "node": {
+            "$ref": "#/components/schemas/FiscalValueNodeV1"
+          },
+          "source_result_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Result Digest",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node",
+          "source_result_digest"
+        ],
+        "title": "HealthFiscalEvidenceV1",
+        "type": "object"
+      },
+      "HealthMappedEvidenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "accession_number": {
+            "title": "Accession Number",
+            "type": "string"
+          },
+          "available_at": {
+            "format": "date-time",
+            "title": "Available At",
+            "type": "string"
+          },
+          "candidate_facts": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ParsedXbrlFactV1"
+            },
+            "title": "Candidate Facts",
+            "type": "array"
+          },
+          "fact": {
+            "$ref": "#/components/schemas/ParsedXbrlFactV1"
+          },
+          "kind": {
+            "const": "health_source_mapping",
+            "default": "health_source_mapping",
+            "title": "Kind",
+            "type": "string"
+          },
+          "mapping_policy_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Mapping Policy Digest",
+            "type": "string"
+          },
+          "original_ref": {
+            "$ref": "#/components/schemas/ArtifactRefV1"
+          },
+          "parser_version": {
+            "title": "Parser Version",
+            "type": "string"
+          },
+          "selection_policy": {
+            "const": "reviewed-original-exact-context-pit-v1",
+            "default": "reviewed-original-exact-context-pit-v1",
+            "title": "Selection Policy",
+            "type": "string"
+          },
+          "selection_reason": {
+            "default": "latest eligible disclosure; greatest consistent reported precision",
+            "title": "Selection Reason",
+            "type": "string"
+          },
+          "source_content_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Content Hash",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "taxonomy_version": {
+            "title": "Taxonomy Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fact",
+          "original_ref",
+          "source_url",
+          "source_content_hash",
+          "accession_number",
+          "available_at",
+          "parser_version",
+          "taxonomy_version",
+          "mapping_policy_digest"
+        ],
+        "title": "HealthMappedEvidenceV1",
+        "type": "object"
+      },
+      "HealthMetricDefinitionV1": {
+        "additionalProperties": false,
+        "properties": {
+          "accounting_policy": {
+            "title": "Accounting Policy",
+            "type": "string"
+          },
+          "denominator_policy": {
+            "title": "Denominator Policy",
+            "type": "string"
+          },
+          "expression": {
+            "title": "Expression",
+            "type": "string"
+          },
+          "formula_version": {
+            "const": "1",
+            "default": "1",
+            "title": "Formula Version",
+            "type": "string"
+          },
+          "frequencies": {
+            "items": {
+              "enum": [
+                "annual",
+                "quarter",
+                "ttm"
+              ],
+              "type": "string"
+            },
+            "title": "Frequencies",
+            "type": "array"
+          },
+          "metric_id": {
+            "enum": [
+              "revenue_yoy_growth",
+              "operating_margin",
+              "cfo_to_net_income",
+              "cfo_minus_cash_capex",
+              "roic_reported_tax_ex_leases",
+              "sbc_cash_flow_addback_to_revenue",
+              "period_end_common_shares_yoy",
+              "diluted_weighted_average_shares_yoy",
+              "net_debt_ex_leases",
+              "ebit_to_gross_interest_expense",
+              "current_ratio"
+            ],
+            "title": "Metric Id",
+            "type": "string"
+          },
+          "representation": {
+            "enum": [
+              "decimal_ratio",
+              "currency_amount"
+            ],
+            "title": "Representation",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "metric_id",
+          "expression",
+          "roles",
+          "frequencies",
+          "representation",
+          "denominator_policy",
+          "accounting_policy"
+        ],
+        "title": "HealthMetricDefinitionV1",
+        "type": "object"
+      },
+      "HealthMetricsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "binding": {
+            "$ref": "#/components/schemas/HealthBindingV1"
+          },
+          "contract_version": {
+            "const": "fundamental.health-metrics.v1",
+            "default": "fundamental.health-metrics.v1",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "fiscal_evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiscalDisplayGraphV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "input_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Input Digest",
+            "type": "string"
+          },
+          "inputs": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "available": "#/components/schemas/HealthAvailableInputV1",
+                  "conflict": "#/components/schemas/HealthUnavailableInputV1",
+                  "incomparable": "#/components/schemas/HealthUnavailableInputV1",
+                  "invalid_denominator": "#/components/schemas/HealthUnavailableInputV1",
+                  "invalid_input": "#/components/schemas/HealthUnavailableInputV1",
+                  "missing_input": "#/components/schemas/HealthUnavailableInputV1",
+                  "not_applicable": "#/components/schemas/HealthUnavailableInputV1",
+                  "purpose_unconfirmed": "#/components/schemas/HealthUnavailableInputV1",
+                  "source_failure": "#/components/schemas/HealthUnavailableInputV1",
+                  "unsupported": "#/components/schemas/HealthUnavailableInputV1"
+                },
+                "propertyName": "status"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/HealthAvailableInputV1"
+                },
+                {
+                  "$ref": "#/components/schemas/HealthUnavailableInputV1"
+                }
+              ]
+            },
+            "title": "Inputs",
+            "type": "array"
+          },
+          "metrics": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "available": "#/components/schemas/HealthAvailableMetricV1",
+                  "conflict": "#/components/schemas/HealthUnavailableMetricV1",
+                  "incomparable": "#/components/schemas/HealthUnavailableMetricV1",
+                  "invalid_denominator": "#/components/schemas/HealthUnavailableMetricV1",
+                  "invalid_input": "#/components/schemas/HealthUnavailableMetricV1",
+                  "missing_input": "#/components/schemas/HealthUnavailableMetricV1",
+                  "not_applicable": "#/components/schemas/HealthUnavailableMetricV1",
+                  "purpose_unconfirmed": "#/components/schemas/HealthUnavailableMetricV1",
+                  "source_failure": "#/components/schemas/HealthUnavailableMetricV1",
+                  "unsupported": "#/components/schemas/HealthUnavailableMetricV1"
+                },
+                "propertyName": "status"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/HealthAvailableMetricV1"
+                },
+                {
+                  "$ref": "#/components/schemas/HealthUnavailableMetricV1"
+                }
+              ]
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/HealthPeriodV1"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/HealthPolicyV1"
+          },
+          "result_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Result Id",
+            "type": "string"
+          },
+          "source_refs": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRefV1"
+            },
+            "title": "Source Refs",
+            "type": "array"
+          },
+          "valuation_eligibility": {
+            "const": "not_evaluated",
+            "default": "not_evaluated",
+            "title": "Valuation Eligibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result_id",
+          "input_digest",
+          "binding",
+          "periods",
+          "policy",
+          "inputs",
+          "source_refs",
+          "metrics"
+        ],
+        "title": "HealthMetricsV1",
+        "type": "object"
+      },
+      "HealthPeriodV1": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "fiscal_label": {
+            "title": "Fiscal Label",
+            "type": "string"
+          },
+          "fiscal_slot": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Q1",
+                  "Q2",
+                  "Q3",
+                  "FY",
+                  "TTM"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiscal Slot"
+          },
+          "fiscal_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiscal Year"
+          },
+          "frequency": {
+            "enum": [
+              "annual",
+              "quarter",
+              "ttm"
+            ],
+            "title": "Frequency",
+            "type": "string"
+          },
+          "period_id": {
+            "minLength": 1,
+            "title": "Period Id",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          }
+        },
+        "required": [
+          "period_id",
+          "frequency",
+          "start",
+          "end",
+          "fiscal_label"
+        ],
+        "title": "HealthPeriodV1",
+        "type": "object"
+      },
+      "HealthPolicyV1": {
+        "additionalProperties": false,
+        "properties": {
+          "decimal_precision": {
+            "const": 28,
+            "default": 28,
+            "title": "Decimal Precision",
+            "type": "integer"
+          },
+          "definitions": {
+            "items": {
+              "$ref": "#/components/schemas/HealthMetricDefinitionV1"
+            },
+            "title": "Definitions",
+            "type": "array"
+          },
+          "executable_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Executable Digest",
+            "type": "string"
+          },
+          "mapping_policy_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Mapping Policy Digest",
+            "type": "string"
+          },
+          "policy_id": {
+            "const": "us-gaap-nonfinancial-health-v1",
+            "default": "us-gaap-nonfinancial-health-v1",
+            "title": "Policy Id",
+            "type": "string"
+          },
+          "rounding": {
+            "const": "ROUND_HALF_EVEN",
+            "default": "ROUND_HALF_EVEN",
+            "title": "Rounding",
+            "type": "string"
+          },
+          "supported_history_threshold": {
+            "title": "Supported History Threshold",
+            "type": "null"
+          }
+        },
+        "required": [
+          "mapping_policy_digest",
+          "executable_digest",
+          "definitions"
+        ],
+        "title": "HealthPolicyV1",
+        "type": "object"
+      },
+      "HealthReadRequestV1": {
+        "additionalProperties": false,
+        "properties": {
+          "binding": {
+            "$ref": "#/components/schemas/HealthBindingV1"
+          },
+          "contract_version": {
+            "const": "fundamental.health-metrics.v1",
+            "default": "fundamental.health-metrics.v1",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "result_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Result Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result_id",
+          "binding"
+        ],
+        "title": "HealthReadRequestV1",
+        "type": "object"
+      },
+      "HealthUnavailableInputV1": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "canonical_fact": "#/components/schemas/HealthCanonicalEvidenceV1",
+                    "fiscal_node": "#/components/schemas/HealthFiscalEvidenceV1",
+                    "health_source_mapping": "#/components/schemas/HealthMappedEvidenceV1"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/HealthCanonicalEvidenceV1"
+                  },
+                  {
+                    "$ref": "#/components/schemas/HealthFiscalEvidenceV1"
+                  },
+                  {
+                    "$ref": "#/components/schemas/HealthMappedEvidenceV1"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "evidence_refs": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRefV1"
+            },
+            "title": "Evidence Refs",
+            "type": "array"
+          },
+          "input_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Input Id",
+            "type": "string"
+          },
+          "period_id": {
+            "title": "Period Id",
+            "type": "string"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/QualityStatus",
+            "default": "abstain"
+          },
+          "reason_code": {
+            "minLength": 1,
+            "title": "Reason Code",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "missing_input",
+              "source_failure",
+              "purpose_unconfirmed",
+              "conflict",
+              "incomparable",
+              "not_applicable",
+              "unsupported",
+              "invalid_denominator",
+              "invalid_input"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "input_id",
+          "role",
+          "period_id",
+          "reason_code"
+        ],
+        "title": "HealthUnavailableInputV1",
+        "type": "object"
+      },
+      "HealthUnavailableMetricV1": {
+        "additionalProperties": false,
+        "properties": {
+          "comparison_period_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comparison Period Id"
+          },
+          "expression": {
+            "title": "Expression",
+            "type": "string"
+          },
+          "formula_version": {
+            "const": "1",
+            "default": "1",
+            "title": "Formula Version",
+            "type": "string"
+          },
+          "input_ids": {
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "title": "Input Ids",
+            "type": "array"
+          },
+          "metric_id": {
+            "enum": [
+              "revenue_yoy_growth",
+              "operating_margin",
+              "cfo_to_net_income",
+              "cfo_minus_cash_capex",
+              "roic_reported_tax_ex_leases",
+              "sbc_cash_flow_addback_to_revenue",
+              "period_end_common_shares_yoy",
+              "diluted_weighted_average_shares_yoy",
+              "net_debt_ex_leases",
+              "ebit_to_gross_interest_expense",
+              "current_ratio"
+            ],
+            "title": "Metric Id",
+            "type": "string"
+          },
+          "period_id": {
+            "title": "Period Id",
+            "type": "string"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/QualityStatus"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Reason Codes",
+            "type": "array"
+          },
+          "required_inputs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Inputs",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "missing_input",
+              "source_failure",
+              "purpose_unconfirmed",
+              "conflict",
+              "incomparable",
+              "not_applicable",
+              "unsupported",
+              "invalid_denominator",
+              "invalid_input"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric_id",
+          "period_id",
+          "comparison_period_id",
+          "expression",
+          "input_ids",
+          "status",
+          "reason_codes",
+          "required_inputs",
+          "quality"
+        ],
+        "title": "HealthUnavailableMetricV1",
+        "type": "object"
+      },
       "IndustrialExtensionModel": {
         "additionalProperties": true,
         "properties": {
@@ -9545,6 +10496,25 @@
           "status"
         ],
         "title": "MarketMoversResponse",
+        "type": "object"
+      },
+      "MissingHealthAttachmentV1": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "const": "HEALTH_PUBLICATION_NOT_CONFIGURED",
+            "default": "HEALTH_PUBLICATION_NOT_CONFIGURED",
+            "title": "Code",
+            "type": "string"
+          },
+          "kind": {
+            "const": "not_published",
+            "default": "not_published",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "title": "MissingHealthAttachmentV1",
         "type": "object"
       },
       "ModelOptionResponse": {
@@ -10452,6 +11422,196 @@
         "title": "OriginalFiscalRevisionV1",
         "type": "object"
       },
+      "ParsedXbrlFactV1": {
+        "additionalProperties": false,
+        "properties": {
+          "concept": {
+            "minLength": 1,
+            "title": "Concept",
+            "type": "string"
+          },
+          "consolidation_scope": {
+            "default": "unknown",
+            "title": "Consolidation Scope",
+            "type": "string"
+          },
+          "context_id": {
+            "minLength": 1,
+            "title": "Context Id",
+            "type": "string"
+          },
+          "decimals": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decimals"
+          },
+          "dimension_namespace_uris": {
+            "default": [],
+            "items": {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Dimension Namespace Uris",
+            "type": "array"
+          },
+          "dimensions": {
+            "default": [],
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Dimensions",
+            "type": "array"
+          },
+          "entity_identifier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Identifier"
+          },
+          "entity_scheme": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Scheme"
+          },
+          "instant": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instant"
+          },
+          "is_numeric": {
+            "default": false,
+            "title": "Is Numeric",
+            "type": "boolean"
+          },
+          "namespace_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Namespace Uri"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "scale": {
+            "default": 0,
+            "title": "Scale",
+            "type": "integer"
+          },
+          "security_scope": {
+            "default": "unknown",
+            "title": "Security Scope",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "concept",
+          "value",
+          "context_id"
+        ],
+        "title": "ParsedXbrlFactV1",
+        "type": "object"
+      },
       "PriceSeriesArtifactData": {
         "additionalProperties": false,
         "properties": {
@@ -11078,6 +12238,25 @@
           "priority"
         ],
         "title": "ProviderSetting",
+        "type": "object"
+      },
+      "PublishedHealthAttachmentV1": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "published",
+            "default": "published",
+            "title": "Kind",
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/HealthMetricsV1"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "PublishedHealthAttachmentV1",
         "type": "object"
       },
       "QualityStatus": {
@@ -13550,6 +14729,43 @@
           },
           "edition": {
             "$ref": "#/components/schemas/StatementEditionV2"
+          },
+          "health": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "failed": "#/components/schemas/FailedHealthAttachmentV1",
+                    "not_published": "#/components/schemas/MissingHealthAttachmentV1",
+                    "published": "#/components/schemas/PublishedHealthAttachmentV1"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PublishedHealthAttachmentV1"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MissingHealthAttachmentV1"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FailedHealthAttachmentV1"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health"
+          },
+          "health_publications": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/HealthReadRequestV1"
+            },
+            "title": "Health Publications",
+            "type": "array"
           },
           "read": {
             "discriminator": {
