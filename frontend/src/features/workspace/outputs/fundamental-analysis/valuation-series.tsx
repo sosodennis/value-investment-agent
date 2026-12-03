@@ -15,7 +15,9 @@ function coverageText(coverage: ForecastCoverage): string {
         : `${included} of future FCFF included.`;
 }
 
-export function SeriesChart({ series, onSelectEvidence, connectPoints = true }: EvidenceActionProps & { series: ReportSeries; connectPoints?: boolean }) {
+type ChartSemantic = { kind: 'money'; currency: string } | { kind: 'ratio' | 'multiple' };
+
+export function SeriesChart({ series, onSelectEvidence, connectPoints = true, semantic = { kind: 'money', currency: series.currency } }: EvidenceActionProps & { series: ReportSeries; connectPoints?: boolean; semantic?: ChartSemantic }) {
     const [activeIndex, setActiveIndex] = useState(0);
     const readoutId = useId();
     const coordinates = series.points.flatMap((point) => point.value?.coordinate == null ? [] : [point.value.coordinate]);
@@ -26,10 +28,10 @@ export function SeriesChart({ series, onSelectEvidence, connectPoints = true }: 
     const domain = minimum === maximum ? [-1, 1] : [minimum, maximum];
     const points = series.points.map((point) => ({ label: point.label, coordinate: point.value?.coordinate == null ? null : point.value.coordinate / magnitude }));
     const active = series.points[activeIndex]?.value ? series.points[activeIndex] : series.points.find((point) => point.value !== null);
-    const display = (raw: string) => formatReportNumber(raw, { kind: 'money', currency: series.currency });
+    const display = (raw: string) => formatReportNumber(raw, semantic);
     return <figure aria-label={`${series.label} trend`} className="min-w-0 rounded-md border bg-muted/10 p-3">
         <figcaption className="text-sm font-medium">{series.label}</figcaption>
-        <p className="mb-1 text-xs text-muted-foreground">{series.currency} billions (B) · separate scale</p>
+        <p className="mb-1 text-xs text-muted-foreground">{semantic.kind === 'money' ? `${semantic.currency} billions (B)` : semantic.kind === 'ratio' ? 'Percent (%)' : 'Multiple (×)'} · separate scale</p>
         {series.points[0]?.coverage && <p aria-label="First forecast point coverage" className="mb-2 text-xs text-muted-foreground [overflow-wrap:anywhere]">
             <span className="font-medium">{series.points[0].label}</span> · {coverageText(series.points[0].coverage)}
         </p>}
@@ -38,7 +40,7 @@ export function SeriesChart({ series, onSelectEvidence, connectPoints = true }: 
                 <LineChart data={points} margin={{ top: 18, right: 18, bottom: 4, left: 0 }}>
                     <CartesianGrid vertical={false} stroke={chartColorCssVariable('gridLineSoft')} />
                     <XAxis dataKey="label" tick={{ fontSize: 12, fill: chartColorCssVariable('axisText') }} axisLine={{ stroke: chartColorCssVariable('axisBorder') }} tickLine={false} minTickGap={12} interval="preserveStartEnd" />
-                    <YAxis width={62} domain={domain} tick={{ fontSize: 12, fill: chartColorCssVariable('axisText') }} axisLine={false} tickLine={false} tickFormatter={(value: number) => formatReportNumber(String(value * magnitude), { kind: 'money', currency: series.currency }, { moneyScale: 9, includeUnit: false })} />
+                    <YAxis width={62} domain={domain} tick={{ fontSize: 12, fill: chartColorCssVariable('axisText') }} axisLine={false} tickLine={false} tickFormatter={(value: number) => formatReportNumber(String(value * magnitude), semantic, semantic.kind === 'money' ? { moneyScale: 9, includeUnit: false } : {})} />
                     <Line dataKey="coordinate" type="linear" connectNulls={false} isAnimationActive={false} stroke={connectPoints ? chartColorCssVariable('seriesPrimary') : 'none'} strokeWidth={2} activeDot={false} dot={({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) => {
                         const point = index === undefined ? undefined : series.points[index];
                         if (cx == null || cy == null || index == null || !point?.value || point.value.coordinate === null) return <g key={index} />;

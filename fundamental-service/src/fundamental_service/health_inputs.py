@@ -23,6 +23,8 @@ from .health_contracts import (
     HealthMappedEvidenceV1,
     HealthPeriodV1,
     HealthPolicyV1,
+    HealthReviewedOriginalV1,
+    HealthSourceReviewV1,
     HealthUnavailableInputV1,
     UnavailableStatus,
 )
@@ -44,11 +46,18 @@ class HealthRegisteredFactV1(ReleaseModel):
     unit: str
 
 
+class HealthRegisteredAbsenceV1(ReleaseModel):
+    concept: str
+    dates: tuple[date, ...] = Field(min_length=1, max_length=2)
+    unit: str
+
+
 class HealthRegisteredOriginalV1(ReleaseModel):
     issuer_id: str
     accession_number: str
     primary_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     facts: tuple[HealthRegisteredFactV1, ...]
+    reviewed_absences: tuple[HealthRegisteredAbsenceV1, ...]
 
 
 class HealthMappingProfileV1(ReleaseModel):
@@ -113,7 +122,7 @@ def unavailable(
     *,
     status: UnavailableStatus = "missing_input",
     refs: tuple[ArtifactRefV1, ...] = (),
-    evidence: HealthFiscalEvidenceV1 | None = None,
+    evidence: HealthFiscalEvidenceV1 | HealthSourceReviewV1 | None = None,
     quality: QualityStatus = QualityStatus.ABSTAIN,
 ) -> HealthUnavailableInputV1:
     fields = dict(
@@ -193,6 +202,7 @@ def supplemental_inputs(
             candidates = []
             disclosed_missing = []
             eligible_source_seen = False
+            absence_reviews = []
             for ref, validation in originals:
                 original = validation.original
                 if original is None or validation.issue_codes:
@@ -220,6 +230,24 @@ def supplemental_inputs(
                 eligible_source_seen = eligible_source_seen or any(
                     fact.dates[-1] == target_end for fact in entry.facts
                 )
+                if any(
+                    review.concept == _ROLES[base_role]
+                    and review.dates
+                    == ((target_end,) if instant else (target_start, target_end))
+                    and review.unit == expected_unit
+                    for review in entry.reviewed_absences
+                ):
+                    absence_reviews.append(
+                        HealthReviewedOriginalV1(
+                            original_ref=ref,
+                            source_url=source.uri,
+                            source_content_hash=source.content_hash,
+                            accession_number=source.accession_number,
+                            available_at=source.available_at,
+                            parser_version=report.parser_version,
+                            taxonomy_version=report.taxonomy_version,
+                        )
+                    )
                 registered = [
                     fact
                     for fact in entry.facts
@@ -263,13 +291,15 @@ def supplemental_inputs(
                     "source_failure"
                     if disclosed_missing
                     else "missing_input"
-                    if eligible_source_seen
+                    if absence_reviews
                     else "unsupported"
                 )
                 reason = (
                     "HEALTH_DISCLOSED_INPUT_NOT_PARSED"
                     if disclosed_missing
                     else "HEALTH_INPUT_NOT_SEPARATELY_DISCLOSED"
+                    if absence_reviews
+                    else "HEALTH_INPUT_NOT_IN_REVIEWED_MAPPING"
                     if eligible_source_seen
                     else "HEALTH_SOURCE_MAPPING_SCOPE_UNREVIEWED"
                 )
@@ -279,7 +309,19 @@ def supplemental_inputs(
                         period,
                         reason,
                         status=status,
-                        refs=tuple(disclosed_missing),
+                        refs=tuple(disclosed_missing)
+                        if disclosed_missing
+                        else tuple(review.original_ref for review in absence_reviews),
+                        evidence=HealthSourceReviewV1(
+                            concept=_ROLES[base_role],
+                            period_start=target_start,
+                            period_end=target_end,
+                            unit=expected_unit,
+                            mapping_policy_digest=policy.mapping_policy_digest,
+                            originals=tuple(absence_reviews),
+                        )
+                        if absence_reviews and not disclosed_missing
+                        else None,
                     )
                 )
                 continue

@@ -1,0 +1,281 @@
+{
+  "origin": "Retained #495 published statements and #496 saved-after-restart health. No recomputation. Exact bindings independently checked before #497 implementation.",
+  "cases": [
+    {
+      "file": "aapl-historical-quarter.json.gz",
+      "sha256": "b27d8f8f2fef95f36951d9ff49bb353439b4376dbb0f27e7ff56b13445c3d09c",
+      "health_result_id": "a6c77d001f8ee281816139b2ccd751d24ead1e3216023367c7ebb422c622a8ce",
+      "binding": {
+        "source_kind": "fiscal_statement",
+        "manifest_digest": "9234ac31d9da82c770409eab3e650f5780071f373c9c44dff1de133b53363e41",
+        "source_result_digest": "47dadaaf8b73273f5a80d8e3fb56d5b7e1a0fcff892ec02f1d27449e50cc450c",
+        "scope": {
+          "issuer_id": "0000320193",
+          "security_id": "AAPL",
+          "security_scope": "issuer",
+          "entity_scope": "0000320193",
+          "currency": "USD",
+          "unit": "iso4217:USD",
+          "consolidation_scope": "consolidated"
+        },
+        "cutoff_at": "2024-11-02T00:00:00Z",
+        "frequency": "quarter"
+      },
+      "original_statement_file_sha256": "1f7f6da1df00d4f5df5e4960278bc48488aa8ac81b39f4c32ca26436e1a1f0bf",
+      "original_health_file_sha256": "da810580c0e141d5c1f7d3a0dd2048b056383302f1bb0c861be3993c897c9999"
+    },
+    {
+      "file": "aapl-historical-ttm.json.gz",
+      "sha256": "1651fee85889cdb9ccdd1d9f579740924cae48664cc009eb30496f915ecbc8c5",
+      "health_result_id": "ebf05cc044477f479769e8c442d66a4dc7c97cff651dd4955cf2843859ef2e4a",
+      "binding": {
+        "source_kind": "fiscal_statement",
+        "manifest_digest": "9234ac31d9da82c770409eab3e650f5780071f373c9c44dff1de133b53363e41",
+        "source_result_digest": "69da2cd9bd6bcaac0b3dd81bead06a77580b192fd4391dfcca71aa1caf66036f",
+        "scope": {
+          "issuer_id": "0000320193",
+          "security_id": "AAPL",
+          "security_scope": "issuer",
+          "entity_scope": "0000320193",
+          "currency": "USD",
+          "unit": "iso4217:USD",
+          "consolidation_scope": "consolidated"
+        },
+        "cutoff_at": "2024-11-02T00:00:00Z",
+        "frequency": "ttm"
+      },
+      "original_statement_file_sha256": "1434e0de0a0aa6f43b78afce924956bd664cf4812b8beb5705fd97f43bc7513e",
+      "original_health_file_sha256": "95b3bdcf43a2891a8f788a262edcab3cc165392b0d87f6ed8bcef76169e05802"
+    },
+    {
+      "file": "aapl-historical-annual.json.gz",
+      "sha256": "7ee97c63af555afc9fbe69597f22a4287cd617becebb88373aec86b4ad58e9eb",
+      "health_result_id": "f64efce32c9794b03158bf4ccf87d12ec421954fb79e677086f549fec5dbbab9",
+      "binding": {
+        "source_kind": "annual_statement",
+        "manifest_digest": "600620653102d3457969e6ccb9ea6d7befada3e885939037270faa6fc4c0f8b0",
+        "source_result_digest": "38c0bf9383f9326979c8603db33e6507e4e6816c2f9bce92c8f59cc798e6b412",
+        "scope": {
+          "issuer_id": "0000320193",
+          "security_id": "AAPL",
+          "security_scope": "issuer",
+          "entity_scope": "0000320193",
+          "currency": "USD",
+          "unit": "iso4217:USD",
+          "consolidation_scope": "consolidated"
+        },
+        "cutoff_at": "2024-11-02T00:00:00Z",
+        "frequency": "annual"
+      },
+      "original_statement_file_sha256": "0a772bd63448df34ffcad15130389efa35ede48082a4ea865bba22c33e30214b",
+      "original_health_file_sha256": "a30bdb2300785834dcf09985dc61e46d152c4e6a75405c8f428f082ff9e6fa65"
+    },
+    {
+      "file": "aapl-current-quarter.json.gz",
+      "sha256": "173363100de3c5c74f72532462929c6b74003c7d4922daab9dcd1fcb71b6a919",
+      "health_result_id": "abea5fca0298ec63ab6ef17b3618d57941675bd4f2f8576fe93079bf3b530304",
+      "binding": {
+        "source_kind": "fiscal_statement",
+        "manifest_digest": "84040c6ee70e782df929f4b9f05a6e7e60c72ae6cae2cbbebd68ccafa9ff744c",
+        "source_result_digest": "785fc2f2c3e2e38f1352ead14706c421f30aa4a451f118ad682faba09dcfb220",
+        "scope": {
+          "issuer_id": "0000320193",
+          "security_id": "AAPL",
+          "security_scope": "issuer",
+          "entity_scope": "0000320193",
+          "currency": "USD",
+          "unit": "iso4217:USD",
+          "consolidation_scope": "consolidated"
+        },
+        "cutoff_at": "2026-11-24T00:00:00Z",
+        "frequency": "quarter"
+      },
+      "original_statement_file_sha256": "495952e1477f078343ef6ab360565f26e3fe017eab404ba1c37d356883c147df",
+      "original_health_file_sha256": "128e0d455754a8cdeb0a0b2a309e0202f2910be5fed95a7f3b3909327902142f"
+    },
+    {
+      "file": "aapl-current-ttm.json.gz",
+      "sha256": "0bfacf8097728b2d5c5ffe78f2085d8826f955ca61ac5345c6e48cd170938f05",
+      "health_result_id": "8386ed396b1b9e7045f8825f939083fb63cc0b0efe5b8787e67f4e5270e876b7",
+      "binding": {
+        "source_kind": "fiscal_statement",
+        "manifest_digest": "84040c6ee70e782df929f4b9f05a6e7e60c72ae6cae2cbbebd68ccafa9ff744c",
+        "source_result_digest": "d23ba1b38733b8c672836d776e021ef5167ebf1d8f61a4e75b423274a4e5cc75",
+        "scope": {
+          "issuer_id": "0000320193",
+          "security_id": "AAPL",
+          "security_scope": "issuer",
+          "entity_scope": "0000320193",
+          "currency": "USD",
+          "unit": "iso4217:USD",
+          "consolidation_scope": "consolidated"
+        },
+        "cutoff_at": "2026-11-24T00:00:00Z",
+        "frequency": "ttm"
+      },
+      "original_statement_file_sha256": "db5f59de340994f8ef09805705da932afdd2943cffce444bc7c6138184534216",
+      "original_health_file_sha256": "41844785c6b1780fb73b653858aff38f14c53c4fb631d45b8b6c7847ffe08433"
+    },
+    {
+      "file": "aapl-current-annual.json.gz",
+      "sha256": "d0faefd3b10dbab12f92aa924ee9d1dafc52c8b3243483a3057517fe4c5b404e",
+      "health_result_id": "bd44849b0032338c7eefc64c2ea730ff00efbfc6a398ab6d7c29b5e955436734",
+      "binding": {
+        "source_kind": "annual_statement",
+        "manifest_digest": "e45b21ec5ec2cf37dc3dbff2d09b98d2cb4958c5084372933fc425b16ef6b5fc",
+        "source_result_digest": "2fca507a2e8960756fe680afb8e5d82d3520d5dafc4592a9a5b81e1aef1b5f9b",
+        "scope": {
+          "issuer_id": "0000320193",
+          "security_id": "AAPL",
+          "security_scope": "issuer",
+          "entity_scope": "0000320193",
+          "currency": "USD",
+          "unit": "iso4217:USD",
+          "consolidation_scope": "consolidated"
+        },
+        "cutoff_at": "2026-11-24T00:00:00Z",
+        "frequency": "annual"
+      },
+      "original_statement_file_sha256": "40ea7b4ebfd35164a0a71e19f11f3f87ca825171e05184a9e302740d07b8a06e",
+      "original_health_file_sha256": "35a0644bd1480e74774d0436df289ab18d29d8fa1eb47cf187dae1a6b8f60982"
+    },
+    {
+      "file": "msft-historical-quarter.json.gz",
+      "sha256": "fc130da6d7442d4ce21b9dc22eee448d3982a578f55811eb91d6f4863c5c52b3",
+      "health_result_id": "5f3d32383e2060fe70141742ed1ae214ec3e2b79e9eec919dcc190d6b25de171",
+      "binding": {
+        "source_kind": "fiscal_statement",
+        "manifest_digest": "3b8bda41c910bb94a9cb8e6def789fe2180a5c023e52e71a6de735387bfa7230",
+        "source_result_digest": "9e9168232754cecc7fb2eeb1339a8ddc4e0fb8767ede4cdc0bedb96cf59f074d",
+        "scope": {
+          "issuer_id": "0000789019",
+          "security_id": "MSFT",
+          "security_scope": "issuer",
+          "entity_scope": "0000789019",
+          "currency": "USD",
+          "unit": "iso4217:USD",
+          "consolidation_scope": "consolidated"
+        },
+        "cutoff_at": "2024-11-02T00:00:00Z",
+        "frequency": "quarter"
+      },
+      "original_statement_file_sha256": "15b93892af22422aefa4bdce95233bffdca3ffa11b15f514ed65bdf2e04e8781",
+      "original_health_file_sha256": "79468759815c8aef46327171c0b935e8bbd5e28132f83964cc94f40749ab7f76"
+    },
+    {
+      "file": "msft-historical-ttm.json.gz",
+      "sha256": "5f0a09e2b1f27f223c33eb450609c813d42eef41b44ec4752cca07d17ca2b551",
+      "health_result_id": "46f43df77da8c3d04093e4a903e84bcad893e6195e5c359007adad35797244c2",
+      "binding": {
+        "source_kind": "fiscal_statement",
+        "manifest_digest": "3b8bda41c910bb94a9cb8e6def789fe2180a5c023e52e71a6de735387bfa7230",
+        "source_result_digest": "9bd414aacb6b56b0d04150dcf8bd34cafff4c29b1d9762a7876d473d4a540f81",
+        "scope": {
+          "issuer_id": "0000789019",
+          "security_id": "MSFT",
+          "security_scope": "issuer",
+          "entity_scope": "0000789019",
+          "currency": "USD",
+          "unit": "iso4217:USD",
+          "consolidation_scope": "consolidated"
+        },
+        "cutoff_at": "2024-11-02T00:00:00Z",
+        "frequency": "ttm"
+      },
+      "original_statement_file_sha256": "d58954b264c894819df74e506ea19e668299087f89a5014b24f1e4ae486ec36d",
+      "original_health_file_sha256": "8a505a316567b1eaf566bdd0162968dddf4717d49ad36d0d9675495a9e2bb4d7"
+    },
+    {
+      "file": "msft-historical-annual.json.gz",
+      "sha256": "896af86fe6a7fee511ba149eec145625ce9805ab4ff2797cc6250460343b3891",
+      "health_result_id": "869d4ccddd39a1b4fb27b93153b77bf4d24070f68ecf8708f54f11cd45df9bd2",
+      "binding": {
+        "source_kind": "annual_statement",
+        "manifest_digest": "754215bbc008595f6e190abdc05c859c20b90a56cc24eb695cc804d7ba0e7647",
+        "source_result_digest": "3fb74566d70474e027e36cc4782feff60b25397640f89167cc6d307a61f01a60",
+        "scope": {
+          "issuer_id": "0000789019",
+          "security_id": "MSFT",
+          "security_scope": "issuer",
+          "entity_scope": "0000789019",
+          "currency": "USD",
+          "unit": "iso4217:USD",
+          "consolidation_scope": "consolidated"
+        },
+        "cutoff_at": "2024-11-02T00:00:00Z",
+        "frequency": "annual"
+      },
+      "original_statement_file_sha256": "a4645f215e956183520acd12e5c22b564c2afbae4185c3ef5aff46faa8fb86ab",
+      "original_health_file_sha256": "f3c2675e9cf0dfa572bb877fd597087d53852f2339adb7c7c097966b939605f6"
+    },
+    {
+      "file": "msft-current-quarter.json.gz",
+      "sha256": "4685f6da92bc21f8674f07caa1a1bd876d669e3dd61f5250e62a476bd15c9ec4",
+      "health_result_id": "ded9867a9f797744786124d345f5421542c5abff13cfdadeb2f380b98bea169e",
+      "binding": {
+        "source_kind": "fiscal_statement",
+        "manifest_digest": "af7c2b0ad2cf5bc5a708a3efde319ebfc6795aec6e5bcfc62977770e0d2f84b5",
+        "source_result_digest": "3d9fd37d1e7d302776724f2f370f1dab897ad3a59794782d23174f1fa2d3207c",
+        "scope": {
+          "issuer_id": "0000789019",
+          "security_id": "MSFT",
+          "security_scope": "issuer",
+          "entity_scope": "0000789019",
+          "currency": "USD",
+          "unit": "iso4217:USD",
+          "consolidation_scope": "consolidated"
+        },
+        "cutoff_at": "2026-11-24T00:00:00Z",
+        "frequency": "quarter"
+      },
+      "original_statement_file_sha256": "e4e9354b7a85f9fc533ee0d1de9e4e770a357fb1d657c50368bd8cdba5f8eabb",
+      "original_health_file_sha256": "1189d51dd2cc044b19504ed3d1260573714559d772d57c33e9a3cd127b4f3395"
+    },
+    {
+      "file": "msft-current-ttm.json.gz",
+      "sha256": "bdd556c46d8a07ad42c2a68dba07ef28b28b5bbd062af86aa322f5df12c237c9",
+      "health_result_id": "5b797afcc0fac54522169110a497e5c999ce91bb57ac232fc2a06cfca8dee55a",
+      "binding": {
+        "source_kind": "fiscal_statement",
+        "manifest_digest": "af7c2b0ad2cf5bc5a708a3efde319ebfc6795aec6e5bcfc62977770e0d2f84b5",
+        "source_result_digest": "679d4ef8af555f95d49ed19321cd29d1acb97636bf7e393c04ce8facb87135fd",
+        "scope": {
+          "issuer_id": "0000789019",
+          "security_id": "MSFT",
+          "security_scope": "issuer",
+          "entity_scope": "0000789019",
+          "currency": "USD",
+          "unit": "iso4217:USD",
+          "consolidation_scope": "consolidated"
+        },
+        "cutoff_at": "2026-11-24T00:00:00Z",
+        "frequency": "ttm"
+      },
+      "original_statement_file_sha256": "e9a3ff624d673ec57c353488cc575f53c047fb3f6404a951f15301bca3c0b5bf",
+      "original_health_file_sha256": "01b1fcacddf9e9aee4e670441b146fe166fdc6ae3d0d266b667a07d55ab4b983"
+    },
+    {
+      "file": "msft-current-annual.json.gz",
+      "sha256": "0e6dc1d2f04251b2129c50b7bab64cf54e09cdbf8f359d91505e80e179024639",
+      "health_result_id": "b773776a284d072caa2f866f146a20a3504e2f31e1a21630d396cb003dd7b386",
+      "binding": {
+        "source_kind": "annual_statement",
+        "manifest_digest": "f29edbcfa650ec2bf6a0b348c31fee4cfc4d0c7dafd46b2934679addec6dca34",
+        "source_result_digest": "9432243e19d487ad814caed91aea09f27b010542cd2cccdea8112cf441b0b9fc",
+        "scope": {
+          "issuer_id": "0000789019",
+          "security_id": "MSFT",
+          "security_scope": "issuer",
+          "entity_scope": "0000789019",
+          "currency": "USD",
+          "unit": "iso4217:USD",
+          "consolidation_scope": "consolidated"
+        },
+        "cutoff_at": "2026-11-24T00:00:00Z",
+        "frequency": "annual"
+      },
+      "original_statement_file_sha256": "0e22d374740e6b6a881fea6f5bd47589bda03e8012632c64103ff49d44d1ed75",
+      "original_health_file_sha256": "530253c31df1df57d3a1aa3620a5abc78c39a8b6a1e16681322ba8e575f8901a"
+    }
+  ]
+}

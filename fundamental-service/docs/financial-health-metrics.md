@@ -5,6 +5,27 @@ quarterly and TTM statements. It owns the formulas, source mapping, calculation,
 publication and saved read. Core's generated client decodes the published result.
 This contract does not produce a health score or establish valuation eligibility.
 
+## Read health in the workspace
+
+The Core statement reader can attach an existing published health result while
+creating an authenticated saved statement artifact. Deployment configuration
+binds the publication to the organization, exact statement source result,
+manifest, scope, cutoff and frequency. The browser supplies no health result ID,
+amounts or organization authority. See the
+[environment reference](../../docs/configuration/environment-reference.md).
+
+The saved artifact retains the complete health result and the selected frequency
+references. Reload and focus serve saved bytes through the normal thread/artifact
+ownership boundary. A frequency change reads the pinned publication, rather than
+preparing metrics or selecting a newer policy. A missing locator, failed health
+read or policy-unsupported metric is visible without hiding successful statements.
+Publishing new health still requires the service's explicit authorized operation.
+
+The workspace groups all eleven metrics, keeps their actual periods and named
+unavailable states, and opens formulas, operands and original sources in the shared
+inspector. Displays round exact Decimal text; ratios, multiples and amounts have
+separate formats. No score or financial formula is added by Core or frontend.
+
 ## Use the service
 
 Both operations require the normal signed `internal.v1` envelope and service
@@ -98,6 +119,16 @@ Zero and negative denominators have different reason codes. Negative CFO or EBIT
 remains a signed numerator. Each affected metric lists its required inputs and
 references existing refused operands when present. An unrelated missing FX row
 does not suppress otherwise eligible ratios.
+
+A reviewed nondisclosure input can carry `health_source_review` evidence. It
+identifies the exact concept, target instant or duration, unit, mapping digest,
+and nonempty admitted original metadata. This evidence asserts no numeric fact
+or context. Only explicitly reviewed absent targets in the pinned registry can
+produce it. An unrelated fact at the same endpoint cannot establish absence.
+The workspace links the missing input to each supplied original. The conclusion
+is limited to those reviewed originals, rather than every possible disclosure.
+Existing null-evidence publications retain their saved bytes and identities.
+New evidence requires an explicit new publication.
 
 Annual inputs reference canonical facts with snapshot/mapping identities or
 exact parsed facts in admitted originals. Supplemental mapping profile

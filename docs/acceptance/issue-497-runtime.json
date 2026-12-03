@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "issue": 497,
+  "status": "VERIFIED",
+  "branch": "codex/issue-497-health-overview",
+  "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+  "sec_identity_required": false,
+  "runtime": {
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-497-health-overview/value-investment-agent",
+    "browser_session": "Playwright Chromium authenticated health-overview.live.spec.ts at24601, output e2e-revised; dedicated Sol6.1 blocker581 actual authenticated Chromium context/trace, same runtime tuple",
+    "allowed_untracked_paths": [],
+    "app": {
+      "compose_project": "value-investment-agent-497-app",
+      "compose_files": [
+        "/Users/denniswong/.codex/issue-evidence/497/runtime/app-compose.json"
+      ],
+      "env_file": "/Users/denniswong/.codex/issue-evidence/497/runtime/compose.env",
+      "env_file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "service": "backend",
+      "container_port": 8000,
+      "published_port": 24600,
+      "url": "http://127.0.0.1:24600",
+      "private_env_files": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/497/runtime/backend.env",
+          "sha256": "7aff63b7a8a211a226aff0bc0a49ff68826f29564c8e26d39273196ea6f90f72"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/497/runtime/postgres.env",
+          "sha256": "9bc729350e525ff56427b5d2463a627e6226c3e2a81a9217562740f3eb74bb75"
+        }
+      ],
+      "frontend_url": "http://127.0.0.1:24601",
+      "image": "sha256:b92645642cb2c3f839412f164503c1016b11b5d3c6689f78a971d111a96a05f8",
+      "compose_file_digests": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/497/runtime/app-compose.json",
+          "sha256": "ddff172461b94d70a68cdb4317b250ae42a82324145223dd9ab7ea2c4ca5c113"
+        }
+      ]
+    },
+    "fundamental": {
+      "compose_project": "value-investment-agent-497-fundamental",
+      "compose_files": [
+        "/Users/denniswong/.codex/issue-evidence/497/runtime/fundamental-compose.json"
+      ],
+      "env_file": "/Users/denniswong/.codex/issue-evidence/497/runtime/compose.env",
+      "env_file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "service": "fundamental-service",
+      "container_port": 8080,
+      "published_port": 24610,
+      "url": "http://127.0.0.1:24610",
+      "private_env_files": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/497/runtime/fundamental.env",
+          "sha256": "e78d2166656d572e37d1515c3ce93a48a4910776ad4fd5cf142f58a46f33139a"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/496/runtime-recovery/postgres.env",
+          "sha256": "2333f8f7c6facac5b3520f9a897354dc330b02338118657109b12d6faa23a274"
+        }
+      ],
+      "image": "sha256:895c9d28539c079679042a5ee8a5600fb66a55624a110078166339d0f9e04ca9",
+      "compose_file_digests": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/497/runtime/fundamental-compose.json",
+          "sha256": "195bdaf629cc6fd725fc5d7555a840fb032281d29391697a82df5f197574786a"
+        }
+      ]
+    },
+    "fundamental_source": "#581 explicit publisher prepared new immutable health evidence from same admitted sources in dedicated APFS content clone; no source/candidate/release preparation during reading.",
+    "frontend_build_commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+    "frontend_image": "sha256:0e95467f6ad17b23dda2df8a53b4e8b3302bb85e0330cdf3476d77420110039c",
+    "frontend_build_environment": {
+      "BACKEND_INTERNAL_URL": "http://backend:8000"
+    },
+    "content_root": "/Users/denniswong/.codex/issue-evidence/497/runtime/revision-data/content"
+  },
+  "readiness": {
+    "status": "ready",
+    "capabilities": {
+      "identity_resolution_configured": false
+    }
+  },
+  "checks": [
+    {
+      "name": "frontend-lint-types",
+      "status": "pass",
+      "command": "cd frontend && npm run lint && npm run typecheck",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "result": "Both pass; unchanged source from tested834d8a47."
+    },
+    {
+      "name": "frontend-tests",
+      "status": "pass",
+      "command": "cd frontend && npm run test -- --run",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "result": "607 tests /70 files; runtime/frontend-revision-tests.log",
+      "evidence": "https://github.com/sosodennis/value-investment-agent/actions/runs/47091341841/job/144200808397"
+    },
+    {
+      "name": "frontend-production-build",
+      "status": "pass",
+      "command": "cd frontend && BACKEND_INTERNAL_URL=http://backend:8000 npm run build",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "result": "Initial known framework reminder stopped; same command retry passed, no suppression. runtime/frontend-revision-build-runtime-url{,-retry}.log"
+    },
+    {
+      "name": "theme-contrast",
+      "status": "pass",
+      "command": "cd frontend && npm run check:contrast",
+      "exit_code": 0,
+      "commit": "8c48067000d6edffe197c86a745b7fc7ca7279b9",
+      "result": "24 pairs pass from original implementation; tokens/colors unchanged through834d8a47."
+    },
+    {
+      "name": "health-service-client-tests",
+      "status": "pass",
+      "command": "uv run --frozen --project fundamental-service pytest fundamental-service/tests/test_health_metrics.py scripts/tests/test_health_client_boundary.py -q",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "result": "18 passed, including explicit review targets, unreviewed/source-failure distinction, PIT and generated contract parity."
+    },
+    {
+      "name": "core-contract-ci",
+      "status": "pass",
+      "command": "gh api --allow-escape-sequences repos/sosodennis/value-investment-agent/actions/jobs/144200807848/logs",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "result": "269 tests passed; full Core lint passed; source/shared/generated/artifact/ownership/graph guards covered. Hosted run47091341841.",
+      "evidence": "https://github.com/sosodennis/value-investment-agent/actions/runs/47091341841/job/144200807848"
+    },
+    {
+      "name": "core-revised-reader",
+      "status": "pass",
+      "command": "cd finance-agent-core && uv run --frozen pytest tests/agents/fundamental/test_statement_health_overview.py -q",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "result": "23 passed; initial12 and revised4 real fixture paths covered."
+    },
+    {
+      "name": "codegen-policy",
+      "status": "pass",
+      "command": "uv run --frozen --project fundamental-service python scripts/generate-health-wire-contract.py --check; uv run --frozen --project finance-agent-core python scripts/generate-statement-reader-schema.py --check",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "result": "Generated outputs current; hosted contract-codegen-check passed on834d8a47."
+    },
+    {
+      "name": "architecture",
+      "status": "pass",
+      "command": "uv run --frozen --project finance-agent-core python scripts/architecture_guard.py --exceptions-dir scripts/architecture_guard_exceptions",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "result": "No boundary violations; all three project architecture skill entrypoints checked current, no skill edit needed."
+    },
+    {
+      "name": "formal-api-artifacts",
+      "status": "pass",
+      "command": "uv run --frozen --project finance-agent-core python /Users/denniswong/.codex/issue-evidence/497/run-revised-api.py",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "result": "12 real service/Core/artifacts;792 records exactly equal full revised service payloads; org/thread checks retained.",
+      "evidence": "/Users/denniswong/.codex/issue-evidence/497/api-revised/summary.json"
+    },
+    {
+      "name": "runtime-preflight",
+      "status": "pass",
+      "command": "ACCEPTANCE_MANIFEST=/Users/denniswong/.codex/issue-evidence/497/runtime/manifest.json scripts/acceptance_preflight.sh",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "result": "PASS at clean exact834d8a47; app24600/Fundamental24610 ready. runtime/preflight-final-revision.log"
+    },
+    {
+      "name": "actual-workspace",
+      "status": "pass",
+      "command": "cd frontend && HEALTH_OVERVIEW_LIVE=1 HEALTH_OVERVIEW_BASE_URL=http://127.0.0.1:24601 HEALTH_OVERVIEW_LOGIN_FILE=/Users/denniswong/.codex/issue-evidence/497/runtime/credentials.json HEALTH_OVERVIEW_SAMPLES_FILE=/Users/denniswong/.codex/issue-evidence/497/api-revised/summary.json FUNDAMENTAL_LIVE_OUTPUT_DIR=/Users/denniswong/.codex/issue-evidence/497/e2e-revised npm run test:e2e -- --config e2e/fundamental-report-live.config.ts e2e/health-overview.live.spec.ts",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "result": "3 passed;12 artifacts/792 displayed cells and states; reviewed-original navigation, period/frequency/theme/width/touch/loading/retry/auth/actual pane geometry. The dedicated expert separately operated2 required chains;6 input witnesses independently counted in payloads, not a live loop counter."
+    },
+    {
+      "name": "installed-runtime-equality",
+      "status": "pass",
+      "command": "python3 /Users/denniswong/.codex/issue-evidence/497/verify-installed-revision.py",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "result": "All tracked Core/Fundamental files and compiled frontend files match actual installed files; packaged registry included."
+    },
+    {
+      "name": "service-outage-saved-workspace",
+      "status": "pass",
+      "command": "uv run --frozen --project finance-agent-core python /Users/denniswong/.codex/issue-evidence/497/outage-proof-revision.py",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "result": "All12 revised saved bytes plus real all-publication workspace case pass with only497 Fundamental stopped; service restored ready."
+    },
+    {
+      "name": "core-restart-saved-read",
+      "status": "pass",
+      "command": "docker compose --env-file /Users/denniswong/.codex/issue-evidence/497/runtime/compose.env -p value-investment-agent-497-app -f /Users/denniswong/.codex/issue-evidence/497/runtime/app-compose.json restart backend; authenticated compare24 saved artifacts",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "result": "All12 original+12 revised bytes unchanged. runtime/restart-saved-read-revision.json"
+    },
+    {
+      "name": "backup-restore",
+      "status": "pass",
+      "command": "python3 /Users/denniswong/.codex/issue-evidence/497/backup-restore-revision.py",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "result": "Both isolated DBs restored into new disposable targets;30 app artifact payload/identity rows and5280 Fundamental artifact refs equal; disposable targets dropped."
+    },
+    {
+      "name": "independent-code-review",
+      "status": "pass",
+      "command": "Non-author gpt-6.1-sol exact834d8a47 review; independently run23 Core and14 frontend tests",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "result": "PASS; earlier UI/code PASS and later#581 limitation retained. Final independent refusal code review exact-commit appendix.",
+      "evidence": "https://github.com/sosodennis/value-investment-agent/releases/tag/issue-497-health-overview-v1"
+    },
+    {
+      "name": "dedicated-independent-financial-expert",
+      "status": "pass",
+      "command": "User-appointed gpt-6.1-sol independent source/Decimal checks and actual authenticated Playwright tasks; #581 source-check.py/ui.cjs extension",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "result": "PASS within limits;146 original facts,44 annual metric/status checks,12 original+revised artifact paths, independent792 baseline comparison, two actual refusal-original chains. SEC browser refusal and automated timings disclosed."
+    },
+    {
+      "name": "engineering-docs",
+      "status": "pass",
+      "command": "uv run --frozen --project finance-agent-core --with-requirements scripts/requirements-engineering-runbooks.txt python scripts/check_engineering_runbooks.py",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "result": "88 local references /0 errors, including acceptance record creation; no broken required-document links."
+    },
+    {
+      "name": "full-service-ci",
+      "status": "pass",
+      "command": "uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests -ra; typed caller boundary, full service lint, changed-file format and mypy (hosted run47091341841)",
+      "exit_code": 0,
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "evidence": "https://github.com/sosodennis/value-investment-agent/actions/runs/47091341841/job/144200808379",
+      "result": "Hosted full service/PostgreSQL suite, boundary, lint, formatting and types all passed; complete job finished2026-12-03T11:24:35Z."
+    }
+  ],
+  "next_step": "Acceptance complete at834d8a47. Wait for final metadata-only PR-head checks, merge normally, verify main tree/checks and retire only issue497-owned resources.",
+  "blockers": [],
+  "pr": "https://github.com/sosodennis/value-investment-agent/pull/580",
+  "evidence_release": "https://github.com/sosodennis/value-investment-agent/releases/tag/issue-497-health-overview-v1",
+  "evidence_assets": [
+    {
+      "file": "issue497-revised-acceptance-evidence.tar.gz",
+      "sha256": "42f3502fdb2b3badcc0179b4fc2bd92ba614cf9fd0da9426b2f5a16e2653411b",
+      "bytes": 65531,
+      "files": 22
+    },
+    {
+      "file": "issue497-health-overview-evidence.tar.gz",
+      "sha256": "205ccc9a9efb497bc70c3e2b797d83d3572fe57b8b4ec62927cf9e6e2b35832e"
+    }
+  ],
+  "limitations": [
+    "Dedicated independent AI expert acceptance, not human analyst usability. Automated action windows, not comprehension timing.",
+    "SEC browser popup refused automation; exact official HTTP/original-content checks separately verified.",
+    "Four reviewed annual SEC nonfinancial originals; no new whole-market/quarterly-supplement/health-score claim.",
+    "Existing framework advisories tracked by579; unchanged framework version and no suppression."
+  ],
+  "revised_publication_baseline": {
+    "metrics": 792,
+    "equal": "Values/statuses/reasons/formulas/periods/bindings",
+    "reviewed_original_targets": 2,
+    "ledger_uses": 6,
+    "old_publications_preserved": 12,
+    "new_publications": 12,
+    "comparison": "/Users/denniswong/.codex/issue-evidence/497/revised-publications/baseline-comparison.json"
+  },
+  "publisher_revision": {
+    "operation": "Explicit authorized health preparation, saved read, replay and idempotent repeat before reader acceptance",
+    "command": "PYTHONPATH=. uv run --frozen python /Users/denniswong/.codex/issue-evidence/497/prepare-reviewed-original-revision.py",
+    "workdir": "/Users/denniswong/.codex/worktrees/issue-497-health-overview/value-investment-agent/finance-agent-core",
+    "compose_project": "value-investment-agent-497-fundamental",
+    "compose_files": [
+      "/Users/denniswong/.codex/issue-evidence/497/runtime/fundamental-compose.json",
+      "/Users/denniswong/.codex/issue-evidence/497/runtime/revision-writer-compose.json"
+    ],
+    "private_env_file": "/Users/denniswong/.codex/issue-evidence/497/runtime/revision-writer.env",
+    "private_env_file_sha256": "f4db584863c46d7d72d0eb26d0d27587222661135c1b72db65908a0b784bec65",
+    "port": 24612,
+    "status": "stopped after publication; no prepare/replay during reading",
+    "content_root": "/Users/denniswong/.codex/issue-evidence/497/runtime/revision-data/content",
+    "scope_note": "Issue-owned APFS clone and isolated PostgreSQL clone; retained original root unchanged."
+  }
+}

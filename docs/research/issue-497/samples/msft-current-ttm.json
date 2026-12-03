@@ -1,0 +1,4659 @@
+{
+  "case": "msft-current-ttm",
+  "file_name": "msft-current-ttm.json",
+  "file_sha256": "01b1fcacddf9e9aee4e670441b146fe166fdc6ae3d0d266b667a07d55ab4b983",
+  "file_bytes": 3709011,
+  "result_id": "5b797afcc0fac54522169110a497e5c999ce91bb57ac232fc2a06cfca8dee55a",
+  "input_digest": "627c67e0257d7a209a361f7aa133a50a9864fd35a47df61a59e78bc0059c6f87",
+  "binding": {
+    "source_kind": "fiscal_statement",
+    "manifest_digest": "af7c2b0ad2cf5bc5a708a3efde319ebfc6795aec6e5bcfc62977770e0d2f84b5",
+    "source_result_digest": "679d4ef8af555f95d49ed19321cd29d1acb97636bf7e393c04ce8facb87135fd",
+    "scope": {
+      "issuer_id": "0000789019",
+      "security_id": "MSFT",
+      "security_scope": "issuer",
+      "entity_scope": "0000789019",
+      "currency": "USD",
+      "unit": "iso4217:USD",
+      "consolidation_scope": "consolidated"
+    },
+    "cutoff_at": "2026-11-24T00:00:00Z",
+    "frequency": "ttm"
+  },
+  "policy": {
+    "policy_id": "us-gaap-nonfinancial-health-v1",
+    "mapping_policy_digest": "38933361a7f55cc50eb2046285fbb8ea8b84809e7c369093280b6e168b07e21b",
+    "executable_digest": "e9250372f086a93db250d682e0872345d2a0c58e96b408e8d6813ebc1c2d5c89",
+    "decimal_precision": 28,
+    "rounding": "ROUND_HALF_EVEN",
+    "definitions": [
+      {
+        "metric_id": "revenue_yoy_growth",
+        "formula_version": "1",
+        "expression": "revenue / prior_revenue - 1",
+        "roles": [
+          "revenue",
+          "prior_revenue"
+        ],
+        "frequencies": [
+          "annual",
+          "quarter",
+          "ttm"
+        ],
+        "representation": "decimal_ratio",
+        "denominator_policy": "prior_revenue > 0",
+        "accounting_policy": "Reported comparable fiscal year or same fiscal quarter; TTM versus year-earlier four-quarter window. Actual 52/53-week spans retained; no week normalization."
+      },
+      {
+        "metric_id": "operating_margin",
+        "formula_version": "1",
+        "expression": "operating_income / revenue",
+        "roles": [
+          "operating_income",
+          "revenue"
+        ],
+        "frequencies": [
+          "annual",
+          "quarter",
+          "ttm"
+        ],
+        "representation": "decimal_ratio",
+        "denominator_policy": "revenue > 0",
+        "accounting_policy": "Reported operating income, including reported compensation expense; no SBC addback."
+      },
+      {
+        "metric_id": "cfo_to_net_income",
+        "formula_version": "1",
+        "expression": "operating_cash_flow / net_income",
+        "roles": [
+          "operating_cash_flow",
+          "net_income"
+        ],
+        "frequencies": [
+          "annual",
+          "quarter",
+          "ttm"
+        ],
+        "representation": "decimal_ratio",
+        "denominator_policy": "net_income > 0",
+        "accounting_policy": "Matched-duration reported CFO and net income. Negative CFO is retained."
+      },
+      {
+        "metric_id": "cfo_minus_cash_capex",
+        "formula_version": "1",
+        "expression": "operating_cash_flow - cash_capex",
+        "roles": [
+          "operating_cash_flow",
+          "cash_capex"
+        ],
+        "frequencies": [
+          "annual"
+        ],
+        "representation": "currency_amount",
+        "denominator_policy": "none; cash_capex >= 0",
+        "accounting_policy": "Gross cash purchases of PP&E are positive outflows. Preserve the source sign; reject negative rather than abs(). This FCF is not FCFF. CFO retains its reported SBC reconciliation; no additional SBC adjustment."
+      },
+      {
+        "metric_id": "roic_reported_tax_ex_leases",
+        "formula_version": "1",
+        "expression": "operating_income * (1 - reported_effective_tax_rate) / ((commercial_paper + current_term_debt + noncurrent_term_debt + equity - cash_and_equivalents + opening_commercial_paper + opening_current_term_debt + opening_noncurrent_term_debt + opening_equity - opening_cash_and_equivalents) / 2)",
+        "roles": [
+          "operating_income",
+          "reported_effective_tax_rate",
+          "commercial_paper",
+          "current_term_debt",
+          "noncurrent_term_debt",
+          "equity",
+          "cash_and_equivalents",
+          "opening_commercial_paper",
+          "opening_current_term_debt",
+          "opening_noncurrent_term_debt",
+          "opening_equity",
+          "opening_cash_and_equivalents"
+        ],
+        "frequencies": [
+          "annual"
+        ],
+        "representation": "decimal_ratio",
+        "denominator_policy": "average invested capital > 0; reported ETR in [0,1]",
+        "accounting_policy": "Diagnostic book ROIC using reported ETR (including its disclosed precision), not normalized cash taxes. Average opening/closing borrowings plus reported stockholders equity less cash/equivalents. Exclude all leases, restricted cash and securities; do not deduct other investments. R&D remains expensed. No SBC addback or valuation policy change."
+      },
+      {
+        "metric_id": "sbc_cash_flow_addback_to_revenue",
+        "formula_version": "1",
+        "expression": "sbc_cash_flow_addback / revenue",
+        "roles": [
+          "sbc_cash_flow_addback",
+          "revenue"
+        ],
+        "frequencies": [
+          "annual"
+        ],
+        "representation": "decimal_ratio",
+        "denominator_policy": "revenue > 0",
+        "accounting_policy": "Reported cash-flow ShareBasedCompensation reconciliation amount. This diagnostic is not a certification of all recognized compensation expense and makes no valuation cash-flow/dilution adjustment."
+      },
+      {
+        "metric_id": "period_end_common_shares_yoy",
+        "formula_version": "1",
+        "expression": "common_shares / prior_common_shares - 1",
+        "roles": [
+          "common_shares",
+          "prior_common_shares"
+        ],
+        "frequencies": [
+          "annual"
+        ],
+        "representation": "decimal_ratio",
+        "denominator_policy": "both fiscal-end share counts > 0",
+        "accounting_policy": "Fiscal-end common outstanding shares of the same class. Never substitute cover-page later-date shares or diluted weighted averages."
+      },
+      {
+        "metric_id": "diluted_weighted_average_shares_yoy",
+        "formula_version": "1",
+        "expression": "diluted_weighted_average_shares / prior_diluted_weighted_average_shares - 1",
+        "roles": [
+          "diluted_weighted_average_shares",
+          "prior_diluted_weighted_average_shares"
+        ],
+        "frequencies": [
+          "annual"
+        ],
+        "representation": "decimal_ratio",
+        "denominator_policy": "both full-period diluted share counts > 0",
+        "accounting_policy": "Reported full-period diluted weighted averages; separate from outstanding shares. No four-quarter summation or inferred future dilution."
+      },
+      {
+        "metric_id": "net_debt_ex_leases",
+        "formula_version": "1",
+        "expression": "commercial_paper + current_term_debt + noncurrent_term_debt - cash_and_equivalents",
+        "roles": [
+          "commercial_paper",
+          "current_term_debt",
+          "noncurrent_term_debt",
+          "cash_and_equivalents"
+        ],
+        "frequencies": [
+          "annual"
+        ],
+        "representation": "currency_amount",
+        "denominator_policy": "none; borrowing and cash operands >= 0",
+        "accounting_policy": "Carrying values of commercial paper and current/noncurrent term debt, excluding all leases. Subtract balance-sheet unrestricted cash/equivalents only. Exclude restricted cash and securities; unknown components are not zero."
+      },
+      {
+        "metric_id": "ebit_to_gross_interest_expense",
+        "formula_version": "1",
+        "expression": "operating_income / gross_interest_expense",
+        "roles": [
+          "operating_income",
+          "gross_interest_expense"
+        ],
+        "frequencies": [
+          "annual"
+        ],
+        "representation": "decimal_ratio",
+        "denominator_policy": "gross_interest_expense > 0",
+        "accounting_policy": "Matched-duration gross interest expense, not net interest or cash interest paid. Preserve negative EBIT coverage."
+      },
+      {
+        "metric_id": "current_ratio",
+        "formula_version": "1",
+        "expression": "current_assets / current_liabilities",
+        "roles": [
+          "current_assets",
+          "current_liabilities"
+        ],
+        "frequencies": [
+          "annual",
+          "quarter",
+          "ttm"
+        ],
+        "representation": "decimal_ratio",
+        "denominator_policy": "current_liabilities > 0",
+        "accounting_policy": "Both stocks at period end, including for TTM. Never sum four quarterly balance sheets."
+      }
+    ],
+    "supported_history_threshold": null
+  },
+  "periods": [
+    {
+      "period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "frequency": "ttm",
+      "start": "2024-10-01",
+      "end": "2025-09-30",
+      "fiscal_label": "2026:Q1",
+      "fiscal_year": 2026,
+      "fiscal_slot": "Q1"
+    },
+    {
+      "period_id": "fiscal-ttm-v1:23f666262878ab483316c0f651f4ebd75e3cbbfb918411c810d7dd8c11aa0913",
+      "frequency": "ttm",
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "fiscal_label": "2026:Q2",
+      "fiscal_year": 2026,
+      "fiscal_slot": "Q2"
+    },
+    {
+      "period_id": "fiscal-ttm-v1:7c968fa15b42a550937b429ce4316bba62aacda348d6ab31d302f276bbcc6588",
+      "frequency": "ttm",
+      "start": "2025-04-01",
+      "end": "2026-03-31",
+      "fiscal_label": "2026:Q3",
+      "fiscal_year": 2026,
+      "fiscal_slot": "Q3"
+    },
+    {
+      "period_id": "fiscal-ttm-v1:4ff10c00c3c14a4c899ae6f600fb50c0a79e311db3a35e378da496cace2b1dee",
+      "frequency": "ttm",
+      "start": "2025-07-01",
+      "end": "2026-06-30",
+      "fiscal_label": "2026:FY",
+      "fiscal_year": 2026,
+      "fiscal_slot": "FY"
+    },
+    {
+      "period_id": "fiscal-ttm-v1:7037763209bebfaf442dac78818ce379435a08303482a75a62326b5ccac80c26",
+      "frequency": "ttm",
+      "start": "2025-10-01",
+      "end": "2026-09-30",
+      "fiscal_label": "2027:Q1",
+      "fiscal_year": 2027,
+      "fiscal_slot": "Q1"
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "revenue_yoy_growth",
+      "period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "revenue / prior_revenue - 1",
+      "input_ids": [
+        "84874fa87b8a8e9e7dc71d92ca6cbcadd349af4d9a70c369f42f24907e56855b"
+      ],
+      "status": "incomparable",
+      "reason_codes": [
+        "HEALTH_COMPARABLE_PRIOR_PERIOD_REQUIRED"
+      ],
+      "required_inputs": [
+        "prior_revenue"
+      ],
+      "quality": "abstain"
+    },
+    {
+      "metric_id": "operating_margin",
+      "period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_income / revenue",
+      "input_ids": [
+        "1022d1b2f0d28532a5aac4ad832f1a5d6f98856abaec35ccefabc488600cc836",
+        "84874fa87b8a8e9e7dc71d92ca6cbcadd349af4d9a70c369f42f24907e56855b"
+      ],
+      "status": "available",
+      "value": "0.4626666031339768287204062462",
+      "unit": "1",
+      "representation": "decimal_ratio",
+      "quality": "provisional"
+    },
+    {
+      "metric_id": "cfo_to_net_income",
+      "period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_cash_flow / net_income",
+      "input_ids": [
+        "b1e940fcdec8409ab597864ce6b80fcccafcb536f0f84a5389c8d634699cce86",
+        "bf28062fbad0bae9dcdec5bc8c7613899798da453914019a0ae69a4d12c864b6"
+      ],
+      "status": "available",
+      "value": "1.401546057648314778099740735",
+      "unit": "1",
+      "representation": "decimal_ratio",
+      "quality": "provisional"
+    },
+    {
+      "metric_id": "cfo_minus_cash_capex",
+      "period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_cash_flow - cash_capex",
+      "input_ids": [
+        "b1e940fcdec8409ab597864ce6b80fcccafcb536f0f84a5389c8d634699cce86"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "cash_capex"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "roic_reported_tax_ex_leases",
+      "period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_income * (1 - reported_effective_tax_rate) / ((commercial_paper + current_term_debt + noncurrent_term_debt + equity - cash_and_equivalents + opening_commercial_paper + opening_current_term_debt + opening_noncurrent_term_debt + opening_equity - opening_cash_and_equivalents) / 2)",
+      "input_ids": [
+        "1022d1b2f0d28532a5aac4ad832f1a5d6f98856abaec35ccefabc488600cc836"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "reported_effective_tax_rate",
+        "commercial_paper",
+        "current_term_debt",
+        "noncurrent_term_debt",
+        "equity",
+        "cash_and_equivalents",
+        "opening_commercial_paper",
+        "opening_current_term_debt",
+        "opening_noncurrent_term_debt",
+        "opening_equity",
+        "opening_cash_and_equivalents"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "sbc_cash_flow_addback_to_revenue",
+      "period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "sbc_cash_flow_addback / revenue",
+      "input_ids": [
+        "84874fa87b8a8e9e7dc71d92ca6cbcadd349af4d9a70c369f42f24907e56855b"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "sbc_cash_flow_addback"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "period_end_common_shares_yoy",
+      "period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "common_shares / prior_common_shares - 1",
+      "input_ids": [],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "common_shares",
+        "prior_common_shares"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "diluted_weighted_average_shares_yoy",
+      "period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "diluted_weighted_average_shares / prior_diluted_weighted_average_shares - 1",
+      "input_ids": [],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "diluted_weighted_average_shares",
+        "prior_diluted_weighted_average_shares"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "net_debt_ex_leases",
+      "period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "commercial_paper + current_term_debt + noncurrent_term_debt - cash_and_equivalents",
+      "input_ids": [],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "commercial_paper",
+        "current_term_debt",
+        "noncurrent_term_debt",
+        "cash_and_equivalents"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "ebit_to_gross_interest_expense",
+      "period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_income / gross_interest_expense",
+      "input_ids": [
+        "1022d1b2f0d28532a5aac4ad832f1a5d6f98856abaec35ccefabc488600cc836"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "gross_interest_expense"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "current_ratio",
+      "period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "current_assets / current_liabilities",
+      "input_ids": [
+        "4ce15c971422b858527f35ae3c9aaf6031c9eb1d3b190b490b85494acf79abf1",
+        "e67f3e5e73613df5c16bf8571acad04f89ce5805d1492cca3807dbd3e8c362ad"
+      ],
+      "status": "available",
+      "value": "1.400530386085513644848736259",
+      "unit": "1",
+      "representation": "decimal_ratio",
+      "quality": "verified"
+    },
+    {
+      "metric_id": "revenue_yoy_growth",
+      "period_id": "fiscal-ttm-v1:23f666262878ab483316c0f651f4ebd75e3cbbfb918411c810d7dd8c11aa0913",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "revenue / prior_revenue - 1",
+      "input_ids": [
+        "303a08ed4cf4758379862f08921acee306af432a89d9a0fa6ac0d6ab8322b125"
+      ],
+      "status": "incomparable",
+      "reason_codes": [
+        "HEALTH_COMPARABLE_PRIOR_PERIOD_REQUIRED"
+      ],
+      "required_inputs": [
+        "prior_revenue"
+      ],
+      "quality": "abstain"
+    },
+    {
+      "metric_id": "operating_margin",
+      "period_id": "fiscal-ttm-v1:23f666262878ab483316c0f651f4ebd75e3cbbfb918411c810d7dd8c11aa0913",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_income / revenue",
+      "input_ids": [
+        "62cbd9618b315c7e372a39a5d5e474db363be8c6daf61a4a97fb2f17f14001b1",
+        "303a08ed4cf4758379862f08921acee306af432a89d9a0fa6ac0d6ab8322b125"
+      ],
+      "status": "available",
+      "value": "0.4667133732521860973701355037",
+      "unit": "1",
+      "representation": "decimal_ratio",
+      "quality": "verified"
+    },
+    {
+      "metric_id": "cfo_to_net_income",
+      "period_id": "fiscal-ttm-v1:23f666262878ab483316c0f651f4ebd75e3cbbfb918411c810d7dd8c11aa0913",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_cash_flow / net_income",
+      "input_ids": [
+        "1a60da1296cd78af86e08fc57ba005350a8dea1d3601c4725371207ca81433e0",
+        "c0a576a799d169774e6686bbcf28544a35596e7df200f181e8d5c697c87b6e31"
+      ],
+      "status": "available",
+      "value": "1.345826835035468128993308849",
+      "unit": "1",
+      "representation": "decimal_ratio",
+      "quality": "verified"
+    },
+    {
+      "metric_id": "cfo_minus_cash_capex",
+      "period_id": "fiscal-ttm-v1:23f666262878ab483316c0f651f4ebd75e3cbbfb918411c810d7dd8c11aa0913",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_cash_flow - cash_capex",
+      "input_ids": [
+        "1a60da1296cd78af86e08fc57ba005350a8dea1d3601c4725371207ca81433e0"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "cash_capex"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "roic_reported_tax_ex_leases",
+      "period_id": "fiscal-ttm-v1:23f666262878ab483316c0f651f4ebd75e3cbbfb918411c810d7dd8c11aa0913",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_income * (1 - reported_effective_tax_rate) / ((commercial_paper + current_term_debt + noncurrent_term_debt + equity - cash_and_equivalents + opening_commercial_paper + opening_current_term_debt + opening_noncurrent_term_debt + opening_equity - opening_cash_and_equivalents) / 2)",
+      "input_ids": [
+        "62cbd9618b315c7e372a39a5d5e474db363be8c6daf61a4a97fb2f17f14001b1"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "reported_effective_tax_rate",
+        "commercial_paper",
+        "current_term_debt",
+        "noncurrent_term_debt",
+        "equity",
+        "cash_and_equivalents",
+        "opening_commercial_paper",
+        "opening_current_term_debt",
+        "opening_noncurrent_term_debt",
+        "opening_equity",
+        "opening_cash_and_equivalents"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "sbc_cash_flow_addback_to_revenue",
+      "period_id": "fiscal-ttm-v1:23f666262878ab483316c0f651f4ebd75e3cbbfb918411c810d7dd8c11aa0913",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "sbc_cash_flow_addback / revenue",
+      "input_ids": [
+        "303a08ed4cf4758379862f08921acee306af432a89d9a0fa6ac0d6ab8322b125"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "sbc_cash_flow_addback"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "period_end_common_shares_yoy",
+      "period_id": "fiscal-ttm-v1:23f666262878ab483316c0f651f4ebd75e3cbbfb918411c810d7dd8c11aa0913",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "common_shares / prior_common_shares - 1",
+      "input_ids": [],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "common_shares",
+        "prior_common_shares"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "diluted_weighted_average_shares_yoy",
+      "period_id": "fiscal-ttm-v1:23f666262878ab483316c0f651f4ebd75e3cbbfb918411c810d7dd8c11aa0913",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "diluted_weighted_average_shares / prior_diluted_weighted_average_shares - 1",
+      "input_ids": [],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "diluted_weighted_average_shares",
+        "prior_diluted_weighted_average_shares"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "net_debt_ex_leases",
+      "period_id": "fiscal-ttm-v1:23f666262878ab483316c0f651f4ebd75e3cbbfb918411c810d7dd8c11aa0913",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "commercial_paper + current_term_debt + noncurrent_term_debt - cash_and_equivalents",
+      "input_ids": [],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "commercial_paper",
+        "current_term_debt",
+        "noncurrent_term_debt",
+        "cash_and_equivalents"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "ebit_to_gross_interest_expense",
+      "period_id": "fiscal-ttm-v1:23f666262878ab483316c0f651f4ebd75e3cbbfb918411c810d7dd8c11aa0913",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_income / gross_interest_expense",
+      "input_ids": [
+        "62cbd9618b315c7e372a39a5d5e474db363be8c6daf61a4a97fb2f17f14001b1"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "gross_interest_expense"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "current_ratio",
+      "period_id": "fiscal-ttm-v1:23f666262878ab483316c0f651f4ebd75e3cbbfb918411c810d7dd8c11aa0913",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "current_assets / current_liabilities",
+      "input_ids": [
+        "961f2779abd713a6cee037ce1fb86b6bd263fb05ef7a539375e272cbbc8984de",
+        "22dc65bcbbc430972d1bfdcea19de88364c3acf9483761c774ad520655baac9f"
+      ],
+      "status": "available",
+      "value": "1.386023614476366293604092150",
+      "unit": "1",
+      "representation": "decimal_ratio",
+      "quality": "verified"
+    },
+    {
+      "metric_id": "revenue_yoy_growth",
+      "period_id": "fiscal-ttm-v1:7c968fa15b42a550937b429ce4316bba62aacda348d6ab31d302f276bbcc6588",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "revenue / prior_revenue - 1",
+      "input_ids": [
+        "f797db316051e78209772c22a3ec4bfbb116fab7abcc245986e99721593bfa2b"
+      ],
+      "status": "incomparable",
+      "reason_codes": [
+        "HEALTH_COMPARABLE_PRIOR_PERIOD_REQUIRED"
+      ],
+      "required_inputs": [
+        "prior_revenue"
+      ],
+      "quality": "abstain"
+    },
+    {
+      "metric_id": "operating_margin",
+      "period_id": "fiscal-ttm-v1:7c968fa15b42a550937b429ce4316bba62aacda348d6ab31d302f276bbcc6588",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_income / revenue",
+      "input_ids": [
+        "e1793aa95c713d8579eaa81fdaa32d4cfab1f7fb8e6a4394365b212d4259f86d",
+        "f797db316051e78209772c22a3ec4bfbb116fab7abcc245986e99721593bfa2b"
+      ],
+      "status": "available",
+      "value": "0.4680164512855316033719479818",
+      "unit": "1",
+      "representation": "decimal_ratio",
+      "quality": "verified"
+    },
+    {
+      "metric_id": "cfo_to_net_income",
+      "period_id": "fiscal-ttm-v1:7c968fa15b42a550937b429ce4316bba62aacda348d6ab31d302f276bbcc6588",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_cash_flow / net_income",
+      "input_ids": [
+        "6fc1d15191006671426c77fb51f4f5e2b785b97cf4b698f0e6c098caaf3a32bf",
+        "e6fe9fa56868f32e06cfa1b1f112f9f0fd38f1e9812ce86b18e60d69b56a9211"
+      ],
+      "status": "available",
+      "value": "1.358780028111423460260669563",
+      "unit": "1",
+      "representation": "decimal_ratio",
+      "quality": "verified"
+    },
+    {
+      "metric_id": "cfo_minus_cash_capex",
+      "period_id": "fiscal-ttm-v1:7c968fa15b42a550937b429ce4316bba62aacda348d6ab31d302f276bbcc6588",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_cash_flow - cash_capex",
+      "input_ids": [
+        "6fc1d15191006671426c77fb51f4f5e2b785b97cf4b698f0e6c098caaf3a32bf"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "cash_capex"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "roic_reported_tax_ex_leases",
+      "period_id": "fiscal-ttm-v1:7c968fa15b42a550937b429ce4316bba62aacda348d6ab31d302f276bbcc6588",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_income * (1 - reported_effective_tax_rate) / ((commercial_paper + current_term_debt + noncurrent_term_debt + equity - cash_and_equivalents + opening_commercial_paper + opening_current_term_debt + opening_noncurrent_term_debt + opening_equity - opening_cash_and_equivalents) / 2)",
+      "input_ids": [
+        "e1793aa95c713d8579eaa81fdaa32d4cfab1f7fb8e6a4394365b212d4259f86d"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "reported_effective_tax_rate",
+        "commercial_paper",
+        "current_term_debt",
+        "noncurrent_term_debt",
+        "equity",
+        "cash_and_equivalents",
+        "opening_commercial_paper",
+        "opening_current_term_debt",
+        "opening_noncurrent_term_debt",
+        "opening_equity",
+        "opening_cash_and_equivalents"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "sbc_cash_flow_addback_to_revenue",
+      "period_id": "fiscal-ttm-v1:7c968fa15b42a550937b429ce4316bba62aacda348d6ab31d302f276bbcc6588",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "sbc_cash_flow_addback / revenue",
+      "input_ids": [
+        "f797db316051e78209772c22a3ec4bfbb116fab7abcc245986e99721593bfa2b"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "sbc_cash_flow_addback"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "period_end_common_shares_yoy",
+      "period_id": "fiscal-ttm-v1:7c968fa15b42a550937b429ce4316bba62aacda348d6ab31d302f276bbcc6588",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "common_shares / prior_common_shares - 1",
+      "input_ids": [],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "common_shares",
+        "prior_common_shares"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "diluted_weighted_average_shares_yoy",
+      "period_id": "fiscal-ttm-v1:7c968fa15b42a550937b429ce4316bba62aacda348d6ab31d302f276bbcc6588",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "diluted_weighted_average_shares / prior_diluted_weighted_average_shares - 1",
+      "input_ids": [],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "diluted_weighted_average_shares",
+        "prior_diluted_weighted_average_shares"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "net_debt_ex_leases",
+      "period_id": "fiscal-ttm-v1:7c968fa15b42a550937b429ce4316bba62aacda348d6ab31d302f276bbcc6588",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "commercial_paper + current_term_debt + noncurrent_term_debt - cash_and_equivalents",
+      "input_ids": [],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "commercial_paper",
+        "current_term_debt",
+        "noncurrent_term_debt",
+        "cash_and_equivalents"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "ebit_to_gross_interest_expense",
+      "period_id": "fiscal-ttm-v1:7c968fa15b42a550937b429ce4316bba62aacda348d6ab31d302f276bbcc6588",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_income / gross_interest_expense",
+      "input_ids": [
+        "e1793aa95c713d8579eaa81fdaa32d4cfab1f7fb8e6a4394365b212d4259f86d"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "gross_interest_expense"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "current_ratio",
+      "period_id": "fiscal-ttm-v1:7c968fa15b42a550937b429ce4316bba62aacda348d6ab31d302f276bbcc6588",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "current_assets / current_liabilities",
+      "input_ids": [
+        "307b5cab15f170d6c35fb837b807716e553fbfd07cdf8e96eb8e4bb07b97be2a",
+        "bd0adf0f1a5398f628c5c47f32878f8a4200137f915c2c2f7fa3f55b3138e6a1"
+      ],
+      "status": "available",
+      "value": "1.282948317369256774061363520",
+      "unit": "1",
+      "representation": "decimal_ratio",
+      "quality": "verified"
+    },
+    {
+      "metric_id": "revenue_yoy_growth",
+      "period_id": "fiscal-ttm-v1:4ff10c00c3c14a4c899ae6f600fb50c0a79e311db3a35e378da496cace2b1dee",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "revenue / prior_revenue - 1",
+      "input_ids": [
+        "d0a46bf4300f7b846ec76e59496c280900f20418bc1b17b868cec3926ed924b5"
+      ],
+      "status": "incomparable",
+      "reason_codes": [
+        "HEALTH_COMPARABLE_PRIOR_PERIOD_REQUIRED"
+      ],
+      "required_inputs": [
+        "prior_revenue"
+      ],
+      "quality": "abstain"
+    },
+    {
+      "metric_id": "operating_margin",
+      "period_id": "fiscal-ttm-v1:4ff10c00c3c14a4c899ae6f600fb50c0a79e311db3a35e378da496cace2b1dee",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_income / revenue",
+      "input_ids": [
+        "6572596dba696eceeaa221ca49f66f00956ec450ca4d3eb2b1d9c87c75dc9aa6",
+        "d0a46bf4300f7b846ec76e59496c280900f20418bc1b17b868cec3926ed924b5"
+      ],
+      "status": "available",
+      "value": "0.4678081840892722073053498835",
+      "unit": "1",
+      "representation": "decimal_ratio",
+      "quality": "verified"
+    },
+    {
+      "metric_id": "cfo_to_net_income",
+      "period_id": "fiscal-ttm-v1:4ff10c00c3c14a4c899ae6f600fb50c0a79e311db3a35e378da496cace2b1dee",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_cash_flow / net_income",
+      "input_ids": [
+        "8655a46510a3b8a18900946225966b06a9efbdeb5ca18d349f5d087691c28f69",
+        "98166a323077b4553b43a0d0ab263f6c59f61d1a8f285a45b9216c487cdd138a"
+      ],
+      "status": "available",
+      "value": "1.367748543914347023155313311",
+      "unit": "1",
+      "representation": "decimal_ratio",
+      "quality": "verified"
+    },
+    {
+      "metric_id": "cfo_minus_cash_capex",
+      "period_id": "fiscal-ttm-v1:4ff10c00c3c14a4c899ae6f600fb50c0a79e311db3a35e378da496cace2b1dee",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_cash_flow - cash_capex",
+      "input_ids": [
+        "8655a46510a3b8a18900946225966b06a9efbdeb5ca18d349f5d087691c28f69"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "cash_capex"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "roic_reported_tax_ex_leases",
+      "period_id": "fiscal-ttm-v1:4ff10c00c3c14a4c899ae6f600fb50c0a79e311db3a35e378da496cace2b1dee",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_income * (1 - reported_effective_tax_rate) / ((commercial_paper + current_term_debt + noncurrent_term_debt + equity - cash_and_equivalents + opening_commercial_paper + opening_current_term_debt + opening_noncurrent_term_debt + opening_equity - opening_cash_and_equivalents) / 2)",
+      "input_ids": [
+        "6572596dba696eceeaa221ca49f66f00956ec450ca4d3eb2b1d9c87c75dc9aa6"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "reported_effective_tax_rate",
+        "commercial_paper",
+        "current_term_debt",
+        "noncurrent_term_debt",
+        "equity",
+        "cash_and_equivalents",
+        "opening_commercial_paper",
+        "opening_current_term_debt",
+        "opening_noncurrent_term_debt",
+        "opening_equity",
+        "opening_cash_and_equivalents"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "sbc_cash_flow_addback_to_revenue",
+      "period_id": "fiscal-ttm-v1:4ff10c00c3c14a4c899ae6f600fb50c0a79e311db3a35e378da496cace2b1dee",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "sbc_cash_flow_addback / revenue",
+      "input_ids": [
+        "d0a46bf4300f7b846ec76e59496c280900f20418bc1b17b868cec3926ed924b5"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "sbc_cash_flow_addback"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "period_end_common_shares_yoy",
+      "period_id": "fiscal-ttm-v1:4ff10c00c3c14a4c899ae6f600fb50c0a79e311db3a35e378da496cace2b1dee",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "common_shares / prior_common_shares - 1",
+      "input_ids": [],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "common_shares",
+        "prior_common_shares"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "diluted_weighted_average_shares_yoy",
+      "period_id": "fiscal-ttm-v1:4ff10c00c3c14a4c899ae6f600fb50c0a79e311db3a35e378da496cace2b1dee",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "diluted_weighted_average_shares / prior_diluted_weighted_average_shares - 1",
+      "input_ids": [],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "diluted_weighted_average_shares",
+        "prior_diluted_weighted_average_shares"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "net_debt_ex_leases",
+      "period_id": "fiscal-ttm-v1:4ff10c00c3c14a4c899ae6f600fb50c0a79e311db3a35e378da496cace2b1dee",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "commercial_paper + current_term_debt + noncurrent_term_debt - cash_and_equivalents",
+      "input_ids": [],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "commercial_paper",
+        "current_term_debt",
+        "noncurrent_term_debt",
+        "cash_and_equivalents"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "ebit_to_gross_interest_expense",
+      "period_id": "fiscal-ttm-v1:4ff10c00c3c14a4c899ae6f600fb50c0a79e311db3a35e378da496cace2b1dee",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_income / gross_interest_expense",
+      "input_ids": [
+        "6572596dba696eceeaa221ca49f66f00956ec450ca4d3eb2b1d9c87c75dc9aa6"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "gross_interest_expense"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "current_ratio",
+      "period_id": "fiscal-ttm-v1:4ff10c00c3c14a4c899ae6f600fb50c0a79e311db3a35e378da496cace2b1dee",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "current_assets / current_liabilities",
+      "input_ids": [
+        "b908e96704a528e80a805d4e1f828f530b25aa0ec5d10d959f7be63f1b257f89",
+        "ee7f6db348d4493305e0fd6d9eacc9276fe9ebccf50045ab0346aa390be03c25"
+      ],
+      "status": "available",
+      "value": "1.230327261957648452539612024",
+      "unit": "1",
+      "representation": "decimal_ratio",
+      "quality": "verified"
+    },
+    {
+      "metric_id": "revenue_yoy_growth",
+      "period_id": "fiscal-ttm-v1:7037763209bebfaf442dac78818ce379435a08303482a75a62326b5ccac80c26",
+      "comparison_period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "formula_version": "1",
+      "expression": "revenue / prior_revenue - 1",
+      "input_ids": [
+        "45accb7b3e4add41df1a80edffec5bcf4e7a91656dbedd92c2d2f1ae745ad79b",
+        "84874fa87b8a8e9e7dc71d92ca6cbcadd349af4d9a70c369f42f24907e56855b"
+      ],
+      "status": "available",
+      "value": "0.179138360584319224538140035",
+      "unit": "1",
+      "representation": "decimal_ratio",
+      "quality": "provisional"
+    },
+    {
+      "metric_id": "operating_margin",
+      "period_id": "fiscal-ttm-v1:7037763209bebfaf442dac78818ce379435a08303482a75a62326b5ccac80c26",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_income / revenue",
+      "input_ids": [
+        "0932f61030fa0b680a4f352354eac6bd6a1b1ae975f10cbaf6b7f31a8fc389ec",
+        "45accb7b3e4add41df1a80edffec5bcf4e7a91656dbedd92c2d2f1ae745ad79b"
+      ],
+      "status": "available",
+      "value": "0.4710444659325434051581059043",
+      "unit": "1",
+      "representation": "decimal_ratio",
+      "quality": "verified"
+    },
+    {
+      "metric_id": "cfo_to_net_income",
+      "period_id": "fiscal-ttm-v1:7037763209bebfaf442dac78818ce379435a08303482a75a62326b5ccac80c26",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_cash_flow / net_income",
+      "input_ids": [
+        "16e8747e1db0976531f73802d8ad3d9fcef930324fe350fc40a04af9c80d7f4c",
+        "89faa6a7d94bafd8048f5700ced9a6e85d2f3f0f2e4c007926a9cdccf26ee3df"
+      ],
+      "status": "available",
+      "value": "1.373319965505395040348872265",
+      "unit": "1",
+      "representation": "decimal_ratio",
+      "quality": "verified"
+    },
+    {
+      "metric_id": "cfo_minus_cash_capex",
+      "period_id": "fiscal-ttm-v1:7037763209bebfaf442dac78818ce379435a08303482a75a62326b5ccac80c26",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_cash_flow - cash_capex",
+      "input_ids": [
+        "16e8747e1db0976531f73802d8ad3d9fcef930324fe350fc40a04af9c80d7f4c"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "cash_capex"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "roic_reported_tax_ex_leases",
+      "period_id": "fiscal-ttm-v1:7037763209bebfaf442dac78818ce379435a08303482a75a62326b5ccac80c26",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_income * (1 - reported_effective_tax_rate) / ((commercial_paper + current_term_debt + noncurrent_term_debt + equity - cash_and_equivalents + opening_commercial_paper + opening_current_term_debt + opening_noncurrent_term_debt + opening_equity - opening_cash_and_equivalents) / 2)",
+      "input_ids": [
+        "0932f61030fa0b680a4f352354eac6bd6a1b1ae975f10cbaf6b7f31a8fc389ec"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "reported_effective_tax_rate",
+        "commercial_paper",
+        "current_term_debt",
+        "noncurrent_term_debt",
+        "equity",
+        "cash_and_equivalents",
+        "opening_commercial_paper",
+        "opening_current_term_debt",
+        "opening_noncurrent_term_debt",
+        "opening_equity",
+        "opening_cash_and_equivalents"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "sbc_cash_flow_addback_to_revenue",
+      "period_id": "fiscal-ttm-v1:7037763209bebfaf442dac78818ce379435a08303482a75a62326b5ccac80c26",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "sbc_cash_flow_addback / revenue",
+      "input_ids": [
+        "45accb7b3e4add41df1a80edffec5bcf4e7a91656dbedd92c2d2f1ae745ad79b"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "sbc_cash_flow_addback"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "period_end_common_shares_yoy",
+      "period_id": "fiscal-ttm-v1:7037763209bebfaf442dac78818ce379435a08303482a75a62326b5ccac80c26",
+      "comparison_period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "formula_version": "1",
+      "expression": "common_shares / prior_common_shares - 1",
+      "input_ids": [],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "common_shares",
+        "prior_common_shares"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "diluted_weighted_average_shares_yoy",
+      "period_id": "fiscal-ttm-v1:7037763209bebfaf442dac78818ce379435a08303482a75a62326b5ccac80c26",
+      "comparison_period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "formula_version": "1",
+      "expression": "diluted_weighted_average_shares / prior_diluted_weighted_average_shares - 1",
+      "input_ids": [],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "diluted_weighted_average_shares",
+        "prior_diluted_weighted_average_shares"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "net_debt_ex_leases",
+      "period_id": "fiscal-ttm-v1:7037763209bebfaf442dac78818ce379435a08303482a75a62326b5ccac80c26",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "commercial_paper + current_term_debt + noncurrent_term_debt - cash_and_equivalents",
+      "input_ids": [],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "commercial_paper",
+        "current_term_debt",
+        "noncurrent_term_debt",
+        "cash_and_equivalents"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "ebit_to_gross_interest_expense",
+      "period_id": "fiscal-ttm-v1:7037763209bebfaf442dac78818ce379435a08303482a75a62326b5ccac80c26",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "operating_income / gross_interest_expense",
+      "input_ids": [
+        "0932f61030fa0b680a4f352354eac6bd6a1b1ae975f10cbaf6b7f31a8fc389ec"
+      ],
+      "status": "unsupported",
+      "reason_codes": [
+        "HEALTH_SUPPLEMENT_FREQUENCY_UNSUPPORTED_V1"
+      ],
+      "required_inputs": [
+        "gross_interest_expense"
+      ],
+      "quality": "unsupported"
+    },
+    {
+      "metric_id": "current_ratio",
+      "period_id": "fiscal-ttm-v1:7037763209bebfaf442dac78818ce379435a08303482a75a62326b5ccac80c26",
+      "comparison_period_id": null,
+      "formula_version": "1",
+      "expression": "current_assets / current_liabilities",
+      "input_ids": [
+        "db49c96e1f21f4bdd83527f9cad5a78a6232d87b3a2638a72839193136b568f2",
+        "c633e80c261312e476bc4cef866bdbadc45db4ed068b4e7f8ffbb437dc4f218c"
+      ],
+      "status": "available",
+      "value": "1.224843388081701410823331228",
+      "unit": "1",
+      "representation": "decimal_ratio",
+      "quality": "verified"
+    }
+  ],
+  "source_refs": [
+    {
+      "artifact_id": "fiscal-original-validation-retained:89deae372524d1cef9a5e8c53d3cc82f53bfcbee88e352dda0f10bfde5fb0b76",
+      "content_hash": "89deae372524d1cef9a5e8c53d3cc82f53bfcbee88e352dda0f10bfde5fb0b76",
+      "media_type": "application/json",
+      "role": "fiscal-original-validation"
+    },
+    {
+      "artifact_id": "fiscal-original-validation-retained:5e3f632a67b9f9c8aefce25b3fb0924e1ce0b375739f80247b416f18f79745b3",
+      "content_hash": "5e3f632a67b9f9c8aefce25b3fb0924e1ce0b375739f80247b416f18f79745b3",
+      "media_type": "application/json",
+      "role": "fiscal-original-validation"
+    },
+    {
+      "artifact_id": "fiscal-original-validation-retained:c24d21620f21af59bdb7cbefaaa4eee0db8354e0832385bc56562cdec01d1759",
+      "content_hash": "c24d21620f21af59bdb7cbefaaa4eee0db8354e0832385bc56562cdec01d1759",
+      "media_type": "application/json",
+      "role": "fiscal-original-validation"
+    },
+    {
+      "artifact_id": "fiscal-original-validation-retained:5830f3dc7b8123a8afdad82a6380ed2da8f8d8d4570387444cdaef51445dab9b",
+      "content_hash": "5830f3dc7b8123a8afdad82a6380ed2da8f8d8d4570387444cdaef51445dab9b",
+      "media_type": "application/json",
+      "role": "fiscal-original-validation"
+    },
+    {
+      "artifact_id": "fiscal-original-validation-retained:301b7c63aeba388e962989e71b137fe13430b0b93fbe8054c68542cb29b8c20a",
+      "content_hash": "301b7c63aeba388e962989e71b137fe13430b0b93fbe8054c68542cb29b8c20a",
+      "media_type": "application/json",
+      "role": "fiscal-original-validation"
+    },
+    {
+      "artifact_id": "fiscal-original-validation-retained:4f33f19d6dc0c25443c57c4e53d8a7ee415776dbacc6b3691134830bb146d1bb",
+      "content_hash": "4f33f19d6dc0c25443c57c4e53d8a7ee415776dbacc6b3691134830bb146d1bb",
+      "media_type": "application/json",
+      "role": "fiscal-original-validation"
+    },
+    {
+      "artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "content_hash": "5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "media_type": "application/json",
+      "role": "fiscal-original-validation"
+    },
+    {
+      "artifact_id": "fiscal-original-validation-retained:9c10901416c615340bf33056d20eb44a8566882cf4f521c3b915d6ad81874d28",
+      "content_hash": "9c10901416c615340bf33056d20eb44a8566882cf4f521c3b915d6ad81874d28",
+      "media_type": "application/json",
+      "role": "fiscal-original-validation"
+    },
+    {
+      "artifact_id": "fiscal-original-validation-retained:8a6da9cf7d8c7c620e64354ee1abadfc2157130516527a94236e5a9e287a7c7a",
+      "content_hash": "8a6da9cf7d8c7c620e64354ee1abadfc2157130516527a94236e5a9e287a7c7a",
+      "media_type": "application/json",
+      "role": "fiscal-original-validation"
+    }
+  ],
+  "inputs": [
+    {
+      "status": "available",
+      "input_id": "84874fa87b8a8e9e7dc71d92ca6cbcadd349af4d9a70c369f42f24907e56855b",
+      "role": "revenue",
+      "period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "period_start": "2024-10-01",
+      "period_end": "2025-09-30",
+      "value": "293812000000",
+      "unit": "iso4217:USD",
+      "quality": "provisional",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "e46bee868894c88175456aaa4f467a51064eb7073a6cc9f5e9fc0f41f829926d",
+          "row_id": "revenue",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2024-10-01",
+            "end": "2025-09-30",
+            "fiscal_year_start": "2024-07-01",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "293812000000",
+          "source_observation_ids": [
+            "0001193125-26-027207/fact-68",
+            "0001193125-26-191507/fact-69",
+            "0001193125-26-323660/fact-91",
+            "0001193125-26-191507/fact-71",
+            "0001193125-26-436133/fact-63"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "ce57a36dd0220a4bb56fd00ac7342123592cc694393ab44fe94b64a2e0133bcb",
+              "coefficient": 1
+            },
+            {
+              "input_id": "141b183916c18081baacbda1b8855fbc4888737e46ba10a3f40ee1b3f27ed3f3",
+              "coefficient": 1
+            },
+            {
+              "input_id": "c7d5c7513f79048f39bf5157a54203666299e286230b0b5804064ada2f14fa80",
+              "coefficient": 1
+            },
+            {
+              "input_id": "88e9d32a8d0a55851996dabf7d434b1ee2d03e4318181a01a7bdbb393d10a392",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "303a08ed4cf4758379862f08921acee306af432a89d9a0fa6ac0d6ab8322b125",
+      "role": "revenue",
+      "period_id": "fiscal-ttm-v1:23f666262878ab483316c0f651f4ebd75e3cbbfb918411c810d7dd8c11aa0913",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "value": "305453000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "a36672fea76130f89d07b7245f22c5899992cf38c55f016a85262be1df870be3",
+          "row_id": "revenue",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "fiscal_year_start": "2024-07-01",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "305453000000",
+          "source_observation_ids": [
+            "0001193125-26-191507/fact-69",
+            "0001193125-26-323660/fact-91",
+            "0001193125-26-191507/fact-71",
+            "0001193125-26-436133/fact-63",
+            "0001193125-26-027207/fact-67"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "141b183916c18081baacbda1b8855fbc4888737e46ba10a3f40ee1b3f27ed3f3",
+              "coefficient": 1
+            },
+            {
+              "input_id": "c7d5c7513f79048f39bf5157a54203666299e286230b0b5804064ada2f14fa80",
+              "coefficient": 1
+            },
+            {
+              "input_id": "88e9d32a8d0a55851996dabf7d434b1ee2d03e4318181a01a7bdbb393d10a392",
+              "coefficient": 1
+            },
+            {
+              "input_id": "06102253c1d6a01f991174813255cedbd822b090b6187d2ad76a1b2cf0e9a448",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "f797db316051e78209772c22a3ec4bfbb116fab7abcc245986e99721593bfa2b",
+      "role": "revenue",
+      "period_id": "fiscal-ttm-v1:7c968fa15b42a550937b429ce4316bba62aacda348d6ab31d302f276bbcc6588",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": "318273000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "ea6d64999429dc54c4e8b90c2def370839a65cdb9bedaa98109b4f71195e670e",
+          "row_id": "revenue",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2025-04-01",
+            "end": "2026-03-31",
+            "fiscal_year_start": "2024-07-01",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "318273000000",
+          "source_observation_ids": [
+            "0001193125-26-323660/fact-91",
+            "0001193125-26-191507/fact-71",
+            "0001193125-26-436133/fact-63",
+            "0001193125-26-027207/fact-67",
+            "0001193125-26-191507/fact-68"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "c7d5c7513f79048f39bf5157a54203666299e286230b0b5804064ada2f14fa80",
+              "coefficient": 1
+            },
+            {
+              "input_id": "88e9d32a8d0a55851996dabf7d434b1ee2d03e4318181a01a7bdbb393d10a392",
+              "coefficient": 1
+            },
+            {
+              "input_id": "06102253c1d6a01f991174813255cedbd822b090b6187d2ad76a1b2cf0e9a448",
+              "coefficient": 1
+            },
+            {
+              "input_id": "b366ededd71f68f9134e279df0da8fd54139b7b9fbba1cd4d62e5edc988d1f0e",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "d0a46bf4300f7b846ec76e59496c280900f20418bc1b17b868cec3926ed924b5",
+      "role": "revenue",
+      "period_id": "fiscal-ttm-v1:4ff10c00c3c14a4c899ae6f600fb50c0a79e311db3a35e378da496cace2b1dee",
+      "period_start": "2025-07-01",
+      "period_end": "2026-06-30",
+      "value": "331839000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "d41b26fd683ecfcbaa5650e0d3b7504e0709c757274df2b18d57c97b3784960d",
+          "row_id": "revenue",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2025-07-01",
+            "end": "2026-06-30",
+            "fiscal_year_start": "2025-07-01",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "331839000000",
+          "source_observation_ids": [
+            "0001193125-26-436133/fact-63",
+            "0001193125-26-027207/fact-67",
+            "0001193125-26-191507/fact-68",
+            "0001193125-26-323660/fact-90",
+            "0001193125-26-191507/fact-70"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "88e9d32a8d0a55851996dabf7d434b1ee2d03e4318181a01a7bdbb393d10a392",
+              "coefficient": 1
+            },
+            {
+              "input_id": "06102253c1d6a01f991174813255cedbd822b090b6187d2ad76a1b2cf0e9a448",
+              "coefficient": 1
+            },
+            {
+              "input_id": "b366ededd71f68f9134e279df0da8fd54139b7b9fbba1cd4d62e5edc988d1f0e",
+              "coefficient": 1
+            },
+            {
+              "input_id": "4168e9b24ec4ccf0cf732314f32dc1b97234b1d7ffa39c74e974de912c672d62",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "45accb7b3e4add41df1a80edffec5bcf4e7a91656dbedd92c2d2f1ae745ad79b",
+      "role": "revenue",
+      "period_id": "fiscal-ttm-v1:7037763209bebfaf442dac78818ce379435a08303482a75a62326b5ccac80c26",
+      "period_start": "2025-10-01",
+      "period_end": "2026-09-30",
+      "value": "346445000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "47f82e0681b96291da3ae4213b65c3cd6fcf2a840ae905222807a511b5d18623",
+          "row_id": "revenue",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2025-10-01",
+            "end": "2026-09-30",
+            "fiscal_year_start": "2025-07-01",
+            "fiscal_year": 2027,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "346445000000",
+          "source_observation_ids": [
+            "0001193125-26-027207/fact-67",
+            "0001193125-26-191507/fact-68",
+            "0001193125-26-323660/fact-90",
+            "0001193125-26-191507/fact-70",
+            "0001193125-26-436133/fact-62"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "06102253c1d6a01f991174813255cedbd822b090b6187d2ad76a1b2cf0e9a448",
+              "coefficient": 1
+            },
+            {
+              "input_id": "b366ededd71f68f9134e279df0da8fd54139b7b9fbba1cd4d62e5edc988d1f0e",
+              "coefficient": 1
+            },
+            {
+              "input_id": "4168e9b24ec4ccf0cf732314f32dc1b97234b1d7ffa39c74e974de912c672d62",
+              "coefficient": 1
+            },
+            {
+              "input_id": "d2e45a64c2f21c3856c6cade6e006be88b145d78e948f7e9c4059aa2f217264a",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "1022d1b2f0d28532a5aac4ad832f1a5d6f98856abaec35ccefabc488600cc836",
+      "role": "operating_income",
+      "period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "period_start": "2024-10-01",
+      "period_end": "2025-09-30",
+      "value": "135937000000",
+      "unit": "iso4217:USD",
+      "quality": "provisional",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "4bb9211ac99708d9e2040647060f37ea21f67f18404e1598cc9cdbc024bc1885",
+          "row_id": "operating_income",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2024-10-01",
+            "end": "2025-09-30",
+            "fiscal_year_start": "2024-07-01",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "135937000000",
+          "source_observation_ids": [
+            "0001193125-26-027207/fact-100",
+            "0001193125-26-191507/fact-101",
+            "0001193125-26-323660/fact-115",
+            "0001193125-26-191507/fact-103",
+            "0001193125-26-436133/fact-79"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "ad746a9a91281083e342592a183b05bd34f1db06881b2fc5da5736a7a5b21281",
+              "coefficient": 1
+            },
+            {
+              "input_id": "27efaa5d4aee3c5ead19c9cd0bc63f6e132bd7ff5180ebc0fe9c49dc5c91f9fe",
+              "coefficient": 1
+            },
+            {
+              "input_id": "3545a3e26a2da64574362392edf88bc653646dc8776cdfea53a901f78d5d86da",
+              "coefficient": 1
+            },
+            {
+              "input_id": "890d310653195ead58022a60fb71a185adb271b72de9fbf58f98216cbedc3773",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "62cbd9618b315c7e372a39a5d5e474db363be8c6daf61a4a97fb2f17f14001b1",
+      "role": "operating_income",
+      "period_id": "fiscal-ttm-v1:23f666262878ab483316c0f651f4ebd75e3cbbfb918411c810d7dd8c11aa0913",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "value": "142559000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "7f0019cc43ec17ec615f500b6474f91152b2844c0b80bd8e539492ea2c0e4b46",
+          "row_id": "operating_income",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "fiscal_year_start": "2024-07-01",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "142559000000",
+          "source_observation_ids": [
+            "0001193125-26-191507/fact-101",
+            "0001193125-26-323660/fact-115",
+            "0001193125-26-191507/fact-103",
+            "0001193125-26-436133/fact-79",
+            "0001193125-26-027207/fact-99"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "27efaa5d4aee3c5ead19c9cd0bc63f6e132bd7ff5180ebc0fe9c49dc5c91f9fe",
+              "coefficient": 1
+            },
+            {
+              "input_id": "3545a3e26a2da64574362392edf88bc653646dc8776cdfea53a901f78d5d86da",
+              "coefficient": 1
+            },
+            {
+              "input_id": "890d310653195ead58022a60fb71a185adb271b72de9fbf58f98216cbedc3773",
+              "coefficient": 1
+            },
+            {
+              "input_id": "30c18848894ae760d78012dd0c8403b12e1b83de420d18f7725f1fde84606d8b",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "e1793aa95c713d8579eaa81fdaa32d4cfab1f7fb8e6a4394365b212d4259f86d",
+      "role": "operating_income",
+      "period_id": "fiscal-ttm-v1:7c968fa15b42a550937b429ce4316bba62aacda348d6ab31d302f276bbcc6588",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": "148957000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "7e799ee456a5f8ba04655a9a29e994964e130a026a1b06ea2e2bc9c4d5334922",
+          "row_id": "operating_income",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2025-04-01",
+            "end": "2026-03-31",
+            "fiscal_year_start": "2024-07-01",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "148957000000",
+          "source_observation_ids": [
+            "0001193125-26-323660/fact-115",
+            "0001193125-26-191507/fact-103",
+            "0001193125-26-436133/fact-79",
+            "0001193125-26-027207/fact-99",
+            "0001193125-26-191507/fact-100"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "3545a3e26a2da64574362392edf88bc653646dc8776cdfea53a901f78d5d86da",
+              "coefficient": 1
+            },
+            {
+              "input_id": "890d310653195ead58022a60fb71a185adb271b72de9fbf58f98216cbedc3773",
+              "coefficient": 1
+            },
+            {
+              "input_id": "30c18848894ae760d78012dd0c8403b12e1b83de420d18f7725f1fde84606d8b",
+              "coefficient": 1
+            },
+            {
+              "input_id": "b156d45dd9c5d6521d2c6c454beaaa927dea8f56369a529bc8d2606576bb26d2",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "6572596dba696eceeaa221ca49f66f00956ec450ca4d3eb2b1d9c87c75dc9aa6",
+      "role": "operating_income",
+      "period_id": "fiscal-ttm-v1:4ff10c00c3c14a4c899ae6f600fb50c0a79e311db3a35e378da496cace2b1dee",
+      "period_start": "2025-07-01",
+      "period_end": "2026-06-30",
+      "value": "155237000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "0f47b776f080142569052f2e3632a00c0b8ccf22a7a897a068a0322a2f530456",
+          "row_id": "operating_income",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2025-07-01",
+            "end": "2026-06-30",
+            "fiscal_year_start": "2025-07-01",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "155237000000",
+          "source_observation_ids": [
+            "0001193125-26-436133/fact-79",
+            "0001193125-26-027207/fact-99",
+            "0001193125-26-191507/fact-100",
+            "0001193125-26-323660/fact-114",
+            "0001193125-26-191507/fact-102"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "890d310653195ead58022a60fb71a185adb271b72de9fbf58f98216cbedc3773",
+              "coefficient": 1
+            },
+            {
+              "input_id": "30c18848894ae760d78012dd0c8403b12e1b83de420d18f7725f1fde84606d8b",
+              "coefficient": 1
+            },
+            {
+              "input_id": "b156d45dd9c5d6521d2c6c454beaaa927dea8f56369a529bc8d2606576bb26d2",
+              "coefficient": 1
+            },
+            {
+              "input_id": "e70a72b02e5ed12eb20d131b9a8f850157955aa00a09ccf1508b5bce5194c4b7",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "0932f61030fa0b680a4f352354eac6bd6a1b1ae975f10cbaf6b7f31a8fc389ec",
+      "role": "operating_income",
+      "period_id": "fiscal-ttm-v1:7037763209bebfaf442dac78818ce379435a08303482a75a62326b5ccac80c26",
+      "period_start": "2025-10-01",
+      "period_end": "2026-09-30",
+      "value": "163191000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "4aa11a3f8b521afadae2c7ed2037c06a3e06c07036ab21a02bda728fc9768da4",
+          "row_id": "operating_income",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2025-10-01",
+            "end": "2026-09-30",
+            "fiscal_year_start": "2025-07-01",
+            "fiscal_year": 2027,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "163191000000",
+          "source_observation_ids": [
+            "0001193125-26-027207/fact-99",
+            "0001193125-26-191507/fact-100",
+            "0001193125-26-323660/fact-114",
+            "0001193125-26-191507/fact-102",
+            "0001193125-26-436133/fact-78"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "30c18848894ae760d78012dd0c8403b12e1b83de420d18f7725f1fde84606d8b",
+              "coefficient": 1
+            },
+            {
+              "input_id": "b156d45dd9c5d6521d2c6c454beaaa927dea8f56369a529bc8d2606576bb26d2",
+              "coefficient": 1
+            },
+            {
+              "input_id": "e70a72b02e5ed12eb20d131b9a8f850157955aa00a09ccf1508b5bce5194c4b7",
+              "coefficient": 1
+            },
+            {
+              "input_id": "8c54f19a7a6a36acd363cc0885856cbc6c1eec6fbbc983d5cf55550481ad9ace",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "bf28062fbad0bae9dcdec5bc8c7613899798da453914019a0ae69a4d12c864b6",
+      "role": "net_income",
+      "period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "period_start": "2024-10-01",
+      "period_end": "2025-09-30",
+      "value": "104912000000",
+      "unit": "iso4217:USD",
+      "quality": "provisional",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "d7299cea69296c09d2b4869734f6e70a23afdcb2bd4c3751b06f7be2a515c99d",
+          "row_id": "net_income",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2024-10-01",
+            "end": "2025-09-30",
+            "fiscal_year_start": "2024-07-01",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "104912000000",
+          "source_observation_ids": [
+            "0001193125-26-027207/fact-116",
+            "0001193125-26-191507/fact-117",
+            "0001193125-26-323660/fact-127",
+            "0001193125-26-191507/fact-119",
+            "0001193125-26-436133/fact-87"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "6de24fe5709ca3fa6f6b12be78bef3206c253c255a77bca0bfae584fb3aa6e20",
+              "coefficient": 1
+            },
+            {
+              "input_id": "6f21f159e6a42f66479af9fa0fac3f8cda6f2a91192ba2d29f5f2a9e99c8b91e",
+              "coefficient": 1
+            },
+            {
+              "input_id": "052cca4ff60efd6f11f68f9c22a6894f71ae5e0875de81fe21cd493a336062c0",
+              "coefficient": 1
+            },
+            {
+              "input_id": "540e0f853b7d7f02e562dc48b1bd52917adb2a1a5a96b925a1f959cb74c8760b",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "c0a576a799d169774e6686bbcf28544a35596e7df200f181e8d5c697c87b6e31",
+      "role": "net_income",
+      "period_id": "fiscal-ttm-v1:23f666262878ab483316c0f651f4ebd75e3cbbfb918411c810d7dd8c11aa0913",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "value": "119262000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "9a1851dc818e5c2fbacb6ce0c467743768156e70c3851a2611fe97d2db44be6d",
+          "row_id": "net_income",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "fiscal_year_start": "2024-07-01",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "119262000000",
+          "source_observation_ids": [
+            "0001193125-26-191507/fact-117",
+            "0001193125-26-323660/fact-127",
+            "0001193125-26-191507/fact-119",
+            "0001193125-26-436133/fact-87",
+            "0001193125-26-027207/fact-115"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "6f21f159e6a42f66479af9fa0fac3f8cda6f2a91192ba2d29f5f2a9e99c8b91e",
+              "coefficient": 1
+            },
+            {
+              "input_id": "052cca4ff60efd6f11f68f9c22a6894f71ae5e0875de81fe21cd493a336062c0",
+              "coefficient": 1
+            },
+            {
+              "input_id": "540e0f853b7d7f02e562dc48b1bd52917adb2a1a5a96b925a1f959cb74c8760b",
+              "coefficient": 1
+            },
+            {
+              "input_id": "b5a7559173b2cbdd516e070a0437d60caee63f6f8bfe7c1d359883de4ce077c6",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "e6fe9fa56868f32e06cfa1b1f112f9f0fd38f1e9812ce86b18e60d69b56a9211",
+      "role": "net_income",
+      "period_id": "fiscal-ttm-v1:7c968fa15b42a550937b429ce4316bba62aacda348d6ab31d302f276bbcc6588",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": "125216000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "d489fcf6b970e174020dc66984e9ac4c53bbe517754f23a13afec7b3fe61bcc0",
+          "row_id": "net_income",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2025-04-01",
+            "end": "2026-03-31",
+            "fiscal_year_start": "2024-07-01",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "125216000000",
+          "source_observation_ids": [
+            "0001193125-26-323660/fact-127",
+            "0001193125-26-191507/fact-119",
+            "0001193125-26-436133/fact-87",
+            "0001193125-26-027207/fact-115",
+            "0001193125-26-191507/fact-116"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "052cca4ff60efd6f11f68f9c22a6894f71ae5e0875de81fe21cd493a336062c0",
+              "coefficient": 1
+            },
+            {
+              "input_id": "540e0f853b7d7f02e562dc48b1bd52917adb2a1a5a96b925a1f959cb74c8760b",
+              "coefficient": 1
+            },
+            {
+              "input_id": "b5a7559173b2cbdd516e070a0437d60caee63f6f8bfe7c1d359883de4ce077c6",
+              "coefficient": 1
+            },
+            {
+              "input_id": "6e4a5ea82c15edaafb9bea3c4b79166cf15449dafb34b4bc7d41286a989cf8f8",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "98166a323077b4553b43a0d0ab263f6c59f61d1a8f285a45b9216c487cdd138a",
+      "role": "net_income",
+      "period_id": "fiscal-ttm-v1:4ff10c00c3c14a4c899ae6f600fb50c0a79e311db3a35e378da496cace2b1dee",
+      "period_start": "2025-07-01",
+      "period_end": "2026-06-30",
+      "value": "133749000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "af977d333e0a495964aaca1d6d1b2be2f5f48af615c37c4e25155234c3cf4dfb",
+          "row_id": "net_income",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2025-07-01",
+            "end": "2026-06-30",
+            "fiscal_year_start": "2025-07-01",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "133749000000",
+          "source_observation_ids": [
+            "0001193125-26-436133/fact-87",
+            "0001193125-26-027207/fact-115",
+            "0001193125-26-191507/fact-116",
+            "0001193125-26-323660/fact-126",
+            "0001193125-26-191507/fact-118"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "540e0f853b7d7f02e562dc48b1bd52917adb2a1a5a96b925a1f959cb74c8760b",
+              "coefficient": 1
+            },
+            {
+              "input_id": "b5a7559173b2cbdd516e070a0437d60caee63f6f8bfe7c1d359883de4ce077c6",
+              "coefficient": 1
+            },
+            {
+              "input_id": "6e4a5ea82c15edaafb9bea3c4b79166cf15449dafb34b4bc7d41286a989cf8f8",
+              "coefficient": 1
+            },
+            {
+              "input_id": "a8c597a52da691c5966c4e345deed59996ff2597a8b6222b1c1fea44190efb57",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "89faa6a7d94bafd8048f5700ced9a6e85d2f3f0f2e4c007926a9cdccf26ee3df",
+      "role": "net_income",
+      "period_id": "fiscal-ttm-v1:7037763209bebfaf442dac78818ce379435a08303482a75a62326b5ccac80c26",
+      "period_start": "2025-10-01",
+      "period_end": "2026-09-30",
+      "value": "142631000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "6ecdbb93bfe389975f96e4b944fef41b1d53718bd245d5cee823195bead877fc",
+          "row_id": "net_income",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2025-10-01",
+            "end": "2026-09-30",
+            "fiscal_year_start": "2025-07-01",
+            "fiscal_year": 2027,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "142631000000",
+          "source_observation_ids": [
+            "0001193125-26-027207/fact-115",
+            "0001193125-26-191507/fact-116",
+            "0001193125-26-323660/fact-126",
+            "0001193125-26-191507/fact-118",
+            "0001193125-26-436133/fact-86"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "b5a7559173b2cbdd516e070a0437d60caee63f6f8bfe7c1d359883de4ce077c6",
+              "coefficient": 1
+            },
+            {
+              "input_id": "6e4a5ea82c15edaafb9bea3c4b79166cf15449dafb34b4bc7d41286a989cf8f8",
+              "coefficient": 1
+            },
+            {
+              "input_id": "a8c597a52da691c5966c4e345deed59996ff2597a8b6222b1c1fea44190efb57",
+              "coefficient": 1
+            },
+            {
+              "input_id": "ec0aaad4839da53d276ef8771086aebcb959bc6608161d5dc0f33babe7dd9770",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "4ce15c971422b858527f35ae3c9aaf6031c9eb1d3b190b490b85494acf79abf1",
+      "role": "current_assets",
+      "period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "period_start": null,
+      "period_end": "2025-09-30",
+      "value": "189066000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "1d9e0d9a8f8931d2fed98fe87ef596d74cac0a6ef68e1cb39b1995cb43e03585",
+          "row_id": "current_assets",
+          "frequency": "ttm",
+          "period": {
+            "kind": "instant",
+            "instant": "2025-09-30",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM"
+          },
+          "availability": "reported",
+          "value": "189066000000",
+          "source_observation_ids": [
+            "0001193125-25-256321/fact-122"
+          ],
+          "verification_observation_ids": [],
+          "formula": "same_end_balance_sheet_instant",
+          "input_edges": [
+            {
+              "input_id": "c326ddeb8313483ab00fada8b0db123d66e77dd55fa7ca3759aabed78033048e",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "961f2779abd713a6cee037ce1fb86b6bd263fb05ef7a539375e272cbbc8984de",
+      "role": "current_assets",
+      "period_id": "fiscal-ttm-v1:23f666262878ab483316c0f651f4ebd75e3cbbfb918411c810d7dd8c11aa0913",
+      "period_start": null,
+      "period_end": "2025-12-31",
+      "value": "180190000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "07ea8aed85296bf04f3d51b10973b01cd2ae952f1e9815069e85e23b9287bbab",
+          "row_id": "current_assets",
+          "frequency": "ttm",
+          "period": {
+            "kind": "instant",
+            "instant": "2025-12-31",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM"
+          },
+          "availability": "reported",
+          "value": "180190000000",
+          "source_observation_ids": [
+            "0001193125-26-027207/fact-173"
+          ],
+          "verification_observation_ids": [],
+          "formula": "same_end_balance_sheet_instant",
+          "input_edges": [
+            {
+              "input_id": "2173efc3001ad623e698aef6670019769e800beb5491915b87ce22e37aa8f4c6",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "307b5cab15f170d6c35fb837b807716e553fbfd07cdf8e96eb8e4bb07b97be2a",
+      "role": "current_assets",
+      "period_id": "fiscal-ttm-v1:7c968fa15b42a550937b429ce4316bba62aacda348d6ab31d302f276bbcc6588",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": "175329000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "08d2aaf3b00730bf26ef679af20b36d339feb72ba79b56e00c0703cbf77933f5",
+          "row_id": "current_assets",
+          "frequency": "ttm",
+          "period": {
+            "kind": "instant",
+            "instant": "2026-03-31",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM"
+          },
+          "availability": "reported",
+          "value": "175329000000",
+          "source_observation_ids": [
+            "0001193125-26-191507/fact-174"
+          ],
+          "verification_observation_ids": [],
+          "formula": "same_end_balance_sheet_instant",
+          "input_edges": [
+            {
+              "input_id": "fbd02d5ec1b86d7ede831fb78ff899fe15f51f24f14529111823d379cbeb0295",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "b908e96704a528e80a805d4e1f828f530b25aa0ec5d10d959f7be63f1b257f89",
+      "role": "current_assets",
+      "period_id": "fiscal-ttm-v1:4ff10c00c3c14a4c899ae6f600fb50c0a79e311db3a35e378da496cace2b1dee",
+      "period_start": null,
+      "period_end": "2026-06-30",
+      "value": "207710000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "d99614cf0d815bfdedd0adc6d5713faaaf9005832bde6c22ff39cd441e174595",
+          "row_id": "current_assets",
+          "frequency": "ttm",
+          "period": {
+            "kind": "instant",
+            "instant": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM"
+          },
+          "availability": "reported",
+          "value": "207710000000",
+          "source_observation_ids": [
+            "0001193125-26-436133/fact-123"
+          ],
+          "verification_observation_ids": [],
+          "formula": "same_end_balance_sheet_instant",
+          "input_edges": [
+            {
+              "input_id": "69807ef97926af43ae262255c9129fa45d44f46b27a16627628508bf0896f4ea",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "db49c96e1f21f4bdd83527f9cad5a78a6232d87b3a2638a72839193136b568f2",
+      "role": "current_assets",
+      "period_id": "fiscal-ttm-v1:7037763209bebfaf442dac78818ce379435a08303482a75a62326b5ccac80c26",
+      "period_start": null,
+      "period_end": "2026-09-30",
+      "value": "186137000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "db5eff72911c377685ef6a0f46dd32dd6a867c081b4120d42504a0ae15241af2",
+          "row_id": "current_assets",
+          "frequency": "ttm",
+          "period": {
+            "kind": "instant",
+            "instant": "2026-09-30",
+            "fiscal_year": 2027,
+            "fiscal_period": "TTM"
+          },
+          "availability": "reported",
+          "value": "186137000000",
+          "source_observation_ids": [
+            "0001193125-26-436133/fact-122"
+          ],
+          "verification_observation_ids": [],
+          "formula": "same_end_balance_sheet_instant",
+          "input_edges": [
+            {
+              "input_id": "520a8ea6dd04449ee7a5662e3af38d035e9187dc5e6998f77c5d5474bfaa982e",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "e67f3e5e73613df5c16bf8571acad04f89ce5805d1492cca3807dbd3e8c362ad",
+      "role": "current_liabilities",
+      "period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "period_start": null,
+      "period_end": "2025-09-30",
+      "value": "134996000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "d8debf83a1de4d709aa15630d378927e9a2df66252472608ef1f3f10164230d6",
+          "row_id": "current_liabilities",
+          "frequency": "ttm",
+          "period": {
+            "kind": "instant",
+            "instant": "2025-09-30",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM"
+          },
+          "availability": "reported",
+          "value": "134996000000",
+          "source_observation_ids": [
+            "0001193125-25-256321/fact-152"
+          ],
+          "verification_observation_ids": [],
+          "formula": "same_end_balance_sheet_instant",
+          "input_edges": [
+            {
+              "input_id": "b25a93e309ad0928b40aa55cb146ce8bb229a4258aacf02dc4707c015b8cdf3a",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "22dc65bcbbc430972d1bfdcea19de88364c3acf9483761c774ad520655baac9f",
+      "role": "current_liabilities",
+      "period_id": "fiscal-ttm-v1:23f666262878ab483316c0f651f4ebd75e3cbbfb918411c810d7dd8c11aa0913",
+      "period_start": null,
+      "period_end": "2025-12-31",
+      "value": "130005000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "22f1de3425998a25f49feced775a1ca644e9d64d45b3527c0f6cae5a044e3050",
+          "row_id": "current_liabilities",
+          "frequency": "ttm",
+          "period": {
+            "kind": "instant",
+            "instant": "2025-12-31",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM"
+          },
+          "availability": "reported",
+          "value": "130005000000",
+          "source_observation_ids": [
+            "0001193125-26-027207/fact-203"
+          ],
+          "verification_observation_ids": [],
+          "formula": "same_end_balance_sheet_instant",
+          "input_edges": [
+            {
+              "input_id": "31da62472bf5d59d985df293db120cefaab11ea3f1d5cd259edc8d578b400d79",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "bd0adf0f1a5398f628c5c47f32878f8a4200137f915c2c2f7fa3f55b3138e6a1",
+      "role": "current_liabilities",
+      "period_id": "fiscal-ttm-v1:7c968fa15b42a550937b429ce4316bba62aacda348d6ab31d302f276bbcc6588",
+      "period_start": null,
+      "period_end": "2026-03-31",
+      "value": "136661000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "86a8fbf772567b64c2017eea36f2daa699ad55e799a1c9da42d2cf1b278ccda7",
+          "row_id": "current_liabilities",
+          "frequency": "ttm",
+          "period": {
+            "kind": "instant",
+            "instant": "2026-03-31",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM"
+          },
+          "availability": "reported",
+          "value": "136661000000",
+          "source_observation_ids": [
+            "0001193125-26-191507/fact-204"
+          ],
+          "verification_observation_ids": [],
+          "formula": "same_end_balance_sheet_instant",
+          "input_edges": [
+            {
+              "input_id": "ac248ca748dd2f0aafa315904fb3d1d6b983a2bc305873e62d6cb3c5eafa77ba",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "ee7f6db348d4493305e0fd6d9eacc9276fe9ebccf50045ab0346aa390be03c25",
+      "role": "current_liabilities",
+      "period_id": "fiscal-ttm-v1:4ff10c00c3c14a4c899ae6f600fb50c0a79e311db3a35e378da496cace2b1dee",
+      "period_start": null,
+      "period_end": "2026-06-30",
+      "value": "168825000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "777bf215fb5200935f03a4a4250032a2e022f8fe63a78f878e30c7092e56e3c3",
+          "row_id": "current_liabilities",
+          "frequency": "ttm",
+          "period": {
+            "kind": "instant",
+            "instant": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM"
+          },
+          "availability": "reported",
+          "value": "168825000000",
+          "source_observation_ids": [
+            "0001193125-26-436133/fact-153"
+          ],
+          "verification_observation_ids": [],
+          "formula": "same_end_balance_sheet_instant",
+          "input_edges": [
+            {
+              "input_id": "7e69a63a67212418a4b68d4da071c2d2eeab997aa31b04973b31b8c52349b8e0",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "c633e80c261312e476bc4cef866bdbadc45db4ed068b4e7f8ffbb437dc4f218c",
+      "role": "current_liabilities",
+      "period_id": "fiscal-ttm-v1:7037763209bebfaf442dac78818ce379435a08303482a75a62326b5ccac80c26",
+      "period_start": null,
+      "period_end": "2026-09-30",
+      "value": "151968000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "ac8ebe007edf4c88b06f31deba2c131c3f233562db43d77ac9690fc850108066",
+          "row_id": "current_liabilities",
+          "frequency": "ttm",
+          "period": {
+            "kind": "instant",
+            "instant": "2026-09-30",
+            "fiscal_year": 2027,
+            "fiscal_period": "TTM"
+          },
+          "availability": "reported",
+          "value": "151968000000",
+          "source_observation_ids": [
+            "0001193125-26-436133/fact-152"
+          ],
+          "verification_observation_ids": [],
+          "formula": "same_end_balance_sheet_instant",
+          "input_edges": [
+            {
+              "input_id": "5929c913b6e8b31b246601f6380c084458c553e297f63f7165e011468a939fbf",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "b1e940fcdec8409ab597864ce6b80fcccafcb536f0f84a5389c8d634699cce86",
+      "role": "operating_cash_flow",
+      "period_id": "fiscal-ttm-v1:a88498d9432cc5c5a92aee50c555a2965da778c5d623b88b901f57896b05cf83",
+      "period_start": "2024-10-01",
+      "period_end": "2025-09-30",
+      "value": "147039000000",
+      "unit": "iso4217:USD",
+      "quality": "provisional",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "e8ea928d8ba9e815d4928a4faa9e7a8d486842c45f9f6232dc4cc1b98ae26f21",
+          "row_id": "operating_cash_flow",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2024-10-01",
+            "end": "2025-09-30",
+            "fiscal_year_start": "2024-07-01",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "147039000000",
+          "source_observation_ids": [
+            "0001193125-26-027207/fact-292",
+            "0001193125-26-191507/fact-293",
+            "0001193125-26-323660/fact-278",
+            "0001193125-26-191507/fact-295",
+            "0001193125-26-436133/fact-213"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "b9a70ceabacb9a6ff6814994065f6d1d7feeaf02c994048a65304f11de33d9ac",
+              "coefficient": 1
+            },
+            {
+              "input_id": "69eebc52be95a89e16c7d6c99f558a4b7b46f32a90a6b90095a77eaeb8c70768",
+              "coefficient": 1
+            },
+            {
+              "input_id": "cf86428bb56fda69d02817b76b0f34baec007b1ae27ec85420a49c54127c61fe",
+              "coefficient": 1
+            },
+            {
+              "input_id": "e97811eba502eb3af6fdfdff0eb347e722aff1589366caf9d7519a299462a231",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "1a60da1296cd78af86e08fc57ba005350a8dea1d3601c4725371207ca81433e0",
+      "role": "operating_cash_flow",
+      "period_id": "fiscal-ttm-v1:23f666262878ab483316c0f651f4ebd75e3cbbfb918411c810d7dd8c11aa0913",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "value": "160506000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "a6a5fa4ed43d41b491b7c59e5c87cf3aec88de37afc0cdac90128fb1357e8784",
+          "row_id": "operating_cash_flow",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "fiscal_year_start": "2024-07-01",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "160506000000",
+          "source_observation_ids": [
+            "0001193125-26-191507/fact-293",
+            "0001193125-26-323660/fact-278",
+            "0001193125-26-191507/fact-295",
+            "0001193125-26-436133/fact-213",
+            "0001193125-26-027207/fact-291"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "69eebc52be95a89e16c7d6c99f558a4b7b46f32a90a6b90095a77eaeb8c70768",
+              "coefficient": 1
+            },
+            {
+              "input_id": "cf86428bb56fda69d02817b76b0f34baec007b1ae27ec85420a49c54127c61fe",
+              "coefficient": 1
+            },
+            {
+              "input_id": "e97811eba502eb3af6fdfdff0eb347e722aff1589366caf9d7519a299462a231",
+              "coefficient": 1
+            },
+            {
+              "input_id": "cb43caab5df1f16dd738a65c71902202505573eef603965cc8561429a675b9b1",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "6fc1d15191006671426c77fb51f4f5e2b785b97cf4b698f0e6c098caaf3a32bf",
+      "role": "operating_cash_flow",
+      "period_id": "fiscal-ttm-v1:7c968fa15b42a550937b429ce4316bba62aacda348d6ab31d302f276bbcc6588",
+      "period_start": "2025-04-01",
+      "period_end": "2026-03-31",
+      "value": "170141000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "80d68527728d60dda7a4f1e7ffa91ec7277791f7d93d6fbcd71f6151a45277ab",
+          "row_id": "operating_cash_flow",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2025-04-01",
+            "end": "2026-03-31",
+            "fiscal_year_start": "2024-07-01",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "170141000000",
+          "source_observation_ids": [
+            "0001193125-26-323660/fact-278",
+            "0001193125-26-191507/fact-295",
+            "0001193125-26-436133/fact-213",
+            "0001193125-26-027207/fact-291",
+            "0001193125-26-191507/fact-292"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "cf86428bb56fda69d02817b76b0f34baec007b1ae27ec85420a49c54127c61fe",
+              "coefficient": 1
+            },
+            {
+              "input_id": "e97811eba502eb3af6fdfdff0eb347e722aff1589366caf9d7519a299462a231",
+              "coefficient": 1
+            },
+            {
+              "input_id": "cb43caab5df1f16dd738a65c71902202505573eef603965cc8561429a675b9b1",
+              "coefficient": 1
+            },
+            {
+              "input_id": "2d375b18529d818107dc1b724435e7f30eb20a8829a85914dffd425bd183672d",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "8655a46510a3b8a18900946225966b06a9efbdeb5ca18d349f5d087691c28f69",
+      "role": "operating_cash_flow",
+      "period_id": "fiscal-ttm-v1:4ff10c00c3c14a4c899ae6f600fb50c0a79e311db3a35e378da496cace2b1dee",
+      "period_start": "2025-07-01",
+      "period_end": "2026-06-30",
+      "value": "182935000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "2113ac8c3afee5bb14b9eacb8f1d8eeffe69a43132d1ec579aa31e61b94cb841",
+          "row_id": "operating_cash_flow",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2025-07-01",
+            "end": "2026-06-30",
+            "fiscal_year_start": "2025-07-01",
+            "fiscal_year": 2026,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "182935000000",
+          "source_observation_ids": [
+            "0001193125-26-436133/fact-213",
+            "0001193125-26-027207/fact-291",
+            "0001193125-26-191507/fact-292",
+            "0001193125-26-323660/fact-277",
+            "0001193125-26-191507/fact-294"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "e97811eba502eb3af6fdfdff0eb347e722aff1589366caf9d7519a299462a231",
+              "coefficient": 1
+            },
+            {
+              "input_id": "cb43caab5df1f16dd738a65c71902202505573eef603965cc8561429a675b9b1",
+              "coefficient": 1
+            },
+            {
+              "input_id": "2d375b18529d818107dc1b724435e7f30eb20a8829a85914dffd425bd183672d",
+              "coefficient": 1
+            },
+            {
+              "input_id": "60ce3d61e4035dcfe380b4ba5390fb11056e048f7a7562938bcc5b42abe9ce81",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    },
+    {
+      "status": "available",
+      "input_id": "16e8747e1db0976531f73802d8ad3d9fcef930324fe350fc40a04af9c80d7f4c",
+      "role": "operating_cash_flow",
+      "period_id": "fiscal-ttm-v1:7037763209bebfaf442dac78818ce379435a08303482a75a62326b5ccac80c26",
+      "period_start": "2025-10-01",
+      "period_end": "2026-09-30",
+      "value": "195878000000",
+      "unit": "iso4217:USD",
+      "quality": "verified",
+      "evidence_excerpt": {
+        "kind": "fiscal_node",
+        "node": {
+          "node_id": "fda089bb001a588870b1a3e26a043083f2fd48a4e7f24c183384bf6fd0b27d66",
+          "row_id": "operating_cash_flow",
+          "frequency": "ttm",
+          "period": {
+            "kind": "duration",
+            "start": "2025-10-01",
+            "end": "2026-09-30",
+            "fiscal_year_start": "2025-07-01",
+            "fiscal_year": 2027,
+            "fiscal_period": "TTM",
+            "inclusive_days": 365
+          },
+          "availability": "derived",
+          "value": "195878000000",
+          "source_observation_ids": [
+            "0001193125-26-027207/fact-291",
+            "0001193125-26-191507/fact-292",
+            "0001193125-26-323660/fact-277",
+            "0001193125-26-191507/fact-294",
+            "0001193125-26-436133/fact-212"
+          ],
+          "verification_observation_ids": [],
+          "formula": "sum_four_contiguous_quarters",
+          "input_edges": [
+            {
+              "input_id": "cb43caab5df1f16dd738a65c71902202505573eef603965cc8561429a675b9b1",
+              "coefficient": 1
+            },
+            {
+              "input_id": "2d375b18529d818107dc1b724435e7f30eb20a8829a85914dffd425bd183672d",
+              "coefficient": 1
+            },
+            {
+              "input_id": "60ce3d61e4035dcfe380b4ba5390fb11056e048f7a7562938bcc5b42abe9ce81",
+              "coefficient": 1
+            },
+            {
+              "input_id": "80ed4c638dd9a7d83b012260f60fc6b5ff5e842b69577faf33f2ea8d4f9ca63b",
+              "coefficient": 1
+            }
+          ],
+          "source_binding_digest": "b0feb71ac39ad515c6d68f0e5e24d394101e6d09552b975f1f828ff3e913f2e8",
+          "policy_id": "us-gaap-nonfinancial-quarter-ttm-v1",
+          "executable_digest": "ec5dfc9742fcc14be360423b05a45a42e9415459c85cb2ad78ddf735ab069626"
+        }
+      }
+    }
+  ],
+  "fiscal_observation_excerpts": [
+    {
+      "observation_id": "0001193125-25-256321/fact-122",
+      "source_artifact_id": "fiscal-original-validation-retained:301b7c63aeba388e962989e71b137fe13430b0b93fbe8054c68542cb29b8c20a",
+      "accession_number": "0001193125-25-256321",
+      "concept": "us-gaap:AssetsCurrent",
+      "source_locator": {
+        "primary_document_sha256": "19bff665c255515267928569d48609521f38a9b9789152c3f71983e9821feeb2",
+        "context_id": "C_702d7112-353d-4e4b-9c3c-bfe248b383b4",
+        "fact_index": 122,
+        "table_index": 8,
+        "row_index": 18
+      },
+      "value": "189066000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_instant",
+        "instant": "2025-09-30"
+      },
+      "available_at": "2025-10-29T20:10:48Z"
+    },
+    {
+      "observation_id": "0001193125-25-256321/fact-152",
+      "source_artifact_id": "fiscal-original-validation-retained:301b7c63aeba388e962989e71b137fe13430b0b93fbe8054c68542cb29b8c20a",
+      "accession_number": "0001193125-25-256321",
+      "concept": "us-gaap:LiabilitiesCurrent",
+      "source_locator": {
+        "primary_document_sha256": "19bff665c255515267928569d48609521f38a9b9789152c3f71983e9821feeb2",
+        "context_id": "C_702d7112-353d-4e4b-9c3c-bfe248b383b4",
+        "fact_index": 152,
+        "table_index": 8,
+        "row_index": 40
+      },
+      "value": "134996000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_instant",
+        "instant": "2025-09-30"
+      },
+      "available_at": "2025-10-29T20:10:48Z"
+    },
+    {
+      "observation_id": "0001193125-26-027207/fact-67",
+      "source_artifact_id": "fiscal-original-validation-retained:4f33f19d6dc0c25443c57c4e53d8a7ee415776dbacc6b3691134830bb146d1bb",
+      "accession_number": "0001193125-26-027207",
+      "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+      "source_locator": {
+        "primary_document_sha256": "9d2c9f29e3d6e1e09bea0ef9bf7414f4879717013fe394a8797870326551c3a4",
+        "context_id": "C_0641e570-0e18-4add-8c73-cc64b54d1f88",
+        "fact_index": 67,
+        "table_index": 6,
+        "row_index": 11
+      },
+      "value": "81273000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2025-10-01",
+          "end": "2025-12-31",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "Q2",
+          "inclusive_days": 92
+        },
+        "applicability": "quarter"
+      },
+      "available_at": "2026-01-28T21:07:34Z"
+    },
+    {
+      "observation_id": "0001193125-26-027207/fact-68",
+      "source_artifact_id": "fiscal-original-validation-retained:4f33f19d6dc0c25443c57c4e53d8a7ee415776dbacc6b3691134830bb146d1bb",
+      "accession_number": "0001193125-26-027207",
+      "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+      "source_locator": {
+        "primary_document_sha256": "9d2c9f29e3d6e1e09bea0ef9bf7414f4879717013fe394a8797870326551c3a4",
+        "context_id": "C_abf579a3-0068-4ea4-b89d-699347bc7fbb",
+        "fact_index": 68,
+        "table_index": 6,
+        "row_index": 11
+      },
+      "value": "69632000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2024-10-01",
+          "end": "2024-12-31",
+          "fiscal_year_start": "2024-07-01",
+          "fiscal_year": 2025,
+          "fiscal_period": "Q2",
+          "inclusive_days": 92
+        },
+        "applicability": "quarter"
+      },
+      "available_at": "2026-01-28T21:07:34Z"
+    },
+    {
+      "observation_id": "0001193125-26-027207/fact-99",
+      "source_artifact_id": "fiscal-original-validation-retained:4f33f19d6dc0c25443c57c4e53d8a7ee415776dbacc6b3691134830bb146d1bb",
+      "accession_number": "0001193125-26-027207",
+      "concept": "us-gaap:OperatingIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "9d2c9f29e3d6e1e09bea0ef9bf7414f4879717013fe394a8797870326551c3a4",
+        "context_id": "C_0641e570-0e18-4add-8c73-cc64b54d1f88",
+        "fact_index": 99,
+        "table_index": 6,
+        "row_index": 28
+      },
+      "value": "38275000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2025-10-01",
+          "end": "2025-12-31",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "Q2",
+          "inclusive_days": 92
+        },
+        "applicability": "quarter"
+      },
+      "available_at": "2026-01-28T21:07:34Z"
+    },
+    {
+      "observation_id": "0001193125-26-027207/fact-100",
+      "source_artifact_id": "fiscal-original-validation-retained:4f33f19d6dc0c25443c57c4e53d8a7ee415776dbacc6b3691134830bb146d1bb",
+      "accession_number": "0001193125-26-027207",
+      "concept": "us-gaap:OperatingIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "9d2c9f29e3d6e1e09bea0ef9bf7414f4879717013fe394a8797870326551c3a4",
+        "context_id": "C_abf579a3-0068-4ea4-b89d-699347bc7fbb",
+        "fact_index": 100,
+        "table_index": 6,
+        "row_index": 28
+      },
+      "value": "31653000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2024-10-01",
+          "end": "2024-12-31",
+          "fiscal_year_start": "2024-07-01",
+          "fiscal_year": 2025,
+          "fiscal_period": "Q2",
+          "inclusive_days": 92
+        },
+        "applicability": "quarter"
+      },
+      "available_at": "2026-01-28T21:07:34Z"
+    },
+    {
+      "observation_id": "0001193125-26-027207/fact-115",
+      "source_artifact_id": "fiscal-original-validation-retained:4f33f19d6dc0c25443c57c4e53d8a7ee415776dbacc6b3691134830bb146d1bb",
+      "accession_number": "0001193125-26-027207",
+      "concept": "us-gaap:NetIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "9d2c9f29e3d6e1e09bea0ef9bf7414f4879717013fe394a8797870326551c3a4",
+        "context_id": "C_0641e570-0e18-4add-8c73-cc64b54d1f88",
+        "fact_index": 115,
+        "table_index": 6,
+        "row_index": 36
+      },
+      "value": "38458000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2025-10-01",
+          "end": "2025-12-31",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "Q2",
+          "inclusive_days": 92
+        },
+        "applicability": "quarter"
+      },
+      "available_at": "2026-01-28T21:07:34Z"
+    },
+    {
+      "observation_id": "0001193125-26-027207/fact-116",
+      "source_artifact_id": "fiscal-original-validation-retained:4f33f19d6dc0c25443c57c4e53d8a7ee415776dbacc6b3691134830bb146d1bb",
+      "accession_number": "0001193125-26-027207",
+      "concept": "us-gaap:NetIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "9d2c9f29e3d6e1e09bea0ef9bf7414f4879717013fe394a8797870326551c3a4",
+        "context_id": "C_abf579a3-0068-4ea4-b89d-699347bc7fbb",
+        "fact_index": 116,
+        "table_index": 6,
+        "row_index": 36
+      },
+      "value": "24108000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2024-10-01",
+          "end": "2024-12-31",
+          "fiscal_year_start": "2024-07-01",
+          "fiscal_year": 2025,
+          "fiscal_period": "Q2",
+          "inclusive_days": 92
+        },
+        "applicability": "quarter"
+      },
+      "available_at": "2026-01-28T21:07:34Z"
+    },
+    {
+      "observation_id": "0001193125-26-027207/fact-291",
+      "source_artifact_id": "fiscal-original-validation-retained:4f33f19d6dc0c25443c57c4e53d8a7ee415776dbacc6b3691134830bb146d1bb",
+      "accession_number": "0001193125-26-027207",
+      "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+      "source_locator": {
+        "primary_document_sha256": "9d2c9f29e3d6e1e09bea0ef9bf7414f4879717013fe394a8797870326551c3a4",
+        "context_id": "C_0641e570-0e18-4add-8c73-cc64b54d1f88",
+        "fact_index": 291,
+        "table_index": 9,
+        "row_index": 25
+      },
+      "value": "35758000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2025-10-01",
+          "end": "2025-12-31",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "Q2",
+          "inclusive_days": 92
+        },
+        "applicability": "quarter"
+      },
+      "available_at": "2026-01-28T21:07:34Z"
+    },
+    {
+      "observation_id": "0001193125-26-027207/fact-292",
+      "source_artifact_id": "fiscal-original-validation-retained:4f33f19d6dc0c25443c57c4e53d8a7ee415776dbacc6b3691134830bb146d1bb",
+      "accession_number": "0001193125-26-027207",
+      "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+      "source_locator": {
+        "primary_document_sha256": "9d2c9f29e3d6e1e09bea0ef9bf7414f4879717013fe394a8797870326551c3a4",
+        "context_id": "C_abf579a3-0068-4ea4-b89d-699347bc7fbb",
+        "fact_index": 292,
+        "table_index": 9,
+        "row_index": 25
+      },
+      "value": "22291000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2024-10-01",
+          "end": "2024-12-31",
+          "fiscal_year_start": "2024-07-01",
+          "fiscal_year": 2025,
+          "fiscal_period": "Q2",
+          "inclusive_days": 92
+        },
+        "applicability": "quarter"
+      },
+      "available_at": "2026-01-28T21:07:34Z"
+    },
+    {
+      "observation_id": "0001193125-26-027207/fact-173",
+      "source_artifact_id": "fiscal-original-validation-retained:4f33f19d6dc0c25443c57c4e53d8a7ee415776dbacc6b3691134830bb146d1bb",
+      "accession_number": "0001193125-26-027207",
+      "concept": "us-gaap:AssetsCurrent",
+      "source_locator": {
+        "primary_document_sha256": "9d2c9f29e3d6e1e09bea0ef9bf7414f4879717013fe394a8797870326551c3a4",
+        "context_id": "C_828aab29-8a9e-4356-9a85-1a9c5d43e0f0",
+        "fact_index": 173,
+        "table_index": 8,
+        "row_index": 18
+      },
+      "value": "180190000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_instant",
+        "instant": "2025-12-31"
+      },
+      "available_at": "2026-01-28T21:07:34Z"
+    },
+    {
+      "observation_id": "0001193125-26-027207/fact-203",
+      "source_artifact_id": "fiscal-original-validation-retained:4f33f19d6dc0c25443c57c4e53d8a7ee415776dbacc6b3691134830bb146d1bb",
+      "accession_number": "0001193125-26-027207",
+      "concept": "us-gaap:LiabilitiesCurrent",
+      "source_locator": {
+        "primary_document_sha256": "9d2c9f29e3d6e1e09bea0ef9bf7414f4879717013fe394a8797870326551c3a4",
+        "context_id": "C_828aab29-8a9e-4356-9a85-1a9c5d43e0f0",
+        "fact_index": 203,
+        "table_index": 8,
+        "row_index": 40
+      },
+      "value": "130005000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_instant",
+        "instant": "2025-12-31"
+      },
+      "available_at": "2026-01-28T21:07:34Z"
+    },
+    {
+      "observation_id": "0001193125-26-191507/fact-68",
+      "source_artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "accession_number": "0001193125-26-191507",
+      "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+      "source_locator": {
+        "primary_document_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b",
+        "context_id": "C_c2ccc5b0-c925-4f23-934c-ae4c5790d1f6",
+        "fact_index": 68,
+        "table_index": 6,
+        "row_index": 11
+      },
+      "value": "82886000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2026-01-01",
+          "end": "2026-03-31",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "Q3",
+          "inclusive_days": 90
+        },
+        "applicability": "quarter"
+      },
+      "available_at": "2026-04-29T20:06:24Z"
+    },
+    {
+      "observation_id": "0001193125-26-191507/fact-69",
+      "source_artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "accession_number": "0001193125-26-191507",
+      "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+      "source_locator": {
+        "primary_document_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b",
+        "context_id": "C_a562144f-ae22-48e1-bf50-6ab7684810df",
+        "fact_index": 69,
+        "table_index": 6,
+        "row_index": 11
+      },
+      "value": "70066000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2025-01-01",
+          "end": "2025-03-31",
+          "fiscal_year_start": "2024-07-01",
+          "fiscal_year": 2025,
+          "fiscal_period": "Q3",
+          "inclusive_days": 90
+        },
+        "applicability": "quarter"
+      },
+      "available_at": "2026-04-29T20:06:24Z"
+    },
+    {
+      "observation_id": "0001193125-26-191507/fact-70",
+      "source_artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "accession_number": "0001193125-26-191507",
+      "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+      "source_locator": {
+        "primary_document_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b",
+        "context_id": "C_febdcaf2-b495-4375-a7e2-d8c584325fc8",
+        "fact_index": 70,
+        "table_index": 6,
+        "row_index": 11
+      },
+      "value": "241832000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_ytd",
+        "period": {
+          "kind": "duration",
+          "start": "2025-07-01",
+          "end": "2026-03-31",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "Q3",
+          "inclusive_days": 274
+        }
+      },
+      "available_at": "2026-04-29T20:06:24Z"
+    },
+    {
+      "observation_id": "0001193125-26-191507/fact-71",
+      "source_artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "accession_number": "0001193125-26-191507",
+      "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+      "source_locator": {
+        "primary_document_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b",
+        "context_id": "C_aba640f0-e68d-483a-91d3-04cd50ffa4d7",
+        "fact_index": 71,
+        "table_index": 6,
+        "row_index": 11
+      },
+      "value": "205283000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_ytd",
+        "period": {
+          "kind": "duration",
+          "start": "2024-07-01",
+          "end": "2025-03-31",
+          "fiscal_year_start": "2024-07-01",
+          "fiscal_year": 2025,
+          "fiscal_period": "Q3",
+          "inclusive_days": 274
+        }
+      },
+      "available_at": "2026-04-29T20:06:24Z"
+    },
+    {
+      "observation_id": "0001193125-26-191507/fact-100",
+      "source_artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "accession_number": "0001193125-26-191507",
+      "concept": "us-gaap:OperatingIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b",
+        "context_id": "C_c2ccc5b0-c925-4f23-934c-ae4c5790d1f6",
+        "fact_index": 100,
+        "table_index": 6,
+        "row_index": 28
+      },
+      "value": "38398000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2026-01-01",
+          "end": "2026-03-31",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "Q3",
+          "inclusive_days": 90
+        },
+        "applicability": "quarter"
+      },
+      "available_at": "2026-04-29T20:06:24Z"
+    },
+    {
+      "observation_id": "0001193125-26-191507/fact-101",
+      "source_artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "accession_number": "0001193125-26-191507",
+      "concept": "us-gaap:OperatingIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b",
+        "context_id": "C_a562144f-ae22-48e1-bf50-6ab7684810df",
+        "fact_index": 101,
+        "table_index": 6,
+        "row_index": 28
+      },
+      "value": "32000000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2025-01-01",
+          "end": "2025-03-31",
+          "fiscal_year_start": "2024-07-01",
+          "fiscal_year": 2025,
+          "fiscal_period": "Q3",
+          "inclusive_days": 90
+        },
+        "applicability": "quarter"
+      },
+      "available_at": "2026-04-29T20:06:24Z"
+    },
+    {
+      "observation_id": "0001193125-26-191507/fact-102",
+      "source_artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "accession_number": "0001193125-26-191507",
+      "concept": "us-gaap:OperatingIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b",
+        "context_id": "C_febdcaf2-b495-4375-a7e2-d8c584325fc8",
+        "fact_index": 102,
+        "table_index": 6,
+        "row_index": 28
+      },
+      "value": "114634000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_ytd",
+        "period": {
+          "kind": "duration",
+          "start": "2025-07-01",
+          "end": "2026-03-31",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "Q3",
+          "inclusive_days": 274
+        }
+      },
+      "available_at": "2026-04-29T20:06:24Z"
+    },
+    {
+      "observation_id": "0001193125-26-191507/fact-103",
+      "source_artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "accession_number": "0001193125-26-191507",
+      "concept": "us-gaap:OperatingIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b",
+        "context_id": "C_aba640f0-e68d-483a-91d3-04cd50ffa4d7",
+        "fact_index": 103,
+        "table_index": 6,
+        "row_index": 28
+      },
+      "value": "94205000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_ytd",
+        "period": {
+          "kind": "duration",
+          "start": "2024-07-01",
+          "end": "2025-03-31",
+          "fiscal_year_start": "2024-07-01",
+          "fiscal_year": 2025,
+          "fiscal_period": "Q3",
+          "inclusive_days": 274
+        }
+      },
+      "available_at": "2026-04-29T20:06:24Z"
+    },
+    {
+      "observation_id": "0001193125-26-191507/fact-116",
+      "source_artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "accession_number": "0001193125-26-191507",
+      "concept": "us-gaap:NetIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b",
+        "context_id": "C_c2ccc5b0-c925-4f23-934c-ae4c5790d1f6",
+        "fact_index": 116,
+        "table_index": 6,
+        "row_index": 36
+      },
+      "value": "31778000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2026-01-01",
+          "end": "2026-03-31",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "Q3",
+          "inclusive_days": 90
+        },
+        "applicability": "quarter"
+      },
+      "available_at": "2026-04-29T20:06:24Z"
+    },
+    {
+      "observation_id": "0001193125-26-191507/fact-117",
+      "source_artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "accession_number": "0001193125-26-191507",
+      "concept": "us-gaap:NetIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b",
+        "context_id": "C_a562144f-ae22-48e1-bf50-6ab7684810df",
+        "fact_index": 117,
+        "table_index": 6,
+        "row_index": 36
+      },
+      "value": "25824000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2025-01-01",
+          "end": "2025-03-31",
+          "fiscal_year_start": "2024-07-01",
+          "fiscal_year": 2025,
+          "fiscal_period": "Q3",
+          "inclusive_days": 90
+        },
+        "applicability": "quarter"
+      },
+      "available_at": "2026-04-29T20:06:24Z"
+    },
+    {
+      "observation_id": "0001193125-26-191507/fact-118",
+      "source_artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "accession_number": "0001193125-26-191507",
+      "concept": "us-gaap:NetIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b",
+        "context_id": "C_febdcaf2-b495-4375-a7e2-d8c584325fc8",
+        "fact_index": 118,
+        "table_index": 6,
+        "row_index": 36
+      },
+      "value": "97983000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_ytd",
+        "period": {
+          "kind": "duration",
+          "start": "2025-07-01",
+          "end": "2026-03-31",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "Q3",
+          "inclusive_days": 274
+        }
+      },
+      "available_at": "2026-04-29T20:06:24Z"
+    },
+    {
+      "observation_id": "0001193125-26-191507/fact-119",
+      "source_artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "accession_number": "0001193125-26-191507",
+      "concept": "us-gaap:NetIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b",
+        "context_id": "C_aba640f0-e68d-483a-91d3-04cd50ffa4d7",
+        "fact_index": 119,
+        "table_index": 6,
+        "row_index": 36
+      },
+      "value": "74599000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_ytd",
+        "period": {
+          "kind": "duration",
+          "start": "2024-07-01",
+          "end": "2025-03-31",
+          "fiscal_year_start": "2024-07-01",
+          "fiscal_year": 2025,
+          "fiscal_period": "Q3",
+          "inclusive_days": 274
+        }
+      },
+      "available_at": "2026-04-29T20:06:24Z"
+    },
+    {
+      "observation_id": "0001193125-26-191507/fact-292",
+      "source_artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "accession_number": "0001193125-26-191507",
+      "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+      "source_locator": {
+        "primary_document_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b",
+        "context_id": "C_c2ccc5b0-c925-4f23-934c-ae4c5790d1f6",
+        "fact_index": 292,
+        "table_index": 9,
+        "row_index": 25
+      },
+      "value": "46679000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2026-01-01",
+          "end": "2026-03-31",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "Q3",
+          "inclusive_days": 90
+        },
+        "applicability": "quarter"
+      },
+      "available_at": "2026-04-29T20:06:24Z"
+    },
+    {
+      "observation_id": "0001193125-26-191507/fact-293",
+      "source_artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "accession_number": "0001193125-26-191507",
+      "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+      "source_locator": {
+        "primary_document_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b",
+        "context_id": "C_a562144f-ae22-48e1-bf50-6ab7684810df",
+        "fact_index": 293,
+        "table_index": 9,
+        "row_index": 25
+      },
+      "value": "37044000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2025-01-01",
+          "end": "2025-03-31",
+          "fiscal_year_start": "2024-07-01",
+          "fiscal_year": 2025,
+          "fiscal_period": "Q3",
+          "inclusive_days": 90
+        },
+        "applicability": "quarter"
+      },
+      "available_at": "2026-04-29T20:06:24Z"
+    },
+    {
+      "observation_id": "0001193125-26-191507/fact-294",
+      "source_artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "accession_number": "0001193125-26-191507",
+      "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+      "source_locator": {
+        "primary_document_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b",
+        "context_id": "C_febdcaf2-b495-4375-a7e2-d8c584325fc8",
+        "fact_index": 294,
+        "table_index": 9,
+        "row_index": 25
+      },
+      "value": "127494000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_ytd",
+        "period": {
+          "kind": "duration",
+          "start": "2025-07-01",
+          "end": "2026-03-31",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "Q3",
+          "inclusive_days": 274
+        }
+      },
+      "available_at": "2026-04-29T20:06:24Z"
+    },
+    {
+      "observation_id": "0001193125-26-191507/fact-295",
+      "source_artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "accession_number": "0001193125-26-191507",
+      "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+      "source_locator": {
+        "primary_document_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b",
+        "context_id": "C_aba640f0-e68d-483a-91d3-04cd50ffa4d7",
+        "fact_index": 295,
+        "table_index": 9,
+        "row_index": 25
+      },
+      "value": "93515000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_ytd",
+        "period": {
+          "kind": "duration",
+          "start": "2024-07-01",
+          "end": "2025-03-31",
+          "fiscal_year_start": "2024-07-01",
+          "fiscal_year": 2025,
+          "fiscal_period": "Q3",
+          "inclusive_days": 274
+        }
+      },
+      "available_at": "2026-04-29T20:06:24Z"
+    },
+    {
+      "observation_id": "0001193125-26-191507/fact-174",
+      "source_artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "accession_number": "0001193125-26-191507",
+      "concept": "us-gaap:AssetsCurrent",
+      "source_locator": {
+        "primary_document_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b",
+        "context_id": "C_eef9b0c3-cb22-498c-8a40-a6d3fe2cfb8d",
+        "fact_index": 174,
+        "table_index": 8,
+        "row_index": 18
+      },
+      "value": "175329000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_instant",
+        "instant": "2026-03-31"
+      },
+      "available_at": "2026-04-29T20:06:24Z"
+    },
+    {
+      "observation_id": "0001193125-26-191507/fact-204",
+      "source_artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+      "accession_number": "0001193125-26-191507",
+      "concept": "us-gaap:LiabilitiesCurrent",
+      "source_locator": {
+        "primary_document_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b",
+        "context_id": "C_eef9b0c3-cb22-498c-8a40-a6d3fe2cfb8d",
+        "fact_index": 204,
+        "table_index": 8,
+        "row_index": 40
+      },
+      "value": "136661000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_instant",
+        "instant": "2026-03-31"
+      },
+      "available_at": "2026-04-29T20:06:24Z"
+    },
+    {
+      "observation_id": "0001193125-26-323660/fact-90",
+      "source_artifact_id": "fiscal-original-validation-retained:9c10901416c615340bf33056d20eb44a8566882cf4f521c3b915d6ad81874d28",
+      "accession_number": "0001193125-26-323660",
+      "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+      "source_locator": {
+        "primary_document_sha256": "4561138eb81082fd06a693e6a2036eeae14e321d0c75a77aee5c28f1d4dc6d1d",
+        "context_id": "C_29985a27-1d12-4b7e-9a06-156523f6e71e",
+        "fact_index": 90,
+        "table_index": 24,
+        "row_index": 11
+      },
+      "value": "331839000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_fiscal_year",
+        "period": {
+          "kind": "duration",
+          "start": "2025-07-01",
+          "end": "2026-06-30",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "FY",
+          "inclusive_days": 365
+        }
+      },
+      "available_at": "2026-07-29T20:08:01Z"
+    },
+    {
+      "observation_id": "0001193125-26-323660/fact-91",
+      "source_artifact_id": "fiscal-original-validation-retained:9c10901416c615340bf33056d20eb44a8566882cf4f521c3b915d6ad81874d28",
+      "accession_number": "0001193125-26-323660",
+      "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+      "source_locator": {
+        "primary_document_sha256": "4561138eb81082fd06a693e6a2036eeae14e321d0c75a77aee5c28f1d4dc6d1d",
+        "context_id": "C_7575f467-7692-4974-a3da-f27e7e8e1c47",
+        "fact_index": 91,
+        "table_index": 24,
+        "row_index": 11
+      },
+      "value": "281724000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_fiscal_year",
+        "period": {
+          "kind": "duration",
+          "start": "2024-07-01",
+          "end": "2025-06-30",
+          "fiscal_year_start": "2024-07-01",
+          "fiscal_year": 2025,
+          "fiscal_period": "FY",
+          "inclusive_days": 365
+        }
+      },
+      "available_at": "2026-07-29T20:08:01Z"
+    },
+    {
+      "observation_id": "0001193125-26-323660/fact-114",
+      "source_artifact_id": "fiscal-original-validation-retained:9c10901416c615340bf33056d20eb44a8566882cf4f521c3b915d6ad81874d28",
+      "accession_number": "0001193125-26-323660",
+      "concept": "us-gaap:OperatingIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "4561138eb81082fd06a693e6a2036eeae14e321d0c75a77aee5c28f1d4dc6d1d",
+        "context_id": "C_29985a27-1d12-4b7e-9a06-156523f6e71e",
+        "fact_index": 114,
+        "table_index": 24,
+        "row_index": 28
+      },
+      "value": "155237000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_fiscal_year",
+        "period": {
+          "kind": "duration",
+          "start": "2025-07-01",
+          "end": "2026-06-30",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "FY",
+          "inclusive_days": 365
+        }
+      },
+      "available_at": "2026-07-29T20:08:01Z"
+    },
+    {
+      "observation_id": "0001193125-26-323660/fact-115",
+      "source_artifact_id": "fiscal-original-validation-retained:9c10901416c615340bf33056d20eb44a8566882cf4f521c3b915d6ad81874d28",
+      "accession_number": "0001193125-26-323660",
+      "concept": "us-gaap:OperatingIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "4561138eb81082fd06a693e6a2036eeae14e321d0c75a77aee5c28f1d4dc6d1d",
+        "context_id": "C_7575f467-7692-4974-a3da-f27e7e8e1c47",
+        "fact_index": 115,
+        "table_index": 24,
+        "row_index": 28
+      },
+      "value": "128528000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_fiscal_year",
+        "period": {
+          "kind": "duration",
+          "start": "2024-07-01",
+          "end": "2025-06-30",
+          "fiscal_year_start": "2024-07-01",
+          "fiscal_year": 2025,
+          "fiscal_period": "FY",
+          "inclusive_days": 365
+        }
+      },
+      "available_at": "2026-07-29T20:08:01Z"
+    },
+    {
+      "observation_id": "0001193125-26-323660/fact-126",
+      "source_artifact_id": "fiscal-original-validation-retained:9c10901416c615340bf33056d20eb44a8566882cf4f521c3b915d6ad81874d28",
+      "accession_number": "0001193125-26-323660",
+      "concept": "us-gaap:NetIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "4561138eb81082fd06a693e6a2036eeae14e321d0c75a77aee5c28f1d4dc6d1d",
+        "context_id": "C_29985a27-1d12-4b7e-9a06-156523f6e71e",
+        "fact_index": 126,
+        "table_index": 24,
+        "row_index": 36
+      },
+      "value": "133749000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_fiscal_year",
+        "period": {
+          "kind": "duration",
+          "start": "2025-07-01",
+          "end": "2026-06-30",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "FY",
+          "inclusive_days": 365
+        }
+      },
+      "available_at": "2026-07-29T20:08:01Z"
+    },
+    {
+      "observation_id": "0001193125-26-323660/fact-127",
+      "source_artifact_id": "fiscal-original-validation-retained:9c10901416c615340bf33056d20eb44a8566882cf4f521c3b915d6ad81874d28",
+      "accession_number": "0001193125-26-323660",
+      "concept": "us-gaap:NetIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "4561138eb81082fd06a693e6a2036eeae14e321d0c75a77aee5c28f1d4dc6d1d",
+        "context_id": "C_7575f467-7692-4974-a3da-f27e7e8e1c47",
+        "fact_index": 127,
+        "table_index": 24,
+        "row_index": 36
+      },
+      "value": "101832000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_fiscal_year",
+        "period": {
+          "kind": "duration",
+          "start": "2024-07-01",
+          "end": "2025-06-30",
+          "fiscal_year_start": "2024-07-01",
+          "fiscal_year": 2025,
+          "fiscal_period": "FY",
+          "inclusive_days": 365
+        }
+      },
+      "available_at": "2026-07-29T20:08:01Z"
+    },
+    {
+      "observation_id": "0001193125-26-323660/fact-277",
+      "source_artifact_id": "fiscal-original-validation-retained:9c10901416c615340bf33056d20eb44a8566882cf4f521c3b915d6ad81874d28",
+      "accession_number": "0001193125-26-323660",
+      "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+      "source_locator": {
+        "primary_document_sha256": "4561138eb81082fd06a693e6a2036eeae14e321d0c75a77aee5c28f1d4dc6d1d",
+        "context_id": "C_29985a27-1d12-4b7e-9a06-156523f6e71e",
+        "fact_index": 277,
+        "table_index": 27,
+        "row_index": 25
+      },
+      "value": "182935000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_fiscal_year",
+        "period": {
+          "kind": "duration",
+          "start": "2025-07-01",
+          "end": "2026-06-30",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "FY",
+          "inclusive_days": 365
+        }
+      },
+      "available_at": "2026-07-29T20:08:01Z"
+    },
+    {
+      "observation_id": "0001193125-26-323660/fact-278",
+      "source_artifact_id": "fiscal-original-validation-retained:9c10901416c615340bf33056d20eb44a8566882cf4f521c3b915d6ad81874d28",
+      "accession_number": "0001193125-26-323660",
+      "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+      "source_locator": {
+        "primary_document_sha256": "4561138eb81082fd06a693e6a2036eeae14e321d0c75a77aee5c28f1d4dc6d1d",
+        "context_id": "C_7575f467-7692-4974-a3da-f27e7e8e1c47",
+        "fact_index": 278,
+        "table_index": 27,
+        "row_index": 25
+      },
+      "value": "136162000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_fiscal_year",
+        "period": {
+          "kind": "duration",
+          "start": "2024-07-01",
+          "end": "2025-06-30",
+          "fiscal_year_start": "2024-07-01",
+          "fiscal_year": 2025,
+          "fiscal_period": "FY",
+          "inclusive_days": 365
+        }
+      },
+      "available_at": "2026-07-29T20:08:01Z"
+    },
+    {
+      "observation_id": "0001193125-26-436133/fact-62",
+      "source_artifact_id": "fiscal-original-validation-retained:8a6da9cf7d8c7c620e64354ee1abadfc2157130516527a94236e5a9e287a7c7a",
+      "accession_number": "0001193125-26-436133",
+      "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+      "source_locator": {
+        "primary_document_sha256": "e530a22591acd938ab6b0ce65fa1f7f97eaf72e246250f819ce1a336f2d84e8e",
+        "context_id": "C_4ca01806-c4cd-49d2-87c6-16fd7f17ad5d",
+        "fact_index": 62,
+        "table_index": 6,
+        "row_index": 11
+      },
+      "value": "92279000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2026-07-01",
+          "end": "2026-09-30",
+          "fiscal_year_start": "2026-07-01",
+          "fiscal_year": 2027,
+          "fiscal_period": "Q1",
+          "inclusive_days": 92
+        },
+        "applicability": "quarter_and_ytd"
+      },
+      "available_at": "2026-10-28T20:07:39Z"
+    },
+    {
+      "observation_id": "0001193125-26-436133/fact-63",
+      "source_artifact_id": "fiscal-original-validation-retained:8a6da9cf7d8c7c620e64354ee1abadfc2157130516527a94236e5a9e287a7c7a",
+      "accession_number": "0001193125-26-436133",
+      "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+      "source_locator": {
+        "primary_document_sha256": "e530a22591acd938ab6b0ce65fa1f7f97eaf72e246250f819ce1a336f2d84e8e",
+        "context_id": "C_3e98baf2-1fc5-4f5b-9b8c-c6e2e1dea677",
+        "fact_index": 63,
+        "table_index": 6,
+        "row_index": 11
+      },
+      "value": "77673000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2025-07-01",
+          "end": "2025-09-30",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "Q1",
+          "inclusive_days": 92
+        },
+        "applicability": "quarter_and_ytd"
+      },
+      "available_at": "2026-10-28T20:07:39Z"
+    },
+    {
+      "observation_id": "0001193125-26-436133/fact-78",
+      "source_artifact_id": "fiscal-original-validation-retained:8a6da9cf7d8c7c620e64354ee1abadfc2157130516527a94236e5a9e287a7c7a",
+      "accession_number": "0001193125-26-436133",
+      "concept": "us-gaap:OperatingIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "e530a22591acd938ab6b0ce65fa1f7f97eaf72e246250f819ce1a336f2d84e8e",
+        "context_id": "C_4ca01806-c4cd-49d2-87c6-16fd7f17ad5d",
+        "fact_index": 78,
+        "table_index": 6,
+        "row_index": 28
+      },
+      "value": "45915000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2026-07-01",
+          "end": "2026-09-30",
+          "fiscal_year_start": "2026-07-01",
+          "fiscal_year": 2027,
+          "fiscal_period": "Q1",
+          "inclusive_days": 92
+        },
+        "applicability": "quarter_and_ytd"
+      },
+      "available_at": "2026-10-28T20:07:39Z"
+    },
+    {
+      "observation_id": "0001193125-26-436133/fact-79",
+      "source_artifact_id": "fiscal-original-validation-retained:8a6da9cf7d8c7c620e64354ee1abadfc2157130516527a94236e5a9e287a7c7a",
+      "accession_number": "0001193125-26-436133",
+      "concept": "us-gaap:OperatingIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "e530a22591acd938ab6b0ce65fa1f7f97eaf72e246250f819ce1a336f2d84e8e",
+        "context_id": "C_3e98baf2-1fc5-4f5b-9b8c-c6e2e1dea677",
+        "fact_index": 79,
+        "table_index": 6,
+        "row_index": 28
+      },
+      "value": "37961000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2025-07-01",
+          "end": "2025-09-30",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "Q1",
+          "inclusive_days": 92
+        },
+        "applicability": "quarter_and_ytd"
+      },
+      "available_at": "2026-10-28T20:07:39Z"
+    },
+    {
+      "observation_id": "0001193125-26-436133/fact-86",
+      "source_artifact_id": "fiscal-original-validation-retained:8a6da9cf7d8c7c620e64354ee1abadfc2157130516527a94236e5a9e287a7c7a",
+      "accession_number": "0001193125-26-436133",
+      "concept": "us-gaap:NetIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "e530a22591acd938ab6b0ce65fa1f7f97eaf72e246250f819ce1a336f2d84e8e",
+        "context_id": "C_4ca01806-c4cd-49d2-87c6-16fd7f17ad5d",
+        "fact_index": 86,
+        "table_index": 6,
+        "row_index": 36
+      },
+      "value": "36629000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2026-07-01",
+          "end": "2026-09-30",
+          "fiscal_year_start": "2026-07-01",
+          "fiscal_year": 2027,
+          "fiscal_period": "Q1",
+          "inclusive_days": 92
+        },
+        "applicability": "quarter_and_ytd"
+      },
+      "available_at": "2026-10-28T20:07:39Z"
+    },
+    {
+      "observation_id": "0001193125-26-436133/fact-87",
+      "source_artifact_id": "fiscal-original-validation-retained:8a6da9cf7d8c7c620e64354ee1abadfc2157130516527a94236e5a9e287a7c7a",
+      "accession_number": "0001193125-26-436133",
+      "concept": "us-gaap:NetIncomeLoss",
+      "source_locator": {
+        "primary_document_sha256": "e530a22591acd938ab6b0ce65fa1f7f97eaf72e246250f819ce1a336f2d84e8e",
+        "context_id": "C_3e98baf2-1fc5-4f5b-9b8c-c6e2e1dea677",
+        "fact_index": 87,
+        "table_index": 6,
+        "row_index": 36
+      },
+      "value": "27747000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2025-07-01",
+          "end": "2025-09-30",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "Q1",
+          "inclusive_days": 92
+        },
+        "applicability": "quarter_and_ytd"
+      },
+      "available_at": "2026-10-28T20:07:39Z"
+    },
+    {
+      "observation_id": "0001193125-26-436133/fact-212",
+      "source_artifact_id": "fiscal-original-validation-retained:8a6da9cf7d8c7c620e64354ee1abadfc2157130516527a94236e5a9e287a7c7a",
+      "accession_number": "0001193125-26-436133",
+      "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+      "source_locator": {
+        "primary_document_sha256": "e530a22591acd938ab6b0ce65fa1f7f97eaf72e246250f819ce1a336f2d84e8e",
+        "context_id": "C_4ca01806-c4cd-49d2-87c6-16fd7f17ad5d",
+        "fact_index": 212,
+        "table_index": 9,
+        "row_index": 25
+      },
+      "value": "58000000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2026-07-01",
+          "end": "2026-09-30",
+          "fiscal_year_start": "2026-07-01",
+          "fiscal_year": 2027,
+          "fiscal_period": "Q1",
+          "inclusive_days": 92
+        },
+        "applicability": "quarter_and_ytd"
+      },
+      "available_at": "2026-10-28T20:07:39Z"
+    },
+    {
+      "observation_id": "0001193125-26-436133/fact-213",
+      "source_artifact_id": "fiscal-original-validation-retained:8a6da9cf7d8c7c620e64354ee1abadfc2157130516527a94236e5a9e287a7c7a",
+      "accession_number": "0001193125-26-436133",
+      "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+      "source_locator": {
+        "primary_document_sha256": "e530a22591acd938ab6b0ce65fa1f7f97eaf72e246250f819ce1a336f2d84e8e",
+        "context_id": "C_3e98baf2-1fc5-4f5b-9b8c-c6e2e1dea677",
+        "fact_index": 213,
+        "table_index": 9,
+        "row_index": 25
+      },
+      "value": "45057000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_quarter",
+        "period": {
+          "kind": "duration",
+          "start": "2025-07-01",
+          "end": "2025-09-30",
+          "fiscal_year_start": "2025-07-01",
+          "fiscal_year": 2026,
+          "fiscal_period": "Q1",
+          "inclusive_days": 92
+        },
+        "applicability": "quarter_and_ytd"
+      },
+      "available_at": "2026-10-28T20:07:39Z"
+    },
+    {
+      "observation_id": "0001193125-26-436133/fact-122",
+      "source_artifact_id": "fiscal-original-validation-retained:8a6da9cf7d8c7c620e64354ee1abadfc2157130516527a94236e5a9e287a7c7a",
+      "accession_number": "0001193125-26-436133",
+      "concept": "us-gaap:AssetsCurrent",
+      "source_locator": {
+        "primary_document_sha256": "e530a22591acd938ab6b0ce65fa1f7f97eaf72e246250f819ce1a336f2d84e8e",
+        "context_id": "C_10d1f015-3e04-4689-af72-3d5162e04743",
+        "fact_index": 122,
+        "table_index": 8,
+        "row_index": 18
+      },
+      "value": "186137000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_instant",
+        "instant": "2026-09-30"
+      },
+      "available_at": "2026-10-28T20:07:39Z"
+    },
+    {
+      "observation_id": "0001193125-26-436133/fact-123",
+      "source_artifact_id": "fiscal-original-validation-retained:8a6da9cf7d8c7c620e64354ee1abadfc2157130516527a94236e5a9e287a7c7a",
+      "accession_number": "0001193125-26-436133",
+      "concept": "us-gaap:AssetsCurrent",
+      "source_locator": {
+        "primary_document_sha256": "e530a22591acd938ab6b0ce65fa1f7f97eaf72e246250f819ce1a336f2d84e8e",
+        "context_id": "C_72599e7d-7c83-4892-a141-c19f71db785b",
+        "fact_index": 123,
+        "table_index": 8,
+        "row_index": 18
+      },
+      "value": "207710000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_instant",
+        "instant": "2026-06-30"
+      },
+      "available_at": "2026-10-28T20:07:39Z"
+    },
+    {
+      "observation_id": "0001193125-26-436133/fact-152",
+      "source_artifact_id": "fiscal-original-validation-retained:8a6da9cf7d8c7c620e64354ee1abadfc2157130516527a94236e5a9e287a7c7a",
+      "accession_number": "0001193125-26-436133",
+      "concept": "us-gaap:LiabilitiesCurrent",
+      "source_locator": {
+        "primary_document_sha256": "e530a22591acd938ab6b0ce65fa1f7f97eaf72e246250f819ce1a336f2d84e8e",
+        "context_id": "C_10d1f015-3e04-4689-af72-3d5162e04743",
+        "fact_index": 152,
+        "table_index": 8,
+        "row_index": 40
+      },
+      "value": "151968000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_instant",
+        "instant": "2026-09-30"
+      },
+      "available_at": "2026-10-28T20:07:39Z"
+    },
+    {
+      "observation_id": "0001193125-26-436133/fact-153",
+      "source_artifact_id": "fiscal-original-validation-retained:8a6da9cf7d8c7c620e64354ee1abadfc2157130516527a94236e5a9e287a7c7a",
+      "accession_number": "0001193125-26-436133",
+      "concept": "us-gaap:LiabilitiesCurrent",
+      "source_locator": {
+        "primary_document_sha256": "e530a22591acd938ab6b0ce65fa1f7f97eaf72e246250f819ce1a336f2d84e8e",
+        "context_id": "C_72599e7d-7c83-4892-a141-c19f71db785b",
+        "fact_index": 153,
+        "table_index": 8,
+        "row_index": 40
+      },
+      "value": "168825000000",
+      "unit": null,
+      "scale": 6,
+      "sign": null,
+      "decimals": -6,
+      "period": {
+        "kind": "reported_instant",
+        "instant": "2026-06-30"
+      },
+      "available_at": "2026-10-28T20:07:39Z"
+    }
+  ],
+  "fiscal_source_documents": [
+    {
+      "source_validation_ref": {
+        "artifact_id": "fiscal-original-validation-retained:301b7c63aeba388e962989e71b137fe13430b0b93fbe8054c68542cb29b8c20a",
+        "content_hash": "301b7c63aeba388e962989e71b137fe13430b0b93fbe8054c68542cb29b8c20a",
+        "media_type": "application/json",
+        "role": "fiscal-original-validation"
+      },
+      "source_document": {
+        "issuer_id": "0000789019",
+        "accession_number": "0001193125-25-256321",
+        "primary_document_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312525256321/msft-20250930.htm",
+        "primary_document_sha256": "f2aaa3775cf4dbcba527cf3c98d9a43f7abab92ae8f81c6b9eab26cb4aade532",
+        "archive_member_sha256": "19bff665c255515267928569d48609521f38a9b9789152c3f71983e9821feeb2"
+      }
+    },
+    {
+      "source_validation_ref": {
+        "artifact_id": "fiscal-original-validation-retained:4f33f19d6dc0c25443c57c4e53d8a7ee415776dbacc6b3691134830bb146d1bb",
+        "content_hash": "4f33f19d6dc0c25443c57c4e53d8a7ee415776dbacc6b3691134830bb146d1bb",
+        "media_type": "application/json",
+        "role": "fiscal-original-validation"
+      },
+      "source_document": {
+        "issuer_id": "0000789019",
+        "accession_number": "0001193125-26-027207",
+        "primary_document_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526027207/msft-20251231.htm",
+        "primary_document_sha256": "f564c6c9ceb66acf32af3839f15b394c945db271fc9e8f270873b05fd7c94251",
+        "archive_member_sha256": "9d2c9f29e3d6e1e09bea0ef9bf7414f4879717013fe394a8797870326551c3a4"
+      }
+    },
+    {
+      "source_validation_ref": {
+        "artifact_id": "fiscal-original-validation-retained:5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+        "content_hash": "5b021de7172dfaa90928a943677db7c5afdaffc855d4ca7d85286ddec7fe69c1",
+        "media_type": "application/json",
+        "role": "fiscal-original-validation"
+      },
+      "source_document": {
+        "issuer_id": "0000789019",
+        "accession_number": "0001193125-26-191507",
+        "primary_document_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526191507/msft-20260331.htm",
+        "primary_document_sha256": "173dfa15cd33e8725c01faf02378379b31459d3b5ca7950011e84fca66dc2250",
+        "archive_member_sha256": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b"
+      }
+    },
+    {
+      "source_validation_ref": {
+        "artifact_id": "fiscal-original-validation-retained:9c10901416c615340bf33056d20eb44a8566882cf4f521c3b915d6ad81874d28",
+        "content_hash": "9c10901416c615340bf33056d20eb44a8566882cf4f521c3b915d6ad81874d28",
+        "media_type": "application/json",
+        "role": "fiscal-original-validation"
+      },
+      "source_document": {
+        "issuer_id": "0000789019",
+        "accession_number": "0001193125-26-323660",
+        "primary_document_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+        "primary_document_sha256": "aef6ebd667a71628554ba05d2a2a1d57dcc74a38bd508222856e301918e3690c",
+        "archive_member_sha256": "4561138eb81082fd06a693e6a2036eeae14e321d0c75a77aee5c28f1d4dc6d1d"
+      }
+    },
+    {
+      "source_validation_ref": {
+        "artifact_id": "fiscal-original-validation-retained:8a6da9cf7d8c7c620e64354ee1abadfc2157130516527a94236e5a9e287a7c7a",
+        "content_hash": "8a6da9cf7d8c7c620e64354ee1abadfc2157130516527a94236e5a9e287a7c7a",
+        "media_type": "application/json",
+        "role": "fiscal-original-validation"
+      },
+      "source_document": {
+        "issuer_id": "0000789019",
+        "accession_number": "0001193125-26-436133",
+        "primary_document_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+        "primary_document_sha256": "81d792d19f5668ef111b9b3bf3d9622dba8027ce640433a1bbf6e3cda7f965a4",
+        "archive_member_sha256": "e530a22591acd938ab6b0ce65fa1f7f97eaf72e246250f819ce1a336f2d84e8e"
+      }
+    }
+  ],
+  "source_hashes_and_urls": [
+    {
+      "field": "archive_member_sha256",
+      "value": "19bff665c255515267928569d48609521f38a9b9789152c3f71983e9821feeb2"
+    },
+    {
+      "field": "archive_member_sha256",
+      "value": "2cd0f4525d084a198758721b7b25654cda741b62725bc45fa66e3883cbd2065d"
+    },
+    {
+      "field": "archive_member_sha256",
+      "value": "3b63f34ecf33818dde9b8cfcdbc9074399e4578e1b971a7832dbc5d9883cf501"
+    },
+    {
+      "field": "archive_member_sha256",
+      "value": "416b9b4d3b086eac5e67b4b6799bcab159f0092a2f87ff38e7b87f0fea993dea"
+    },
+    {
+      "field": "archive_member_sha256",
+      "value": "4561138eb81082fd06a693e6a2036eeae14e321d0c75a77aee5c28f1d4dc6d1d"
+    },
+    {
+      "field": "archive_member_sha256",
+      "value": "7475ad82dc11fc5e27bdbea995b44da0545778b966725ba42524953e4ac9ce2c"
+    },
+    {
+      "field": "archive_member_sha256",
+      "value": "9d2c9f29e3d6e1e09bea0ef9bf7414f4879717013fe394a8797870326551c3a4"
+    },
+    {
+      "field": "archive_member_sha256",
+      "value": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b"
+    },
+    {
+      "field": "archive_member_sha256",
+      "value": "e530a22591acd938ab6b0ce65fa1f7f97eaf72e246250f819ce1a336f2d84e8e"
+    },
+    {
+      "field": "primary_document_sha256",
+      "value": "173dfa15cd33e8725c01faf02378379b31459d3b5ca7950011e84fca66dc2250"
+    },
+    {
+      "field": "primary_document_sha256",
+      "value": "19bff665c255515267928569d48609521f38a9b9789152c3f71983e9821feeb2"
+    },
+    {
+      "field": "primary_document_sha256",
+      "value": "2cd0f4525d084a198758721b7b25654cda741b62725bc45fa66e3883cbd2065d"
+    },
+    {
+      "field": "primary_document_sha256",
+      "value": "3b63f34ecf33818dde9b8cfcdbc9074399e4578e1b971a7832dbc5d9883cf501"
+    },
+    {
+      "field": "primary_document_sha256",
+      "value": "416b9b4d3b086eac5e67b4b6799bcab159f0092a2f87ff38e7b87f0fea993dea"
+    },
+    {
+      "field": "primary_document_sha256",
+      "value": "4561138eb81082fd06a693e6a2036eeae14e321d0c75a77aee5c28f1d4dc6d1d"
+    },
+    {
+      "field": "primary_document_sha256",
+      "value": "7023a4cb9bc5bf1b2d91561b7258ebb9f2c9a63483d697cc0581342343034cae"
+    },
+    {
+      "field": "primary_document_sha256",
+      "value": "7475ad82dc11fc5e27bdbea995b44da0545778b966725ba42524953e4ac9ce2c"
+    },
+    {
+      "field": "primary_document_sha256",
+      "value": "81d792d19f5668ef111b9b3bf3d9622dba8027ce640433a1bbf6e3cda7f965a4"
+    },
+    {
+      "field": "primary_document_sha256",
+      "value": "9d2c9f29e3d6e1e09bea0ef9bf7414f4879717013fe394a8797870326551c3a4"
+    },
+    {
+      "field": "primary_document_sha256",
+      "value": "9fd6bf6c8254523d084021f689590947d5a0793228bc1036d7067b5a7e087b3b"
+    },
+    {
+      "field": "primary_document_sha256",
+      "value": "a76cfcfa2a12151397264bcf03526863726b2725ceccc272526480eeec06f82a"
+    },
+    {
+      "field": "primary_document_sha256",
+      "value": "aafb8a7c6bbbf46a63f0b91a97083bfedadf873a1c994aa88969674222a6390d"
+    },
+    {
+      "field": "primary_document_sha256",
+      "value": "aef6ebd667a71628554ba05d2a2a1d57dcc74a38bd508222856e301918e3690c"
+    },
+    {
+      "field": "primary_document_sha256",
+      "value": "b71ea148929e6491c96b4f35f098b8e992586534cbb5f740cdb176740b31e9b0"
+    },
+    {
+      "field": "primary_document_sha256",
+      "value": "e530a22591acd938ab6b0ce65fa1f7f97eaf72e246250f819ce1a336f2d84e8e"
+    },
+    {
+      "field": "primary_document_sha256",
+      "value": "f2aaa3775cf4dbcba527cf3c98d9a43f7abab92ae8f81c6b9eab26cb4aade532"
+    },
+    {
+      "field": "primary_document_sha256",
+      "value": "f564c6c9ceb66acf32af3839f15b394c945db271fc9e8f270873b05fd7c94251"
+    },
+    {
+      "field": "primary_document_url",
+      "value": "https://www.sec.gov/Archives/edgar/data/789019/000095017024118967/msft-20240930.htm"
+    },
+    {
+      "field": "primary_document_url",
+      "value": "https://www.sec.gov/Archives/edgar/data/789019/000095017025010491/msft-20241231.htm"
+    },
+    {
+      "field": "primary_document_url",
+      "value": "https://www.sec.gov/Archives/edgar/data/789019/000095017025061046/msft-20250331.htm"
+    },
+    {
+      "field": "primary_document_url",
+      "value": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm"
+    },
+    {
+      "field": "primary_document_url",
+      "value": "https://www.sec.gov/Archives/edgar/data/789019/000119312525256321/msft-20250930.htm"
+    },
+    {
+      "field": "primary_document_url",
+      "value": "https://www.sec.gov/Archives/edgar/data/789019/000119312526027207/msft-20251231.htm"
+    },
+    {
+      "field": "primary_document_url",
+      "value": "https://www.sec.gov/Archives/edgar/data/789019/000119312526191507/msft-20260331.htm"
+    },
+    {
+      "field": "primary_document_url",
+      "value": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+    },
+    {
+      "field": "primary_document_url",
+      "value": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm"
+    }
+  ],
+  "valuation_eligibility": "not_evaluated"
+}

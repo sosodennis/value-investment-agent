@@ -6,6 +6,7 @@ import catalogSchema from '@/types/generated/statement-catalog.schema.v2.json';
 import type { components } from '@/types/generated/api-contract';
 import { parseAnnualStatements } from './annual-statements';
 import { decimal } from './fundamental-parser-primitives';
+import { validateStatementHealth } from './health-metrics';
 
 type Contracts = components['schemas'];
 type SavedRead = Contracts['StatementReadArtifactV3'];
@@ -40,6 +41,7 @@ export function parseStatementRead(value: unknown, context = 'statement read'): 
     if (!validateRead(value)) throw shapeError(context, validateRead.errors);
     const saved = value;
     const { edition, read } = saved;
+    validateStatementHealth(saved, context);
     if (read.kind === 'annual') {
         const response = parseAnnualStatements(read.response, `${context}.annual`);
         if (response.data_release_manifest_digest !== edition.annual_manifest_digest || scopeKey(response.statements.scope) !== scopeKey(edition.scope)

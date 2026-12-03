@@ -78,6 +78,8 @@ export interface EvidenceSelection {
     archiveMemberHash?: string;
     sourceBindingDigest?: string;
     formulaVersion?: string;
+    healthPolicy?: string;
+    healthExecutableDigest?: string;
     evidenceLinks?: { id: string; label: string; relationship: string; coefficient?: -1 | 1 }[];
 }
 
@@ -282,6 +284,7 @@ function EvidenceDetail({ item, items, onSelect }: { item: EvidenceSelection; it
                     <EvidenceField label="Period" value={item.period} />
                     <EvidenceField label="Formula" value={item.formula} />
                     <EvidenceField label="Formula version" value={item.formulaVersion} />
+                    <EvidenceField label="Health policy" value={item.healthPolicy} />
                     <EvidenceField label="Reported raw text" value={item.rawText} />
                     <EvidenceField label="Reported sign" value={item.sign} />
                     <EvidenceField label="Reported decimals" value={item.decimals} />
@@ -326,6 +329,7 @@ function EvidenceDetail({ item, items, onSelect }: { item: EvidenceSelection; it
                     <EvidenceField label="Original automatic preparation digest" value={item.originalPreparationDigest} />
                     <EvidenceField label="Input digest" value={item.inputDigest} />
                     <EvidenceField label="Result hash" value={item.resultHash} />
+                    <EvidenceField label="Health executable digest" value={item.healthExecutableDigest} />
                     <EvidenceField label="Statement" value={item.statementId} />
                     <EvidenceField label="Statement cutoff" value={item.statementCutoff} />
                     <EvidenceField label="Statement release" value={item.statementRelease} />

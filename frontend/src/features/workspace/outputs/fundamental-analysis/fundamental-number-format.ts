@@ -2,7 +2,7 @@ import type { components } from '@/types/generated/api-contract';
 
 export type NumberSemantic =
     | { kind: 'money' | 'per-share'; currency: string }
-    | { kind: 'ratio' | 'beta' | 'shares' | 'count' | 'year' | 'percentage-points' | 'basis-points' }
+    | { kind: 'ratio' | 'multiple' | 'beta' | 'shares' | 'count' | 'year' | 'percentage-points' | 'basis-points' }
     | { kind: 'unclassified'; unit: string };
 
 export type ReportDatum =
@@ -113,7 +113,7 @@ export function formatReportNumber(raw: string, semantic: NumberSemantic, contex
     const isMoney = semantic.kind === 'money' || semantic.kind === 'per-share';
     const unit = context.includeUnit !== false;
     const prefix = isMoney && unit ? `${semantic.currency} ` : '';
-    const suffix = semantic.kind === 'ratio' ? '%' : semantic.kind === 'percentage-points' ? ' percentage points'
+    const suffix = semantic.kind === 'ratio' ? '%' : semantic.kind === 'multiple' ? '×' : semantic.kind === 'percentage-points' ? ' percentage points'
         : semantic.kind === 'basis-points' ? ' bps' : semantic.kind === 'shares' && unit ? ' shares'
             : semantic.kind === 'per-share' && unit ? ' / share' : '';
     const rateShift = semantic.kind === 'ratio' || semantic.kind === 'percentage-points' ? 2 : semantic.kind === 'basis-points' ? 4 : 0;

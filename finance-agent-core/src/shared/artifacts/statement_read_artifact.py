@@ -14,6 +14,11 @@ from src.shared.artifacts.fiscal_statement_contracts import (
     FiscalReadResultV2,
     fiscal_digest,
 )
+from src.shared.artifacts.health_metric_contracts import (
+    HealthBindingV1,
+    HealthMetricsV1,
+    HealthReadRequestV1,
+)
 
 StatementFrequency = Literal["annual", "quarter", "ttm"]
 
@@ -68,12 +73,43 @@ SavedStatementReadV3 = Annotated[
 ]
 
 
+class PublishedHealthAttachmentV1(StatementWorkspaceModel):
+    kind: Literal["published"] = "published"
+    result: HealthMetricsV1
+
+
+class MissingHealthAttachmentV1(StatementWorkspaceModel):
+    kind: Literal["not_published"] = "not_published"
+    code: Literal["HEALTH_PUBLICATION_NOT_CONFIGURED"] = (
+        "HEALTH_PUBLICATION_NOT_CONFIGURED"
+    )
+
+
+class FailedHealthAttachmentV1(StatementWorkspaceModel):
+    kind: Literal["failed"] = "failed"
+    code: str = Field(min_length=1)
+    message: str = Field(min_length=1)
+    retryable: bool
+
+
+HealthAttachmentV1 = Annotated[
+    PublishedHealthAttachmentV1 | MissingHealthAttachmentV1 | FailedHealthAttachmentV1,
+    Field(discriminator="kind"),
+]
+
+
 class StatementReadArtifactV3(StatementWorkspaceModel):
     contract_version: Literal["workspace.statement-read.v3"] = (
         "workspace.statement-read.v3"
     )
     edition: StatementEditionV2
     read: SavedStatementReadV3
+    health: HealthAttachmentV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    health_publications: tuple[HealthReadRequestV1, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
     @classmethod
     def from_annual(
@@ -115,7 +151,54 @@ class StatementReadArtifactV3(StatementWorkspaceModel):
             )
         if not matches:
             raise ValueError("statement read differs from its saved edition")
+        if isinstance(self.health, PublishedHealthAttachmentV1):
+            if self.health.result.binding != self.health_binding:
+                raise ValueError("health publication differs from its saved statements")
+        frequencies = [item.binding.frequency for item in self.health_publications]
+        if len(frequencies) != len(set(frequencies)):
+            raise ValueError("saved health publication frequencies must be unique")
+        for publication in self.health_publications:
+            binding = publication.binding
+            manifest = (
+                self.edition.annual_manifest_digest
+                if binding.frequency == "annual"
+                else self.edition.fiscal_manifest_digest
+            )
+            if (
+                binding.scope != self.edition.scope
+                or binding.cutoff_at != self.edition.cutoff_at
+                or binding.manifest_digest != manifest
+            ):
+                raise ValueError("saved health publication differs from its edition")
+        if (
+            isinstance(self.health, PublishedHealthAttachmentV1)
+            and self.health_publications
+        ):
+            if not any(
+                item.result_id == self.health.result.result_id
+                and item.binding == self.health.result.binding
+                for item in self.health_publications
+            ):
+                raise ValueError(
+                    "saved health result differs from its pinned publication"
+                )
         return self
+
+    @property
+    def health_binding(self) -> HealthBindingV1:
+        annual = isinstance(self.read, AnnualSavedReadV2)
+        return HealthBindingV1(
+            source_kind="annual_statement" if annual else "fiscal_statement",
+            manifest_digest=self.edition.annual_manifest_digest
+            if annual
+            else self.edition.fiscal_manifest_digest,
+            source_result_digest=self.read.response.statements.statement_id
+            if isinstance(self.read, AnnualSavedReadV2)
+            else self.read.result_digest,
+            scope=self.edition.scope,
+            cutoff_at=self.edition.cutoff_at,
+            frequency=self.frequency,
+        )
 
     @property
     def frequency(self) -> StatementFrequency:
