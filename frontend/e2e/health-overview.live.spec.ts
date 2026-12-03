@@ -8,7 +8,7 @@ import { projectFiscalStatements } from '../src/features/workspace/outputs/funda
 
 test.describe('Published financial health workspace', () => {
     test.skip(process.env.HEALTH_OVERVIEW_LIVE !== '1', 'Requires isolated app, real published health artifacts and private login.');
-    test.use({ baseURL: process.env.HEALTH_OVERVIEW_BASE_URL });
+    test.use({ baseURL: process.env.HEALTH_OVERVIEW_BASE_URL, actionTimeout: 15_000 });
     test.setTimeout(240_000);
 
     async function login(page: Page) {
@@ -111,7 +111,9 @@ test.describe('Published financial health workspace', () => {
             await page.setViewportSize({ width, height: 1000 });
             for (const theme of ['light', 'dark']) {
                 await page.emulateMedia({ colorScheme: theme === 'dark' ? 'dark' : 'light' });
+                await page.evaluate(() => localStorage.setItem('theme', 'system'));
                 await page.reload();
+                await expect(page.locator('html')).toHaveClass(new RegExp(theme));
                 await expect(page.getByRole('region', { name: 'Health metrics by actual period', exact: true })).toBeVisible();
                 const trigger = page.getByRole('region', { name: 'Health metrics by actual period', exact: true }).getByRole('button', { name: 'Inspect FCF · CFO minus cash PP&E CapEx · FY2024', exact: true });
                 await trigger.focus(); await trigger.press('Enter');
@@ -119,14 +121,29 @@ test.describe('Published financial health workspace', () => {
                 await expect(inspector.getByRole('heading', { name: 'FCF · CFO minus cash PP&E CapEx · FY2024', exact: true })).toBeVisible();
                 await expect(inspector.getByLabel('Original value · full precision')).toHaveValue('108807000000');
                 if (width < 1440) {
-                    await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
+                    await page.getByRole('dialog').getByRole('button', { name: 'Close evidence inspector', exact: true }).click();
                     await expect(trigger).toBeFocused();
                 }
                 expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
                 await page.screenshot({ path: info.outputPath(`health-${width}-${theme}.png`), fullPage: true });
             }
         }
+        const overview = page.getByRole('region', { name: 'Financial health overview', exact: true });
+        const before = await overview.boundingBox();
+        const separator = page.getByRole('separator', { name: 'Resize workspace panel' }).last();
+        await separator.focus();
+        for (let count = 0; count < 8; count++) await separator.press('ArrowLeft');
+        const after = await overview.boundingBox();
+        if (!before || !after) throw new Error('Actual report geometry required');
+        expect(after.width).toBeLessThan(before.width);
+        await overview.getByText('Published metric histories', { exact: true }).click();
+        const margin = overview.getByRole('figure', { name: 'Operating margin trend', exact: true });
+        await expect(margin.getByText('Percent (%) · separate scale')).toBeVisible();
+        const historyValues = overview.getByRole('region', { name: 'Operating margin history values', exact: true });
+        await expect(historyValues.getByRole('button')).toHaveCount(initial.model.periods.length);
+        await margin.scrollIntoViewIfNeeded();
+        await page.screenshot({ path: info.outputPath('health-actual-narrow-pane.png') });
         expect(observed).toEqual([]);
-        await writeFile(info.outputPath('display-requests.json'), JSON.stringify({ unexpectedMutations: observed }, null, 2));
+        await writeFile(info.outputPath('display-requests.json'), JSON.stringify({ unexpectedMutations: observed, paneBefore: before, paneAfter: after }, null, 2));
     });
 });
