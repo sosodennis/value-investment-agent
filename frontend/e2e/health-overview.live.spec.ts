@@ -1,9 +1,13 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { dirname, join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { record } from '../src/types/agents/fundamental-parser-primitives';
 import { parseArtifactEnvelope } from '../src/types/agents/artifact-envelope-parser';
 import { parseFundamentalArtifact } from '../src/types/agents/artifact-parsers';
 import { projectHealthOverview } from '../src/features/workspace/outputs/fundamental-analysis/health-overview-model';
+import { assertReviewCoverage, expectedReviewChains, resolveReviewChain, reviewChainIdentity, reviewCoverage } from '../test-support/health-evidence-coverage';
+import type { HealthPublication } from '../src/types/agents/health-metrics';
 import { projectFiscalStatements } from '../src/features/workspace/outputs/fundamental-analysis/fiscal-statements-model';
 
 test.describe('Published financial health workspace', () => {
@@ -25,11 +29,24 @@ test.describe('Published financial health workspace', () => {
         const raw: unknown = JSON.parse(await readFile(path, 'utf8'));
         const summary = record(raw, 'summary');
         if (!Array.isArray(summary.cases)) throw new Error('Cases required');
-        return summary.cases.map((value) => {
+        const frozen = await Promise.all(summary.cases.map(async (value) => {
             const item = record(value, 'case');
-            if (typeof item.url !== 'string' || typeof item.case !== 'string' || typeof item.frequency !== 'string') throw new Error('Bound saved URL required');
-            return { url: item.url, case: item.case, frequency: item.frequency };
-        });
+            if (typeof item.url !== 'string' || typeof item.case !== 'string' || typeof item.frequency !== 'string' || typeof item.artifact_sha256 !== 'string') throw new Error('Bound saved URL required');
+            const key = `${item.case}-${item.frequency}`;
+            const bytes = await readFile(join(dirname(path), `${key}.json`));
+            expect(createHash('sha256').update(bytes).digest('hex'), `Fixed formal artifact bytes for ${key}`).toBe(item.artifact_sha256);
+            const wire: unknown = JSON.parse(bytes.toString('utf8'));
+            const fixture = parseFundamentalArtifact(parseArtifactEnvelope(wire, `fixed ${key}`, 'financial_reports').data);
+            if (fixture.statement_read?.health?.kind !== 'published') throw new Error(`Fixed published health required: ${key}`);
+            const publication = fixture.statement_read.health.result;
+            expect(item.health_result_id, `Pinned publication for ${key}`).toBe(publication.result_id);
+            return { url: item.url, case: item.case, frequency: item.frequency, publication, artifactSha256: item.artifact_sha256,
+                expected: expectedReviewChains(key, publication) };
+        }));
+        const required = ['aapl-historical', 'aapl-current', 'msft-historical', 'msft-current']
+            .flatMap((name) => ['annual', 'quarter', 'ttm'].map((frequency) => `${name}-${frequency}`)).sort();
+        expect(frozen.map((sample) => `${sample.case}-${sample.frequency}`).sort(), 'Complete fixed twelve-artifact cohort').toEqual(required);
+        return frozen;
     }
 
     async function open(page: Page, url: string) {
@@ -39,7 +56,7 @@ test.describe('Published financial health workspace', () => {
         await expect(page.getByRole('region', { name: 'Health metrics by actual period', exact: true })).toBeVisible();
     }
 
-    async function saved(page: Page) {
+    async function saved(page: Page, fixed?: { publication: HealthPublication; artifactSha256: string }) {
         const url = new URL(page.url());
         const artifact = url.searchParams.get('statement_artifact');
         const thread = url.searchParams.get('statement_thread');
@@ -47,9 +64,16 @@ test.describe('Published financial health workspace', () => {
         const reference = { artifact_id: artifact, download_url: `/api/v1/artifacts/${artifact}?thread_id=${thread}`, type: 'financial_reports' };
         const response = await page.request.get(reference.download_url);
         expect(response.status()).toBe(200);
-        const wire: unknown = await response.json();
+        const bytes = await response.body();
+        if (fixed) expect(createHash('sha256').update(bytes).digest('hex'), 'Saved artifact retains its fixed formal bytes').toBe(fixed.artifactSha256);
+        const wire: unknown = JSON.parse(bytes.toString('utf8'));
         const data = parseFundamentalArtifact(parseArtifactEnvelope(wire, 'saved health', 'financial_reports').data);
         if (!data.statement_read) throw new Error('Statement read required');
+        if (fixed) {
+            expect(data.statement_read.health?.kind).toBe('published');
+            if (data.statement_read.health?.kind !== 'published') throw new Error('Pinned health missing from saved artifact');
+            expect(data.statement_read.health.result, 'Saved publication equals the independent fixed fixture').toEqual(fixed.publication);
+        }
         const fiscal = data.statement_read.read.kind === 'fiscal' ? projectFiscalStatements({ saved: data.statement_read, reference, threadId: thread }) : null;
         const model = projectHealthOverview({ saved: data.statement_read, reference, threadId: thread, fiscalEvidence: fiscal?.evidence });
         if (!model) throw new Error('Published health required');
@@ -57,42 +81,85 @@ test.describe('Published financial health workspace', () => {
     }
 
     test('all twelve formal artifacts retain every metric, state and source selection', async ({ page }, info) => {
+        const frozen = await samples();
+        const expected = frozen.flatMap((sample) => sample.expected);
+        await writeFile(info.outputPath('expected-review-chains.json'), JSON.stringify(frozen.map((sample) => ({
+            case: sample.case, frequency: sample.frequency, publication: sample.publication.result_id,
+            artifact: new URL(sample.url).searchParams.get('statement_artifact'), expected: sample.expected.map(reviewChainIdentity),
+        })), null, 2));
         await login(page);
+        const completed: string[] = [];
         const observations = [];
-        for (const sample of await samples()) {
-            await open(page, sample.url);
-            const result = await saved(page);
-            const table = page.getByRole('region', { name: 'Health metrics by actual period', exact: true });
-            for (const row of result.model.rows) for (const cell of row.cells) {
-                const trigger = table.getByRole('button', { name: `Inspect ${cell.evidence.title}`, exact: true });
-                await expect(trigger).toContainText(cell.evidence.displayValue ?? cell.evidence.value);
-            }
-            const metric = result.model.rows.find((row) => row.id === 'cfo_to_net_income')?.cells.at(-1);
-            if (!metric) throw new Error('Cash conversion metric required');
-            await table.getByRole('button', { name: `Inspect ${metric.evidence.title}`, exact: true }).click();
-            const inspector = page.getByRole('complementary', { name: 'Evidence inspector', exact: true });
-            await expect(inspector.getByRole('heading', { name: metric.evidence.title, exact: true })).toBeVisible();
-            await expect(inspector.getByLabel('Original value · full precision')).toHaveValue(metric.evidence.value);
-            await expect(inspector.getByText(metric.metric.expression, { exact: true })).toBeVisible();
-            for (const input of result.model.result.inputs) {
-                if (input.evidence?.kind !== 'health_source_review') continue;
-                const operand = result.model.evidence.find((item) => item.id.endsWith(`:${input.input_id}`));
-                const parent = result.model.rows.flatMap((row) => row.cells).find((cell) => cell.metric.input_ids.includes(input.input_id));
-                if (!operand?.period || !parent) continue;
-                await table.getByRole('button', { name: `Inspect ${parent.evidence.title}`, exact: true }).click();
-                await inspector.getByRole('button', { name: `metric input ${operand.title}`, exact: true }).click();
-                await expect(inspector.getByRole('heading', { name: operand.title, exact: true })).toBeVisible();
-                await expect(inspector.getByText(/does not establish absence from all possible disclosures/)).toBeVisible();
-                for (const original of input.evidence.originals) {
-                    await inspector.getByRole('button', { name: `reviewed original Reviewed original · ${original.accession_number}`, exact: true }).click();
-                    await expect(inspector.getByRole('link', { name: 'Open source document', exact: true })).toHaveAttribute('href', original.source_url);
-                    await expect(inspector.getByText(operand.period, { exact: true })).toBeVisible();
-                    await inspector.getByRole('button', { name: `reviewed for missing input ${operand.title}`, exact: true }).click();
+        try {
+            for (const sample of frozen) {
+                const sampleCompleted: string[] = [];
+                const observation = { case: sample.case, frequency: sample.frequency, result: sample.publication.result_id,
+                    metrics: sample.publication.metrics.length, artifact: new URL(sample.url).searchParams.get('statement_artifact'),
+                    coverage: reviewCoverage(sample.expected, sampleCompleted) };
+                observations.push(observation);
+                try {
+                    await open(page, sample.url);
+                    const result = await saved(page, sample);
+                    expect(result.artifact).toBe(observation.artifact);
+                    const table = page.getByRole('region', { name: 'Health metrics by actual period', exact: true });
+                    for (const row of result.model.rows) for (const cell of row.cells) {
+                        const trigger = table.getByRole('button', { name: `Inspect ${cell.evidence.title}`, exact: true });
+                        await expect(trigger).toContainText(cell.evidence.displayValue ?? cell.evidence.value);
+                    }
+                    const metric = result.model.rows.find((row) => row.id === 'cfo_to_net_income')?.cells.at(-1);
+                    if (!metric) throw new Error('Cash conversion metric required');
+                    await table.getByRole('button', { name: `Inspect ${metric.evidence.title}`, exact: true }).click();
+                    const inspector = page.getByRole('complementary', { name: 'Evidence inspector', exact: true });
+                    await expect(inspector.getByRole('heading', { name: metric.evidence.title, exact: true })).toBeVisible();
+                    await expect(inspector.getByLabel('Original value · full precision')).toHaveValue(metric.evidence.value);
+                    await expect(inspector.getByText(metric.metric.expression, { exact: true })).toBeVisible();
+                    for (const chain of sample.expected) {
+                        await test.step(`Required review chain ${reviewChainIdentity(chain)}`, async () => {
+                            const { parent, operand, original } = resolveReviewChain({ chain, model: result.model, artifactId: result.artifact });
+                            const targetDates = chain.review.period_start ? `${chain.review.period_start} to ${chain.review.period_end}` : `As of ${chain.review.period_end}`;
+                            if (chain.input.status !== 'missing_input') throw new Error(`Review must remain a missing input: ${reviewChainIdentity(chain)}`);
+                            await table.getByRole('button', { name: `Inspect ${parent.evidence.title}`, exact: true }).click();
+                            await expect(inspector.getByRole('heading', { name: parent.evidence.title, exact: true })).toBeVisible();
+                            await inspector.getByText('Complete statement selection evidence', { exact: true }).click();
+                            const parentWire: unknown = JSON.parse(await inspector.getByLabel('Statement cell and candidate evidence', { exact: true }).inputValue());
+                            expect(record(parentWire, 'selected metric').metric).toEqual(chain.metric);
+                            await inspector.getByRole('button', { name: `metric input ${operand.title}`, exact: true }).click();
+                            await expect(inspector.getByRole('heading', { name: operand.title, exact: true })).toBeVisible();
+                            await expect(inspector.getByLabel('Original value · full precision')).toHaveValue(`${chain.input.status} · ${chain.input.reason_code}`);
+                            await expect(inspector.getByText(targetDates, { exact: true })).toBeVisible();
+                            await expect(inspector.getByText(chain.review.concept, { exact: true })).toBeVisible();
+                            await expect(inspector.getByText(/does not establish absence from all possible disclosures/)).toBeVisible();
+                            await inspector.getByRole('button', { name: `reviewed original ${original.title}`, exact: true }).click();
+                            await expect(inspector.getByRole('heading', { name: original.title, exact: true })).toBeVisible();
+                            await expect(inspector.getByLabel('Original value · full precision')).toHaveValue('Not separately disclosed in this reviewed mapping. No numeric fact is asserted.');
+                            await expect(inspector.getByRole('link', { name: 'Open source document', exact: true })).toHaveAttribute('href', chain.original.source_url);
+                            await expect(inspector.getByText(targetDates, { exact: true })).toBeVisible();
+                            await expect(inspector.getByText(chain.review.concept, { exact: true })).toBeVisible();
+                            await inspector.getByText('Complete statement selection evidence', { exact: true }).click();
+                            const sourceWire: unknown = JSON.parse(await inspector.getByLabel('Statement cell and candidate evidence', { exact: true }).inputValue());
+                            const source = record(sourceWire, 'selected reviewed original');
+                            expect(source.original).toEqual(chain.original);
+                            expect(source.review).toEqual(chain.review);
+                            await inspector.getByText('Technical identity', { exact: true }).click();
+                            await expect(inspector.getByText(chain.original.source_content_hash, { exact: true })).toBeVisible();
+                            await expect(inspector.getByText(chain.publicationId, { exact: true })).toBeVisible();
+                            await expect(inspector.getByText(result.artifact, { exact: true })).toBeVisible();
+                            await inspector.getByRole('button', { name: `reviewed for missing input ${operand.title}`, exact: true }).click();
+                            await expect(inspector.getByRole('heading', { name: operand.title, exact: true })).toBeVisible();
+                            sampleCompleted.push(reviewChainIdentity(chain));
+                            completed.push(reviewChainIdentity(chain));
+                        });
+                    }
+                    assertReviewCoverage(sample.expected, sampleCompleted);
+                } finally {
+                    observation.coverage = reviewCoverage(sample.expected, sampleCompleted);
                 }
             }
-            observations.push({ case: sample.case, frequency: sample.frequency, result: result.model.result.result_id, metrics: result.model.result.metrics.length, artifact: result.artifact });
+            assertReviewCoverage(expected, completed);
+        } finally {
+            await writeFile(info.outputPath('all-publications.json'), JSON.stringify(observations, null, 2));
+            await writeFile(info.outputPath('review-chain-coverage.json'), JSON.stringify(reviewCoverage(expected, completed), null, 2));
         }
-        await writeFile(info.outputPath('all-publications.json'), JSON.stringify(observations, null, 2));
     });
 
     test('actual period and frequency changes, saved reload, charts and scoped evidence work across widths and themes', async ({ page }, info) => {
