@@ -9,6 +9,7 @@ When implementation convenience conflicts with user delight, choose delight.
 
 - Every feature, control, and option must be justified
 - Ship less, ship better (polished experience with three features beats rough one with ten)
+- Before comparing layouts or handing off, name the primary output and how users reach secondary views. Use a representative example when a familiar label could mean a table, trend chart, or derived rating. Reconcile that meaning with the accepted scope. A visual reference does not authorize a new method.
 - Prototype before committing (design decisions are cheaper in throwaway HTML than production code)
 - Get the details right (transitions, alignment, spacing, feedback, error states)
 - Tighten the core loop (every feature should serve the central workflow or get out of the way)

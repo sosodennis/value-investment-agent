@@ -17,7 +17,11 @@ Check the real thing, not a proxy:
 
 Verify the process as well as the outcome. A correct result can rest on a broken process, and a review that checks results passes it: a clause reconstructed from the user's paste instead of the durable record, a constraint honored by chance from a file never read. For each fact you relied on, name the record it came from and confirm that record is the one the project's rules point at.
 
+When retrieving sources independently, take provider-required requester identity from existing authorized configuration. Do not invent contact information to make a request succeed. Keep failed attempts distinct from corrected verification evidence.
+
 For independent review, record the reviewer, reviewed revision, directly inspected or exercised behavior, and remaining gaps. Distinguish those observations from evidence supplied by the author. Complementary reviews can cover different paths; a code-review pass alone does not establish live behavior acceptance.
+
+Within the declared review scope, map important successful and refused outcomes to their terminal evidence before adopting the author's task list, then exercise representative paths. Check a refusal against its policy or reviewed evidence. A reason code or global source list alone does not establish a source-dependent absence; distinguish reviewed absence from unexamined evidence without inventing a fact.
 
 Red is a colour, not a measurement. A failing check proves the instrument only when the failure content is the disagreement you predicted. An exception, an empty collection against a non-empty literal, and a real mismatch all print red, so quote the assertion's diff (`Extra items in the right set`), never the assertion (`assert {...} == {...}`). A convergence probe keys on behavior only the new artifact can produce, never an identity field the old one also emits. A same-SHA restart lets old code report the new commit SHA.
 

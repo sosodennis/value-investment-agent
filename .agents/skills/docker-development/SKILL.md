@@ -100,6 +100,8 @@ Treat process health and feature readiness as different checks. A container mark
 
 Compose project isolation separates runtime resources. Builds still use the selected BuildKit builder and the host's shared CPU, memory, and disk. BuildKit cache can be reused across worktrees, which avoids downloading or storing duplicate layers when inputs match.
 
+For frontend routing and API addresses, inspect whether configuration is consumed during build or at runtime, and which process makes the connection. Supply an address reachable from that process at the phase that consumes it. A runtime environment change cannot replace an address already baked into a bundle. Verify an authenticated browser-to-backend action through the actual packaged frontend, since separate frontend and backend healthchecks do not establish that path.
+
 - Keep build contexts small with `.dockerignore` files.
 - Order Dockerfile steps so dependency files are copied before frequently changed source files.
 - Use package-manager cache mounts where they are supported and safe for concurrent builds.
