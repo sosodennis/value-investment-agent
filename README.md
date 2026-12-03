@@ -12,65 +12,46 @@ Traditional LLM-based financial tools often hallucinate numbers or struggle with
 
 The system is built on two core pillars:
 
-### 1. Agents & Workflow (The "Graph")
+### Agent workflow
 
-The probabilistic side of the system is a **LangGraph** workflow that orchestrates specialized agents to gather, analyze, and validate data.
+The [root graph](finance-agent-core/src/workflow/graph.py) composes five agent entrypoints. Intent resolution precedes three parallel research branches; their outputs meet at `consolidate_research` before debate.
 
 ```mermaid
 graph TD
-    Start([Start]) --> Intent[Intent Extraction]
-    Intent --> FA[Fundamental Analysis]
-    Intent --> FNR[Financial News Research]
-    Intent --> TA[Technical Analysis]
-
-    FA --> Consolidate[Research Consolidation]
-    FNR --> Consolidate
-    TA --> Consolidate
-
+    Start([Start]) --> Intent[Intent resolution]
+    Intent --> FA[Fundamental analysis]
+    Intent --> News[Financial news research]
+    Intent --> Technical[Technical analysis]
+    FA --> Consolidate[Consolidate research]
+    News --> Consolidate
+    Technical --> Consolidate
     Consolidate --> Debate[Debate]
     Debate --> End([End])
 ```
 
-#### Agent Hierarchy
+| Agent | Responsibility | Implemented workflow |
+| --- | --- | --- |
+| Intent | Extract the request, resolve the company, and request clarification when needed. | [Intent workflow](finance-agent-core/src/agents/intent/workflow/subgraph.py) |
+| Fundamental | Review financial health, select a model, and coordinate valuation through the service boundary. | [Fundamental workflow](finance-agent-core/src/agents/fundamental/workflow/graph.py) |
+| News | Search, select, fetch, analyze, and aggregate news evidence. | [News workflow](finance-agent-core/src/agents/news/workflow/graph.py) |
+| Technical | Fetch market data, compute and verify signals, and produce a semantic summary. | [Technical workflow](finance-agent-core/src/agents/technical/workflow/graph.py) |
+| Debate | Extract evidence and compare bull and bear cases across rounds before a final verdict. | [Debate workflow](finance-agent-core/src/agents/debate/workflow/graph.py) |
 
-*   **`intent_extraction`** (Subgraph): Identifies the user's intent, resolves ambiguity, and locks in the target company.
-    *   `extraction`: Extracts company name, ticker, and analysis goals from the initial query.
-    *   `searching`: Performs web or Yahoo Finance searches to find valid stock tickers if missing.
-    *   `deciding`: Determines if the collected information is sufficient or if user clarification is needed.
-    *   `clarifying`: Handles Human-in-the-Loop (HITL) interactions to resolve ambiguity with the user.
-*   **`fundamental_analysis`** (Subgraph): Fetches financial data and computes intrinsic valuation.
-    *   `financial_health`: Fetches XBRL data from SEC EDGAR and generates a baseline health report.
-    *   `model_selection`: Selects the appropriate valuation model (e.g., SaaS, Bank) based on the company's industry profile.
-    *   `calculation`: Bridges to the deterministic calculation engine to execute the selected financial model.
-*   **`financial_news_research`** (Subgraph): Gathers and analyzes market sentiment in parallel.
-    *   `search_node`: Finds relevant news articles across multiple timeframes.
-    *   `selector_node`: Filters articles for relevance using an LLM.
-    *   `fetch_node`: Retrieves full text content for selected articles in parallel.
-    *   `analyst_node`: Performs deep analysis on each article (Sentiment + Key Facts).
-    *   `aggregator_node`: Synthesizes all analyses into a final sentiment score and summary.
-*   **`technical_analysis`** (Subgraph): Extracts technical indicators and price action features.
-    *   `data_fetch`: Retrieves historical price and volume data.
-    *   `fracdiff_compute`: Computes fractional differentiation and other quantitative momentum features.
-    *   `semantic_translate`: Translates raw technical data into an LLM-readable narrative.
-*   **`consolidate_research`** (Node): A synchronization point that aggregates output from Fundamental, News, and Technical agents into a unified context.
-*   **`debate`** (Subgraph): Challenges assumptions through structured, multi-round agent discourse.
-    *   `debate_aggregator`: Prepares topics and context for debate based on consolidated research.
-    *   `fact_extractor`: Pulls out core, undisputed facts to ground the debate.
-    *   `Round 1, 2, 3`: Iterative discourse involving a `bull` (arguing for), `bear` (arguing against), and a `moderator` (evaluating arguments).
-    *   `verdict`: The final synthesized conclusion and investment recommendation.
+Each agent owns its state, routing, and application logic. The [root transport state](finance-agent-core/src/workflow/state.py) carries the request, company identity, artifact references, messages, and workflow telemetry. The [Agent Architecture Standard](.agents/skills/architecture-standard-enforcer/references/cross-agent-architecture-standard.md) defines dependency and ownership rules. Use the linked workflows for current node names and routing.
 
-### 2. Calculation Engine (The "Math")
+### Deterministic calculations and provenance
 
-The deterministic side is handled by the **`CalculationGraph`** (`src/agents/fundamental/capabilities/core_valuation/domain/engine/core.py`).
+The Fundamental agent's [valuation runner](finance-agent-core/src/agents/fundamental/application/workflow_orchestrator/factory.py) delegates to the authenticated Fundamental Service flow. The [service target state](fundamental-service/docs/fundamental-enterprise-grade-target-state.md) owns its calculation, provenance, source-use, freshness, input-digest, model-policy, and release contracts. Agent reasoning does not replace those checks or supply the numerical calculation.
 
-*   **Dependency Inference**: It automatically builds a Directed Acyclic Graph (DAG) by inspecting function signatures.
-*   **Topological Execution**: Uses NetworkX to determine the correct order of operations, ensuring variable dependencies (e.g., `revenue` -> `ebit` -> `fcff`) are resolved before calculation.
-*   **Traceability**: Every number is traceable back to its source (XBRL tag, formula, or user assumption).
+The repository also retains an agent-hosted [CalculationGraph](finance-agent-core/src/agents/fundamental/capabilities/core_valuation/domain/engine/core.py). It infers dependencies from function signatures and executes functions in topological order using NetworkX. Its presence does not make it the implementation of every service model. Deterministic execution avoids LLM arithmetic; input validity and financial correctness still require their owning gates.
+
+The [shared artifact contracts](finance-agent-core/src/shared/artifacts/README.md#traceable-values) describe source, computed, and manual provenance. Follow those schemas rather than maintaining another simplified `TraceableField` definition in contributor instructions.
 
 ## ✨ Key Features
 
 ### 📊 Valuation Models
-Currently supported models:
+The agent-hosted [model registry](finance-agent-core/src/agents/fundamental/capabilities/core_valuation/domain/valuation_model_registry.py) contains these calculators. The isolated service's supported models and release eligibility follow its target state.
+
 *   **DCF Standard**: Standard Discounted Cash Flow.
 *   **DCF Growth**: Discounted Cash Flow assuming a high-growth phase followed by stable growth.
 *   **EV Multiple**: Enterprise Value Multiple valuation.
@@ -213,7 +194,7 @@ frontend origins when using a custom frontend port; Compose derives this from
 `FRONTEND_HOST_PORT` by default.
 
 ## 🧭 Development Guidelines
-The two canonical engineering guides are:
+Engineering guidance starts at these existing documents:
 
 *   [`docs/README.md`](docs/README.md) (documentation index)
 *   [`docs/backend-guideline.md`](docs/backend-guideline.md)
