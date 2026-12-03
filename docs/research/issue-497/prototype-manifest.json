@@ -1,0 +1,23 @@
+{
+  "generator_sha256": "d257d44630a8d58197933fb2f115b39596f3eb251054128f06a093e9f5dc8652",
+  "template_sha256": "8caa86608b7bcd4df2f12db78cd5bd4f82ebd62285a6bc85dff677018f0d63d9",
+  "samples_sha256": "7de9372d7d971576ab207ffc1696a88fc8163454448414d84703a0c3bdbe659d",
+  "html_sha256": "6e2a7ac66a63e1c97e9b419584c20fa387332095fd0d01aff1040e1e38c36c1b",
+  "case_count": 12,
+  "metric_count": 792,
+  "input_file_hashes": {
+    "aapl-current-annual.json": "35a0644bd1480e74774d0436df289ab18d29d8fa1eb47cf187dae1a6b8f60982",
+    "aapl-current-quarter.json": "128e0d455754a8cdeb0a0b2a309e0202f2910be5fed95a7f3b3909327902142f",
+    "aapl-current-ttm.json": "41844785c6b1780fb73b653858aff38f14c53c4fb631d45b8b6c7847ffe08433",
+    "aapl-historical-annual.json": "a30bdb2300785834dcf09985dc61e46d152c4e6a75405c8f428f082ff9e6fa65",
+    "aapl-historical-quarter.json": "da810580c0e141d5c1f7d3a0dd2048b056383302f1bb0c861be3993c897c9999",
+    "aapl-historical-ttm.json": "95b3bdcf43a2891a8f788a262edcab3cc165392b0d87f6ed8bcef76169e05802",
+    "msft-current-annual.json": "530253c31df1df57d3a1aa3620a5abc78c39a8b6a1e16681322ba8e575f8901a",
+    "msft-current-quarter.json": "1189d51dd2cc044b19504ed3d1260573714559d772d57c33e9a3cd127b4f3395",
+    "msft-current-ttm.json": "01b1fcacddf9e9aee4e670441b146fe166fdc6ae3d0d266b667a07d55ab4b983",
+    "msft-historical-annual.json": "f3c2675e9cf0dfa572bb877fd597087d53852f2339adb7c7c097966b939605f6",
+    "msft-historical-quarter.json": "79468759815c8aef46327171c0b935e8bbd5e28132f83964cc94f40749ab7f76",
+    "msft-historical-ttm.json": "8a505a316567b1eaf566bdd0162968dddf4717d49ad36d0d9675495a9e2bb4d7"
+  },
+  "scope": "Local read-only design prototype; not production acceptance or analyst walkthrough results."
+}

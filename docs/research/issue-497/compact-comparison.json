@@ -1,0 +1,26 @@
+{
+  "original_samples_sha256": "2507f69452ca04f0aae4dc67e378a9e6b741bde9d511d1c3f2c5262858a9394e",
+  "compact_samples_sha256": "7de9372d7d971576ab207ffc1696a88fc8163454448414d84703a0c3bdbe659d",
+  "cases": 12,
+  "metrics": 792,
+  "unchanged_fields": [
+    "case",
+    "result_id",
+    "input_digest",
+    "binding",
+    "periods",
+    "metrics",
+    "policy",
+    "file_sha256"
+  ],
+  "original_bytes": 13688183,
+  "compact_bytes": 2040178,
+  "status": "Exact equality. Ledger stored once per case; evidence excerpts select source fields. Source content_hash remains on selected annual source and all source_refs; redundant result-level artifact content_hash list removed.",
+  "presentation_changes": [
+    "HALF_UP string presentation rounding to 2 places; unchanged exact values",
+    "light and dark source CSS semantic tokens",
+    "A/B/C/split view and auto/320/360/480/720 width controls",
+    "fiscal selected observations and exact source-document URLs",
+    "No assessed company verdict or walkthrough results"
+  ]
+}

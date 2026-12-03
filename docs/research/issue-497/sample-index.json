@@ -1,0 +1,98 @@
+{
+  "protocol": "issue497.prototype.samples.v1",
+  "note": "Retained #496 HTTP saved-result excerpts; no original filing bodies, credentials, or new financial calculations. Source hashes are copied evidence identities, not revalidated originals.",
+  "css_source": {
+    "file": "frontend/src/app/globals.css",
+    "file_sha256": "31591b92ae9dc108da8cf38223ee5dfda98f25eb451ffd228abb442387d6c52e",
+    "semantic_colors": {
+      "background": "#f3f6f6",
+      "foreground": "#1c292a",
+      "card": "#eaf0f0",
+      "primary": "#00727b",
+      "primary-foreground": "#e5fcfd",
+      "muted": "#e2e9e9",
+      "muted-foreground": "#536465",
+      "border": "#b9c7c7",
+      "warning": "#8b5700",
+      "info": "#315d8c",
+      "destructive": "#b42332",
+      "success": "#18724b"
+    },
+    "dark_semantic_colors": {
+      "background": "#10131a",
+      "foreground": "#e1e2eb",
+      "card": "#191c22",
+      "primary": "#00dce8",
+      "primary-foreground": "#00363a",
+      "muted": "#272a31",
+      "muted-foreground": "#aebbbd",
+      "border": "#3a494b",
+      "warning": "#ffb95f",
+      "info": "#9bc4ff",
+      "destructive": "#ffb4ab",
+      "success": "#4edea3"
+    }
+  },
+  "cases": [
+    {
+      "file": "samples/aapl-current-annual.json",
+      "sha256": "d4c400f62c5469239670be8af53ce8cf348063782898843b0a3e4d8a56dc0ab6",
+      "result_id": "bd44849b0032338c7eefc64c2ea730ff00efbfc6a398ab6d7c29b5e955436734"
+    },
+    {
+      "file": "samples/aapl-current-quarter.json",
+      "sha256": "26304e18e57b268456425eeb6c73b6d5c47f6ae615b8f32f134d6017a1ec1e0f",
+      "result_id": "abea5fca0298ec63ab6ef17b3618d57941675bd4f2f8576fe93079bf3b530304"
+    },
+    {
+      "file": "samples/aapl-current-ttm.json",
+      "sha256": "0a6d2c05584b7bf25c2c6639e55d5c6318f7c8a55bda46147c62e70475229606",
+      "result_id": "8386ed396b1b9e7045f8825f939083fb63cc0b0efe5b8787e67f4e5270e876b7"
+    },
+    {
+      "file": "samples/aapl-historical-annual.json",
+      "sha256": "8090cdbab77305704152c1f1dd95b14abe7c16cb1fe6d659ef23d9d95d5c95f2",
+      "result_id": "f64efce32c9794b03158bf4ccf87d12ec421954fb79e677086f549fec5dbbab9"
+    },
+    {
+      "file": "samples/aapl-historical-quarter.json",
+      "sha256": "1d5b1c7dd50083fa0eabc2e7a2e320922acc7ff666412cf7f83482e783b53a29",
+      "result_id": "a6c77d001f8ee281816139b2ccd751d24ead1e3216023367c7ebb422c622a8ce"
+    },
+    {
+      "file": "samples/aapl-historical-ttm.json",
+      "sha256": "e00a948e86f701176677146166b6f12f5d0005e3a042f2448e230ab05ceb7a60",
+      "result_id": "ebf05cc044477f479769e8c442d66a4dc7c97cff651dd4955cf2843859ef2e4a"
+    },
+    {
+      "file": "samples/msft-current-annual.json",
+      "sha256": "141531b16c92e42615382a72fb78a6768b62b5e3b2654a9268e97e583911fd28",
+      "result_id": "b773776a284d072caa2f866f146a20a3504e2f31e1a21630d396cb003dd7b386"
+    },
+    {
+      "file": "samples/msft-current-quarter.json",
+      "sha256": "f0bbc2fcf68e4222b3851d47cd6b1280cf26b3687e306a3f5b239bfb19ddeed8",
+      "result_id": "ded9867a9f797744786124d345f5421542c5abff13cfdadeb2f380b98bea169e"
+    },
+    {
+      "file": "samples/msft-current-ttm.json",
+      "sha256": "9934e30c26338522d6c76bab10a6d5359668e933881eb1649117168fc5b5fc71",
+      "result_id": "5b797afcc0fac54522169110a497e5c999ce91bb57ac232fc2a06cfca8dee55a"
+    },
+    {
+      "file": "samples/msft-historical-annual.json",
+      "sha256": "e7cca0aeefb5dc156800980bee4b48a93bc9b189113eadf13249c1ea62da6ded",
+      "result_id": "869d4ccddd39a1b4fb27b93153b77bf4d24070f68ecf8708f54f11cd45df9bd2"
+    },
+    {
+      "file": "samples/msft-historical-quarter.json",
+      "sha256": "9bb990ea3cc21ac6c7a90ffcb64bf9b1f97c9f4ec8a138ca2465b7776329acf3",
+      "result_id": "5f3d32383e2060fe70141742ed1ae214ec3e2b79e9eec919dcc190d6b25de171"
+    },
+    {
+      "file": "samples/msft-historical-ttm.json",
+      "sha256": "fb14259393965a67604b400ed85ffe6d16c2bda2ab7567b16df37a8dc950f2b7",
+      "result_id": "46f43df77da8c3d04093e4a903e84bcad893e6195e5c359007adad35797244c2"
+    }
+  ]
+}

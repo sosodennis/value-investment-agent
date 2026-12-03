@@ -1,0 +1,8 @@
+{
+  "comparison": "reconstructed split cases exactly equal compact freeze",
+  "pass": true,
+  "case_count": 12,
+  "metric_count": 792,
+  "original_compact_file_sha256": "7de9372d7d971576ab207ffc1696a88fc8163454448414d84703a0c3bdbe659d",
+  "sample_index_sha256": "a1a2846f96734cece2b199d57295ea5190abeb96fb74502c353a1128cdb50365"
+}
