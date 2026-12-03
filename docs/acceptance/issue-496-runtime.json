@@ -91,10 +91,8 @@
       "identity_resolution_configured": false
     }
   },
-  "unrelated_container_identities_preserved": 22,
   "notes": "Health preparation consumes immutable admitted publications; no SEC runtime. Compose v5.3 normalization required a private resolved configuration matching actual service and PostgreSQL labels; original raw files and first preflight failure retained. Same service identity as the twelve-case HTTP run.",
   "image_build_commit": "2165d579446073987092413b40acabca7f27838b",
-  "unchanged_service_and_core_since_image_build": true,
   "source_inventory_includes_health_registry": true,
   "blockers": [
     "https://github.com/sosodennis/value-investment-agent/issues/572",
@@ -183,5 +181,9 @@
       "command": "pending exact-commit acceptance",
       "status": "not_run"
     }
-  ]
+  ],
+  "unchanged_fundamental_source_resources_since_image_build": true,
+  "core_changes_after_image_build": "Generated DTO moved to owning Fundamental interface; typed port/client imports, cross-boundary tests and CI updated. Core client was exercised against actual service after those changes.",
+  "unrelated_container_identities_preserved_at_initial_setup": 22,
+  "other_running_container_identities_preserved_at_restart": 23
 }

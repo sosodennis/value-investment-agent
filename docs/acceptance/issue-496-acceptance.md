@@ -43,9 +43,8 @@ mapping profile is limited to the four originals; it contains approved context
 bindings rather than expected amounts. Other annual periods retain existing
 statement-only metrics and explicit supplemental limitations. Quarter/TTM supports
 published flow ratios and comparable YoY growth plus endpoint current ratio;
-seven annual supplemental metrics have named frequency-policy refusals. Four
-older quarters/TTM windows lack a year-earlier comparison and retain incomparable
-growth. No balances are summed over TTM.
+seven annual supplemental metrics have named frequency-policy refusals. The first four periods in each quarterly and TTM result lack a year-earlier
+comparison and retain incomparable growth (32 entries across eight results). No balances are summed over TTM.
 
 Fixed refusals hold: Apple FY2024 has no reviewed gross-interest disclosure;
 Microsoft FY2023 lacks an affirmed opening FY2022 commercial-paper input for ROIC.
