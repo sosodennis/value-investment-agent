@@ -31,3 +31,13 @@ These references support UI/method research only, not project data sourcing or p
 [Architecture grounding and candidate judgment](architecture.md) record both shapes, reduced model diversity, exact bindings, schema ownership and rejected DB/discovery additions. Production uses existing statement selection and saved artifacts, a private organization-scoped publication locator configuration and isolated optional-health failures. Ordinary reads never prepare or replay. Service calculations remain unchanged.
 
 The user superseded the human external-analyst condition on 2026-12-03: user-arranged dedicated AI experts independently search sources and verify the fixed tasks. Ordinary AI review or author testing cannot substitute, and results must not be described as human usability research. Their execution remains pending.
+
+## Reproduce the comparison
+
+Run `python3 docs/research/issue-497/build-prototype.py --output /tmp/issue497-prototype.html`, then serve that directory with a local HTTP server. The builder verifies every split case hash in `sample-index.json`. With the retained inputs available, add `--verify-input-directory /Users/denniswong/.codex/issue-evidence/496/saved-after-restart`. It validates the original HTTP file hashes without recalculating metrics. `prototype-manifest.json` records the original scratch generator run; `split-comparison.json` records the equivalent committed case split. Generated HTML stays outside Git.
+
+## Implementation reconciliation
+
+The implementation uses private `FUNDAMENTAL_STATEMENT_HEALTH_PUBLICATIONS_V1` configuration rather than adding organization locators to the public edition catalogue. The exact matching publication references are saved inside the composite statement artifact, which pins frequency navigation across later deployment changes. This preserves the selected design's immutable identity and avoids exposing another organization's locators. Core does not add service discovery or a new database relation. Health calculation and source policy remain unchanged.
+
+The health wire DTO now has two actual feature consumers: the Fundamental client and the Artifact registry's saved-payload validator. It moved once to shared with its generator and callers; the former sole-consumer placement remains correct historical evidence for #575. The three project skills were checked through architecture-skill-maintainer: extractor, debug-review and architecture-enforcer guidance remain current because their discovery paths and boundary rules are unchanged. No skill edits were needed.

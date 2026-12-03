@@ -1,0 +1,132 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { expect, test, type Page } from '@playwright/test';
+import { record } from '../src/types/agents/fundamental-parser-primitives';
+import { parseArtifactEnvelope } from '../src/types/agents/artifact-envelope-parser';
+import { parseFundamentalArtifact } from '../src/types/agents/artifact-parsers';
+import { projectHealthOverview } from '../src/features/workspace/outputs/fundamental-analysis/health-overview-model';
+import { projectFiscalStatements } from '../src/features/workspace/outputs/fundamental-analysis/fiscal-statements-model';
+
+test.describe('Published financial health workspace', () => {
+    test.skip(process.env.HEALTH_OVERVIEW_LIVE !== '1', 'Requires isolated app, real published health artifacts and private login.');
+    test.use({ baseURL: process.env.HEALTH_OVERVIEW_BASE_URL });
+    test.setTimeout(240_000);
+
+    async function login(page: Page) {
+        const path = process.env.HEALTH_OVERVIEW_LOGIN_FILE;
+        if (!path) throw new Error('Private login file required');
+        const raw: unknown = JSON.parse(await readFile(path, 'utf8'));
+        const credentials = record(raw, 'login');
+        expect((await page.request.post('/api/v1/auth/login', { data: credentials })).status()).toBe(200);
+    }
+
+    async function samples() {
+        const path = process.env.HEALTH_OVERVIEW_SAMPLES_FILE;
+        if (!path) throw new Error('Frozen formal API sample summary required');
+        const raw: unknown = JSON.parse(await readFile(path, 'utf8'));
+        const summary = record(raw, 'summary');
+        if (!Array.isArray(summary.cases)) throw new Error('Cases required');
+        return summary.cases.map((value) => {
+            const item = record(value, 'case');
+            if (typeof item.url !== 'string' || typeof item.case !== 'string' || typeof item.frequency !== 'string') throw new Error('Bound saved URL required');
+            return { url: item.url, case: item.case, frequency: item.frequency };
+        });
+    }
+
+    async function open(page: Page, url: string) {
+        await page.goto(url);
+        await page.getByRole('tab', { name: 'Fundamental', exact: true }).click();
+        await expect(page.getByRole('region', { name: 'Financial health overview', exact: true })).toBeVisible();
+        await expect(page.getByRole('region', { name: 'Health metrics by actual period', exact: true })).toBeVisible();
+    }
+
+    async function saved(page: Page) {
+        const url = new URL(page.url());
+        const artifact = url.searchParams.get('statement_artifact');
+        const thread = url.searchParams.get('statement_thread');
+        if (!artifact || !thread) throw new Error('Saved artifact binding required');
+        const reference = { artifact_id: artifact, download_url: `/api/v1/artifacts/${artifact}?thread_id=${thread}`, type: 'financial_reports' };
+        const response = await page.request.get(reference.download_url);
+        expect(response.status()).toBe(200);
+        const wire: unknown = await response.json();
+        const data = parseFundamentalArtifact(parseArtifactEnvelope(wire, 'saved health', 'financial_reports').data);
+        if (!data.statement_read) throw new Error('Statement read required');
+        const fiscal = data.statement_read.read.kind === 'fiscal' ? projectFiscalStatements({ saved: data.statement_read, reference, threadId: thread }) : null;
+        const model = projectHealthOverview({ saved: data.statement_read, reference, threadId: thread, fiscalEvidence: fiscal?.evidence });
+        if (!model) throw new Error('Published health required');
+        return { data: data.statement_read, model, artifact, thread };
+    }
+
+    test('all twelve formal artifacts retain every metric, state and source selection', async ({ page }, info) => {
+        await login(page);
+        const observations = [];
+        for (const sample of await samples()) {
+            await open(page, sample.url);
+            const result = await saved(page);
+            const table = page.getByRole('region', { name: 'Health metrics by actual period', exact: true });
+            for (const row of result.model.rows) for (const cell of row.cells) {
+                const trigger = table.getByRole('button', { name: `Inspect ${cell.evidence.title}`, exact: true });
+                await expect(trigger).toContainText(cell.evidence.displayValue ?? cell.evidence.value);
+            }
+            const metric = result.model.rows.find((row) => row.id === 'cfo_to_net_income')?.cells.at(-1);
+            if (!metric) throw new Error('Cash conversion metric required');
+            await table.getByRole('button', { name: `Inspect ${metric.evidence.title}`, exact: true }).click();
+            const inspector = page.getByRole('complementary', { name: 'Evidence inspector', exact: true });
+            await expect(inspector.getByRole('heading', { name: metric.evidence.title, exact: true })).toBeVisible();
+            await expect(inspector.getByLabel('Original value · full precision')).toHaveValue(metric.evidence.value);
+            await expect(inspector.getByText(metric.metric.expression, { exact: true })).toBeVisible();
+            observations.push({ case: sample.case, frequency: sample.frequency, result: result.model.result.result_id, metrics: result.model.result.metrics.length, artifact: result.artifact });
+        }
+        await writeFile(info.outputPath('all-publications.json'), JSON.stringify(observations, null, 2));
+    });
+
+    test('actual period and frequency changes, saved reload, charts and scoped evidence work across widths and themes', async ({ page }, info) => {
+        await login(page);
+        const sample = (await samples()).find((item) => item.case === 'aapl-historical' && item.frequency === 'annual');
+        if (!sample) throw new Error('Frozen Apple annual sample required');
+        const observed: string[] = [];
+        page.on('request', (request) => {
+            const path = new URL(request.url()).pathname;
+            if (path.startsWith('/api/v1/') && request.method() !== 'GET' && !(request.method() === 'POST' && path === '/api/v1/fundamental/statements/read')) observed.push(`${request.method()} ${path}`);
+        });
+        await open(page, sample.url);
+        const initial = await saved(page);
+        if (initial.data.read.kind !== 'annual') throw new Error('Annual required');
+        const balance = initial.data.read.response.statements.tables.find((table) => table.statement === 'balance_sheet');
+        if (!balance) throw new Error('Balance sheet required');
+        for (const column of balance.columns) {
+            await page.getByRole('combobox', { name: 'Statement period', exact: true }).selectOption(column.period_id);
+            await expect(page.getByRole('region', { name: 'Health metrics by actual period', exact: true })).toBeVisible();
+            await expect(page.getByText('The selected statement period is not present in this health publication.')).toHaveCount(0);
+        }
+        await page.getByRole('combobox', { name: 'Statement period', exact: true }).selectOption('');
+        for (const frequency of ['Quarterly', 'TTM', 'Annual']) {
+            await page.getByRole('radio', { name: frequency, exact: true }).check();
+            await expect(page.getByRole('region', { name: 'Health metrics by actual period', exact: true })).toBeVisible();
+            const current = await saved(page);
+            expect(current.data.edition.edition_id).toBe(initial.data.edition.edition_id);
+            expect(current.model.result.binding.cutoff_at).toBe(initial.model.result.binding.cutoff_at);
+            expect(current.model.result.binding.frequency).toBe(frequency === 'Quarterly' ? 'quarter' : frequency === 'TTM' ? 'ttm' : 'annual');
+        }
+        for (const width of [320, 390, 768, 1440]) {
+            await page.setViewportSize({ width, height: 1000 });
+            for (const theme of ['light', 'dark']) {
+                await page.emulateMedia({ colorScheme: theme === 'dark' ? 'dark' : 'light' });
+                await page.reload();
+                await expect(page.getByRole('region', { name: 'Health metrics by actual period', exact: true })).toBeVisible();
+                const trigger = page.getByRole('region', { name: 'Health metrics by actual period', exact: true }).getByRole('button', { name: 'Inspect FCF · CFO minus cash PP&E CapEx · FY2024', exact: true });
+                await trigger.focus(); await trigger.press('Enter');
+                const inspector = page.getByRole('complementary', { name: 'Evidence inspector', exact: true });
+                await expect(inspector.getByRole('heading', { name: 'FCF · CFO minus cash PP&E CapEx · FY2024', exact: true })).toBeVisible();
+                await expect(inspector.getByLabel('Original value · full precision')).toHaveValue('108807000000');
+                if (width < 1440) {
+                    await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
+                    await expect(trigger).toBeFocused();
+                }
+                expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+                await page.screenshot({ path: info.outputPath(`health-${width}-${theme}.png`), fullPage: true });
+            }
+        }
+        expect(observed).toEqual([]);
+        await writeFile(info.outputPath('display-requests.json'), JSON.stringify({ unexpectedMutations: observed }, null, 2));
+    });
+});
