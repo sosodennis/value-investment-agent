@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "issue": 502,
+  "status": "WIP",
+  "branch": "codex/issue-502-segments-drivers",
+  "commit": "f2828e9d192feaa389581ea638ab83f2a1a52c69",
+  "sec_identity_required": false,
+  "runtime": {
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-502-segments-drivers/value-investment-agent",
+    "browser_session": "Fresh Playwright Chromium issue502 segment-analysis.live.spec.ts on25021; private credentials and isolated context",
+    "allowed_untracked_paths": [],
+    "app": {
+      "compose_project": "value-investment-agent-502-app",
+      "compose_files": [
+        "/Users/denniswong/.codex/issue-evidence/502/runtime/app-compose.json"
+      ],
+      "env_file": "/Users/denniswong/.codex/issue-evidence/502/runtime/compose.env",
+      "env_file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "service": "backend",
+      "container_port": 8000,
+      "published_port": 25020,
+      "url": "http://127.0.0.1:25020",
+      "private_env_files": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/502/runtime/backend.env",
+          "sha256": "9a3843b7f56ee3f81b6ad464dd8e0c1d1472f7391c88d9685dd2c36b5f3c0010"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/502/runtime/postgres.env",
+          "sha256": "9bc729350e525ff56427b5d2463a627e6226c3e2a81a9217562740f3eb74bb75"
+        }
+      ],
+      "compose_file_digests": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/502/runtime/app-compose.json",
+          "sha256": "5e8f6c31a5a7ec3412150f9daf9ffb9b6bbd2b6467751cc494038ba88640231a"
+        }
+      ],
+      "frontend_url": "http://127.0.0.1:25021"
+    },
+    "fundamental": {
+      "compose_project": "value-investment-agent-502-fundamental",
+      "compose_files": [
+        "/Users/denniswong/.codex/issue-evidence/502/runtime/fundamental-compose.json"
+      ],
+      "env_file": "/Users/denniswong/.codex/issue-evidence/502/runtime/compose.env",
+      "env_file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "service": "fundamental-service",
+      "container_port": 8080,
+      "published_port": 25030,
+      "url": "http://127.0.0.1:25030",
+      "private_env_files": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/502/runtime/fundamental.env",
+          "sha256": "d5ad50450e6b502aafcb6fe644680c838748622e47d84f565e1c0b3c570fd054"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/502/runtime/fundamental-postgres.env",
+          "sha256": "2333f8f7c6facac5b3520f9a897354dc330b02338118657109b12d6faa23a274"
+        }
+      ],
+      "compose_file_digests": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/502/runtime/fundamental-compose.json",
+          "sha256": "6367c81a7189eec1dabe9bd5b92883663da37be839761a31dac791e9ba6f9a7f"
+        }
+      ]
+    },
+    "frontend_build_commit": "1dddc3ae7f13596c32201f53548570a2ce26fc20",
+    "frontend_build_environment": {
+      "BACKEND_INTERNAL_URL": "http://backend:8000"
+    }
+  },
+  "checks": [],
+  "next_step": "Complete real publication, API/browser, persistence and independent acceptance; PR remains draft.",
+  "blockers": [
+    "#593 runtime isolation fix pending complete delivery verification"
+  ]
+}
