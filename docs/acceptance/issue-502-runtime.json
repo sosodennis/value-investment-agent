@@ -7,7 +7,7 @@
   "sec_identity_required": false,
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-502-segments-drivers/value-investment-agent",
-    "browser_session": "Fresh Playwright Chromium issue502 candidate-v2 on25021 after explicit publisher deadline configuration; no previous authenticated context reused",
+    "browser_session": "Fresh Playwright Chromium issue502-published-v3 on25021, after two real annual segment publications; no context reuse",
     "allowed_untracked_paths": [],
     "app": {
       "compose_project": "value-investment-agent-502-app",
@@ -23,7 +23,7 @@
       "private_env_files": [
         {
           "path": "/Users/denniswong/.codex/issue-evidence/502/runtime/backend.env",
-          "sha256": "9a3843b7f56ee3f81b6ad464dd8e0c1d1472f7391c88d9685dd2c36b5f3c0010"
+          "sha256": "88a2c96e990929bde8a934982e763e1ff4770c8366201c1110d45663a13ac5c4"
         },
         {
           "path": "/Users/denniswong/.codex/issue-evidence/502/runtime/postgres.env",
