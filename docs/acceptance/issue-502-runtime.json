@@ -3,11 +3,11 @@
   "issue": 502,
   "status": "BLOCKED",
   "branch": "codex/issue-502-segments-drivers",
-  "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
+  "commit": "cc53f5100994fefce5f44b1c2e040a964ab0f82e",
   "sec_identity_required": false,
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-502-segments-drivers/value-investment-agent",
-    "browser_session": "Fresh Playwright Chromium issue502-health-coexistence-v4 on25021; twelve retained health publications enabled and two segment publications",
+    "browser_session": "Fresh Chromium issue502-period-fix-v5 on25021 with new packaged frontend; two saved issuer artifacts, dates and navigation must be exercised",
     "allowed_untracked_paths": [],
     "app": {
       "compose_project": "value-investment-agent-502-app",
@@ -33,7 +33,7 @@
       "compose_file_digests": [
         {
           "path": "/Users/denniswong/.codex/issue-evidence/502/runtime/app-compose.json",
-          "sha256": "5e8f6c31a5a7ec3412150f9daf9ffb9b6bbd2b6467751cc494038ba88640231a"
+          "sha256": "29b02c21f1f5014f5315800fb8e766e6daa438c2195abc0682731618b165bb77"
         }
       ],
       "frontend_url": "http://127.0.0.1:25021",
@@ -68,7 +68,7 @@
       ],
       "image": "sha256:d2e990f6ea8906f55021cda8c3bd1f9da90fcae680232560c247cec6549912dd"
     },
-    "frontend_build_commit": "1dddc3ae7f13596c32201f53548570a2ce26fc20",
+    "frontend_build_commit": "cc53f5100994fefce5f44b1c2e040a964ab0f82e",
     "frontend_build_environment": {
       "BACKEND_INTERNAL_URL": "http://backend:8000"
     },
