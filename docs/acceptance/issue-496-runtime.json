@@ -1,0 +1,188 @@
+{
+  "schema_version": 2,
+  "issue": 496,
+  "acceptance_profile": "published-health-metrics-v1",
+  "acceptance_scope": "fundamental-service",
+  "commit": "9a3f78debf72d2d55742b4b146a97256f1dd83d2",
+  "branch": "codex/issue-496-health-metrics",
+  "status": "WIP",
+  "sec_identity_required": false,
+  "runtime": {
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-496-health-metrics/value-investment-agent",
+    "fundamental": {
+      "compose_project": "value-investment-agent-496-recovery",
+      "compose_files": [
+        "/Users/denniswong/.codex/issue-evidence/496/runtime-recovery/compose.yml",
+        "/Users/denniswong/.codex/issue-evidence/496/runtime-recovery/health-service.yml"
+      ],
+      "compose_file_hashes": {
+        "/Users/denniswong/.codex/issue-evidence/496/runtime-recovery/compose.yml": "72c19c4e19a2dcbb4a533e5ca1d33c62f484d545fb45df14cdccc8d4af7ea619",
+        "/Users/denniswong/.codex/issue-evidence/496/runtime-recovery/health-service.yml": "9c9f3761c85c28d3de823d4666ac15134acc66a47e755b09c9c7ce6e826513d5"
+      },
+      "env_files": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/496/runtime-recovery/writer.env",
+          "sha256": "9e2ecc8f70f4c6c26ddd08b15620d1fcc065936ba8b2656a50c690c26473c35c"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/496/runtime-recovery/postgres.env",
+          "sha256": "2333f8f7c6facac5b3520f9a897354dc330b02338118657109b12d6faa23a274"
+        }
+      ],
+      "image_id": "sha256:6dc7600de7315b9cd8b5ee8e08a718c830faef857fa0049c3a58de842954fa37",
+      "container_id": "8b7978b0c2fa0a3070adaad659b6d8c68fc16065e08b77f43d4f9ae4b17fe144",
+      "started_at": "2026-12-03T05:52:44.835246754Z",
+      "runtime_pins": {
+        "python": "3.12.16",
+        "arelle-release": "2.47.4",
+        "pydantic": "2.14.2"
+      },
+      "published_host": "127.0.0.1",
+      "published_port": 24499,
+      "container_port": 8080,
+      "service": "fundamental-service",
+      "url": "http://127.0.0.1:24499",
+      "dependencies": [
+        {
+          "service": "fundamental-postgres",
+          "published_host": "127.0.0.1",
+          "published_port": 24498,
+          "container_port": 5432
+        }
+      ],
+      "networks": [
+        "value-investment-agent-496-recovery_default"
+      ],
+      "volumes": [
+        "value-investment-agent-496-recovery_postgres-data"
+      ],
+      "mounts": [
+        {
+          "source": "/Users/denniswong/.codex/issue-evidence/496/runtime-recovery/data",
+          "target": "/var/lib/fundamental",
+          "read_only": false
+        },
+        {
+          "source": "/Users/denniswong/.codex/diagnostics/issue-494-annual-statements/runtime/operator-public/model-trust-roots.json",
+          "target": "/run/fundamental/model-trust-roots.json",
+          "read_only": true
+        }
+      ],
+      "source": {
+        "repository_path": "fundamental-service/src/fundamental_service",
+        "container_path": "/app/src/fundamental_service",
+        "file_count": 260,
+        "all_sha256_equal": true,
+        "sha256": "3286d8db3ce216891978fdca259fe6a644c323d05ebd13233da15087ac50956e"
+      },
+      "resources": {
+        "memory_bytes": 536870912,
+        "nano_cpus": 500000000
+      },
+      "request_deadline_ms": 30000,
+      "release_publish_authorized_organizations": [
+        "issue496"
+      ]
+    },
+    "allowed_untracked_paths": []
+  },
+  "readiness": {
+    "status": "ready",
+    "contract_version": "internal.v1",
+    "capabilities": {
+      "identity_resolution_configured": false
+    }
+  },
+  "unrelated_container_identities_preserved": 22,
+  "notes": "No SEC parser/source runtime configured; health preparation consumes retained admitted annual/fiscal publications. New dedicated health writer role. Official full restore receipt and saved-binding verification are separate evidence.",
+  "image_build_commit": "2165d579446073987092413b40acabca7f27838b",
+  "unchanged_service_and_core_since_image_build": true,
+  "source_inventory_includes_health_registry": true,
+  "blockers": [
+    "https://github.com/sosodennis/value-investment-agent/issues/572",
+    "https://github.com/sosodennis/value-investment-agent/issues/573"
+  ],
+  "next_step": "Complete exact-runtime health HTTP/oracle, saved read/replay/restart and independent review; required CI and main delivery remain pending.",
+  "checks": [
+    {
+      "name": "architecture",
+      "command": "pending exact-commit acceptance",
+      "status": "not_run"
+    },
+    {
+      "name": "deterministic_repeat",
+      "command": "pending exact-commit acceptance",
+      "status": "not_run"
+    },
+    {
+      "name": "diff",
+      "command": "pending exact-commit acceptance",
+      "status": "not_run"
+    },
+    {
+      "name": "downstream_contract",
+      "command": "pending exact-commit acceptance",
+      "status": "not_run"
+    },
+    {
+      "name": "full_service_suite",
+      "command": "pending exact-commit acceptance",
+      "status": "not_run"
+    },
+    {
+      "name": "health_formulas",
+      "command": "pending exact-commit acceptance",
+      "status": "not_run"
+    },
+    {
+      "name": "immutable_read",
+      "command": "pending exact-commit acceptance",
+      "status": "not_run"
+    },
+    {
+      "name": "original_oracle",
+      "command": "pending exact-commit acceptance",
+      "status": "not_run"
+    },
+    {
+      "name": "publication_persistence",
+      "command": "pending exact-commit acceptance",
+      "status": "not_run"
+    },
+    {
+      "name": "rejection_states",
+      "command": "pending exact-commit acceptance",
+      "status": "not_run"
+    },
+    {
+      "name": "replay",
+      "command": "pending exact-commit acceptance",
+      "status": "not_run"
+    },
+    {
+      "name": "restart_restore",
+      "command": "pending exact-commit acceptance",
+      "status": "not_run"
+    },
+    {
+      "name": "review",
+      "command": "pending exact-commit acceptance",
+      "status": "not_run"
+    },
+    {
+      "name": "ruff",
+      "command": "pending exact-commit acceptance",
+      "status": "not_run"
+    },
+    {
+      "name": "service_acceptance",
+      "command": "pending exact-commit acceptance",
+      "status": "not_run"
+    },
+    {
+      "name": "types",
+      "command": "pending exact-commit acceptance",
+      "status": "not_run"
+    }
+  ]
+}
