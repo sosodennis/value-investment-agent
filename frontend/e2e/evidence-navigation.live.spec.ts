@@ -100,10 +100,6 @@ test.describe('Saved valuation evidence navigation', () => {
             await trigger.click();
             await expect(inspector.getByLabel('Original value · full precision', { exact: true })).toHaveValue(first.value);
             expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width}px inspector fits`).toBe(true);
-            expect(await chart.locator('[role="status"] .font-mono').evaluate((element) => {
-                const range = document.createRange(); range.selectNodeContents(element);
-                return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
-            })).toBe(1);
             if (width < 1440) {
                 const close = page.getByRole('button', { name: 'Close evidence inspector', exact: true });
                 const [closeBox, titleBox] = await Promise.all([close.boundingBox(), inspector.getByRole('heading', { name: 'Evidence inspector' }).boundingBox()]);
@@ -112,6 +108,10 @@ test.describe('Saved valuation evidence navigation', () => {
                 await page.keyboard.press('Escape');
                 await expect(trigger).toBeFocused();
             }
+            expect(await chart.locator('[role="status"] .font-mono').evaluate((element) => {
+                const range = document.createRange(); range.selectNodeContents(element);
+                return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+            })).toBe(1);
             geometry.push({ width, document: await page.evaluate(() => document.documentElement.scrollWidth) });
             await page.screenshot({ path: info.outputPath(`valuation-${width}.png`) });
         }
@@ -228,11 +228,11 @@ test.describe('Saved statement evidence navigation', () => {
         await page.getByRole('tab', { name: 'Fundamental', exact: true }).click();
         const apple = page.getByRole('article', { name: 'Quarterly financial statements' });
         await expect(apple).toBeVisible();
-        await apple.getByRole('button', { name: /Inspect .*exchange rates on cash/i }).first().click();
+        await apple.getByRole('button', { name: /Inspect Effect of exchange rates ·/i }).first().click();
         const inspector = page.getByRole('complementary', inspectorName);
         await expect(inspector.getByLabel('Original value · full precision', { exact: true })).not.toHaveValue('0');
         await expect(inspector.getByLabel('Original value · full precision', { exact: true })).toHaveValue(/unavailable|missing|not_disclosed/);
-        const fx = apple.getByRole('button', { name: /View trend for .*exchange rates on cash/i });
+        const fx = apple.getByRole('button', { name: /View trend for Effect of exchange rates$/i });
         await fx.click();
         await expect(apple.getByText('Trend unavailable: no published values for this line item.')).toBeVisible();
         expect(requests.mutations).toEqual([]);
