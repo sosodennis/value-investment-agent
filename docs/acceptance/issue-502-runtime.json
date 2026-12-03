@@ -75,5 +75,11 @@
   "next_step": "Complete real publication, API/browser, persistence and independent acceptance; PR remains draft.",
   "blockers": [
     "#593 runtime isolation fix pending complete delivery verification"
-  ]
+  ],
+  "readiness": {
+    "status": "ready",
+    "capabilities": {
+      "identity_resolution_configured": false
+    }
+  }
 }
