@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "issue": 583,
-  "status": "WIP",
+  "status": "VERIFIED",
   "branch": "codex/issue-583-evidence-traversal",
   "commit": "1634b9c5d9995d19e3db1bd703225766848860f0",
   "sec_identity_required": false,
@@ -86,7 +86,363 @@
       "identity_resolution_configured": false
     }
   },
-  "checks": [],
+  "checks": [
+    {
+      "name": "frontend-lint",
+      "status": "pass",
+      "command": "cd frontend && npm run lint",
+      "exit_code": 0,
+      "commit": "1634b9c5d9995d19e3db1bd703225766848860f0",
+      "result": "Revised loader lint passed; frontend-lint-revised.log."
+    },
+    {
+      "name": "frontend-types",
+      "status": "pass",
+      "command": "cd frontend && npm run typecheck",
+      "exit_code": 0,
+      "commit": "1634b9c5d9995d19e3db1bd703225766848860f0",
+      "result": "Revised loader types passed; frontend-typecheck-revised.log."
+    },
+    {
+      "name": "frontend-tests",
+      "status": "pass",
+      "command": "cd frontend && npm run test -- --run",
+      "exit_code": 0,
+      "commit": "307bf6a55a890892a1eba86988f57be684a208cf",
+      "result": "619 tests in71files, including12 new controls. Reused through1634: only excluded E2E loader changed; helper/unit fixtures/config unchanged. CI executes the same full command on PR head."
+    },
+    {
+      "name": "focused-coverage",
+      "status": "pass",
+      "command": "cd frontend && npm run test -- --run test-support/health-evidence-coverage.test.ts",
+      "exit_code": 0,
+      "commit": "1634b9c5d9995d19e3db1bd703225766848860f0",
+      "result": "12 controls passed in independent reviewer rerun, including missing relation/operand/parent/period/dates/link/original, wrong identity with equal counts, empty versus cleared populations, duplicates and multiple originals."
+    },
+    {
+      "name": "negative-failure-probes",
+      "status": "pass",
+      "command": "Copy retained583/negative-probes.test.ts into frontend/test-support/negative-probes.test.ts; npm run test -- --run test-support/negative-probes.test.ts; capture exit; remove temporary probe",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "commit": "307bf6a55a890892a1eba86988f57be684a208cf",
+      "result": "Four deliberate failures: missing completed relation1; projected operand missing1; parent missing1; nonempty traversal cleared3. Error payloads contain exact required identities. Separate probe file is private, temporary and not committed; normal CI controls retain these failures as expected exceptions."
+    },
+    {
+      "name": "runtime-recovery",
+      "status": "pass",
+      "command": "python3 /Users/denniswong/.codex/issue-evidence/583/restore-runtime-role.py",
+      "exit_code": 0,
+      "commit": "307bf6a55a890892a1eba86988f57be684a208cf",
+      "result": "Original dump hashes matched497 proof; app30artifact rows and Fundamental5280refs matched original digests;5512content files/4233930425bytes cloned and hashed. Initial metadata readiness failed because dump omits global roles; exact ACL and existing SELECT-only reader restored before acceptance. Original failed logs retained.",
+      "attempts": [
+        {
+          "command": "python3 /Users/denniswong/.codex/issue-evidence/583/recover-runtime.py",
+          "exit_code": 0
+        },
+        {
+          "command": "python3 /Users/denniswong/.codex/issue-evidence/583/restore-databases.py",
+          "exit_code": 1,
+          "result": "Both DB restores and digest comparisons passed; subsequent service startup failed because global reader role is omitted from pg_dump."
+        },
+        {
+          "command": "python3 /Users/denniswong/.codex/issue-evidence/583/restore-runtime-role.py",
+          "exit_code": 0,
+          "result": "Restored original reader login and exact backup ACL; no write grants; all services healthy."
+        }
+      ]
+    },
+    {
+      "name": "installed-runtime",
+      "status": "pass",
+      "command": "python3 /Users/denniswong/.codex/issue-evidence/583/verify-runtime.py",
+      "exit_code": 0,
+      "commit": "307bf6a55a890892a1eba86988f57be684a208cf",
+      "result": "Core847 and Fundamental307 tracked installed files match Git. Exact old frontend image and its original834d8a47 compiled proof reused because production src/public/config/lockfiles/contracts unchanged. Server rewrite is http://backend:8000 inside app network; no frontend rebuild required by test-only diff."
+    },
+    {
+      "name": "application-preflight",
+      "status": "pass",
+      "command": "ACCEPTANCE_MANIFEST=docs/acceptance/issue-583-runtime.json scripts/acceptance_preflight.sh",
+      "exit_code": 0,
+      "commit": "1634b9c5d9995d19e3db1bd703225766848860f0",
+      "head": "5f9b1ce2831e2cc53650936b8177b79fc672ee1b",
+      "result": "Exact implementation ancestry and metadata-only head; clean tree, env/config digests, healthy app/Fundamental projects, ports24800/24810, /health and /readyz pass. Application scope1, not496service-only profile."
+    },
+    {
+      "name": "authenticated-live",
+      "status": "pass",
+      "command": "cd frontend && HEALTH_OVERVIEW_LIVE=1 HEALTH_OVERVIEW_BASE_URL=http://127.0.0.1:24801 HEALTH_OVERVIEW_LOGIN_FILE=/Users/denniswong/.codex/issue-evidence/583/runtime/credentials.json HEALTH_OVERVIEW_SAMPLES_FILE=/Users/denniswong/.codex/issue-evidence/583/frozen-publications/summary.json FUNDAMENTAL_LIVE_OUTPUT_DIR=/Users/denniswong/.codex/issue-evidence/583/live-1634b9c5 npm run test:e2e -- --config e2e/fundamental-report-live.config.ts e2e/health-overview.live.spec.ts",
+      "exit_code": 0,
+      "commit": "1634b9c5d9995d19e3db1bd703225766848860f0",
+      "result": "3tests pass.12pinned formal artifacts/792metrics; exact expected8=completed8; missing/unexpected/duplicates0. Every reviewed absence remains nonnumeric and actual metric/input/original selection, dates, concept, original ref/hash/URL checked. Eight genuinely empty populations pass. Existing responsive/period/frequency/reload/touch/loading/retry/auth controls passed."
+    },
+    {
+      "name": "independent-review",
+      "status": "pass",
+      "command": "Non-author gpt-6.1-sol focused Vitest runs and python3 /Users/denniswong/.codex/issue-evidence/583/reviewer/check-live-join.py",
+      "commit": "1634b9c5d9995d19e3db1bd703225766848860f0",
+      "result": "Actual diff and all12 raw snapshots reviewed;12 focused tests passed; independent join proved8 exact completed identities,6unique witnesses,8empty cohorts and4 predicted negative failures. Reviewer inspected author live records and did not claim own browser or SEC financial research. Final metadata sanity review follows.",
+      "exit_code": 0
+    },
+    {
+      "name": "documentation",
+      "status": "pass",
+      "command": "uv run --with-requirements scripts/requirements-engineering-runbooks.txt python -m pytest scripts/tests/test_check_engineering_runbooks.py -q; uv run --with-requirements scripts/requirements-engineering-runbooks.txt python scripts/check_engineering_runbooks.py --base b430659e753886f3d806d2930ba8ca007cb138d7; git diff --check",
+      "exit_code": 0,
+      "commit": "1634b9c5d9995d19e3db1bd703225766848860f0",
+      "result": "20 documentation tests pass;88 local references checked,0 errors; whitespace clean. Acceptance metadata follows verified implementation."
+    }
+  ],
   "blockers": [],
-  "next_step": "Run canonical application/Fundamental preflight, twelve-artifact authenticated live suite and non-author final evidence review; then normal protected PR/main delivery."
+  "next_step": "Normal protected PR to main after final metadata review and required head checks; then verify merged tree/checks and583 closure, retire only583-owned resources.",
+  "coverage": {
+    "expected": [
+      "[\"aapl-current-annual\",\"c2a2a6a5b125aa2922d460b0af12ed3f4262d7be492fb7b12587f9924b4088f4\",\"ebit_to_gross_interest_expense\",\"df79bd5cf2b1bce840e37c650df9428a8d8872fdcb794494affbc685b459c6f3\",\"aa8a606b2215154881928c6af5e2d9e8308fea9c268158990e32433b2e737b3a\",\"original-validation:49c6467dc1ef7d0fb003bd9e96f645d23feb0e989b9d9dee31fdbced63784a59\",\"459a4511c6506c1c34ad695977c07c91355af72604ba906865d85345036989c9\"]",
+      "[\"aapl-historical-annual\",\"575c3baaf9d23288b5dfe6eb1f743b0676370bf1c7cb7bd0a4282e03c042e53e\",\"ebit_to_gross_interest_expense\",\"df79bd5cf2b1bce840e37c650df9428a8d8872fdcb794494affbc685b459c6f3\",\"21ee10efafac1fc0f739d5b6f3a248a7e0f06e4a42411d1d5baa84bd1c59e12a\",\"original-validation:2058c3041d8f248e92dea8116dd7c6ea33d961a15c6c9fd9a31a8966840a4c5f\",\"4108b35c4a894e236df8c3f2ad3b0e5f1f0fac4d40ec434abcd2664bb1f8e4a2\"]",
+      "[\"msft-current-annual\",\"d7118a2fd1073bace7747cd0b9dbd941c9dd0de0d58e6ca9fb14868fee16bff6\",\"net_debt_ex_leases\",\"f603b5e2d6ad9468a61f006eb2fd367ac6f5389fb436989518a1316cc72b4a5b\",\"358c83ef86707907c881795827980d1df3d2917937e35c80c9819084f04ff65f\",\"original-validation:b6f6ce65f1fd6585a82cb3258326ac35d6d393b1a161bd6460e21f9ec287f404\",\"070995de6cc36dd725ed71430a28c6b501c5d6bc2f9ac0189bb6d62612fb7ce3\"]",
+      "[\"msft-current-annual\",\"d7118a2fd1073bace7747cd0b9dbd941c9dd0de0d58e6ca9fb14868fee16bff6\",\"roic_reported_tax_ex_leases\",\"693aba8160f7613e40c8c2ebc0c6cffc9fc47529fd9bc9e1f2d7d3e0a696b2d9\",\"60e9a91bde8b178fe5ecd60169bc3439b9b5e81e37e9d63ecc9cdd4e73cb8ce8\",\"original-validation:b6f6ce65f1fd6585a82cb3258326ac35d6d393b1a161bd6460e21f9ec287f404\",\"070995de6cc36dd725ed71430a28c6b501c5d6bc2f9ac0189bb6d62612fb7ce3\"]",
+      "[\"msft-current-annual\",\"d7118a2fd1073bace7747cd0b9dbd941c9dd0de0d58e6ca9fb14868fee16bff6\",\"roic_reported_tax_ex_leases\",\"f603b5e2d6ad9468a61f006eb2fd367ac6f5389fb436989518a1316cc72b4a5b\",\"358c83ef86707907c881795827980d1df3d2917937e35c80c9819084f04ff65f\",\"original-validation:b6f6ce65f1fd6585a82cb3258326ac35d6d393b1a161bd6460e21f9ec287f404\",\"070995de6cc36dd725ed71430a28c6b501c5d6bc2f9ac0189bb6d62612fb7ce3\"]",
+      "[\"msft-historical-annual\",\"8ea3564dbf285d148a185101c626bc1882e2ae757f6c91ec2c8a8c22e0a3697d\",\"net_debt_ex_leases\",\"f603b5e2d6ad9468a61f006eb2fd367ac6f5389fb436989518a1316cc72b4a5b\",\"33c4e259e37a444f5ab773667d168bc8f83cc7687ffb78f5a5f48585fd3dbdb4\",\"original-validation:900b62e91a280153ae948c8e01ecad44a7ba289cb98529748c20d1980d9867c1\",\"a16e3bdffa282b8c149ef4396e22dd97b393440ba8157572d1d3ec51c625220c\"]",
+      "[\"msft-historical-annual\",\"8ea3564dbf285d148a185101c626bc1882e2ae757f6c91ec2c8a8c22e0a3697d\",\"roic_reported_tax_ex_leases\",\"693aba8160f7613e40c8c2ebc0c6cffc9fc47529fd9bc9e1f2d7d3e0a696b2d9\",\"6c89886aa867b780faff89cf7fc9a670e1e2c6b6046c5e66f89f4d342813a23f\",\"original-validation:900b62e91a280153ae948c8e01ecad44a7ba289cb98529748c20d1980d9867c1\",\"a16e3bdffa282b8c149ef4396e22dd97b393440ba8157572d1d3ec51c625220c\"]",
+      "[\"msft-historical-annual\",\"8ea3564dbf285d148a185101c626bc1882e2ae757f6c91ec2c8a8c22e0a3697d\",\"roic_reported_tax_ex_leases\",\"f603b5e2d6ad9468a61f006eb2fd367ac6f5389fb436989518a1316cc72b4a5b\",\"33c4e259e37a444f5ab773667d168bc8f83cc7687ffb78f5a5f48585fd3dbdb4\",\"original-validation:900b62e91a280153ae948c8e01ecad44a7ba289cb98529748c20d1980d9867c1\",\"a16e3bdffa282b8c149ef4396e22dd97b393440ba8157572d1d3ec51c625220c\"]"
+    ],
+    "completed": [
+      "[\"aapl-current-annual\",\"c2a2a6a5b125aa2922d460b0af12ed3f4262d7be492fb7b12587f9924b4088f4\",\"ebit_to_gross_interest_expense\",\"df79bd5cf2b1bce840e37c650df9428a8d8872fdcb794494affbc685b459c6f3\",\"aa8a606b2215154881928c6af5e2d9e8308fea9c268158990e32433b2e737b3a\",\"original-validation:49c6467dc1ef7d0fb003bd9e96f645d23feb0e989b9d9dee31fdbced63784a59\",\"459a4511c6506c1c34ad695977c07c91355af72604ba906865d85345036989c9\"]",
+      "[\"aapl-historical-annual\",\"575c3baaf9d23288b5dfe6eb1f743b0676370bf1c7cb7bd0a4282e03c042e53e\",\"ebit_to_gross_interest_expense\",\"df79bd5cf2b1bce840e37c650df9428a8d8872fdcb794494affbc685b459c6f3\",\"21ee10efafac1fc0f739d5b6f3a248a7e0f06e4a42411d1d5baa84bd1c59e12a\",\"original-validation:2058c3041d8f248e92dea8116dd7c6ea33d961a15c6c9fd9a31a8966840a4c5f\",\"4108b35c4a894e236df8c3f2ad3b0e5f1f0fac4d40ec434abcd2664bb1f8e4a2\"]",
+      "[\"msft-current-annual\",\"d7118a2fd1073bace7747cd0b9dbd941c9dd0de0d58e6ca9fb14868fee16bff6\",\"net_debt_ex_leases\",\"f603b5e2d6ad9468a61f006eb2fd367ac6f5389fb436989518a1316cc72b4a5b\",\"358c83ef86707907c881795827980d1df3d2917937e35c80c9819084f04ff65f\",\"original-validation:b6f6ce65f1fd6585a82cb3258326ac35d6d393b1a161bd6460e21f9ec287f404\",\"070995de6cc36dd725ed71430a28c6b501c5d6bc2f9ac0189bb6d62612fb7ce3\"]",
+      "[\"msft-current-annual\",\"d7118a2fd1073bace7747cd0b9dbd941c9dd0de0d58e6ca9fb14868fee16bff6\",\"roic_reported_tax_ex_leases\",\"693aba8160f7613e40c8c2ebc0c6cffc9fc47529fd9bc9e1f2d7d3e0a696b2d9\",\"60e9a91bde8b178fe5ecd60169bc3439b9b5e81e37e9d63ecc9cdd4e73cb8ce8\",\"original-validation:b6f6ce65f1fd6585a82cb3258326ac35d6d393b1a161bd6460e21f9ec287f404\",\"070995de6cc36dd725ed71430a28c6b501c5d6bc2f9ac0189bb6d62612fb7ce3\"]",
+      "[\"msft-current-annual\",\"d7118a2fd1073bace7747cd0b9dbd941c9dd0de0d58e6ca9fb14868fee16bff6\",\"roic_reported_tax_ex_leases\",\"f603b5e2d6ad9468a61f006eb2fd367ac6f5389fb436989518a1316cc72b4a5b\",\"358c83ef86707907c881795827980d1df3d2917937e35c80c9819084f04ff65f\",\"original-validation:b6f6ce65f1fd6585a82cb3258326ac35d6d393b1a161bd6460e21f9ec287f404\",\"070995de6cc36dd725ed71430a28c6b501c5d6bc2f9ac0189bb6d62612fb7ce3\"]",
+      "[\"msft-historical-annual\",\"8ea3564dbf285d148a185101c626bc1882e2ae757f6c91ec2c8a8c22e0a3697d\",\"net_debt_ex_leases\",\"f603b5e2d6ad9468a61f006eb2fd367ac6f5389fb436989518a1316cc72b4a5b\",\"33c4e259e37a444f5ab773667d168bc8f83cc7687ffb78f5a5f48585fd3dbdb4\",\"original-validation:900b62e91a280153ae948c8e01ecad44a7ba289cb98529748c20d1980d9867c1\",\"a16e3bdffa282b8c149ef4396e22dd97b393440ba8157572d1d3ec51c625220c\"]",
+      "[\"msft-historical-annual\",\"8ea3564dbf285d148a185101c626bc1882e2ae757f6c91ec2c8a8c22e0a3697d\",\"roic_reported_tax_ex_leases\",\"693aba8160f7613e40c8c2ebc0c6cffc9fc47529fd9bc9e1f2d7d3e0a696b2d9\",\"6c89886aa867b780faff89cf7fc9a670e1e2c6b6046c5e66f89f4d342813a23f\",\"original-validation:900b62e91a280153ae948c8e01ecad44a7ba289cb98529748c20d1980d9867c1\",\"a16e3bdffa282b8c149ef4396e22dd97b393440ba8157572d1d3ec51c625220c\"]",
+      "[\"msft-historical-annual\",\"8ea3564dbf285d148a185101c626bc1882e2ae757f6c91ec2c8a8c22e0a3697d\",\"roic_reported_tax_ex_leases\",\"f603b5e2d6ad9468a61f006eb2fd367ac6f5389fb436989518a1316cc72b4a5b\",\"33c4e259e37a444f5ab773667d168bc8f83cc7687ffb78f5a5f48585fd3dbdb4\",\"original-validation:900b62e91a280153ae948c8e01ecad44a7ba289cb98529748c20d1980d9867c1\",\"a16e3bdffa282b8c149ef4396e22dd97b393440ba8157572d1d3ec51c625220c\"]"
+    ],
+    "missing": [],
+    "unexpected": [],
+    "duplicates": []
+  },
+  "publications": [
+    {
+      "sample": "aapl-current-annual",
+      "artifact_id": "1929cb7c-cee6-41ce-b1e1-0d06484e35f4",
+      "result_id": "c2a2a6a5b125aa2922d460b0af12ed3f4262d7be492fb7b12587f9924b4088f4",
+      "metrics": 55,
+      "coverage": {
+        "expected": [
+          "[\"aapl-current-annual\",\"c2a2a6a5b125aa2922d460b0af12ed3f4262d7be492fb7b12587f9924b4088f4\",\"ebit_to_gross_interest_expense\",\"df79bd5cf2b1bce840e37c650df9428a8d8872fdcb794494affbc685b459c6f3\",\"aa8a606b2215154881928c6af5e2d9e8308fea9c268158990e32433b2e737b3a\",\"original-validation:49c6467dc1ef7d0fb003bd9e96f645d23feb0e989b9d9dee31fdbced63784a59\",\"459a4511c6506c1c34ad695977c07c91355af72604ba906865d85345036989c9\"]"
+        ],
+        "completed": [
+          "[\"aapl-current-annual\",\"c2a2a6a5b125aa2922d460b0af12ed3f4262d7be492fb7b12587f9924b4088f4\",\"ebit_to_gross_interest_expense\",\"df79bd5cf2b1bce840e37c650df9428a8d8872fdcb794494affbc685b459c6f3\",\"aa8a606b2215154881928c6af5e2d9e8308fea9c268158990e32433b2e737b3a\",\"original-validation:49c6467dc1ef7d0fb003bd9e96f645d23feb0e989b9d9dee31fdbced63784a59\",\"459a4511c6506c1c34ad695977c07c91355af72604ba906865d85345036989c9\"]"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "duplicates": []
+      }
+    },
+    {
+      "sample": "aapl-current-quarter",
+      "artifact_id": "bc43de26-2196-4feb-b6b0-67709c692b70",
+      "result_id": "3e7b330595c7931a3fecf584f912202c331940a6944a45bd60bf1a5d54b499d7",
+      "metrics": 88,
+      "coverage": {
+        "expected": [],
+        "completed": [],
+        "missing": [],
+        "unexpected": [],
+        "duplicates": []
+      }
+    },
+    {
+      "sample": "aapl-current-ttm",
+      "artifact_id": "fd92f437-d2af-4f7b-a3f1-6b26f282876b",
+      "result_id": "411f5e80ee4522b33865687c8dfbd5108b70f7eccc245864b65bd5477742a894",
+      "metrics": 55,
+      "coverage": {
+        "expected": [],
+        "completed": [],
+        "missing": [],
+        "unexpected": [],
+        "duplicates": []
+      }
+    },
+    {
+      "sample": "aapl-historical-annual",
+      "artifact_id": "8d494261-8f27-4a6d-9e9c-5124e2ff8125",
+      "result_id": "575c3baaf9d23288b5dfe6eb1f743b0676370bf1c7cb7bd0a4282e03c042e53e",
+      "metrics": 55,
+      "coverage": {
+        "expected": [
+          "[\"aapl-historical-annual\",\"575c3baaf9d23288b5dfe6eb1f743b0676370bf1c7cb7bd0a4282e03c042e53e\",\"ebit_to_gross_interest_expense\",\"df79bd5cf2b1bce840e37c650df9428a8d8872fdcb794494affbc685b459c6f3\",\"21ee10efafac1fc0f739d5b6f3a248a7e0f06e4a42411d1d5baa84bd1c59e12a\",\"original-validation:2058c3041d8f248e92dea8116dd7c6ea33d961a15c6c9fd9a31a8966840a4c5f\",\"4108b35c4a894e236df8c3f2ad3b0e5f1f0fac4d40ec434abcd2664bb1f8e4a2\"]"
+        ],
+        "completed": [
+          "[\"aapl-historical-annual\",\"575c3baaf9d23288b5dfe6eb1f743b0676370bf1c7cb7bd0a4282e03c042e53e\",\"ebit_to_gross_interest_expense\",\"df79bd5cf2b1bce840e37c650df9428a8d8872fdcb794494affbc685b459c6f3\",\"21ee10efafac1fc0f739d5b6f3a248a7e0f06e4a42411d1d5baa84bd1c59e12a\",\"original-validation:2058c3041d8f248e92dea8116dd7c6ea33d961a15c6c9fd9a31a8966840a4c5f\",\"4108b35c4a894e236df8c3f2ad3b0e5f1f0fac4d40ec434abcd2664bb1f8e4a2\"]"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "duplicates": []
+      }
+    },
+    {
+      "sample": "aapl-historical-quarter",
+      "artifact_id": "10b81909-af64-4680-9842-1ba42d75b4ea",
+      "result_id": "a6a6b240967d47a1168557717485ea979420a02f7e5e4233943caa4df82cef72",
+      "metrics": 88,
+      "coverage": {
+        "expected": [],
+        "completed": [],
+        "missing": [],
+        "unexpected": [],
+        "duplicates": []
+      }
+    },
+    {
+      "sample": "aapl-historical-ttm",
+      "artifact_id": "cbfdd841-7011-49bb-b486-c20e27ea2af3",
+      "result_id": "987081de86a698975a7e47eb3b28c1b21d341a52caeaf17b4108351cf6c2aabd",
+      "metrics": 55,
+      "coverage": {
+        "expected": [],
+        "completed": [],
+        "missing": [],
+        "unexpected": [],
+        "duplicates": []
+      }
+    },
+    {
+      "sample": "msft-current-annual",
+      "artifact_id": "959a0810-8118-4e96-8b5c-8210ae21af77",
+      "result_id": "d7118a2fd1073bace7747cd0b9dbd941c9dd0de0d58e6ca9fb14868fee16bff6",
+      "metrics": 55,
+      "coverage": {
+        "expected": [
+          "[\"msft-current-annual\",\"d7118a2fd1073bace7747cd0b9dbd941c9dd0de0d58e6ca9fb14868fee16bff6\",\"net_debt_ex_leases\",\"f603b5e2d6ad9468a61f006eb2fd367ac6f5389fb436989518a1316cc72b4a5b\",\"358c83ef86707907c881795827980d1df3d2917937e35c80c9819084f04ff65f\",\"original-validation:b6f6ce65f1fd6585a82cb3258326ac35d6d393b1a161bd6460e21f9ec287f404\",\"070995de6cc36dd725ed71430a28c6b501c5d6bc2f9ac0189bb6d62612fb7ce3\"]",
+          "[\"msft-current-annual\",\"d7118a2fd1073bace7747cd0b9dbd941c9dd0de0d58e6ca9fb14868fee16bff6\",\"roic_reported_tax_ex_leases\",\"693aba8160f7613e40c8c2ebc0c6cffc9fc47529fd9bc9e1f2d7d3e0a696b2d9\",\"60e9a91bde8b178fe5ecd60169bc3439b9b5e81e37e9d63ecc9cdd4e73cb8ce8\",\"original-validation:b6f6ce65f1fd6585a82cb3258326ac35d6d393b1a161bd6460e21f9ec287f404\",\"070995de6cc36dd725ed71430a28c6b501c5d6bc2f9ac0189bb6d62612fb7ce3\"]",
+          "[\"msft-current-annual\",\"d7118a2fd1073bace7747cd0b9dbd941c9dd0de0d58e6ca9fb14868fee16bff6\",\"roic_reported_tax_ex_leases\",\"f603b5e2d6ad9468a61f006eb2fd367ac6f5389fb436989518a1316cc72b4a5b\",\"358c83ef86707907c881795827980d1df3d2917937e35c80c9819084f04ff65f\",\"original-validation:b6f6ce65f1fd6585a82cb3258326ac35d6d393b1a161bd6460e21f9ec287f404\",\"070995de6cc36dd725ed71430a28c6b501c5d6bc2f9ac0189bb6d62612fb7ce3\"]"
+        ],
+        "completed": [
+          "[\"msft-current-annual\",\"d7118a2fd1073bace7747cd0b9dbd941c9dd0de0d58e6ca9fb14868fee16bff6\",\"net_debt_ex_leases\",\"f603b5e2d6ad9468a61f006eb2fd367ac6f5389fb436989518a1316cc72b4a5b\",\"358c83ef86707907c881795827980d1df3d2917937e35c80c9819084f04ff65f\",\"original-validation:b6f6ce65f1fd6585a82cb3258326ac35d6d393b1a161bd6460e21f9ec287f404\",\"070995de6cc36dd725ed71430a28c6b501c5d6bc2f9ac0189bb6d62612fb7ce3\"]",
+          "[\"msft-current-annual\",\"d7118a2fd1073bace7747cd0b9dbd941c9dd0de0d58e6ca9fb14868fee16bff6\",\"roic_reported_tax_ex_leases\",\"693aba8160f7613e40c8c2ebc0c6cffc9fc47529fd9bc9e1f2d7d3e0a696b2d9\",\"60e9a91bde8b178fe5ecd60169bc3439b9b5e81e37e9d63ecc9cdd4e73cb8ce8\",\"original-validation:b6f6ce65f1fd6585a82cb3258326ac35d6d393b1a161bd6460e21f9ec287f404\",\"070995de6cc36dd725ed71430a28c6b501c5d6bc2f9ac0189bb6d62612fb7ce3\"]",
+          "[\"msft-current-annual\",\"d7118a2fd1073bace7747cd0b9dbd941c9dd0de0d58e6ca9fb14868fee16bff6\",\"roic_reported_tax_ex_leases\",\"f603b5e2d6ad9468a61f006eb2fd367ac6f5389fb436989518a1316cc72b4a5b\",\"358c83ef86707907c881795827980d1df3d2917937e35c80c9819084f04ff65f\",\"original-validation:b6f6ce65f1fd6585a82cb3258326ac35d6d393b1a161bd6460e21f9ec287f404\",\"070995de6cc36dd725ed71430a28c6b501c5d6bc2f9ac0189bb6d62612fb7ce3\"]"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "duplicates": []
+      }
+    },
+    {
+      "sample": "msft-current-quarter",
+      "artifact_id": "82ded707-1cf7-4187-92b6-4d2d6384f97d",
+      "result_id": "46dd8ae70873658eb30f626cde4e3119c0f98bcf006ee354bda4259a484fd39a",
+      "metrics": 88,
+      "coverage": {
+        "expected": [],
+        "completed": [],
+        "missing": [],
+        "unexpected": [],
+        "duplicates": []
+      }
+    },
+    {
+      "sample": "msft-current-ttm",
+      "artifact_id": "232731d0-6118-44b0-a64a-58dc62e0892c",
+      "result_id": "bc5a8dac425b227c8fd1bd643b465bf24a281716b0a3a6ae19daec3b8de8464a",
+      "metrics": 55,
+      "coverage": {
+        "expected": [],
+        "completed": [],
+        "missing": [],
+        "unexpected": [],
+        "duplicates": []
+      }
+    },
+    {
+      "sample": "msft-historical-annual",
+      "artifact_id": "0a4aa336-6e5f-4bf2-b8e8-bf5882238144",
+      "result_id": "8ea3564dbf285d148a185101c626bc1882e2ae757f6c91ec2c8a8c22e0a3697d",
+      "metrics": 55,
+      "coverage": {
+        "expected": [
+          "[\"msft-historical-annual\",\"8ea3564dbf285d148a185101c626bc1882e2ae757f6c91ec2c8a8c22e0a3697d\",\"net_debt_ex_leases\",\"f603b5e2d6ad9468a61f006eb2fd367ac6f5389fb436989518a1316cc72b4a5b\",\"33c4e259e37a444f5ab773667d168bc8f83cc7687ffb78f5a5f48585fd3dbdb4\",\"original-validation:900b62e91a280153ae948c8e01ecad44a7ba289cb98529748c20d1980d9867c1\",\"a16e3bdffa282b8c149ef4396e22dd97b393440ba8157572d1d3ec51c625220c\"]",
+          "[\"msft-historical-annual\",\"8ea3564dbf285d148a185101c626bc1882e2ae757f6c91ec2c8a8c22e0a3697d\",\"roic_reported_tax_ex_leases\",\"693aba8160f7613e40c8c2ebc0c6cffc9fc47529fd9bc9e1f2d7d3e0a696b2d9\",\"6c89886aa867b780faff89cf7fc9a670e1e2c6b6046c5e66f89f4d342813a23f\",\"original-validation:900b62e91a280153ae948c8e01ecad44a7ba289cb98529748c20d1980d9867c1\",\"a16e3bdffa282b8c149ef4396e22dd97b393440ba8157572d1d3ec51c625220c\"]",
+          "[\"msft-historical-annual\",\"8ea3564dbf285d148a185101c626bc1882e2ae757f6c91ec2c8a8c22e0a3697d\",\"roic_reported_tax_ex_leases\",\"f603b5e2d6ad9468a61f006eb2fd367ac6f5389fb436989518a1316cc72b4a5b\",\"33c4e259e37a444f5ab773667d168bc8f83cc7687ffb78f5a5f48585fd3dbdb4\",\"original-validation:900b62e91a280153ae948c8e01ecad44a7ba289cb98529748c20d1980d9867c1\",\"a16e3bdffa282b8c149ef4396e22dd97b393440ba8157572d1d3ec51c625220c\"]"
+        ],
+        "completed": [
+          "[\"msft-historical-annual\",\"8ea3564dbf285d148a185101c626bc1882e2ae757f6c91ec2c8a8c22e0a3697d\",\"net_debt_ex_leases\",\"f603b5e2d6ad9468a61f006eb2fd367ac6f5389fb436989518a1316cc72b4a5b\",\"33c4e259e37a444f5ab773667d168bc8f83cc7687ffb78f5a5f48585fd3dbdb4\",\"original-validation:900b62e91a280153ae948c8e01ecad44a7ba289cb98529748c20d1980d9867c1\",\"a16e3bdffa282b8c149ef4396e22dd97b393440ba8157572d1d3ec51c625220c\"]",
+          "[\"msft-historical-annual\",\"8ea3564dbf285d148a185101c626bc1882e2ae757f6c91ec2c8a8c22e0a3697d\",\"roic_reported_tax_ex_leases\",\"693aba8160f7613e40c8c2ebc0c6cffc9fc47529fd9bc9e1f2d7d3e0a696b2d9\",\"6c89886aa867b780faff89cf7fc9a670e1e2c6b6046c5e66f89f4d342813a23f\",\"original-validation:900b62e91a280153ae948c8e01ecad44a7ba289cb98529748c20d1980d9867c1\",\"a16e3bdffa282b8c149ef4396e22dd97b393440ba8157572d1d3ec51c625220c\"]",
+          "[\"msft-historical-annual\",\"8ea3564dbf285d148a185101c626bc1882e2ae757f6c91ec2c8a8c22e0a3697d\",\"roic_reported_tax_ex_leases\",\"f603b5e2d6ad9468a61f006eb2fd367ac6f5389fb436989518a1316cc72b4a5b\",\"33c4e259e37a444f5ab773667d168bc8f83cc7687ffb78f5a5f48585fd3dbdb4\",\"original-validation:900b62e91a280153ae948c8e01ecad44a7ba289cb98529748c20d1980d9867c1\",\"a16e3bdffa282b8c149ef4396e22dd97b393440ba8157572d1d3ec51c625220c\"]"
+        ],
+        "missing": [],
+        "unexpected": [],
+        "duplicates": []
+      }
+    },
+    {
+      "sample": "msft-historical-quarter",
+      "artifact_id": "1768495c-fd92-4031-9b84-104ac16a7f75",
+      "result_id": "55b4a993eeb6ee33b144485a23469d16c379d79ac7faf532859ee912e6b5fe30",
+      "metrics": 88,
+      "coverage": {
+        "expected": [],
+        "completed": [],
+        "missing": [],
+        "unexpected": [],
+        "duplicates": []
+      }
+    },
+    {
+      "sample": "msft-historical-ttm",
+      "artifact_id": "b59a7172-e799-4edd-872d-6f8b270a2ca7",
+      "result_id": "7e65aba72c3c18e1bb4d5293d09e864dd8cbaecb12aff03262a76675a17028da",
+      "metrics": 55,
+      "coverage": {
+        "expected": [],
+        "completed": [],
+        "missing": [],
+        "unexpected": [],
+        "duplicates": []
+      }
+    }
+  ],
+  "evidence": {
+    "recovery-provenance.json": {
+      "path": "/Users/denniswong/.codex/issue-evidence/583/recovery-provenance.json",
+      "sha256": "63341f00d67b65c838449ff1447df51ad9dc518597e78750880abc12f5f128d6"
+    },
+    "restored-databases.json": {
+      "path": "/Users/denniswong/.codex/issue-evidence/583/restored-databases.json",
+      "sha256": "0691a36322c80d9385653653838d8d1a52cfc39184e94c2f219875a62ec030ea"
+    },
+    "runtime-role-restore.json": {
+      "path": "/Users/denniswong/.codex/issue-evidence/583/runtime-role-restore.json",
+      "sha256": "0e803beaa52f0ef3ac8a1ef7f1e32da7b7aaf61b6f591ff90c20a42a7b046fcb"
+    },
+    "installed-source-equality.json": {
+      "path": "/Users/denniswong/.codex/issue-evidence/583/installed-source-equality.json",
+      "sha256": "f3e5706aea36ad7c2a8cfe4342ea6057521751e6c400caeac1ff7503eeb5c565"
+    },
+    "negative-controls.json": {
+      "path": "/Users/denniswong/.codex/issue-evidence/583/negative-controls.json",
+      "sha256": "df980cc008bf5939d3728c078a29f8a8a749adb0d2f7782c72b2a2498dd3c6b7"
+    },
+    "preflight-1634b9c5.log": {
+      "path": "/Users/denniswong/.codex/issue-evidence/583/preflight-1634b9c5.log",
+      "sha256": "7542e7727e61273d80eb4fe509808174163cef665b92d4f3dc2ce47ed746bf41"
+    },
+    "live-1634b9c5.log": {
+      "path": "/Users/denniswong/.codex/issue-evidence/583/live-1634b9c5.log",
+      "sha256": "474085e09aefc2500b49002e35c158aae712c26f7ff1439dcb81570f8976c4f9"
+    },
+    "live-1634b9c5/health-overview.live-Publi-af366--state-and-source-selection/review-chain-coverage.json": {
+      "path": "/Users/denniswong/.codex/issue-evidence/583/live-1634b9c5/health-overview.live-Publi-af366--state-and-source-selection/review-chain-coverage.json",
+      "sha256": "945da5e0d4c45df5f5d90ee1e4fe2d14538e6346f464e268352060f91fa10636"
+    },
+    "live-1634b9c5/health-overview.live-Publi-af366--state-and-source-selection/all-publications.json": {
+      "path": "/Users/denniswong/.codex/issue-evidence/583/live-1634b9c5/health-overview.live-Publi-af366--state-and-source-selection/all-publications.json",
+      "sha256": "3103a1db2cf0dc8a4e347ad56b6d6711631bf14bbdfdfdd20de9c7406995dc6b"
+    },
+    "reviewer/final-review.json": {
+      "path": "/Users/denniswong/.codex/issue-evidence/583/reviewer/final-review.json",
+      "sha256": "787e393582b16e080ea18b49f395c6b4c7abf858469dcd6ebc707fafbecc6641"
+    }
+  }
 }
