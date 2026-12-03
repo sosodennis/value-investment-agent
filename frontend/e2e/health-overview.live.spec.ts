@@ -1,10 +1,11 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { dirname, join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { record } from '../src/types/agents/fundamental-parser-primitives';
 import { parseArtifactEnvelope } from '../src/types/agents/artifact-envelope-parser';
 import { parseFundamentalArtifact } from '../src/types/agents/artifact-parsers';
 import { projectHealthOverview } from '../src/features/workspace/outputs/fundamental-analysis/health-overview-model';
-import { loadHealthOverviewFixture } from '../src/test-fixtures/health-overview';
 import { assertReviewCoverage, expectedReviewChains, resolveReviewChain, reviewChainIdentity, reviewCoverage } from '../test-support/health-evidence-coverage';
 import type { HealthPublication } from '../src/types/agents/health-metrics';
 import { projectFiscalStatements } from '../src/features/workspace/outputs/fundamental-analysis/fiscal-statements-model';
@@ -28,17 +29,20 @@ test.describe('Published financial health workspace', () => {
         const raw: unknown = JSON.parse(await readFile(path, 'utf8'));
         const summary = record(raw, 'summary');
         if (!Array.isArray(summary.cases)) throw new Error('Cases required');
-        const frozen = summary.cases.map((value) => {
+        const frozen = await Promise.all(summary.cases.map(async (value) => {
             const item = record(value, 'case');
-            if (typeof item.url !== 'string' || typeof item.case !== 'string' || typeof item.frequency !== 'string') throw new Error('Bound saved URL required');
+            if (typeof item.url !== 'string' || typeof item.case !== 'string' || typeof item.frequency !== 'string' || typeof item.artifact_sha256 !== 'string') throw new Error('Bound saved URL required');
             const key = `${item.case}-${item.frequency}`;
-            const fixture = loadHealthOverviewFixture(`${item.frequency === 'annual' ? 'reviewed-originals/' : ''}${key}`);
-            if (fixture.health?.kind !== 'published') throw new Error(`Fixed published health required: ${key}`);
-            const publication = fixture.health.result;
+            const bytes = await readFile(join(dirname(path), `${key}.json`));
+            expect(createHash('sha256').update(bytes).digest('hex'), `Fixed formal artifact bytes for ${key}`).toBe(item.artifact_sha256);
+            const wire: unknown = JSON.parse(bytes.toString('utf8'));
+            const fixture = parseFundamentalArtifact(parseArtifactEnvelope(wire, `fixed ${key}`, 'financial_reports').data);
+            if (fixture.statement_read?.health?.kind !== 'published') throw new Error(`Fixed published health required: ${key}`);
+            const publication = fixture.statement_read.health.result;
             expect(item.health_result_id, `Pinned publication for ${key}`).toBe(publication.result_id);
-            return { url: item.url, case: item.case, frequency: item.frequency, publication,
+            return { url: item.url, case: item.case, frequency: item.frequency, publication, artifactSha256: item.artifact_sha256,
                 expected: expectedReviewChains(key, publication) };
-        });
+        }));
         const required = ['aapl-historical', 'aapl-current', 'msft-historical', 'msft-current']
             .flatMap((name) => ['annual', 'quarter', 'ttm'].map((frequency) => `${name}-${frequency}`)).sort();
         expect(frozen.map((sample) => `${sample.case}-${sample.frequency}`).sort(), 'Complete fixed twelve-artifact cohort').toEqual(required);
@@ -52,7 +56,7 @@ test.describe('Published financial health workspace', () => {
         await expect(page.getByRole('region', { name: 'Health metrics by actual period', exact: true })).toBeVisible();
     }
 
-    async function saved(page: Page, publication?: HealthPublication) {
+    async function saved(page: Page, fixed?: { publication: HealthPublication; artifactSha256: string }) {
         const url = new URL(page.url());
         const artifact = url.searchParams.get('statement_artifact');
         const thread = url.searchParams.get('statement_thread');
@@ -60,13 +64,15 @@ test.describe('Published financial health workspace', () => {
         const reference = { artifact_id: artifact, download_url: `/api/v1/artifacts/${artifact}?thread_id=${thread}`, type: 'financial_reports' };
         const response = await page.request.get(reference.download_url);
         expect(response.status()).toBe(200);
-        const wire: unknown = await response.json();
+        const bytes = await response.body();
+        if (fixed) expect(createHash('sha256').update(bytes).digest('hex'), 'Saved artifact retains its fixed formal bytes').toBe(fixed.artifactSha256);
+        const wire: unknown = JSON.parse(bytes.toString('utf8'));
         const data = parseFundamentalArtifact(parseArtifactEnvelope(wire, 'saved health', 'financial_reports').data);
         if (!data.statement_read) throw new Error('Statement read required');
-        if (publication) {
+        if (fixed) {
             expect(data.statement_read.health?.kind).toBe('published');
             if (data.statement_read.health?.kind !== 'published') throw new Error('Pinned health missing from saved artifact');
-            expect(data.statement_read.health.result, 'Saved publication equals the independent fixed fixture').toEqual(publication);
+            expect(data.statement_read.health.result, 'Saved publication equals the independent fixed fixture').toEqual(fixed.publication);
         }
         const fiscal = data.statement_read.read.kind === 'fiscal' ? projectFiscalStatements({ saved: data.statement_read, reference, threadId: thread }) : null;
         const model = projectHealthOverview({ saved: data.statement_read, reference, threadId: thread, fiscalEvidence: fiscal?.evidence });
@@ -93,7 +99,7 @@ test.describe('Published financial health workspace', () => {
                 observations.push(observation);
                 try {
                     await open(page, sample.url);
-                    const result = await saved(page, sample.publication);
+                    const result = await saved(page, sample);
                     expect(result.artifact).toBe(observation.artifact);
                     const table = page.getByRole('region', { name: 'Health metrics by actual period', exact: true });
                     for (const row of result.model.rows) for (const cell of row.cells) {
