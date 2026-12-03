@@ -685,6 +685,7 @@ jobs:
           tests/test_root_workflow_composition.py
           tests/agents/fundamental/test_annual_statement_reader.py
           tests/agents/fundamental/test_statement_reader_v2.py
+          tests/agents/fundamental/test_statement_health_overview.py
           tests/agents/fundamental/test_fundamental_service_client.py
           tests/test_artifact_api_contract.py
           tests/test_fiscal_artifact_current_read.py
