@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "issue": 498,
+  "status": "VERIFIED",
+  "branch": "codex/issue-498-evidence-navigation",
+  "commit": "f77690c16e5c30980fee7d11c4bbf4aacc5c2d9a",
+  "sec_identity_required": false,
+  "runtime": {
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-498-evidence-navigation/value-investment-agent",
+    "browser_session": "Playwright evidence-navigation.live.spec.ts fresh Chromium authenticated context; statements; http://127.0.0.1:24401",
+    "allowed_untracked_paths": [],
+    "app": {
+      "compose_project": "value-investment-agent-498-statements",
+      "compose_files": [
+        "/Users/denniswong/.codex/issue-evidence/498/runtime/statements/compose.json"
+      ],
+      "env_file": "/Users/denniswong/.codex/issue-evidence/498/runtime/compose.env",
+      "env_file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "service": "backend",
+      "container_port": 8000,
+      "published_port": 24400,
+      "url": "http://127.0.0.1:24400",
+      "frontend_url": "http://127.0.0.1:24401",
+      "private_env_files": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/498/runtime/statements/backend.env",
+          "sha256": "80bac0e414a211462dddc8d6a06e01e093ef2810bdae6f4c79f8d7e1281fa232"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/498/runtime/statements/postgres.env",
+          "sha256": "bba9f98b0eb714f5697e7c314ddbb637af962c210c1f330cf62b651405ef7ad7"
+        }
+      ],
+      "backend_image": "sha256:45e6c0c68d99d9095d3e5048f251d48e16ee9d973a5d48a90ed1f6cdf1f84f15"
+    },
+    "fundamental": {
+      "compose_project": "value-investment-agent-denniswong-495-final-restored-serving-86da6b83",
+      "compose_files": [
+        "/Users/denniswong/.codex/issue-evidence/495/retained-original-recovery-20261201/final-product-restore-multiroot/restored-serving.prepared.yml"
+      ],
+      "env_file": "/Users/denniswong/.codex/issue-evidence/498/runtime/compose.env",
+      "env_file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "service": "fundamental-service",
+      "container_port": 8080,
+      "published_port": 24312,
+      "url": "http://127.0.0.1:24312"
+    },
+    "frontend_build_commit": "7f36f7e94edaf5ecb56f6691ea99ad936be78286",
+    "frontend_image": "sha256:3a2abfc2e51ecdbbe3d63b75252857d18759cd9422cb143bb76e2658ee150490",
+    "unchanged_build_inputs": "Only the live E2E file changed after7f36f7e9; production source, configuration and package-lock are identical."
+  },
+  "readiness": {
+    "status": "ready",
+    "capabilities": {
+      "identity_resolution_configured": false
+    }
+  },
+  "checks": [
+    {
+      "name": "frontend-lint",
+      "status": "pass",
+      "command": "cd frontend && npm run lint",
+      "exit_code": 0,
+      "commit": "f77690c16e5c30980fee7d11c4bbf4aacc5c2d9a"
+    },
+    {
+      "name": "frontend-types",
+      "status": "pass",
+      "command": "cd frontend && npm run typecheck",
+      "exit_code": 0,
+      "commit": "f77690c16e5c30980fee7d11c4bbf4aacc5c2d9a"
+    },
+    {
+      "name": "frontend-unit-integration",
+      "status": "pass",
+      "command": "cd frontend && npm run test -- --run",
+      "exit_code": 0,
+      "commit": "7f36f7e94edaf5ecb56f6691ea99ad936be78286",
+      "result": "69 files, 600 tests; only the standalone live E2E file changed afterward."
+    },
+    {
+      "name": "theme-contrast",
+      "status": "pass",
+      "command": "cd frontend && npm run check:contrast",
+      "exit_code": 0,
+      "result": "24 light/dark token pairs; theme tokens and colors unchanged afterward."
+    },
+    {
+      "name": "production-build",
+      "status": "pass",
+      "command": "docker build --label org.opencontainers.image.revision=7f36f7e94edaf5ecb56f6691ea99ad936be78286 -f /Users/denniswong/.codex/issue-evidence/498/runtime/Dockerfile.frontend -t value-investment-agent-498-frontend frontend",
+      "exit_code": 0,
+      "commit": "7f36f7e94edaf5ecb56f6691ea99ad936be78286"
+    },
+    {
+      "name": "statements-exact-runtime-preflight",
+      "status": "pass",
+      "command": "ACCEPTANCE_MANIFEST=/Users/denniswong/.codex/issue-evidence/498/runtime/statements-manifest.json scripts/acceptance_preflight.sh",
+      "exit_code": 0,
+      "commit": "f77690c16e5c30980fee7d11c4bbf4aacc5c2d9a"
+    },
+    {
+      "name": "valuation-exact-runtime-preflight",
+      "status": "pass",
+      "command": "ACCEPTANCE_MANIFEST=/Users/denniswong/.codex/issue-evidence/498/runtime/valuation-manifest.json scripts/acceptance_preflight.sh",
+      "exit_code": 0,
+      "commit": "f77690c16e5c30980fee7d11c4bbf4aacc5c2d9a"
+    },
+    {
+      "name": "authenticated-live-ui",
+      "status": "pass",
+      "command": "cd frontend && EVIDENCE_NAVIGATION_LIVE=1 EVIDENCE_VALUATION_BASE_URL=http://127.0.0.1:24501 EVIDENCE_STATEMENTS_BASE_URL=http://127.0.0.1:24401 EVIDENCE_VALUATION_LOGIN_FILE=/Users/denniswong/.codex/issue-evidence/498/runtime/valuation/credentials.json EVIDENCE_STATEMENTS_LOGIN_FILE=/Users/denniswong/.codex/issue-evidence/498/runtime/statements/credentials.json FUNDAMENTAL_LIVE_OUTPUT_DIR=/Users/denniswong/.codex/issue-evidence/498/e2e-complete npm run test:e2e -- --config e2e/fundamental-report-live.config.ts e2e/evidence-navigation.live.spec.ts",
+      "exit_code": 0,
+      "commit": "f77690c16e5c30980fee7d11c4bbf4aacc5c2d9a",
+      "result": "4 passed; native separator resizing proves actual width reduction."
+    },
+    {
+      "name": "independent-code-review",
+      "status": "pass",
+      "command": "Non-author gpt-6.1-sol how_evidence review of base6fdf6bff..f77690c1, plus65 focused tests at fca11aca",
+      "result": "No actionable findings; final test-only update preserves and strengthens gates."
+    },
+    {
+      "name": "independent-behavior-review",
+      "status": "pass",
+      "command": "node /Users/denniswong/.codex/issue-evidence/498/independent/{paths,valuation,ttm,mobile,final}.cjs (each separately)",
+      "exit_code": 0,
+      "commit": "7f36f7e94edaf5ecb56f6691ea99ad936be78286",
+      "result": "PASS for independently exercised paths; limitations retained in review.md."
+    }
+  ],
+  "blockers": [],
+  "next_step": "Wait for exact PR head checks, merge normally to main, verify merge tree and main CI, then retire only issue-owned resources. Source/release preparation is unchanged.",
+  "pr": "https://github.com/sosodennis/value-investment-agent/pull/569",
+  "additional_valuation_runtime": {
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-498-evidence-navigation/value-investment-agent",
+    "browser_session": "Playwright evidence-navigation.live.spec.ts fresh Chromium authenticated context; valuation; http://127.0.0.1:24501",
+    "allowed_untracked_paths": [],
+    "app": {
+      "compose_project": "value-investment-agent-498-valuation",
+      "compose_files": [
+        "/Users/denniswong/.codex/issue-evidence/498/runtime/valuation/compose.json"
+      ],
+      "env_file": "/Users/denniswong/.codex/issue-evidence/498/runtime/compose.env",
+      "env_file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "service": "backend",
+      "container_port": 8000,
+      "published_port": 24500,
+      "url": "http://127.0.0.1:24500",
+      "frontend_url": "http://127.0.0.1:24501",
+      "private_env_files": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/498/runtime/valuation/backend.env",
+          "sha256": "fa69fb2d8340891d21c4e679df4d24bea4043a1b9178738fc0031079b733deb0"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/498/runtime/valuation/postgres.env",
+          "sha256": "39859770d5baee7deaff8623691b3dce5e3599d004c92961ee8f7261c817a68c"
+        }
+      ],
+      "backend_image": "sha256:b08569f4477eabad4f02de7627272f42db1a07984b5d0656e6106d95f110531c"
+    },
+    "fundamental": {
+      "compose_project": "value-investment-agent-denniswong-487-fundamental",
+      "compose_files": [
+        "/Users/denniswong/.codex/worktrees/issue-487-forecast-timeline/value-investment-agent/compose/verification/docker-compose.issue280-operations.yml",
+        "/Users/denniswong/.codex/worktrees/issue-487-forecast-timeline/value-investment-agent/compose/verification/docker-compose.issue312-sec-ingestion.yml",
+        "/Users/denniswong/.codex/diagnostics/issue-487-forecast-timeline/runtime/fundamental-overlay.yml"
+      ],
+      "env_file": "/Users/denniswong/.codex/diagnostics/issue-487-forecast-timeline/runtime/fundamental.env",
+      "env_file_sha256": "ebfb9686f4a34b6fec70850d2b654e828761f46c93e3cc60b2f21c63b1c9fc91",
+      "service": "fundamental-service",
+      "container_port": 8080,
+      "published_port": 23090,
+      "url": "http://127.0.0.1:23090"
+    },
+    "frontend_build_commit": "7f36f7e94edaf5ecb56f6691ea99ad936be78286",
+    "frontend_image": "sha256:3a2abfc2e51ecdbbe3d63b75252857d18759cd9422cb143bb76e2658ee150490",
+    "unchanged_build_inputs": "Only the live E2E file changed after7f36f7e9; production source, configuration and package-lock are identical."
+  },
+  "image_source_proof": {
+    "tested_commit": "f77690c16e5c30980fee7d11c4bbf4aacc5c2d9a",
+    "build_commit": "7f36f7e94edaf5ecb56f6691ea99ad936be78286",
+    "image": "sha256:3a2abfc2e51ecdbbe3d63b75252857d18759cd9422cb143bb76e2658ee150490",
+    "source_tree": "d114901d8648790510532e6dbae3c595c49d5645",
+    "changed_paths_after_build": [
+      "frontend/e2e/evidence-navigation.live.spec.ts"
+    ]
+  },
+  "evidence_directory": "/Users/denniswong/.codex/issue-evidence/498",
+  "protected_runtime": {
+    "containers_checked": 20,
+    "differences": 0,
+    "original_dump_digests_unchanged": true
+  },
+  "samples": [
+    {
+      "name": "msft-annual",
+      "envelope_sha256": "a64179eff639ec238e1b54d0e08bd0f5806214bb3324b08e66b943203ff9ee66",
+      "edition": "msft-current-a886f9bd"
+    },
+    {
+      "name": "msft-quarter",
+      "envelope_sha256": "420f03dbb9e924da2759c52fa1e6e3555538adf9db3451df82faa322f3f51b56",
+      "edition": "msft-current-a886f9bd"
+    },
+    {
+      "name": "msft-ttm",
+      "envelope_sha256": "b4fa6f90c62aed19372aadf619b438c0db23119ca86beef12c72e90f1f4f1956",
+      "edition": "msft-current-a886f9bd"
+    },
+    {
+      "name": "apple-quarter",
+      "envelope_sha256": "5f5c4825b3a6cfc409cfaeb0a7c675de3b33f001ff1c0329f28104a2548be292",
+      "edition": "aapl-current-fc869fb6"
+    }
+  ],
+  "review_limits": [
+    "Chromium touch emulation; physical-device testing not performed.",
+    "Saved published-result UI acceptance; no new source acquisition, preparation, calculation or release replay.",
+    "Unit/build/independent behavior evidence retains original commit identities; post-build change is E2E only."
+  ]
+}
