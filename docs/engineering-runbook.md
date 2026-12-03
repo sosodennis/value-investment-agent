@@ -2,6 +2,16 @@
 
 Use this guide when deciding how to investigate, change, or verify the system. Start with the matching situation. Use the [documentation index](README.md) for coding rules, product contracts, operations, and module supplements.
 
+## Reconcile the task before resuming
+
+**When:** Work resumes after a handoff or compaction, or the issue's acceptance criteria change.
+
+**Decide and act:** Read the current issue and latest user decisions. Compare them with the implementation and verified results. Record newly required behavior, samples and expected outcomes before implementing it.
+
+**Boundary:** A handoff locates prior work but does not replace current requirements. Preserve earlier samples, failures and verdicts under their original scope. Reuse unchanged evidence through [selective revalidation](#revalidate-what-a-change-can-affect).
+
+**Verify:** Account for each current acceptance criterion with applicable evidence or an explicit remaining gap. Do not treat an earlier completed checklist as proof of a newly added requirement.
+
 ## Find the owner before adding a fix
 
 **When:** A fix crosses layers, duplicates a rule, or needs another wrapper or compatibility path.
@@ -31,6 +41,8 @@ Use this guide when deciding how to investigate, change, or verify the system. S
 **Boundary:** A synthetic case can establish a mechanism defect. It does not establish real-source frequency or full-path reachability. Apply [finding impact assessment](issue-worktree-lifecycle.md#assess-findings-before-expanding-scope) before adding blockers, expanding syntax support, or deleting protections. Preserve severe contract risks even when frequency is unknown.
 
 **Verify:** Keep the original counterexample and verdict, the supported-path result, and the reason for the disposition. Stop broad mutation searches when the bounded decision is resolved. Escalate a demonstrated contract gap at its owner.
+
+For UI acceptance, establish one real route and action before expanding the viewport or data matrix. Verify the action's observable state change before checking the resulting layout. For example, a narrow-pane check first requires the pane width to decrease; a successful drag command followed by an unchanged width is not narrow-pane evidence. Inspect the current accessible state when a locator fails before changing product behavior or weakening the expected result.
 
 ## Recover partial success before retrying
 
