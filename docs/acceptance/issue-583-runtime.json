@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "issue": 583,
+  "status": "WIP",
+  "branch": "codex/issue-583-evidence-traversal",
+  "commit": "307bf6a55a890892a1eba86988f57be684a208cf",
+  "sec_identity_required": false,
+  "runtime": {
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-583-evidence-traversal/value-investment-agent",
+    "browser_session": "Playwright Chromium issue583-live-307bf6a5; new authenticated contexts at24801; outputs /Users/denniswong/.codex/issue-evidence/583/live-307bf6a5",
+    "allowed_untracked_paths": [],
+    "app": {
+      "compose_project": "value-investment-agent-583-app",
+      "compose_files": [
+        "/Users/denniswong/.codex/issue-evidence/583/runtime/app-compose.json"
+      ],
+      "env_file": "/Users/denniswong/.codex/issue-evidence/583/runtime/compose.env",
+      "env_file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "service": "backend",
+      "container_port": 8000,
+      "published_port": 24800,
+      "url": "http://127.0.0.1:24800",
+      "compose_file_digests": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/583/runtime/app-compose.json",
+          "sha256": "05eed4faecb916881b0312fdea176ff4eeb79d4468c02179cf16091350b15c47"
+        }
+      ],
+      "private_env_files": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/583/runtime/backend.env",
+          "sha256": "5ef030a5703b98f63529809ec0400490c574aa85f7bb2fc634c32a475e5b80e6"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/583/runtime/postgres.env",
+          "sha256": "509024e1fa212574cdb9ce23278c72dd55d86784154261676cc273553571ddba"
+        }
+      ],
+      "frontend_url": "http://127.0.0.1:24801"
+    },
+    "fundamental": {
+      "compose_project": "value-investment-agent-583-fundamental",
+      "compose_files": [
+        "/Users/denniswong/.codex/issue-evidence/583/runtime/fundamental-compose.json"
+      ],
+      "env_file": "/Users/denniswong/.codex/issue-evidence/583/runtime/compose.env",
+      "env_file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "service": "fundamental-service",
+      "container_port": 8080,
+      "published_port": 24810,
+      "url": "http://127.0.0.1:24810",
+      "compose_file_digests": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/583/runtime/fundamental-compose.json",
+          "sha256": "656dde3290ecb4a853c3af068ba1cfe6e93eacb982c8a7c0d67292143bed4011"
+        }
+      ],
+      "private_env_files": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/583/runtime/fundamental.env",
+          "sha256": "58846e114716353ba1758e99c22f156b80bf4b7090360249c2b6e3656d53bbff"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/583/runtime/fundamental-postgres.env",
+          "sha256": "9aee71594229ead7a11e66ae7fdc7d01edbda49a6b4a7a599a8996c04d1ffa2f"
+        }
+      ]
+    },
+    "content_root": "/Users/denniswong/.codex/issue-evidence/583/runtime/revision-data/content",
+    "runtime_source": "Verified497 backups restored into new583-owned databases and APFS-cloned content; existing immutable publications only; original SELECT-only service role/ACL restored.",
+    "installed_source_evidence": "/Users/denniswong/.codex/issue-evidence/583/installed-source-equality.json",
+    "frontend_build_reused": {
+      "status": "PASS",
+      "commit": "834d8a47258f6c057d500cc9210b48285ad2c312",
+      "files": 1467,
+      "build_environment": {
+        "BACKEND_INTERNAL_URL": "http://backend:8000"
+      },
+      "digest": "457671dddcacd1bf296e34f4656dc18aecb912c748cc18d52c85d8bff1548624",
+      "image": "sha256:0e95467f6ad17b23dda2df8a53b4e8b3302bb85e0330cdf3476d77420110039c"
+    }
+  },
+  "readiness": {
+    "status": "ready",
+    "capabilities": {
+      "identity_resolution_configured": false
+    }
+  },
+  "checks": [],
+  "blockers": [],
+  "next_step": "Run canonical application/Fundamental preflight, twelve-artifact authenticated live suite and non-author final evidence review; then normal protected PR/main delivery."
+}
