@@ -207,6 +207,24 @@ test.describe('Saved statement evidence navigation', () => {
                     await expect(detail).toContainText(point.period);
                 }
             }
+            for (const rowId of ['financing_cash_flow', 'total_assets']) {
+                const annualRow = read.kind === 'annual' ? read.response.statements.tables.flatMap((table) => table.rows).find((row) => row.definition.row_id === rowId) : null;
+                const fiscalRow = read.kind === 'fiscal' ? read.result.rows.find((row) => row.row.row_id === rowId) : null;
+                const annualCell = annualRow?.cells[0];
+                const fiscalNode = read.kind === 'fiscal' ? read.result.evidence.nodes.find((node) => node.node_id === fiscalRow?.cells[0].node_id) : null;
+                const label = annualRow?.definition.label ?? fiscalRow?.row.label;
+                const rawValue = annualCell?.status === 'reported' ? annualCell.fact.value : fiscalNode?.value;
+                if (!label || !rawValue) throw new Error('Pinned on-demand chart values required.');
+                await report.getByRole('button', { name: `View trend for ${label}`, exact: true }).click();
+                const figure = report.getByRole('figure', { name: `${label} trend`, exact: true });
+                await figure.getByRole('button').first().click();
+                await expect(page.getByRole('complementary', inspectorName).getByLabel('Original value · full precision', { exact: true })).toHaveValue(rawValue);
+                if (rowId === 'financing_cash_flow') expect(Number(rawValue)).toBeLessThan(0);
+                if (fiscalNode && rowId === 'total_assets') {
+                    expect(fiscalNode.period.kind).toBe('instant');
+                    await expect(figure.getByRole('status')).toContainText('As of');
+                }
+            }
             const trigger = report.getByRole('button', { name: /^Inspect Revenue ·/ }).first();
             await trigger.click();
             const inspector = page.getByRole('complementary', inspectorName);
@@ -279,6 +297,7 @@ test.describe('Saved statement evidence navigation', () => {
         await expect(page.getByRole('complementary', inspectorName).getByLabel('Original value · full precision', { exact: true })).toHaveValue('364840000000');
         const separator = page.getByRole('separator', { name: 'Resize workspace panel' }).last();
         const box = await separator.boundingBox();
+        const beforeResize = await report.boundingBox();
         if (!box) throw new Error('Workspace splitter required.');
         await page.mouse.move(box.x + box.width / 2, box.y + 40);
         await page.mouse.down();
@@ -286,8 +305,16 @@ test.describe('Saved statement evidence navigation', () => {
         await page.mouse.up();
         const [plotBox, paneBox] = await Promise.all([assets.boundingBox(), report.boundingBox()]);
         if (!plotBox || !paneBox) throw new Error('On-demand plot geometry required.');
+        if (!beforeResize) throw new Error('Initial report geometry required.');
+        expect(paneBox.width).toBeLessThan(beforeResize.width);
         expect(plotBox.width).toBeLessThan(paneBox.width);
         await page.screenshot({ path: info.outputPath('statement-trends-narrow-pane.png') });
+        await page.evaluate(() => localStorage.setItem('theme', 'dark'));
+        await page.reload();
+        await page.getByRole('tab', { name: 'Fundamental', exact: true }).click();
+        await expect(page.locator('html')).toHaveClass(/dark/);
+        await trends.scrollIntoViewIfNeeded();
+        await page.screenshot({ path: info.outputPath('statement-trends-dark.png') });
         const touch = await browser.newContext({ baseURL: requiredEnv('EVIDENCE_STATEMENTS_BASE_URL'), storageState: await page.context().storageState(), hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
         try {
             const touchPage = await touch.newPage();
