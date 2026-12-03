@@ -1,0 +1,164 @@
+{
+  "record_type": "frontend-framework-production-acceptance",
+  "issue": 579,
+  "worktree": "/Users/denniswong/.codex/worktrees/issue-579-next-security/value-investment-agent",
+  "branch": "codex/issue-579-next-security",
+  "commit": "d3ccc72d5334149c4baa9847f99fed6890dca48c",
+  "compose_project": "value-investment-agent-579-next-security",
+  "compose_files": [
+    "/Users/denniswong/.codex/worktrees/issue-579-next-security/value-investment-agent/docker-compose.yml",
+    "/Users/denniswong/.codex/worktrees/issue-579-next-security/value-investment-agent/docker-compose.override.yml",
+    "/tmp/issue-579-evidence/runtime-overlay.yml"
+  ],
+  "env_files": [
+    {
+      "path": "/tmp/issue-579-evidence/runtime.env",
+      "sha256": "a416e520e6e0b343ba3e0c7e3522584533aac14b986bee05039b25245d712eaf"
+    }
+  ],
+  "runtime_overrides": [
+    {
+      "path": "/tmp/issue-579-evidence/runtime-overlay.yml",
+      "sha256": "834ac1f8ece47ce634567ab8732f0ad32af57c8814d4d47fbe431236557675eb"
+    }
+  ],
+  "fundamental": {
+    "project": null,
+    "url": null,
+    "reason": "Not required for frontend auth, organization and framework packaging acceptance. No SEC or valuation work."
+  },
+  "frontend_url": "http://127.0.0.1:43579",
+  "backend_url": "http://127.0.0.1:48579",
+  "frontend_image_tag": "value-investment-agent-579-frontend:d3ccc72d",
+  "frontend_image_id": "sha256:e092198d9b26706e5e19d2a684bae102f4f6696b266e424bab57836f17445c86",
+  "containers": {
+    "postgres": {
+      "container_id": "888f40818e05c7c976be94762ffa6f4b7e2fd50ea41c3f536f1c700d4df94faf",
+      "image_id": "sha256:c54a696c68013b2f8f42f479e00a2b6ad24c5ef10ee31cdfb8972cec3dad7eb7",
+      "started_at": "2026-12-03T16:41:14.294266347Z",
+      "health": "healthy",
+      "config_hash": "302d2101f543ff29b2ea77d4e401ee0aeb09ddba67b3eebe0e6e472777656137"
+    },
+    "redis": {
+      "container_id": "0abc5123f9d4d9579887a8a69316a4e5c6329b62ce5e2f361c1aaa3a38fb8070",
+      "image_id": "sha256:49898aa0365c1577275e77a57b9ffa8a6ebd9d13eb981610a679e64185eaf0f2",
+      "started_at": "2026-12-03T16:41:14.105111971Z",
+      "health": "healthy",
+      "config_hash": "5d872adbbb032f5b145f6a6eee326493d5538296b2f619dedbe22421f9d48e3f"
+    },
+    "llm-provider-service": {
+      "container_id": "7c7f047301cc17dd63695df792f99dcf7bbe270a16c1cfe567e5d0aa6121f2d7",
+      "image_id": "sha256:5ce6b52e9cfc21102e9de52ec1f8d4d7445f25f89bdfe02f748949584c491940",
+      "started_at": "2026-12-03T16:42:45.276744847Z",
+      "health": "healthy",
+      "config_hash": "1d2b442aa7a78af9a8668b3ce97919f93908701707d5de87bccbdf013d6757e6"
+    },
+    "backend": {
+      "container_id": "dcf1126f8d48158c8b0653c043fefdad6dfbbda6c9eafd5cf5981ee97e81cc19",
+      "image_id": "sha256:f9d57f604ed25a981055b2419e4b7a18532ee2353f44b3f8f04273e30b199a85",
+      "started_at": "2026-12-03T16:42:51.354784086Z",
+      "health": "healthy",
+      "config_hash": "f90c83a164aa466c68a5eb3e923e2e167c84f835b5d96c8b4eca5ee479c1ace6"
+    },
+    "frontend": {
+      "container_id": "557c4eb4c84e33e0380334f119c37469813a9b6d06056535fc32faa69b20e1b1",
+      "image_id": "sha256:e092198d9b26706e5e19d2a684bae102f4f6696b266e424bab57836f17445c86",
+      "started_at": "2026-12-03T16:45:50.390456168Z",
+      "health": "healthy",
+      "config_hash": "9ca2568b83551d5d147e0d5a8192868386a8907853c7bfa48fae2c341e1b3cc4"
+    }
+  },
+  "installed": {
+    "node": "v22.23.5",
+    "next": "16.4.6",
+    "react": "19.2.3",
+    "reactDom": "19.2.3"
+  },
+  "packaged_config": {
+    "output": "standalone",
+    "cacheComponents": false,
+    "images": {
+      "deviceSizes": [
+        640,
+        750,
+        828,
+        1080,
+        1200,
+        1920,
+        2048,
+        3840
+      ],
+      "imageSizes": [
+        32,
+        48,
+        64,
+        96,
+        128,
+        256,
+        384
+      ],
+      "path": "/_next/image",
+      "loader": "default",
+      "loaderFile": "",
+      "domains": [],
+      "disableStaticImages": false,
+      "minimumCacheTTL": 14400,
+      "formats": [
+        "image/webp"
+      ],
+      "maximumRedirects": 3,
+      "maximumResponseBody": 50000000,
+      "dangerouslyAllowLocalIP": false,
+      "dangerouslyAllowSVG": true,
+      "contentSecurityPolicy": "default-src 'self'; script-src 'none'; sandbox;",
+      "contentDispositionType": "attachment",
+      "localPatterns": [
+        {
+          "pathname": "**",
+          "search": ""
+        }
+      ],
+      "remotePatterns": [
+        {
+          "protocol": "https",
+          "hostname": "api.dicebear.com"
+        }
+      ],
+      "qualities": [
+        75
+      ],
+      "unoptimized": false,
+      "customCacheHandler": false
+    },
+    "rewrite": [
+      {
+        "source": "/api/v1/:path*",
+        "destination": "http://backend:8000/api/v1/:path*",
+        "regex": "^/api/v1(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+      }
+    ],
+    "dynamic_routes": [],
+    "edge_functions": {},
+    "middleware": {},
+    "server_actions": {
+      "node": {},
+      "edge": {}
+    }
+  },
+  "preflight": {
+    "command": "python3 /tmp/issue-579-evidence/preflight.py",
+    "exit_code": 0
+  },
+  "browser_session": {
+    "run_id": "d3d594bb-a2ae-4dc6-a085-50c37d6a4309",
+    "browser": "Chromium 156.0.8078.4",
+    "contexts": [
+      "alice",
+      "bob"
+    ],
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  }
+}

@@ -1,0 +1,38 @@
+
+> frontend@0.1.0 build
+> next build
+
+▲ Next.js 16.4.3 (Turbopack)
+✓ Running next.config.ts took 29ms
+- Experiments (use with caution):
+  · optimizePackageImports
+  · proxyTimeout: 60000
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 643ms
+  Running TypeScript ...
+  Finished TypeScript in 1905ms ...
+  Collecting page data using 9 workers ...
+⚠ Your version of Next.js is affected by a known security vulnerability. This command is continuing after the upgrade reminder.
+Reference: https://registry.npmjs.org/-/npm/v1/security/advisories/bulk
+  Generating static pages using 9 workers (0/12) ...
+  Generating static pages using 9 workers (3/12)
+  Generating static pages using 9 workers (6/12)
+  Generating static pages using 9 workers (9/12)
+✓ Generating static pages using 9 workers (12/12) in 275ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /login
+├ ○ /notifications
+├ ○ /register
+├ ○ /settings/llm
+├ ○ /settings/organization
+├ ○ /settings/search
+├ ○ /technical-observability
+└ ○ /workspace
+
+
+○  (Static)  prerendered as static content
