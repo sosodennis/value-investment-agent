@@ -31,6 +31,48 @@ def test_content_addressed_report_repeat_preserves_bytes_and_mtime(tmp_path):
         preflight.publish(tmp_path, report)
 
 
+def test_source_comparison_includes_health_mapping_registry(
+    tmp_path, monkeypatch, capsys
+):
+    import hashlib
+    import importlib.metadata
+
+    root = "fundamental-service/src/fundamental_service"
+    relative = "resources/health-input-registry-v1.json"
+    bodies = {"owner.py": b"pass\n", relative: b'{"mapping":"reviewed"}\n'}
+    expected = {name: hashlib.sha256(raw).hexdigest() for name, raw in bodies.items()}
+
+    def run(command, results):
+        if command[1] == "ls-tree":
+            return (
+                "\n".join(
+                    root + "/" + path for path in [*bodies, "resources/unrelated.json"]
+                )
+            ).encode()
+        path = command[-1].split(":", 1)[1].removeprefix(root + "/")
+        return bodies[path]
+
+    monkeypatch.setattr(preflight, "run", run)
+    inventory = {
+        "repository_path": root,
+        "file_count": 2,
+        "sha256": preflight.digest(expected),
+    }
+    assert preflight.source_files("f" * 40, inventory, []) == expected
+    for path, body in bodies.items():
+        target = tmp_path / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(body)
+    monkeypatch.setattr(importlib.metadata, "version", lambda _: "test")
+    monkeypatch.setattr(sys, "argv", ["probe", str(tmp_path)])
+    exec(preflight.CONTAINER_SOURCE, {})
+    assert json.loads(capsys.readouterr().out)["files"] == expected
+    (tmp_path / relative).write_bytes(b'{"mapping":"changed"}\n')
+    exec(preflight.CONTAINER_SOURCE, {})
+    actual = json.loads(capsys.readouterr().out)["files"]
+    assert actual != expected and actual["owner.py"] == expected["owner.py"]
+
+
 def test_health_preflight_checks_exact_runtime_without_composing_source_engine(
     monkeypatch,
 ):

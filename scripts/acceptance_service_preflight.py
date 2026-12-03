@@ -119,7 +119,10 @@ def source_files(
     paths = run(["git", "ls-tree", "-r", "--name-only", commit, "--", prefix], results)
     files = {}
     for path in paths.decode().splitlines():
-        if path.endswith(".py"):
+        if (
+            path.endswith(".py")
+            or path == prefix + "/resources/health-input-registry-v1.json"
+        ):
             data = run(["git", "show", f"{commit}:{path}"], results)
             files[str(Path(path).relative_to(prefix))] = hashlib.sha256(
                 data
@@ -137,8 +140,11 @@ import hashlib,json,platform,sys
 from importlib.metadata import version
 from pathlib import Path
 root=Path(sys.argv[1])
+paths=set(root.rglob('*.py'))
+health_registry=root/'resources/health-input-registry-v1.json'
+if health_registry.is_file():paths.add(health_registry)
 files={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest()
-       for p in sorted(root.rglob('*.py'))}
+       for p in sorted(paths)}
 print(json.dumps({'files':files,'runtime_pins':{'python':platform.python_version(),
     'arelle-release':version('arelle-release'),'pydantic':version('pydantic')}}))
 """
