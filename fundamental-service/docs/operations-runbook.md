@@ -93,6 +93,49 @@ principal organization and membership, correlation ID, and absolute deadline.
 Error responses use the shared `InternalErrorResponse`; they never include
 credentials, provider responses, filesystem paths, or raw filing content.
 
+## Prepare and read segment analysis
+
+The [segment profile](fundamental-enterprise-grade-target-state.md#2542-published-segment-analysis-v1)
+owns coverage, definitions and refusal behavior. Segment preparation is explicit;
+ordinary workspace display does not invoke it.
+
+An organization authorized by `FUNDAMENTAL_SERVICE_RELEASE_PUBLISH_ORGANIZATIONS`
+may call signed `POST /v1/data/segment-analysis/prepare`. Its input is
+`SegmentPrepareRequestV1`: the annual `manifest_digest`, exact `scope`,
+`cutoff_at`, contract version and policy. The operation reads the published
+annual result and its admitted retained originals. It returns the immutable
+`result` and a `publication` containing its exact result ID and statement binding.
+It does not capture SEC data or grant source rights.
+
+For Core, install that publication under
+`FUNDAMENTAL_STATEMENT_SEGMENT_PUBLICATIONS_V1` as an array of
+`StatementSegmentPublicationV1` records, each with its authorized
+`organization_id` and full `publication`. The statement reader attaches the
+saved segment result only to matching annual statements. Quarterly and TTM
+retain the annual publication reference for later selection but do not claim
+segment coverage.
+
+Signed `POST /v1/data/segment-analysis` accepts `SegmentReadRequestV1` and serves
+the saved organization-scoped payload with binding and integrity checks. Missing,
+corrupt or inaccessible payloads refuse without rebuilding. Publisher-authorized
+`POST /v1/data/segment-analysis/replay` explicitly recalculates the saved inputs
+under their recorded implementation digest. A different implementation requires
+new preparation, not relabeling the old execution.
+
+To check the fixed originals independently of production financial helpers,
+run the offline oracle against a retained content-addressed store:
+
+```sh
+PYTHONPATH=finance-agent-core uv run --frozen --project fundamental-service python \
+  fundamental-service/scripts/verify_segment_analysis_sources.py \
+  --content-root /path/to/retained/content \
+  --output /path/to/new-source-check.json
+```
+
+The tool requires every frozen witness identity and preserves earlier output
+files. Exit zero establishes the original-value oracle only. It does not prove
+new admission, publication, API authorization, workspace behavior or delivery.
+
 ## Add a market data provider
 
 Source acquisition, source reproduction and financial selection have separate

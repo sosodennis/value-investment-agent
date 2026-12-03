@@ -51,6 +51,10 @@ from src.shared.artifacts.health_metric_contracts import (
     HealthMetricsV1,
     HealthReadRequestV1,
 )
+from src.shared.artifacts.segment_analysis_contracts import (
+    SegmentAnalysisV1,
+    SegmentReadRequestV1,
+)
 from src.shared.internal_services import (
     InternalPrincipal,
     build_internal_context,
@@ -70,6 +74,7 @@ _OPERATION_PATHS: dict[FundamentalOperation, str] = {
     "read_annual_statements": "/v1/data/annual-statements",
     "read_fiscal_statements": "/v1/data/fiscal-statements",
     "read_health_metrics": "/v1/data/health-metrics",
+    "read_segment_analysis": "/v1/data/segment-analysis",
     "read_active_release": "/v1/data/releases/{profile_id}",
     "read_valuation_evidence": "/v1/valuation/evidence/facts",
     "prepare_valuation": "/v1/valuation/prepare",
@@ -436,6 +441,39 @@ class HttpFundamentalServiceClient:
             raise FundamentalServiceFailure(
                 "HEALTH_READ_BINDING_MISMATCH",
                 "Health metrics do not match the requested publication",
+                retryable=False,
+                status_code=502,
+            )
+        return result
+
+    async def read_segment_analysis(
+        self,
+        request: SegmentReadRequestV1,
+        *,
+        principal: InternalPrincipal,
+        correlation_id: str,
+        deadline_at: datetime,
+    ) -> SegmentAnalysisV1:
+        response = await self.execute(
+            "read_segment_analysis",
+            request.model_dump(mode="json"),
+            principal=principal,
+            correlation_id=correlation_id,
+            deadline_at=deadline_at,
+        )
+        try:
+            result = SegmentAnalysisV1.model_validate_json(json.dumps(response.result))
+        except (ValidationError, ValueError) as error:
+            raise FundamentalServiceFailure(
+                "UPSTREAM_MALFORMED",
+                "Fundamental service returned invalid segment analysis",
+                retryable=False,
+                status_code=502,
+            ) from error
+        if result.result_id != request.result_id or result.binding != request.binding:
+            raise FundamentalServiceFailure(
+                "SEGMENT_READ_BINDING_MISMATCH",
+                "Segment analysis differs from the requested publication",
                 retryable=False,
                 status_code=502,
             )

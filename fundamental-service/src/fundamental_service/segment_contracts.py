@@ -71,6 +71,12 @@ class SegmentSourceV1(ReleaseModel):
     original_ref: ArtifactRefV1
     disclosure_role: Literal["selected_disclosure", "separate_original"]
 
+    @model_validator(mode="after")
+    def exact_source_identity(self) -> SegmentSourceV1:
+        if self.source_id != self.primary_sha256:
+            raise ValueError("segment source identity differs from retained bytes")
+        return self
+
 
 class SegmentDefinitionBaseV1(ReleaseModel):
     definition_id: str = Field(min_length=1)
@@ -191,6 +197,7 @@ class SegmentAvailableMetricV1(SegmentMetricBaseV1):
     value: Decimal
     unit: str
     representation: Literal["decimal_ratio", "currency_amount"]
+    interpretation: str = "descriptive_measure_only"
 
     @model_validator(mode="after")
     def finite(self) -> SegmentAvailableMetricV1:
@@ -228,7 +235,9 @@ class SegmentClaimV1(ReleaseModel):
     text: str
     period_ids: tuple[str, ...] = Field(min_length=1)
     evidence_ids: tuple[str, ...] = Field(min_length=1)
-    as_of: AwareDatetime
+    evidence_cutoff_at: AwareDatetime
+    authored_at: AwareDatetime
+    author: str = Field(min_length=1)
     limitation: str = Field(min_length=1)
 
 
@@ -277,6 +286,13 @@ class SegmentInputBundleV1(ReleaseModel):
             or len(definitions) != len(self.definitions)
             or len(witnesses) != len(self.facts)
             or len(citations) != len(self.citations)
+            or len(
+                {
+                    (item.definition_id, item.period_id, item.metric)
+                    for item in self.facts
+                }
+            )
+            != len(self.facts)
         ):
             raise ValueError("segment evidence identities must be unique")
         for source in self.sources:
@@ -318,6 +334,36 @@ class SegmentInputBundleV1(ReleaseModel):
         for citation in self.citations:
             if citation.source_id not in sources:
                 raise ValueError("segment citation source is unresolved")
+        selected_sources = [
+            source.source_id
+            for source in self.sources
+            if source.disclosure_role == "selected_disclosure"
+        ]
+        if len(selected_sources) != 1:
+            raise ValueError("one selected segment disclosure is required")
+        for source_id in selected_sources:
+            if (
+                len(
+                    [
+                        definition
+                        for definition in self.definitions
+                        if definition.source_id == source_id
+                        and definition.kind == "consolidated"
+                    ]
+                )
+                != 1
+                or len(
+                    [
+                        group
+                        for group in self.segment_sets
+                        if group.source_id == source_id
+                    ]
+                )
+                != 1
+            ):
+                raise ValueError(
+                    "selected disclosure needs one consolidated scope and complete segment set"
+                )
         for observation in self.facts:
             observation_definition = definitions.get(observation.definition_id)
             period = periods.get(observation.period_id)
@@ -350,7 +396,7 @@ class SegmentInputBundleV1(ReleaseModel):
             if (
                 not set(claim.evidence_ids).issubset(evidence_ids)
                 or not set(claim.period_ids).issubset(periods)
-                or claim.as_of != self.binding.cutoff_at
+                or claim.evidence_cutoff_at != self.binding.cutoff_at
             ):
                 raise ValueError("segment claim evidence or time is unresolved")
         for missing in self.missing_kpis:
@@ -358,6 +404,18 @@ class SegmentInputBundleV1(ReleaseModel):
                 missing.period_ids
             ).issubset(periods):
                 raise ValueError("segment KPI absence review is unresolved")
+        for comparison in self.disclosure_changes:
+            if (
+                comparison.earlier_period_id not in periods
+                or comparison.later_period_id not in periods
+                or not set(comparison.citation_ids).issubset(citations)
+            ):
+                raise ValueError("segment disclosure change evidence is unresolved")
+        if (
+            self.industry.available_at > self.binding.cutoff_at
+            or self.industry.captured_at < self.industry.available_at
+        ):
+            raise ValueError("segment industry evidence differs from the cutoff")
         return self
 
 
@@ -410,3 +468,13 @@ class SegmentReadRequestV1(ReleaseModel):
     )
     result_id: Digest
     binding: SegmentBindingV1
+
+
+class SegmentReadPublicationV1(ReleaseModel):
+    result_id: Digest
+    binding: SegmentBindingV1
+
+
+class SegmentPrepareResponseV1(ReleaseModel):
+    result: SegmentAnalysisV1
+    publication: SegmentReadPublicationV1

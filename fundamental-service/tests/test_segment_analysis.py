@@ -349,3 +349,241 @@ def test_missing_declared_corporate_adjustment_prevents_reconciliation() -> None
     )
     assert isinstance(reconciliation, SegmentUnavailableMetricV1)
     assert reconciliation.status == "incomplete"
+
+
+def test_saved_publication_survives_new_reader_without_preparation(
+    tmp_path, monkeypatch
+) -> None:
+    from fundamental_service import segment_publications as publications
+    from fundamental_service.replay import ArtifactStore
+    from fundamental_service.segment_contracts import SegmentReadRequestV1
+    from fundamental_service.snapshots import SnapshotError
+
+    bundle = frozen_bundle("0000789019")
+    store = ArtifactStore(tmp_path)
+    result = publications.publish_segment_analysis(
+        bundle, artifacts=store, organization_id="org", check_deadline=lambda: None
+    )
+    request = SegmentReadRequestV1(result_id=result.result_id, binding=result.binding)
+    assert (
+        publications.publish_segment_analysis(
+            bundle, artifacts=store, organization_id="org", check_deadline=lambda: None
+        )
+        == result
+    )
+    assert (
+        publications.replay_segment_analysis(
+            request,
+            artifacts=store,
+            organization_id="org",
+            installed_executable_digest=bundle.policy.executable_digest,
+            check_deadline=lambda: None,
+        )
+        == result
+    )
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("ordinary segment reads must not prepare or calculate")
+
+    monkeypatch.setattr(publications, "calculate_segment_analysis", forbidden)
+    assert (
+        publications.read_segment_analysis(
+            request,
+            artifacts=ArtifactStore(tmp_path),
+            organization_id="org",
+            check_deadline=lambda: None,
+        )
+        == result
+    )
+    with pytest.raises(SnapshotError):
+        publications.read_segment_analysis(
+            request,
+            artifacts=store,
+            organization_id="other-org",
+            check_deadline=lambda: None,
+        )
+    with pytest.raises(SnapshotError, match="differs from requested statement"):
+        publications.read_segment_analysis(
+            request.model_copy(
+                update={
+                    "binding": request.binding.model_copy(
+                        update={"manifest_digest": "f" * 64}
+                    )
+                }
+            ),
+            artifacts=store,
+            organization_id="org",
+            check_deadline=lambda: None,
+        )
+
+
+def test_mapping_missing_and_conflicting_facts_are_source_failures() -> None:
+    from fundamental_service.segment_inputs import (
+        map_segment_fact,
+        segment_mapping_profile,
+    )
+
+    bundle = frozen_bundle("0000789019")
+    declared = segment_mapping_profile().sources[-1].facts[0]
+    original = next(f for f in bundle.facts if f.witness_id == declared.witness_id)
+    assert isinstance(original, SegmentReportedFactV1)
+    period = next(p for p in bundle.periods if p.period_id == original.period_id)
+    missing = map_segment_fact(declared, period, (), bundle.binding.scope.issuer_id)
+    assert isinstance(missing, SegmentUnavailableFactV1)
+    assert missing.status == "source_failure"
+    assert missing.reason_code == "disclosed_fact_not_parsed"
+    fact = original.fact.model_copy(update={"namespace_uri": declared.namespace_uri})
+    mapped = map_segment_fact(declared, period, (fact,), bundle.binding.scope.issuer_id)
+    assert isinstance(mapped, SegmentReportedFactV1)
+    assert mapped.value == original.value
+    conflicting = fact.model_copy(
+        update={"value": str(original.value + Decimal(2000000))}
+    )
+    refused = map_segment_fact(
+        declared, period, (fact, conflicting), bundle.binding.scope.issuer_id
+    )
+    assert isinstance(refused, SegmentUnavailableFactV1)
+    assert refused.reason_code == "FACT_CONFLICT"
+
+
+def test_signed_api_preserves_result_and_publication_authority(tmp_path) -> None:
+    from fastapi.testclient import TestClient
+    from fundamental_service.app import create_app
+    from fundamental_service.operations import OperationsConfig
+    from fundamental_service.replay import ArtifactStore
+    from fundamental_service.segment_contracts import SegmentReadRequestV1
+    from fundamental_service.segment_publications import publish_segment_analysis
+    from fundamental_service.testsupport import (
+        TEST_SERVICE_TOKEN,
+        auth_headers,
+        make_internal_envelope,
+    )
+
+    result = publish_segment_analysis(
+        frozen_bundle("0000789019"),
+        artifacts=ArtifactStore(tmp_path),
+        organization_id="organization-test",
+        check_deadline=lambda: None,
+    )
+    app = create_app(
+        artifact_store=ArtifactStore(tmp_path),
+        config=OperationsConfig(service_token=TEST_SERVICE_TOKEN),
+    )
+    client = TestClient(app)
+    request = SegmentReadRequestV1(result_id=result.result_id, binding=result.binding)
+    payload = request.model_dump(mode="json")
+    response = client.post(
+        "/v1/data/segment-analysis",
+        headers=auth_headers(),
+        json=make_internal_envelope(payload),
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["result"] == result.model_dump(mode="json")
+    assert response.headers["Cache-Control"] == "private, no-store"
+    assert (
+        client.post(
+            "/v1/data/segment-analysis", json=make_internal_envelope(payload)
+        ).status_code
+        == 401
+    )
+    prepare = {
+        "contract_version": "fundamental.segment-analysis.v1",
+        "manifest_digest": "b" * 64,
+        "scope": result.binding.scope.model_dump(mode="json"),
+        "cutoff_at": result.binding.cutoff_at.isoformat(),
+    }
+    assert (
+        client.post(
+            "/v1/data/segment-analysis/prepare",
+            headers=auth_headers(),
+            json=make_internal_envelope(prepare),
+        ).status_code
+        == 403
+    )
+    assert (
+        client.post(
+            "/v1/data/segment-analysis/replay",
+            headers=auth_headers(),
+            json=make_internal_envelope(payload),
+        ).status_code
+        == 403
+    )
+    malformed = {**payload, "organization_id": "organization-test"}
+    assert (
+        client.post(
+            "/v1/data/segment-analysis",
+            headers=auth_headers(),
+            json=make_internal_envelope(malformed),
+        ).status_code
+        == 400
+    )
+
+
+def test_zero_revenue_refuses_a_ratio_but_negative_operating_income_is_preserved() -> (
+    None
+):
+    bundle = frozen_bundle("0000789019")
+    target = next(
+        f
+        for f in bundle.facts
+        if "-24-" in f.witness_id
+        and "IntelligentCloudMember" in f.definition_id
+        and f.period_id == "annual:2024-06-30"
+        and f.metric == "operating_income"
+    )
+    assert isinstance(target, SegmentReportedFactV1)
+    negative = target.model_copy(
+        update={
+            "value": Decimal("-1"),
+            "fact": target.fact.model_copy(update={"value": "-1"}),
+        }
+    )
+    changed = bundle.model_copy(
+        update={
+            "facts": tuple(
+                negative if f.witness_id == target.witness_id else f
+                for f in bundle.facts
+            )
+        }
+    )
+    result = calculate_segment_analysis(changed)
+    margin = next(
+        m
+        for m in result.metrics
+        if m.definition_id == target.definition_id
+        and m.period_id == target.period_id
+        and m.metric_id == "segment_operating_margin"
+    )
+    assert isinstance(margin, SegmentAvailableMetricV1)
+    assert margin.value < 0
+    revenue = next(
+        f
+        for f in changed.facts
+        if f.definition_id == target.definition_id
+        and f.period_id == target.period_id
+        and f.metric == "revenue"
+    )
+    assert isinstance(revenue, SegmentReportedFactV1)
+    zero = revenue.model_copy(
+        update={
+            "value": Decimal(0),
+            "fact": revenue.fact.model_copy(update={"value": "0"}),
+        }
+    )
+    changed = changed.model_copy(
+        update={
+            "facts": tuple(
+                zero if f.witness_id == revenue.witness_id else f for f in changed.facts
+            )
+        }
+    )
+    result = calculate_segment_analysis(changed)
+    margin = next(
+        m
+        for m in result.metrics
+        if m.definition_id == target.definition_id
+        and m.period_id == target.period_id
+        and m.metric_id == "segment_operating_margin"
+    )
+    assert isinstance(margin, SegmentUnavailableMetricV1)
+    assert margin.status == "invalid_denominator"

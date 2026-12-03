@@ -20,6 +20,7 @@ from src.agents.fundamental.application.statement_reader_contracts import (
     StatementHealthPublicationV1,
     StatementReadIntentV2,
     StatementSavedArtifactIntentV2,
+    StatementSegmentPublicationV1,
 )
 from src.artifacts.public import (
     ArtifactReference,
@@ -34,11 +35,16 @@ from src.shared.artifacts.fiscal_statement_contracts import (
     fiscal_digest,
 )
 from src.shared.artifacts.health_metric_contracts import HealthReadRequestV1
+from src.shared.artifacts.segment_analysis_contracts import SegmentReadRequestV1
 from src.shared.artifacts.statement_read_artifact import (
     FailedHealthAttachmentV1,
+    FailedSegmentAttachmentV1,
     HealthAttachmentV1,
     MissingHealthAttachmentV1,
+    MissingSegmentAttachmentV1,
     PublishedHealthAttachmentV1,
+    PublishedSegmentAttachmentV1,
+    SegmentAttachmentV1,
     StatementEditionV2,
     StatementReadArtifactV3,
 )
@@ -55,6 +61,7 @@ class StatementReaderService:
         owns_thread: Callable[[str, str, str], Awaitable[bool]],
         claim_thread: Callable[[str, str, str], Awaitable[bool]],
         health_publications: tuple[StatementHealthPublicationV1, ...] = (),
+        segment_publications: tuple[StatementSegmentPublicationV1, ...] = (),
     ) -> None:
         if len({item.edition_id for item in editions}) != len(editions):
             raise ValueError("Statement edition selectors must be unique")
@@ -74,6 +81,17 @@ class StatementReaderService:
             raise ValueError(
                 "Health publication bindings must be unique per organization"
             )
+        self._segment_publications = {
+            (
+                entry.organization_id,
+                fiscal_digest(entry.publication.binding),
+            ): entry.publication
+            for entry in segment_publications
+        }
+        if len(self._segment_publications) != len(segment_publications):
+            raise ValueError(
+                "Segment publication bindings must be unique per organization"
+            )
 
     def catalog(self) -> StatementCatalogV2:
         return StatementCatalogV2(entries=tuple(self._editions.values()))
@@ -91,6 +109,7 @@ class StatementReaderService:
             previous = await self._saved_selection(intent, principal)
             edition = previous.edition
             health_publications = previous.health_publications
+            segment_publication = previous.segment_publication
         else:
             selected = self._editions.get(intent.edition_id)
             if selected is None:
@@ -101,6 +120,22 @@ class StatementReaderService:
                     status_code=404,
                 )
             edition = selected
+            candidates = [
+                entry
+                for (organization, _), entry in self._segment_publications.items()
+                if organization == principal.organization_id
+                and entry.binding.scope == edition.scope
+                and entry.binding.cutoff_at == edition.cutoff_at
+                and entry.binding.manifest_digest == edition.annual_manifest_digest
+            ]
+            if len(candidates) > 1:
+                raise FundamentalServiceFailure(
+                    "SEGMENT_PUBLICATION_AMBIGUOUS",
+                    "The edition has conflicting segment publications",
+                    retryable=False,
+                    status_code=503,
+                )
+            segment_publication = candidates[0] if candidates else None
             health_publications = tuple(
                 entry
                 for (organization, _), entry in self._health_publications.items()
@@ -195,6 +230,14 @@ class StatementReaderService:
             read=saved.read,
             health=health,
             health_publications=health_publications,
+            segments=await self._read_segments(
+                saved,
+                publication=segment_publication,
+                principal=principal,
+                correlation_id=correlation_id,
+                deadline_at=deadline_at,
+            ),
+            segment_publication=segment_publication,
         )
         payload = FinancialReportsArtifactData(
             statement_read=saved, model_type="statement_read", status="done"
@@ -275,6 +318,65 @@ class StatementReaderService:
             return FailedHealthAttachmentV1(
                 code=error.code,
                 message="Published health metrics could not be read.",
+                retryable=error.retryable,
+            )
+
+    async def _read_segments(
+        self,
+        saved: StatementReadArtifactV3,
+        *,
+        publication: SegmentReadRequestV1 | None,
+        principal: InternalPrincipal,
+        correlation_id: str,
+        deadline_at: datetime,
+    ) -> SegmentAttachmentV1:
+        if publication is None or saved.segment_binding is None:
+            return MissingSegmentAttachmentV1()
+        if publication.binding != saved.segment_binding:
+            return FailedSegmentAttachmentV1(
+                code="SEGMENT_READ_BINDING_MISMATCH",
+                message="Published segment analysis differs from the selected annual statements.",
+                retryable=False,
+            )
+        segment_deadline = min(
+            deadline_at - timedelta(seconds=2),
+            datetime.now(UTC) + timedelta(seconds=10),
+        )
+        remaining = (segment_deadline - datetime.now(UTC)).total_seconds()
+        if remaining <= 0:
+            return FailedSegmentAttachmentV1(
+                code="SEGMENT_READ_DEADLINE_EXCEEDED",
+                message="Segment read budget expired. Statements remain available.",
+                retryable=True,
+            )
+        try:
+            async with asyncio.timeout(remaining):
+                result = await self._client.read_segment_analysis(
+                    publication,
+                    principal=principal,
+                    correlation_id=correlation_id,
+                    deadline_at=segment_deadline,
+                )
+            if (
+                result.result_id != publication.result_id
+                or result.binding != saved.segment_binding
+            ):
+                return FailedSegmentAttachmentV1(
+                    code="SEGMENT_READ_BINDING_MISMATCH",
+                    message="Published segment analysis differs from the selected statement binding.",
+                    retryable=False,
+                )
+            return PublishedSegmentAttachmentV1(result=result)
+        except TimeoutError:
+            return FailedSegmentAttachmentV1(
+                code="SEGMENT_READ_DEADLINE_EXCEEDED",
+                message="Segment read timed out. Statements remain available.",
+                retryable=True,
+            )
+        except FundamentalServiceFailure as error:
+            return FailedSegmentAttachmentV1(
+                code=error.code,
+                message="Published segment analysis could not be read.",
                 retryable=error.retryable,
             )
 

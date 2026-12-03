@@ -1918,6 +1918,20 @@ export interface components {
             /** Retryable */
             retryable: boolean;
         };
+        /** FailedSegmentAttachmentV1 */
+        FailedSegmentAttachmentV1: {
+            /** Code */
+            code: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "failed";
+            /** Message */
+            message: string;
+            /** Retryable */
+            retryable: boolean;
+        };
         /** FilingMetadataModel */
         FilingMetadataModel: {
             /** Accepted Datetime */
@@ -4916,6 +4930,20 @@ export interface components {
              */
             kind: "not_published";
         };
+        /** MissingSegmentAttachmentV1 */
+        MissingSegmentAttachmentV1: {
+            /**
+             * Code
+             * @default SEGMENT_PUBLICATION_NOT_CONFIGURED
+             * @constant
+             */
+            code: "SEGMENT_PUBLICATION_NOT_CONFIGURED";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "not_published";
+        };
         /** ModelOptionResponse */
         ModelOptionResponse: {
             /** Context Length */
@@ -5537,6 +5565,15 @@ export interface components {
             kind: "published";
             result: components["schemas"]["HealthMetricsV1"];
         };
+        /** PublishedSegmentAttachmentV1 */
+        PublishedSegmentAttachmentV1: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "published";
+            result: components["schemas"]["SegmentAnalysisV1"];
+        };
         /**
          * QualityStatus
          * @enum {string}
@@ -5925,6 +5962,535 @@ export interface components {
         SearchSettingsSnapshot: {
             /** Providers */
             providers: components["schemas"]["ProviderSetting"][];
+        };
+        /** SegmentAdjustmentV1 */
+        SegmentAdjustmentV1: {
+            /** Definition Id */
+            definition_id: string;
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "research_and_development" | "corporate_expense";
+        };
+        /** SegmentAnalysisV1 */
+        SegmentAnalysisV1: {
+            binding: components["schemas"]["SegmentBindingV1"];
+            /** Citations */
+            citations: components["schemas"]["SegmentCitationV1"][];
+            /** Claims */
+            claims: components["schemas"]["SegmentClaimV1"][];
+            /** Comparisons */
+            comparisons: components["schemas"]["SegmentComparisonV1"][];
+            /**
+             * Contract Version
+             * @default fundamental.segment-analysis.v1
+             * @constant
+             */
+            contract_version: "fundamental.segment-analysis.v1";
+            /** Definitions */
+            definitions: (components["schemas"]["SegmentDimensionDefinitionV1"] | components["schemas"]["SegmentConsolidatedDefinitionV1"])[];
+            /** Disclosure Changes */
+            disclosure_changes: components["schemas"]["SegmentComparisonV1"][];
+            /** Facts */
+            facts: (components["schemas"]["SegmentReportedFactV1"] | components["schemas"]["SegmentUnavailableFactV1"])[];
+            industry: components["schemas"]["SegmentIndustryV1"];
+            /** Input Digest */
+            input_digest: string;
+            /** Metrics */
+            metrics: (components["schemas"]["SegmentAvailableMetricV1"] | components["schemas"]["SegmentUnavailableMetricV1"])[];
+            /** Missing Kpis */
+            missing_kpis: components["schemas"]["SegmentMissingKpiV1"][];
+            /** Periods */
+            periods: components["schemas"]["SegmentPeriodV1"][];
+            policy: components["schemas"]["SegmentPolicyV1"];
+            /**
+             * Protocol
+             * @default fundamental.segment-inputs.v1
+             * @constant
+             */
+            protocol: "fundamental.segment-inputs.v1";
+            /**
+             * Quality
+             * @default provisional
+             * @constant
+             */
+            quality: "provisional";
+            /** Result Id */
+            result_id: string;
+            /** Segment Sets */
+            segment_sets: components["schemas"]["SegmentSetV1"][];
+            /** Sources */
+            sources: components["schemas"]["SegmentSourceV1"][];
+            /** Supported History Threshold */
+            supported_history_threshold?: null;
+            /**
+             * Valuation Eligibility
+             * @default not_evaluated
+             * @constant
+             */
+            valuation_eligibility: "not_evaluated";
+        };
+        /** SegmentAvailableMetricV1 */
+        SegmentAvailableMetricV1: {
+            /** Definition Id */
+            definition_id: string;
+            /** Formula */
+            formula: string;
+            /** Input Ids */
+            input_ids: string[];
+            /**
+             * Interpretation
+             * @default descriptive_measure_only
+             */
+            interpretation: string;
+            /**
+             * Kind
+             * @default service_calculation
+             * @constant
+             */
+            kind: "service_calculation";
+            /**
+             * Metric Id
+             * @enum {string}
+             */
+            metric_id: "segment_operating_margin" | "segment_revenue_share" | "segment_revenue_yoy_growth" | "product_service_revenue_share" | "revenue_reconciliation" | "operating_income_reconciliation";
+            /** Period Id */
+            period_id: string;
+            /**
+             * Policy Version
+             * @default segment-analysis-v1
+             * @constant
+             */
+            policy_version: "segment-analysis-v1";
+            /**
+             * Representation
+             * @enum {string}
+             */
+            representation: "decimal_ratio" | "currency_amount";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "available";
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: string;
+        };
+        /** SegmentBindingV1 */
+        SegmentBindingV1: {
+            /**
+             * Cutoff At
+             * Format: date-time
+             */
+            cutoff_at: string;
+            /**
+             * Frequency
+             * @default annual
+             * @constant
+             */
+            frequency: "annual";
+            /** Manifest Digest */
+            manifest_digest: string;
+            scope: components["schemas"]["StatementScopeV1"];
+            /**
+             * Source Kind
+             * @default annual_statement
+             * @constant
+             */
+            source_kind: "annual_statement";
+            /** Source Result Digest */
+            source_result_digest: string;
+        };
+        /** SegmentCitationV1 */
+        SegmentCitationV1: {
+            /** Citation Id */
+            citation_id: string;
+            /** Locator */
+            locator: string;
+            /** Locator Id */
+            locator_id: string;
+            /** Source Id */
+            source_id: string;
+            /** Source Text Sha256 */
+            source_text_sha256: string;
+            /** Summary */
+            summary: string;
+        };
+        /** SegmentClaimV1 */
+        SegmentClaimV1: {
+            /** Author */
+            author: string;
+            /**
+             * Authored At
+             * Format: date-time
+             */
+            authored_at: string;
+            /** Claim Id */
+            claim_id: string;
+            /**
+             * Evidence Cutoff At
+             * Format: date-time
+             */
+            evidence_cutoff_at: string;
+            /** Evidence Ids */
+            evidence_ids: string[];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "reported_explanation" | "risk_disclosure" | "research_judgment";
+            /** Limitation */
+            limitation: string;
+            /** Period Ids */
+            period_ids: string[];
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
+        /** SegmentComparisonV1 */
+        SegmentComparisonV1: {
+            /** Citation Ids */
+            citation_ids: string[];
+            /** Comparison Id */
+            comparison_id: string;
+            /** Earlier Definition Version */
+            earlier_definition_version: string;
+            /** Earlier Period Id */
+            earlier_period_id: string;
+            /** Explanation */
+            explanation: string;
+            /** Later Definition Version */
+            later_definition_version: string;
+            /** Later Period Id */
+            later_period_id: string;
+            /** Reason Code */
+            reason_code: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "comparable" | "incomparable";
+        };
+        /** SegmentConsolidatedDefinitionV1 */
+        SegmentConsolidatedDefinitionV1: {
+            /** Citation Ids */
+            citation_ids: string[];
+            /** Definition Id */
+            definition_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "consolidated";
+            /** Label */
+            label: string;
+            /** Source Id */
+            source_id: string;
+            /** Version */
+            version: string;
+        };
+        /** SegmentDimensionDefinitionV1 */
+        SegmentDimensionDefinitionV1: {
+            /** Citation Ids */
+            citation_ids: string[];
+            /** Definition Id */
+            definition_id: string;
+            /** Dimensions */
+            dimensions: [
+                string,
+                string
+            ][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "business_reportable_segment" | "geographic_reportable_segment" | "product_service" | "reconciling_item";
+            /** Label */
+            label: string;
+            /** Source Id */
+            source_id: string;
+            /** Version */
+            version: string;
+        };
+        /** SegmentIndustryV1 */
+        SegmentIndustryV1: {
+            /**
+             * Available At
+             * Format: date-time
+             */
+            available_at: string;
+            /**
+             * Captured At
+             * Format: date-time
+             */
+            captured_at: string;
+            /** Code */
+            code: string;
+            /** Locator */
+            locator: string;
+            /**
+             * Scheme
+             * @default sec-sic-v1
+             * @constant
+             */
+            scheme: "sec-sic-v1";
+            /** Source Sha256 */
+            source_sha256: string;
+            /** Source Url */
+            source_url: string;
+            /** Source Value */
+            source_value: string;
+        };
+        /** SegmentMissingKpiV1 */
+        SegmentMissingKpiV1: {
+            /** Explanation */
+            explanation: string;
+            /**
+             * Metric Id
+             * @enum {string}
+             */
+            metric_id: "net_revenue_retention" | "arr" | "unit_economics";
+            /** Period Ids */
+            period_ids: string[];
+            /** Reason Code */
+            reason_code: string;
+            /** Reviewed Terms */
+            reviewed_terms: string[];
+            /** Source Ids */
+            source_ids: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "missing" | "unsupported" | "source_failure";
+        };
+        /** SegmentPeriodV1 */
+        SegmentPeriodV1: {
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Fiscal Label */
+            fiscal_label: string;
+            /** Fiscal Year */
+            fiscal_year: number;
+            /** Period Id */
+            period_id: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+        };
+        /** SegmentPolicyV1 */
+        SegmentPolicyV1: {
+            /** Executable Digest */
+            executable_digest: string;
+            /** Mapping Digest */
+            mapping_digest: string;
+            /**
+             * Numerical Policy
+             * @default decimal-50-end-of-year-v1
+             * @constant
+             */
+            numerical_policy: "decimal-50-end-of-year-v1";
+            /**
+             * Policy Id
+             * @default segment-analysis-v1
+             * @constant
+             */
+            policy_id: "segment-analysis-v1";
+        };
+        /** SegmentReadRequestV1 */
+        SegmentReadRequestV1: {
+            binding: components["schemas"]["SegmentBindingV1"];
+            /**
+             * Contract Version
+             * @default fundamental.segment-analysis.v1
+             * @constant
+             */
+            contract_version: "fundamental.segment-analysis.v1";
+            /** Result Id */
+            result_id: string;
+        };
+        /** SegmentReportedFactV1 */
+        SegmentReportedFactV1: {
+            /** Definition Id */
+            definition_id: string;
+            /**
+             * Disclosure Basis
+             * @enum {string}
+             */
+            disclosure_basis: "original_period" | "company_comparative";
+            fact: components["schemas"]["ParsedXbrlFactV1"];
+            /**
+             * Kind
+             * @default reported_fact
+             * @constant
+             */
+            kind: "reported_fact";
+            /** Locator */
+            locator: string;
+            /** Locator Id */
+            locator_id: string;
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "revenue" | "operating_income" | "research_and_development" | "corporate_expense";
+            /** Period Id */
+            period_id: string;
+            /** Source Id */
+            source_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "available";
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: string;
+            /** Witness Id */
+            witness_id: string;
+        };
+        /** SegmentSetV1 */
+        SegmentSetV1: {
+            /** Citation Ids */
+            citation_ids: string[];
+            /**
+             * Completeness
+             * @default reviewed_complete_set
+             * @constant
+             */
+            completeness: "reviewed_complete_set";
+            /** Definition Ids */
+            definition_ids: string[];
+            /** Operating Adjustments */
+            operating_adjustments: components["schemas"]["SegmentAdjustmentV1"][];
+            /** Set Id */
+            set_id: string;
+            /** Source Id */
+            source_id: string;
+        };
+        /** SegmentSourceV1 */
+        SegmentSourceV1: {
+            /** Accession Number */
+            accession_number: string;
+            /**
+             * Available At
+             * Format: date-time
+             */
+            available_at: string;
+            /**
+             * Captured At
+             * Format: date-time
+             */
+            captured_at: string;
+            /**
+             * Disclosure Role
+             * @enum {string}
+             */
+            disclosure_role: "selected_disclosure" | "separate_original";
+            /**
+             * Filed At
+             * Format: date-time
+             */
+            filed_at: string;
+            /** Issuer Id */
+            issuer_id: string;
+            original_ref: components["schemas"]["ArtifactRefV1"];
+            /** Parser Input Sha256 */
+            parser_input_sha256: string;
+            /** Parser Version */
+            parser_version: string;
+            /** Primary Sha256 */
+            primary_sha256: string;
+            /** Source Id */
+            source_id: string;
+            /** Source Revision */
+            source_revision: string;
+            /** Source Url */
+            source_url: string;
+            /** Taxonomy Version */
+            taxonomy_version: string;
+        };
+        /** SegmentUnavailableFactV1 */
+        SegmentUnavailableFactV1: {
+            /** Definition Id */
+            definition_id: string;
+            /**
+             * Disclosure Basis
+             * @enum {string}
+             */
+            disclosure_basis: "original_period" | "company_comparative";
+            /**
+             * Kind
+             * @default reported_fact
+             * @constant
+             */
+            kind: "reported_fact";
+            /** Locator */
+            locator: string;
+            /** Locator Id */
+            locator_id: string;
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "revenue" | "operating_income" | "research_and_development" | "corporate_expense";
+            /** Period Id */
+            period_id: string;
+            /** Reason Code */
+            reason_code: string;
+            /** Source Id */
+            source_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "source_failure" | "unsupported";
+            /** Witness Id */
+            witness_id: string;
+        };
+        /** SegmentUnavailableMetricV1 */
+        SegmentUnavailableMetricV1: {
+            /** Definition Id */
+            definition_id: string;
+            /** Formula */
+            formula: string;
+            /** Input Ids */
+            input_ids: string[];
+            /**
+             * Kind
+             * @default service_calculation
+             * @constant
+             */
+            kind: "service_calculation";
+            /**
+             * Metric Id
+             * @enum {string}
+             */
+            metric_id: "segment_operating_margin" | "segment_revenue_share" | "segment_revenue_yoy_growth" | "product_service_revenue_share" | "revenue_reconciliation" | "operating_income_reconciliation";
+            /** Period Id */
+            period_id: string;
+            /**
+             * Policy Version
+             * @default segment-analysis-v1
+             * @constant
+             */
+            policy_version: "segment-analysis-v1";
+            /** Reason Codes */
+            reason_codes: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "incomparable" | "incomplete" | "invalid_denominator" | "missing_input" | "source_failure" | "unsupported";
         };
         /** SelectOrganizationRequest */
         SelectOrganizationRequest: {
@@ -6401,6 +6967,9 @@ export interface components {
             health_publications: components["schemas"]["HealthReadRequestV1"][];
             /** Read */
             read: components["schemas"]["AnnualSavedReadV2"] | components["schemas"]["FiscalSavedReadV3"];
+            segment_publication?: components["schemas"]["SegmentReadRequestV1"] | null;
+            /** Segments */
+            segments?: (components["schemas"]["PublishedSegmentAttachmentV1"] | components["schemas"]["MissingSegmentAttachmentV1"] | components["schemas"]["FailedSegmentAttachmentV1"]) | null;
         };
         /** StatementReconciliationV1 */
         StatementReconciliationV1: {

@@ -19,6 +19,11 @@ from src.shared.artifacts.health_metric_contracts import (
     HealthMetricsV1,
     HealthReadRequestV1,
 )
+from src.shared.artifacts.segment_analysis_contracts import (
+    SegmentAnalysisV1,
+    SegmentBindingV1,
+    SegmentReadRequestV1,
+)
 
 StatementFrequency = Literal["annual", "quarter", "ttm"]
 
@@ -98,6 +103,33 @@ HealthAttachmentV1 = Annotated[
 ]
 
 
+class PublishedSegmentAttachmentV1(StatementWorkspaceModel):
+    kind: Literal["published"] = "published"
+    result: SegmentAnalysisV1
+
+
+class MissingSegmentAttachmentV1(StatementWorkspaceModel):
+    kind: Literal["not_published"] = "not_published"
+    code: Literal["SEGMENT_PUBLICATION_NOT_CONFIGURED"] = (
+        "SEGMENT_PUBLICATION_NOT_CONFIGURED"
+    )
+
+
+class FailedSegmentAttachmentV1(StatementWorkspaceModel):
+    kind: Literal["failed"] = "failed"
+    code: str = Field(min_length=1)
+    message: str = Field(min_length=1)
+    retryable: bool
+
+
+SegmentAttachmentV1 = Annotated[
+    PublishedSegmentAttachmentV1
+    | MissingSegmentAttachmentV1
+    | FailedSegmentAttachmentV1,
+    Field(discriminator="kind"),
+]
+
+
 class StatementReadArtifactV3(StatementWorkspaceModel):
     contract_version: Literal["workspace.statement-read.v3"] = (
         "workspace.statement-read.v3"
@@ -109,6 +141,12 @@ class StatementReadArtifactV3(StatementWorkspaceModel):
     )
     health_publications: tuple[HealthReadRequestV1, ...] = Field(
         default=(), exclude_if=lambda value: not value
+    )
+    segments: SegmentAttachmentV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    segment_publication: SegmentReadRequestV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
     )
 
     @classmethod
@@ -151,6 +189,26 @@ class StatementReadArtifactV3(StatementWorkspaceModel):
             )
         if not matches:
             raise ValueError("statement read differs from its saved edition")
+        if self.segment_publication is not None:
+            binding = self.segment_publication.binding
+            if (
+                binding.manifest_digest != self.edition.annual_manifest_digest
+                or binding.scope != self.edition.scope
+                or binding.cutoff_at != self.edition.cutoff_at
+            ):
+                raise ValueError("segment publication differs from its saved edition")
+        if isinstance(self.segments, PublishedSegmentAttachmentV1):
+            result = self.segments.result
+            if (
+                self.segment_binding is None
+                or result.binding != self.segment_binding
+                or self.segment_publication is None
+                or result.result_id != self.segment_publication.result_id
+                or result.binding != self.segment_publication.binding
+            ):
+                raise ValueError(
+                    "segment result differs from its pinned statement publication"
+                )
         if isinstance(self.health, PublishedHealthAttachmentV1):
             if self.health.result.binding != self.health_binding:
                 raise ValueError("health publication differs from its saved statements")
@@ -183,6 +241,17 @@ class StatementReadArtifactV3(StatementWorkspaceModel):
                     "saved health result differs from its pinned publication"
                 )
         return self
+
+    @property
+    def segment_binding(self) -> SegmentBindingV1 | None:
+        if not isinstance(self.read, AnnualSavedReadV2):
+            return None
+        return SegmentBindingV1(
+            manifest_digest=self.edition.annual_manifest_digest,
+            source_result_digest=self.read.response.statements.statement_id,
+            scope=self.edition.scope,
+            cutoff_at=self.edition.cutoff_at,
+        )
 
     @property
     def health_binding(self) -> HealthBindingV1:

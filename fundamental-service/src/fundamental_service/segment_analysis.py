@@ -347,6 +347,7 @@ def calculate_segment_analysis(bundle: SegmentInputBundleV1) -> SegmentAnalysisV
                     ),
                     Decimal(0),
                 )
+                residual = segment_total - cost_total - total.value
                 metrics.append(
                     SegmentAvailableMetricV1(
                         metric_id=metric_id,
@@ -356,9 +357,12 @@ def calculate_segment_analysis(bundle: SegmentInputBundleV1) -> SegmentAnalysisV
                             item.witness_id for item in operands if item is not None
                         ),
                         formula=formula,
-                        value=segment_total - cost_total - total.value,
+                        value=residual,
                         unit=bundle.binding.scope.unit,
                         representation="currency_amount",
+                        interpretation="reported_complete_set_matches_consolidated"
+                        if residual == 0
+                        else "nonzero_residual_requires_review",
                     )
                 )
 

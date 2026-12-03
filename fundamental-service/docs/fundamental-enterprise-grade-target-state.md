@@ -1412,8 +1412,10 @@ values and intermediate calculations use the fixed Service Decimal context.
 The result distinguishes reported facts, Service calculations and attributed
 research judgments. Judgments retain their supporting observations or original
 locators, period, cutoff and evidence limitation. A filing's explanation is
-attributed to the issuer; co-movement alone cannot establish causation. Appropriate
-product/service measures keep their own definitions and do not become reportable
+attributed to the issuer; co-movement alone cannot establish causation.
+Research authorship time remains separate from the evidence cutoff; analysis
+prepared later is retrospective and does not claim to have existed at that cutoff.
+Appropriate product/service measures keep their own definitions and do not become reportable
 segments. Retention, ARR and unit economics absent from the reviewed source scope
 have no numeric value, retain that bounded absence review and its original links,
 and make no claim about all possible issuer disclosures. A registered disclosed
