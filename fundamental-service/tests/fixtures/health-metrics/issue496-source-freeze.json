@@ -1,0 +1,2481 @@
+{
+  "protocol": "issue496-source-freeze-v2",
+  "filings": [
+    {
+      "accession": "0000320193-23-000106",
+      "accepted_at": "2023-11-02T22:08:27Z",
+      "report_period_end": "2023-09-30",
+      "sha256": "c53b281e007596cfc861f3ad72e8eddcdce2908c8c51e4cc67d9555aaf83b568",
+      "uri": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm",
+      "facts": [
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-1",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "text": "383,285",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-69",
+          "value": "383285000000"
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "text": "394,328",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-70",
+          "value": "394328000000"
+        },
+        {
+          "tag": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-1",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "text": "114,301",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-93",
+          "value": "114301000000"
+        },
+        {
+          "tag": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "text": "119,437",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-94",
+          "value": "119437000000"
+        },
+        {
+          "tag": "us-gaap:NetIncomeLoss",
+          "context_id": "c-1",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "text": "96,995",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-105",
+          "value": "96995000000"
+        },
+        {
+          "tag": "us-gaap:NetIncomeLoss",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "text": "99,803",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-106",
+          "value": "99803000000"
+        },
+        {
+          "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "c-1",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "text": "15,812,547",
+          "scale": "3",
+          "sign": null,
+          "decimals": "-3",
+          "unit": "xbrli:shares",
+          "locator_id": "f-117",
+          "value": "15812547000"
+        },
+        {
+          "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "text": "16,325,819",
+          "scale": "3",
+          "sign": null,
+          "decimals": "-3",
+          "unit": "xbrli:shares",
+          "locator_id": "f-118",
+          "value": "16325819000"
+        },
+        {
+          "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "text": "29,965",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-150",
+          "value": "29965000000"
+        },
+        {
+          "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "c-23",
+          "dates": [
+            "2022-09-24"
+          ],
+          "text": "23,646",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-151",
+          "value": "23646000000"
+        },
+        {
+          "tag": "us-gaap:CommercialPaper",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "text": "5,985",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-180",
+          "value": "5985000000"
+        },
+        {
+          "tag": "us-gaap:CommercialPaper",
+          "context_id": "c-23",
+          "dates": [
+            "2022-09-24"
+          ],
+          "text": "9,982",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-181",
+          "value": "9982000000"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtCurrent",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "text": "9,822",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-182",
+          "value": "9822000000"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtCurrent",
+          "context_id": "c-23",
+          "dates": [
+            "2022-09-24"
+          ],
+          "text": "11,128",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-183",
+          "value": "11128000000"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "text": "95,281",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-186",
+          "value": "95281000000"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "c-23",
+          "dates": [
+            "2022-09-24"
+          ],
+          "text": "98,959",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-187",
+          "value": "98959000000"
+        },
+        {
+          "tag": "us-gaap:CommonStockSharesOutstanding",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "text": "15,550,061",
+          "scale": "3",
+          "sign": null,
+          "decimals": "-3",
+          "unit": "xbrli:shares",
+          "locator_id": "f-201",
+          "value": "15550061000"
+        },
+        {
+          "tag": "us-gaap:CommonStockSharesOutstanding",
+          "context_id": "c-23",
+          "dates": [
+            "2022-09-24"
+          ],
+          "text": "15,943,425",
+          "scale": "3",
+          "sign": null,
+          "decimals": "-3",
+          "unit": "xbrli:shares",
+          "locator_id": "f-203",
+          "value": "15943425000"
+        },
+        {
+          "tag": "us-gaap:StockholdersEquity",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "text": "62,146",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-210",
+          "value": "62146000000"
+        },
+        {
+          "tag": "us-gaap:StockholdersEquity",
+          "context_id": "c-23",
+          "dates": [
+            "2022-09-24"
+          ],
+          "text": "50,672",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-211",
+          "value": "50672000000"
+        },
+        {
+          "tag": "us-gaap:ShareBasedCompensation",
+          "context_id": "c-1",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "text": "10,833",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-274",
+          "value": "10833000000"
+        },
+        {
+          "tag": "us-gaap:ShareBasedCompensation",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "text": "9,038",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-275",
+          "value": "9038000000"
+        },
+        {
+          "tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "c-1",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "text": "110,543",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-298",
+          "value": "110543000000"
+        },
+        {
+          "tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "text": "122,151",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-299",
+          "value": "122151000000"
+        },
+        {
+          "tag": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "c-1",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "text": "10,959",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-310",
+          "value": "10959000000"
+        },
+        {
+          "tag": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "text": "10,708",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-311",
+          "value": "10708000000"
+        },
+        {
+          "tag": "us-gaap:InterestExpense",
+          "context_id": "c-1",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "text": "3,933",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-713",
+          "value": "3933000000"
+        },
+        {
+          "tag": "us-gaap:InterestExpense",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "text": "2,931",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-714",
+          "value": "2931000000"
+        },
+        {
+          "tag": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "c-1",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "text": "14.7",
+          "scale": "-2",
+          "sign": null,
+          "decimals": "3",
+          "unit": "xbrli:pure",
+          "locator_id": "f-785",
+          "value": "0.147"
+        },
+        {
+          "tag": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "text": "16.2",
+          "scale": "-2",
+          "sign": null,
+          "decimals": "3",
+          "unit": "xbrli:pure",
+          "locator_id": "f-786",
+          "value": "0.162"
+        },
+        {
+          "tag": "us-gaap:AssetsCurrent",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "text": "143,566",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-162",
+          "value": "143566000000"
+        },
+        {
+          "tag": "us-gaap:LiabilitiesCurrent",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "text": "145,308",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-184",
+          "value": "145308000000"
+        }
+      ],
+      "expected_decimal": {
+        "revenue_growth": "-0.0280046053031993670244060782",
+        "operating_margin": "0.2982141226502472050823799523",
+        "cfo_to_net_income": "1.139677302953760503118717460",
+        "fcf": "99584000000",
+        "sbc_to_revenue": "0.02826356366672319553334985716",
+        "period_end_common_shares_growth": "-0.0246724903839670585209890598",
+        "net_debt": "81123000000",
+        "roic": "0.6715622666721769916380818559",
+        "interest_coverage": "29.06203915586066615814899568",
+        "current_ratio": "0.9880116717592974922234150907",
+        "diluted_weighted_average_shares_yoy": "-0.0314392803203318620646229142"
+      },
+      "refusals": {},
+      "formula_policy": "Decimal ratios (not percentages); annual as reported, no 52/53-week normalization. EBIT=OperatingIncomeLoss. ROIC=EBIT*(1-reported ETR)/average opening and closing (CP + current term debt + noncurrent term debt + equity - cash and equivalents); leases excluded, R&D expensed. Cash excludes restricted cash and securities; do not use cash-flow cash aggregate. SBC uses cash-flow ShareBasedCompensation. Debt uses carrying values without double counting LongTermDebt total.",
+      "metric_names": {
+        "sbc_to_revenue": "cash-flow share-based compensation addback / revenue (not recognized compensation expense)",
+        "roic": "reported-tax book ROIC diagnostic; frozen reported ETR; leases excluded; R&D expensed"
+      },
+      "debt_source_context_pairs": [
+        {
+          "tag": "us-gaap:CommercialPaper",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "locator_id": "f-180"
+        },
+        {
+          "tag": "us-gaap:CommercialPaper",
+          "context_id": "c-23",
+          "dates": [
+            "2022-09-24"
+          ],
+          "locator_id": "f-181"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtCurrent",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "locator_id": "f-182"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtCurrent",
+          "context_id": "c-23",
+          "dates": [
+            "2022-09-24"
+          ],
+          "locator_id": "f-183"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "locator_id": "f-186"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "c-23",
+          "dates": [
+            "2022-09-24"
+          ],
+          "locator_id": "f-187"
+        }
+      ]
+    },
+    {
+      "accession": "0000320193-24-000123",
+      "accepted_at": "2024-11-01T10:01:36Z",
+      "report_period_end": "2024-09-28",
+      "sha256": "40c460d3eed32c7394fe651374bb2a6c43f5082098d1a32d5e7516d50110b0bb",
+      "uri": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+      "facts": [
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-1",
+          "dates": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "text": "391,035",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-66",
+          "value": "391035000000"
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-19",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "text": "383,285",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-67",
+          "value": "383285000000"
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "text": "394,328",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-68",
+          "value": "394328000000"
+        },
+        {
+          "tag": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-1",
+          "dates": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "text": "123,216",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-90",
+          "value": "123216000000"
+        },
+        {
+          "tag": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-19",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "text": "114,301",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-91",
+          "value": "114301000000"
+        },
+        {
+          "tag": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "text": "119,437",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-92",
+          "value": "119437000000"
+        },
+        {
+          "tag": "us-gaap:NetIncomeLoss",
+          "context_id": "c-1",
+          "dates": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "text": "93,736",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-102",
+          "value": "93736000000"
+        },
+        {
+          "tag": "us-gaap:NetIncomeLoss",
+          "context_id": "c-19",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "text": "96,995",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-103",
+          "value": "96995000000"
+        },
+        {
+          "tag": "us-gaap:NetIncomeLoss",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "text": "99,803",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-104",
+          "value": "99803000000"
+        },
+        {
+          "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "c-1",
+          "dates": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "text": "15,408,095",
+          "scale": "3",
+          "sign": null,
+          "decimals": "-3",
+          "unit": "xbrli:shares",
+          "locator_id": "f-114",
+          "value": "15408095000"
+        },
+        {
+          "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "c-19",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "text": "15,812,547",
+          "scale": "3",
+          "sign": null,
+          "decimals": "-3",
+          "unit": "xbrli:shares",
+          "locator_id": "f-115",
+          "value": "15812547000"
+        },
+        {
+          "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "text": "16,325,819",
+          "scale": "3",
+          "sign": null,
+          "decimals": "-3",
+          "unit": "xbrli:shares",
+          "locator_id": "f-116",
+          "value": "16325819000"
+        },
+        {
+          "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "text": "29,943",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-147",
+          "value": "29943000000"
+        },
+        {
+          "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "text": "29,965",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-148",
+          "value": "29965000000"
+        },
+        {
+          "tag": "us-gaap:CommercialPaper",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "text": "9,967",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-177",
+          "value": "9967000000"
+        },
+        {
+          "tag": "us-gaap:CommercialPaper",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "text": "5,985",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-178",
+          "value": "5985000000"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtCurrent",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "text": "10,912",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-179",
+          "value": "10912000000"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtCurrent",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "text": "9,822",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-180",
+          "value": "9822000000"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "text": "85,750",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-183",
+          "value": "85750000000"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "text": "95,281",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-184",
+          "value": "95281000000"
+        },
+        {
+          "tag": "us-gaap:CommonStockSharesOutstanding",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "text": "15,116,786",
+          "scale": "3",
+          "sign": null,
+          "decimals": "-3",
+          "unit": "xbrli:shares",
+          "locator_id": "f-198",
+          "value": "15116786000"
+        },
+        {
+          "tag": "us-gaap:CommonStockSharesOutstanding",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "text": "15,550,061",
+          "scale": "3",
+          "sign": null,
+          "decimals": "-3",
+          "unit": "xbrli:shares",
+          "locator_id": "f-200",
+          "value": "15550061000"
+        },
+        {
+          "tag": "us-gaap:StockholdersEquity",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "text": "56,950",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-207",
+          "value": "56950000000"
+        },
+        {
+          "tag": "us-gaap:StockholdersEquity",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "text": "62,146",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-208",
+          "value": "62146000000"
+        },
+        {
+          "tag": "us-gaap:StockholdersEquity",
+          "context_id": "c-23",
+          "dates": [
+            "2022-09-24"
+          ],
+          "text": "50,672",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-212",
+          "value": "50672000000"
+        },
+        {
+          "tag": "us-gaap:ShareBasedCompensation",
+          "context_id": "c-1",
+          "dates": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "text": "11,688",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-271",
+          "value": "11688000000"
+        },
+        {
+          "tag": "us-gaap:ShareBasedCompensation",
+          "context_id": "c-19",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "text": "10,833",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-272",
+          "value": "10833000000"
+        },
+        {
+          "tag": "us-gaap:ShareBasedCompensation",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "text": "9,038",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-273",
+          "value": "9038000000"
+        },
+        {
+          "tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "c-1",
+          "dates": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "text": "118,254",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-295",
+          "value": "118254000000"
+        },
+        {
+          "tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "c-19",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "text": "110,543",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-296",
+          "value": "110543000000"
+        },
+        {
+          "tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "text": "122,151",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-297",
+          "value": "122151000000"
+        },
+        {
+          "tag": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "c-1",
+          "dates": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "text": "9,447",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-307",
+          "value": "9447000000"
+        },
+        {
+          "tag": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "c-19",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "text": "10,959",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-308",
+          "value": "10959000000"
+        },
+        {
+          "tag": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "text": "10,708",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-309",
+          "value": "10708000000"
+        },
+        {
+          "tag": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "c-1",
+          "dates": [
+            "2023-10-01",
+            "2024-09-28"
+          ],
+          "text": "24.1",
+          "scale": "-2",
+          "sign": null,
+          "decimals": "3",
+          "unit": "xbrli:pure",
+          "locator_id": "f-760",
+          "value": "0.241"
+        },
+        {
+          "tag": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "c-19",
+          "dates": [
+            "2022-09-25",
+            "2023-09-30"
+          ],
+          "text": "14.7",
+          "scale": "-2",
+          "sign": null,
+          "decimals": "3",
+          "unit": "xbrli:pure",
+          "locator_id": "f-761",
+          "value": "0.147"
+        },
+        {
+          "tag": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "c-20",
+          "dates": [
+            "2021-09-26",
+            "2022-09-24"
+          ],
+          "text": "16.2",
+          "scale": "-2",
+          "sign": null,
+          "decimals": "3",
+          "unit": "xbrli:pure",
+          "locator_id": "f-762",
+          "value": "0.162"
+        },
+        {
+          "tag": "us-gaap:AssetsCurrent",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "text": "152,987",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-159",
+          "value": "152987000000"
+        },
+        {
+          "tag": "us-gaap:LiabilitiesCurrent",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "text": "176,392",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "f-181",
+          "value": "176392000000"
+        }
+      ],
+      "expected_decimal": {
+        "revenue_growth": "0.020219940775141213457348970",
+        "operating_margin": "0.3151022287007556868311020753",
+        "cfo_to_net_income": "1.261564393616113339592045745",
+        "fcf": "108807000000",
+        "sbc_to_revenue": "0.02988990755303233725881314972",
+        "period_end_common_shares_growth": "-0.0278632347487254230063792033",
+        "net_debt": "76686000000",
+        "roic": "0.6754731333850959715425868077",
+        "interest_coverage": null,
+        "current_ratio": "0.8673125765340831783754365277",
+        "diluted_weighted_average_shares_yoy": "-0.0255779160688028310682649671"
+      },
+      "refusals": {
+        "interest_coverage": "missing gross interest expense; cash interest paid and net nonoperating result are not substitutes"
+      },
+      "formula_policy": "Decimal ratios (not percentages); annual as reported, no 52/53-week normalization. EBIT=OperatingIncomeLoss. ROIC=EBIT*(1-reported ETR)/average opening and closing (CP + current term debt + noncurrent term debt + equity - cash and equivalents); leases excluded, R&D expensed. Cash excludes restricted cash and securities; do not use cash-flow cash aggregate. SBC uses cash-flow ShareBasedCompensation. Debt uses carrying values without double counting LongTermDebt total.",
+      "metric_names": {
+        "sbc_to_revenue": "cash-flow share-based compensation addback / revenue (not recognized compensation expense)",
+        "roic": "reported-tax book ROIC diagnostic; frozen reported ETR; leases excluded; R&D expensed"
+      },
+      "debt_source_context_pairs": [
+        {
+          "tag": "us-gaap:CommercialPaper",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "locator_id": "f-177"
+        },
+        {
+          "tag": "us-gaap:CommercialPaper",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "locator_id": "f-178"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtCurrent",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "locator_id": "f-179"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtCurrent",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "locator_id": "f-180"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "c-21",
+          "dates": [
+            "2024-09-28"
+          ],
+          "locator_id": "f-183"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "c-22",
+          "dates": [
+            "2023-09-30"
+          ],
+          "locator_id": "f-184"
+        }
+      ]
+    },
+    {
+      "accession": "0000950170-23-035122",
+      "accepted_at": "2023-07-27T20:01:56Z",
+      "report_period_end": "2023-06-30",
+      "sha256": "5ac3868026e907cd8316298af5bd88b095ed0f1dd6b5580b507bcb9fe2cfc6dd",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm",
+      "facts": [
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "text": "211,915",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_1574d8d7-79cc-48b4-b29c-3394ed5cb819",
+          "value": "211915000000"
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_efe853fc-8e8a-4899-b65b-e33c17faff7c",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "text": "198,270",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_9e4cb859-32cb-499b-861d-cc7439e04b9b",
+          "value": "198270000000"
+        },
+        {
+          "tag": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "text": "88,523",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_1815dec1-a18d-4a8d-98a0-bb61a45c47ae",
+          "value": "88523000000"
+        },
+        {
+          "tag": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_efe853fc-8e8a-4899-b65b-e33c17faff7c",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "text": "83,383",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_297fa3e1-c110-46e6-9506-8f025eb7eadf",
+          "value": "83383000000"
+        },
+        {
+          "tag": "us-gaap:NetIncomeLoss",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "text": "72,361",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_408f800d-4054-4159-8274-a52969f4a899",
+          "value": "72361000000"
+        },
+        {
+          "tag": "us-gaap:NetIncomeLoss",
+          "context_id": "C_efe853fc-8e8a-4899-b65b-e33c17faff7c",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "text": "72,738",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_f755efc8-6fca-4b89-9614-e1b8269d99b9",
+          "value": "72738000000"
+        },
+        {
+          "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "text": "7,472",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "xbrli:shares",
+          "locator_id": "F_8576b97a-06c3-4233-a0f1-6a20473857cc",
+          "value": "7472000000"
+        },
+        {
+          "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "C_efe853fc-8e8a-4899-b65b-e33c17faff7c",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "text": "7,540",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "xbrli:shares",
+          "locator_id": "F_605b3cf4-7667-4c29-899d-4bf81936ecbb",
+          "value": "7540000000"
+        },
+        {
+          "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548",
+          "dates": [
+            "2023-06-30"
+          ],
+          "text": "34,704",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_9a46fb56-5b58-46cb-bdd8-14c224637f8b",
+          "value": "34704000000"
+        },
+        {
+          "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "C_c0e12f72-c285-4bcf-b8be-db117bbc796a",
+          "dates": [
+            "2022-06-30"
+          ],
+          "text": "13,931",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_a4d0d559-57ae-4325-af72-fb71662a2e0d",
+          "value": "13931000000"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtCurrent",
+          "context_id": "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548",
+          "dates": [
+            "2023-06-30"
+          ],
+          "text": "5,247",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_1645e1bb-9813-4763-9339-4a112761e2e8",
+          "value": "5247000000"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtCurrent",
+          "context_id": "C_c0e12f72-c285-4bcf-b8be-db117bbc796a",
+          "dates": [
+            "2022-06-30"
+          ],
+          "text": "2,749",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_d401c89b-2829-4d59-b14d-d9e5629405c3",
+          "value": "2749000000"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548",
+          "dates": [
+            "2023-06-30"
+          ],
+          "text": "41,990",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_dcd03874-02a7-4fa8-bf2d-f4c7c6fe6778",
+          "value": "41990000000"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "C_c0e12f72-c285-4bcf-b8be-db117bbc796a",
+          "dates": [
+            "2022-06-30"
+          ],
+          "text": "47,032",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_de36cc94-4ef6-41ca-92e8-5a0881847c17",
+          "value": "47032000000"
+        },
+        {
+          "tag": "us-gaap:CommonStockSharesOutstanding",
+          "context_id": "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548",
+          "dates": [
+            "2023-06-30"
+          ],
+          "text": "7,432",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "xbrli:shares",
+          "locator_id": "F_4d159c68-428a-4a25-9aa8-462e3de8cbc7",
+          "value": "7432000000"
+        },
+        {
+          "tag": "us-gaap:CommonStockSharesOutstanding",
+          "context_id": "C_c0e12f72-c285-4bcf-b8be-db117bbc796a",
+          "dates": [
+            "2022-06-30"
+          ],
+          "text": "7,464",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "xbrli:shares",
+          "locator_id": "F_404c2f92-0f2f-438b-b1c5-c72ec3d0c27a",
+          "value": "7464000000"
+        },
+        {
+          "tag": "us-gaap:StockholdersEquity",
+          "context_id": "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548",
+          "dates": [
+            "2023-06-30"
+          ],
+          "text": "206,223",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_dc6b9bfc-0a94-4b0f-bbc9-d91b52ef5130",
+          "value": "206223000000"
+        },
+        {
+          "tag": "us-gaap:StockholdersEquity",
+          "context_id": "C_c0e12f72-c285-4bcf-b8be-db117bbc796a",
+          "dates": [
+            "2022-06-30"
+          ],
+          "text": "166,542",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_377d7876-16c5-4a02-9da5-be909f0a820d",
+          "value": "166542000000"
+        },
+        {
+          "tag": "us-gaap:ShareBasedCompensation",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "text": "9,611",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_f674401c-9501-4330-89ed-57c15da82462",
+          "value": "9611000000"
+        },
+        {
+          "tag": "us-gaap:ShareBasedCompensation",
+          "context_id": "C_efe853fc-8e8a-4899-b65b-e33c17faff7c",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "text": "7,502",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_c96f2204-ddf6-45a5-af96-b6c870c2cce0",
+          "value": "7502000000"
+        },
+        {
+          "tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "text": "87,582",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_98a44173-0601-4d40-980a-0ac8e42e1f26",
+          "value": "87582000000"
+        },
+        {
+          "tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "C_efe853fc-8e8a-4899-b65b-e33c17faff7c",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "text": "89,035",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_33cd6d45-28ce-4f19-b1b0-fa49fdd8a11a",
+          "value": "89035000000"
+        },
+        {
+          "tag": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "text": "28,107",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_b46cc955-7ab2-483b-81b7-1c652d624bc5",
+          "value": "28107000000"
+        },
+        {
+          "tag": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "C_efe853fc-8e8a-4899-b65b-e33c17faff7c",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "text": "23,886",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_20ff9865-a315-4e90-a50e-dfa724403472",
+          "value": "23886000000"
+        },
+        {
+          "tag": "us-gaap:InterestExpense",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "text": "1,968",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_8073ccc6-0914-45d9-86a8-364d4d410c64",
+          "value": "1968000000"
+        },
+        {
+          "tag": "us-gaap:InterestExpense",
+          "context_id": "C_efe853fc-8e8a-4899-b65b-e33c17faff7c",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "text": "2,063",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_b94c6172-2f2b-4c06-a9ff-231e5f9c0420",
+          "value": "2063000000"
+        },
+        {
+          "tag": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "C_da7a1266-ce2b-41b7-83ff-bb6e03dc1fa5",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "text": "19.0",
+          "scale": "-2",
+          "sign": null,
+          "decimals": "3",
+          "unit": "xbrli:pure",
+          "locator_id": "F_067c9780-1082-4acf-8de9-bf332d7c18bd",
+          "value": "0.190"
+        },
+        {
+          "tag": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "C_efe853fc-8e8a-4899-b65b-e33c17faff7c",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "text": "13.1",
+          "scale": "-2",
+          "sign": null,
+          "decimals": "3",
+          "unit": "xbrli:pure",
+          "locator_id": "F_49a0b62f-ad2c-4fb0-906a-8d5bc7f54ba9",
+          "value": "0.131"
+        },
+        {
+          "tag": "us-gaap:AssetsCurrent",
+          "context_id": "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548",
+          "dates": [
+            "2023-06-30"
+          ],
+          "text": "184,257",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_531aed34-15a8-49a7-80b0-e2f1373b0437",
+          "value": "184257000000"
+        },
+        {
+          "tag": "us-gaap:LiabilitiesCurrent",
+          "context_id": "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548",
+          "dates": [
+            "2023-06-30"
+          ],
+          "text": "104,149",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_e68003a6-1d8b-4979-ac87-312da4bf8f94",
+          "value": "104149000000"
+        }
+      ],
+      "expected_decimal": {
+        "revenue_growth": "0.068820295556564281030917436",
+        "operating_margin": "0.4177288063610409834131609372",
+        "cfo_to_net_income": "1.210348115697682453255206534",
+        "fcf": "59475000000",
+        "sbc_to_revenue": "0.04535308968218389448599674398",
+        "period_end_common_shares_growth": "-0.0042872454448017148981779207",
+        "net_debt": "12533000000",
+        "roic": null,
+        "interest_coverage": "44.98119918699186991869918699",
+        "current_ratio": "1.769167250765729867785576434",
+        "diluted_weighted_average_shares_yoy": "-0.0090185676392572944297082228"
+      },
+      "refusals": {
+        "roic": "FY2022 commercial-paper/other short-term interest-bearing debt completeness not affirmatively established in this source freeze; do not infer missing as zero",
+        "net_debt_as_of_original_acceptance": "CommercialPaper zero supported by later FY2024 primary only; value shown is valid only after supplemental source acceptance"
+      },
+      "supplemental_source": "FY2023 commercial paper zero explicitly reported in FY2024 original, us-gaap:CommercialPaper instant 2023-06-30; accepted later, so not eligible before 2024-07-30T20:06:22Z",
+      "formula_policy": "Decimal ratios (not percentages); annual as reported, no 52/53-week normalization. EBIT=OperatingIncomeLoss. ROIC=EBIT*(1-reported ETR)/average opening and closing (CP + current term debt + noncurrent term debt + equity - cash and equivalents); leases excluded, R&D expensed. Cash excludes restricted cash and securities; do not use cash-flow cash aggregate. SBC uses cash-flow ShareBasedCompensation. Debt uses carrying values without double counting LongTermDebt total.",
+      "metric_names": {
+        "sbc_to_revenue": "cash-flow share-based compensation addback / revenue (not recognized compensation expense)",
+        "roic": "reported-tax book ROIC diagnostic; frozen reported ETR; leases excluded; R&D expensed"
+      },
+      "debt_source_context_pairs": [
+        {
+          "tag": "us-gaap:LongTermDebtCurrent",
+          "context_id": "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548",
+          "dates": [
+            "2023-06-30"
+          ],
+          "locator_id": "F_1645e1bb-9813-4763-9339-4a112761e2e8"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtCurrent",
+          "context_id": "C_c0e12f72-c285-4bcf-b8be-db117bbc796a",
+          "dates": [
+            "2022-06-30"
+          ],
+          "locator_id": "F_d401c89b-2829-4d59-b14d-d9e5629405c3"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548",
+          "dates": [
+            "2023-06-30"
+          ],
+          "locator_id": "F_dcd03874-02a7-4fa8-bf2d-f4c7c6fe6778"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "C_c0e12f72-c285-4bcf-b8be-db117bbc796a",
+          "dates": [
+            "2022-06-30"
+          ],
+          "locator_id": "F_de36cc94-4ef6-41ca-92e8-5a0881847c17"
+        }
+      ]
+    },
+    {
+      "accession": "0000950170-24-087843",
+      "accepted_at": "2024-07-30T20:06:22Z",
+      "report_period_end": "2024-06-30",
+      "sha256": "321fd42528989d20b979a438c1fd185260e45e4c902a9089524aad1e6146f65d",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/msft-20240630.htm",
+      "facts": [
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "dates": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "text": "245,122",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_3c083f9d-9cbe-4037-b6c1-310e199227a1",
+          "value": "245122000000"
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "text": "211,915",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_f6620662-6db2-4b98-bd6a-3b5658226fae",
+          "value": "211915000000"
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_ed99bc14-2e8b-442d-834c-3815de823d07",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "text": "198,270",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_310a5dcc-abc9-46e7-a5fa-fe3170c190c6",
+          "value": "198270000000"
+        },
+        {
+          "tag": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "dates": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "text": "109,433",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_9f7b7768-a2fe-467b-a8b5-4ef00c08bfd6",
+          "value": "109433000000"
+        },
+        {
+          "tag": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "text": "88,523",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_a4e99565-d0ea-49e5-ae7a-fb3bd3124594",
+          "value": "88523000000"
+        },
+        {
+          "tag": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_ed99bc14-2e8b-442d-834c-3815de823d07",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "text": "83,383",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_8a0e202f-bdcd-4e1a-933d-79dc560ce65b",
+          "value": "83383000000"
+        },
+        {
+          "tag": "us-gaap:NetIncomeLoss",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "dates": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "text": "88,136",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_3c4d165a-f26d-4aa0-a83e-99380112214a",
+          "value": "88136000000"
+        },
+        {
+          "tag": "us-gaap:NetIncomeLoss",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "text": "72,361",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_84f1f26e-ba72-4a86-b862-a7ee4578a2a2",
+          "value": "72361000000"
+        },
+        {
+          "tag": "us-gaap:NetIncomeLoss",
+          "context_id": "C_ed99bc14-2e8b-442d-834c-3815de823d07",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "text": "72,738",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_2cd058d2-4cc4-4531-ae0f-2cedd701b368",
+          "value": "72738000000"
+        },
+        {
+          "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "dates": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "text": "7,469",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "xbrli:shares",
+          "locator_id": "F_babafdb8-c048-4965-98e4-d00e0b32cbfd",
+          "value": "7469000000"
+        },
+        {
+          "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "text": "7,472",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "xbrli:shares",
+          "locator_id": "F_18dcc19b-5ae1-4c99-92d2-6b26e7f0a5df",
+          "value": "7472000000"
+        },
+        {
+          "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "context_id": "C_ed99bc14-2e8b-442d-834c-3815de823d07",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "text": "7,540",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "xbrli:shares",
+          "locator_id": "F_9299d3c5-c11c-4e50-aabc-ffee7b7157b1",
+          "value": "7540000000"
+        },
+        {
+          "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "text": "18,315",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_5bb7c569-4e82-4e0e-9a9f-acbf285bc435",
+          "value": "18315000000"
+        },
+        {
+          "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "dates": [
+            "2023-06-30"
+          ],
+          "text": "34,704",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_5be19d59-efa5-4859-ba61-7c7dcbb2e44f",
+          "value": "34704000000"
+        },
+        {
+          "tag": "us-gaap:CommercialPaper",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "text": "6,693",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_766ab975-511d-439e-a24a-2cae5d898876",
+          "value": "6693000000"
+        },
+        {
+          "tag": "us-gaap:CommercialPaper",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "dates": [
+            "2023-06-30"
+          ],
+          "text": "0",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_bfe0bb53-4e71-4ee2-a39e-c9bedc68177b",
+          "value": "0"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtCurrent",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "text": "2,249",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_0d655f01-ecc6-471b-a4f5-2c644a6f383b",
+          "value": "2249000000"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtCurrent",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "dates": [
+            "2023-06-30"
+          ],
+          "text": "5,247",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_7ee7fae3-2534-4340-8580-86f8eddb2ff5",
+          "value": "5247000000"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "text": "42,688",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_95c1687b-6c2e-49b3-bf31-9c711808bca6",
+          "value": "42688000000"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "dates": [
+            "2023-06-30"
+          ],
+          "text": "41,990",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_ee5ccb2e-e6ac-4a8c-afa8-2d2312358c84",
+          "value": "41990000000"
+        },
+        {
+          "tag": "us-gaap:CommonStockSharesOutstanding",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "text": "7,434",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "xbrli:shares",
+          "locator_id": "F_ccc8e6a1-48a5-4b0c-86f7-cc95e2941146",
+          "value": "7434000000"
+        },
+        {
+          "tag": "us-gaap:CommonStockSharesOutstanding",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "dates": [
+            "2023-06-30"
+          ],
+          "text": "7,432",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "xbrli:shares",
+          "locator_id": "F_056b3d51-c8f8-4871-a167-bc6f96bf9343",
+          "value": "7432000000"
+        },
+        {
+          "tag": "us-gaap:StockholdersEquity",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "text": "268,477",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_359f19fb-e6da-4189-95c2-a47496a97c49",
+          "value": "268477000000"
+        },
+        {
+          "tag": "us-gaap:StockholdersEquity",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "dates": [
+            "2023-06-30"
+          ],
+          "text": "206,223",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_ea2f855c-cb30-4118-ace9-c255de541eab",
+          "value": "206223000000"
+        },
+        {
+          "tag": "us-gaap:ShareBasedCompensation",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "dates": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "text": "10,734",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_f867cbdb-b9ac-4b0f-a57a-78d4ef368a67",
+          "value": "10734000000"
+        },
+        {
+          "tag": "us-gaap:ShareBasedCompensation",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "text": "9,611",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_636df75b-2634-43b9-bf00-4fc308817441",
+          "value": "9611000000"
+        },
+        {
+          "tag": "us-gaap:ShareBasedCompensation",
+          "context_id": "C_ed99bc14-2e8b-442d-834c-3815de823d07",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "text": "7,502",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_86f866fe-5c3b-4c40-a69d-d0432f5024dc",
+          "value": "7502000000"
+        },
+        {
+          "tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "dates": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "text": "118,548",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_5e3b81df-e81c-454e-a9d2-a11ba652f66b",
+          "value": "118548000000"
+        },
+        {
+          "tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "text": "87,582",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_9a635dd1-2fdc-4aad-9c44-28c6703b8593",
+          "value": "87582000000"
+        },
+        {
+          "tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "C_ed99bc14-2e8b-442d-834c-3815de823d07",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "text": "89,035",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_b8d6db70-d5d4-48f4-844e-830f6b8dcc13",
+          "value": "89035000000"
+        },
+        {
+          "tag": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "dates": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "text": "44,477",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_71ff2950-cbd3-4c83-bb23-32de50415b63",
+          "value": "44477000000"
+        },
+        {
+          "tag": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "text": "28,107",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_ea8e1fff-a7ac-42dd-b4cd-bda02a884e4f",
+          "value": "28107000000"
+        },
+        {
+          "tag": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+          "context_id": "C_ed99bc14-2e8b-442d-834c-3815de823d07",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "text": "23,886",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_0df185ed-2943-4775-828a-74d703f4a126",
+          "value": "23886000000"
+        },
+        {
+          "tag": "us-gaap:StockholdersEquity",
+          "context_id": "C_d9f97fb3-b311-45ac-a050-051db066016d",
+          "dates": [
+            "2022-06-30"
+          ],
+          "text": "166,542",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_9ee7a260-a81e-4b4b-a6b9-dd6e76e58bc5",
+          "value": "166542000000"
+        },
+        {
+          "tag": "us-gaap:InterestExpense",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "dates": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "text": "2,935",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_3140248b-0a90-4a76-9bea-bb6cb0d28c36",
+          "value": "2935000000"
+        },
+        {
+          "tag": "us-gaap:InterestExpense",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "text": "1,968",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_fb5e1c45-bc00-4509-80af-5e0b0b0b45d9",
+          "value": "1968000000"
+        },
+        {
+          "tag": "us-gaap:InterestExpense",
+          "context_id": "C_ed99bc14-2e8b-442d-834c-3815de823d07",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "text": "2,063",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_8e66254d-73e5-41db-af33-d58358d3cd88",
+          "value": "2063000000"
+        },
+        {
+          "tag": "us-gaap:CommercialPaper",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "text": "6.7",
+          "scale": "9",
+          "sign": null,
+          "decimals": "-8",
+          "unit": "iso4217:USD",
+          "locator_id": "F_f5a33a0b-9fe1-4e12-95d4-1a5639734bf5",
+          "value": "6700000000.0"
+        },
+        {
+          "tag": "us-gaap:CommercialPaper",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "dates": [
+            "2023-06-30"
+          ],
+          "text": "no",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_6711f7a3-2d91-41ab-a9ab-c07e6be2b7df",
+          "value": "0"
+        },
+        {
+          "tag": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "dates": [
+            "2023-07-01",
+            "2024-06-30"
+          ],
+          "text": "18.2",
+          "scale": "-2",
+          "sign": null,
+          "decimals": "3",
+          "unit": "xbrli:pure",
+          "locator_id": "F_e28c8d89-d03b-4975-9da4-fa1f98957cb9",
+          "value": "0.182"
+        },
+        {
+          "tag": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "C_ae7e339c-3219-4fd1-a57c-be06046f6b58",
+          "dates": [
+            "2022-07-01",
+            "2023-06-30"
+          ],
+          "text": "19.0",
+          "scale": "-2",
+          "sign": null,
+          "decimals": "3",
+          "unit": "xbrli:pure",
+          "locator_id": "F_9118bb0b-0372-49ef-a1c5-580f03c5cced",
+          "value": "0.190"
+        },
+        {
+          "tag": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+          "context_id": "C_ed99bc14-2e8b-442d-834c-3815de823d07",
+          "dates": [
+            "2021-07-01",
+            "2022-06-30"
+          ],
+          "text": "13.1",
+          "scale": "-2",
+          "sign": null,
+          "decimals": "3",
+          "unit": "xbrli:pure",
+          "locator_id": "F_ac6a9cc6-178c-432a-822e-8a91bc0eecd6",
+          "value": "0.131"
+        },
+        {
+          "tag": "us-gaap:CommonStockSharesOutstanding",
+          "context_id": "C_d9f97fb3-b311-45ac-a050-051db066016d",
+          "dates": [
+            "2022-06-30"
+          ],
+          "text": "7,464",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "xbrli:shares",
+          "locator_id": "F_27e3300b-a0d1-4d7d-bdf1-0837ea383860",
+          "value": "7464000000"
+        },
+        {
+          "tag": "us-gaap:AssetsCurrent",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "text": "159,734",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_2cb27584-af86-46db-9019-a6dbb04158eb",
+          "value": "159734000000"
+        },
+        {
+          "tag": "us-gaap:LiabilitiesCurrent",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "text": "125,286",
+          "scale": "6",
+          "sign": null,
+          "decimals": "-6",
+          "unit": "iso4217:USD",
+          "locator_id": "F_06149126-19d0-4170-8a9c-3caa9145a8b2",
+          "value": "125286000000"
+        }
+      ],
+      "expected_decimal": {
+        "revenue_growth": "0.156699620130712785786754123",
+        "operating_margin": "0.4464429957327371676144940071",
+        "cfo_to_net_income": "1.345057638195516020695289099",
+        "fcf": "74071000000",
+        "sbc_to_revenue": "0.04379043904667879668083648143",
+        "period_end_common_shares_growth": "0.000269106566200215285252960",
+        "net_debt": "33315000000",
+        "roic": "0.3439306039020416945219268924",
+        "interest_coverage": "37.28551959114139693356047700",
+        "current_ratio": "1.274954903181520680682598215",
+        "diluted_weighted_average_shares_yoy": "-0.0004014989293361884368308351"
+      },
+      "refusals": {},
+      "formula_policy": "Decimal ratios (not percentages); annual as reported, no 52/53-week normalization. EBIT=OperatingIncomeLoss. ROIC=EBIT*(1-reported ETR)/average opening and closing (CP + current term debt + noncurrent term debt + equity - cash and equivalents); leases excluded, R&D expensed. Cash excludes restricted cash and securities; do not use cash-flow cash aggregate. SBC uses cash-flow ShareBasedCompensation. Debt uses carrying values without double counting LongTermDebt total.",
+      "metric_names": {
+        "sbc_to_revenue": "cash-flow share-based compensation addback / revenue (not recognized compensation expense)",
+        "roic": "reported-tax book ROIC diagnostic; frozen reported ETR; leases excluded; R&D expensed"
+      },
+      "debt_source_context_pairs": [
+        {
+          "tag": "us-gaap:CommercialPaper",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "locator_id": "F_766ab975-511d-439e-a24a-2cae5d898876"
+        },
+        {
+          "tag": "us-gaap:CommercialPaper",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "dates": [
+            "2023-06-30"
+          ],
+          "locator_id": "F_bfe0bb53-4e71-4ee2-a39e-c9bedc68177b"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtCurrent",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "locator_id": "F_0d655f01-ecc6-471b-a4f5-2c644a6f383b"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtCurrent",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "dates": [
+            "2023-06-30"
+          ],
+          "locator_id": "F_7ee7fae3-2534-4340-8580-86f8eddb2ff5"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "locator_id": "F_95c1687b-6c2e-49b3-bf31-9c711808bca6"
+        },
+        {
+          "tag": "us-gaap:LongTermDebtNoncurrent",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "dates": [
+            "2023-06-30"
+          ],
+          "locator_id": "F_ee5ccb2e-e6ac-4a8c-afa8-2d2312358c84"
+        },
+        {
+          "tag": "us-gaap:CommercialPaper",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "dates": [
+            "2024-06-30"
+          ],
+          "locator_id": "F_f5a33a0b-9fe1-4e12-95d4-1a5639734bf5"
+        },
+        {
+          "tag": "us-gaap:CommercialPaper",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "dates": [
+            "2023-06-30"
+          ],
+          "locator_id": "F_6711f7a3-2d91-41ab-a9ab-c07e6be2b7df"
+        }
+      ]
+    }
+  ],
+  "supersedes_for_extended_scope_only": "/tmp/issue496-source-freeze.json",
+  "added_scope": [
+    "current AssetsCurrent and LiabilitiesCurrent and current ratio",
+    "diluted weighted-average shares YoY separate from period-end shares growth",
+    "explicit cash-flow SBC metric naming and diagnostic reported-tax ROIC policy",
+    "exact debt source/context pairs and amount-free production registry tag set"
+  ],
+  "production_mapping_registry_tags": [
+    "us-gaap:AssetsCurrent",
+    "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+    "us-gaap:CommercialPaper",
+    "us-gaap:CommonStockSharesOutstanding",
+    "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
+    "us-gaap:InterestExpense",
+    "us-gaap:LiabilitiesCurrent",
+    "us-gaap:LongTermDebtCurrent",
+    "us-gaap:LongTermDebtNoncurrent",
+    "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+    "us-gaap:NetIncomeLoss",
+    "us-gaap:OperatingIncomeLoss",
+    "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+    "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+    "us-gaap:ShareBasedCompensation",
+    "us-gaap:StockholdersEquity",
+    "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding"
+  ],
+  "point_in_time_debt_completeness": "Microsoft FY2023 CommercialPaper zero is explicitly available only in FY2024 primary accepted 2024-07-30T20:06:22Z. Never treat missing FY2023-primary CommercialPaper as zero. FY2023 net-debt expected in this freeze is supplemented only at or after this timestamp; earlier snapshot must refuse absent another eligible completeness source. FY2023 ROIC opening FY2022 short-term debt remains unresolved."
+}
