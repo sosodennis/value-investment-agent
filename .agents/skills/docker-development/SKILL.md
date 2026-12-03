@@ -117,6 +117,8 @@ Leave automatic BuildKit garbage collection enabled. Build cache is shared by ev
 
 ## Stop and clean up safely
 
+When retiring a project and its storage, save the [actual-mount inventory](../../../docs/runbooks/docker-storage.md#inventory-mounts-before-retiring-a-project) before removing containers. Container removal loses the mount references needed to attribute image-created volumes. The report does not authorize deletion. Routine temporary shutdowns do not require retirement inventory.
+
 Use the worktree's project name when stopping its stack:
 
 ```sh
