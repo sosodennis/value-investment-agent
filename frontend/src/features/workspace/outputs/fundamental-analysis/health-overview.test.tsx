@@ -19,6 +19,26 @@ function project(caseName = 'aapl-historical-annual') {
 }
 
 describe('published financial health overview', () => {
+    it('follows the revised missing operands to their explicitly reviewed originals without inventing a fact', () => {
+        for (const issuer of ['aapl', 'msft']) for (const cutoff of ['historical', 'current']) {
+            const { model } = project(`reviewed-originals/${issuer}-${cutoff}-annual`);
+            const role = issuer === 'aapl' ? 'gross_interest_expense' : 'opening_commercial_paper';
+            const input = model.result.inputs.find((item) => item.role === role && item.evidence?.kind === 'health_source_review');
+            if (input?.evidence?.kind !== 'health_source_review') throw new Error('Explicit reviewed source required');
+            const operand = model.evidence.find((item) => item.id.endsWith(`:${input.input_id}`));
+            expect(operand?.rationale).toContain('does not establish absence from all possible disclosures');
+            expect(operand?.period).toBe(issuer === 'aapl' ? '2023-10-01 to 2024-09-28' : 'As of 2022-06-30');
+            for (const original of input.evidence.originals) {
+                const link = operand?.evidenceLinks?.find((link) => link.relationship === 'reviewed original');
+                const source = model.evidence.find((item) => item.id === link?.id);
+                expect(source?.sourceUrl).toBe(original.source_url);
+                expect(source?.sourceHash).toBe(original.source_content_hash);
+                expect(source?.accessionNumber).toBe(original.accession_number);
+                expect(source?.value).toContain('No numeric fact is asserted');
+                expect(source?.contextId).toBeUndefined();
+            }
+        }
+    });
     it('retains the matching health fiscal year when the statement picker selects a balance-sheet instant', () => {
         const { saved, model } = project();
         if (saved.read.kind !== 'annual') throw new Error('Annual fixture required');

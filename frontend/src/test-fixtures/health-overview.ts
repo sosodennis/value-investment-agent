@@ -13,7 +13,7 @@ export function healthOverviewWire(caseName = 'aapl-historical-annual') {
     const annual = binding.frequency === 'annual';
     return {
         contract_version: 'workspace.statement-read.v3',
-        edition: { edition_id: caseName, label: caseName, ticker: scope.security_id, company_name: caseName,
+        edition: { edition_id: caseName.replaceAll('/', '-'), label: caseName, ticker: scope.security_id, company_name: caseName,
             scope, cutoff_at: binding.cutoff_at, annual_manifest_digest: annual ? binding.manifest_digest : 'a'.repeat(64),
             fiscal_manifest_digest: annual ? 'b'.repeat(64) : binding.manifest_digest, frequencies: ['annual', 'quarter', 'ttm'] },
         read: annual ? { kind: 'annual', response: source.statements }

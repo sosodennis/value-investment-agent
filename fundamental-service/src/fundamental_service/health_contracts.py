@@ -109,6 +109,29 @@ HealthEvidenceV1 = Annotated[
 ]
 
 
+class HealthReviewedOriginalV1(ReleaseModel):
+    original_ref: ArtifactRefV1
+    source_url: str
+    source_content_hash: Digest
+    accession_number: str
+    available_at: AwareDatetime
+    parser_version: str
+    taxonomy_version: str
+
+
+class HealthSourceReviewV1(ReleaseModel):
+    kind: Literal["health_source_review"] = "health_source_review"
+    concept: str
+    period_start: date | None
+    period_end: date
+    unit: str
+    mapping_policy_digest: Digest
+    originals: tuple[HealthReviewedOriginalV1, ...] = Field(min_length=1)
+    conclusion: Literal["not_separately_disclosed_in_reviewed_originals"] = (
+        "not_separately_disclosed_in_reviewed_originals"
+    )
+
+
 class HealthAvailableInputV1(ReleaseModel):
     status: Literal["available"] = "available"
     input_id: Digest
@@ -169,8 +192,19 @@ class HealthUnavailableInputV1(ReleaseModel):
     period_id: str
     reason_code: str = Field(min_length=1)
     evidence_refs: tuple[ArtifactRefV1, ...] = ()
-    evidence: HealthEvidenceV1 | None = None
+    evidence: HealthEvidenceV1 | HealthSourceReviewV1 | None = None
     quality: QualityStatus = QualityStatus.ABSTAIN
+
+    @model_validator(mode="after")
+    def reviewed_absence(self) -> HealthUnavailableInputV1:
+        if isinstance(self.evidence, HealthSourceReviewV1) and (
+            self.status != "missing_input"
+            or self.reason_code != "HEALTH_INPUT_NOT_SEPARATELY_DISCLOSED"
+            or self.evidence_refs
+            != tuple(original.original_ref for original in self.evidence.originals)
+        ):
+            raise ValueError("health absence review differs from its refusal")
+        return self
 
 
 HealthInputV1 = Annotated[
@@ -319,6 +353,31 @@ class HealthMetricsV1(ReleaseModel):
             for identity in metric.input_ids
         ):
             raise ValueError("health metric has unresolved operands")
+        periods = {period.period_id: period for period in self.periods}
+        for item in self.inputs:
+            if not isinstance(item.evidence, HealthSourceReviewV1):
+                continue
+            review = item.evidence
+            period = periods.get(item.period_id)
+            if period is None or period.start is None:
+                raise ValueError("health absence review period is unresolved")
+            expected_end = (
+                period.start - timedelta(days=1)
+                if item.role.startswith("opening_")
+                else period.end
+            )
+            if (
+                review.period_end != expected_end
+                or review.period_start not in {None, period.start}
+                or review.unit != self.binding.scope.unit
+                or review.mapping_policy_digest != self.policy.mapping_policy_digest
+                or any(
+                    original.original_ref not in self.source_refs
+                    or original.available_at > self.binding.cutoff_at
+                    for original in review.originals
+                )
+            ):
+                raise ValueError("health absence review differs from its publication")
         return self
 
 

@@ -120,6 +120,16 @@ remains a signed numerator. Each affected metric lists its required inputs and
 references existing refused operands when present. An unrelated missing FX row
 does not suppress otherwise eligible ratios.
 
+A reviewed nondisclosure input can carry `health_source_review` evidence. It
+identifies the exact concept, target instant or duration, unit, mapping digest,
+and nonempty admitted original metadata. This evidence asserts no numeric fact
+or context. Only explicitly reviewed absent targets in the pinned registry can
+produce it. An unrelated fact at the same endpoint cannot establish absence.
+The workspace links the missing input to each supplied original. The conclusion
+is limited to those reviewed originals, rather than every possible disclosure.
+Existing null-evidence publications retain their saved bytes and identities.
+New evidence requires an explicit new publication.
+
 Annual inputs reference canonical facts with snapshot/mapping identities or
 exact parsed facts in admitted originals. Supplemental mapping profile
 `fundamental.health-source-mapping.v1` pins issuer, accession, primary hash,

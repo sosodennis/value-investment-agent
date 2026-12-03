@@ -3574,6 +3574,118 @@
       "title": "HealthReadRequestV1",
       "type": "object"
     },
+    "HealthReviewedOriginalV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accession_number": {
+          "title": "Accession Number",
+          "type": "string"
+        },
+        "available_at": {
+          "format": "date-time",
+          "title": "Available At",
+          "type": "string"
+        },
+        "original_ref": {
+          "$ref": "#/$defs/ArtifactRefV1"
+        },
+        "parser_version": {
+          "title": "Parser Version",
+          "type": "string"
+        },
+        "source_content_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Content Hash",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "taxonomy_version": {
+          "title": "Taxonomy Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "original_ref",
+        "source_url",
+        "source_content_hash",
+        "accession_number",
+        "available_at",
+        "parser_version",
+        "taxonomy_version"
+      ],
+      "title": "HealthReviewedOriginalV1",
+      "type": "object"
+    },
+    "HealthSourceReviewV1": {
+      "additionalProperties": false,
+      "properties": {
+        "concept": {
+          "title": "Concept",
+          "type": "string"
+        },
+        "conclusion": {
+          "const": "not_separately_disclosed_in_reviewed_originals",
+          "default": "not_separately_disclosed_in_reviewed_originals",
+          "title": "Conclusion",
+          "type": "string"
+        },
+        "kind": {
+          "const": "health_source_review",
+          "default": "health_source_review",
+          "title": "Kind",
+          "type": "string"
+        },
+        "mapping_policy_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Mapping Policy Digest",
+          "type": "string"
+        },
+        "originals": {
+          "items": {
+            "$ref": "#/$defs/HealthReviewedOriginalV1"
+          },
+          "minItems": 1,
+          "title": "Originals",
+          "type": "array"
+        },
+        "period_end": {
+          "format": "date",
+          "title": "Period End",
+          "type": "string"
+        },
+        "period_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Period Start"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "concept",
+        "period_start",
+        "period_end",
+        "unit",
+        "mapping_policy_digest",
+        "originals",
+        "conclusion"
+      ],
+      "title": "HealthSourceReviewV1",
+      "type": "object"
+    },
     "HealthUnavailableInputV1": {
       "additionalProperties": false,
       "properties": {
@@ -3599,6 +3711,9 @@
                   "$ref": "#/$defs/HealthMappedEvidenceV1"
                 }
               ]
+            },
+            {
+              "$ref": "#/$defs/HealthSourceReviewV1"
             },
             {
               "type": "null"

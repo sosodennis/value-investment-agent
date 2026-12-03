@@ -41,6 +41,9 @@ from tests.agents.fundamental.test_statement_reader_v2 import (
 FIXTURES = Path(__file__).resolve().parents[4] / "contracts/fixtures/health-overview"
 CASES = tuple(
     path.stem.removesuffix(".json") for path in sorted(FIXTURES.glob("*.json.gz"))
+) + tuple(
+    "reviewed-originals/" + path.stem.removesuffix(".json")
+    for path in sorted((FIXTURES / "reviewed-originals").glob("*.json.gz"))
 )
 
 

@@ -544,6 +544,93 @@ def test_supplement_selector_preserves_precision_and_rejects_source_defects():
     )
 
 
+@pytest.mark.parametrize(
+    "index,role,expected_dates",
+    [
+        (1, "gross_interest_expense", ("2023-10-01", "2024-09-28")),
+        (2, "opening_commercial_paper", (None, "2022-06-30")),
+    ],
+)
+def test_nondisclosure_retains_only_explicitly_reviewed_original_and_actual_target(
+    index, role, expected_dates, monkeypatch
+):
+    from types import SimpleNamespace
+    from fundamental_service import health_inputs
+    from fundamental_service.health_contracts import HealthSourceReviewV1
+    from fundamental_service.original_preparation import OriginalValidationEvidenceV1
+
+    bundle = frozen_bundle(index)
+    filing = FROZEN["filings"][index]
+    period = bundle.periods[-1]
+    ref = ArtifactRefV1(
+        artifact_id="synthetic-reviewed-original",
+        content_hash="d" * 64,
+        role="sec-original-validation-v1",
+        media_type="application/json",
+    )
+    original = SimpleNamespace(
+        source=SimpleNamespace(
+            accession_number=filing["accession"],
+            content_hash=filing["sha256"],
+            uri=filing["uri"],
+            available_at=datetime.fromisoformat(filing["accepted_at"]),
+        ),
+        report=SimpleNamespace(
+            facts=(), parser_version="synthetic", taxonomy_version="synthetic"
+        ),
+    )
+    admission = OriginalValidationEvidenceV1.model_construct(
+        original=original, issue_codes=()
+    )
+
+    def select():
+        return next(
+            item
+            for item in health_inputs.supplemental_inputs(
+                (period,), ((ref, admission),), bundle.binding, bundle.policy
+            )
+            if item.role == role
+        )
+
+    result = select()
+    assert result.status == "missing_input"
+    assert result.reason_code == "HEALTH_INPUT_NOT_SEPARATELY_DISCLOSED"
+    review = result.evidence
+    assert isinstance(review, HealthSourceReviewV1)
+    assert (
+        review.period_start.isoformat() if review.period_start else None,
+        review.period_end.isoformat(),
+    ) == expected_dates
+    assert result.evidence_refs == (ref,)
+    assert review.originals[0].source_url == filing["uri"]
+    assert review.originals[0].source_content_hash == filing["sha256"]
+    assert review.originals[0].original_ref.content_hash != filing["sha256"]
+    assert "fact" not in review.model_dump()
+    prepared = bundle.model_copy(update={"inputs": (result,), "source_refs": (ref,)})
+    published = calculate_health_metrics(prepared)
+    assert HealthMetricsV1.model_validate_json(published.model_dump_json()) == published
+    original.source.available_at = bundle.binding.cutoff_at + timedelta(seconds=1)
+    assert select().evidence is None
+    original.source.available_at = datetime.fromisoformat(filing["accepted_at"])
+    profile = health_inputs.mapping_profile()
+    monkeypatch.setattr(
+        health_inputs,
+        "mapping_profile",
+        lambda: profile.model_copy(
+            update={
+                "sources": tuple(
+                    source.model_copy(update={"reviewed_absences": ()})
+                    for source in profile.sources
+                )
+            }
+        ),
+    )
+    unreviewed = select()
+    assert unreviewed.status == "unsupported"
+    assert unreviewed.reason_code == "HEALTH_INPUT_NOT_IN_REVIEWED_MAPPING"
+    assert unreviewed.evidence is None
+
+
 def test_fiscal_adapter_keeps_unavailable_node_and_endpoint_stock_semantics():
     from fundamental_service.fiscal_read_contracts import (
         FiscalReadBindingV2,

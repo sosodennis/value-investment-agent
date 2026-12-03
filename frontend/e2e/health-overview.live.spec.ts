@@ -74,6 +74,22 @@ test.describe('Published financial health workspace', () => {
             await expect(inspector.getByRole('heading', { name: metric.evidence.title, exact: true })).toBeVisible();
             await expect(inspector.getByLabel('Original value · full precision')).toHaveValue(metric.evidence.value);
             await expect(inspector.getByText(metric.metric.expression, { exact: true })).toBeVisible();
+            for (const input of result.model.result.inputs) {
+                if (input.evidence?.kind !== 'health_source_review') continue;
+                const operand = result.model.evidence.find((item) => item.id.endsWith(`:${input.input_id}`));
+                const parent = result.model.rows.flatMap((row) => row.cells).find((cell) => cell.metric.input_ids.includes(input.input_id));
+                if (!operand?.period || !parent) continue;
+                await table.getByRole('button', { name: `Inspect ${parent.evidence.title}`, exact: true }).click();
+                await inspector.getByRole('button', { name: `metric input ${operand.title}`, exact: true }).click();
+                await expect(inspector.getByRole('heading', { name: operand.title, exact: true })).toBeVisible();
+                await expect(inspector.getByText(/does not establish absence from all possible disclosures/)).toBeVisible();
+                for (const original of input.evidence.originals) {
+                    await inspector.getByRole('button', { name: `reviewed original Reviewed original · ${original.accession_number}`, exact: true }).click();
+                    await expect(inspector.getByRole('link', { name: 'Open source document', exact: true })).toHaveAttribute('href', original.source_url);
+                    await expect(inspector.getByText(operand.period, { exact: true })).toBeVisible();
+                    await inspector.getByRole('button', { name: `reviewed for missing input ${operand.title}`, exact: true }).click();
+                }
+            }
             observations.push({ case: sample.case, frequency: sample.frequency, result: result.model.result.result_id, metrics: result.model.result.metrics.length, artifact: result.artifact });
         }
         await writeFile(info.outputPath('all-publications.json'), JSON.stringify(observations, null, 2));

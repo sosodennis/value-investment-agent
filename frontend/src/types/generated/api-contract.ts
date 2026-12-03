@@ -4590,10 +4590,59 @@ export interface components {
             /** Result Id */
             result_id: string;
         };
+        /** HealthReviewedOriginalV1 */
+        HealthReviewedOriginalV1: {
+            /** Accession Number */
+            accession_number: string;
+            /**
+             * Available At
+             * Format: date-time
+             */
+            available_at: string;
+            original_ref: components["schemas"]["ArtifactRefV1"];
+            /** Parser Version */
+            parser_version: string;
+            /** Source Content Hash */
+            source_content_hash: string;
+            /** Source Url */
+            source_url: string;
+            /** Taxonomy Version */
+            taxonomy_version: string;
+        };
+        /** HealthSourceReviewV1 */
+        HealthSourceReviewV1: {
+            /** Concept */
+            concept: string;
+            /**
+             * Conclusion
+             * @default not_separately_disclosed_in_reviewed_originals
+             * @constant
+             */
+            conclusion: "not_separately_disclosed_in_reviewed_originals";
+            /**
+             * Kind
+             * @default health_source_review
+             * @constant
+             */
+            kind: "health_source_review";
+            /** Mapping Policy Digest */
+            mapping_policy_digest: string;
+            /** Originals */
+            originals: components["schemas"]["HealthReviewedOriginalV1"][];
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /** Period Start */
+            period_start: string | null;
+            /** Unit */
+            unit: string;
+        };
         /** HealthUnavailableInputV1 */
         HealthUnavailableInputV1: {
             /** Evidence */
-            evidence?: (components["schemas"]["HealthCanonicalEvidenceV1"] | components["schemas"]["HealthFiscalEvidenceV1"] | components["schemas"]["HealthMappedEvidenceV1"]) | null;
+            evidence?: (components["schemas"]["HealthCanonicalEvidenceV1"] | components["schemas"]["HealthFiscalEvidenceV1"] | components["schemas"]["HealthMappedEvidenceV1"]) | components["schemas"]["HealthSourceReviewV1"] | null;
             /**
              * Evidence Refs
              * @default []

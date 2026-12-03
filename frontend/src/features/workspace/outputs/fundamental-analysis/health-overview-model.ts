@@ -104,6 +104,18 @@ export function projectHealthOverview({ saved, reference, threadId, fiscalEviden
             statementEvidence: JSON.stringify(input, null, 2),
         };
         if (!evidence) return item;
+        if (evidence.kind === 'health_source_review') return {
+            ...item,
+            concept: evidence.concept,
+            period: evidence.period_start ? `${evidence.period_start} to ${evidence.period_end}` : `As of ${evidence.period_end}`,
+            unit: evidence.unit,
+            mappingDigest: evidence.mapping_policy_digest,
+            rationale: 'Not separately disclosed in these reviewed originals under the published mapping policy. This does not establish absence from all possible disclosures.',
+            evidenceLinks: [...item.evidenceLinks ?? [], ...evidence.originals.map((original) => ({
+                id: id(`${input.input_id}:review:${original.original_ref.artifact_id}`),
+                label: `Reviewed original · ${original.accession_number}`, relationship: 'reviewed original',
+            }))],
+        };
         if (evidence.kind === 'fiscal_node') {
             const target = fiscalEvidence.find((candidate) => candidate.id === `${reference.artifact_id}:fiscal:${evidence.node.node_id}`);
             return { ...item, formula: evidence.node.formula ?? undefined,
@@ -129,7 +141,24 @@ export function projectHealthOverview({ saved, reference, threadId, fiscalEviden
             mappingDigest: evidence.mapping_policy_digest,
             dimensions: evidence.fact.dimensions.map(([axis, member]) => `${axis}: ${member}`) };
     }
-    const evidence = [...metricItems, ...health.inputs.map(inputEvidence)];
+    const reviewedOriginals: EvidenceSelection[] = health.inputs.flatMap((input) => {
+        const review = input.evidence;
+        if (review?.kind !== 'health_source_review') return [];
+        return review.originals.map((original) => ({
+            ...identity, id: id(`${input.input_id}:review:${original.original_ref.artifact_id}`), category: 'fact',
+            title: `Reviewed original · ${original.accession_number}`,
+            value: 'Not separately disclosed in this reviewed mapping. No numeric fact is asserted.',
+            concept: review.concept, unit: review.unit,
+            period: review.period_start ? `${review.period_start} to ${review.period_end}` : `As of ${review.period_end}`,
+            periodId: input.period_id, sourceUrl: original.source_url, sourceHash: original.source_content_hash,
+            accessionNumber: original.accession_number, availableAt: original.available_at,
+            parserVersion: original.parser_version, taxonomyVersion: original.taxonomy_version,
+            mappingDigest: review.mapping_policy_digest, dataQuality: input.quality,
+            evidenceLinks: [{ id: id(input.input_id), label: input.role.replaceAll('_', ' '), relationship: 'reviewed for missing input' }],
+            statementEvidence: JSON.stringify({ review, original }, null, 2),
+        }));
+    });
+    const evidence = [...metricItems, ...health.inputs.map(inputEvidence), ...reviewedOriginals];
     const rows = health.policy.definitions.map((definition) => {
         const presentation = HEALTH_PRESENTATION[definition.metric_id];
         const cells = health.periods.flatMap((period) => {
