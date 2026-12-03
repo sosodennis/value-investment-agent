@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "issue": 502,
-  "status": "WIP",
+  "status": "VERIFIED",
   "branch": "codex/issue-502-segments-drivers",
   "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
   "sec_identity_required": false,
@@ -36,7 +36,8 @@
           "sha256": "5e8f6c31a5a7ec3412150f9daf9ffb9b6bbd2b6467751cc494038ba88640231a"
         }
       ],
-      "frontend_url": "http://127.0.0.1:25021"
+      "frontend_url": "http://127.0.0.1:25021",
+      "image": "sha256:027b21b01132df377b733b6c16320b9aa2bab6f093172e6fa0398552446f42bf"
     },
     "fundamental": {
       "compose_project": "value-investment-agent-502-fundamental",
@@ -64,22 +65,212 @@
           "path": "/Users/denniswong/.codex/issue-evidence/502/runtime/fundamental-compose.json",
           "sha256": "6367c81a7189eec1dabe9bd5b92883663da37be839761a31dac791e9ba6f9a7f"
         }
-      ]
+      ],
+      "image": "sha256:d2e990f6ea8906f55021cda8c3bd1f9da90fcae680232560c247cec6549912dd"
     },
     "frontend_build_commit": "1dddc3ae7f13596c32201f53548570a2ce26fc20",
     "frontend_build_environment": {
       "BACKEND_INTERNAL_URL": "http://backend:8000"
+    },
+    "frontend_image": "sha256:cf89a8ba5ac391bbcf210907d0654fb80143864ab8ad13d32bc8bb1b5d77c315",
+    "installed_source_equality": {
+      "observed_commit": "47323bf83506412e5b543cfd6c09e804bdf6e359",
+      "records": [
+        {
+          "service": "core",
+          "commit": "47323bf83506412e5b543cfd6c09e804bdf6e359",
+          "files": 848,
+          "status": "PASS",
+          "image": "sha256:027b21b01132df377b733b6c16320b9aa2bab6f093172e6fa0398552446f42bf",
+          "source_digest": "daa3963f2cc87d27cd3bc3b9b5b6b8181218b783dbcc6d0f8b6bd4dba9c74f6b"
+        },
+        {
+          "service": "fundamental",
+          "commit": "47323bf83506412e5b543cfd6c09e804bdf6e359",
+          "files": 312,
+          "status": "PASS",
+          "image": "sha256:d2e990f6ea8906f55021cda8c3bd1f9da90fcae680232560c247cec6549912dd",
+          "source_digest": "e1b0f204f072e6784299879ad0dac129f8e3d893a873a5738b547bbbc3e5f5b7"
+        }
+      ],
+      "frontend_compiled_digest": "48fda8b65c6c19b5c91da2d440ec39c0106a5ef17c4f61a2b6a470212f26851d",
+      "frontend_files": 1467,
+      "qualification": "Original build at1dddc3ae; frontend inputs unchanged through188d62ad. Actual installed tracked files and compiled outputs compared again at47323bf8 metadata-only descendant."
     }
   },
-  "checks": [],
-  "next_step": "Complete real publication, API/browser, persistence and independent acceptance; PR remains draft.",
-  "blockers": [
-    "#593 runtime isolation fix pending complete delivery verification"
+  "checks": [
+    {
+      "name": "original-source-oracle",
+      "status": "pass",
+      "command": "uv run --frozen --project fundamental-service python fundamental-service/scripts/verify_segment_analysis_sources.py --content-root <retained-root> --output <new-output>",
+      "exit_code": 0,
+      "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
+      "result": "Fixed75 numeric identities,10 narratives,20 absence searches,2 SIC identities and47 independent Decimal expectations. Freeze SHA256 d137f1a48bcc53481e0d3ad12a050c369b72659e2c9e7babd5adb71653dfd92e; four original negative controls refuse."
+    },
+    {
+      "name": "actual-payload-numerical-semantics",
+      "status": "pass",
+      "command": "independent_payload_check.py --require-issuer 0000320193 --require-issuer 0000789019 <each-required-actual-file> --output <new-report>",
+      "exit_code": 0,
+      "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
+      "result": "Strict per-file results and explicit issuer sets; actual Service prepare/read and final Core artifacts independently match75 witnesses/47 computations. Preserved real408 negative control fails. Earlier aggregate report invalidated."
+    },
+    {
+      "name": "service-focused-boundary",
+      "status": "pass",
+      "command": "uv run --frozen --project fundamental-service pytest fundamental-service/tests/test_segment_analysis.py scripts/tests/test_segment_client_boundary.py -q",
+      "exit_code": 0,
+      "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
+      "result": "11 passed after final wording changes; missing adjustment, parsing failure, Decimal policy, binding, replay, organization and ownership behavior covered."
+    },
+    {
+      "name": "full-service-ci",
+      "status": "pass",
+      "command": "Hosted Fundamental Service full suite, PostgreSQL contracts, typed boundary, lint, changed-file formatting and mypy",
+      "exit_code": 0,
+      "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
+      "result": "6792 passed/863 conditionally skipped;9 typed-boundary tests; lint and7-file mypy pass on188d62ad. Original local contender failure retained; dedicated100-connection retry passed.",
+      "evidence": "https://github.com/sosodennis/value-investment-agent/actions/runs/47187226553/job/144542458565"
+    },
+    {
+      "name": "core-required-ci",
+      "status": "pass",
+      "command": "Hosted backend-lint-test and notification-postgres-integration",
+      "exit_code": 0,
+      "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
+      "result": "Required Core affected contract/artifact/auth/architecture checks and PostgreSQL integration pass on188d62ad. Earlier161 focused tests retained with unchanged Core inputs.",
+      "evidence": "https://github.com/sosodennis/value-investment-agent/actions/runs/47187226553/job/144542458599"
+    },
+    {
+      "name": "frontend-ci-and-build",
+      "status": "pass",
+      "command": "npm ci; npm run lint; npm run typecheck; npm run test -- --run; docker production build",
+      "exit_code": 0,
+      "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
+      "result": "Full625-test frontend suite, lint, typecheck and production Docker packaging pass on188d62ad. Actual isolated image uses successful BACKEND_INTERNAL_URL=http://backend:8000 standalone build and all1467 installed compiled files match.",
+      "evidence": "https://github.com/sosodennis/value-investment-agent/actions/runs/47187226553/job/144542458373"
+    },
+    {
+      "name": "theme-contrast",
+      "status": "pass",
+      "command": "cd frontend && npm run check:contrast",
+      "exit_code": 0,
+      "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
+      "result": "Semantic theme contrast check passed; no new color tokens."
+    },
+    {
+      "name": "generated-contracts",
+      "status": "pass",
+      "command": "Hosted contract-codegen-check",
+      "exit_code": 0,
+      "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
+      "result": "Service OpenAPI, generated Core DTO, artifact JSON schema and frontend contracts current; no omitted generated outputs."
+    },
+    {
+      "name": "architecture-and-skill-maintenance",
+      "status": "pass",
+      "command": "Architecture dependency guard and source/agent skill entrypoint inspection",
+      "exit_code": 0,
+      "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
+      "result": "Service/Core guards passed. No new Agent, workflow topology or ownership changes; all3 project architecture skill entrypoints checked, no stale guidance edit needed."
+    },
+    {
+      "name": "formal-api-artifacts",
+      "status": "pass",
+      "command": "uv run --frozen --project finance-agent-core python <evidence>/run-api.py",
+      "exit_code": 0,
+      "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
+      "result": "Real login organization issue496;12 edition/frequency paths, all12 health attachments published; only two frozen annual cases have exact Service segment payloads. api-health/summary.json."
+    },
+    {
+      "name": "actual-workspace",
+      "status": "pass",
+      "command": "cd frontend && SEGMENT_ANALYSIS_LIVE=1 <recorded vars> npx playwright test --config e2e/fundamental-report-live.config.ts segment-analysis.live.spec.ts",
+      "exit_code": 0,
+      "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
+      "result": "Actual authenticated workspace traversed all75 fact identities plus driver/risk/research, missing and comparison chains; reload and320/390/768/1440 pass. No browser prepare/replay/runs calls. e2e-health.log."
+    },
+    {
+      "name": "auth-ownership-and-corruption",
+      "status": "pass",
+      "command": "negative-api.py; browser-negative.cjs; optional-failure-final.py",
+      "exit_code": 0,
+      "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
+      "result": "Seven actual401/404 Core refusals, cross-org Service unavailable503 without data, unauthorized publisher403. Browser anon/ownership refusal and optional failure visible. Corrupt segment alone SOURCE_HASH_MISMATCH; exact published health/statements preserved; original content restored."
+    },
+    {
+      "name": "immutable-reads-and-outage",
+      "status": "pass",
+      "command": "outage-proof-final.py; source-unavailable.py",
+      "exit_code": 0,
+      "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
+      "result": "All12 final saved HTTP payloads plus full75-witness browser pass with Service stopped. Saved signed Service reads200 exact with all4 primary originals unavailable; originals restored to exact hashes. No authorized prepare/replay during these runs."
+    },
+    {
+      "name": "restart-and-actual-db-recovery",
+      "status": "pass",
+      "command": "backup-restore-final.py; live-recovery-final.py",
+      "exit_code": 0,
+      "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
+      "result": "Both DB backups independently restored into disposable targets, then actual isolated live DBs restored cleanly and processes restarted. All12 final HTTP payload identities equal. Same-cluster required roles preserved; configured runtime role remains non-superuser."
+    },
+    {
+      "name": "isolation-593",
+      "status": "pass",
+      "command": "python3 -m pytest scripts/tests/test_check_isolated_storage.py -q; raw mount and logical SQL comparison",
+      "exit_code": 0,
+      "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
+      "result": "3 guard tests pass; observed copied external writable volume refused before start. Actual current writable mounts belong to502. Retained497 logical data28 tables/15902 rows unchanged; physical/WAL identity not claimed. Independent review inspected raw dumps/mounts. #593 remains open until merge."
+    },
+    {
+      "name": "runtime-preflight-and-installed-equality",
+      "status": "pass",
+      "command": "ACCEPTANCE_MANIFEST=docs/acceptance/issue-502-runtime.json scripts/acceptance_preflight.sh; verify-installed.py",
+      "exit_code": 0,
+      "commit": "47323bf83506412e5b543cfd6c09e804bdf6e359",
+      "result": "Preflight-health PASS at clean47323bf8 descendant. Core848 files, Service312 files and frontend1467 packaged outputs match actual images; env/Compose/ports recorded. Initial packaging, missing-readiness and startup-race failures retained."
+    },
+    {
+      "name": "independent-review",
+      "status": "pass",
+      "command": "Non-author gpt-6.1-sol candidate, source/Decimal, actual browser and final evidence delta review",
+      "exit_code": 0,
+      "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
+      "result": "Reviewed actual implementation throughc39dae9c and188d62ad docs delta. P3 citation wording resolved; no unresolved blocking finding. Independently operated75 numeric/16 evidence chains and final health coexistence; inspected final recovery/outage/isolation raw records. Limits explicit."
+    },
+    {
+      "name": "engineering-docs-and-diff",
+      "status": "pass",
+      "command": "check_engineering_runbooks.py; validate_configuration_reference.py; git diff --check",
+      "exit_code": 0,
+      "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
+      "result": "89 local references/0 errors before acceptance report; configuration inventory passed after original CI omission fixed; whitespace check passed."
+    }
   ],
+  "next_step": "Wait for final metadata-only PR-head protected and applicable CI, merge normally, verify actual main code/CI/function, confirm issue closure and retire only issue502-owned resources.",
+  "blockers": [],
   "readiness": {
     "status": "ready",
     "capabilities": {
       "identity_resolution_configured": false
     }
-  }
+  },
+  "pr": "https://github.com/sosodennis/value-investment-agent/pull/594",
+  "evidence_release": "https://github.com/sosodennis/value-investment-agent/releases/tag/issue-502-segments-drivers-v1",
+  "evidence_assets": [
+    {
+      "sha256": "fd86d3496117384a56e0e8bc7eb1652c534902445a6c0189736e5bbf5fd47a75",
+      "bytes": 9472533,
+      "files": 176,
+      "file": "issue502-segments-drivers-evidence.tar.gz"
+    }
+  ],
+  "limitations": [
+    "Only AAPL/MSFT FY2023/FY2024 annual SEC nonfinancial disclosures; other periods have no implied segment coverage.",
+    "Apple52/53-week growth refused; Microsoft Basic subscriber definition change and unreviewed cross-original bridges incomparable. Retention/ARR/unit economics are bounded missing; no standalone Azure revenue.",
+    "Retained source admission execution identities preserved; no new EFM/DQC execution or whole-market/valuation eligibility claim.",
+    "Both official original links were clicked; SEC refused automated browser access. Exact original bytes, hashes, fact metadata and locators independently checked offline.",
+    "Manual fundamental-release-gate workflow skipped by its existing trigger; not claimed passed or made a new prerequisite.",
+    "Independent AI review and automated browser operation do not claim human analyst comprehension/usability."
+  ]
 }
