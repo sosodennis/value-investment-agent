@@ -94,6 +94,8 @@ Choose dependencies from the operation's [declared acceptance profile](../../../
 
 For retained-publication operations, verify the declared profile's provenance, authorization, payload integrity and persistence requirements. Do not add source acquisition or valuation prerequisites solely because retained inputs came from SEC. An issue-specific consumer profile does not replace another issue's required acceptance contract.
 
+For PostgreSQL recovery, `pg_dump` does not include cluster roles; restore options such as `--no-owner` and `--no-acl` also skip ownership and privileges, respectively. Before restoring, identify these omissions. Recover only the required original roles and grants from verified, authorized backups or configuration. Before acceptance, authenticate as the configured application role and verify its effective permissions and role attributes; do not substitute an administrator to make readiness pass. Keep credentials and global-role backups private.
+
 Treat process health and feature readiness as different checks. A container marked `healthy` only proves that its configured healthcheck succeeded. For acceptance, call the service contract endpoints and verify the required capability, data, or user workflow. For Fundamental, distinguish `identity_resolution_configured`, successful issuer `resolved`, snapshot readiness, and valuation readiness; one state must not be reported as another.
 
 ## Build with shared resources in mind
@@ -144,3 +146,5 @@ Community tools such as [worktree-compose](https://github.com/mostafasudo/worktr
 - [Docker volume lifecycle](https://docs.docker.com/engine/storage/volumes/)
 - [Buildx cache pruning options](https://docs.docker.com/reference/cli/docker/buildx/prune/)
 - [Docker Desktop resource limits and file sharing](https://docs.docker.com/desktop/settings-and-maintenance/settings/)
+- [PostgreSQL database dumps and cluster-global objects](https://www.postgresql.org/docs/current/app-pgdump.html)
+- [PostgreSQL restore ownership and access-privilege options](https://www.postgresql.org/docs/current/app-pgrestore.html)
