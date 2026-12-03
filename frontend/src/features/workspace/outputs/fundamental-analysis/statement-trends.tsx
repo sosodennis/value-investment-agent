@@ -17,7 +17,7 @@ export function StatementKeyTrends({ trends, onSelectEvidence }: EvidenceActionP
     return <section aria-label="Key financial trends" className="min-w-0 space-y-3">
         <h3 className="font-semibold">Key financial trends</h3>
         <p className="text-xs text-muted-foreground">Read published history at a glance. Activate a point to inspect the same value and period as the statements below. Use View trend beside any line item for more history.</p>
-        <div className="grid min-w-0 gap-3 @min-[44rem]:grid-cols-2">{KEY_STATEMENT_TRENDS.map((metric) => {
+        <div className="grid min-w-0 gap-3 @min-[32rem]:grid-cols-2">{KEY_STATEMENT_TRENDS.map((metric) => {
             const trend = trends.find((item) => item.id === metric.id);
             return trend ? <StatementTrendChart key={trend.points[0]?.evidence?.id ?? trend.id} trend={trend} onSelectEvidence={onSelectEvidence} />
                 : <p key={metric.id} className="rounded-md border border-dashed p-3 text-sm">{metric.label} · trend unavailable: this line item was not supplied.</p>;
