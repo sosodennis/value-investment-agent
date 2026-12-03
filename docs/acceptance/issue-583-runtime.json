@@ -3,11 +3,11 @@
   "issue": 583,
   "status": "WIP",
   "branch": "codex/issue-583-evidence-traversal",
-  "commit": "307bf6a55a890892a1eba86988f57be684a208cf",
+  "commit": "1634b9c5d9995d19e3db1bd703225766848860f0",
   "sec_identity_required": false,
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-583-evidence-traversal/value-investment-agent",
-    "browser_session": "Playwright Chromium issue583-live-307bf6a5; new authenticated contexts at24801; outputs /Users/denniswong/.codex/issue-evidence/583/live-307bf6a5",
+    "browser_session": "Playwright Chromium issue583-live-1634b9c5; fresh authenticated contexts at24801; outputs /Users/denniswong/.codex/issue-evidence/583/live-1634b9c5; fixed snapshot summary /Users/denniswong/.codex/issue-evidence/583/frozen-publications/summary.json",
     "allowed_untracked_paths": [],
     "app": {
       "compose_project": "value-investment-agent-583-app",
