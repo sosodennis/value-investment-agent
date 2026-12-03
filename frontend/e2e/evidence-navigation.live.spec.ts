@@ -3,6 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { parseArtifactEnvelope } from '../src/types/agents/artifact-envelope-parser';
 import { parseFundamentalArtifact } from '../src/types/agents/artifact-parsers';
 import { baseResult, captureReport, historyUrl, requiredEnv } from './fundamental-report-live.helpers';
+import { fiscalPeriodText } from '../src/features/workspace/outputs/fundamental-analysis/fiscal-statements-model';
 
 const valuation = { threadId: 'thread_a7ae7b38-780e-4ca2-9aa9-07710782be7e', runId: '65221f25-554e-4ddf-b825-5a4ba13e437e' };
 const msftAnnual = { artifact: 'f2376db5-01c6-463a-8f7d-96f78b1410dc', thread: 'thread_b66290c7-7141-5601-986b-b595f46d038c' };
@@ -99,7 +100,7 @@ test.describe('Saved valuation evidence navigation', () => {
             await trigger.click();
             await expect(inspector.getByLabel('Original value · full precision', { exact: true })).toHaveValue(first.value);
             expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width}px inspector fits`).toBe(true);
-            expect(await chart.getByRole('status').locator('.font-mono').evaluate((element) => {
+            expect(await chart.locator('[role="status"] .font-mono').evaluate((element) => {
                 const range = document.createRange(); range.selectNodeContents(element);
                 return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
             })).toBe(1);
@@ -177,6 +178,35 @@ test.describe('Saved statement evidence navigation', () => {
                 : read.result.evidence.nodes.find((node) => node.node_id === read.result.rows.find((row) => row.row.row_id === 'revenue')?.cells[0].node_id);
             const value = raw && 'status' in raw && raw.status === 'reported' ? raw.fact.value : raw && 'value' in raw ? raw.value : null;
             if (typeof value !== 'string') throw new Error('Reported or derived revenue is required.');
+            const metrics = ['revenue', 'operating_income', 'net_income', 'operating_cash_flow'];
+            const series = read.kind === 'annual'
+                ? read.response.statements.tables.flatMap((table) => table.rows.filter((row) => metrics.includes(row.definition.row_id)).map((row) => ({
+                    label: row.definition.label, points: row.cells.map((cell) => ({
+                        label: table.columns.find((column) => column.period_id === cell.period_id)?.fiscal_label,
+                        value: cell.status === 'reported' ? cell.fact.value : null,
+                        period: cell.status === 'reported' ? `${cell.fact.context.start_date} to ${cell.fact.context.end_date}` : '',
+                    })),
+                })))
+                : read.result.rows.filter((row) => metrics.includes(row.row.row_id)).map((row) => ({
+                    label: row.row.label, points: row.cells.map((cell) => {
+                        const node = read.result.evidence.nodes.find((item) => item.node_id === cell.node_id);
+                        if (!node) throw new Error('Published chart cell node required.');
+                        return { label: node.period.kind === 'instant' ? node.period.instant : node.period.end, value: node.value, period: fiscalPeriodText(node.period) };
+                    }),
+                }));
+            expect(series).toHaveLength(4);
+            const trends = report.getByRole('region', { name: 'Key financial trends' });
+            for (const metric of series) {
+                const figure = trends.getByRole('figure', { name: `${metric.label} trend`, exact: true });
+                await expect(figure.getByRole('button')).toHaveCount(metric.points.filter((point) => point.value !== null).length);
+                for (const point of metric.points) {
+                    if (point.value === null) continue;
+                    await figure.getByRole('button', { name: new RegExp(`^Inspect ${metric.label} · ${point.label} ·`) }).click();
+                    const detail = page.getByRole('complementary', inspectorName);
+                    await expect(detail.getByLabel('Original value · full precision', { exact: true })).toHaveValue(point.value);
+                    await expect(detail).toContainText(point.period);
+                }
+            }
             const trigger = report.getByRole('button', { name: /^Inspect Revenue ·/ }).first();
             await trigger.click();
             const inspector = page.getByRole('complementary', inspectorName);
@@ -185,7 +215,7 @@ test.describe('Saved statement evidence navigation', () => {
             await expect(inventory.getByRole('searchbox')).toHaveValue('');
             await inventory.getByRole('searchbox').fill('revenue');
             await inventory.getByRole('button', { name: read.kind === 'annual' ? /^Facts/ : /^Nodes/ }).click();
-            await expect(inventory.getByRole('status')).not.toContainText('0 of');
+            await expect(inventory.getByRole('status')).not.toHaveText(/^0 of/);
             const savedUrl = page.url();
             await page.reload();
             await page.getByRole('tab', { name: 'Fundamental', exact: true }).click();
@@ -202,8 +232,81 @@ test.describe('Saved statement evidence navigation', () => {
         const inspector = page.getByRole('complementary', inspectorName);
         await expect(inspector.getByLabel('Original value · full precision', { exact: true })).not.toHaveValue('0');
         await expect(inspector.getByLabel('Original value · full precision', { exact: true })).toHaveValue(/unavailable|missing|not_disclosed/);
+        const fx = apple.getByRole('button', { name: /View trend for .*exchange rates on cash/i });
+        await fx.click();
+        await expect(apple.getByText('Trend unavailable: no published values for this line item.')).toBeVisible();
         expect(requests.mutations).toEqual([]);
         await writeFile(info.outputPath('statement-navigation.json'), JSON.stringify({ observed, requests }, null, 2));
+    });
+
+    test('keeps statement trend controls, exact values and focus usable at all widths, in a narrow pane and by touch', async ({ page, browser }, info) => {
+        await authenticate(page, 'EVIDENCE_STATEMENTS_LOGIN_FILE');
+        const requests = watchReads(page);
+        const url = `/workspace?statement_artifact=${msftAnnual.artifact}&statement_thread=${msftAnnual.thread}&statement_frequency=annual`;
+        await page.goto(url);
+        await page.getByRole('tab', { name: 'Fundamental', exact: true }).click();
+        const report = page.getByRole('article', { name: 'Annual financial statements' });
+        const trends = report.getByRole('region', { name: 'Key financial trends' });
+        const trigger = trends.getByRole('figure', { name: 'Revenue trend' }).getByRole('button').first();
+        for (const width of [320, 390, 768, 1440]) {
+            await page.setViewportSize({ width, height: 1000 });
+            await trigger.scrollIntoViewIfNeeded();
+            await trigger.focus();
+            await trigger.press('Enter');
+            const inspector = page.getByRole('complementary', inspectorName);
+            await expect(inspector.getByLabel('Original value · full precision', { exact: true })).toHaveValue('198270000000');
+            if (width < 1440) {
+                const close = page.getByRole('button', { name: 'Close evidence inspector', exact: true });
+                const [closeBox, titleBox] = await Promise.all([close.boundingBox(), inspector.getByRole('heading', { name: 'Evidence inspector' }).boundingBox()]);
+                if (!closeBox || !titleBox) throw new Error('Sheet controls required.');
+                expect(closeBox.x).toBeGreaterThanOrEqual(titleBox.x + titleBox.width);
+                await close.click();
+                await expect(trigger).toBeFocused();
+            }
+            const plot = await trends.getByRole('figure', { name: 'Revenue trend' }).boundingBox();
+            const pane = await report.boundingBox();
+            if (!plot || !pane) throw new Error('Trend and report geometry required.');
+            expect(plot.x + plot.width).toBeLessThanOrEqual(pane.x + pane.width + 1);
+            expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+            await page.screenshot({ path: info.outputPath(`statement-trends-${width}.png`) });
+        }
+        const view = report.getByRole('button', { name: 'View trend for Total assets' });
+        await view.focus();
+        await view.press('Enter');
+        await expect(view).toHaveAttribute('aria-expanded', 'true');
+        const assets = report.getByRole('region', { name: 'Balance sheet table' }).getByRole('figure', { name: 'Total assets trend' });
+        await assets.getByRole('button').first().click();
+        await expect(page.getByRole('complementary', inspectorName).getByLabel('Original value · full precision', { exact: true })).toHaveValue('364840000000');
+        const separator = page.getByRole('separator', { name: 'Resize workspace panel' }).last();
+        const box = await separator.boundingBox();
+        if (!box) throw new Error('Workspace splitter required.');
+        await page.mouse.move(box.x + box.width / 2, box.y + 40);
+        await page.mouse.down();
+        await page.mouse.move(box.x - 160, box.y + 40);
+        await page.mouse.up();
+        const [plotBox, paneBox] = await Promise.all([assets.boundingBox(), report.boundingBox()]);
+        if (!plotBox || !paneBox) throw new Error('On-demand plot geometry required.');
+        expect(plotBox.width).toBeLessThan(paneBox.width);
+        await page.screenshot({ path: info.outputPath('statement-trends-narrow-pane.png') });
+        const touch = await browser.newContext({ baseURL: requiredEnv('EVIDENCE_STATEMENTS_BASE_URL'), storageState: await page.context().storageState(), hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+        try {
+            const touchPage = await touch.newPage();
+            await touchPage.goto(url);
+            await touchPage.getByRole('tab', { name: 'Fundamental', exact: true }).tap();
+            const touchReport = touchPage.getByRole('article', { name: 'Annual financial statements' });
+            await touchReport.getByRole('button', { name: 'View trend for Total assets' }).tap();
+            const point = touchReport.getByRole('figure', { name: 'Total assets trend' }).getByRole('button').first();
+            await point.tap();
+            const sheet = touchPage.getByRole('dialog');
+            await expect(sheet.getByLabel('Original value · full precision', { exact: true })).toHaveValue('364840000000');
+            const inventory = await browse(sheet.getByRole('complementary', inspectorName));
+            await inventory.getByRole('searchbox').fill('revenue');
+            await inventory.getByRole('button', { name: /^Facts/ }).tap();
+            await expect(inventory.getByRole('status')).not.toHaveText(/^0 of/);
+            await sheet.getByRole('button', { name: 'Close evidence inspector', exact: true }).tap();
+            await expect(point).toBeFocused();
+        } finally { await touch.close(); }
+        expect(requests.mutations).toEqual([]);
     });
 
     test('shows saved-load failure without old evidence and preserves actual access refusal', async ({ page, request }) => {

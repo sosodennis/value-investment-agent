@@ -1,9 +1,15 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadAnnualStatementFixture } from '@/test-fixtures/annual-statements';
 import { EvidenceInspector } from '../../workspace-evidence-inspector';
 import { projectAnnualStatements } from './annual-statements-model';
 import { AnnualStatementsTable } from './annual-statements-table';
+
+beforeAll(() => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 400, 208));
+});
+afterAll(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 function report() {
     return projectAnnualStatements({ response: loadAnnualStatementFixture(), reference: { artifact_id: 'saved-statement', download_url: '/api/v1/artifacts/saved-statement', type: 'financial_reports' }, threadId: 'thread-1', companyName: 'Example Issuer', ticker: 'TEST' });
@@ -18,7 +24,7 @@ describe('annual statement comparison and inspection', () => {
         expect(screen.getAllByText('2022-09-25 to 2023-09-30').length).toBeGreaterThan(0);
         expect(screen.getAllByText('53 week · 371 days').length).toBeGreaterThan(0);
         expect(screen.getAllByText('1/2 rows reported').length).toBe(2);
-        expect(screen.getAllByText('USD 0.00').length).toBe(2);
+        expect(within(screen.getByRole('region', { name: 'Income statement table' })).getAllByText('USD 0.00').length).toBe(2);
         expect(screen.getAllByText('USD −450.25').length).toBe(2);
         expect(screen.getByText(/Coverage target · 5 annual periods/)).toBeTruthy();
         expect(screen.getAllByText(/Original filing could not be parsed/).length).toBeGreaterThan(0);

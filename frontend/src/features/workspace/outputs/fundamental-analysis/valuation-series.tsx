@@ -15,7 +15,7 @@ function coverageText(coverage: ForecastCoverage): string {
         : `${included} of future FCFF included.`;
 }
 
-function SeriesChart({ series, onSelectEvidence }: EvidenceActionProps & { series: ReportSeries }) {
+export function SeriesChart({ series, onSelectEvidence, connectPoints = true }: EvidenceActionProps & { series: ReportSeries; connectPoints?: boolean }) {
     const [activeIndex, setActiveIndex] = useState(0);
     const readoutId = useId();
     const coordinates = series.points.flatMap((point) => point.value?.coordinate == null ? [] : [point.value.coordinate]);
@@ -39,7 +39,7 @@ function SeriesChart({ series, onSelectEvidence }: EvidenceActionProps & { serie
                     <CartesianGrid vertical={false} stroke={chartColorCssVariable('gridLineSoft')} />
                     <XAxis dataKey="label" tick={{ fontSize: 12, fill: chartColorCssVariable('axisText') }} axisLine={{ stroke: chartColorCssVariable('axisBorder') }} tickLine={false} minTickGap={12} interval="preserveStartEnd" />
                     <YAxis width={62} domain={domain} tick={{ fontSize: 12, fill: chartColorCssVariable('axisText') }} axisLine={false} tickLine={false} tickFormatter={(value: number) => formatReportNumber(String(value * magnitude), { kind: 'money', currency: series.currency }, { moneyScale: 9, includeUnit: false })} />
-                    <Line dataKey="coordinate" type="linear" connectNulls={false} isAnimationActive={false} stroke={chartColorCssVariable('seriesPrimary')} strokeWidth={2} activeDot={false} dot={({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) => {
+                    <Line dataKey="coordinate" type="linear" connectNulls={false} isAnimationActive={false} stroke={connectPoints ? chartColorCssVariable('seriesPrimary') : 'none'} strokeWidth={2} activeDot={false} dot={({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) => {
                         const point = index === undefined ? undefined : series.points[index];
                         if (cx == null || cy == null || index == null || !point?.value || point.value.coordinate === null) return <g key={index} />;
                         const evidence = point.evidence;

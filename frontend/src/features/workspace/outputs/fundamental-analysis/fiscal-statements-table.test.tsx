@@ -1,10 +1,16 @@
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadStatementReadFixture } from '@/test-fixtures/statement-read';
 import { EvidenceInspector, type EvidenceSelection } from '../../workspace-evidence-inspector';
 import { projectFiscalStatements } from './fiscal-statements-model';
 import { FiscalStatementsTable } from './fiscal-statements-table';
+
+beforeAll(() => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 400, 208));
+});
+afterAll(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 afterEach(cleanup);
 const reference = { artifact_id: 'saved-ttm', download_url: '/api/v1/artifacts/saved-ttm?thread_id=thread-1', type: 'financial_reports' };

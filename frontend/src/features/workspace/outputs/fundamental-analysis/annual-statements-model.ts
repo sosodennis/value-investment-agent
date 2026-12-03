@@ -3,6 +3,8 @@ import type { AnnualStatements } from '@/types/agents/annual-statements';
 import type { ArtifactReference } from '@/types/agents';
 import type { EvidenceSelection } from '../../workspace-evidence-inspector';
 import { formatReportNumber } from './fundamental-number-format';
+import { exactNumber } from './fundamental-report-model';
+import type { StatementTrend } from './statement-trend-model';
 
 type Contracts = components['schemas'];
 type Period = Contracts['StatementColumnV1']['period'];
@@ -38,9 +40,8 @@ export function projectAnnualStatements({ response, reference, threadId, company
             calendar: column.calendar.replaceAll('_', ' '), days: column.duration_days,
             coverage: statement.coverage.find((item) => item.statement === table.statement && item.period_id === column.period_id),
         })),
-        rows: table.rows.map((row) => ({
-            id: row.definition.row_id, label: row.definition.label,
-            cells: row.cells.map((cell) => {
+        rows: table.rows.map((row) => {
+            const cells = row.cells.map((cell) => {
                 const column = table.columns.find((item) => item.period_id === cell.period_id);
                 const base: EvidenceSelection = {
                     category: 'fact', frequency: 'annual',
@@ -85,8 +86,24 @@ export function projectAnnualStatements({ response, reference, threadId, company
                     statementEvidence: JSON.stringify({ cell, candidate_evidence: cell.candidate_fact_ids.map((id) => candidates.get(id)).filter((item) => item !== undefined) }, null, 2),
                 };
                 return { id: cell.cell_id, kind: 'reported', label: evidence.displayValue ?? raw, reason: cell.selection_kind.replaceAll('_', ' '), evidence };
-            }),
-        })),
+            });
+            const trend: StatementTrend = {
+                id: row.definition.row_id, label: row.definition.label, currency: statement.scope.currency,
+                frequency: 'annual',
+                periodBasis: row.definition.value_period_role === 'duration' ? 'Annual flows over the supplied dates.'
+                    : row.definition.value_period_role === 'period_end' ? 'Period-end balances at the supplied instants.' : 'Opening balances at the supplied instants.',
+                limitations: statement.comparability.filter((item) => item.status !== 'comparable'
+                    && (item.affected_row_ids.length === 0 || item.affected_row_ids.includes(row.definition.row_id)))
+                    .map((item) => `${table.columns.find((column) => column.period_id === item.earlier_period_id)?.fiscal_label ?? item.earlier_period_id} to ${table.columns.find((column) => column.period_id === item.later_period_id)?.fiscal_label ?? item.later_period_id} · ${item.status.replaceAll('_', ' ')} · ${item.issue_codes.join(', ')}`),
+                points: cells.map((cell) => ({
+                    label: table.columns.find((column) => column.period_id === cell.evidence.periodId)?.fiscal_label ?? cell.evidence.periodId ?? '',
+                    period: cell.evidence.period,
+                    value: cell.kind === 'reported' ? exactNumber(cell.evidence.value) : null, evidence: cell.evidence,
+                })),
+                missing: cells.flatMap((cell) => cell.kind === 'reported' ? [] : [{ period: cell.evidence.period ?? '', reason: cell.evidence.value }]),
+            };
+            return { id: row.definition.row_id, label: row.definition.label, cells, trend };
+        }),
         reconciliations: statement.reconciliations.filter((item) => item.statement === table.statement).map((item) => ({
             ...item,
             periodLabel: table.columns.find((column) => column.period_id === item.period_id)?.fiscal_label ?? item.period_id,
