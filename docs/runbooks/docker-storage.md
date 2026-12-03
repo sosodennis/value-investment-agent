@@ -127,6 +127,60 @@ limited memory. Call actual authenticated endpoints from within the matching
 container; no browser or SEC-ingestion acceptance is implied by this storage
 check. Remove only this verification project's volumes after recording results.
 
+## Inventory mounts before retiring a project
+
+Before removing containers, save their actual storage references:
+
+```sh
+python3 scripts/docker/inspect_project_mounts.py --project "$PROJECT" > mounts.json
+```
+
+The project argument is required. The CLI uses Docker's current connection settings,
+pins the selected context for its queries, and reads all containers, including
+stopped containers. `DOCKER_CONTEXT` takes precedence over `DOCKER_HOST`. When only
+`DOCKER_HOST` overrides the connection, `runtime.host_override` is true and the
+reported context is the configured context name, not the endpoint identity.
+`runtime.daemon_id` identifies the observed daemon. The CLI checks daemon identity
+and the container ID set again at the end. Each Docker query has a 30-second timeout.
+
+JSON goes to stdout and a short verdict goes to stderr. Keep the exit status when
+saving the report:
+
+| Exit | Meaning |
+| --- | --- |
+| `0` | Complete observation of target mounts and container references, including any shared-reference findings |
+| `1` | Incomplete observation, with query or record errors in `errors` |
+| `2` | Invalid arguments |
+| `3` | No target containers observed. Detached volumes may still exist |
+
+Report schema version `1` contains these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `schema_version`, `project`, `status` | Format version, exact requested project, and `complete`, `incomplete`, or `no_target_containers` |
+| `observation` | `started_at` and `finished_at` in UTC |
+| `runtime` | Context name, host override flag, daemon ID, and server version. Unknown values are null |
+| `target_container_ids` | Full IDs whose observed Compose project matches the request |
+| `containers` | Target and referencing container IDs, states, and Compose `project` and `service`. Missing Compose identity is null |
+| `resources` | Volume names or exact bind sources in `source`, `type`, unknown `ownership`, and every observed `references` edge with `container_id`, `target`, and boolean `read_write`. Volumes also have unknown `allocation_kind` |
+| `findings` | `reference_outside_target_project` for resources referenced by another project or an unlabeled container. This is separate from query failure |
+| `errors`, `limitations` | Failed operations and the observation's boundaries. Raw Docker diagnostics are suppressed to avoid exposing secrets |
+
+Resource and reference lists use stable identity ordering. The CLI discovers
+image-created volumes through actual mounts, without guessing whether a name is
+anonymous. It does not infer exclusive ownership, disposability, or deletion
+permission from labels, names, or references. Bind references match exact source
+strings. Nested paths, symlinks, and aliases are not resolved. Tmpfs has no
+persistent-resource entry. Unsupported mount types make the report incomplete.
+
+This is a non-atomic observation, even when the start and end container sets match.
+New references can appear afterwards or briefly during the scan. A complete report
+covers observed target mounts, not every volume that ever belonged to the project.
+The CLI never reads volume contents or runs containers or cleanup commands. Protect
+saved reports because bind paths can identify private host directories. Redact those
+paths before publishing evidence. Follow the existing retirement checks below
+before any manual cleanup.
+
 ## Retain useful cache and retire owned resources
 
 Build cache is shared by the selected builder. First run `docker buildx ls` and
