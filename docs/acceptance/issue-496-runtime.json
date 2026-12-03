@@ -3,7 +3,7 @@
   "issue": 496,
   "acceptance_profile": "published-health-metrics-v1",
   "acceptance_scope": "fundamental-service",
-  "commit": "9a3f78debf72d2d55742b4b146a97256f1dd83d2",
+  "commit": "454acc65cb70d1e5fd7a4795ff49815fc1836e5c",
   "branch": "codex/issue-496-health-metrics",
   "status": "WIP",
   "sec_identity_required": false,
@@ -29,7 +29,7 @@
       ],
       "image_id": "sha256:6dc7600de7315b9cd8b5ee8e08a718c830faef857fa0049c3a58de842954fa37",
       "container_id": "8b7978b0c2fa0a3070adaad659b6d8c68fc16065e08b77f43d4f9ae4b17fe144",
-      "started_at": "2026-12-03T05:52:44.835246754Z",
+      "started_at": "2026-12-03T06:05:40.747262752Z",
       "runtime_pins": {
         "python": "3.12.16",
         "arelle-release": "2.47.4",
@@ -98,9 +98,10 @@
   "source_inventory_includes_health_registry": true,
   "blockers": [
     "https://github.com/sosodennis/value-investment-agent/issues/572",
-    "https://github.com/sosodennis/value-investment-agent/issues/573"
+    "https://github.com/sosodennis/value-investment-agent/issues/573",
+    "https://github.com/sosodennis/value-investment-agent/issues/575"
   ],
-  "next_step": "Complete exact-runtime health HTTP/oracle, saved read/replay/restart and independent review; required CI and main delivery remain pending.",
+  "next_step": "Complete final required CI/full service suite and final review, then publish acceptance evidence and merge normally.",
   "checks": [
     {
       "name": "architecture",
