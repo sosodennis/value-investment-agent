@@ -275,7 +275,7 @@ def _claims(
     texts = (
         (
             "Services as a disclosed sales contributor",
-            "Apple identifies advertising, the App Store and cloud services in its explanation of Services sales. The product/service mix measure helps read this exposure; it does not establish retention or ARR.",
+            "Apple identifies advertising and the App Store in its explanation of Services sales. The product/service mix measure helps read this exposure; it does not establish retention or ARR.",
         )
         if apple
         else (
