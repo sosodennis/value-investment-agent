@@ -18,7 +18,7 @@ import { projectAnnualStatements } from './annual-statements-model';
 import { AnnualStatementsTable } from './annual-statements-table';
 import { projectFiscalStatements } from './fiscal-statements-model';
 import { FiscalStatementsTable } from './fiscal-statements-table';
-import { projectHealthOverview } from './health-overview-model';
+import { healthPeriodForStatement, projectHealthOverview } from './health-overview-model';
 import { HealthOverview } from './health-overview';
 
 import { retainStatementCreationId, savedStatementExpectation, saveStatementPeriod, saveStatementReference, statementLocationSnapshot, statementServerLocationSnapshot, subscribeStatementLocation, type SavedStatementExpectation } from '../../workspace-statement-location';
@@ -194,7 +194,7 @@ function StatementReaderSession({ threadId, ticker, onSelectEvidence, onEvidence
         {operation.kind === 'failed' && <Alert variant="warning"><AlertTitle>Statement read failed</AlertTitle><AlertDescription>{operation.message}<Button type="button" variant="outline" size="sm" onClick={() => void read(operation.intent, operation.key, operation.edition)}>Retry statement read</Button></AlertDescription></Alert>}
         {canShowSaved && artifact.state?.kind === 'loading' && <p role="status" className="text-sm">Checking saved statement access…</p>}
         {canShowSaved && artifact.state?.kind === 'failed' && <Alert variant="warning"><AlertTitle>Saved statements unavailable</AlertTitle><AlertDescription>{artifact.state.message}<Button type="button" variant="outline" size="sm" onClick={artifact.retry}>Retry saved report</Button></AlertDescription></Alert>}
-        {canShowSaved && data?.statement_read && <HealthOverview health={data.statement_read.health} model={healthReport} selectedPeriod={validPeriod} onSelectEvidence={onSelectEvidence} />}
+        {canShowSaved && data?.statement_read && <HealthOverview health={data.statement_read.health} model={healthReport} selectedPeriod={healthPeriodForStatement(data.statement_read, validPeriod)} onSelectEvidence={onSelectEvidence} />}
         {canShowSaved && annualReport && <AnnualStatementsTable report={annualReport} selectedPeriod={validPeriod} onSelectEvidence={onSelectEvidence} />}
         {canShowSaved && fiscalReport && <FiscalStatementsTable report={fiscalReport} selectedPeriod={validPeriod} onSelectEvidence={onSelectEvidence} />}
     </section>;

@@ -51,9 +51,17 @@ export function HealthOverview({ health, model, selectedPeriod, onSelectEvidence
                 </Table>
             </div>
             <details open={historiesOpen} onToggle={(event) => setHistoriesOpen(event.currentTarget.open)} className="min-w-0"><summary className="cursor-pointer rounded-sm py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Published metric histories</summary>
-                <p className="my-2 text-xs text-muted-foreground">Separate published points preserve unavailable periods. They do not assert continuous or normalized comparability. The complete table above is the text alternative.</p>
+                <p className="my-2 text-xs text-muted-foreground">Histories include all returned periods, even when the main table is filtered. Separate published points preserve unavailable periods without asserting continuous or normalized comparability. Each chart has its complete values below.</p>
                 {historiesOpen && <div className="grid min-w-0 gap-3 @min-[40rem]:grid-cols-2">{model.rows.map((row) => <div key={row.id} className="min-w-0">
                     <SeriesChart series={row.series} semantic={healthSemantic(row.id, model.currency)} connectPoints={false} onSelectEvidence={onSelectEvidence} />
+                    <div role="region" aria-label={`${row.label} history values`} tabIndex={0} className="mt-2 max-w-full overflow-x-auto rounded-md border">
+                        <Table><TableHeader><TableRow><TableHead scope="col">Actual period</TableHead><TableHead scope="col">Published value or state</TableHead></TableRow></TableHeader>
+                            <TableBody>{row.cells.map((cell) => <TableRow key={cell.period.period_id}>
+                                <TableHead scope="row" className="whitespace-normal text-xs">{cell.period.fiscal_label}<span className="block font-normal">{cell.period.start ?? 'As of'} to {cell.period.end}</span></TableHead>
+                                <TableCell><Button type="button" variant="ghost" className="h-auto min-h-11 whitespace-normal px-1 text-left text-xs" aria-label={`Inspect history ${cell.evidence.title}`} onClick={() => onSelectEvidence?.(cell.evidence)}>{cell.evidence.displayValue}</Button></TableCell>
+                            </TableRow>)}</TableBody>
+                        </Table>
+                    </div>
                     {row.cells.some((cell) => cell.metric.status !== 'available') && <p className="mt-1 text-xs text-muted-foreground">Unavailable: {row.cells.filter((cell) => cell.metric.status !== 'available').map((cell) => `${cell.period.fiscal_label} · ${healthStatus(cell.metric)}`).join('; ')}</p>}
                 </div>)}</div>}
             </details>

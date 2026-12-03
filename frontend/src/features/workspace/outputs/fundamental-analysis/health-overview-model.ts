@@ -35,6 +35,17 @@ export function healthStatus(metric: HealthMetric): string {
     return metric.status.replaceAll('_', ' ');
 }
 
+export function healthPeriodForStatement(saved: Contracts['StatementReadArtifactV3'], selected: string | null): string | null {
+    if (selected === null || saved.health?.kind !== 'published' || saved.read.kind !== 'annual') return selected;
+    if (saved.health.result.periods.some((period) => period.period_id === selected)) return selected;
+    const column = saved.read.response.statements.tables.flatMap((table) => table.columns).find((column) => column.period_id === selected);
+    if (column?.period.kind !== 'instant') return selected;
+    const endpoint = column.period.instant;
+    const matches = saved.health.result.periods.filter((period) => period.end === endpoint);
+    // Both dates are supplied by this exact published statement/health binding.
+    return matches.length === 1 ? matches[0].period_id : selected;
+}
+
 function periodText(period: HealthPublication['periods'][number]) {
     return period.start ? `${period.start} to ${period.end}` : `As of ${period.end}`;
 }

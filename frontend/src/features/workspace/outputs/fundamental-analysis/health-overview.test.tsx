@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { healthOverviewWire, loadHealthOverviewFixture } from '@/test-fixtures/health-overview';
 import { parseStatementRead } from '@/types/agents/statement-read';
 import { record } from '@/types/agents/fundamental-parser-primitives';
-import { HEALTH_PRESENTATION, projectHealthOverview } from './health-overview-model';
+import { HEALTH_PRESENTATION, healthPeriodForStatement, projectHealthOverview } from './health-overview-model';
 import { projectFiscalStatements } from './fiscal-statements-model';
 import { HealthOverview } from './health-overview';
 import { formatReportNumber } from './fundamental-number-format';
@@ -19,6 +19,22 @@ function project(caseName = 'aapl-historical-annual') {
 }
 
 describe('published financial health overview', () => {
+    it('retains the matching health fiscal year when the statement picker selects a balance-sheet instant', () => {
+        const { saved, model } = project();
+        if (saved.read.kind !== 'annual') throw new Error('Annual fixture required');
+        const balance = saved.read.response.statements.tables.find((table) => table.statement === 'balance_sheet');
+        if (!balance) throw new Error('Balance sheet required');
+        for (const column of balance.columns) {
+            if (column.period.kind !== 'instant') throw new Error('Instant required');
+            const endpoint = column.period.instant;
+            const period = model.periods.find((period) => period.end === endpoint);
+            expect(healthPeriodForStatement(saved, column.period_id)).toBe(period?.period_id);
+        }
+        const column = balance.columns[0];
+        render(<HealthOverview health={saved.health} model={model} selectedPeriod={healthPeriodForStatement(saved, column.period_id)} />);
+        expect(screen.getByRole('region', { name: 'Health metrics by actual period' })).toBeTruthy();
+        expect(screen.queryByText(/not present in this health publication/)).toBeNull();
+    });
     it('preserves every exact metric, period, formula, operand and frequency across all twelve real publications', () => {
         for (const issuer of ['aapl', 'msft']) for (const cutoff of ['historical', 'current']) for (const frequency of ['annual', 'quarter', 'ttm']) {
             const { model, fiscal } = project(`${issuer}-${cutoff}-${frequency}`);
