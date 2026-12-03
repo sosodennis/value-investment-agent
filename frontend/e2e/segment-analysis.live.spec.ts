@@ -111,4 +111,63 @@ test.describe('Published segments and business drivers', () => {
         expect(preparations).toEqual([]);
         await writeFile(resolve(dirname(path), 'browser-observations.json'), JSON.stringify({ status: 'PASS', completed_witnesses: completed, observations, preparation_requests: preparations }, null, 2));
     });
+
+    test('maps real annual duration and instant selections and preserves saved frequency bindings', async ({ page }) => {
+        await login(page);
+        const { path, cases } = await samples();
+        const observations: object[] = [];
+        const preparations: string[] = [];
+        page.on('request', (request) => {
+            if (/segment-analysis\/(prepare|replay)|\/runs$/.test(new URL(request.url()).pathname)) preparations.push(request.url());
+        });
+        for (const sample of cases) {
+            await open(page, sample.url);
+            async function savedSelection() {
+                const url = new URL(page.url());
+                const response = await page.request.get(`/api/v1/artifacts/${url.searchParams.get('statement_artifact')}?thread_id=${url.searchParams.get('statement_thread')}`);
+                expect(response.status()).toBe(200);
+                const artifact = parseFundamentalArtifact(parseArtifactEnvelope(await response.json(), 'period selection', 'financial_reports').data);
+                if (!artifact.statement_read) throw new Error('Saved statement required');
+                return artifact.statement_read;
+            }
+            const saved = await savedSelection();
+            if (saved.read.kind !== 'annual' || saved.segments?.kind !== 'published') throw new Error('Published annual segments required');
+            const columns = saved.read.response.statements.tables.flatMap((table) => table.columns);
+            const region = page.getByRole('region', { name: 'Segments and business drivers', exact: true });
+            const selected: string[] = [];
+            for (const year of [2023, 2024]) {
+                for (const kind of ['duration', 'instant']) {
+                    const column = columns.find((candidate) => candidate.fiscal_label === `FY${year}` && candidate.period.kind === kind);
+                    if (!column) throw new Error(`Fixed ${kind} FY${year} column required`);
+                    await page.getByLabel('Statement period', { exact: true }).selectOption(column.period_id);
+                    const calculations = region.getByRole('region', { name: 'Segment calculations', exact: true });
+                    await expect(calculations).toBeVisible();
+                    await expect(calculations.getByRole('columnheader', { name: new RegExp(`FY${year}`) })).toBeVisible();
+                    await expect(calculations.getByRole('columnheader', { name: new RegExp(`FY${year === 2023 ? 2024 : 2023}`) })).toHaveCount(0);
+                    selected.push(column.period_id);
+                }
+            }
+            const outside = columns.find((column) => column.fiscal_label === 'FY2020' && column.period.kind === 'duration');
+            if (!outside) throw new Error('Actual outside-coverage annual period required');
+            await page.getByLabel('Statement period', { exact: true }).selectOption(outside.period_id);
+            await expect(region.getByText('This statement period is outside the reviewed FY2023/FY2024 annual segment coverage. The other statements remain available.', { exact: true }).first()).toBeVisible();
+            await page.getByLabel('Statement period', { exact: true }).selectOption('');
+            const frequencies = [];
+            for (const { label, frequency } of [{ label: 'Quarterly', frequency: 'quarter' }, { label: 'TTM', frequency: 'ttm' }, { label: 'Annual', frequency: 'annual' }]) {
+                await page.getByRole('radio', { name: label, exact: true }).check();
+                await page.waitForURL((url) => url.searchParams.get('statement_frequency') === frequency);
+                const next = await savedSelection();
+                expect(next.edition).toEqual(saved.edition);
+                expect(next.segment_publication).toEqual(saved.segment_publication);
+                expect(next.health?.kind).toBe('published');
+                expect(next.segments?.kind).toBe(frequency === 'annual' ? 'published' : 'not_published');
+                if (frequency === 'annual' && next.segments?.kind === 'published') expect(next.segments.result.result_id).toBe(sample.resultId);
+                frequencies.push({ frequency, segments: next.segments?.kind, health: next.health?.kind });
+            }
+            observations.push({ case: sample.case, selected_period_ids: selected, outside_period_id: outside.period_id, frequencies });
+        }
+        expect(preparations).toEqual([]);
+        await writeFile(resolve(dirname(path), 'browser-period-navigation.json'), JSON.stringify({ status: 'PASS', observations, preparation_requests: preparations }, null, 2));
+    });
+
 });

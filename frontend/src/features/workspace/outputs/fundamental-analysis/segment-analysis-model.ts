@@ -18,6 +18,18 @@ export const SEGMENT_FACT_LABELS: Record<SegmentFact['metric'], string> = {
     research_and_development: 'Research and development expense', corporate_expense: 'Corporate expense',
 };
 
+export function segmentPeriodForStatement(saved: Contracts['StatementReadArtifactV3'], selected: string | null): string | null {
+    if (selected === null || saved.segments?.kind !== 'published' || saved.read.kind !== 'annual') return selected;
+    const column = saved.read.response.statements.tables.flatMap((table) => table.columns).find((column) => column.period_id === selected);
+    if (!column) return selected;
+    const statementPeriod = column.period;
+    if (statementPeriod.kind === 'unresolved') return selected;
+    const matches = saved.segments.result.periods.filter((period) => statementPeriod.kind === 'duration'
+        ? period.start === statementPeriod.period_start && period.end === statementPeriod.period_end
+        : period.end === statementPeriod.instant);
+    return matches.length === 1 ? matches[0].period_id : selected;
+}
+
 export function projectSegmentAnalysis({ saved, reference, threadId }: {
     saved: Contracts['StatementReadArtifactV3']; reference: ArtifactReference; threadId: string;
 }) {

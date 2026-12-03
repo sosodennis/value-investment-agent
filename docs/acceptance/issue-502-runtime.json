@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "issue": 502,
-  "status": "VERIFIED",
+  "status": "BLOCKED",
   "branch": "codex/issue-502-segments-drivers",
   "commit": "188d62ad9eb7d76db0ed5810a9d8cbfe76f3ba28",
   "sec_identity_required": false,
@@ -247,8 +247,10 @@
       "result": "89 local references/0 errors before acceptance report; configuration inventory passed after original CI omission fixed; whitespace check passed."
     }
   ],
-  "next_step": "Wait for final metadata-only PR-head protected and applicable CI, merge normally, verify actual main code/CI/function, confirm issue closure and retire only issue502-owned resources.",
-  "blockers": [],
+  "next_step": "Rebuild and verify period-selection fix, normal follow-up PR/main delivery, then finish502 cleanup. Original188d62ad evidence remains qualified to all-returned-period mode.",
+  "blockers": [
+    "#595 actual supported statement-period selection incorrectly refused segment coverage; follow-up fix requires rebuilt frontend, actual browser and independent delta review."
+  ],
   "readiness": {
     "status": "ready",
     "capabilities": {
