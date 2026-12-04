@@ -53,6 +53,8 @@ from .statement_releases import (
     unavailable_statement_original,
 )
 from .statement_mapping_evidence import statement_missing_evidence
+from .statement_equity import prove_balance_sheet_equity
+from .statement_equity_contracts import StatementEquityEvidenceV1
 
 
 class StatementBuilderSnapshots(Protocol):
@@ -126,6 +128,7 @@ def build_statement_release(
     cutoff = None
     captured = []
     missing_evidence: list[StatementMissingEvidenceV1] = []
+    equity_evidence: list[StatementEquityEvidenceV1] = []
     seen = set()
     for item, validation in zip(prepared.filings, validations, strict=True):
         request = validation.request
@@ -284,6 +287,19 @@ def build_statement_release(
             local_facts.append(
                 FactRefV1(fact_id=fact.fact_id, fact_digest=canonical_fact_digest(fact))
             )
+        instants = {
+            item.fact.instant
+            for item in evidence
+            if item.source.accession_number == filing.accession_number
+            and item.fact.normalized_field == "total_assets"
+            and item.fact.instant is not None
+        } or {filing.report_period_end}
+        equity_evidence.extend(
+            prove_balance_sheet_equity(
+                validation.original, instant=instant, cutoff_at=cutoff
+            )
+            for instant in sorted(instants)
+        )
         fact_refs = tuple(sorted(local_facts, key=lambda ref: ref.fact_id))
         snapshot_refs.append(
             SnapshotRefV1(
@@ -368,6 +384,7 @@ def build_statement_release(
         source_outcomes=tuple(outcomes),
         facts=tuple(evidence),
         missing_evidence=tuple(missing_evidence),
+        equity_evidence=tuple(equity_evidence),
     )
     envelope = StatementReleaseEnvelopeV1(
         original_preparation=original_preparation,

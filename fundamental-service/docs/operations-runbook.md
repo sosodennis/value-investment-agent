@@ -1104,6 +1104,15 @@ Microsoft FY2020 的 HTML block LF 表示差異只由 `sec_html_representation_r
 
 收入與營業利益可供既有 operating margin 使用，但不是完整三表 VERIFIED 的證明。所有 25 行與三表均保留，缺失、unsupported 及 reconciliation 失敗仍影響原有整體品質；不得將 `abstain` 或 provisional 改標為完整成功。歷史四份 release 的原始 certificate 不變；其明確重播 capability 使用另行釘選的 execution qualification，執行 source drift 仍拒絕。普通保存結果讀取不走完整重播。
 
+新年度 profile v2 的 balance reconciliation 保存 `equity_evidence`。其中
+`total_equity` 仍是母公司股東權益；永久 NCI、temporary equity、包含關係、
+原文定位及未披露 scope 由獨立的 statement accounting evidence 表示。
+讀取 publication 的 reconciliation 可查到完整組成或具名拒絕，無須重跑 parser。
+新 parser execution 保存完整 table cell census、explicit nil 及 calculation1.1
+關係。舊 report 缺少必要來源證據時，新的 preparation 必須重新解析原件，
+不能修改舊 report 或把缺失當零。部署 policy 與 machine authority 必須使用
+目前安裝版輸出的新 profile、mapping、validation 及 verifier pins。
+
 ## 建立季度來源的 diagnostic focus witness
 
 先配置獨立 fiscal acquisition owner。完整設定 `FUNDAMENTAL_FISCAL_SEC_TAXONOMY_CACHE_DIR`、`FUNDAMENTAL_FISCAL_SEC_TAXONOMY_MANIFEST_ID`、`FUNDAMENTAL_FISCAL_SEC_TAXONOMY_VERSION`、`FUNDAMENTAL_FISCAL_SEC_TAXONOMY_CACHE_SHA256`、`FUNDAMENTAL_FISCAL_SEC_SUPPORTED_FILING_YEARS` 與 `FUNDAMENTAL_FISCAL_SEC_SUPPORTED_FILING_FORMS`。沿用部署的共享 SEC contact、EDGAR、XULE 與完整 DQC catalog pins。年度 owner 保留自己的 cache 與 forms。Fiscal CLI 缺少 fiscal owner 時回報 `FISCAL_VALIDATION_UNCONFIGURED`。

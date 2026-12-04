@@ -43,6 +43,11 @@ from .statement_contracts import (
     value_period,
 )
 from .statement_profiles import annual_statement_profile
+from .statement_equity_contracts import (
+    StatementEquityEvidenceV1,
+    StatementEquityObservationV1,
+    StatementEquityProvedV1,
+)
 
 
 class StatementProjectionError(ValueError):
@@ -493,6 +498,8 @@ def _check(
     expression: str,
     *,
     cash_basis: bool = False,
+    additional_numbers: tuple[tuple[Decimal, str, int], ...] = (),
+    equity_evidence: StatementEquityEvidenceV1 | None = None,
 ) -> StatementReconciliationV1:
     by_row = {
         row.definition.row_id: next(
@@ -517,7 +524,10 @@ def _check(
         or len({cell.cash_basis for cell in reported}) != 1
     ):
         codes = ("STATEMENT_CASH_DEFINITION_UNRESOLVED",)
-    elif len({(cell.fact.unit, cell.fact.currency) for cell in reported}) != 1:
+    elif (
+        reported
+        and len({(cell.fact.unit, cell.fact.currency) for cell in reported}) != 1
+    ):
         codes = ("STATEMENT_RECONCILIATION_UNIT_MISMATCH",)
         severity = Severity.ERROR
     else:
@@ -525,17 +535,37 @@ def _check(
             with localcontext() as context:
                 context.traps[Inexact] = True
                 context.traps[Rounded] = True
-                values = []
+                numbers: list[tuple[Decimal, Decimal | None, int]] = [
+                    (
+                        value,
+                        Decimal(0)
+                        if decimals == "INF"
+                        else Decimal(5).scaleb(-int(decimals) - 1),
+                        coefficient,
+                    )
+                    for value, decimals, coefficient in additional_numbers
+                ]
                 for cell, (_, coefficient) in zip(reported, terms, strict=True):
                     assert isinstance(cell.fact.value, Decimal)
-                    values.append(cell.fact.value * coefficient)
-                difference = sum(values, Decimal(0))
-                if all(cell.fact.decimals is not None for cell in reported):
+                    numbers.append(
+                        (
+                            cell.fact.value,
+                            Decimal(5).scaleb(-cell.fact.decimals - 1)
+                            if cell.fact.decimals is not None
+                            else None,
+                            coefficient,
+                        )
+                    )
+                difference = sum(
+                    (value * coefficient for value, _, coefficient in numbers),
+                    Decimal(0),
+                )
+                if all(bound is not None for _, bound, _ in numbers):
                     tolerance = sum(
                         (
-                            Decimal(5).scaleb(-cell.fact.decimals - 1)
-                            for cell in reported
-                            if cell.fact.decimals is not None
+                            bound * abs(coefficient)
+                            for _, bound, coefficient in numbers
+                            if bound is not None
                         ),
                         Decimal(0),
                     )
@@ -545,7 +575,7 @@ def _check(
         if difference == 0:
             status, severity = "passed", Severity.INFO
         elif difference is not None:
-            if any(cell.fact.decimals is None for cell in reported):
+            if tolerance is None:
                 codes = ("STATEMENT_RECONCILIATION_PRECISION_UNAVAILABLE",)
             else:
                 assert tolerance is not None
@@ -568,14 +598,170 @@ def _check(
         difference=difference,
         tolerance=tolerance,
         issue_codes=codes,
-        policy_version="reported-decimals-half-unit-sum-v1",
+        policy_version="reported-decimals-half-unit-sum-v1"
+        if equity_evidence is None
+        else "source-equity-partition-reported-decimals-v2",
+        equity_evidence=equity_evidence,
     )
 
 
-def _reconcile(table: StatementTableV1) -> tuple[StatementReconciliationV1, ...]:
-    checks = []
+def _source_number(
+    item: StatementEquityObservationV1, coefficient: int
+) -> tuple[Decimal, str, int]:
+    return item.value, item.decimals, coefficient
+
+
+def _equity_checks(
+    request: StatementProjectionInputV1,
+    table: StatementTableV1,
+    column: StatementColumnV1,
+) -> tuple[StatementReconciliationV1, ...]:
+    terms: tuple[tuple[StatementRowId, int], ...] = (
+        ("total_assets", 1),
+        ("total_liabilities", -1),
+        ("total_equity", -1),
+    )
+    by_row = {
+        row.definition.row_id: next(
+            cell for cell in row.cells if cell.period_id == column.period_id
+        )
+        for row in table.rows
+    }
+    anchor_rows: tuple[StatementRowId, ...] = (
+        "total_assets",
+        "total_liabilities",
+        "total_equity",
+        "liabilities_and_equity",
+    )
+    anchors = tuple(by_row[row] for row in anchor_rows)
+    reported = tuple(
+        cell for cell in anchors if isinstance(cell, ReportedStatementCellV1)
+    )
+    matching = tuple(
+        item
+        for item in request.equity_evidence
+        if reported
+        and item.source.accession_number == reported[0].fact.accession_number
+        and item.source.raw_content_hash == reported[0].fact.source.content_hash
+        and item.source.instant == reported[0].fact.instant
+    )
+    proof = matching[0] if len(matching) == 1 else None
+    base = _check(
+        table,
+        column,
+        "assets_liabilities_equity",
+        terms,
+        "source-proved assets - liabilities - parent equity - external equity",
+        equity_evidence=proof,
+    )
+
+    def refused(code: str) -> tuple[StatementReconciliationV1, ...]:
+        return (
+            base.model_copy(
+                update={
+                    "status": "unresolved",
+                    "severity": Severity.ERROR,
+                    "difference": None,
+                    "tolerance": None,
+                    "issue_codes": (code,),
+                    "policy_version": "source-equity-partition-reported-decimals-v2",
+                }
+            ),
+        )
+
+    if len(reported) != len(anchors):
+        return refused("STATEMENT_RECONCILIATION_INPUT_UNAVAILABLE")
+    if proof is None:
+        return refused("STATEMENT_EQUITY_SOURCE_EVIDENCE_UNAVAILABLE")
+    if not isinstance(proof, StatementEquityProvedV1):
+        return refused(proof.issue_codes[0])
+    observations = {item.observation_digest: item for item in proof.observations}
+    evidence = {item.fact.fact_id: item for item in request.facts}
+    for cell in reported:
+        fact = cell.fact
+        candidates = tuple(
+            item for item in proof.observations if item.concept == fact.concept
+        )
+        scope = evidence[fact.fact_id].mapping.observation_scope
+        if len(candidates) != 1 or scope is None:
+            return refused("STATEMENT_EQUITY_CANONICAL_ANCHOR_MISMATCH")
+        item = candidates[0]
+        if (
+            fact.issuer_id != proof.source.issuer_id
+            or fact.accession_number != proof.source.accession_number
+            or fact.source.content_hash != proof.source.raw_content_hash
+            or fact.source.source_url != proof.source.source_url
+            or fact.context.context_id != item.context_id
+            or fact.instant != item.instant
+            or fact.unit != item.unit
+            or fact.currency != "USD"
+            or fact.value != item.value
+            or item.observation_digest not in scope.observation_digests
+            or scope.parser_input_hash != proof.source.parser_input_hash
+            or scope.parser_replay_digest != proof.source.parser_report_digest
+        ):
+            return refused("STATEMENT_EQUITY_CANONICAL_ANCHOR_MISMATCH")
+    external = tuple(
+        term
+        for term in proof.components
+        if not set(term.scopes) <= {"liabilities", "parent_permanent"}
+    )
+    check = _check(
+        table,
+        column,
+        "assets_liabilities_equity",
+        terms,
+        "total_assets - total_liabilities - total_equity"
+        + "".join(
+            " - " + observations[term.observation_digest].concept for term in external
+        ),
+        additional_numbers=tuple(
+            _source_number(observations[term.observation_digest], -1)
+            for term in external
+        ),
+        equity_evidence=proof,
+    )
+    checks = [check]
+    for index, equation in enumerate(proof.corroborations):
+        checks.append(
+            _check(
+                table,
+                column,
+                f"{equation.check_id}_{index}",
+                (),
+                " + ".join(
+                    f"{coefficient} * {observations[digest].concept}"
+                    for digest, coefficient in equation.terms
+                ),
+                additional_numbers=tuple(
+                    _source_number(observations[digest], coefficient)
+                    for digest, coefficient in equation.terms
+                ),
+                equity_evidence=proof,
+            )
+        )
+    checks.append(
+        _check(
+            table,
+            column,
+            "assets_reported_liabilities_and_equity",
+            (("total_assets", 1), ("liabilities_and_equity", -1)),
+            "total_assets - liabilities_and_equity",
+            equity_evidence=proof,
+        )
+    )
+    return tuple(checks)
+
+
+def _reconcile(
+    table: StatementTableV1, request: StatementProjectionInputV1
+) -> tuple[StatementReconciliationV1, ...]:
+    checks: list[StatementReconciliationV1] = []
     for column in table.columns:
         if table.statement == "balance_sheet":
+            if request.profile.profile_id == "us-gaap-nonfinancial-annual-v2":
+                checks.extend(_equity_checks(request, table, column))
+                continue
             checks.append(
                 _check(
                     table,
@@ -667,7 +853,9 @@ def project_annual_statements(
     *,
     executable_digest: str,
 ) -> AnnualStatementsV1:
-    expected_profile = annual_statement_profile(executable_digest=executable_digest)
+    expected_profile = annual_statement_profile(
+        executable_digest=executable_digest, profile_id=request.profile.profile_id
+    )
     if request.profile != expected_profile:
         raise StatementProjectionError(
             "STATEMENT_PROFILE_UNSUPPORTED",
@@ -720,11 +908,16 @@ def project_annual_statements(
         for table in tables
         for column in table.columns
     )
-    reconciliations = tuple(check for table in tables for check in _reconcile(table))
+    reconciliations = tuple(
+        check for table in tables for check in _reconcile(table, request)
+    )
     all_cells = tuple(
         cell for table in tables for row in table.rows for cell in row.cells
     )
-    if any(check.status == "failed" for check in reconciliations):
+    if any(
+        check.status == "failed" or check.severity is Severity.ERROR
+        for check in reconciliations
+    ):
         quality = QualityStatus.ABSTAIN
     elif all(isinstance(cell, ReportedStatementCellV1) for cell in all_cells) and all(
         check.status in {"passed", "rounding"} for check in reconciliations

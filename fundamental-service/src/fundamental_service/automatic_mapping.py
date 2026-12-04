@@ -87,9 +87,9 @@ from .statement_contracts import StatementProfileV1
 
 AUTOMATIC_MAPPING_INPUT_ROLE = "automatic-mapping-input-v1"
 AutomaticMappingPolicyVersion = Literal[
-    "source-bound-us-gaap-v45", "source-bound-us-gaap-v46"
+    "source-bound-us-gaap-v45", "source-bound-us-gaap-v46", "source-bound-us-gaap-v47"
 ]
-AUTOMATIC_MAPPING_POLICY: AutomaticMappingPolicyVersion = "source-bound-us-gaap-v46"
+AUTOMATIC_MAPPING_POLICY: AutomaticMappingPolicyVersion = "source-bound-us-gaap-v47"
 _GAAP_NAMESPACE = re.compile(
     r"http://(?:fasb\.org|xbrl\.us)/us-gaap/\d{4}(?:-\d{2}-\d{2})?"
 )
@@ -265,6 +265,8 @@ def automatic_mapping_policy_digest() -> str:
                     "statement_profiles.py",
                     "statement_contracts.py",
                     "annual_statements.py",
+                    "statement_equity.py",
+                    "statement_equity_contracts.py",
                     "statement_issuer_scope.py",
                     "issuer_classification.py",
                     "sec_classification_source.py",

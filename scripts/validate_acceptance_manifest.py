@@ -21,6 +21,31 @@ CHECK_STATUSES = {"pass", "fail", "not_run"}
 VALUATION_FLOW_PROFILE = "persistent-valuation-flow-v1"
 HEALTH_METRICS_PROFILE = "published-health-metrics-v1"
 ANNUAL_ADMISSION_PROFILE = "automatic-annual-admission-v1"
+EQUITY_RECONCILIATION_PROFILE = "statement-equity-reconciliation-v1"
+EQUITY_RECONCILIATION_CHECKS = {
+    "original_decimal_oracle",
+    "source_identity",
+    "strict_validation",
+    "seen_publications",
+    "unseen_issuer_holdout",
+    "apple_microsoft_controls",
+    "equity_scope_and_refusals",
+    "mapping_and_machine_authority",
+    "release_canary",
+    "immutable_historical_evidence",
+    "deterministic_repeat",
+    "immutable_read",
+    "historical_replay",
+    "downstream_contract",
+    "architecture",
+    "ruff",
+    "format",
+    "types",
+    "diff",
+    "service_acceptance",
+    "full_service_suite",
+    "review",
+}
 ANNUAL_ADMISSION_CHECKS = {
     "empty_store_publication",
     "new_year_holdout",
@@ -392,8 +417,10 @@ def validate_manifest(
 ) -> list[str]:
     errors: list[str] = []
     service_only = manifest.get("schema_version") == 2
-    if manifest.get("issue") == 602 and not service_only:
-        errors.append("issue 602 requires acceptance schema_version=2")
+    if manifest.get("issue") in (602, 613) and not service_only:
+        errors.append(
+            f"issue {manifest.get('issue')} requires acceptance schema_version=2"
+        )
     if manifest.get("schema_version") not in {1, 2}:
         errors.append("schema_version must be 1 or 2")
     if service_only and manifest.get("acceptance_scope") != "fundamental-service":
@@ -402,6 +429,7 @@ def validate_manifest(
     expected_profile = {
         496: HEALTH_METRICS_PROFILE,
         602: ANNUAL_ADMISSION_PROFILE,
+        613: EQUITY_RECONCILIATION_PROFILE,
     }.get(
         profile_issue if isinstance(profile_issue, int) else 0,
         VALUATION_FLOW_PROFILE,
@@ -470,7 +498,7 @@ def validate_manifest(
     sec_required = (
         bool(manifest.get("sec_identity_required"))
         or require_sec_identity
-        or expected_profile == ANNUAL_ADMISSION_PROFILE
+        or expected_profile in {ANNUAL_ADMISSION_PROFILE, EQUITY_RECONCILIATION_PROFILE}
     )
     if sec_required:
         if not isinstance(fundamental, dict) or not any(
@@ -522,6 +550,10 @@ def validate_manifest(
             ANNUAL_ADMISSION_PROFILE: (
                 "automatic annual admission",
                 ANNUAL_ADMISSION_CHECKS,
+            ),
+            EQUITY_RECONCILIATION_PROFILE: (
+                "statement equity reconciliation",
+                EQUITY_RECONCILIATION_CHECKS,
             ),
             VALUATION_FLOW_PROFILE: (
                 "persistent valuation flow",

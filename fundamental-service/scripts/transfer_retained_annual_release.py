@@ -130,12 +130,17 @@ def _membership(
     manifest: DataReleaseManifestV1,
     verification: DataReleaseVerificationV1,
 ) -> tuple[StatementProfileV1, StatementReleaseChecksV1]:
-    envelope = read_statement_release(manifest, artifacts=owners.artifacts)
+    policy = retained_annual_mapping_policy()
+    envelope = read_statement_release(
+        manifest,
+        artifacts=owners.artifacts,
+        retained_mapping=policy,
+        source_revision=verification.source_revision,
+    )
     if envelope is None:
         raise SnapshotError(
             "ANNUAL_TRANSFER_PURPOSE", "pinned release has no annual statement purpose"
         )
-    policy = retained_annual_mapping_policy()
     checks = verify_statement_release_membership(
         manifest,
         envelope,
