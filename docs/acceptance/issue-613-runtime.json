@@ -5,7 +5,7 @@
   "issue": 613,
   "status": "WIP",
   "branch": "codex/issue-613-equity-reconciliation",
-  "commit": "57ce6f9872d2ad4b215bc7243679d0cd3643cd64",
+  "commit": "495ee82d5a3e7eb1978ec9c4565bbf6ef4366cd3",
   "sec_identity_required": true,
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-613-equity-reconciliation/value-investment-agent",
@@ -184,5 +184,5 @@
     }
   ],
   "blockers": [],
-  "next_step": "Run installed candidate publications and source oracle comparison; qualify affected historical execution and complete final review/checks before VERIFIED."
+  "next_step": "Finish frozen financial57 installed holdout/repeat and full suite; final495 adds frontend decoder only, service source bytes identical. Live workspace read/render/reload passed in separate owned app tuple."
 }
