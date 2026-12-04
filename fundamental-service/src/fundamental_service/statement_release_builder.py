@@ -25,7 +25,10 @@ from .data_releases import (
 )
 from .facts import CanonicalFactRepository, canonical_fact_digest
 from .mapping_input_storage import read_mapping_batch_input
-from .original_preparation import OriginalPreparation
+from .original_preparation import (
+    OriginalPreparation,
+    uses_structural_statement_selection,
+)
 from .registered_statement_rows import (
     primary_statement_scope_evidence,
     statement_cash_basis,
@@ -201,8 +204,16 @@ def build_statement_release(
         batch_input_ref, batch_input = read_mapping_batch_input(
             batch.input_digest, StatementMappingBatchRequestV1, artifacts=artifacts
         )
+        structural_selection = uses_structural_statement_selection(
+            prepared.request, filing.accession_number
+        )
         if (
-            batch.statement_profile != profile
+            (
+                batch_input.primary_selection_policy
+                == "source-structural-primary-rows-v1"
+            )
+            != structural_selection
+            or batch.statement_profile != profile
             or batch_input.statement_profile != profile
             or batch_input.original != validation.original
             or batch_input.mapping_version != mapping_version
@@ -266,7 +277,7 @@ def build_statement_release(
                         validation.original,
                         fact.normalized_field,
                         fact.concept,
-                        structural=True,
+                        structural=structural_selection,
                     ),
                 )
             )
@@ -292,7 +303,9 @@ def build_statement_release(
             )
         )
         primary_scope = primary_statement_scope_evidence(
-            validation.original, "revenue", structural=True
+            validation.original,
+            "revenue",
+            structural=structural_selection,
         )
         if (
             primary_scope is not None

@@ -28,7 +28,10 @@ from .data_releases import (
 )
 from .facts import CanonicalMappingV1, canonical_fact_digest
 from .issuer_classification import IssuerClassificationRequestV1
-from .original_preparation import OriginalPreparation
+from .original_preparation import (
+    uses_structural_statement_selection,
+    OriginalPreparation,
+)
 from .original_issuer import IssuerOperatingSourceV1
 from .registered_statement_rows import (
     primary_statement_scope_evidence,
@@ -351,7 +354,12 @@ def _verify_statement_release_membership(
                 "STATEMENT_RELEASE_VALIDATION_UNAVAILABLE",
                 "available statement original requires passing strict validation",
             )
-        require_registered_primary_statement_scope(validation.original, structural=True)
+        structural_selection = uses_structural_statement_selection(
+            prepared.request, request.filing.accession_number
+        )
+        require_registered_primary_statement_scope(
+            validation.original, structural=structural_selection
+        )
         classification = reproduce_statement_issuer_classification(
             request=IssuerClassificationRequestV1(
                 issuer_id=request.cik,
@@ -408,7 +416,9 @@ def _verify_statement_release_membership(
             )
         )
         scope = primary_statement_scope_evidence(
-            validation.original, "revenue", structural=True
+            validation.original,
+            "revenue",
+            structural=structural_selection,
         )
         assert scope is not None
         period = tuple(
@@ -450,6 +460,7 @@ def _verify_statement_release_membership(
             evidence_checks=mapping_checks,
             retained_policy=retained_mapping,
             manifest_digest=manifest.manifest_digest,
+            structural_selection=structural_selection,
         )
         expected_missing.extend(
             statement_missing_evidence(
@@ -485,7 +496,7 @@ def _verify_statement_release_membership(
                     validation.original,
                     evidence.fact.normalized_field,
                     evidence.fact.concept,
-                    structural=True,
+                    structural=structural_selection,
                 )
             ):
                 raise DataReleaseError(

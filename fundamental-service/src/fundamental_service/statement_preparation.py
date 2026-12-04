@@ -196,6 +196,14 @@ def prepare_annual_statements(
         if item.issue_codes or item.identity is None:
             continue
         validation = originals.read_validation(item.validation.artifact_id)
+        if (
+            validation.original is None
+            or validation.original.report.statement_structure is None
+        ):
+            raise DataReleaseError(
+                "STATEMENT_STRUCTURE_REQUIRED",
+                "automatic annual preparation requires source-bound parser structure",
+            )
         runtime, filing = validation.request.runtime, validation.request.filing
         ingestion = AutomaticStatementSecIngestionRequestV1(
             contract_version="fundamental.v1",
@@ -226,6 +234,7 @@ def prepare_annual_statements(
             mapping_policy_digest=automatic_mapping_policy_digest(),
             mapping_version=request.mapping_version,
             statement_profile=profile,
+            primary_selection_policy="source-structural-primary-rows-v1",
             original_preparation=original_ref,
         )
         ingestions.append(

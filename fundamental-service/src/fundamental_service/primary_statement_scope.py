@@ -82,20 +82,21 @@ class PrimaryStatementScopeDecisionV1(ReleaseModel):
 def _descendants(
     structure: XbrlStatementStructureV1, role: str, root: str, namespace: str
 ) -> set[str]:
-    children: dict[str, set[str]] = {}
+    children: dict[tuple[str, str], set[tuple[str, str]]] = {}
     for edge in structure.relationships:
         if edge.arcrole == _PRESENTATION and edge.role_uri == role:
-            if edge.from_concept == root and edge.from_namespace != namespace:
-                continue
-            children.setdefault(edge.from_concept, set()).add(edge.to_concept)
-    found, pending = set(), [root]
+            children.setdefault((edge.from_namespace, edge.from_concept), set()).add(
+                (edge.to_namespace, edge.to_concept)
+            )
+    found: set[tuple[str, str]] = set()
+    pending = [(namespace, root)]
     while pending:
         parent = pending.pop()
         if parent in found:
             continue
         found.add(parent)
         pending.extend(children.get(parent, ()))
-    return found
+    return {concept for uri, concept in found if uri == namespace}
 
 
 def _eligible(
@@ -179,6 +180,7 @@ def _total_revenue_proven(
     role: str,
     concept: str,
     occurrences: tuple[XbrlFactOccurrenceV1, ...],
+    facts: dict[str, ParsedXbrlFactV1],
 ) -> bool:
     calculation = tuple(
         edge
@@ -228,7 +230,7 @@ def _total_revenue_proven(
     if len(operating_rows) != 1:
         return False
     operating_row = next(iter(operating_rows))
-    semantics = {item.concept: item for item in structure.concepts}
+    semantics = {(item.namespace, item.concept): item for item in structure.concepts}
     for occurrence in occurrences:
         if (
             occurrence.row_index is None
@@ -236,7 +238,8 @@ def _total_revenue_proven(
             or occurrence.concept in {concept, "us-gaap:GrossProfit"}
         ):
             continue
-        metadata = semantics.get(occurrence.concept)
+        fact = facts[occurrence.fact_digest]
+        metadata = semantics.get((fact.namespace_uri or "", fact.concept))
         if metadata is None or metadata.is_monetary and metadata.balance != "debit":
             return False
     return True
@@ -373,7 +376,7 @@ def select_primary_statement_scope(
                 "semantic_conflict",
             )
         elif definition.row_id == "revenue" and not _total_revenue_proven(
-            structure, role, concept or "", occurrences
+            structure, role, concept or "", occurrences, facts
         ):
             reason_codes, category = (
                 ("MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN",),

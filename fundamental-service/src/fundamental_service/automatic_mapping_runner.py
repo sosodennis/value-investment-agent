@@ -254,7 +254,7 @@ def approve_mapping_batch(
             input_digests=evidence_checks.identities,
             statement_profile=request.statement_profile
             if isinstance(request, StatementMappingBatchRequestV1)
-            and request.original.report.statement_structure is not None
+            and request.primary_selection_policy == "source-structural-primary-rows-v1"
             else None,
         )
         if not proposals:
@@ -282,7 +282,8 @@ def approve_mapping_batch(
                     **(
                         {"statement_profile": request.statement_profile}
                         if isinstance(request, StatementMappingBatchRequestV1)
-                        and request.original.report.statement_structure is not None
+                        and request.primary_selection_policy
+                        == "source-structural-primary-rows-v1"
                         else {}
                     ),
                 },

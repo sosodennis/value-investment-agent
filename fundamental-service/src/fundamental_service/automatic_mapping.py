@@ -748,7 +748,6 @@ def _evaluate_automatic_mapping(
     rule = _RULES.get(proposal.normalized_field)
     structured_statement = (
         request.statement_profile is not None
-        and original.report.statement_structure is not None
         and proposal.normalized_field
         in {row.row_id for row in statement_row_definitions()}
     )

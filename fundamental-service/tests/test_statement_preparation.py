@@ -108,38 +108,25 @@ def operator_case(tmp_path, monkeypatch):
     return value, request, application, AutomaticDataReleaseService(**options)
 
 
-def test_operator_reads_and_replays_statement_without_valuation_or_market_step(
+def test_operator_refuses_an_old_parser_report_without_primary_structure(
     tmp_path, monkeypatch
 ):
+    from fundamental_service.data_releases import DataReleaseError
+
     value, request, application, release_service = operator_case(tmp_path, monkeypatch)
-    result = prepare_annual_statements(
-        request,
-        application=application,
-        acquisition=value.acquisition,
-        discovery=value.discovery,
-        automatic_release=release_service,
-        actor_id="operator",
-        organization_id="org",
-        deadline_at=value.deadline,
-    )
-    assert result.response.statements.valuation_eligibility == "not_evaluated"
-    assert not result.activated
-    assert all(len(table.columns) == 1 for table in result.response.statements.tables)
-    before = inventory(value.artifacts.root)
-    calls = value.state.provider_calls, value.state.parser_calls
-    repeated = prepare_annual_statements(
-        request,
-        application=application,
-        acquisition=value.acquisition,
-        discovery=value.discovery,
-        automatic_release=release_service,
-        actor_id="operator",
-        organization_id="org",
-        deadline_at=value.deadline,
-    )
-    assert repeated == result
-    assert inventory(value.artifacts.root) == before
-    assert (value.state.provider_calls, value.state.parser_calls) == calls
+    with pytest.raises(DataReleaseError) as error:
+        prepare_annual_statements(
+            request,
+            application=application,
+            acquisition=value.acquisition,
+            discovery=value.discovery,
+            automatic_release=release_service,
+            actor_id="operator",
+            organization_id="org",
+            deadline_at=value.deadline,
+        )
+    assert error.value.code == "STATEMENT_STRUCTURE_REQUIRED"
+    assert not application.metadata_store.get_data_release_manifest("unpublished")
 
 
 def test_operator_rejects_unapproved_organization_before_source_work(

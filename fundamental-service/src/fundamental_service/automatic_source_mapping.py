@@ -122,6 +122,12 @@ class AutomaticStatementSecIngestionRequestV1(SecSourceRequestV1):
     mapping_policy_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     mapping_version: str = Field(min_length=1, max_length=128)
     statement_profile: StatementProfileV1
+    primary_selection_policy: Literal[
+        "reviewed-original-primary-row-v1", "source-structural-primary-rows-v1"
+    ] = Field(
+        default="reviewed-original-primary-row-v1",
+        exclude_if=lambda value: value == "reviewed-original-primary-row-v1",
+    )
     original_preparation: ArtifactRefV1
     public_source_cutoff: None = None
 
@@ -321,7 +327,7 @@ class _AutomaticSourceMappingResolver:
                 )
             )
             require_statement_issuer_scope(classification)
-            if original.report.statement_structure is None:
+            if request.primary_selection_policy == "reviewed-original-primary-row-v1":
                 require_registered_primary_statement_scope(original)
             else:
                 scope = select_primary_statement_scope(original)
@@ -400,7 +406,11 @@ class _AutomaticSourceMappingResolver:
         batch_request: AutomaticMappingBatchRequestV1 | StatementMappingBatchRequestV1
         if isinstance(request, AutomaticStatementSecIngestionRequestV1):
             batch_request = StatementMappingBatchRequestV1.model_validate(
-                {**common, "statement_profile": request.statement_profile}
+                {
+                    **common,
+                    "statement_profile": request.statement_profile,
+                    "primary_selection_policy": request.primary_selection_policy,
+                }
             )
         else:
             batch_request = AutomaticMappingBatchRequestV1.model_validate(

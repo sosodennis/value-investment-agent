@@ -361,3 +361,222 @@ def test_generic_mapping_keeps_its_policy_when_parser_adds_nonannual_structure(
     assert legacy.status == "approved", legacy.reason_codes
     assert annual.status == "abstain"
     assert "MAPPING_PRIMARY_STATEMENT_UNPROVEN" in annual.reason_codes
+
+
+def test_extension_bridge_nodes_keep_expanded_namespace_identity(tmp_path):
+    original = structured_original(tmp_path)
+    structure = original.report.statement_structure
+
+    def change(edge):
+        if edge.from_concept == "us-gaap:IncomeStatementAbstract":
+            return edge.model_copy(
+                update={
+                    "to_concept": "ext:Bridge",
+                    "to_namespace": "https://example.org/a",
+                }
+            )
+        if edge.from_concept == "us-gaap:StatementLineItems":
+            return edge.model_copy(
+                update={
+                    "from_concept": "ext:Bridge",
+                    "from_namespace": "https://example.org/b",
+                }
+            )
+        return edge
+
+    structure = structure.model_copy(
+        update={
+            "relationships": tuple(change(edge) for edge in structure.relationships)
+        }
+    )
+    changed = original.model_copy(
+        update={
+            "report": original.report.model_copy(
+                update={"statement_structure": structure}
+            )
+        }
+    )
+    assert select_primary_statement_scope(changed).row("revenue").category != "selected"
+
+
+def test_explicit_structural_annual_batch_cannot_fall_back_when_structure_is_missing(
+    tmp_path,
+):
+    from test_automatic_mapping_batch import statement_batch_case, run_batch
+    from fundamental_service.automatic_mapping import AutomaticMappingDecisionV1
+
+    request, store, roots = statement_batch_case(tmp_path)
+    assert request.original.report.statement_structure is None
+    request = request.model_copy(
+        update={"primary_selection_policy": "source-structural-primary-rows-v1"}
+    )
+    receipt = run_batch(request, store, roots)
+    from fundamental_service.automatic_mapping_batch import (
+        StatementMappingBatchDecisionV1,
+    )
+
+    batch = StatementMappingBatchDecisionV1.model_validate_json(
+        store.read(receipt.decision_publication.artifact.artifact_id)
+    )
+    role = next(item for item in batch.roles if item.normalized_field == "revenue")
+    assert role.status == "abstain"
+    decision = AutomaticMappingDecisionV1.model_validate_json(
+        store.read(role.decision.artifact_id)
+    )
+    assert "MAPPING_PRIMARY_STATEMENT_UNPROVEN" in decision.reason_codes
+
+
+def test_scope_unit_period_and_conflicting_amounts_refuse_independently(tmp_path):
+    from datetime import date
+
+    cases = (
+        (
+            {
+                "dimensions": (
+                    ("us-gaap:StatementBusinessSegmentsAxis", "example:SegmentMember"),
+                )
+            },
+            "MAPPING_SCOPE_UNSUPPORTED",
+        ),
+        ({"unit": "iso4217:EUR"}, "MAPPING_UNIT_UNSUPPORTED"),
+        ({"period_end": date(2025, 3, 31)}, "MAPPING_PERIOD_UNSUPPORTED"),
+    )
+    for index, (changes, reason) in enumerate(cases):
+        original = structured_original(tmp_path / str(index))
+        facts = tuple(
+            f.model_copy(update=changes) if f.concept == REVENUE else f
+            for f in original.report.facts
+        )
+        replacements = {
+            sha256_digest(old): new
+            for old, new in zip(original.report.facts, facts, strict=True)
+        }
+        structure = original.report.statement_structure.model_copy(
+            update={
+                "occurrences": tuple(
+                    occurrence.model_copy(
+                        update={
+                            "fact_digest": sha256_digest(
+                                replacements[occurrence.fact_digest]
+                            )
+                        }
+                    )
+                    for occurrence in original.report.statement_structure.occurrences
+                )
+            }
+        )
+        changed = original.model_copy(
+            update={
+                "report": original.report.model_copy(
+                    update={"facts": facts, "statement_structure": structure}
+                )
+            }
+        )
+        decision = select_primary_statement_scope(changed).row("revenue")
+        assert decision.category != "selected"
+        assert reason in decision.reason_codes
+    original = structured_original(tmp_path / "conflict")
+    fact = next(f for f in original.report.facts if f.concept == REVENUE)
+    conflicting = fact.model_copy(update={"value": "141"})
+    occurrence = next(
+        o
+        for o in original.report.statement_structure.occurrences
+        if o.fact_digest == sha256_digest(fact)
+    )
+    structure = original.report.statement_structure.model_copy(
+        update={
+            "occurrences": (
+                *original.report.statement_structure.occurrences,
+                occurrence.model_copy(
+                    update={
+                        "fact_digest": sha256_digest(conflicting),
+                        "element_path": occurrence.element_path + "[duplicate]",
+                    }
+                ),
+            )
+        }
+    )
+    changed = original.model_copy(
+        update={
+            "report": original.report.model_copy(
+                update={
+                    "facts": (*original.report.facts, conflicting),
+                    "statement_structure": structure,
+                }
+            )
+        }
+    )
+    assert select_primary_statement_scope(changed).row("revenue").reason_codes == (
+        "MAPPING_OBSERVATION_CONFLICT",
+    )
+
+
+def test_hidden_revenue_cannot_supply_the_primary_total(tmp_path):
+    original = structured_original(tmp_path)
+    structure = original.report.statement_structure.model_copy(
+        update={
+            "occurrences": tuple(
+                o.model_copy(update={"hidden": True}) if o.concept == REVENUE else o
+                for o in original.report.statement_structure.occurrences
+            )
+        }
+    )
+    changed = original.model_copy(
+        update={
+            "report": original.report.model_copy(
+                update={"statement_structure": structure}
+            )
+        }
+    )
+    assert select_primary_statement_scope(changed).row("revenue").category != "selected"
+
+
+def test_foreign_namespace_metadata_cannot_hide_other_operating_revenue(tmp_path):
+    original = structured_original(tmp_path, partial=True)
+    structure = original.report.statement_structure
+    extra = "example:OtherOperatingRevenue"
+    operating_row = next(
+        o.row_index
+        for o in structure.occurrences
+        if o.concept == "us-gaap:OperatingIncomeLoss"
+    )
+    actual = next(item for item in structure.concepts if item.concept == extra)
+    structure = structure.model_copy(
+        update={
+            "relationships": tuple(
+                edge
+                for edge in structure.relationships
+                if not (edge.arcrole == CALCULATION and edge.to_concept == extra)
+            ),
+            "occurrences": tuple(
+                o.model_copy(update={"row_index": operating_row - 1})
+                if o.concept == extra
+                else o
+                for o in structure.occurrences
+            ),
+            "concepts": tuple(
+                item.model_copy(update={"namespace": "https://example.org/taxonomy"})
+                if item.concept == extra
+                else item
+                for item in structure.concepts
+            )
+            + (
+                actual.model_copy(
+                    update={
+                        "namespace": "https://zz.example.org/other",
+                        "balance": "debit",
+                    }
+                ),
+            ),
+        }
+    )
+    changed = original.model_copy(
+        update={
+            "report": original.report.model_copy(
+                update={"statement_structure": structure}
+            )
+        }
+    )
+    assert select_primary_statement_scope(changed).row("revenue").reason_codes == (
+        "MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN",
+    )

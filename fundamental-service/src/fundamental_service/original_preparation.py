@@ -375,6 +375,16 @@ OriginalPreparationRequest = Annotated[
 _PREPARATION_REQUEST = TypeAdapter(OriginalPreparationRequest)
 
 
+def uses_structural_statement_selection(
+    request: OriginalPreparationRequest, accession_number: str
+) -> bool:
+    return isinstance(request, StatementOriginalPreparationRequestV1) and any(
+        item.accession_number == accession_number
+        and item.namespace_selection is not None
+        for item in request.original_runtimes
+    )
+
+
 class OriginalPreparedFilingV1(StrictModel):
     validation: ArtifactRefV1
     identity: IdentityV1 | None
