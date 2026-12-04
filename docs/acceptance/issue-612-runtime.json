@@ -5,7 +5,7 @@
   "issue": 612,
   "status": "WIP",
   "branch": "codex/issue-612-cash-basis",
-  "commit": "ccf53545ce863bb1985de2541890a334a897090f",
+  "commit": "7cd5ab2c8e3d0b26d0d084bd8f53dbbcfa8abb9d",
   "sec_identity_required": true,
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-612-cash-basis/value-investment-agent",
@@ -30,11 +30,11 @@
       "container_port": 8080,
       "published_host": "127.0.0.1",
       "published_port": 26412,
-      "image_id": "sha256:2195922e69018e4619ea617acd77ad1ffdf4259b3a7d7f101aa89bd193cc133a",
+      "image_id": "sha256:6a7c5c95e0f52c0c788c13d2a0941b9bdafa99ea6d211ebad0ee15aca4bb2e7a",
       "source": {
         "repository_path": "fundamental-service/src/fundamental_service",
         "container_path": "/app/src/fundamental_service",
-        "sha256": "c76d69c089e0460e80afb7166870ce4640551cc92af2b84be885ae0ead0ed208",
+        "sha256": "e80321ffee47591c53c9aca8ffd10c51f9bcf6c1d047d862e9cefbf305bc0253",
         "file_count": 275
       },
       "runtime_pins": {
@@ -60,8 +60,8 @@
         "value-investment-agent-612-cash-basis_default"
       ],
       "volumes": [
-        "value-investment-agent-612-cash-basis_fundamental-parser-scratch",
         "value-investment-agent-612-cash-basis_fundamental-service-data",
+        "value-investment-agent-612-cash-basis_fundamental-parser-scratch",
         "value-investment-agent-612-cash-basis_fundamental-postgres-data",
         "value-investment-agent-612-cash-basis_fundamental-test-off-data"
       ],
@@ -206,7 +206,7 @@
     }
   ],
   "blockers": [
-    "Linked #628 and #630 remain open until all corrected installed, holdout and independent final acceptance evidence passes."
+    "Linked #628/#630/#631 remain open until final installed source-gate cohort, positive unseen issuer holdout, consumer and final review complete."
   ],
-  "next_step": "Complete new empty-store cohort at ccf53545, strict cash and35 retained-success comparisons, sealed Salesforce holdout, denied-entrypoint repeats/reads, restart/restore, authenticated cash UI and independent final review."
+  "next_step": "Complete source-gate rerun at7cd5ab2c, preserve strict Salesforce refusal, compare sealed Netflix issuer holdout, then finalize all25acceptance checks and normal main delivery."
 }
