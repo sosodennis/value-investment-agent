@@ -190,6 +190,16 @@ The existing schema version 1 and the #351–#355 app/browser contracts remain
 required for those issues. #361 is gated by the service scope in the same
 required `contract-policy` job.
 
+Issue #612 uses `statement-cash-reconciliation-v1`. It requires an independent
+source/Decimal oracle, empty-store publications, an unseen issuer or year,
+Apple/Microsoft controls, cash-scope refusals, strict required-input comparison,
+mapping authority and release reproduction, immutable historical evidence,
+repeat and saved reads, affected historical replay, restart/restore, consumer
+contracts, cost observations, complete Service checks and independent review.
+SEC identity and the source-producing overlay are mandatory. Partial results
+retain their reported, missing and unresolved states. This profile does not
+grant complete three-statement or valuation eligibility.
+
 The service tuple records ordered `env_files` with a SHA-256 for each file, the
 Fundamental image ID, installed package source digest and file count, Python/
 Arelle/Pydantic versions, required healthy services and ports, and project-owned
