@@ -43,6 +43,7 @@ from .data_releases import (
 from .mapping_input_storage import publish_mapping_input
 from .parser_action_evidence import require_current_parser_action_refs
 from .parser_action_identity import ParserBuildChecks
+from .statement_profiles import annual_statement_profile, statement_executable_digest
 from .replay import ArtifactPublicationV1
 from .serialization import canonical_bytes, sha256_digest
 from .snapshots import SnapshotError
@@ -233,6 +234,15 @@ def approve_mapping_batch(
     build_checks: ParserBuildChecks | None = None,
 ) -> AutomaticMappingBatchReceiptV1:
     """Propose known roles and retain every unsupported/missing-role decision."""
+    if isinstance(
+        request, StatementMappingBatchRequestV1
+    ) and request.statement_profile != annual_statement_profile(
+        executable_digest=statement_executable_digest()
+    ):
+        raise DataReleaseError(
+            "MAPPING_STATEMENT_PROFILE_UNSUPPORTED",
+            "new statement approvals require the exact installed profile",
+        )
     _require_machine_identity(request, trust_roots=trust_roots, private_key=private_key)
     evidence_checks = AutomaticMappingEvidenceChecks(build_checks=build_checks)
     input_digest = evidence_checks.identities.input_digest(request)

@@ -10,7 +10,7 @@ from .automatic_mapping import AutomaticMappingSourceV1
 from .data_releases import ArtifactRefV1, ReleaseModel
 from .policies import executable_model_specs
 from .statement_contracts import StatementProfileV1
-from .statement_profiles import annual_statement_profile, statement_executable_digest
+from .statement_profiles import annual_statement_profile
 from .valuation_requirements import (
     ValuationRequirementsProfileV1,
     automatic_source_requirements_profile,
@@ -73,10 +73,11 @@ class StatementMappingBatchRequestV1(AutomaticMappingSourceV1):
     @model_validator(mode="after")
     def statement_profile_is_service_owned(self) -> StatementMappingBatchRequestV1:
         if self.statement_profile != annual_statement_profile(
-            executable_digest=statement_executable_digest()
+            executable_digest=self.statement_profile.executable_digest,
+            profile_id=self.statement_profile.profile_id,
         ):
             raise ValueError(
-                "statement batch requires the exact installed statement profile"
+                "statement batch requires a complete service-owned versioned profile"
             )
         return self
 

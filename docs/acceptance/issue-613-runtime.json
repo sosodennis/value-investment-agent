@@ -1,0 +1,276 @@
+{
+  "schema_version": 2,
+  "acceptance_scope": "fundamental-service",
+  "acceptance_profile": "statement-equity-reconciliation-v1",
+  "issue": 613,
+  "status": "VERIFIED",
+  "branch": "codex/issue-613-equity-reconciliation",
+  "commit": "cfc60074822274af384273e920baf86f094fa795",
+  "sec_identity_required": true,
+  "runtime": {
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-613-equity-reconciliation/value-investment-agent",
+    "fundamental": {
+      "compose_project": "value-investment-agent-613-equity-reconciliation",
+      "compose_files": [
+        "compose/verification/docker-compose.issue280-operations.yml",
+        "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+        "compose/verification/docker-compose.parser-actions.yml",
+        "/Users/denniswong/.codex/issue-evidence/613/runtime/overlay-dfd.yml"
+      ],
+      "env_file": "/Users/denniswong/.codex/issue-evidence/613/runtime/compose.env",
+      "env_file_sha256": "cb0531f0915f7238f0c82051752a0198b5ed612a7c62750bf746ae7de7e99573",
+      "env_files": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/613/runtime/compose.env",
+          "sha256": "cb0531f0915f7238f0c82051752a0198b5ed612a7c62750bf746ae7de7e99573"
+        }
+      ],
+      "service": "fundamental-service",
+      "url": "http://127.0.0.1:26112",
+      "container_port": 8080,
+      "published_host": "127.0.0.1",
+      "published_port": 26112,
+      "image_id": "sha256:cf274e0827fd50d605182782d70866f3d5c53e0d46137ff47ea0bd3698cd99e1",
+      "source": {
+        "repository_path": "fundamental-service/src/fundamental_service",
+        "container_path": "/app/src/fundamental_service",
+        "sha256": "bdf5d00dab3bd91dd2f8de6e9a5274367dbd578dd7dd2c739d3bb1aca8a73c80",
+        "file_count": 273
+      },
+      "runtime_pins": {
+        "python": "3.12.16",
+        "arelle-release": "2.47.4",
+        "pydantic": "2.14.2"
+      },
+      "dependencies": [
+        {
+          "service": "fundamental-postgres",
+          "published_host": "127.0.0.1",
+          "published_port": 26113,
+          "container_port": 5432
+        }
+      ],
+      "networks": [
+        "value-investment-agent-613-equity-reconciliation_default"
+      ],
+      "volumes": [
+        "value-investment-agent-613-equity-reconciliation_fundamental-postgres-data",
+        "value-investment-agent-613-equity-reconciliation_fundamental-service-data",
+        "value-investment-agent-613-equity-reconciliation_fundamental-parser-scratch"
+      ],
+      "resource_ownership": {
+        "networks": {},
+        "volumes": {}
+      }
+    }
+  },
+  "readiness": {
+    "status": "ready",
+    "contract_version": "internal.v1",
+    "capabilities": {
+      "identity_resolution_configured": true
+    }
+  },
+  "checks": [
+    {
+      "name": "apple_microsoft_controls",
+      "status": "pass",
+      "command": "python3 verify_installeddfd_controls.py",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "faf482f8188b3ad98cc8bcca10800127d280ad887377189f2ef3d28ae0e176a3",
+      "output_digest": "94cb369d6dc1dfd6012e023ae934edde91620661b7450f1cdea0b8606a57c901",
+      "exit_code": 0
+    },
+    {
+      "name": "architecture",
+      "status": "pass",
+      "command": "python3 scripts/architecture_guard.py",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "5888a3b4fb3f352305fca47da325f51e8b1dbf77cda6a23e6a9bfaaf94b7f67f",
+      "output_digest": "2216fa13f11d02d71cf918bdfcf27bb1547bb83a2cfa99bf1f78a2e7791184a2",
+      "exit_code": 0
+    },
+    {
+      "name": "deterministic_repeat",
+      "status": "pass",
+      "command": "python3 run_casedfd.py nvidia2025 0001045810 2025-03-01T00:00:00Z --database issue613_dfd_nvidia2025 --repeat repeat; compare complete output and parser bindings",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "cf7883c9ce23d66a16611532deaf38d821ece46e6deed56927117aa22c0c19ab",
+      "output_digest": "6b1ce40d296e78344fcaf4a809b720324e40fb2e847a1f230f1f484149142b56",
+      "exit_code": 0
+    },
+    {
+      "name": "diff",
+      "status": "pass",
+      "command": "git diff --check; independent review actual diff against #613 brief",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "e1b2f1e1db2aaa78681717993a3c7c137d3d68db0b878390d5bc9b739ecac666",
+      "output_digest": "3aea734389e201b630c069c3c0ed45f01211a1670caa3f073f0510b5cb245f28",
+      "exit_code": 0
+    },
+    {
+      "name": "downstream_contract",
+      "status": "pass",
+      "command": "Core94 contract tests; frontend lint/typecheck642 tests; authenticated annual-statements.live.spec.ts against new NVIDIA publication",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "5a99d1544b128d51f7205054b2bd678624db2dce5765b5bbc937815cbf21fecc",
+      "output_digest": "da8d054227181317e05d39155e9d1b0af7252ca7f2543d55d86b1408bdcbaeae",
+      "exit_code": 0
+    },
+    {
+      "name": "equity_scope_and_refusals",
+      "status": "pass",
+      "command": "pytest test_statement_equity.py test_verify_statement_equity.py; installed balanced-tamper source reproof",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "eeb8e92a2f3bebb4319209533e4af346588319c51ee398cd80d7c0fd086d156b",
+      "output_digest": "dcec6fcacc22d1b611d6636e9275a2a04ec68f33385ec427749e5b17c0054525",
+      "exit_code": 0
+    },
+    {
+      "name": "format",
+      "status": "pass",
+      "command": "uvx --from ruff==0.14.10 ruff format --check <all changed Fundamental Python files>",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "534e821f7cdcf6d61ada0cff006960902d501190520b294dc917cc12a697e84a",
+      "output_digest": "5ba64675b577694e30a318a44c653d9c4649eda47ee7c3376ab8901f02add855",
+      "exit_code": 0
+    },
+    {
+      "name": "full_service_suite",
+      "status": "pass",
+      "command": "CI run47364443013 job145150316008: uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests -ra with both PostgreSQL URLs; frozen34 affected target retest after local dependency repair",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "4518fa140a49d227b2c9c07ee1a7baaced0dc7dddbf395af729f923ebd9f7299",
+      "output_digest": "c5941315430a1a3709607164d44b86391dd2bacaa32da5e2ebe169787b4ed66b",
+      "exit_code": 0
+    },
+    {
+      "name": "historical_replay",
+      "status": "pass",
+      "command": "qualification-zero/official/replay.py; qualification-zero/official/historical.py; pytest retained mapping/transfer",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "8b9ed346b20430d26a5fa10786077f3accaadaa4172a5069d8e5bcde986f3395",
+      "output_digest": "6a90ca7825e13687f94dc61094be3b48e3a1cb89567390df0723784c748a4a51",
+      "exit_code": 0
+    },
+    {
+      "name": "immutable_historical_evidence",
+      "status": "pass",
+      "command": "Check original certificate/#602 qualification bytes; read old57 NVIDIA failed publication unchanged under dfd",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "aa037653e40db587fb07154f5c3797838419e5f01ab5627e7ca20a9e2755788f",
+      "output_digest": "c881351d0ee98d4ddc526cbeba6b7900f75e98342b7065a72beeca8a48398a5a",
+      "exit_code": 0
+    },
+    {
+      "name": "immutable_read",
+      "status": "pass",
+      "command": "python3 read_final_cohort.py; restore PostgreSQL backup; restart and read unchanged published response with source/parser/mapping/projection/release execution forbidden",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "d1fbe36b14e07bf9fb687582d4a45d92abedc145c81f4f728980b9892ccfe682",
+      "output_digest": "302288e6c48e01d602850312d965968929ef65a5da16b9eca35135789b14ae12",
+      "exit_code": 0
+    },
+    {
+      "name": "mapping_and_machine_authority",
+      "status": "pass",
+      "command": "Read signed publication verification and automatic mapping evidence from six installed stores",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "b99af68de431871ee44130dd83971b39a7c4470be467c25d885846d30b695ddb",
+      "output_digest": "63cde6ffc3aaa123ae1bdf311f300977b6239a55f77b281ffa419709ecd8ddc8",
+      "exit_code": 0
+    },
+    {
+      "name": "original_decimal_oracle",
+      "status": "pass",
+      "command": "python3 verify_final_cohort.py; independent raw HTML/ZIP and Decimal reproduction",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "38102b42056b887cf37e4ccf691e3eaedaedd1cfb3d7d5e21fe0844e5521f26a",
+      "output_digest": "8320393e293bff88b619a375574cd86568bc40653144b54c6345e7c20ade62cb",
+      "exit_code": 0
+    },
+    {
+      "name": "release_canary",
+      "status": "pass",
+      "command": "Installed automatic release eight gates; python -c exec(installed_tamperdfd.py) rejects balanced proof alteration",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "8cb07817d6ffa102dc9c5797f4e8ec99caf2ec35690b6f74340f65120a90c20d",
+      "output_digest": "98c96ab2808fbf57446dceab0682ecd9ba90c9618fad2b0dcf2bf981951665ba",
+      "exit_code": 0
+    },
+    {
+      "name": "review",
+      "status": "pass",
+      "command": "Independent nonauthor gpt-6.1-sol actual diff/original/Decimal/runtime/replay/CI/final acceptance review",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "fd87e86b0b52b5844eb94e165ce76ddf5373a0e4616f63bd0a1e0ea16568d8e2",
+      "output_digest": "115b97bc2ea6c9e080aaa5a362716799330ef94d3717bc857d718e21f485a943",
+      "exit_code": 0
+    },
+    {
+      "name": "ruff",
+      "status": "pass",
+      "command": "uvx --from ruff==0.14.10 ruff check fundamental-service",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "90ae5b626f2228ceb7c0121b120d3faf3548bf9a9e05f0522839c886a9a2d1fd",
+      "output_digest": "1ec0245a90b296b2b72d632dfd045a055c8b4b7212eb105ab0c742dddc477a17",
+      "exit_code": 0
+    },
+    {
+      "name": "seen_publications",
+      "status": "pass",
+      "command": "python3 run_casedfd.py <case> <CIK> <cutoff> --database <separate-empty-store>",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "209ac3474c3bd3e98504fcf8a8fd5f54ee01b399039b539f6dd5ed5026c4f419",
+      "output_digest": "5ce1438d538a179ef9ab0d6ee02712f722c33821589e29f20235c2988a4bf4a1",
+      "exit_code": 0
+    },
+    {
+      "name": "service_acceptance",
+      "status": "pass",
+      "command": "ACCEPTANCE_MANIFEST=docs/acceptance/issue-613-runtime.json scripts/acceptance_preflight.sh; installed six-case publication/comparison, saved reads and production workspace",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "0cb07cde1c719816014c44d87e0026be6caeb5b727882487b12496d1a6cb60bb",
+      "output_digest": "5c841e8dc83152940756429e4508c69183dffea71fc5cabc2ec94c2c41bdedac",
+      "exit_code": 0
+    },
+    {
+      "name": "source_identity",
+      "status": "pass",
+      "command": "python3 verify_final_cohort.py; compare source identities, receipts and immutable oracle hashes",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "7b73107ba09bcc9ff726f30a43f60880b45cb7abcd568a179b576243ad6601c2",
+      "output_digest": "fc6150299054cb08f2ee9665c9c844784b0820c467bd9519bc2f5dfc504cdabf",
+      "exit_code": 0
+    },
+    {
+      "name": "strict_validation",
+      "status": "pass",
+      "command": "Installed fundamental-prepare-statements; read signed persisted verification and preserved regulatory refusals",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "766acc61878b8651084642654f044d60bbe27b56b5f64bb3d0b244f277d53406",
+      "output_digest": "934d8f4b3c264d3b9638b35369d2cefb1f869e95f4a528eabf7f2b4c01e20f27",
+      "exit_code": 0
+    },
+    {
+      "name": "types",
+      "status": "pass",
+      "command": "mypy==1.19.1 --no-incremental --follow-imports=silent --ignore-missing-imports <16 changed source files>; npm run typecheck",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "0f9db3e3843af045e7949da85b8e2c36993220197a2ea3080f7716530ba17c7c",
+      "output_digest": "1e769cd862a7b022ff1e1a5561d3a143edef978192d420bd12513f8c9d6b61ef",
+      "exit_code": 0
+    },
+    {
+      "name": "unseen_issuer_or_year_holdout",
+      "status": "pass",
+      "command": "python3 run_casedfd.py nvidia2024 0001045810 2024-11-02T00:00:00Z --database issue613_dfd_nvidia2024; python3 verify_final_cohort.py",
+      "commit": "cfc60074822274af384273e920baf86f094fa795",
+      "input_digest": "8e0147b92480782614508957bec68902fff84a454b5c115e16f3887c2ec40020",
+      "output_digest": "fa038755ffe8c0f42574f2a11e1172aefdf4638f38bd66168c9b41c836089b24",
+      "exit_code": 0
+    }
+  ],
+  "blockers": [],
+  "next_step": "All acceptance gates passed. Complete normal PR checks and merge, verify main bytes/CI/function, confirm issue closure, and retire only owned resources after verified backup."
+}

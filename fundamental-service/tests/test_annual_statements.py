@@ -259,7 +259,8 @@ def request_for(
         cutoff_at=timestamp,
         coverage_cutoff_at=timestamp,
         profile=annual_statement_profile(
-            executable_digest=statement_executable_digest()
+            executable_digest=statement_executable_digest(),
+            profile_id="us-gaap-nonfinancial-annual-v1",
         ),
         discovery_ref=ref("discovery"),
         columns=annuals,

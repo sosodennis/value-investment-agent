@@ -11,7 +11,13 @@ from pathlib import Path
 from typing import Literal
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from pydantic import Field, TypeAdapter, model_validator, field_validator
+from pydantic import (
+    Field,
+    TypeAdapter,
+    ValidationInfo,
+    model_validator,
+    field_validator,
+)
 
 from .automatic_release_evidence import require_automatic_release_sources
 from .publication_codec import decode_release_manifest
@@ -64,7 +70,7 @@ from .source_admission_evidence import load_release_source_admissions
 from .source_plan_contracts import AutomaticSourcePreparationPlanV1
 from .statement_contracts import StatementProfileV1
 from .statement_profiles import annual_statement_profile, statement_executable_digest
-from .statement_releases import read_statement_release
+from .statement_releases import read_statement_release, RetainedStatementExecution
 from .original_preparation import OriginalPreparation
 from .snapshots import ContentAddressedStore
 from .valuation_release_inputs import valuation_release_requirements
@@ -130,11 +136,29 @@ class AutomaticStatementReleasePolicyV1(ReleaseModel):
     workflow_identity: str = Field(min_length=1)
 
     @model_validator(mode="after")
-    def statement_policy_is_installed(self) -> AutomaticStatementReleasePolicyV1:
-        if self.statement_profile != annual_statement_profile(
+    def statement_policy_is_installed(
+        self, info: ValidationInfo
+    ) -> AutomaticStatementReleasePolicyV1:
+        profile = annual_statement_profile(
             executable_digest=statement_executable_digest()
-        ) or self.validation_profile_digests != tuple(
-            sorted(set(self.validation_profile_digests))
+        )
+        if isinstance(info.context, RetainedStatementExecution):
+            execution = info.context
+            execution.policy.require_context(
+                policy_digest=execution.policy.policy_digest,
+                source_revision=execution.source_revision,
+                manifest_digest=execution.manifest_digest,
+                profile=self.statement_profile,
+                mapping_version=self.mapping_version,
+            )
+            profile = annual_statement_profile(
+                executable_digest=self.statement_profile.executable_digest,
+                profile_id="us-gaap-nonfinancial-annual-v1",
+            )
+        if (
+            self.statement_profile != profile
+            or self.validation_profile_digests
+            != tuple(sorted(set(self.validation_profile_digests)))
         ):
             raise ValueError(
                 "statement release policy requires the installed profile and distinct validation pins"
@@ -339,6 +363,10 @@ class AutomaticDataReleaseService:
         if isinstance(policy, AutomaticStatementReleasePolicyV1):
             if (
                 statement is None
+                or policy.statement_profile
+                != annual_statement_profile(
+                    executable_digest=statement_executable_digest()
+                )
                 or request.source_plan is not None
                 or statement.projection.profile != policy.statement_profile
                 or statement.mapping_version != policy.mapping_version

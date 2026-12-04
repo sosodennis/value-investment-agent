@@ -17,7 +17,12 @@ from .statement_profiles import statement_row_definitions
 from .xbrl_statement_structure import XbrlFactOccurrenceV1, XbrlStatementStructureV1
 
 _PRESENTATION = "http://www.xbrl.org/2003/arcrole/parent-child"
-_CALCULATION = "http://www.xbrl.org/2003/arcrole/summation-item"
+_CALCULATION = frozenset(
+    {
+        "http://www.xbrl.org/2003/arcrole/summation-item",
+        "https://xbrl.org/2023/arcrole/summation-item",
+    }
+)
 _GAAP = re.compile(r"http://(?:fasb\.org|xbrl\.us)/us-gaap/20[0-9]{2}(?:-01-31)?")
 _STATEMENTS = {
     "income_statement": (
@@ -99,7 +104,7 @@ def _descendants(
     return {concept for uri, concept in found if uri == namespace}
 
 
-def _eligible(
+def primary_monetary_fact_issue(
     fact: ParsedXbrlFactV1, original: OriginalIssuerEvidenceV1, namespace: str
 ) -> str | None:
     if fact.namespace_uri != namespace:
@@ -125,7 +130,7 @@ def _eligible(
     return None
 
 
-def _primary_table(
+def primary_statement_table(
     structure: XbrlStatementStructureV1,
     facts: dict[str, ParsedXbrlFactV1],
     original: OriginalIssuerEvidenceV1,
@@ -137,11 +142,16 @@ def _primary_table(
     choices: dict[tuple[str, str, str], set[str]] = {}
     for role in structure.roles:
         definitions = " ".join(role.definitions).lower()
-        if not all(
-            word in definitions for word in ("statement", "consolidated")
-        ) or any(
-            word in definitions
-            for word in ("detail", "parenthetical", "schedule", "note")
+        if (
+            "statement" not in definitions
+            or re.search(
+                r"\b(parent|separate|standalone|unconsolidated)\b|\b(company|registrant)[ -]only\b",
+                definitions,
+            )
+            or any(
+                word in definitions
+                for word in ("detail", "parenthetical", "schedule", "note")
+            )
         ):
             continue
         descendants = _descendants(structure, role.role_uri, root, namespace)
@@ -156,7 +166,7 @@ def _primary_table(
                 or fact.concept not in anchors
             ):
                 continue
-            if _eligible(fact, original, namespace) is not None:
+            if primary_monetary_fact_issue(fact, original, namespace) is not None:
                 continue
             if statement == "balance_sheet":
                 matches = fact.instant == current_period[1]
@@ -185,7 +195,7 @@ def _total_revenue_proven(
     calculation = tuple(
         edge
         for edge in structure.relationships
-        if edge.arcrole == _CALCULATION and edge.role_uri == role
+        if edge.arcrole in _CALCULATION and edge.role_uri == role
     )
     gross = tuple(
         edge for edge in calculation if edge.from_concept == "us-gaap:GrossProfit"
@@ -294,7 +304,7 @@ def select_primary_statement_scope(
             and current_period is not None
         )
         table_choices = {
-            statement: _primary_table(
+            statement: primary_statement_table(
                 structure, facts, original, namespace, statement, current_period
             )
             for statement in _STATEMENTS
@@ -342,7 +352,7 @@ def select_primary_statement_scope(
         eligible, rejected = [], []
         for digest, occurrence in sorted(candidates.items()):
             fact = facts[digest]
-            reason = _eligible(fact, original, namespace)
+            reason = primary_monetary_fact_issue(fact, original, namespace)
             if reason is None:
                 if definition.value_period_role == "duration":
                     if (

@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from typing import Final, Literal, Protocol
 from datetime import datetime
+from dataclasses import dataclass
 
-from pydantic import Field, model_validator
+from pydantic import Field, ValidationInfo, model_validator
 
 from .annual_statements import project_annual_statements
 from .annual_discovery import AnnualFilingV1
@@ -61,6 +62,8 @@ from .statement_mapping_evidence import (
     statement_missing_evidence,
     verify_statement_mapping_outcomes,
 )
+from .statement_equity import prove_balance_sheet_equity
+from .statement_equity_contracts import StatementEquityEvidenceV1
 
 STATEMENT_RELEASE_ROLE: Final = "annual-statement-release-input-v1"
 
@@ -90,6 +93,13 @@ def unavailable_statement_original(
     return outcome, column
 
 
+@dataclass(frozen=True)
+class RetainedStatementExecution:
+    policy: RetainedAnnualMappingPolicy
+    manifest_digest: str
+    source_revision: str
+
+
 class StatementReleaseEnvelopeV1(ReleaseModel):
     protocol: Literal["annual-statement-release-input-v1"] = STATEMENT_RELEASE_ROLE
     original_preparation: ArtifactRefV1
@@ -98,14 +108,31 @@ class StatementReleaseEnvelopeV1(ReleaseModel):
     statements: AnnualStatementsV1
 
     @model_validator(mode="after")
-    def original_and_result_are_pinned(self) -> StatementReleaseEnvelopeV1:
+    def original_and_result_are_pinned(
+        self, info: ValidationInfo
+    ) -> StatementReleaseEnvelopeV1:
+        executable_digest = statement_executable_digest()
+        profile = annual_statement_profile(executable_digest=executable_digest)
+        if isinstance(info.context, RetainedStatementExecution):
+            execution = info.context
+            execution.policy.require_context(
+                policy_digest=execution.policy.policy_digest,
+                source_revision=execution.source_revision,
+                manifest_digest=execution.manifest_digest,
+                profile=self.projection.profile,
+                mapping_version=self.mapping_version,
+            )
+            executable_digest = self.projection.profile.executable_digest
+            profile = annual_statement_profile(
+                executable_digest=executable_digest,
+                profile_id="us-gaap-nonfinancial-annual-v1",
+            )
         if (
             self.original_preparation.role != "sec-original-preparation-v1"
             or self.original_preparation.media_type != "application/json"
-            or self.projection.profile
-            != annual_statement_profile(executable_digest=statement_executable_digest())
+            or self.projection.profile != profile
             or project_annual_statements(
-                self.projection, executable_digest=statement_executable_digest()
+                self.projection, executable_digest=executable_digest
             )
             != self.statements
         ):
@@ -126,7 +153,11 @@ def statement_release_namespace(
 
 
 def read_statement_release(
-    manifest: DataReleaseManifestV1, *, artifacts: EvidenceArtifactReader
+    manifest: DataReleaseManifestV1,
+    *,
+    artifacts: EvidenceArtifactReader,
+    retained_mapping: RetainedAnnualMappingPolicy | None = None,
+    source_revision: str | None = None,
 ) -> StatementReleaseEnvelopeV1 | None:
     refs = tuple(
         ref for ref in manifest.artifact_refs if ref.role == STATEMENT_RELEASE_ROLE
@@ -140,7 +171,18 @@ def read_statement_release(
         )
     raw = read_retained_artifact(artifacts, refs[0])
     try:
-        envelope = StatementReleaseEnvelopeV1.model_validate_json(raw)
+        if retained_mapping is not None and source_revision is None:
+            raise ValueError(
+                "retained statement execution requires its verified source revision"
+            )
+        context = (
+            RetainedStatementExecution(
+                retained_mapping, manifest.manifest_digest, source_revision
+            )
+            if retained_mapping is not None and source_revision is not None
+            else None
+        )
+        envelope = StatementReleaseEnvelopeV1.model_validate_json(raw, context=context)
     except ValueError as error:
         raise DataReleaseError(
             "STATEMENT_RELEASE_ENVELOPE_INVALID",
@@ -294,6 +336,7 @@ def _verify_statement_release_membership(
     used_mappings: dict[str, str] = {}
     regulatory: list[str] = []
     expected_missing: list[StatementMissingEvidenceV1] = []
+    expected_equity: list[StatementEquityEvidenceV1] = []
     for outcome in projection.source_outcomes:
         validation = by_accession[outcome.accession_number]
         prepared_item = prepared_items[outcome.accession_number]
@@ -357,6 +400,20 @@ def _verify_statement_release_membership(
         structural_selection = uses_structural_statement_selection(
             prepared.request, request.filing.accession_number
         )
+        if projection.profile.profile_id == "us-gaap-nonfinancial-annual-v2":
+            instants = {
+                item.fact.instant
+                for item in projection.facts
+                if item.source.accession_number == outcome.accession_number
+                and item.fact.normalized_field == "total_assets"
+                and item.fact.instant is not None
+            } or {request.filing.report_period_end}
+            expected_equity.extend(
+                prove_balance_sheet_equity(
+                    validation.original, instant=instant, cutoff_at=projection.cutoff_at
+                )
+                for instant in sorted(instants)
+            )
         require_registered_primary_statement_scope(
             validation.original, structural=structural_selection
         )
@@ -504,6 +561,13 @@ def _verify_statement_release_membership(
                     "statement value evidence differs from released canonical facts and source mapping",
                 )
             used_mappings[mapping.decision_id] = sha256_digest(mapping)
+    if tuple(sorted(projection.equity_evidence, key=sha256_digest)) != tuple(
+        sorted(expected_equity, key=sha256_digest)
+    ):
+        raise DataReleaseError(
+            "STATEMENT_EQUITY_EVIDENCE_MISMATCH",
+            "statement equity composition must reproduce the exact retained original and policy",
+        )
     if used_snapshots != set(snapshot_refs) or used_mappings != {
         ref.mapping_id: ref.mapping_digest for ref in manifest.mapping_refs
     }:

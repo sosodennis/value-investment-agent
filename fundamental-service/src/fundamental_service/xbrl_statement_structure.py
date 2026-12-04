@@ -9,6 +9,7 @@ from typing import Literal
 
 from arelle import XbrlConst
 from arelle.ModelDtsObject import ModelConcept
+from arelle.ModelObject import ModelObject
 from arelle.ModelXbrl import ModelXbrl
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -66,6 +67,37 @@ class XbrlFactOccurrenceV1(StructureModel):
     hidden: bool
 
 
+class XbrlStatementCellV1(StructureModel):
+    cell_path: str
+    column_index: int
+    colspan: int
+    rowspan: int
+    text: str
+    unmapped_text: tuple[tuple[str, str], ...]
+    fact_digests: tuple[str, ...]
+    nil_fact_digests: tuple[str, ...]
+    hidden: bool
+    nested_table: bool
+
+
+class XbrlStatementRowV1(StructureModel):
+    document_name: str
+    document_hash: str
+    table_path: str
+    row_path: str
+    row_index: int
+    cells: tuple[XbrlStatementCellV1, ...]
+
+
+class XbrlStatementSurfaceV1(StructureModel):
+    protocol: Literal["inline-statement-surface-v1"] = "inline-statement-surface-v1"
+    parser_input_hash: str
+    rows: tuple[XbrlStatementRowV1, ...]
+    nil_fact_digests: tuple[str, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+
+
 class XbrlStatementStructureV1(StructureModel):
     protocol: Literal["arelle-statement-structure-v1"] = "arelle-statement-structure-v1"
     parser_input_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
@@ -73,10 +105,153 @@ class XbrlStatementStructureV1(StructureModel):
     roles: tuple[XbrlStatementRoleV1, ...]
     concepts: tuple[XbrlStatementConceptV1, ...]
     occurrences: tuple[XbrlFactOccurrenceV1, ...]
+    surface_evidence: XbrlStatementSurfaceV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @property
     def digest(self) -> str:
         return sha256_digest(self)
+
+
+def _hidden(element: ModelObject) -> bool:
+    return any(
+        getattr(item, "localName", None) == "hidden"
+        or item.get("hidden") is not None
+        or "display:none" in "".join(item.get("style", "").lower().split())
+        or "visibility:hidden" in "".join(item.get("style", "").lower().split())
+        for item in (element, *element.iterancestors())
+    )
+
+
+def _statement_surface(
+    model: ModelXbrl,
+    fact_digests: dict[int, str],
+    parser_input_hash: str,
+    hashes: dict[str, str],
+) -> XbrlStatementSurfaceV1:
+    facts = {
+        fact: fact_digests[fact.objectIndex]
+        for fact in model.facts
+        if fact.objectIndex in fact_digests
+    }
+    tables = {
+        (fact.modelDocument.filepath, table.getroottree().getpath(table)): table
+        for fact in facts
+        if (
+            table := next(
+                (item for item in fact.iterancestors() if item.localName == "table"),
+                None,
+            )
+        )
+        is not None
+    }
+    rows: list[XbrlStatementRowV1] = []
+    total_cells = total_text = 0
+    for (filename, table_path), table in sorted(tables.items()):
+        for row_index, row in enumerate(
+            item
+            for item in table.iter()
+            if getattr(item, "localName", None) == "tr"
+            and next(
+                (
+                    parent
+                    for parent in item.iterancestors()
+                    if parent.localName == "table"
+                ),
+                None,
+            )
+            is table
+        ):
+            tree = row.getroottree()
+            cells = []
+            column = 0
+            for cell in row:
+                if getattr(cell, "localName", None) not in {"td", "th"}:
+                    continue
+                colspan, rowspan = (
+                    int(cell.get("colspan", "1")),
+                    int(cell.get("rowspan", "1")),
+                )
+                if not 1 <= colspan <= 1000 or not 1 <= rowspan <= 1000:
+                    raise ValueError("statement surface has invalid cell spans")
+                elements = tuple(cell.iter())
+                contained = tuple(item for item in elements if item in facts)
+                unmapped = []
+                for element in elements:
+                    if not any(
+                        item in facts for item in (element, *element.iterancestors())
+                    ):
+                        text = " ".join((element.text or "").split())
+                        if text:
+                            unmapped.append((tree.getpath(element) + "/text()", text))
+                    parent = element.getparent()
+                    if element is not cell and not any(
+                        item in facts for item in (parent, *parent.iterancestors())
+                    ):
+                        text = " ".join((element.tail or "").split())
+                        if text:
+                            unmapped.append((tree.getpath(element) + "/tail()", text))
+                text = " ".join(" ".join(cell.itertext()).split())
+                total_cells += 1
+                total_text += len(text)
+                if total_cells > 200_000 or total_text > 16_000_000:
+                    raise ValueError("statement surface exceeds source evidence limit")
+                cells.append(
+                    XbrlStatementCellV1(
+                        cell_path=tree.getpath(cell),
+                        column_index=column,
+                        colspan=colspan,
+                        rowspan=rowspan,
+                        text=text,
+                        unmapped_text=tuple(unmapped),
+                        fact_digests=tuple(sorted({facts[item] for item in contained})),
+                        nil_fact_digests=tuple(
+                            sorted(
+                                {
+                                    facts[item]
+                                    for item in contained
+                                    if item.get(
+                                        "{http://www.w3.org/2001/XMLSchema-instance}nil"
+                                    )
+                                    in {"true", "1"}
+                                }
+                            )
+                        ),
+                        hidden=_hidden(cell),
+                        nested_table=any(
+                            getattr(item, "localName", None) == "table"
+                            for item in elements
+                        ),
+                    )
+                )
+                column += colspan
+            if len(rows) >= 50_000:
+                raise ValueError("statement surface exceeds row limit")
+            rows.append(
+                XbrlStatementRowV1(
+                    document_name=Path(filename).name,
+                    document_hash=hashes[filename],
+                    table_path=table_path,
+                    row_path=tree.getpath(row),
+                    row_index=row_index,
+                    cells=tuple(cells),
+                )
+            )
+    return XbrlStatementSurfaceV1(
+        parser_input_hash=parser_input_hash,
+        rows=tuple(rows),
+        nil_fact_digests=tuple(
+            sorted(
+                {
+                    digest
+                    for fact, digest in facts.items()
+                    if fact.get("{http://www.w3.org/2001/XMLSchema-instance}nil")
+                    in {"true", "1"}
+                }
+            )
+        ),
+    )
 
 
 def extract_statement_structure(
@@ -115,6 +290,7 @@ def extract_statement_structure(
     for arcrole in (
         XbrlConst.parentChild,
         XbrlConst.summationItem,
+        XbrlConst.summationItem11,
         XbrlConst.all,
         XbrlConst.notAll,
         XbrlConst.dimensionDomain,
@@ -230,4 +406,7 @@ def extract_statement_structure(
         ),
         concepts=tuple(concepts[key] for key in sorted(concepts)),
         occurrences=tuple(sorted(occurrences, key=sha256_digest)),
+        surface_evidence=_statement_surface(
+            model, fact_digests, parser_input_hash, hashes
+        ),
     )

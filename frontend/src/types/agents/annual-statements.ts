@@ -1,4 +1,5 @@
 import type { components } from '@/types/generated/api-contract';
+import { parseStatementEquityEvidence } from './statement-equity';
 import { parseFundamentalCanonicalFact } from './fundamental-service-facts';
 import { object, text, nonEmpty, boolean, integer, nullValue, optional, literal, union, array, dictionary, json, decimal, digest, date, timestamp, type Parser } from './fundamental-parser-primitives';
 
@@ -35,11 +36,11 @@ const parseStatementRowDefinitionV1 = object<Contracts['StatementRowDefinitionV1
 });
 
 const parseStatementProfileV1 = object<Contracts['StatementProfileV1']>({
-    profile_id: constant("us-gaap-nonfinancial-annual-v1"),
+    profile_id: literal("us-gaap-nonfinancial-annual-v1", "us-gaap-nonfinancial-annual-v2"),
     contract_version: constant("fundamental.annual-statements.v1"),
     rows: array(parseStatementRowDefinitionV1),
     selection_policy: constant("canonical-pit-exact-row-key-v1"),
-    reconciliation_policy: constant("reported-decimals-half-unit-sum-v1"),
+    reconciliation_policy: literal("reported-decimals-half-unit-sum-v1", "source-equity-partition-reported-decimals-v2"),
     comparability_policy: constant("actual-annual-periods-no-annualization-v1"),
     executable_digest: digest,
     history_coverage_target: constant(5),
@@ -242,7 +243,8 @@ const parseStatementReconciliationV1 = object<Contracts['StatementReconciliation
     difference: union(decimal, nullValue),
     tolerance: union(decimal, nullValue),
     issue_codes: array(text),
-    policy_version: constant("reported-decimals-half-unit-sum-v1"),
+    policy_version: literal("reported-decimals-half-unit-sum-v1", "source-equity-partition-reported-decimals-v2"),
+    equity_evidence: optional(union(parseStatementEquityEvidence, nullValue)),
 });
 
 const parseAnnualStatementsV1 = object<Contracts['AnnualStatementsV1']>({
@@ -270,6 +272,11 @@ const parseAnnualStatementsReadResponseV1 = object<Contracts['AnnualStatementsRe
 export function parseAnnualStatements(value: unknown, context = 'annual statements'): AnnualStatements {
     const parsed = parseAnnualStatementsReadResponseV1(value, context);
     const statement = parsed.statements;
+    const profile = statement.profile;
+    const expectedPolicy = profile.profile_id === 'us-gaap-nonfinancial-annual-v1'
+        ? 'reported-decimals-half-unit-sum-v1'
+        : 'source-equity-partition-reported-decimals-v2';
+    if (profile.reconciliation_policy !== expectedPolicy) throw new TypeError(`${context} has a mismatched statement profile policy.`);
     const candidateIds = new Set(statement.candidate_evidence.map((item) => item.fact.fact_id));
     const cellIds = new Set<string>();
     const statementKinds = new Set<string>();

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
+from typing import Literal
 
 from .serialization import sha256_digest
 from .statement_contracts import StatementProfileV1, StatementRowDefinitionV1
@@ -214,19 +215,32 @@ def statement_executable_digest() -> str:
         "facts.py",
         "xbrl_precision.py",
         "numerical_policy.py",
+        "statement_equity.py",
+        "statement_equity_contracts.py",
+        "xbrl_statement_structure.py",
     )
     return sha256_digest(
         {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
     )
 
 
-def annual_statement_profile(*, executable_digest: str) -> StatementProfileV1:
+def annual_statement_profile(
+    *,
+    executable_digest: str,
+    profile_id: Literal[
+        "us-gaap-nonfinancial-annual-v1", "us-gaap-nonfinancial-annual-v2"
+    ] = "us-gaap-nonfinancial-annual-v2",
+) -> StatementProfileV1:
     return StatementProfileV1(
-        profile_id="us-gaap-nonfinancial-annual-v1",
+        profile_id=profile_id,
         contract_version="fundamental.annual-statements.v1",
         rows=_ROWS,
         selection_policy="canonical-pit-exact-row-key-v1",
-        reconciliation_policy="reported-decimals-half-unit-sum-v1",
+        reconciliation_policy=(
+            "reported-decimals-half-unit-sum-v1"
+            if profile_id.endswith("-v1")
+            else "source-equity-partition-reported-decimals-v2"
+        ),
         comparability_policy="actual-annual-periods-no-annualization-v1",
         executable_digest=executable_digest,
     )

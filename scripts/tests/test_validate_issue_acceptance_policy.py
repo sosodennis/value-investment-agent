@@ -11,13 +11,15 @@ import validate_issue_acceptance_policy as policy
 from validate_acceptance_manifest import (
     ANNUAL_ADMISSION_CHECKS,
     ANNUAL_ADMISSION_PROFILE,
+    EQUITY_RECONCILIATION_CHECKS,
+    EQUITY_RECONCILIATION_PROFILE,
 )
 from test_validate_acceptance_manifest import _manifest, service_manifest
 
 
-def install(monkeypatch, tmp_path, manifest, *, draft=True, body=""):
+def install(monkeypatch, tmp_path, manifest, *, draft=True, body="", issue=602):
     monkeypatch.chdir(tmp_path)
-    branch = "codex/issue-602-automatic-admission"
+    branch = f"codex/issue-{issue}-acceptance"
     monkeypatch.setenv("GITHUB_HEAD_REF", branch)
     monkeypatch.setenv("GITHUB_SHA", "1" * 40)
     event = tmp_path / "event.json"
@@ -25,7 +27,7 @@ def install(monkeypatch, tmp_path, manifest, *, draft=True, body=""):
     monkeypatch.setenv("GITHUB_EVENT_PATH", str(event))
     if manifest is not None:
         manifest["branch"] = branch
-        path = tmp_path / "docs/acceptance/issue-602-runtime.json"
+        path = tmp_path / f"docs/acceptance/issue-{issue}-runtime.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(manifest))
 
@@ -92,4 +94,52 @@ def test_verified_annual_issue_requires_complete_evidence(monkeypatch, tmp_path)
         c for c in manifest["checks"] if c["name"] != "new_year_holdout"
     ]
     install(monkeypatch, tmp_path, manifest, draft=False, body="Closes #602")
+    assert policy.main() == 1
+
+
+def test_equity_issue_actual_ci_route_requires_its_complete_service_evidence(
+    monkeypatch, tmp_path
+):
+    manifest = annual_manifest(verified=True)
+    manifest.update(issue=613, acceptance_profile=EQUITY_RECONCILIATION_PROFILE)
+    template = manifest["checks"][0]
+    manifest["checks"] = [
+        {**template, "name": name} for name in EQUITY_RECONCILIATION_CHECKS
+    ]
+    monkeypatch.setattr(policy, "_verified_commit_errors", lambda *args: [])
+    install(monkeypatch, tmp_path, manifest, issue=613, draft=False, body="Closes #613")
+    assert policy.main() == 0
+    manifest["checks"] = [
+        check
+        for check in manifest["checks"]
+        if check["name"] != "equity_scope_and_refusals"
+    ]
+    install(monkeypatch, tmp_path, manifest, issue=613, draft=False, body="Closes #613")
+    assert policy.main() == 1
+    manifest = _manifest()
+    manifest.update(issue=613, status="VERIFIED", blockers=[])
+    install(monkeypatch, tmp_path, manifest, issue=613, draft=False, body="Closes #613")
+    assert policy.main() == 1
+
+
+def test_equity_holdout_accepts_user_defined_unseen_issuer_or_year_only(
+    monkeypatch, tmp_path
+):
+    assert "unseen_issuer_holdout" in ANNUAL_ADMISSION_CHECKS
+    assert "unseen_issuer_or_year_holdout" in EQUITY_RECONCILIATION_CHECKS
+    manifest = annual_manifest(verified=True)
+    manifest.update(issue=613, acceptance_profile=EQUITY_RECONCILIATION_PROFILE)
+    template = manifest["checks"][0]
+    manifest["checks"] = [
+        {**template, "name": name} for name in EQUITY_RECONCILIATION_CHECKS
+    ]
+    monkeypatch.setattr(policy, "_verified_commit_errors", lambda *args: [])
+    install(monkeypatch, tmp_path, manifest, issue=613, draft=False, body="Closes #613")
+    assert policy.main() == 0
+    manifest["checks"] = [
+        check
+        for check in manifest["checks"]
+        if check["name"] != "unseen_issuer_or_year_holdout"
+    ]
+    install(monkeypatch, tmp_path, manifest, issue=613, draft=False, body="Closes #613")
     assert policy.main() == 1

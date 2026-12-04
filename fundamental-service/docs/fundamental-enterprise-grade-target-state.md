@@ -347,6 +347,24 @@ The accounting layer must reconcile at least these relationships where the filin
 - diluted shares reconcile to basic shares, options, restricted units, convertibles, and other dilutive instruments;
 - segment totals reconcile to consolidated totals when the filing reports a complete segment set.
 
+Annual statement profile `us-gaap-nonfinancial-annual-v2` preserves `total_equity`
+as parent shareholders' equity. Its `source-equity-partition-v1` evidence establishes
+the complete, disjoint reported balance-sheet relation, including permanent
+noncontrolling interests and temporary equity where the original reports them.
+An inclusive permanent-equity subtotal excludes temporary equity and cannot be
+added again with an included NCI component. Missing or ambiguous scope refuses
+the balance check. Reported absence is source-coverage evidence, never a numeric
+zero inferred from an unreported concept or a residual.
+
+The statement accounting owner combines exact source identities, a complete
+visible amount-cell census, supported taxonomy definitions, and compatible
+presentation/calculation relationships. Explicit nil disclosure references remain
+distinct from missing monetary inputs. Publication reproduces this evidence from
+the original. Supplemental source observations do not become generic valuation
+facts or change the parent-equity health denominator. The existing reported
+half-unit precision rule still determines rounding tolerance. Historical v1
+publications retain their original interpretation and saved bytes.
+
 An unreconciled relationship is not automatically a failure. The artifact must state whether the difference is a known presentation issue, an extension mapping issue, a unit mismatch, a rounding tolerance, or an unresolved block.
 
 ## 11. Model applicability and selection

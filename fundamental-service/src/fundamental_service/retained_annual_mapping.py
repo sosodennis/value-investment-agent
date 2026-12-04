@@ -20,8 +20,11 @@ from .serialization import sha256_digest
 from .statement_contracts import StatementProfileV1
 
 _CERTIFICATE_SHA256 = "78c4c01d6839245905bc2b4fe4f344254b36712ac784e4408eb957f89d3802f8"
-_EXECUTION_QUALIFICATION_SHA256 = (
+_PRIOR_EXECUTION_QUALIFICATION_SHA256 = (
     "c75076e004cd44cc83df2cbdd8823886dd780f31d861968626b440a8b0605711"
+)
+_EXECUTION_QUALIFICATION_SHA256 = (
+    "f886119362844f0e5a9bcd6dad2c80fb8177f207484510f9687f50e8bfbb15e8"
 )
 _APPROVED = object()
 
@@ -46,7 +49,9 @@ class RetainedAnnualExecutionQualificationV1(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     protocol: Literal["retained-annual-execution-qualification.v1"]
-    qualification_id: Literal["issue602-original31b-execution-v1"]
+    qualification_id: Literal[
+        "issue602-original31b-execution-v1", "issue613-original31b-execution-v1"
+    ]
     original_certificate_sha256: str
     executing_sources: dict[str, str]
     executing_closure_digest: str
@@ -169,7 +174,13 @@ def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
     ):
         raise _unavailable()
     execution_path = path.with_name("retained-annual-mapping-31b-execution-602.json")
-    execution_raw = execution_path.read_bytes()
+    prior_raw = execution_path.read_bytes()
+    if hashlib.sha256(prior_raw).hexdigest() != _PRIOR_EXECUTION_QUALIFICATION_SHA256:
+        raise _unavailable()
+    prior = RetainedAnnualExecutionQualificationV1.model_validate_json(prior_raw)
+    execution_raw = path.with_name(
+        "retained-annual-mapping-31b-execution-613.json"
+    ).read_bytes()
     if hashlib.sha256(execution_raw).hexdigest() != _EXECUTION_QUALIFICATION_SHA256:
         raise _unavailable()
     execution = RetainedAnnualExecutionQualificationV1.model_validate_json(
@@ -177,6 +188,10 @@ def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
     )
     if (
         execution.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or prior.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or prior.qualification_id != "issue602-original31b-execution-v1"
+        or execution.qualification_id != "issue613-original31b-execution-v1"
+        or not set(prior.executing_sources) <= set(execution.executing_sources)
         or not set(certificate.executing_sources) <= set(execution.executing_sources)
         or sha256_digest(execution.executing_sources)
         != execution.executing_closure_digest

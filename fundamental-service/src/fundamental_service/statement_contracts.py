@@ -18,6 +18,7 @@ from .contracts import (
 from .data_releases import ArtifactRefV1, ReleaseModel
 from .facts import CanonicalMappingV1
 from .serialization import sha256_digest
+from .statement_equity_contracts import StatementEquityEvidenceV1
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 StatementKind = Literal["income_statement", "balance_sheet", "cash_flow"]
@@ -134,11 +135,16 @@ class StatementRowDefinitionV1(ReleaseModel):
 
 
 class StatementProfileV1(ReleaseModel):
-    profile_id: Literal["us-gaap-nonfinancial-annual-v1"]
+    profile_id: Literal[
+        "us-gaap-nonfinancial-annual-v1", "us-gaap-nonfinancial-annual-v2"
+    ]
     contract_version: Literal["fundamental.annual-statements.v1"]
     rows: tuple[StatementRowDefinitionV1, ...]
     selection_policy: Literal["canonical-pit-exact-row-key-v1"]
-    reconciliation_policy: Literal["reported-decimals-half-unit-sum-v1"]
+    reconciliation_policy: Literal[
+        "reported-decimals-half-unit-sum-v1",
+        "source-equity-partition-reported-decimals-v2",
+    ]
     comparability_policy: Literal["actual-annual-periods-no-annualization-v1"]
     executable_digest: Digest
     history_coverage_target: Literal[5] = 5
@@ -249,6 +255,9 @@ class StatementProjectionInputV1(ReleaseModel):
     source_outcomes: tuple[StatementSourceOutcomeV1, ...] = Field(min_length=1)
     facts: tuple[StatementFactEvidenceV1, ...]
     missing_evidence: tuple[StatementMissingEvidenceV1, ...] = ()
+    equity_evidence: tuple[StatementEquityEvidenceV1, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
     @model_validator(mode="after")
     def coverage_and_sources_are_exact(self) -> StatementProjectionInputV1:
@@ -300,6 +309,23 @@ class StatementProjectionInputV1(ReleaseModel):
         missing_keys = [(item.row_id, item.period_id) for item in self.missing_evidence]
         if len(set(missing_keys)) != len(missing_keys):
             raise ValueError("STATEMENT_MISSING_EVIDENCE_DUPLICATE")
+        equity_keys = [
+            (item.source.accession_number, item.source.instant)
+            for item in self.equity_evidence
+        ]
+        if len(equity_keys) != len(set(equity_keys)):
+            raise ValueError("STATEMENT_EQUITY_EVIDENCE_DUPLICATE")
+        for item in self.equity_evidence:
+            source = sources.get(item.source.accession_number)
+            if (
+                source is None
+                or not isinstance(source, StatementAvailableSourceV1)
+                or item.source.issuer_id != self.scope.issuer_id
+                or item.source.cutoff_at != self.cutoff_at
+                or item.source.available_at != source.available_at
+                or item.source.instant > source.report_period_end
+            ):
+                raise ValueError("STATEMENT_EQUITY_SOURCE_IDENTITY_MISMATCH")
         return self
 
     @property
@@ -418,7 +444,13 @@ class StatementReconciliationV1(ReleaseModel):
     difference: Decimal | None
     tolerance: Decimal | None
     issue_codes: tuple[str, ...]
-    policy_version: Literal["reported-decimals-half-unit-sum-v1"]
+    policy_version: Literal[
+        "reported-decimals-half-unit-sum-v1",
+        "source-equity-partition-reported-decimals-v2",
+    ]
+    equity_evidence: StatementEquityEvidenceV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class StatementCoverageV1(ReleaseModel):
