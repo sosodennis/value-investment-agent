@@ -1041,3 +1041,42 @@ admission, validate financial completeness, allocate award compensation, infer
 absent claims, or turn a missing observation into zero. An observation and a
 refused alternative may coexist. Financial sufficiency and exact or conditional
 model eligibility remain with the accounting, capital, dilution and model owners.
+
+### Statement equity partitions
+
+Annual profile v2 keeps the parent `StockholdersEquity` row and establishes a
+separate `source-equity-partition-v1` balance-sheet composition. This evidence
+belongs to statement accounting, not the registered NVE capital-claims rule.
+The source owner requires exact originals, namespaces, issuer/instant/USD scope,
+reported precision, visible amount-column coverage, presentation membership and
+compatible calculation paths. Selected parent, permanent NCI and temporary
+claims form a disjoint reported partition. Inclusive subtotals corroborate their
+components and are never additional summands.
+
+Official FASB schema/documentation pairs for2020–2026 were independently checked.
+The exact namespace is date-suffixed for2020/2021 and unsuffixed for2022–2026.
+[2022 schema](https://xbrl.fasb.org/us-gaap/2022/elts/us-gaap-2022.xsd)
+SHA256 is`e8c6b324f1b6f463eddee9d21f9e3daf13103165e8cc3ee107b4cec4d38f9693`.
+[2025 documentation](https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-doc-2025.xml)
+defines parent equity excluding NCI and temporary equity, inclusive permanent
+equity excluding temporary equity, total temporary carrying amount including
+parent and NCI, and temporary carrying amount attributable to parent.
+The other reviewed years retain those inclusion boundaries.
+
+`MinorityInterest` expressly excludes temporary equity in2023–2026. Earlier
+wording does not state that exclusion, so the older namespace requires a
+source-reported inclusive permanent-equity subtotal and its relationship to the
+NCI observation. `NonredeemableNoncontrollingInterest` and `MinorityInterest`
+are alternative NCI scopes, not automatically disjoint claims.
+Redeemable-NCI taxonomy documentation describes carrying amount and redemption
+rights; it does not alone establish an issuer's temporary-equity classification
+or absence of other temporary classes. The complete original partition and
+source placement must also support that inclusion.
+
+`CommitmentsAndContingencies` is a balance-sheet caption. Only an explicit nil
+source fact and a corresponding primary disclosure row with no monetary amount
+can be excluded as non-additive. It remains null. A blank ordinary component,
+missing precision, unknown frontier, untagged monetary cell, overlapping scope,
+wrong identity or conflicting observation refuses. Source absence is recorded
+without constructing a zero observation. Material residuals retain the existing
+reported half-unit precision gate.

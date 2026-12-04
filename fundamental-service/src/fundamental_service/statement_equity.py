@@ -513,6 +513,26 @@ def prove_balance_sheet_equity(
                         ),
                     )
                 )
+        if (
+            namespace
+            in {
+                "http://fasb.org/us-gaap/2020-01-31",
+                "http://fasb.org/us-gaap/2021-01-31",
+                "http://fasb.org/us-gaap/2022",
+            }
+            and "us-gaap:MinorityInterest" in selected
+        ):
+            inclusive = "us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"
+            if inclusive not in selected or not any(
+                edge.from_concept == inclusive
+                and edge.to_concept == "us-gaap:MinorityInterest"
+                and edge.from_namespace == namespace
+                and edge.to_namespace == namespace
+                and edge.arcrole in _CALC
+                and edge.weight == 1
+                for edge in structure.relationships
+            ):
+                raise _Unproved("STATEMENT_EQUITY_PERMANENT_NCI_SCOPE_UNPROVEN")
         return StatementEquityProvedV1(
             source=source,
             role_uri=role,
