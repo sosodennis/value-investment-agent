@@ -5,7 +5,7 @@
   "issue": 602,
   "status": "BLOCKED",
   "branch": "codex/issue-602-automatic-admission",
-  "commit": "0493e9a6cd25b5f88e38f253b36d92bcc70f2f9f",
+  "commit": "8f2f4f1368b1376318c069598322c919dd719823",
   "sec_identity_required": true,
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-602-automatic-admission/value-investment-agent",
@@ -14,14 +14,15 @@
       "compose_files": [
         "compose/verification/docker-compose.issue280-operations.yml",
         "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+        "compose/verification/docker-compose.parser-actions.yml",
         "/tmp/issue602/runtime/overlay.yml"
       ],
       "env_file": "/tmp/issue602/runtime/compose.env",
-      "env_file_sha256": "8f3820f3303273d8ae8743dd9db665b418dad7022f330cd4f1dc6775729535b1",
+      "env_file_sha256": "3504a1fa2f7441b891fa78e6852c33bc787e00ca90b9bb10a5ecda5e95062933",
       "env_files": [
         {
           "path": "/tmp/issue602/runtime/compose.env",
-          "sha256": "8f3820f3303273d8ae8743dd9db665b418dad7022f330cd4f1dc6775729535b1"
+          "sha256": "3504a1fa2f7441b891fa78e6852c33bc787e00ca90b9bb10a5ecda5e95062933"
         }
       ],
       "service": "fundamental-service",
@@ -54,7 +55,8 @@
       ],
       "volumes": [
         "value-investment-agent-602-automatic-admission_fundamental-postgres-data",
-        "value-investment-agent-602-automatic-admission_fundamental-service-data"
+        "value-investment-agent-602-automatic-admission_fundamental-service-data",
+        "value-investment-agent-602-automatic-admission_fundamental-parser-scratch"
       ],
       "resource_ownership": {
         "networks": {},
