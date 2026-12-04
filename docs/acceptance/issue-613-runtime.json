@@ -5,7 +5,7 @@
   "issue": 613,
   "status": "WIP",
   "branch": "codex/issue-613-equity-reconciliation",
-  "commit": "495ee82d5a3e7eb1978ec9c4565bbf6ef4366cd3",
+  "commit": "dfd8595b10fbe08fdb091586f98ca3c1b386e017",
   "sec_identity_required": true,
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-613-equity-reconciliation/value-investment-agent",
@@ -15,7 +15,7 @@
         "compose/verification/docker-compose.issue280-operations.yml",
         "compose/verification/docker-compose.issue312-sec-ingestion.yml",
         "compose/verification/docker-compose.parser-actions.yml",
-        "/Users/denniswong/.codex/issue-evidence/613/runtime/overlay-57.yml"
+        "/Users/denniswong/.codex/issue-evidence/613/runtime/overlay-dfd.yml"
       ],
       "env_file": "/Users/denniswong/.codex/issue-evidence/613/runtime/compose.env",
       "env_file_sha256": "cb0531f0915f7238f0c82051752a0198b5ed612a7c62750bf746ae7de7e99573",
@@ -30,11 +30,11 @@
       "container_port": 8080,
       "published_host": "127.0.0.1",
       "published_port": 26112,
-      "image_id": "sha256:089a90d6e9cc571f6a0615a2b046bc5c07891744221a383b572e955bc0cf70f0",
+      "image_id": "sha256:cf274e0827fd50d605182782d70866f3d5c53e0d46137ff47ea0bd3698cd99e1",
       "source": {
         "repository_path": "fundamental-service/src/fundamental_service",
         "container_path": "/app/src/fundamental_service",
-        "sha256": "1908fb6f03fc8a8d77106d73d6451d6f06cb27216a30b4a2918f8b5b195fb0a3",
+        "sha256": "bdf5d00dab3bd91dd2f8de6e9a5274367dbd578dd7dd2c739d3bb1aca8a73c80",
         "file_count": 273
       },
       "runtime_pins": {
@@ -184,5 +184,5 @@
     }
   ],
   "blockers": [],
-  "next_step": "Finish frozen financial57 installed holdout/repeat and full suite; final495 adds frontend decoder only, service source bytes identical. Live workspace read/render/reload passed in separate owned app tuple."
+  "next_step": "Run installed candidate publications and source oracle comparison; qualify affected historical execution and complete final review/checks before VERIFIED."
 }
