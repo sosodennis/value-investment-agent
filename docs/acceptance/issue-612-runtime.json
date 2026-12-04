@@ -1,0 +1,212 @@
+{
+  "schema_version": 2,
+  "acceptance_scope": "fundamental-service",
+  "acceptance_profile": "statement-cash-reconciliation-v1",
+  "issue": 612,
+  "status": "WIP",
+  "branch": "codex/issue-612-cash-basis",
+  "commit": "d43a38f9641c3f9d0f7c7499bd79337a0c6d0b42",
+  "sec_identity_required": true,
+  "runtime": {
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-612-cash-basis/value-investment-agent",
+    "fundamental": {
+      "compose_project": "value-investment-agent-612-cash-basis",
+      "compose_files": [
+        "compose/verification/docker-compose.issue280-operations.yml",
+        "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+        "compose/verification/docker-compose.parser-actions.yml",
+        "/Users/denniswong/.codex/issue-evidence/612/runtime/overlay.yml"
+      ],
+      "env_file": "/Users/denniswong/.codex/issue-evidence/612/runtime/compose.env",
+      "env_file_sha256": "a362b6c5eedb1aa5a314fc12202832db04f64c499224ea2afc84221c9565bf92",
+      "env_files": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/612/runtime/compose.env",
+          "sha256": "a362b6c5eedb1aa5a314fc12202832db04f64c499224ea2afc84221c9565bf92"
+        }
+      ],
+      "service": "fundamental-service",
+      "url": "http://127.0.0.1:26412",
+      "container_port": 8080,
+      "published_host": "127.0.0.1",
+      "published_port": 26412,
+      "image_id": "sha256:569b9e0c92792d9c03ec24df6a6d7f620201b0515fd13d0d32cc250c41e477ea",
+      "source": {
+        "repository_path": "fundamental-service/src/fundamental_service",
+        "container_path": "/app/src/fundamental_service",
+        "sha256": "49e351303c9a0758e482338f5a9e63b4a69924a34848b58fed91dea52d795537",
+        "file_count": 275
+      },
+      "runtime_pins": {
+        "python": "3.12.16",
+        "arelle-release": "2.47.4",
+        "pydantic": "2.14.2"
+      },
+      "dependencies": [
+        {
+          "service": "fundamental-postgres",
+          "published_host": "127.0.0.1",
+          "published_port": 26413,
+          "container_port": 5432
+        },
+        {
+          "service": "fundamental-postgres-tracking-off",
+          "published_host": "127.0.0.1",
+          "published_port": 26414,
+          "container_port": 5432
+        }
+      ],
+      "networks": [
+        "value-investment-agent-612-cash-basis_default"
+      ],
+      "volumes": [
+        "value-investment-agent-612-cash-basis_fundamental-parser-scratch",
+        "value-investment-agent-612-cash-basis_fundamental-service-data",
+        "value-investment-agent-612-cash-basis_fundamental-postgres-data",
+        "value-investment-agent-612-cash-basis_fundamental-test-off-data"
+      ],
+      "resource_ownership": {
+        "networks": {},
+        "volumes": {}
+      }
+    }
+  },
+  "readiness": {
+    "status": "ready",
+    "contract_version": "internal.v1",
+    "capabilities": {
+      "identity_resolution_configured": true
+    }
+  },
+  "checks": [
+    {
+      "name": "apple_microsoft_controls",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "architecture",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "cash_scope_and_refusals",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "cost_and_uncertainty",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "deterministic_repeat",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "diff",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "downstream_contract",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "empty_store_publication",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "format",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "full_service_suite",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "historical_replay",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "immutable_historical_evidence",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "immutable_read",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "mapping_and_machine_authority",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "original_decimal_oracle",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "release_canary_and_challenger",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "required_input_comparator",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "restart_restore",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "review",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "ruff",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "service_acceptance",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "source_identity",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "strict_validation",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "types",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    },
+    {
+      "name": "unseen_issuer_or_year_holdout",
+      "status": "not_run",
+      "command": "Pending exact installed source-bound cash acceptance"
+    }
+  ],
+  "blockers": [
+    "Linked #628 remains open until installed source reproduction and acceptance pass."
+  ],
+  "next_step": "Complete five installed original publications, sealed issuer holdout, authenticated workspace, denied-entrypoint repeats/reads, restart/restore and final independent acceptance review."
+}
