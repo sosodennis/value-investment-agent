@@ -6671,7 +6671,7 @@ export interface components {
             /** Edition Id */
             edition_id: string;
             /** Fiscal Manifest Digest */
-            fiscal_manifest_digest: string;
+            fiscal_manifest_digest?: string | null;
             /**
              * Frequencies
              * @default [
@@ -6681,6 +6681,8 @@ export interface components {
              *     ]
              */
             frequencies: [
+                "annual"
+            ] | [
                 "annual",
                 "quarter",
                 "ttm"

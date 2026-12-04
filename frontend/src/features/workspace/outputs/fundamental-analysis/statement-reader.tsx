@@ -129,6 +129,7 @@ function StatementReaderSession({ threadId, ticker, onSelectEvidence, onEvidence
         : fiscalReport?.columns.map((column) => ({ id: column.id, label: column.quarters.map((quarter) => quarter.period.kind === 'instant' ? `As of ${quarter.period.instant}` : `${quarter.period.start} to ${quarter.period.end}`).join(' · ') })) ?? [], [annualReport, fiscalReport]);
     const validPeriod = saved?.period && periods.some((period) => period.id === saved.period) ? saved.period : null;
     const frequency = selectedEdition !== null || !saved ? draftFrequency : operation.kind === 'pending' ? operation.intent.frequency : saved.frequency;
+    const availableFrequencies = (selectedEdition !== null || !saved ? selected : data?.statement_read?.edition)?.frequencies;
 
     function cancelRead() { request.current?.abort(); request.current = null; artifact.retry(); setOperation({ kind: 'idle' }); }
     async function read(intent: StatementReadIntent, key: string, edition: StatementEdition) {
@@ -154,6 +155,7 @@ function StatementReaderSession({ threadId, ticker, onSelectEvidence, onEvidence
     }
     function changeFrequency(next: string) {
         if (!isFrequency(next)) return;
+        if (availableFrequencies && !availableFrequencies.some((available) => available === next)) return;
         if (selectedEdition !== null || !saved) { cancelRead(); setDraftFrequency(next); return; }
         if (!data?.statement_read) return;
         const intent: StatementReadIntent = { contract_version: 'workspace.statement-reader.v2', kind: 'saved_artifact', thread_id: saved.threadId, artifact_id: saved.reference.artifact_id, frequency: next };
@@ -162,7 +164,7 @@ function StatementReaderSession({ threadId, ticker, onSelectEvidence, onEvidence
     return <section aria-label="Financial statement reader" className="@container min-w-0 space-y-3">
         <div className="min-w-0 space-y-3 rounded-lg border bg-muted/10 p-3">
             <h2 tabIndex={-1} className="font-semibold">Read financial statements</h2>
-            <p className="text-xs text-muted-foreground">Choose a prepared edition, then read annual, quarterly or TTM statements. Saved frequency changes retain the original release pair and cutoff.</p>
+            <p className="text-xs text-muted-foreground">Choose a prepared edition, then read its available frequencies. Saved selections retain the published releases and cutoff.</p>
             <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
                     <PopoverTrigger asChild><Button type="button" role="combobox" aria-label="Statement company and edition" aria-expanded={pickerOpen} variant="outline" className="h-auto min-h-10 max-w-full justify-between whitespace-normal text-left">
@@ -170,7 +172,7 @@ function StatementReaderSession({ threadId, ticker, onSelectEvidence, onEvidence
                     </Button></PopoverTrigger>
                     <PopoverContent align="start" className="w-[min(28rem,calc(100vw-2rem))] p-0"><Command>
                         <CommandInput placeholder="Find company, CIK or edition" aria-label="Find statement edition" />
-                        <CommandList><CommandEmpty>No prepared editions found.</CommandEmpty>{catalog.data?.map((entry) => <CommandItem key={entry.edition_id} value={`${entry.company_name} ${entry.ticker} ${entry.scope.issuer_id} ${entry.label} ${entry.cutoff_at} ${entry.edition_id}`} onSelect={() => { cancelRead(); setSelectedEdition(entry.edition_id); setPickerOpen(false); }}>
+                        <CommandList><CommandEmpty>No prepared editions found.</CommandEmpty>{catalog.data?.map((entry) => <CommandItem key={entry.edition_id} value={`${entry.company_name} ${entry.ticker} ${entry.scope.issuer_id} ${entry.label} ${entry.cutoff_at} ${entry.edition_id}`} onSelect={() => { cancelRead(); setSelectedEdition(entry.edition_id); if (!entry.frequencies.some((available) => available === draftFrequency)) setDraftFrequency('annual'); setPickerOpen(false); }}>
                             <span className="min-w-0 [overflow-wrap:anywhere]">{entry.company_name} · {entry.ticker} · {entry.label}<span className="block text-xs text-muted-foreground">CIK {entry.scope.issuer_id} · cutoff {entry.cutoff_at}</span></span>
                         </CommandItem>)}</CommandList>
                     </Command></PopoverContent>
@@ -179,8 +181,9 @@ function StatementReaderSession({ threadId, ticker, onSelectEvidence, onEvidence
                 {selectedEdition !== null && saved && <Button type="button" variant="ghost" onClick={() => { cancelRead(); setSelectedEdition(null); }}>Return to saved version</Button>}
             </div>
             <RadioGroup aria-label="Statement frequency" value={frequency} onValueChange={changeFrequency} className="flex flex-wrap gap-3">
-                {FREQUENCIES.map(({ id, label }) => <label key={id} className="flex min-h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm"><RadioGroupItem value={id} disabled={saved !== null && selectedEdition === null && !data?.statement_read} />{label}</label>)}
+                {FREQUENCIES.map(({ id, label }) => <label key={id} className="flex min-h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm"><RadioGroupItem value={id} disabled={(saved !== null && selectedEdition === null && !data?.statement_read) || (availableFrequencies !== undefined && !availableFrequencies.some((available) => available === id))} />{label}</label>)}
             </RadioGroup>
+            {availableFrequencies?.length === 1 && <p className="text-xs text-muted-foreground">Quarterly and TTM statements have not been published for this edition.</p>}
             {selected && <p className="text-xs text-muted-foreground">Prepared cutoff · {selected.cutoff_at}</p>}
             {canShowSaved && data?.statement_read && <p className="text-xs text-muted-foreground">Saved edition · {data.statement_read.edition.label} · cutoff {data.statement_read.edition.cutoff_at}</p>}
             {catalog.isLoading && <p role="status" className="text-sm">Loading prepared editions…</p>}

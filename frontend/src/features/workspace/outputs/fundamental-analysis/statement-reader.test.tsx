@@ -22,6 +22,21 @@ function catalog(frequency: 'annual' | 'quarter' | 'ttm' = 'annual') {
 }
 
 describe('saved statement reader', () => {
+    it('reloads an annual-only edition and explains its unavailable frequencies', async () => {
+        openSaved('annual');
+        const envelope = statementEnvelope('annual');
+        envelope.data.statement_read.edition = { ...envelope.data.statement_read.edition, fiscal_manifest_digest: null, frequencies: ['annual'] };
+        const fetch = vi.fn().mockResolvedValue(json(envelope));
+        vi.stubGlobal('fetch', fetch);
+        render(reader());
+        await screen.findByText('Quarterly and TTM statements have not been published for this edition.');
+        expect(screen.getByRole('radio', { name: 'Annual' }).hasAttribute('disabled')).toBe(false);
+        expect(screen.getByRole('radio', { name: 'Quarterly' }).hasAttribute('disabled')).toBe(true);
+        expect(screen.getByRole('radio', { name: 'TTM' }).hasAttribute('disabled')).toBe(true);
+        fireEvent.click(screen.getByRole('radio', { name: 'Quarterly' }));
+        expect(fetch).toHaveBeenCalledTimes(1);
+    });
+
     it('reloads an exact fiscal artifact with a fresh current-access GET and no catalog or workflow request', async () => {
         openSaved('quarter');
         const fetch = vi.fn().mockResolvedValue(json(statementEnvelope('quarter'))); vi.stubGlobal('fetch', fetch);

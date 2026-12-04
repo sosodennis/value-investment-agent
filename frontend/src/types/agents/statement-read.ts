@@ -31,9 +31,16 @@ export function statementEditionIdentity(edition: Contracts['StatementEditionV2'
     return JSON.stringify([edition.edition_id, scopeKey(edition.scope), edition.cutoff_at, edition.annual_manifest_digest, edition.fiscal_manifest_digest]);
 }
 
+function validateEdition(edition: Contracts['StatementEditionV2'], context: string) {
+    if ((edition.fiscal_manifest_digest == null) !== (edition.frequencies.length === 1)) {
+        throw new TypeError(`${context} has frequencies that differ from its published manifests.`);
+    }
+}
+
 export function parseStatementCatalog(value: unknown, context = 'statement catalog'): Contracts['StatementCatalogV2'] {
     if (!validateCatalog(value)) throw shapeError(context, validateCatalog.errors);
     const catalog = value;
+    for (const edition of catalog.entries) validateEdition(edition, context);
     if (new Set(catalog.entries.map((entry) => entry.edition_id)).size !== catalog.entries.length) throw new TypeError(`${context} repeats an edition identity.`);
     return catalog;
 }
@@ -42,6 +49,9 @@ export function parseStatementRead(value: unknown, context = 'statement read'): 
     if (!validateRead(value)) throw shapeError(context, validateRead.errors);
     const saved = value;
     const { edition, read } = saved;
+    validateEdition(edition, context);
+    const frequency = read.kind === 'annual' ? 'annual' : read.request.frequency;
+    if (!edition.frequencies.some((available) => available === frequency)) throw new TypeError(`${context} reads an unavailable frequency.`);
     validateStatementHealth(saved, context);
     validateStatementSegments(saved, context);
     if (read.kind === 'annual') {

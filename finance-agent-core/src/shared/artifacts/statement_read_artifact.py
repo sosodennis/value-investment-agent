@@ -40,12 +40,21 @@ class StatementEditionV2(StatementWorkspaceModel):
     scope: StatementScopeV1
     cutoff_at: AwareDatetime
     annual_manifest_digest: Digest
-    fiscal_manifest_digest: Digest
-    frequencies: tuple[Literal["annual"], Literal["quarter"], Literal["ttm"]] = (
+    fiscal_manifest_digest: Digest | None = None
+    frequencies: (
+        tuple[Literal["annual"]]
+        | tuple[Literal["annual"], Literal["quarter"], Literal["ttm"]]
+    ) = (
         "annual",
         "quarter",
         "ttm",
     )
+
+    @model_validator(mode="after")
+    def published_frequencies(self) -> StatementEditionV2:
+        if (self.fiscal_manifest_digest is None) != (self.frequencies == ("annual",)):
+            raise ValueError("statement frequencies differ from published manifests")
+        return self
 
 
 class AnnualSavedReadV2(StatementWorkspaceModel):
@@ -183,7 +192,8 @@ class StatementReadArtifactV3(StatementWorkspaceModel):
         else:
             request = self.read.request
             matches = (
-                request.manifest_digest == self.edition.fiscal_manifest_digest
+                request.frequency in self.edition.frequencies
+                and request.manifest_digest == self.edition.fiscal_manifest_digest
                 and request.scope == self.edition.scope
                 and request.cutoff_at == self.edition.cutoff_at
             )
@@ -259,8 +269,8 @@ class StatementReadArtifactV3(StatementWorkspaceModel):
         return HealthBindingV1(
             source_kind="annual_statement" if annual else "fiscal_statement",
             manifest_digest=self.edition.annual_manifest_digest
-            if annual
-            else self.edition.fiscal_manifest_digest,
+            if isinstance(self.read, AnnualSavedReadV2)
+            else self.read.request.manifest_digest,
             source_result_digest=self.read.response.statements.statement_id
             if isinstance(self.read, AnnualSavedReadV2)
             else self.read.result_digest,

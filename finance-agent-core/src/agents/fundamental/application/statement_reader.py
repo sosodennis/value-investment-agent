@@ -46,6 +46,7 @@ from src.shared.artifacts.statement_read_artifact import (
     PublishedSegmentAttachmentV1,
     SegmentAttachmentV1,
     StatementEditionV2,
+    StatementFrequency,
     StatementReadArtifactV3,
 )
 from src.shared.internal_services import InternalPrincipal
@@ -96,6 +97,18 @@ class StatementReaderService:
     def catalog(self) -> StatementCatalogV2:
         return StatementCatalogV2(entries=tuple(self._editions.values()))
 
+    @staticmethod
+    def _require_frequency(
+        edition: StatementEditionV2, frequency: StatementFrequency
+    ) -> None:
+        if frequency not in edition.frequencies:
+            raise FundamentalServiceFailure(
+                "STATEMENT_FREQUENCY_UNAVAILABLE",
+                "This frequency has no published result in the selected edition",
+                retryable=False,
+                status_code=422,
+            )
+
     async def read(
         self,
         intent: StatementReadIntentV2,
@@ -108,6 +121,7 @@ class StatementReaderService:
             thread_id = intent.thread_id
             previous = await self._saved_selection(intent, principal)
             edition = previous.edition
+            self._require_frequency(edition, intent.frequency)
             health_publications = previous.health_publications
             segment_publication = previous.segment_publication
         else:
@@ -120,6 +134,7 @@ class StatementReaderService:
                     status_code=404,
                 )
             edition = selected
+            self._require_frequency(edition, intent.frequency)
             candidates = [
                 entry
                 for (organization, _), entry in self._segment_publications.items()
@@ -195,6 +210,7 @@ class StatementReaderService:
                     status_code=502,
                 ) from error
         else:
+            assert edition.fiscal_manifest_digest is not None
             request = FiscalReadRequestV2(
                 manifest_digest=edition.fiscal_manifest_digest,
                 scope=edition.scope,

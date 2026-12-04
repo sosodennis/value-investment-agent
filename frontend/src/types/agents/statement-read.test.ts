@@ -4,6 +4,15 @@ import { parseFundamentalArtifact } from './artifact-parsers';
 import { parseStatementCatalog, parseStatementRead } from './statement-read';
 
 describe('statement read runtime boundary', () => {
+    it('accepts annual-only coverage and rejects invented fiscal availability', () => {
+        const edition = { ...loadStatementReadFixture('annual').edition, fiscal_manifest_digest: null, frequencies: ['annual'] };
+        expect(parseStatementCatalog({ contract_version: 'workspace.statement-reader.v2', entries: [edition] }).entries[0].frequencies).toEqual(['annual']);
+        expect(() => parseStatementCatalog({ contract_version: 'workspace.statement-reader.v2', entries: [{ ...edition, frequencies: ['annual', 'quarter', 'ttm'] }] })).toThrow(/published manifests/);
+        const saved = { ...loadStatementReadFixture('annual'), edition };
+        expect(parseStatementRead(saved).read.kind).toBe('annual');
+        expect(() => parseStatementRead({ ...loadStatementReadFixture('quarter'), edition })).toThrow(/unavailable frequency/);
+    });
+
     it.each(['annual', 'quarter', 'ttm'] as const)('accepts the serialized %s contract before the legacy outer ticker parser', (frequency) => {
         const artifact = parseFundamentalArtifact(statementEnvelope(frequency).data);
         expect(artifact.ticker).toBe(artifact.statement_read?.edition.ticker);

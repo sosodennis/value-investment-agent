@@ -15418,34 +15418,56 @@
             "type": "string"
           },
           "fiscal_manifest_digest": {
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "Fiscal Manifest Digest",
-            "type": "string"
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiscal Manifest Digest"
           },
           "frequencies": {
+            "anyOf": [
+              {
+                "maxItems": 1,
+                "minItems": 1,
+                "prefixItems": [
+                  {
+                    "const": "annual",
+                    "type": "string"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "maxItems": 3,
+                "minItems": 3,
+                "prefixItems": [
+                  {
+                    "const": "annual",
+                    "type": "string"
+                  },
+                  {
+                    "const": "quarter",
+                    "type": "string"
+                  },
+                  {
+                    "const": "ttm",
+                    "type": "string"
+                  }
+                ],
+                "type": "array"
+              }
+            ],
             "default": [
               "annual",
               "quarter",
               "ttm"
             ],
-            "maxItems": 3,
-            "minItems": 3,
-            "prefixItems": [
-              {
-                "const": "annual",
-                "type": "string"
-              },
-              {
-                "const": "quarter",
-                "type": "string"
-              },
-              {
-                "const": "ttm",
-                "type": "string"
-              }
-            ],
-            "title": "Frequencies",
-            "type": "array"
+            "title": "Frequencies"
           },
           "label": {
             "minLength": 1,
@@ -15470,8 +15492,7 @@
           "company_name",
           "scope",
           "cutoff_at",
-          "annual_manifest_digest",
-          "fiscal_manifest_digest"
+          "annual_manifest_digest"
         ],
         "title": "StatementEditionV2",
         "type": "object"

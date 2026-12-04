@@ -6122,34 +6122,57 @@
           "type": "string"
         },
         "fiscal_manifest_digest": {
-          "pattern": "^[0-9a-f]{64}$",
-          "title": "Fiscal Manifest Digest",
-          "type": "string"
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fiscal Manifest Digest"
         },
         "frequencies": {
+          "anyOf": [
+            {
+              "maxItems": 1,
+              "minItems": 1,
+              "prefixItems": [
+                {
+                  "const": "annual",
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "const": "annual",
+                  "type": "string"
+                },
+                {
+                  "const": "quarter",
+                  "type": "string"
+                },
+                {
+                  "const": "ttm",
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            }
+          ],
           "default": [
             "annual",
             "quarter",
             "ttm"
           ],
-          "maxItems": 3,
-          "minItems": 3,
-          "prefixItems": [
-            {
-              "const": "annual",
-              "type": "string"
-            },
-            {
-              "const": "quarter",
-              "type": "string"
-            },
-            {
-              "const": "ttm",
-              "type": "string"
-            }
-          ],
-          "title": "Frequencies",
-          "type": "array"
+          "title": "Frequencies"
         },
         "label": {
           "minLength": 1,
