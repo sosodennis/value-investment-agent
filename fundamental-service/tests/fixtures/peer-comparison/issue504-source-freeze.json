@@ -1,0 +1,853 @@
+{
+  "protocol": "issue504-operating-peers-source-freeze-v1",
+  "baseline": "fcfbd66aa4bc2fdd3539d976c99ea3ff4b37ee8f",
+  "cutoff_at": "2024-11-02T00:00:00Z",
+  "expectations_frozen_before_implementation": true,
+  "supported_history_threshold": null,
+  "target": {
+    "issuer_id": "0001318605",
+    "ticker": "TSLA",
+    "entity_scope": "consolidated US-GAAP issuer",
+    "security_scope": "issuer-only operating metrics; no share-class quote or capital bridge"
+  },
+  "included": [
+    {
+      "issuer_id": "0001874178",
+      "ticker": "RIVN",
+      "reason": "Both disclose designing/manufacturing electric vehicles and direct customer sales. Compare reported consolidated operating scale and profitability only.",
+      "citations": [
+        {
+          "issuer_id": "0001318605",
+          "accession_number": "0001628280-24-002390",
+          "locator": "/html/body/div[61]/span"
+        },
+        {
+          "issuer_id": "0001874178",
+          "accession_number": "0001874178-24-000014",
+          "locator": "/html/body/div[112]/span"
+        }
+      ],
+      "limitations": [
+        "Tesla includes global energy/storage/services and leasing; Rivian has a smaller consumer/commercial vehicle mix. These differences remain visible and are not normalized away.",
+        "Reported GAAP amounts include disclosed SBC and lease accounting. No SBC addback, lease capitalization, currency conversion, annualization, ranking, buy/sell conclusion or market valuation."
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "issuer_id": "0000320193",
+      "ticker": "AAPL",
+      "accession_number": "0000320193-24-000123",
+      "primary_sha256": "a14d584e9804a87e92ddbd2446ade975e926a494671292403c811c1f4fc4b846",
+      "available_at": "2024-11-01T10:01:36Z",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+      "locator": "/html/body/div[72]/span",
+      "reason": "Consumer electronics and related services are not the selected electric-vehicle manufacturing/direct-sales business. Its September 52/53-week year also differs. Exclusion does not require a new financial publication."
+    }
+  ],
+  "coverage": {
+    "periods": [
+      {
+        "kind": "duration",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "frequency": "annual"
+      },
+      {
+        "kind": "duration",
+        "start": "2023-01-01",
+        "end": "2023-12-31",
+        "frequency": "annual"
+      }
+    ],
+    "operating_metrics": [
+      "revenue",
+      "operating_income",
+      "operating_margin"
+    ],
+    "supporting_metric": "net_income supports P/E applicability only",
+    "definitions": "Reported consolidated primary-statement revenue and operating income; operating_margin reuses Service operating_income / revenue, Decimal precision 50 ROUND_HALF_EVEN. Exact original QName/context and primary-total bridge retained, including Tesla FY2022 Revenues vs FY2023 contract-revenue tag.",
+    "lease_sbc_basis": "as_reported_gaap_no_adjustments",
+    "unsupported_frequencies": [
+      "quarter",
+      "ttm"
+    ],
+    "source_use": "SEC-public existing legal-use profile; no new provider or raw-redistribution grant"
+  },
+  "filings": [
+    {
+      "issuer_id": "0001318605",
+      "ticker": "TSLA",
+      "accession_number": "0000950170-23-001409",
+      "report_period_end": "2022-12-31",
+      "available_at": "2023-01-31T02:29:15.000Z",
+      "primary_sha256": "4a17a391b82f71611bd8dce0c5ff375895cc2ede2cc29b909017288bf3255662",
+      "archive_sha256": "3923750d2170099c854848a92f88ddb83abe3faba4426d1017aa396ad3869198",
+      "submission_sha256": "453815944369c3e777b32e30af0d4fcf17439d4f73e9be3b7da52c8c6e8a594e",
+      "receipts": [
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/0000950170-23-001409-xbrl.zip",
+          "content_hash": "3923750d2170099c854848a92f88ddb83abe3faba4426d1017aa396ad3869198",
+          "http_status": 200,
+          "media_type": "application/zip",
+          "captured_at": "2026-12-04T03:31:02.963454Z",
+          "response_headers": [
+            [
+              "content-length",
+              "761660"
+            ],
+            [
+              "content-type",
+              "application/zip"
+            ],
+            [
+              "date",
+              "Fri, 04 Dec 2026 03:31:02 GMT"
+            ],
+            [
+              "last-modified",
+              "Tue, 31 Jan 2023 11:09:42 GMT"
+            ]
+          ],
+          "declared_size": 761660,
+          "received_size": 761660,
+          "schema_version": "sec-response-receipt.v1",
+          "scope": {
+            "cik": "0001318605",
+            "accession_number": "0000950170-23-001409",
+            "valuation_timestamp": "2024-11-02T00:00:00Z",
+            "source_profile": "issue504-original-inspection-v1"
+          }
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/0000950170-23-001409.txt",
+          "content_hash": "453815944369c3e777b32e30af0d4fcf17439d4f73e9be3b7da52c8c6e8a594e",
+          "http_status": 200,
+          "media_type": "text/plain",
+          "captured_at": "2026-12-04T03:31:04.802942Z",
+          "response_headers": [
+            [
+              "content-type",
+              "text/plain"
+            ],
+            [
+              "date",
+              "Fri, 04 Dec 2026 03:31:03 GMT"
+            ],
+            [
+              "last-modified",
+              "Tue, 31 Jan 2023 11:09:43 GMT"
+            ]
+          ],
+          "declared_size": null,
+          "received_size": 31445171,
+          "schema_version": "sec-response-receipt.v1",
+          "scope": {
+            "cik": "0001318605",
+            "accession_number": "0000950170-23-001409",
+            "valuation_timestamp": "2024-11-02T00:00:00Z",
+            "source_profile": "issue504-original-inspection-v1"
+          }
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/tsla-20221231.htm",
+          "content_hash": "4a17a391b82f71611bd8dce0c5ff375895cc2ede2cc29b909017288bf3255662",
+          "http_status": 200,
+          "media_type": "text/html",
+          "captured_at": "2026-12-04T03:31:01.763567Z",
+          "response_headers": [
+            [
+              "content-type",
+              "text/html"
+            ],
+            [
+              "date",
+              "Fri, 04 Dec 2026 03:31:01 GMT"
+            ],
+            [
+              "last-modified",
+              "Tue, 31 Jan 2023 11:09:53 GMT"
+            ],
+            [
+              "x-akamai-transformed",
+              "0 - 0 -"
+            ]
+          ],
+          "declared_size": null,
+          "received_size": 7964400,
+          "schema_version": "sec-response-receipt.v1",
+          "scope": {
+            "cik": "0001318605",
+            "accession_number": "0000950170-23-001409",
+            "valuation_timestamp": "2024-11-02T00:00:00Z",
+            "source_profile": "issue504-original-inspection-v1"
+          }
+        }
+      ],
+      "admission_expectation": "full original validation and canonical annual publication required; capture is not admission"
+    },
+    {
+      "issuer_id": "0001318605",
+      "ticker": "TSLA",
+      "accession_number": "0001628280-24-002390",
+      "report_period_end": "2023-12-31",
+      "available_at": "2024-01-27T02:00:20.000Z",
+      "primary_sha256": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+      "archive_sha256": "078b4b6ecfcb19653af5b75e87435104eb015094da70c050d9c568e1a43d1ec4",
+      "submission_sha256": "3de152d6410563c8e1d94e4457a3e50b9dbb6f6359f14ce31489e7321130c176",
+      "receipts": [
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
+          "content_hash": "078b4b6ecfcb19653af5b75e87435104eb015094da70c050d9c568e1a43d1ec4",
+          "http_status": 200,
+          "media_type": "application/zip",
+          "captured_at": "2026-12-04T03:30:56.026514Z",
+          "response_headers": [
+            [
+              "content-length",
+              "619429"
+            ],
+            [
+              "content-type",
+              "application/zip"
+            ],
+            [
+              "date",
+              "Fri, 04 Dec 2026 03:30:55 GMT"
+            ],
+            [
+              "last-modified",
+              "Mon, 29 Jan 2024 11:03:55 GMT"
+            ]
+          ],
+          "declared_size": 619429,
+          "received_size": 619429,
+          "schema_version": "sec-response-receipt.v1",
+          "scope": {
+            "cik": "0001318605",
+            "accession_number": "0001628280-24-002390",
+            "valuation_timestamp": "2024-11-02T00:00:00Z",
+            "source_profile": "issue504-original-inspection-v1"
+          }
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390.txt",
+          "content_hash": "3de152d6410563c8e1d94e4457a3e50b9dbb6f6359f14ce31489e7321130c176",
+          "http_status": 200,
+          "media_type": "text/plain",
+          "captured_at": "2026-12-04T03:30:57.862133Z",
+          "response_headers": [
+            [
+              "content-type",
+              "text/plain"
+            ],
+            [
+              "date",
+              "Fri, 04 Dec 2026 03:30:56 GMT"
+            ],
+            [
+              "last-modified",
+              "Mon, 29 Jan 2024 11:03:55 GMT"
+            ]
+          ],
+          "declared_size": null,
+          "received_size": 15527801,
+          "schema_version": "sec-response-receipt.v1",
+          "scope": {
+            "cik": "0001318605",
+            "accession_number": "0001628280-24-002390",
+            "valuation_timestamp": "2024-11-02T00:00:00Z",
+            "source_profile": "issue504-original-inspection-v1"
+          }
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm",
+          "content_hash": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+          "http_status": 200,
+          "media_type": "text/html",
+          "captured_at": "2026-12-04T03:30:55.314910Z",
+          "response_headers": [
+            [
+              "content-type",
+              "text/html"
+            ],
+            [
+              "date",
+              "Fri, 04 Dec 2026 03:30:54 GMT"
+            ],
+            [
+              "last-modified",
+              "Mon, 29 Jan 2024 11:04:04 GMT"
+            ],
+            [
+              "x-akamai-transformed",
+              "0 - 0 -"
+            ]
+          ],
+          "declared_size": null,
+          "received_size": 2672858,
+          "schema_version": "sec-response-receipt.v1",
+          "scope": {
+            "cik": "0001318605",
+            "accession_number": "0001628280-24-002390",
+            "valuation_timestamp": "2024-11-02T00:00:00Z",
+            "source_profile": "issue504-original-inspection-v1"
+          }
+        }
+      ],
+      "admission_expectation": "full original validation and canonical annual publication required; capture is not admission"
+    },
+    {
+      "issuer_id": "0001874178",
+      "ticker": "RIVN",
+      "accession_number": "0001874178-23-000009",
+      "report_period_end": "2022-12-31",
+      "available_at": "2023-02-28T22:15:26.000Z",
+      "primary_sha256": "eebb5a703df44a8eef65e1e50a544dd5121812d79d20cffe21dc74ca19b34ddb",
+      "archive_sha256": "5d7e4143fac64349e8c3eb9bf97482286935b8bcf6d0ccf9932b76e526e79e50",
+      "submission_sha256": "31d37f8ddc33142c5bc0422700e84d19bed07acc7d1a9ae3475382f726230965",
+      "receipts": [
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/1874178/000187417823000009/0001874178-23-000009-xbrl.zip",
+          "content_hash": "5d7e4143fac64349e8c3eb9bf97482286935b8bcf6d0ccf9932b76e526e79e50",
+          "http_status": 200,
+          "media_type": "application/zip",
+          "captured_at": "2026-12-04T03:31:06.444251Z",
+          "response_headers": [
+            [
+              "content-length",
+              "649980"
+            ],
+            [
+              "content-type",
+              "application/zip"
+            ],
+            [
+              "date",
+              "Fri, 04 Dec 2026 03:31:06 GMT"
+            ],
+            [
+              "last-modified",
+              "Tue, 28 Feb 2023 22:25:06 GMT"
+            ]
+          ],
+          "declared_size": 649980,
+          "received_size": 649980,
+          "schema_version": "sec-response-receipt.v1",
+          "scope": {
+            "cik": "0001874178",
+            "accession_number": "0001874178-23-000009",
+            "valuation_timestamp": "2024-11-02T00:00:00Z",
+            "source_profile": "issue504-original-inspection-v1"
+          }
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/1874178/000187417823000009/0001874178-23-000009.txt",
+          "content_hash": "31d37f8ddc33142c5bc0422700e84d19bed07acc7d1a9ae3475382f726230965",
+          "http_status": 200,
+          "media_type": "text/plain",
+          "captured_at": "2026-12-04T03:31:07.998351Z",
+          "response_headers": [
+            [
+              "content-type",
+              "text/plain"
+            ],
+            [
+              "date",
+              "Fri, 04 Dec 2026 03:31:07 GMT"
+            ],
+            [
+              "last-modified",
+              "Tue, 28 Feb 2023 22:25:06 GMT"
+            ]
+          ],
+          "declared_size": null,
+          "received_size": 9424923,
+          "schema_version": "sec-response-receipt.v1",
+          "scope": {
+            "cik": "0001874178",
+            "accession_number": "0001874178-23-000009",
+            "valuation_timestamp": "2024-11-02T00:00:00Z",
+            "source_profile": "issue504-original-inspection-v1"
+          }
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/1874178/000187417823000009/rivn-20221231.htm",
+          "content_hash": "eebb5a703df44a8eef65e1e50a544dd5121812d79d20cffe21dc74ca19b34ddb",
+          "http_status": 200,
+          "media_type": "text/html",
+          "captured_at": "2026-12-04T03:31:05.723895Z",
+          "response_headers": [
+            [
+              "content-type",
+              "text/html"
+            ],
+            [
+              "date",
+              "Fri, 04 Dec 2026 03:31:05 GMT"
+            ],
+            [
+              "last-modified",
+              "Tue, 28 Feb 2023 22:25:13 GMT"
+            ],
+            [
+              "x-akamai-transformed",
+              "0 - 0 -"
+            ]
+          ],
+          "declared_size": null,
+          "received_size": 1963582,
+          "schema_version": "sec-response-receipt.v1",
+          "scope": {
+            "cik": "0001874178",
+            "accession_number": "0001874178-23-000009",
+            "valuation_timestamp": "2024-11-02T00:00:00Z",
+            "source_profile": "issue504-original-inspection-v1"
+          }
+        }
+      ],
+      "admission_expectation": "full original validation and canonical annual publication required; capture is not admission"
+    },
+    {
+      "issuer_id": "0001874178",
+      "ticker": "RIVN",
+      "accession_number": "0001874178-24-000014",
+      "report_period_end": "2023-12-31",
+      "available_at": "2024-02-26T22:14:54.000Z",
+      "primary_sha256": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd",
+      "archive_sha256": "c1c087cbd388a3e4a809803480a7e0b5364c77715856601aa17f4eafd9bc94a7",
+      "submission_sha256": "763a2d1dadaed40d60b20b9c7cabe1d6fe0f5d0ef9a6922d358c367d669440e9",
+      "receipts": [
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014-xbrl.zip",
+          "content_hash": "c1c087cbd388a3e4a809803480a7e0b5364c77715856601aa17f4eafd9bc94a7",
+          "http_status": 200,
+          "media_type": "application/zip",
+          "captured_at": "2026-12-04T03:30:59.471780Z",
+          "response_headers": [
+            [
+              "content-length",
+              "606752"
+            ],
+            [
+              "content-type",
+              "application/zip"
+            ],
+            [
+              "date",
+              "Fri, 04 Dec 2026 03:30:59 GMT"
+            ],
+            [
+              "last-modified",
+              "Mon, 26 Feb 2024 22:15:36 GMT"
+            ]
+          ],
+          "declared_size": 606752,
+          "received_size": 606752,
+          "schema_version": "sec-response-receipt.v1",
+          "scope": {
+            "cik": "0001874178",
+            "accession_number": "0001874178-24-000014",
+            "valuation_timestamp": "2024-11-02T00:00:00Z",
+            "source_profile": "issue504-original-inspection-v1"
+          }
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014.txt",
+          "content_hash": "763a2d1dadaed40d60b20b9c7cabe1d6fe0f5d0ef9a6922d358c367d669440e9",
+          "http_status": 200,
+          "media_type": "text/plain",
+          "captured_at": "2026-12-04T03:31:00.648407Z",
+          "response_headers": [
+            [
+              "content-type",
+              "text/plain"
+            ],
+            [
+              "date",
+              "Fri, 04 Dec 2026 03:30:59 GMT"
+            ],
+            [
+              "last-modified",
+              "Mon, 26 Feb 2024 22:15:37 GMT"
+            ]
+          ],
+          "declared_size": null,
+          "received_size": 9820523,
+          "schema_version": "sec-response-receipt.v1",
+          "scope": {
+            "cik": "0001874178",
+            "accession_number": "0001874178-24-000014",
+            "valuation_timestamp": "2024-11-02T00:00:00Z",
+            "source_profile": "issue504-original-inspection-v1"
+          }
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/rivn-20231231.htm",
+          "content_hash": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd",
+          "http_status": 200,
+          "media_type": "text/html",
+          "captured_at": "2026-12-04T03:30:58.782923Z",
+          "response_headers": [
+            [
+              "content-type",
+              "text/html"
+            ],
+            [
+              "date",
+              "Fri, 04 Dec 2026 03:30:58 GMT"
+            ],
+            [
+              "last-modified",
+              "Mon, 26 Feb 2024 22:15:43 GMT"
+            ],
+            [
+              "x-akamai-transformed",
+              "0 - 0 -"
+            ]
+          ],
+          "declared_size": null,
+          "received_size": 1804241,
+          "schema_version": "sec-response-receipt.v1",
+          "scope": {
+            "cik": "0001874178",
+            "accession_number": "0001874178-24-000014",
+            "valuation_timestamp": "2024-11-02T00:00:00Z",
+            "source_profile": "issue504-original-inspection-v1"
+          }
+        }
+      ],
+      "admission_expectation": "full original validation and canonical annual publication required; capture is not admission"
+    }
+  ],
+  "required_witnesses": [
+    {
+      "witness_id": "0001318605:0000950170-23-001409:2022:revenue",
+      "issuer_id": "0001318605",
+      "accession_number": "0000950170-23-001409",
+      "metric_id": "revenue",
+      "period_start": "2022-01-01",
+      "period_end": "2022-12-31",
+      "frequency": "annual",
+      "value": "81462000000",
+      "currency": "USD",
+      "unit": "iso4217:USD",
+      "concept": "us-gaap:Revenues",
+      "fact_id": "F_f9326bb2-e4da-4818-8e8a-da2fb8cc81c7",
+      "context_id": "C_b6c8c636-658e-4c1f-97de-bb0bd181ac0d",
+      "locator": "/html/body/table[25]/tr[11]/td[4]/p/span/ix:nonfraction",
+      "primary_sha256": "4a17a391b82f71611bd8dce0c5ff375895cc2ede2cc29b909017288bf3255662"
+    },
+    {
+      "witness_id": "0001318605:0000950170-23-001409:2022:operating_income",
+      "issuer_id": "0001318605",
+      "accession_number": "0000950170-23-001409",
+      "metric_id": "operating_income",
+      "period_start": "2022-01-01",
+      "period_end": "2022-12-31",
+      "frequency": "annual",
+      "value": "13656000000",
+      "currency": "USD",
+      "unit": "iso4217:USD",
+      "concept": "us-gaap:OperatingIncomeLoss",
+      "fact_id": "F_8545f6e5-c90c-45fb-8f90-51299efce364",
+      "context_id": "C_b6c8c636-658e-4c1f-97de-bb0bd181ac0d",
+      "locator": "/html/body/table[25]/tr[25]/td[4]/p/span/ix:nonfraction",
+      "primary_sha256": "4a17a391b82f71611bd8dce0c5ff375895cc2ede2cc29b909017288bf3255662"
+    },
+    {
+      "witness_id": "0001318605:0000950170-23-001409:2022:net_income",
+      "issuer_id": "0001318605",
+      "accession_number": "0000950170-23-001409",
+      "metric_id": "net_income",
+      "period_start": "2022-01-01",
+      "period_end": "2022-12-31",
+      "frequency": "annual",
+      "value": "12556000000",
+      "currency": "USD",
+      "unit": "iso4217:USD",
+      "concept": "us-gaap:NetIncomeLoss",
+      "fact_id": "F_26350175-1c4a-4c77-be49-8559469c4074",
+      "context_id": "C_b6c8c636-658e-4c1f-97de-bb0bd181ac0d",
+      "locator": "/html/body/table[25]/tr[33]/td[4]/p/span/ix:nonfraction",
+      "primary_sha256": "4a17a391b82f71611bd8dce0c5ff375895cc2ede2cc29b909017288bf3255662"
+    },
+    {
+      "witness_id": "0001318605:0000950170-23-001409:2022:operating_margin",
+      "issuer_id": "0001318605",
+      "accession_number": "0000950170-23-001409",
+      "metric_id": "operating_margin",
+      "period_start": "2022-01-01",
+      "period_end": "2022-12-31",
+      "frequency": "annual",
+      "value": "0.16763644398615305295720704131987920748324372099875",
+      "unit": "xbrli:pure",
+      "formula": "operating_income / revenue",
+      "input_witness_ids": [
+        "0001318605:0000950170-23-001409:2022:operating_income",
+        "0001318605:0000950170-23-001409:2022:revenue"
+      ]
+    },
+    {
+      "witness_id": "0001318605:0001628280-24-002390:2023:revenue",
+      "issuer_id": "0001318605",
+      "accession_number": "0001628280-24-002390",
+      "metric_id": "revenue",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "frequency": "annual",
+      "value": "96773000000",
+      "currency": "USD",
+      "unit": "iso4217:USD",
+      "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+      "fact_id": "f-145",
+      "context_id": "c-1",
+      "locator": "/html/body/div[686]/table/tr[11]/td[2]/span/ix:nonfraction",
+      "primary_sha256": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc"
+    },
+    {
+      "witness_id": "0001318605:0001628280-24-002390:2023:operating_income",
+      "issuer_id": "0001318605",
+      "accession_number": "0001628280-24-002390",
+      "metric_id": "operating_income",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "frequency": "annual",
+      "value": "8891000000",
+      "currency": "USD",
+      "unit": "iso4217:USD",
+      "concept": "us-gaap:OperatingIncomeLoss",
+      "fact_id": "f-181",
+      "context_id": "c-1",
+      "locator": "/html/body/div[686]/table/tr[25]/td[2]/span/ix:nonfraction",
+      "primary_sha256": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc"
+    },
+    {
+      "witness_id": "0001318605:0001628280-24-002390:2023:net_income",
+      "issuer_id": "0001318605",
+      "accession_number": "0001628280-24-002390",
+      "metric_id": "net_income",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "frequency": "annual",
+      "value": "14997000000",
+      "currency": "USD",
+      "unit": "iso4217:USD",
+      "concept": "us-gaap:NetIncomeLoss",
+      "fact_id": "f-205",
+      "context_id": "c-1",
+      "locator": "/html/body/div[686]/table/tr[33]/td[3]/span/ix:nonfraction",
+      "primary_sha256": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc"
+    },
+    {
+      "witness_id": "0001318605:0001628280-24-002390:2023:operating_margin",
+      "issuer_id": "0001318605",
+      "accession_number": "0001628280-24-002390",
+      "metric_id": "operating_margin",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "frequency": "annual",
+      "value": "0.091874799789197400101267915637626197389767807136288",
+      "unit": "xbrli:pure",
+      "formula": "operating_income / revenue",
+      "input_witness_ids": [
+        "0001318605:0001628280-24-002390:2023:operating_income",
+        "0001318605:0001628280-24-002390:2023:revenue"
+      ]
+    },
+    {
+      "witness_id": "0001874178:0001874178-23-000009:2022:revenue",
+      "issuer_id": "0001874178",
+      "accession_number": "0001874178-23-000009",
+      "metric_id": "revenue",
+      "period_start": "2022-01-01",
+      "period_end": "2022-12-31",
+      "frequency": "annual",
+      "value": "1658000000",
+      "currency": "USD",
+      "unit": "iso4217:USD",
+      "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+      "fact_id": "id3VybDovL2RvY3MudjEvZG9jOmVkOTEwMDIwYThhYjQzMmRiNzBjY2QzM2VkMmY0NTZlL3NlYzplZDkxMDAyMGE4YWI0MzJkYjcwY2NkMzNlZDJmNDU2ZV8xNDUvZnJhZzphNDk3Yzg5OGJhNzQ0ZDVmOWExMjc0OTViMDQyZDhkNi90YWJsZTpkYWE5Y2RhZjQ2NTY0Njk0OWRkZGFhMGJlOGFlYjEwOC90YWJsZXJhbmdlOmRhYTljZGFmNDY1NjQ2OTQ5ZGRkYWEwYmU4YWViMTA4XzItNS0xLTEtMjE3Nzg0_e541c96e-342d-465b-84c3-00ed8cc366a5",
+      "context_id": "id75fb7eb11064229becbc7ef4210f3c7_D20220101-20221231",
+      "locator": "/html/body/div[1518]/table/tr[4]/td[11]/span/ix:nonfraction",
+      "primary_sha256": "eebb5a703df44a8eef65e1e50a544dd5121812d79d20cffe21dc74ca19b34ddb"
+    },
+    {
+      "witness_id": "0001874178:0001874178-23-000009:2022:operating_income",
+      "issuer_id": "0001874178",
+      "accession_number": "0001874178-23-000009",
+      "metric_id": "operating_income",
+      "period_start": "2022-01-01",
+      "period_end": "2022-12-31",
+      "frequency": "annual",
+      "value": "-6856000000",
+      "currency": "USD",
+      "unit": "iso4217:USD",
+      "concept": "us-gaap:OperatingIncomeLoss",
+      "fact_id": "id3VybDovL2RvY3MudjEvZG9jOmVkOTEwMDIwYThhYjQzMmRiNzBjY2QzM2VkMmY0NTZlL3NlYzplZDkxMDAyMGE4YWI0MzJkYjcwY2NkMzNlZDJmNDU2ZV8xNDUvZnJhZzphNDk3Yzg5OGJhNzQ0ZDVmOWExMjc0OTViMDQyZDhkNi90YWJsZTpkYWE5Y2RhZjQ2NTY0Njk0OWRkZGFhMGJlOGFlYjEwOC90YWJsZXJhbmdlOmRhYTljZGFmNDY1NjQ2OTQ5ZGRkYWEwYmU4YWViMTA4XzEwLTUtMS0xLTIxNzc4NA_53fcc6c5-fef8-40a1-a6fe-7226c5d66236",
+      "context_id": "id75fb7eb11064229becbc7ef4210f3c7_D20220101-20221231",
+      "locator": "/html/body/div[1518]/table/tr[12]/td[8]/span/ix:nonfraction",
+      "primary_sha256": "eebb5a703df44a8eef65e1e50a544dd5121812d79d20cffe21dc74ca19b34ddb"
+    },
+    {
+      "witness_id": "0001874178:0001874178-23-000009:2022:net_income",
+      "issuer_id": "0001874178",
+      "accession_number": "0001874178-23-000009",
+      "metric_id": "net_income",
+      "period_start": "2022-01-01",
+      "period_end": "2022-12-31",
+      "frequency": "annual",
+      "value": "-6752000000",
+      "currency": "USD",
+      "unit": "iso4217:USD",
+      "concept": "us-gaap:NetIncomeLoss",
+      "fact_id": "id3VybDovL2RvY3MudjEvZG9jOmVkOTEwMDIwYThhYjQzMmRiNzBjY2QzM2VkMmY0NTZlL3NlYzplZDkxMDAyMGE4YWI0MzJkYjcwY2NkMzNlZDJmNDU2ZV8xNDUvZnJhZzphNDk3Yzg5OGJhNzQ0ZDVmOWExMjc0OTViMDQyZDhkNi90YWJsZTpkYWE5Y2RhZjQ2NTY0Njk0OWRkZGFhMGJlOGFlYjEwOC90YWJsZXJhbmdlOmRhYTljZGFmNDY1NjQ2OTQ5ZGRkYWEwYmU4YWViMTA4XzE3LTUtMS0xLTIxNzc4NA_3a88f043-08ca-415c-bc06-e435017c9184",
+      "context_id": "id75fb7eb11064229becbc7ef4210f3c7_D20220101-20221231",
+      "locator": "/html/body/div[1518]/table/tr[19]/td[11]/span/ix:nonfraction",
+      "primary_sha256": "eebb5a703df44a8eef65e1e50a544dd5121812d79d20cffe21dc74ca19b34ddb"
+    },
+    {
+      "witness_id": "0001874178:0001874178-23-000009:2022:operating_margin",
+      "issuer_id": "0001874178",
+      "accession_number": "0001874178-23-000009",
+      "metric_id": "operating_margin",
+      "period_start": "2022-01-01",
+      "period_end": "2022-12-31",
+      "frequency": "annual",
+      "value": "-4.1351025331724969843184559710494571773220747889023",
+      "unit": "xbrli:pure",
+      "formula": "operating_income / revenue",
+      "input_witness_ids": [
+        "0001874178:0001874178-23-000009:2022:operating_income",
+        "0001874178:0001874178-23-000009:2022:revenue"
+      ]
+    },
+    {
+      "witness_id": "0001874178:0001874178-24-000014:2023:revenue",
+      "issuer_id": "0001874178",
+      "accession_number": "0001874178-24-000014",
+      "metric_id": "revenue",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "frequency": "annual",
+      "value": "4434000000",
+      "currency": "USD",
+      "unit": "iso4217:USD",
+      "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+      "fact_id": "f-110",
+      "context_id": "c-1",
+      "locator": "/html/body/div[1583]/table/tr[4]/td[11]/span/ix:nonfraction",
+      "primary_sha256": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd"
+    },
+    {
+      "witness_id": "0001874178:0001874178-24-000014:2023:operating_income",
+      "issuer_id": "0001874178",
+      "accession_number": "0001874178-24-000014",
+      "metric_id": "operating_income",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "frequency": "annual",
+      "value": "-5739000000",
+      "currency": "USD",
+      "unit": "iso4217:USD",
+      "concept": "us-gaap:OperatingIncomeLoss",
+      "fact_id": "f-131",
+      "context_id": "c-1",
+      "locator": "/html/body/div[1583]/table/tr[12]/td[8]/span/ix:nonfraction",
+      "primary_sha256": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd"
+    },
+    {
+      "witness_id": "0001874178:0001874178-24-000014:2023:net_income",
+      "issuer_id": "0001874178",
+      "accession_number": "0001874178-24-000014",
+      "metric_id": "net_income",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "frequency": "annual",
+      "value": "-5432000000",
+      "currency": "USD",
+      "unit": "iso4217:USD",
+      "concept": "us-gaap:NetIncomeLoss",
+      "fact_id": "f-152",
+      "context_id": "c-1",
+      "locator": "/html/body/div[1583]/table/tr[19]/td[11]/span/ix:nonfraction",
+      "primary_sha256": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd"
+    },
+    {
+      "witness_id": "0001874178:0001874178-24-000014:2023:operating_margin",
+      "issuer_id": "0001874178",
+      "accession_number": "0001874178-24-000014",
+      "metric_id": "operating_margin",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "frequency": "annual",
+      "value": "-1.2943166441136671177266576454668470906630581867388",
+      "unit": "xbrli:pure",
+      "formula": "operating_income / revenue",
+      "input_witness_ids": [
+        "0001874178:0001874178-24-000014:2023:operating_income",
+        "0001874178:0001874178-24-000014:2023:revenue"
+      ]
+    }
+  ],
+  "expected_cases": [
+    {
+      "case": "aligned_annual",
+      "result": "available reported revenue, operating income and operating margin for each issuer/year; exact duration/USD/consolidated/definition identities"
+    },
+    {
+      "case": "negative_earnings_pe",
+      "issuers": [
+        "0001874178"
+      ],
+      "periods": [
+        2022,
+        2023
+      ],
+      "result": "not_applicable, non_positive_earnings, no numeric multiple, even without quote"
+    },
+    {
+      "case": "positive_earnings_without_quote",
+      "issuers": [
+        "0001318605"
+      ],
+      "result": "unavailable, missing_quote; no numeric multiple"
+    },
+    {
+      "case": "ev_multiples",
+      "result": "unavailable missing_quote_and_capital_evidence"
+    },
+    {
+      "case": "missing_operand",
+      "result": "missing_input, null/absent value, never zero; required source unexpected failure fails acceptance"
+    },
+    {
+      "case": "mismatched_currency_or_duration_or_definition",
+      "result": "incomparable; no numeric cross-company result; original statements remain readable"
+    },
+    {
+      "case": "unreviewed_period_or_quarter_or_ttm",
+      "result": "unsupported; no fabricated or annualized result"
+    },
+    {
+      "case": "optional_comparison_failure",
+      "result": "explicit failure while statements and health remain accessible"
+    },
+    {
+      "case": "auth_or_cross_org_or_corrupt_saved_result",
+      "result": "formal refusal"
+    },
+    {
+      "case": "ordinary_saved_read_reload_focus",
+      "result": "same selected identities and provenance, no capture/parser/calculate/full verification"
+    }
+  ],
+  "harness_controls": [
+    "required error response beside successful response must fail",
+    "same-count wrong issuer/period/metric/value assignment must fail"
+  ],
+  "unverified": [
+    "full EFM/DQC, source integrity and canonical admission",
+    "implementation, runtime/API/browser, restart/recovery, independent review, CI/main delivery"
+  ]
+}
