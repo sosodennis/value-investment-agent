@@ -17,7 +17,6 @@ from .numerical_policy import using_valuation_context
 from .serialization import sha256_digest
 from .statement_contracts import (
     AnnualStatementsV1,
-    CashBasis,
     DurationStatementPeriodV1,
     InstantStatementPeriodV1,
     ReportedStatementCellV1,
@@ -47,6 +46,15 @@ from .statement_equity_contracts import (
     StatementEquityEvidenceV1,
     StatementEquityObservationV1,
     StatementEquityProvedV1,
+)
+from .statement_cash_contracts import (
+    CASH_CHECK_IDS,
+    CashActivitiesOnlyOperandsV1,
+    StatementCashProvedV1,
+    StatementCashMeasureScopeV1,
+    StatementCashSupportedRelationV1,
+    cash_operand_members,
+    is_cash_row,
 )
 
 
@@ -304,10 +312,15 @@ def _cell(
     selection = select_fact(
         tuple(_candidate(item) for item in eligible), request.cutoff_at
     )
-    basis_groups: dict[CashBasis | None, list[StatementFactEvidenceV1]] = {}
+    basis_groups: dict[str | None, list[StatementFactEvidenceV1]] = {}
     if row.statement == "cash_flow":
         for item in eligible:
-            basis_groups.setdefault(item.cash_basis, []).append(item)
+            key = (
+                sha256_digest(item.cash_scope)
+                if item.cash_scope is not None
+                else item.cash_basis
+            )
+            basis_groups.setdefault(key, []).append(item)
     if len(basis_groups) > 1 and not any(
         issue.code == "FACT_AMENDMENT_SCOPE_UNKNOWN" for issue in selection.issues
     ):
@@ -392,6 +405,14 @@ def _cell(
             "fact": fact,
             "mapping": evidence.mapping,
             "cutoff_at": request.cutoff_at,
+            **(
+                {
+                    "cash_scope": evidence.cash_scope,
+                    "cash_proof_ref": evidence.cash_proof_ref,
+                }
+                if evidence.cash_scope is not None
+                else {}
+            ),
         }
     )
     return ReportedStatementCellV1(
@@ -407,6 +428,8 @@ def _cell(
         mapping_digest=sha256_digest(evidence.mapping),
         mapping_evidence_refs=evidence.mapping_evidence_refs,
         cash_basis=evidence.cash_basis,
+        cash_scope=evidence.cash_scope,
+        cash_proof_ref=evidence.cash_proof_ref,
         selection_reason="latest_eligible_available_fact_for_exact_key",
         selection_kind=selection_kind,
         source_report_period_end=selected_source.report_period_end,
@@ -470,7 +493,24 @@ def _cash_comparability(
             if isinstance(earlier, ReportedStatementCellV1) and isinstance(
                 later, ReportedStatementCellV1
             ):
-                if earlier.cash_basis is None or later.cash_basis is None:
+                if earlier.cash_scope is not None and later.cash_scope is not None:
+                    unknown = any(
+                        isinstance(scope, StatementCashMeasureScopeV1)
+                        and "not_specified"
+                        in {
+                            scope.restricted_cash,
+                            scope.disposal_group,
+                            scope.discontinued_operations,
+                        }
+                        for scope in (earlier.cash_scope, later.cash_scope)
+                    )
+                    if unknown:
+                        codes.add("STATEMENT_CASH_DEFINITION_UNRESOLVED")
+                    elif earlier.cash_scope == later.cash_scope:
+                        continue
+                    else:
+                        codes.add("STATEMENT_CASH_DEFINITION_CHANGED")
+                elif earlier.cash_basis is None or later.cash_basis is None:
                     codes.add("STATEMENT_CASH_DEFINITION_UNRESOLVED")
                 elif earlier.cash_basis != later.cash_basis:
                     codes.add("STATEMENT_CASH_DEFINITION_CHANGED")
@@ -500,6 +540,7 @@ def _check(
     cash_basis: bool = False,
     additional_numbers: tuple[tuple[Decimal, str, int], ...] = (),
     equity_evidence: StatementEquityEvidenceV1 | None = None,
+    cash_evidence: StatementCashProvedV1 | None = None,
 ) -> StatementReconciliationV1:
     by_row = {
         row.definition.row_id: next(
@@ -559,6 +600,13 @@ def _check(
                         if isinstance(equity_evidence, StatementEquityProvedV1)
                         else None
                     )
+                    if cash_evidence is not None and cell.cash_proof_ref is not None:
+                        source_decimals = next(
+                            item.decimals
+                            for item in cash_evidence.observations
+                            if item.observation_digest
+                            == cell.cash_proof_ref.observation_digest
+                        )
                     bound: Decimal | None
                     if source_decimals is not None:
                         bound = (
@@ -619,10 +667,17 @@ def _check(
         difference=difference,
         tolerance=tolerance,
         issue_codes=codes,
-        policy_version="reported-decimals-half-unit-sum-v1"
-        if equity_evidence is None
-        else "source-equity-partition-reported-decimals-v2",
+        policy_version="source-cash-relations-reported-decimals-v3"
+        if cash_evidence is not None
+        else (
+            "reported-decimals-half-unit-sum-v1"
+            if equity_evidence is None
+            else "source-equity-partition-reported-decimals-v2"
+        ),
         equity_evidence=equity_evidence,
+        cash_evidence_digest=sha256_digest(cash_evidence)
+        if cash_evidence is not None
+        else None,
     )
 
 
@@ -775,13 +830,113 @@ def _equity_checks(
     return tuple(checks)
 
 
+def _cash_checks(
+    request: StatementProjectionInputV1,
+    table: StatementTableV1,
+    column: StatementColumnV1,
+) -> tuple[StatementReconciliationV1, ...]:
+    by_row: dict[str, StatementCellV1] = {
+        row.definition.row_id: next(
+            cell for cell in row.cells if cell.period_id == column.period_id
+        )
+        for row in table.rows
+    }
+    proofs = tuple(
+        item
+        for item in request.cash_evidence
+        if isinstance(item, StatementCashProvedV1)
+        and isinstance(column.period, DurationStatementPeriodV1)
+        and (item.source.period_start, item.source.period_end)
+        == (column.period.period_start, column.period.period_end)
+    )
+    checks = []
+    for check_id in CASH_CHECK_IDS:
+        options = []
+        codes: set[str] = set()
+        for proof in proofs:
+            relation = next(
+                item for item in proof.relations if item.check_id == check_id
+            )
+            if not isinstance(relation, StatementCashSupportedRelationV1):
+                codes.update(relation.issue_codes)
+                continue
+            proof_digest = sha256_digest(proof)
+            operand_members = cash_operand_members(relation.operands)
+            if any(
+                not isinstance(cell := by_row.get(role), ReportedStatementCellV1)
+                or cell.cash_proof_ref is None
+                or cell.cash_proof_ref.proof_digest != proof_digest
+                or cell.cash_proof_ref.observation_digest
+                not in next(
+                    item.selected_observation_digests
+                    for item in proof.rows
+                    if item.row_id == role
+                )
+                for role, _ in operand_members
+                if is_cash_row(role)
+            ):
+                codes.add("STATEMENT_CASH_SELECTED_OPERAND_MISMATCH")
+                continue
+            options.append((proof, relation, operand_members))
+        if len(options) != 1:
+            checks.append(
+                StatementReconciliationV1(
+                    statement="cash_flow",
+                    period_id=column.period_id,
+                    check_id=check_id,
+                    status="unresolved",
+                    severity=Severity.WARNING,
+                    expression=check_id,
+                    input_fact_ids=(),
+                    difference=None,
+                    tolerance=None,
+                    issue_codes=tuple(sorted(codes))
+                    or ("STATEMENT_CASH_EVIDENCE_UNAVAILABLE",),
+                    policy_version="source-cash-relations-reported-decimals-v3",
+                )
+            )
+            continue
+        proof, relation, operands = options[0]
+        observations = {item.observation_digest: item for item in proof.observations}
+        check_terms: tuple[tuple[StatementRowId, int], ...] = tuple(
+            (role, -1 if index == len(operands) - 1 else 1)
+            for index, (role, _) in enumerate(operands)
+            if is_cash_row(role)
+        )
+        additional = tuple(
+            (observations[digest].value, observations[digest].decimals, 1)
+            for role, digest in operands
+            if role.endswith("_component")
+        )
+        expression = " + ".join(
+            f"{coefficient} * {role}" for role, coefficient in check_terms
+        )
+        if isinstance(relation.operands, CashActivitiesOnlyOperandsV1):
+            expression += " (reported activity subtotal; separate FX remains missing)"
+        checks.append(
+            _check(
+                table,
+                column,
+                check_id,
+                check_terms,
+                expression,
+                additional_numbers=additional,
+                cash_evidence=proof,
+            )
+        )
+    return tuple(checks)
+
+
 def _reconcile(
     table: StatementTableV1, request: StatementProjectionInputV1
 ) -> tuple[StatementReconciliationV1, ...]:
     checks: list[StatementReconciliationV1] = []
     for column in table.columns:
         if table.statement == "balance_sheet":
-            if request.profile.profile_id == "us-gaap-nonfinancial-annual-v2":
+            if request.profile.profile_id in {
+                "us-gaap-nonfinancial-annual-v2",
+                "us-gaap-nonfinancial-annual-v3",
+            }:
                 checks.extend(_equity_checks(request, table, column))
                 continue
             checks.append(
@@ -798,6 +953,9 @@ def _reconcile(
                 )
             )
         elif table.statement == "cash_flow":
+            if request.profile.profile_id == "us-gaap-nonfinancial-annual-v3":
+                checks.extend(_cash_checks(request, table, column))
+                continue
             fx = next(
                 cell
                 for row in table.rows
@@ -975,6 +1133,8 @@ def project_annual_statements(
         quality_status=quality,
         valuation_eligibility="not_evaluated",
     )
+    if request.cash_evidence:
+        payload["cash_evidence"] = request.cash_evidence
     return AnnualStatementsV1.model_validate(
         {**payload, "statement_id": sha256_digest(payload)}
     )

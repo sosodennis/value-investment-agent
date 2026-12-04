@@ -1,5 +1,6 @@
 import type { components } from '@/types/generated/api-contract';
 import { parseStatementEquityEvidence } from './statement-equity';
+import { parseStatementCashEvidence, parseStatementCashProofRef, parseStatementCashScope, validateStatementCashMembership } from './statement-cash';
 import { parseFundamentalCanonicalFact } from './fundamental-service-facts';
 import { object, text, nonEmpty, boolean, integer, nullValue, optional, literal, union, array, dictionary, json, decimal, digest, date, timestamp, type Parser } from './fundamental-parser-primitives';
 
@@ -36,11 +37,11 @@ const parseStatementRowDefinitionV1 = object<Contracts['StatementRowDefinitionV1
 });
 
 const parseStatementProfileV1 = object<Contracts['StatementProfileV1']>({
-    profile_id: literal("us-gaap-nonfinancial-annual-v1", "us-gaap-nonfinancial-annual-v2"),
+    profile_id: literal("us-gaap-nonfinancial-annual-v1", "us-gaap-nonfinancial-annual-v2", "us-gaap-nonfinancial-annual-v3"),
     contract_version: constant("fundamental.annual-statements.v1"),
     rows: array(parseStatementRowDefinitionV1),
     selection_policy: constant("canonical-pit-exact-row-key-v1"),
-    reconciliation_policy: literal("reported-decimals-half-unit-sum-v1", "source-equity-partition-reported-decimals-v2"),
+    reconciliation_policy: literal("reported-decimals-half-unit-sum-v1", "source-equity-partition-reported-decimals-v2", "source-cash-relations-reported-decimals-v3"),
     comparability_policy: constant("actual-annual-periods-no-annualization-v1"),
     executable_digest: digest,
     history_coverage_target: constant(5),
@@ -107,6 +108,8 @@ const parseReportedStatementCellV1 = object<Contracts['ReportedStatementCellV1']
     mapping_digest: digest,
     mapping_evidence_refs: array(parseStatementArtifactRefV1),
     cash_basis: union(literal("cash_and_equivalents", "cash_equivalents_and_restricted_cash"), nullValue),
+    cash_scope: optional(union(parseStatementCashScope, nullValue)),
+    cash_proof_ref: optional(union(parseStatementCashProofRef, nullValue)),
     selection_reason: text,
     selection_kind: literal("original", "amended", "later_comparative"),
     source_report_period_end: date,
@@ -213,6 +216,8 @@ const parseStatementFactEvidenceV1 = object<Contracts['StatementFactEvidenceV1']
     snapshot_manifest_digest: digest,
     mapping_evidence_refs: array(parseStatementArtifactRefV1),
     cash_basis: optional(union(literal("cash_and_equivalents", "cash_equivalents_and_restricted_cash"), nullValue)),
+    cash_scope: optional(union(parseStatementCashScope, nullValue)),
+    cash_proof_ref: optional(union(parseStatementCashProofRef, nullValue)),
 });
 
 const parseStatementCoverageV1 = object<Contracts['StatementCoverageV1']>({
@@ -243,8 +248,9 @@ const parseStatementReconciliationV1 = object<Contracts['StatementReconciliation
     difference: union(decimal, nullValue),
     tolerance: union(decimal, nullValue),
     issue_codes: array(text),
-    policy_version: literal("reported-decimals-half-unit-sum-v1", "source-equity-partition-reported-decimals-v2"),
+    policy_version: literal("reported-decimals-half-unit-sum-v1", "source-equity-partition-reported-decimals-v2", "source-cash-relations-reported-decimals-v3"),
     equity_evidence: optional(union(parseStatementEquityEvidence, nullValue)),
+    cash_evidence_digest: optional(union(digest, nullValue)),
 });
 
 const parseAnnualStatementsV1 = object<Contracts['AnnualStatementsV1']>({
@@ -260,6 +266,7 @@ const parseAnnualStatementsV1 = object<Contracts['AnnualStatementsV1']>({
     coverage: array(parseStatementCoverageV1),
     comparability: array(parseStatementComparabilityV1),
     reconciliations: array(parseStatementReconciliationV1),
+    cash_evidence: optional(array(parseStatementCashEvidence)),
     quality_status: literal("verified", "provisional", "degraded", "unsupported", "abstain", "error"),
     valuation_eligibility: constant("not_evaluated"),
 });
@@ -273,10 +280,13 @@ export function parseAnnualStatements(value: unknown, context = 'annual statemen
     const parsed = parseAnnualStatementsReadResponseV1(value, context);
     const statement = parsed.statements;
     const profile = statement.profile;
-    const expectedPolicy = profile.profile_id === 'us-gaap-nonfinancial-annual-v1'
-        ? 'reported-decimals-half-unit-sum-v1'
-        : 'source-equity-partition-reported-decimals-v2';
+    const expectedPolicy = {
+        'us-gaap-nonfinancial-annual-v1': 'reported-decimals-half-unit-sum-v1',
+        'us-gaap-nonfinancial-annual-v2': 'source-equity-partition-reported-decimals-v2',
+        'us-gaap-nonfinancial-annual-v3': 'source-cash-relations-reported-decimals-v3',
+    }[profile.profile_id];
     if (profile.reconciliation_policy !== expectedPolicy) throw new TypeError(`${context} has a mismatched statement profile policy.`);
+    validateStatementCashMembership(statement, context);
     const candidateIds = new Set(statement.candidate_evidence.map((item) => item.fact.fact_id));
     const cellIds = new Set<string>();
     const statementKinds = new Set<string>();

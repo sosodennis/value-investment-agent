@@ -430,7 +430,8 @@ def projection_for(original, proof):
         cutoff_at=original.decision_at,
         coverage_cutoff_at=original.decision_at,
         profile=annual_statement_profile(
-            executable_digest=statement_executable_digest()
+            executable_digest=statement_executable_digest(),
+            profile_id="us-gaap-nonfinancial-annual-v2",
         ),
         discovery_ref=ref("equity-discovery"),
         columns=(
@@ -457,12 +458,22 @@ def projection_for(original, proof):
 
 
 @pytest.mark.parametrize("imbalance", [False, True])
+@pytest.mark.parametrize(
+    "profile_id", ["us-gaap-nonfinancial-annual-v2", "us-gaap-nonfinancial-annual-v3"]
+)
 def test_projection_uses_complete_source_components_and_retains_parent_row(
-    tmp_path, imbalance
+    tmp_path, imbalance, profile_id
 ):
     original = original_for(tmp_path, mutation="imbalance" if imbalance else None)
     proof = prove(original)
     request = projection_for(original, proof)
+    request = request.model_copy(
+        update={
+            "profile": annual_statement_profile(
+                executable_digest=statement_executable_digest(), profile_id=profile_id
+            )
+        }
+    )
     result = project_annual_statements(
         request, executable_digest=statement_executable_digest()
     )

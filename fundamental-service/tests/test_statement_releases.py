@@ -169,6 +169,44 @@ def test_statement_membership_recomputes_cash_basis_from_original(
     assert error.value.code == "STATEMENT_RELEASE_FACT_MISMATCH"
 
 
+def test_v3_release_reproduces_cash_evidence_instead_of_trusting_saved_claims(
+    tmp_path, monkeypatch
+):
+    from fundamental_service.statement_releases import (
+        verify_statement_release_membership,
+    )
+    from fundamental_service.primary_statement_scope import (
+        select_primary_statement_scope,
+    )
+    from test_statement_cash import cash_original
+
+    value, request, statement, options = release_case(tmp_path, monkeypatch)
+    assert statement.projection.profile.profile_id == "us-gaap-nonfinancial-annual-v3"
+    proof = select_primary_statement_scope(
+        cash_original(tmp_path / "other-original"), cash_relations=True
+    ).cash_evidence[0]
+    envelope = statement.model_copy(
+        update={
+            "projection": statement.projection.model_copy(
+                update={"cash_evidence": (proof, *statement.projection.cash_evidence)}
+            )
+        }
+    )
+    with pytest.raises(DataReleaseError) as error:
+        verify_statement_release_membership(
+            request.manifest,
+            envelope,
+            originals=value.service,
+            content=value.acquisition.content_store,
+            snapshots=options["snapshots"],
+            facts=options["facts"],
+            mappings=options["mappings"],
+            artifacts=value.artifacts,
+            source_revision=options["source_revision"],
+        )
+    assert error.value.code == "STATEMENT_CASH_EVIDENCE_MISMATCH"
+
+
 @pytest.mark.parametrize("submissions_delay", (0, 600))
 def test_partial_statement_release_signs_existing_gates_and_replays_without_market_or_valuation(
     tmp_path, monkeypatch, submissions_delay

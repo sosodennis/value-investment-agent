@@ -1100,11 +1100,26 @@ python -m fundamental_service.statement_preparation_runner \
 
 Microsoft FY2020 的 HTML block LF 表示差異只由 `sec_html_representation_registry.py` 中的單一來源登錄批准。登錄綁定原件 hashes、精確 offsets、schema/context proof、V18 profile 與 taxonomy cache。未知表示差異回報 `SOURCE_HTML_REPRESENTATION_UNREGISTERED`；profile/cache 不符回報 `SOURCE_HTML_REPRESENTATION_RESOURCE_SCOPE_MISMATCH`。不得藉由補登 hash 或忽略拒絕來取得資料資格。新登錄需先核對原文、submission、ZIP、schema 和內容語義，提交獨立審閱證據，然後更新 policy pins 並重新驗收。機器 proof 位於 `tests/fixtures/sec-integrity/msft-2020-html-block-representation-proof.json`，來源 bytes 仍依既有 capture 流程保留與重取。
 
-重跑相同 retained inputs 與版本會重用 publication；新原文 hash、parser input、profile、mapping 或 executable pin 需形成新輸入。主表證據不足、金融 SIC、錯 namespace、缺 validation、cutoff 不符及資料毀損均具名拒絕。收入須同時具備唯一合併主表、完整競爭行項及適用總額計算關係；名稱、相同金額、空 dimensions 或單一加總不能授權。四個 cash boundary／FX 行仍回報 unsupported，不以較廣 cash basis 冒充較窄定義。五年度為 coverage 目標，`supported_history_threshold` 維持 null。正式成功仍須核對服務數字、每格來源、partial 結果與 workspace 行為。
+重跑相同 retained inputs 與版本會重用 publication；新原文 hash、parser input、profile、mapping 或 executable pin 需形成新輸入。主表證據不足、金融 SIC、錯 namespace、缺 validation、cutoff 不符及資料毀損均具名拒絕。收入須同時具備唯一合併主表、完整競爭行項及適用總額計算關係；名稱、相同金額、空 dimensions 或單一加總不能授權。五年度為 coverage 目標，`supported_history_threshold` 維持 null。正式成功仍須核對服務數字、每格來源、partial 結果與 workspace 行為。
+
+新 preparation 預設使用 `us-gaap-nonfinancial-annual-v3` 及 mapping policy v48。
+現金流的七項 observation 各自保存 `cash_scope` 和 `cash_proof_ref`，年度結果
+以 `cash_evidence` 保存每個原件及確切年度的七項決定和五項關係。Cash scope
+分開表達 restricted cash、disposal group 和 discontinued operations 的
+including、excluding 或 not_specified。概念定義綁定確切 taxonomy namespace
+及完整官方 documentation digest，不能跨年度套用 QName 字面意思。
+
+讀回新 publication 時，核對期初、期末、reported change、FX 的原值與 scope，
+再核對五項 reconciliation 的 applicability、operands、來源及披露精度。
+主表未獨立披露 FX 時保留 missing，三活動小計及 endpoint 關係可各自成立，
+完整含 FX 關係保持 unresolved。不同 disposal 或 discontinued scope 沒有
+原文 bridge 時，即使差額為零也保持 unresolved。現金流口徑不改寫資產負債表
+cash 或估值 cash 的定義。舊 v1、v2 profile 和 publication 保留原 bytes；
+明確歷史重播使用另行釘選的 #612 execution qualification。
 
 收入與營業利益可供既有 operating margin 使用，但不是完整三表 VERIFIED 的證明。所有 25 行與三表均保留，缺失、unsupported 及 reconciliation 失敗仍影響原有整體品質；不得將 `abstain` 或 provisional 改標為完整成功。歷史四份 release 的原始 certificate 不變；其明確重播 capability 使用另行釘選的 execution qualification，執行 source drift 仍拒絕。普通保存結果讀取不走完整重播。
 
-新年度 profile v2 的 balance reconciliation 保存 `equity_evidence`。其中
+年度 profile v2 及 v3 的 balance reconciliation 保存 `equity_evidence`。其中
 `total_equity` 仍是母公司股東權益；永久 NCI、temporary equity、包含關係、
 原文定位及未披露 scope 由獨立的 statement accounting evidence 表示。
 讀取 publication 的 reconciliation 可查到完整組成或具名拒絕，無須重跑 parser。

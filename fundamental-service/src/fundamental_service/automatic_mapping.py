@@ -87,9 +87,12 @@ from .statement_contracts import StatementProfileV1
 
 AUTOMATIC_MAPPING_INPUT_ROLE = "automatic-mapping-input-v1"
 AutomaticMappingPolicyVersion = Literal[
-    "source-bound-us-gaap-v45", "source-bound-us-gaap-v46", "source-bound-us-gaap-v47"
+    "source-bound-us-gaap-v45",
+    "source-bound-us-gaap-v46",
+    "source-bound-us-gaap-v47",
+    "source-bound-us-gaap-v48",
 ]
-AUTOMATIC_MAPPING_POLICY: AutomaticMappingPolicyVersion = "source-bound-us-gaap-v47"
+AUTOMATIC_MAPPING_POLICY: AutomaticMappingPolicyVersion = "source-bound-us-gaap-v48"
 _GAAP_NAMESPACE = re.compile(
     r"http://(?:fasb\.org|xbrl\.us)/us-gaap/\d{4}(?:-\d{2}-\d{2})?"
 )
@@ -235,6 +238,27 @@ for _row in statement_row_definitions():
     )
 
 
+def _mapping_rule(
+    normalized_field: str, profile: StatementProfileV1 | None
+) -> DirectMappingRule | None:
+    if profile is not None and profile.profile_id == "us-gaap-nonfinancial-annual-v3":
+        row = next(
+            (
+                row
+                for row in profile.rows
+                if row.row_id == normalized_field and row.statement == "cash_flow"
+            ),
+            None,
+        )
+        if row is not None:
+            return DirectMappingRule(
+                row.concepts[0],
+                "annual" if row.value_period_role == "duration" else "instant",
+                alternative_concepts=row.concepts[1:],
+            )
+    return _RULES.get(normalized_field)
+
+
 def automatic_mapping_policy_digest() -> str:
     """Pin executable policy dependencies as well as the explicit rule table."""
     root = Path(__file__).parent
@@ -261,6 +285,8 @@ def automatic_mapping_policy_digest() -> str:
                     "registered_statement_rows.py",
                     "registered_statement_row_registry.py",
                     "primary_statement_scope.py",
+                    "statement_cash.py",
+                    "statement_cash_contracts.py",
                     "xbrl_statement_structure.py",
                     "statement_profiles.py",
                     "statement_contracts.py",
@@ -365,7 +391,7 @@ def automatic_mapping_proposal(
     statement_profile: StatementProfileV1 | None = None,
 ) -> CanonicalMappingV1 | None:
     """Create only proposals supported by the service's executable rule table."""
-    rule = _RULES.get(normalized_field)
+    rule = _mapping_rule(normalized_field, statement_profile)
     disclosed = normalized_field == "stock_based_compensation"
     option_cost = normalized_field == "equity_award_unrecognized_compensation"
     investment_assets = normalized_field in INVESTMENT_ASSET_ROLES and not (
@@ -443,7 +469,11 @@ def automatic_mapping_proposal(
     if normalized_field in CASH_STATEMENT_ROLES and original is not None:
         concept = (
             registered_primary_concept(
-                original, normalized_field, structural=statement_profile is not None
+                original,
+                normalized_field,
+                structural=statement_profile is not None,
+                cash_relations=statement_profile is not None
+                and statement_profile.profile_id == "us-gaap-nonfinancial-annual-v3",
             )
             or concept
         )
@@ -478,7 +508,7 @@ def automatic_mapping_proposals(
     )
     if primary is None:
         return ()
-    rule = _RULES.get(normalized_field)
+    rule = _mapping_rule(normalized_field, statement_profile)
     concepts = (
         rule.concepts
         if rule is not None and primary.source_concept == rule.concept
@@ -487,7 +517,11 @@ def automatic_mapping_proposals(
     if (
         normalized_field in CASH_STATEMENT_ROLES
         and registered_primary_concept(
-            original, normalized_field, structural=statement_profile is not None
+            original,
+            normalized_field,
+            structural=statement_profile is not None,
+            cash_relations=statement_profile is not None
+            and statement_profile.profile_id == "us-gaap-nonfinancial-annual-v3",
         )
         is not None
     ):
@@ -747,7 +781,7 @@ def _evaluate_automatic_mapping(
     )
     reasons = set(checks.assess(request, contents=contents))
     original, proposal = request.original, request.proposal
-    rule = _RULES.get(proposal.normalized_field)
+    rule = _mapping_rule(proposal.normalized_field, request.statement_profile)
     structured_statement = (
         request.statement_profile is not None
         and proposal.normalized_field
@@ -830,17 +864,31 @@ def _evaluate_automatic_mapping(
     accounting_rules = None
     classified_instants: set[date] = set()
     if structured_statement:
+        cash_relations = (
+            request.statement_profile is not None
+            and request.statement_profile.profile_id == "us-gaap-nonfinancial-annual-v3"
+        )
         primary = select_primary_statement_observations(
-            original, proposal.normalized_field, structural=True
+            original,
+            proposal.normalized_field,
+            structural=True,
+            cash_relations=cash_relations,
         )
         reasons.update(primary.reason_codes)
         expected_concept = registered_primary_concept(
-            original, proposal.normalized_field, structural=True
+            original,
+            proposal.normalized_field,
+            structural=True,
+            cash_relations=cash_relations,
         )
         if expected_concept is not None and expected_concept != proposal.source_concept:
             reasons.add("MAPPING_STATEMENT_ROW_CONCEPT_MISMATCH")
         assert rule is not None
+        if proposal.source_concept not in rule.concepts:
+            reasons.add("MAPPING_STATEMENT_ROW_CONCEPT_MISMATCH")
         for fact in primary.selected:
+            if fact.concept != proposal.source_concept:
+                continue
             reason = _observation_rejection(fact, request, rule)
             if reason is None:
                 selected.append(fact)
@@ -1205,6 +1253,9 @@ def _evaluate_automatic_mapping(
             original,
             proposal.normalized_field,
             structural=request.statement_profile is not None,
+            cash_relations=request.statement_profile is not None
+            and request.statement_profile.profile_id
+            == "us-gaap-nonfinancial-annual-v3",
         ),
     )
 

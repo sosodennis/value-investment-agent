@@ -15,6 +15,12 @@ from .original_issuer import OriginalIssuerEvidenceV1
 from .serialization import sha256_digest
 from .statement_profiles import statement_row_definitions
 from .xbrl_statement_structure import XbrlFactOccurrenceV1, XbrlStatementStructureV1
+from .statement_cash import prove_cash_period
+from .statement_cash_contracts import (
+    CASH_ROW_IDS,
+    StatementCashEvidenceV1,
+    StatementCashProvedV1,
+)
 
 _PRESENTATION = "http://www.xbrl.org/2003/arcrole/parent-child"
 _CALCULATION = frozenset(
@@ -79,6 +85,9 @@ class PrimaryStatementScopeDecisionV1(ReleaseModel):
     annual_periods: tuple[tuple[date, date], ...]
     us_gaap_namespace: str | None
     rows: tuple[PrimaryRowDecisionV1, ...]
+    cash_evidence: tuple[StatementCashEvidenceV1, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
     def row(self, row_id: str) -> PrimaryRowDecisionV1:
         return next(row for row in self.rows if row.row_id == row_id)
@@ -257,6 +266,8 @@ def _total_revenue_proven(
 
 def select_primary_statement_scope(
     original: OriginalIssuerEvidenceV1,
+    *,
+    cash_relations: bool = False,
 ) -> PrimaryStatementScopeDecisionV1:
     structure = original.report.statement_structure
     definitions = statement_row_definitions()
@@ -309,6 +320,36 @@ def select_primary_statement_scope(
             )
             for statement in _STATEMENTS
         }
+    cash_evidence: tuple[StatementCashEvidenceV1, ...] = ()
+    cash_choice = table_choices.get("cash_flow")
+    if cash_relations and cash_choice is not None and namespace is not None:
+        activity_periods = [
+            {
+                (fact.period_start, fact.period_end)
+                for fact in facts.values()
+                if fact.concept == concept
+                and fact.period_start is not None
+                and fact.period_end is not None
+                and 300 <= (fact.period_end - fact.period_start).days <= 380
+                and primary_monetary_fact_issue(fact, original, namespace) is None
+            }
+            for concept in _STATEMENTS["cash_flow"][1]
+        ]
+        issues = {
+            digest: primary_monetary_fact_issue(fact, original, namespace)
+            for digest, fact in facts.items()
+        }
+        cash_evidence = tuple(
+            prove_cash_period(
+                original,
+                primary_table=cash_choice,
+                period=period,
+                namespace=namespace,
+                observation_issues=issues,
+                cutoff_at=original.decision_at,
+            )
+            for period in sorted(set.intersection(*activity_periods))
+        )
     rows = []
     for definition in definitions:
         choice = table_choices.get(definition.statement)
@@ -334,6 +375,78 @@ def select_primary_statement_scope(
             and item.document_name == document
             and item.table_path == table
         )
+        if cash_relations and definition.row_id in CASH_ROW_IDS:
+            decisions = [
+                proof
+                for proof in cash_evidence
+                if isinstance(proof, StatementCashProvedV1)
+            ]
+            selected = {
+                digest
+                for proof in decisions
+                for row in proof.rows
+                if row.row_id == definition.row_id
+                for digest in row.selected_observation_digests
+            }
+            dispositions = [
+                row
+                for proof in decisions
+                for row in proof.rows
+                if row.row_id == definition.row_id
+            ]
+            reasons = tuple(
+                sorted(
+                    {
+                        code
+                        for proof in cash_evidence
+                        if not isinstance(proof, StatementCashProvedV1)
+                        for code in proof.issue_codes
+                    }
+                    | {code for row in dispositions for code in row.reason_codes}
+                )
+            )
+            concepts = {facts[digest].concept for digest in selected}
+            cash_category: Literal[
+                "selected", "missing", "unsupported", "semantic_conflict", "invalid"
+            ] = (
+                "selected"
+                if selected
+                else (
+                    "missing"
+                    if dispositions
+                    and all(row.category == "missing" for row in dispositions)
+                    else "unsupported"
+                )
+            )
+            locations = [item for item in occurrences if item.fact_digest in selected]
+            rows.append(
+                PrimaryRowDecisionV1(
+                    row_id=definition.row_id,
+                    category=cash_category,
+                    reason_codes=()
+                    if selected
+                    else reasons or ("MAPPING_PRIMARY_CASH_SCOPE_UNRESOLVED",),
+                    source_concept=next(iter(concepts)) if len(concepts) == 1 else None,
+                    role_uri=role,
+                    table_index=locations[0].table_index if locations else None,
+                    row_index=locations[0].row_index if locations else None,
+                    selected_observation_digests=tuple(sorted(selected)),
+                    rejected_observations=tuple(
+                        sorted(
+                            {
+                                (item.observation_digest, item.reason_code)
+                                for row in dispositions
+                                for item in row.rejected
+                                if item.observation_digest is not None
+                            }
+                        )
+                    ),
+                    context_ids=tuple(
+                        sorted({facts[digest].context_id for digest in selected})
+                    ),
+                )
+            )
+            continue
         if definition.row_id in _CASH_BOUNDARIES:
             rows.append(
                 PrimaryRowDecisionV1(
@@ -434,6 +547,7 @@ def select_primary_statement_scope(
         )
     )
     return PrimaryStatementScopeDecisionV1(
+        cash_evidence=cash_evidence,
         raw_content_hash=original.source.content_hash,
         parser_input_hash=original.source.parser_input_hash,
         structure_digest=structure.digest if structure is not None else None,

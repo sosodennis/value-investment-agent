@@ -6,6 +6,7 @@ from typing import Literal
 
 from .serialization import sha256_digest
 from .statement_contracts import StatementProfileV1, StatementRowDefinitionV1
+from .statement_cash import cash_concepts
 
 
 _ROWS = (
@@ -217,6 +218,8 @@ def statement_executable_digest() -> str:
         "numerical_policy.py",
         "statement_equity.py",
         "statement_equity_contracts.py",
+        "statement_cash.py",
+        "statement_cash_contracts.py",
         "xbrl_statement_structure.py",
     )
     return sha256_digest(
@@ -228,23 +231,36 @@ def annual_statement_profile(
     *,
     executable_digest: str,
     profile_id: Literal[
-        "us-gaap-nonfinancial-annual-v1", "us-gaap-nonfinancial-annual-v2"
-    ] = "us-gaap-nonfinancial-annual-v2",
+        "us-gaap-nonfinancial-annual-v1",
+        "us-gaap-nonfinancial-annual-v2",
+        "us-gaap-nonfinancial-annual-v3",
+    ] = "us-gaap-nonfinancial-annual-v3",
 ) -> StatementProfileV1:
     return StatementProfileV1(
         profile_id=profile_id,
         contract_version="fundamental.annual-statements.v1",
-        rows=_ROWS,
+        rows=statement_row_definitions(profile_id=profile_id),
         selection_policy="canonical-pit-exact-row-key-v1",
         reconciliation_policy=(
             "reported-decimals-half-unit-sum-v1"
             if profile_id.endswith("-v1")
             else "source-equity-partition-reported-decimals-v2"
+            if profile_id.endswith("-v2")
+            else "source-cash-relations-reported-decimals-v3"
         ),
         comparability_policy="actual-annual-periods-no-annualization-v1",
         executable_digest=executable_digest,
     )
 
 
-def statement_row_definitions() -> tuple[StatementRowDefinitionV1, ...]:
-    return _ROWS
+def statement_row_definitions(
+    *, profile_id: str = "us-gaap-nonfinancial-annual-v2"
+) -> tuple[StatementRowDefinitionV1, ...]:
+    if profile_id != "us-gaap-nonfinancial-annual-v3":
+        return _ROWS
+    return tuple(
+        row.model_copy(update={"concepts": cash_concepts(row.row_id)})
+        if row.statement == "cash_flow"
+        else row
+        for row in _ROWS
+    )

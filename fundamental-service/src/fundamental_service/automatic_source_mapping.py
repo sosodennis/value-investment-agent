@@ -330,7 +330,11 @@ class _AutomaticSourceMappingResolver:
             if request.primary_selection_policy == "reviewed-original-primary-row-v1":
                 require_registered_primary_statement_scope(original)
             else:
-                scope = select_primary_statement_scope(original)
+                scope = select_primary_statement_scope(
+                    original,
+                    cash_relations=request.statement_profile.profile_id
+                    == "us-gaap-nonfinancial-annual-v3",
+                )
                 publication = authority.artifacts.put_with_receipt(
                     "primary-statement-scope-v1:" + sha256_digest(scope),
                     scope,

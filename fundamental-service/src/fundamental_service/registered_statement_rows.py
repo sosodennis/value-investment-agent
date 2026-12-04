@@ -25,10 +25,16 @@ CASH_STATEMENT_ROLES = frozenset(
 
 
 def registered_primary_concept(
-    original: OriginalIssuerEvidenceV1, row_id: str, *, structural: bool = False
+    original: OriginalIssuerEvidenceV1,
+    row_id: str,
+    *,
+    structural: bool = False,
+    cash_relations: bool = False,
 ) -> str | None:
     if structural:
-        row = select_primary_statement_scope(original).row(row_id)
+        row = select_primary_statement_scope(
+            original, cash_relations=cash_relations
+        ).row(row_id)
         return row.source_concept if row.category == "selected" else None
     scope = PRIMARY_STATEMENTS.get(
         (original.source.cik, original.source.accession_number)
@@ -51,9 +57,12 @@ def require_registered_primary_statement_scope(
     original: OriginalIssuerEvidenceV1,
     *,
     structural: bool = False,
+    cash_relations: bool = False,
 ) -> None:
     if structural:
-        selected = select_primary_statement_scope(original)
+        selected = select_primary_statement_scope(
+            original, cash_relations=cash_relations
+        )
         required = (selected.row("revenue"), selected.row("operating_income"))
         codes = tuple(sorted({code for row in required for code in row.reason_codes}))
         if any(row.category != "selected" for row in required) or not any(
@@ -175,12 +184,18 @@ class PrimaryStatementScopeEvidenceV1(ReleaseModel):
 
 
 def primary_statement_scope_evidence(
-    original: OriginalIssuerEvidenceV1, row_id: str, *, structural: bool = False
+    original: OriginalIssuerEvidenceV1,
+    row_id: str,
+    *,
+    structural: bool = False,
+    cash_relations: bool = False,
 ) -> PrimaryStatementScopeEvidenceV1 | None:
     if structural:
         if row_id not in {row.row_id for row in statement_row_definitions()}:
             return None
-        selected = select_primary_statement_scope(original)
+        selected = select_primary_statement_scope(
+            original, cash_relations=cash_relations
+        )
         row = selected.row(row_id)
         return PrimaryStatementScopeEvidenceV1(
             selection_policy=selected.selection_policy,
@@ -229,9 +244,12 @@ def select_primary_statement_observations(
     row_id: str,
     *,
     structural: bool = False,
+    cash_relations: bool = False,
 ) -> PrimaryStatementSelection:
     if structural:
-        row = select_primary_statement_scope(original).row(row_id)
+        row = select_primary_statement_scope(
+            original, cash_relations=cash_relations
+        ).row(row_id)
         facts = {sha256_digest(fact): fact for fact in original.report.facts}
         return PrimaryStatementSelection(
             selected=tuple(

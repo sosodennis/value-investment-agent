@@ -55,6 +55,9 @@ from .statement_releases import (
 from .statement_mapping_evidence import statement_missing_evidence
 from .statement_equity import prove_balance_sheet_equity
 from .statement_equity_contracts import StatementEquityEvidenceV1
+from .primary_statement_scope import select_primary_statement_scope
+from .statement_cash import bind_cash_fact
+from .statement_cash_contracts import CASH_ROW_IDS, StatementCashEvidenceV1
 
 
 class StatementBuilderSnapshots(Protocol):
@@ -129,6 +132,7 @@ def build_statement_release(
     captured = []
     missing_evidence: list[StatementMissingEvidenceV1] = []
     equity_evidence: list[StatementEquityEvidenceV1] = []
+    cash_evidence: list[StatementCashEvidenceV1] = []
     seen = set()
     for item, validation in zip(prepared.filings, validations, strict=True):
         request = validation.request
@@ -238,6 +242,14 @@ def build_statement_release(
                         artifacts.read(decision.approval.artifact_id)
                     )
                     local_reviews[approval.mapping_id] = approval
+        local_cash = (
+            select_primary_statement_scope(
+                validation.original, cash_relations=True
+            ).cash_evidence
+            if profile.profile_id == "us-gaap-nonfinancial-annual-v3"
+            else ()
+        )
+        cash_evidence.extend(local_cash)
         local_facts = []
         for fact_id in result.canonical_fact_ids:
             fact = facts.get(fact_id)
@@ -268,6 +280,16 @@ def build_statement_release(
                     "STATEMENT_RELEASE_SOURCE_SNAPSHOT_MISMATCH",
                     "statement fact lacks the exact retained original source record",
                 )
+            cash_binding = bind_cash_fact(local_cash, fact) if local_cash else None
+            if (
+                profile.profile_id == "us-gaap-nonfinancial-annual-v3"
+                and fact.normalized_field in CASH_ROW_IDS
+                and cash_binding is None
+            ):
+                raise DataReleaseError(
+                    "STATEMENT_CASH_FACT_PROOF_REQUIRED",
+                    "reported cash requires its exact source-bound period proof",
+                )
             evidence.append(
                 StatementFactEvidenceV1(
                     fact=fact,
@@ -282,6 +304,10 @@ def build_statement_release(
                         fact.concept,
                         structural=structural_selection,
                     ),
+                    cash_scope=cash_binding[0] if cash_binding is not None else None,
+                    cash_proof_ref=cash_binding[1]
+                    if cash_binding is not None
+                    else None,
                 )
             )
             local_facts.append(
@@ -322,6 +348,7 @@ def build_statement_release(
             validation.original,
             "revenue",
             structural=structural_selection,
+            cash_relations=profile.profile_id == "us-gaap-nonfinancial-annual-v3",
         )
         if (
             primary_scope is not None
@@ -367,6 +394,7 @@ def build_statement_release(
                     for item in evidence
                     if item.snapshot_id == snapshot.snapshot_id
                 },
+                cash_evidence=local_cash,
             )
         )
     if not by_accession.keys() <= seen or scope is None or cutoff is None:
@@ -385,6 +413,7 @@ def build_statement_release(
         facts=tuple(evidence),
         missing_evidence=tuple(missing_evidence),
         equity_evidence=tuple(equity_evidence),
+        cash_evidence=tuple(sorted(cash_evidence, key=sha256_digest)),
     )
     envelope = StatementReleaseEnvelopeV1(
         original_preparation=original_preparation,

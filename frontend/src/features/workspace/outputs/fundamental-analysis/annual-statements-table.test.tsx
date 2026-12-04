@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { loadAnnualStatementFixture } from '@/test-fixtures/annual-statements';
+import { loadAnnualStatementFixture, loadCashStatementFixture } from '@/test-fixtures/annual-statements';
 import { EvidenceInspector } from '../../workspace-evidence-inspector';
 import { projectAnnualStatements } from './annual-statements-model';
 import { AnnualStatementsTable } from './annual-statements-table';
@@ -16,6 +16,16 @@ function report() {
 }
 
 describe('annual statement comparison and inspection', () => {
+    it('shows the reported cash scope and retains its saved source proof in the inspector', () => {
+        const model = projectAnnualStatements({response:loadCashStatementFixture(),reference:null,companyName:'Example Issuer',ticker:'TEST'});
+        const evidence = model.evidence.find((item) => item.rowId === 'cash_flow_ending_balance');
+        if (!evidence) throw new Error('Expected closing cash evidence');
+        const view = render(<EvidenceInspector items={model.evidence} selected={evidence} onSelect={vi.fn()} />);
+        expect(screen.getByText('Reported cash scope')).toBeTruthy();
+        expect(screen.getByText(/restricted cash: including · disposal group: including · discontinued operations: including/)).toBeTruthy();
+        expect(screen.getByLabelText('Statement cell and candidate evidence').textContent).toContain('source-primary-cash-relations-v1');
+        view.unmount();
+    });
     it('renders all statement names, actual dates, source coverage and zero/negative values', () => {
         render(<AnnualStatementsTable report={report()} />);
         expect(screen.getByRole('region', { name: 'Income statement' })).toBeTruthy();

@@ -347,8 +347,9 @@ The accounting layer must reconcile at least these relationships where the filin
 - diluted shares reconcile to basic shares, options, restricted units, convertibles, and other dilutive instruments;
 - segment totals reconcile to consolidated totals when the filing reports a complete segment set.
 
-Annual statement profile `us-gaap-nonfinancial-annual-v2` preserves `total_equity`
-as parent shareholders' equity. Its `source-equity-partition-v1` evidence establishes
+Annual statement profiles `us-gaap-nonfinancial-annual-v2` and
+`us-gaap-nonfinancial-annual-v3` preserve `total_equity`
+as parent shareholders' equity. Their `source-equity-partition-v1` evidence establishes
 the complete, disjoint reported balance-sheet relation, including permanent
 noncontrolling interests and temporary equity where the original reports them.
 An inclusive permanent-equity subtotal excludes temporary equity and cannot be
@@ -364,6 +365,16 @@ the original. Supplemental source observations do not become generic valuation
 facts or change the parent-equity health denominator. The existing reported
 half-unit precision rule still determines rounding tolerance. Historical v1
 publications retain their original interpretation and saved bytes.
+
+The v3 annual profile separates each cash observation's intrinsic meaning from
+the applicability of a reported relation and its Decimal result. Cash scope has
+separate restricted-cash, disposal-group, and discontinued-operations axes,
+including an explicit `not_specified` state. Exact taxonomy editions own those
+definitions. The source proof binds the original, annual duration, boundary
+instants, visible cells, currency, precision, and complete reported subtotal
+children. It does not infer a scope bridge or absent FX from balanced amounts.
+Reported values remain visible when an endpoint or full-FX relation is unresolved.
+Publication reproduces the proof; saved reads consume the published result.
 
 An unreconciled relationship is not automatically a failure. The artifact must state whether the difference is a known presentation issue, an extension mapping issue, a unit mismatch, a rounding tolerance, or an unresolved block.
 

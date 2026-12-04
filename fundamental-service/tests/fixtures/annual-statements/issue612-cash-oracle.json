@@ -1,0 +1,1033 @@
+{
+  "schema": "issue612-independent-cash-oracle-v1",
+  "source_oracle_sha256": "ed7649a6be2aac9abf0bada3aae1e7009737368f5beaf7dbfe02ed51dd085235",
+  "scope_source": "Original main-table/subtotal/note witnesses and complete official 2023/2024 definitions, independently reviewed; numeric balance never establishes applicability.",
+  "holdout_excluded": true,
+  "cases": [
+    {
+      "case_id": "tesla_fy2023",
+      "issuer_id": "0001318605",
+      "accession_number": "0001628280-24-002390",
+      "cutoff_at": "2024-11-02T00:00:00+00:00",
+      "raw_content_hash": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+      "parser_input_hash": "7118ce954b12dd5f43597f3939f0be4500b23f37086b2bd845653d9fb308f7ed",
+      "original_sec_accepted_at": "2024-01-27T02:00:20+00:00",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "fields": {
+        "operating_cash_flow": {
+          "status": "reported",
+          "concept_qname": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "concept_namespace": "http://fasb.org/us-gaap/2023",
+          "value_usd": "13256000000",
+          "decimals": "-6",
+          "context_id": "c-1",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "activity",
+            "activity": "operating",
+            "discontinued_operations": "including"
+          }
+        },
+        "investing_cash_flow": {
+          "status": "reported",
+          "concept_qname": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+          "concept_namespace": "http://fasb.org/us-gaap/2023",
+          "value_usd": "-15584000000",
+          "decimals": "-6",
+          "context_id": "c-1",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "activity",
+            "activity": "investing",
+            "discontinued_operations": "including"
+          }
+        },
+        "financing_cash_flow": {
+          "status": "reported",
+          "concept_qname": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+          "concept_namespace": "http://fasb.org/us-gaap/2023",
+          "value_usd": "2589000000",
+          "decimals": "-6",
+          "context_id": "c-1",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "activity",
+            "activity": "financing",
+            "discontinued_operations": "including"
+          }
+        },
+        "effect_of_exchange_rates_on_cash": {
+          "status": "reported",
+          "concept_qname": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "concept_namespace": "http://fasb.org/us-gaap/2023",
+          "value_usd": "4000000",
+          "decimals": "-6",
+          "context_id": "c-1",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "cash_measure",
+            "measure": "exchange_effect",
+            "restricted_cash": "including",
+            "disposal_group": "including",
+            "discontinued_operations": "including"
+          }
+        },
+        "net_change_in_cash": {
+          "status": "reported",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "concept_namespace": "http://fasb.org/us-gaap/2023",
+          "value_usd": "265000000",
+          "decimals": "-6",
+          "context_id": "c-1",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "cash_measure",
+            "measure": "reported_change",
+            "restricted_cash": "including",
+            "disposal_group": "not_specified",
+            "discontinued_operations": "not_specified"
+          }
+        },
+        "cash_flow_beginning_balance": {
+          "status": "reported",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "concept_namespace": "http://fasb.org/us-gaap/2023",
+          "value_usd": "16924000000",
+          "decimals": "-6",
+          "context_id": "c-6",
+          "period_start": null,
+          "period_end": null,
+          "instant": "2022-12-31",
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "cash_measure",
+            "measure": "balance",
+            "restricted_cash": "including",
+            "disposal_group": "including",
+            "discontinued_operations": "including"
+          }
+        },
+        "cash_flow_ending_balance": {
+          "status": "reported",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "concept_namespace": "http://fasb.org/us-gaap/2023",
+          "value_usd": "17189000000",
+          "decimals": "-6",
+          "context_id": "c-5",
+          "period_start": null,
+          "period_end": null,
+          "instant": "2023-12-31",
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "cash_measure",
+            "measure": "balance",
+            "restricted_cash": "including",
+            "disposal_group": "including",
+            "discontinued_operations": "including"
+          }
+        }
+      },
+      "checks": {
+        "cash_categories_to_reported_change": {
+          "status": "passed",
+          "kind": "activities_with_fx"
+        },
+        "reported_cash_change": {
+          "status": "passed",
+          "kind": "reported_cash_change"
+        },
+        "cash_rollforward_with_fx": {
+          "status": "passed",
+          "kind": "cash_rollforward_with_fx"
+        },
+        "opening_cash_composition": {
+          "status": "passed",
+          "kind": "opening_cash_composition",
+          "components": [
+            {
+              "status": "reported",
+              "concept_qname": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+              "concept_namespace": "http://fasb.org/us-gaap/2023",
+              "value_usd": "16253000000",
+              "decimals": "-6",
+              "context_id": "c-6",
+              "period_start": null,
+              "period_end": null,
+              "instant": "2022-12-31",
+              "dimensions": [],
+              "unit": "iso4217:USD",
+              "scope": {
+                "kind": "cash_measure",
+                "measure": "balance",
+                "restricted_cash": "not_specified",
+                "disposal_group": "excluding",
+                "discontinued_operations": "excluding"
+              }
+            },
+            {
+              "status": "reported",
+              "concept_qname": "us-gaap:RestrictedCashCurrent",
+              "concept_namespace": "http://fasb.org/us-gaap/2023",
+              "value_usd": "294000000",
+              "decimals": "-6",
+              "context_id": "c-6",
+              "period_start": null,
+              "period_end": null,
+              "instant": "2022-12-31",
+              "dimensions": [],
+              "unit": "iso4217:USD",
+              "scope": {
+                "kind": "component",
+                "component": "restricted_cash_current"
+              }
+            },
+            {
+              "status": "reported",
+              "concept_qname": "us-gaap:RestrictedCashNoncurrent",
+              "concept_namespace": "http://fasb.org/us-gaap/2023",
+              "value_usd": "377000000",
+              "decimals": "-6",
+              "context_id": "c-6",
+              "period_start": null,
+              "period_end": null,
+              "instant": "2022-12-31",
+              "dimensions": [],
+              "unit": "iso4217:USD",
+              "scope": {
+                "kind": "component",
+                "component": "restricted_cash_noncurrent"
+              }
+            }
+          ]
+        },
+        "closing_cash_composition": {
+          "status": "passed",
+          "kind": "closing_cash_composition",
+          "components": [
+            {
+              "status": "reported",
+              "concept_qname": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+              "concept_namespace": "http://fasb.org/us-gaap/2023",
+              "value_usd": "16398000000",
+              "decimals": "-6",
+              "context_id": "c-5",
+              "period_start": null,
+              "period_end": null,
+              "instant": "2023-12-31",
+              "dimensions": [],
+              "unit": "iso4217:USD",
+              "scope": {
+                "kind": "cash_measure",
+                "measure": "balance",
+                "restricted_cash": "not_specified",
+                "disposal_group": "excluding",
+                "discontinued_operations": "excluding"
+              }
+            },
+            {
+              "status": "reported",
+              "concept_qname": "us-gaap:RestrictedCashCurrent",
+              "concept_namespace": "http://fasb.org/us-gaap/2023",
+              "value_usd": "543000000",
+              "decimals": "-6",
+              "context_id": "c-5",
+              "period_start": null,
+              "period_end": null,
+              "instant": "2023-12-31",
+              "dimensions": [],
+              "unit": "iso4217:USD",
+              "scope": {
+                "kind": "component",
+                "component": "restricted_cash_current"
+              }
+            },
+            {
+              "status": "reported",
+              "concept_qname": "us-gaap:RestrictedCashNoncurrent",
+              "concept_namespace": "http://fasb.org/us-gaap/2023",
+              "value_usd": "248000000",
+              "decimals": "-6",
+              "context_id": "c-5",
+              "period_start": null,
+              "period_end": null,
+              "instant": "2023-12-31",
+              "dimensions": [],
+              "unit": "iso4217:USD",
+              "scope": {
+                "kind": "component",
+                "component": "restricted_cash_noncurrent"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "tesla_fy2024",
+      "issuer_id": "0001318605",
+      "accession_number": "0001628280-25-003063",
+      "cutoff_at": "2025-03-01T00:00:00+00:00",
+      "raw_content_hash": "c7fb89268124d8633dec47546cd534b3293e2ec64e207c90d1d91ddf1bc12e07",
+      "parser_input_hash": "fcab0d691666d3b4b66da802dd6a358cc7f7561b0af83fa6bd1b6cdc2bc9bfdd",
+      "original_sec_accepted_at": "2025-01-30T01:42:33+00:00",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "fields": {
+        "operating_cash_flow": {
+          "status": "reported",
+          "concept_qname": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "14923000000",
+          "decimals": "-6",
+          "context_id": "c-1",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "activity",
+            "activity": "operating",
+            "discontinued_operations": "including"
+          }
+        },
+        "investing_cash_flow": {
+          "status": "reported",
+          "concept_qname": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "-18787000000",
+          "decimals": "-6",
+          "context_id": "c-1",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "activity",
+            "activity": "investing",
+            "discontinued_operations": "including"
+          }
+        },
+        "financing_cash_flow": {
+          "status": "reported",
+          "concept_qname": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "3853000000",
+          "decimals": "-6",
+          "context_id": "c-1",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "activity",
+            "activity": "financing",
+            "discontinued_operations": "including"
+          }
+        },
+        "effect_of_exchange_rates_on_cash": {
+          "status": "reported",
+          "concept_qname": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "-141000000",
+          "decimals": "-6",
+          "context_id": "c-1",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "cash_measure",
+            "measure": "exchange_effect",
+            "restricted_cash": "including",
+            "disposal_group": "including",
+            "discontinued_operations": "including"
+          }
+        },
+        "net_change_in_cash": {
+          "status": "reported",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "-152000000",
+          "decimals": "-6",
+          "context_id": "c-1",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "cash_measure",
+            "measure": "reported_change",
+            "restricted_cash": "including",
+            "disposal_group": "not_specified",
+            "discontinued_operations": "not_specified"
+          }
+        },
+        "cash_flow_beginning_balance": {
+          "status": "reported",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "17189000000",
+          "decimals": "-6",
+          "context_id": "c-5",
+          "period_start": null,
+          "period_end": null,
+          "instant": "2023-12-31",
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "cash_measure",
+            "measure": "balance",
+            "restricted_cash": "including",
+            "disposal_group": "including",
+            "discontinued_operations": "including"
+          }
+        },
+        "cash_flow_ending_balance": {
+          "status": "reported",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "17037000000",
+          "decimals": "-6",
+          "context_id": "c-4",
+          "period_start": null,
+          "period_end": null,
+          "instant": "2024-12-31",
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "cash_measure",
+            "measure": "balance",
+            "restricted_cash": "including",
+            "disposal_group": "including",
+            "discontinued_operations": "including"
+          }
+        }
+      },
+      "checks": {
+        "cash_categories_to_reported_change": {
+          "status": "passed",
+          "kind": "activities_with_fx"
+        },
+        "reported_cash_change": {
+          "status": "passed",
+          "kind": "reported_cash_change"
+        },
+        "cash_rollforward_with_fx": {
+          "status": "passed",
+          "kind": "cash_rollforward_with_fx"
+        },
+        "opening_cash_composition": {
+          "status": "passed",
+          "kind": "opening_cash_composition",
+          "components": [
+            {
+              "status": "reported",
+              "concept_qname": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+              "concept_namespace": "http://fasb.org/us-gaap/2024",
+              "value_usd": "16398000000",
+              "decimals": "-6",
+              "context_id": "c-5",
+              "period_start": null,
+              "period_end": null,
+              "instant": "2023-12-31",
+              "dimensions": [],
+              "unit": "iso4217:USD",
+              "scope": {
+                "kind": "cash_measure",
+                "measure": "balance",
+                "restricted_cash": "not_specified",
+                "disposal_group": "excluding",
+                "discontinued_operations": "excluding"
+              }
+            },
+            {
+              "status": "reported",
+              "concept_qname": "us-gaap:RestrictedCashCurrent",
+              "concept_namespace": "http://fasb.org/us-gaap/2024",
+              "value_usd": "543000000",
+              "decimals": "-6",
+              "context_id": "c-5",
+              "period_start": null,
+              "period_end": null,
+              "instant": "2023-12-31",
+              "dimensions": [],
+              "unit": "iso4217:USD",
+              "scope": {
+                "kind": "component",
+                "component": "restricted_cash_current"
+              }
+            },
+            {
+              "status": "reported",
+              "concept_qname": "us-gaap:RestrictedCashNoncurrent",
+              "concept_namespace": "http://fasb.org/us-gaap/2024",
+              "value_usd": "248000000",
+              "decimals": "-6",
+              "context_id": "c-5",
+              "period_start": null,
+              "period_end": null,
+              "instant": "2023-12-31",
+              "dimensions": [],
+              "unit": "iso4217:USD",
+              "scope": {
+                "kind": "component",
+                "component": "restricted_cash_noncurrent"
+              }
+            }
+          ]
+        },
+        "closing_cash_composition": {
+          "status": "passed",
+          "kind": "closing_cash_composition",
+          "components": [
+            {
+              "status": "reported",
+              "concept_qname": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+              "concept_namespace": "http://fasb.org/us-gaap/2024",
+              "value_usd": "16139000000",
+              "decimals": "-6",
+              "context_id": "c-4",
+              "period_start": null,
+              "period_end": null,
+              "instant": "2024-12-31",
+              "dimensions": [],
+              "unit": "iso4217:USD",
+              "scope": {
+                "kind": "cash_measure",
+                "measure": "balance",
+                "restricted_cash": "not_specified",
+                "disposal_group": "excluding",
+                "discontinued_operations": "excluding"
+              }
+            },
+            {
+              "status": "reported",
+              "concept_qname": "us-gaap:RestrictedCashCurrent",
+              "concept_namespace": "http://fasb.org/us-gaap/2024",
+              "value_usd": "494000000",
+              "decimals": "-6",
+              "context_id": "c-4",
+              "period_start": null,
+              "period_end": null,
+              "instant": "2024-12-31",
+              "dimensions": [],
+              "unit": "iso4217:USD",
+              "scope": {
+                "kind": "component",
+                "component": "restricted_cash_current"
+              }
+            },
+            {
+              "status": "reported",
+              "concept_qname": "us-gaap:RestrictedCashNoncurrent",
+              "concept_namespace": "http://fasb.org/us-gaap/2024",
+              "value_usd": "404000000",
+              "decimals": "-6",
+              "context_id": "c-4",
+              "period_start": null,
+              "period_end": null,
+              "instant": "2024-12-31",
+              "dimensions": [],
+              "unit": "iso4217:USD",
+              "scope": {
+                "kind": "component",
+                "component": "restricted_cash_noncurrent"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "texas_instruments_fy2024",
+      "issuer_id": "0000097476",
+      "accession_number": "0000097476-25-000007",
+      "cutoff_at": "2025-03-01T00:00:00+00:00",
+      "raw_content_hash": "6235c08d8a67aa3a2850a3af0eb215d5317205f254dccc94266c80db8a7a9a95",
+      "parser_input_hash": "9c62a233fb1e070788d6d0f68b58ae14f08e91f0244133857671fecc72da8dac",
+      "original_sec_accepted_at": "2025-02-14T19:33:58+00:00",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "fields": {
+        "operating_cash_flow": {
+          "status": "reported",
+          "concept_qname": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "6318000000",
+          "decimals": "-6",
+          "context_id": "c-1",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "activity",
+            "activity": "operating",
+            "discontinued_operations": "including"
+          }
+        },
+        "investing_cash_flow": {
+          "status": "reported",
+          "concept_qname": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "-3202000000",
+          "decimals": "-6",
+          "context_id": "c-1",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "activity",
+            "activity": "investing",
+            "discontinued_operations": "including"
+          }
+        },
+        "financing_cash_flow": {
+          "status": "reported",
+          "concept_qname": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "-2880000000",
+          "decimals": "-6",
+          "context_id": "c-1",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "activity",
+            "activity": "financing",
+            "discontinued_operations": "including"
+          }
+        },
+        "effect_of_exchange_rates_on_cash": {
+          "status": "missing"
+        },
+        "net_change_in_cash": {
+          "status": "reported",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "236000000",
+          "decimals": "-6",
+          "context_id": "c-1",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "cash_measure",
+            "measure": "reported_change",
+            "restricted_cash": "including",
+            "disposal_group": "not_specified",
+            "discontinued_operations": "not_specified"
+          }
+        },
+        "cash_flow_beginning_balance": {
+          "status": "reported",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "2964000000",
+          "decimals": "-6",
+          "context_id": "c-7",
+          "period_start": null,
+          "period_end": null,
+          "instant": "2023-12-31",
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "cash_measure",
+            "measure": "balance",
+            "restricted_cash": "including",
+            "disposal_group": "excluding",
+            "discontinued_operations": "excluding"
+          }
+        },
+        "cash_flow_ending_balance": {
+          "status": "reported",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "3200000000",
+          "decimals": "-6",
+          "context_id": "c-6",
+          "period_start": null,
+          "period_end": null,
+          "instant": "2024-12-31",
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "cash_measure",
+            "measure": "balance",
+            "restricted_cash": "including",
+            "disposal_group": "excluding",
+            "discontinued_operations": "excluding"
+          }
+        }
+      },
+      "checks": {
+        "cash_categories_to_reported_change": {
+          "status": "passed",
+          "kind": "activities_only"
+        },
+        "reported_cash_change": {
+          "status": "passed",
+          "kind": "reported_cash_change"
+        },
+        "cash_rollforward_with_fx": {
+          "status": "unresolved"
+        },
+        "opening_cash_composition": {
+          "status": "unresolved"
+        },
+        "closing_cash_composition": {
+          "status": "unresolved"
+        }
+      }
+    },
+    {
+      "case_id": "apple_fy2024",
+      "issuer_id": "0000320193",
+      "accession_number": "0000320193-24-000123",
+      "cutoff_at": "2024-11-02T00:00:00+00:00",
+      "raw_content_hash": "467cd23e578c0737967464776a614f13d9455e70453709b6d9ae9b9484821dd5",
+      "parser_input_hash": "a051b50fcba8c752df3dd55a87f42e0fb1c8f31b7b8ed287f55c8c385849e159",
+      "original_sec_accepted_at": "2024-11-01T10:01:36+00:00",
+      "period_start": "2023-10-01",
+      "period_end": "2024-09-28",
+      "fields": {
+        "operating_cash_flow": {
+          "status": "reported",
+          "concept_qname": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "118254000000",
+          "decimals": "-6",
+          "context_id": "c-1",
+          "period_start": "2023-10-01",
+          "period_end": "2024-09-28",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "activity",
+            "activity": "operating",
+            "discontinued_operations": "including"
+          }
+        },
+        "investing_cash_flow": {
+          "status": "reported",
+          "concept_qname": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "2935000000",
+          "decimals": "-6",
+          "context_id": "c-1",
+          "period_start": "2023-10-01",
+          "period_end": "2024-09-28",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "activity",
+            "activity": "investing",
+            "discontinued_operations": "including"
+          }
+        },
+        "financing_cash_flow": {
+          "status": "reported",
+          "concept_qname": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "-121983000000",
+          "decimals": "-6",
+          "context_id": "c-1",
+          "period_start": "2023-10-01",
+          "period_end": "2024-09-28",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "activity",
+            "activity": "financing",
+            "discontinued_operations": "including"
+          }
+        },
+        "effect_of_exchange_rates_on_cash": {
+          "status": "missing"
+        },
+        "net_change_in_cash": {
+          "status": "reported",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "-794000000",
+          "decimals": "-6",
+          "context_id": "c-1",
+          "period_start": "2023-10-01",
+          "period_end": "2024-09-28",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "cash_measure",
+            "measure": "reported_change",
+            "restricted_cash": "including",
+            "disposal_group": "not_specified",
+            "discontinued_operations": "not_specified"
+          }
+        },
+        "cash_flow_beginning_balance": {
+          "status": "reported",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "30737000000",
+          "decimals": "-6",
+          "context_id": "c-22",
+          "period_start": null,
+          "period_end": null,
+          "instant": "2023-09-30",
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "cash_measure",
+            "measure": "balance",
+            "restricted_cash": "including",
+            "disposal_group": "excluding",
+            "discontinued_operations": "excluding"
+          }
+        },
+        "cash_flow_ending_balance": {
+          "status": "reported",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "concept_namespace": "http://fasb.org/us-gaap/2024",
+          "value_usd": "29943000000",
+          "decimals": "-6",
+          "context_id": "c-21",
+          "period_start": null,
+          "period_end": null,
+          "instant": "2024-09-28",
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "cash_measure",
+            "measure": "balance",
+            "restricted_cash": "including",
+            "disposal_group": "excluding",
+            "discontinued_operations": "excluding"
+          }
+        }
+      },
+      "checks": {
+        "cash_categories_to_reported_change": {
+          "status": "passed",
+          "kind": "activities_only"
+        },
+        "reported_cash_change": {
+          "status": "passed",
+          "kind": "reported_cash_change"
+        },
+        "cash_rollforward_with_fx": {
+          "status": "unresolved"
+        },
+        "opening_cash_composition": {
+          "status": "unresolved"
+        },
+        "closing_cash_composition": {
+          "status": "unresolved"
+        }
+      }
+    },
+    {
+      "case_id": "microsoft_fy2024",
+      "issuer_id": "0000789019",
+      "accession_number": "0000950170-24-087843",
+      "cutoff_at": "2024-11-02T00:00:00+00:00",
+      "raw_content_hash": "605bc912ab4802fc5b6c8f10f382fd376114d745da70e25cf02d130a71cec8dd",
+      "parser_input_hash": "01cc7750e904e14a2065ba0ddb639138f2e5b0591c8071a513ac1234a735602e",
+      "original_sec_accepted_at": "2024-07-30T20:06:22+00:00",
+      "period_start": "2023-07-01",
+      "period_end": "2024-06-30",
+      "fields": {
+        "operating_cash_flow": {
+          "status": "reported",
+          "concept_qname": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "concept_namespace": "http://fasb.org/us-gaap/2023",
+          "value_usd": "118548000000",
+          "decimals": "-6",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "period_start": "2023-07-01",
+          "period_end": "2024-06-30",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "activity",
+            "activity": "operating",
+            "discontinued_operations": "including"
+          }
+        },
+        "investing_cash_flow": {
+          "status": "reported",
+          "concept_qname": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+          "concept_namespace": "http://fasb.org/us-gaap/2023",
+          "value_usd": "-96970000000",
+          "decimals": "-6",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "period_start": "2023-07-01",
+          "period_end": "2024-06-30",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "activity",
+            "activity": "investing",
+            "discontinued_operations": "including"
+          }
+        },
+        "financing_cash_flow": {
+          "status": "reported",
+          "concept_qname": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+          "concept_namespace": "http://fasb.org/us-gaap/2023",
+          "value_usd": "-37757000000",
+          "decimals": "-6",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "period_start": "2023-07-01",
+          "period_end": "2024-06-30",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "activity",
+            "activity": "financing",
+            "discontinued_operations": "including"
+          }
+        },
+        "effect_of_exchange_rates_on_cash": {
+          "status": "reported",
+          "concept_qname": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "concept_namespace": "http://fasb.org/us-gaap/2023",
+          "value_usd": "-210000000",
+          "decimals": "-6",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "period_start": "2023-07-01",
+          "period_end": "2024-06-30",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "cash_measure",
+            "measure": "exchange_effect",
+            "restricted_cash": "including",
+            "disposal_group": "including",
+            "discontinued_operations": "including"
+          }
+        },
+        "net_change_in_cash": {
+          "status": "reported",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "concept_namespace": "http://fasb.org/us-gaap/2023",
+          "value_usd": "-16389000000",
+          "decimals": "-6",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "period_start": "2023-07-01",
+          "period_end": "2024-06-30",
+          "instant": null,
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "cash_measure",
+            "measure": "reported_change",
+            "restricted_cash": "including",
+            "disposal_group": "not_specified",
+            "discontinued_operations": "not_specified"
+          }
+        },
+        "cash_flow_beginning_balance": {
+          "status": "reported",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "concept_namespace": "http://fasb.org/us-gaap/2023",
+          "value_usd": "34704000000",
+          "decimals": "-6",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "period_start": null,
+          "period_end": null,
+          "instant": "2023-06-30",
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "cash_measure",
+            "measure": "balance",
+            "restricted_cash": "including",
+            "disposal_group": "excluding",
+            "discontinued_operations": "excluding"
+          }
+        },
+        "cash_flow_ending_balance": {
+          "status": "reported",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "concept_namespace": "http://fasb.org/us-gaap/2023",
+          "value_usd": "18315000000",
+          "decimals": "-6",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "period_start": null,
+          "period_end": null,
+          "instant": "2024-06-30",
+          "dimensions": [],
+          "unit": "iso4217:USD",
+          "scope": {
+            "kind": "cash_measure",
+            "measure": "balance",
+            "restricted_cash": "including",
+            "disposal_group": "excluding",
+            "discontinued_operations": "excluding"
+          }
+        }
+      },
+      "checks": {
+        "cash_categories_to_reported_change": {
+          "status": "passed",
+          "kind": "activities_with_fx"
+        },
+        "reported_cash_change": {
+          "status": "unresolved"
+        },
+        "cash_rollforward_with_fx": {
+          "status": "unresolved"
+        },
+        "opening_cash_composition": {
+          "status": "unresolved"
+        },
+        "closing_cash_composition": {
+          "status": "unresolved"
+        }
+      }
+    }
+  ]
+}
