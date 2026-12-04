@@ -165,6 +165,9 @@ def test_explicit_zero_caption_is_a_required_independent_source_witness(
         del proof["reported_zero_disclosures"]
     elif mutation == "wrong_value":
         witness["value"] = "1"
+    for check in result["response"]["statements"]["reconciliations"]:
+        if check["statement"] == "balance_sheet":
+            check["equity_evidence"] = proof
     if mutation is None:
         assert (
             "commitments_disclosure"
