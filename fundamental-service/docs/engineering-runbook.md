@@ -8,9 +8,13 @@ Use the [shared engineering runbook](../../docs/engineering-runbook.md) first. T
 
 **Decide and act:** Distinguish the captured original bytes and their hash from the execution inputs and versions, and from the published result. Reuse the exact retained original through its existing source owner. Revalidate the results affected by the changed parser, policy, or mapping, recording a new execution identity and its dependency on the original. Preserve the old result and its verdict.
 
+When a change affects a qualified historical replay, identify its approved scope and executing dependencies before editing. Preserve the original certificate. Qualify changed execution separately through the owning approval process, using the exact retained inputs and expected outputs. Freeze executing bytes during qualification. A changed dependency requires a new qualification run; refreshing its hash alone is not evidence.
+
 **Boundary:** Equal source bytes do not prove equal interpretation under a new parser. A build change alone does not require recapturing unchanged bytes. Neither an old passing execution nor a newly fetched URL substitutes for the exact required original. A serving read follows the [published statement contract](fundamental-enterprise-grade-target-state.md#serve-published-statements-without-rerunning-release-verification); reprocessing belongs to an explicit preparation or audit operation.
 
 **Verify:** Trace one result back through its execution versions to the exact source hash. Change one relevant version and check that the affected derived evidence changes identity while the original stays available. Confirm that reading a published result does not start that execution chain.
+
+Test historical replay availability separately from ordinary saved reads and new admission. A safe replay refusal preserves a protection, but does not satisfy a promise that the qualified replay remains available. Neither a saved-read pass nor a historical replay qualification authorizes a new filing.
 
 ## Check periods and values with an independent oracle
 
@@ -23,6 +27,16 @@ When a required original witness differs from a selected later comparative, reta
 **Boundary:** Calendar labels do not establish a fiscal period. A valid numeric formula does not establish admissibility, source permission, or release eligibility. A real accounting exception needs its own evidence; it does not justify general HTML or CSS interpretation rules.
 
 **Verify:** Compare both the period identity and numeric value, including a normal control and the disputed case. When disclosure versions differ, check equal amounts with different source identities. Matching numbers cannot substitute for the required accession, context or original hash. Check the original and selected evidence separately, including any supported relationship. Link the original locations and the independent calculation. Preserve a failed mapping or release verdict until its owning gate passes.
+
+## Preserve holdout meaning after a failed attempt
+
+**When:** Evaluating a financial rule on a new company or year, or repairing a failed holdout run.
+
+**Decide and act:** Before tuning the rule, freeze the development and holdout cases, original witnesses, expected values, denominator, and success criteria. If a holdout informs a financial rule or company exception, retain its failure, relabel it as development, and select a fresh holdout before further tuning.
+
+**Boundary:** A general deployment repair may preserve semantic holdout status only when it does not tune admission or accounting from the holdout result. For example, completing a pinned official taxonomy dependency is a deployment change; adding a company-specific mapping is rule development. Record the exact change and have a nonauthor check that distinction against the evaluation contract. Preserve the original failed attempt and identify a successful retest under the repaired runtime. Do not claim first-pass success or reuse that sample as an unseen holdout in later work.
+
+**Verify:** Compare the rule, configuration, and oracle diffs, then rerun the required cases under one declared runtime. Report failed attempts, retests, and company-specific additions separately. Count issuer clusters as well as issuer-years; repeated years from one issuer do not establish independent company coverage.
 
 ## Trace source use through served evidence
 

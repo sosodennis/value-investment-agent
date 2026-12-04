@@ -40,6 +40,8 @@ Use this guide when deciding how to investigate, change, or verify the system. S
 
 For a comparison harness, declare the required input and result identities before processing. Check each required input against its expected case. When a successful result is required, treat missing or error-only output as failure or inconclusive. Other matching results cannot satisfy that requirement. Report optional or excluded inputs separately. Matching counts alone do not establish coverage. Test a valid result beside a failing required input, then swap result assignments without changing counts. Reject both incomplete and misassigned sets.
 
+For a CI acceptance gate, exercise the entrypoint that selects the issue, profile, and schema before calling its validator. Check that an incomplete target issue fails through that entrypoint. Try an older schema or default route that could skip the required checks. A passing validator test does not prove that CI invokes it. Fix a bypass at the routing or validation owner and retain the entrypoint regression.
+
 **Boundary:** A synthetic case can establish a mechanism defect. It does not establish real-source frequency or full-path reachability. Apply [finding impact assessment](issue-worktree-lifecycle.md#assess-findings-before-expanding-scope) before adding blockers, expanding syntax support, or deleting protections. Preserve severe contract risks even when frequency is unknown.
 
 **Verify:** Keep the original counterexample and verdict, the supported-path result, and the reason for the disposition. Stop broad mutation searches when the bounded decision is resolved. Escalate a demonstrated contract gap at its owner.
@@ -57,6 +59,8 @@ Verify the action's observable state change before checking the resulting layout
 **Boundary:** A timeout proves that the caller stopped waiting. It does not prove rollback. Retrying a non-idempotent external action requires its documented recovery procedure. A missing object, empty result, and failed request must remain distinguishable.
 
 **Verify:** Interrupt at the commit boundary, inspect what persisted, and retry with the same identity. Confirm no duplicate effect and no false success. Use disposable isolated inputs when testing interruption.
+
+If the contract also promises no repeated source or parser work, test that claim separately. Keep the same inputs, versions, and runtime configuration, deny or count the provider and parser entrypoints, then compare the response and retained data. Identical output proves convergence, not absence of recomputation. If configuration changes to enable reuse, establish a new cold run and repeat under that configuration. Keep both attempts under their actual runtime identities.
 
 ## Measure the complete path before increasing a limit
 
