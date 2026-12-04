@@ -403,7 +403,7 @@ def validate_manifest(
         496: HEALTH_METRICS_PROFILE,
         602: ANNUAL_ADMISSION_PROFILE,
     }.get(
-        profile_issue if isinstance(profile_issue, int) else None,
+        profile_issue if isinstance(profile_issue, int) else 0,
         VALUATION_FLOW_PROFILE,
     )
     if service_only and manifest.get("acceptance_profile") != expected_profile:
