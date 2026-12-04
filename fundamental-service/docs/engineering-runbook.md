@@ -14,13 +14,25 @@ Use the [shared engineering runbook](../../docs/engineering-runbook.md) first. T
 
 ## Check periods and values with an independent oracle
 
-**When:** Quarterly, year-to-date, annual, or TTM values disagree, or a mapping appears to fit several contexts.
+**When:** Financial values or their required disclosure identities disagree, or a mapping appears to fit several contexts.
 
 **Decide and act:** Inspect the original statement, units, sign, dimensions, true fiscal dates, and point-in-time availability. Distinguish a duration from an instant and a standalone quarter from year-to-date values. Derive the expected value using independent Decimal arithmetic from the original evidence, not the production helper being checked. Preserve missing inputs as missing and record source-bound exceptions at the owning accounting policy.
 
+When a required original witness differs from a selected later comparative, retain both disclosure identities. Review their periods, scope, units and definitions at the owning preparation or mapping boundary before recording a relationship. Preserve legitimate source selection and the fixed original expectation. Record unsupported relationships explicitly.
+
 **Boundary:** Calendar labels do not establish a fiscal period. A valid numeric formula does not establish admissibility, source permission, or release eligibility. A real accounting exception needs its own evidence; it does not justify general HTML or CSS interpretation rules.
 
-**Verify:** Compare both the period identity and numeric value, including a normal control and the disputed case. Link the original locations and the independent calculation. Preserve a failed mapping or release verdict until its owning gate passes.
+**Verify:** Compare both the period identity and numeric value, including a normal control and the disputed case. When disclosure versions differ, check equal amounts with different source identities. Matching numbers cannot substitute for the required accession, context or original hash. Check the original and selected evidence separately, including any supported relationship. Link the original locations and the independent calculation. Preserve a failed mapping or release verdict until its owning gate passes.
+
+## Trace source use through served evidence
+
+**When:** Citations, explanations or provenance from retained research become part of an API response, saved artifact or evidence inspector.
+
+**Decide and act:** Consult the [source-use owner](source-use-coverage.md#讀取結果), then trace each intended use through the served payload, saved data and inspector. Include nested citations and serialized evidence. Keep permission to retain or analyze an original separate from permission to display its contents. Apply output restrictions at the owning Service projection or serialization boundary, preserving internal originals and permitted source references or authored summaries.
+
+**Boundary:** Source access, ingestion and a terms reference do not authorize every downstream use. Hiding text in the frontend leaves it in the served or saved payload. This check applies the established source-use decision; it does not grant permission or replace the source policy.
+
+**Verify:** Inspect the actual API response, saved artifact and inspector against the admitted uses. For a scope that permits derived observations but excludes narrative display, use an allowed observation and an internal source excerpt as controls. Check that excluded narrative is absent from the output, unsupported fields are rejected at the owning boundary, and permitted provenance remains usable. Link the owning boundary test and distinguish this check from source acquisition or financial validation.
 
 ## Recover exact evidence before rebuilding derived work
 
