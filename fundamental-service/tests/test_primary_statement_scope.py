@@ -580,3 +580,25 @@ def test_foreign_namespace_metadata_cannot_hide_other_operating_revenue(tmp_path
     assert select_primary_statement_scope(changed).row("revenue").reason_codes == (
         "MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN",
     )
+
+
+def test_disclosed_occurrence_cannot_be_downgraded_to_missing_parser_fact(tmp_path):
+    import pytest
+    from pydantic import ValidationError
+    from fundamental_service.arelle_parser import ArelleParseReportV1
+
+    original = structured_original(tmp_path)
+    payload = original.report.model_dump(mode="json")
+    payload["facts"] = [f for f in payload["facts"] if f["concept"] != REVENUE]
+    with pytest.raises(ValidationError, match="every observation"):
+        ArelleParseReportV1.model_validate(payload)
+    # A forged in-memory model also fails selection at the evidence boundary.
+    report = original.report.model_copy(
+        update={
+            "facts": tuple(f for f in original.report.facts if f.concept != REVENUE)
+        }
+    )
+    changed = original.model_copy(update={"report": report})
+    assert select_primary_statement_scope(changed).row("revenue").reason_codes == (
+        "MAPPING_PRIMARY_STATEMENT_UNPROVEN",
+    )
