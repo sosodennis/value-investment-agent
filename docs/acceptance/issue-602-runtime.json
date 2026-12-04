@@ -3,7 +3,7 @@
   "acceptance_scope": "fundamental-service",
   "acceptance_profile": "automatic-annual-admission-v1",
   "issue": 602,
-  "status": "BLOCKED",
+  "status": "VERIFIED",
   "branch": "codex/issue-602-automatic-admission",
   "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
   "sec_identity_required": true,
@@ -74,122 +74,212 @@
   "checks": [
     {
       "name": "architecture",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Inspect exact retained raw evidence files in durable issue602 inventory: architecture-final.log",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "df484188723a0900b9f20bb366ac6a9994c60a049a47d1a2bf415035a9ff6913",
+      "output_digest": "f0a080d6d0c9d756c2fb265660d318254d4aa5b7d30f7de7936dae1d68bb0eb4",
+      "exit_code": 0
     },
     {
       "name": "cost_and_uncertainty",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Inspect exact retained raw evidence files in durable issue602 inventory: final/cost-and-uncertainty.json, final/whole-statement-coverage.json",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "09f2fb05f975f64b09174ba84440f2d4f5e76a50956c3d93a7ac7268e4bec798",
+      "output_digest": "5fe24fbf88cd8d8df6978a5b4a8f026f3a67ff8b19bbf558957df2be083b9f5f",
+      "exit_code": 0
     },
     {
       "name": "deterministic_repeat",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Installed entrypoint with SEC network and real parse_filing_offline forbidden; full table/file inventory before/after; actual CLI repeat",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "6f01d911eeb4f269dfcb76eea6a29b6414313dda6fcc4fc192d7d8d62ae47b5c",
+      "output_digest": "dca23d273805a07aa376111bc0acecdda80d30393a3005676a6d465856e756df",
+      "exit_code": 0
     },
     {
       "name": "diff",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Inspect exact retained raw evidence files in durable issue602 inventory: diff-final.log",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "f7a3c499a5611fa652fd119af2e62e47fb7626bf6e696ee4fbad548db11746fd",
+      "output_digest": "2c0c6b3ae891422cc89f2f030c3b78d602cebd0e1272eb8e771957a11b08f147",
+      "exit_code": 0
     },
     {
       "name": "empty_store_publication",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Installed fundamental-prepare-statements in explicitly empty issue602_development_emptyproof database; compare original/Decimal via verify_automatic_admission.py",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "98fb8e270319413884a5603e3fafb78599eda5650f87560c08389ef1fe55e89c",
+      "output_digest": "239677264386b054684fd74b3fa58a2801fe2a1aa7a589f276a8d54862fbdd4a",
+      "exit_code": 0
     },
     {
       "name": "format",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Inspect exact retained raw evidence files in durable issue602 inventory: format-final.log",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "fbca470824ffad444d876205a0625755da27b458b4d8127077276c732167deda",
+      "output_digest": "1657e653ab273431ac58df0cfb259e6297b9d06b0a5c858138a39fd6069d523d",
+      "exit_code": 0
     },
     {
       "name": "full_service_suite",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "FUNDAMENTAL_TEST_DATABASE_URL=issue-owned-postgres PYTHONPATH=finance-agent-core python -m pytest fundamental-service/tests -q; additional final omission and tooling tests",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "17c2bb47ded26e5327e9309ec76b26bb98765aa71706f60962051525b1601c53",
+      "output_digest": "f3d29c90f7a2f6886184599ac6c463c527ef08c74551c62b380f687c9364ef82",
+      "exit_code": 0
     },
     {
       "name": "historical_replay",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Original real-backup replay_saved.py plus read_saved_four.py; exact500decisionbytes and4savedresponses",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "f94f876ccc0dce2128cc5d36ad3a76509a64d7b599556a4dc7dfc81fbeb80565",
+      "output_digest": "2517f71ec1ae5581b5f0e578331e32463c20befa56b508c0269d3c7976cb07dc",
+      "exit_code": 0
     },
     {
       "name": "immutable_read",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Inspect exact retained raw evidence files in durable issue602 inventory: final/v2_development/saved-read.json, final/recovery/restart-read.stdout",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "0aa4f73a69af2c85216c3f4aab82e00a795bf6ee9231c4bb0940c9dadc05c720",
+      "output_digest": "d95398c75c31791646aa4dd7789231189ea49fc47da79b350c32d2e3927c9c1c",
+      "exit_code": 0
     },
     {
       "name": "mapping_and_machine_authority",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Inspect exact retained raw evidence files in durable issue602 inventory: final/authority/development.json, final/authority/new_year_holdout.json, final/authority/issuer_holdout.json",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "6d27d462afff83072424a04b004157b3a1ea12101dd3515b88fde9f400d590a1",
+      "output_digest": "46e999781e71b748023b98e62c8f7c2c767d6bb0de9245e54b0d2cdfd527c3d3",
+      "exit_code": 0
     },
     {
       "name": "new_year_holdout",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Installed unchanged fundamental-prepare-statements for Tesla2024; repaired general taxonomy runtime; independent oracle",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "92d288dcacce530d76f55ef160e101926c312040a5c739bf4e9755811d53ce12",
+      "output_digest": "e15c651ecf19fbe6b9fba6fa26d5338f1f1822b1db3951740b363e3c9677e3ed",
+      "exit_code": 0
     },
     {
       "name": "original_decimal_oracle",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Inspect exact retained raw evidence files in durable issue602 inventory: final/all-three-oracle.json",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "c719df7df8f6c7ad67725bd7d49d557e374625fe5ede80f44678b92170285e4c",
+      "output_digest": "b41fa1c299309552a4ba39c7a026d4df84ba808bd410b6617183752e1e0378cb",
+      "exit_code": 0
     },
     {
       "name": "refusals_and_missing_states",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Inspect exact retained raw evidence files in durable issue602 inventory: final/refusals-and-retry.log, final/primary-scope-final.log, final/refusal_cutoff/first-run.json, final/refusal_cutoff/financial-counts.txt, final/whole-statement-coverage.json",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "ddf3b38c162079f310e015d3d8c017c040203ab01b09218c81bd066d004a88ec",
+      "output_digest": "2d47da5b491e7bc9997911e13e98036cafcae749f5041107b014a508d6833366",
+      "exit_code": 0
     },
     {
       "name": "release_canary_and_challenger",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Inspect exact retained raw evidence files in durable issue602 inventory: final/all-three-oracle.json, final/authority/development-summary.json, final/authority/new_year_holdout-summary.json, final/authority/issuer_holdout-summary.json",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "d7e90f9bc6112d62c3d96db3b275924708b7e08a1db715a3e3a0ceed7ec26b4c",
+      "output_digest": "e54428793d27d202afbeaba29347182c504da2092b132e3eff094429233d77fb",
+      "exit_code": 0
     },
     {
       "name": "restart_restore",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Installed fundamental-persistence export/authorized restore/repeat; least-privilege deployed read; compose restart; denied-source read",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "60d5403e6dacd50ef54c6333069a977695e96776ae36a10161506c5b0fbe6390",
+      "output_digest": "04059691a15fdd3831ae7bdd1a4202b2210f9a14611a76d873ac2162dac08ed4",
+      "exit_code": 0
     },
     {
       "name": "review",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Independent gpt-6.1-sol reviewed actual final447 diff, original brief, frozen raw originals, all3publications, failures/recovery/costs; retained exact report",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "1d1a7f121d8b60c015d5a2e037deac5764420e8670c48f1cf7188f4898fcef0a",
+      "output_digest": "165ef74bc256ea87743dfc18f4cbbe273c07724fe78e0902604df8e839442fa0",
+      "exit_code": 0
     },
     {
       "name": "ruff",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Inspect exact retained raw evidence files in durable issue602 inventory: ruff-final.log",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "3f165a3dfb0016bba8a0f6bff7a0e351dc81e0af3f417093fdddcf2ef0498391",
+      "output_digest": "83c640319b0784f4387f0699d1264588ade28818f4afc4675b29d821e596af91",
+      "exit_code": 0
     },
     {
       "name": "service_acceptance",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Inspect exact retained raw evidence files in durable issue602 inventory: preflight-final-447.log, final/all-three-oracle.json, final/authority/development-summary.json, final/authority/new_year_holdout-summary.json, final/authority/issuer_holdout-summary.json, acceptance-tools-final.log, docs-final.log",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "c19c369f35c00bc6dc7d2eaf81b0ccd569a6c89b7d714a9fe396413d86fc7edf",
+      "output_digest": "15de2912b1fdf47e827245651958de07329179d2d60d010c4bf5d7d826034b47",
+      "exit_code": 0
     },
     {
       "name": "source_identity",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Inspect exact retained raw evidence files in durable issue602 inventory: final/all-three-oracle.json, final/authority/development-summary.json, final/authority/new_year_holdout-summary.json, final/authority/issuer_holdout-summary.json",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "8dc592545085263e595a409ac9f89d1f01315dd214656aafd29718016ca90be7",
+      "output_digest": "e54428793d27d202afbeaba29347182c504da2092b132e3eff094429233d77fb",
+      "exit_code": 0
     },
     {
       "name": "strict_validation",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Inspect exact retained raw evidence files in durable issue602 inventory: final/authority/development-summary.json, final/authority/new_year_holdout-summary.json, final/authority/issuer_holdout-summary.json",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "eafbbde6293637413f819dcb7ebfdad883a0a7464d9f668b7582d50f474e7258",
+      "output_digest": "140d25ba157db9973962442e301bcd06c84f35710ca6abe781e740bc5aa772d6",
+      "exit_code": 0
     },
     {
       "name": "transient_retry",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Inspect exact retained raw evidence files in durable issue602 inventory: final/refusals-and-retry.log, final/refusals-and-retry.xml",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "208fde42971622e984326e3eeda7d4356c9aeb76f572bfa43772ec4608389d89",
+      "output_digest": "258eadf914034bf9701049fcce17794433272d26dbf49e3ef648eadd2182d64e",
+      "exit_code": 0
     },
     {
       "name": "types",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Inspect exact retained raw evidence files in durable issue602 inventory: types-all-final.log, types-tooling-final-2.log",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "07f942de5bec5ceaf959e4f2ff3a1da71166b469e294f4220b5f5f2e1c7b7717",
+      "output_digest": "11746fa831b31cc74dcc3887a6c23a32f94b0c1a6863b9dc19b2db46b95d80ad",
+      "exit_code": 0
     },
     {
       "name": "unseen_issuer_holdout",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+      "status": "pass",
+      "command": "Installed unchanged fundamental-prepare-statements for TI2024 from empty issue602_v2_issuer store; independent oracle",
+      "commit": "44744580c2abbab37d2e1171ac881c71ddec2320",
+      "input_digest": "da1c7d34486d693c66d7fa4c571711f2469ed3a32ab82496f22e1427e4d8382d",
+      "output_digest": "ae7ae5f2073a4f38557ad065c8d56a787bf4593bc4643d389b090500a9b93eae",
+      "exit_code": 0
     }
   ],
-  "blockers": [
-    "#608 retained annual replay qualification; #602 full installed publication, holdouts, refusals/recovery/cost/review/main pending"
-  ],
-  "next_step": "Run empty-store installed annual preparation development case. No valuation, quarterly, TTM or Agent scope is claimed."
+  "blockers": [],
+  "next_step": "Normal PR610 checks/merge, main source readback and saved-function confirmation; close602 only after successful main delivery, then clean owned resources."
 }
