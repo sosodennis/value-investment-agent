@@ -63,6 +63,12 @@ class StatementMappingBatchRequestV1(AutomaticMappingSourceV1):
     )
     mapping_version: str = Field(min_length=1)
     statement_profile: StatementProfileV1
+    primary_selection_policy: Literal[
+        "reviewed-original-primary-row-v1", "source-structural-primary-rows-v1"
+    ] = Field(
+        default="reviewed-original-primary-row-v1",
+        exclude_if=lambda value: value == "reviewed-original-primary-row-v1",
+    )
 
     @model_validator(mode="after")
     def statement_profile_is_service_owned(self) -> StatementMappingBatchRequestV1:

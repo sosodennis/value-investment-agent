@@ -47,6 +47,7 @@ def verify_statement_mapping_outcomes(
     evidence_checks: AutomaticMappingEvidenceChecks | None = None,
     retained_policy: RetainedAnnualMappingPolicy | None = None,
     manifest_digest: str = "",
+    structural_selection: bool = False,
 ) -> StatementMappingBatchDecisionV1:
     checks = evidence_checks or AutomaticMappingEvidenceChecks()
     reader = checks.reader(artifacts)
@@ -74,7 +75,9 @@ def verify_statement_mapping_outcomes(
             replay = retained_policy
             policy_digest = replay.policy_digest
         if (
-            request.original != original
+            (request.primary_selection_policy == "source-structural-primary-rows-v1")
+            != structural_selection
+            or request.original != original
             or request.statement_profile != profile
             or batch.statement_profile != profile
             or request.source_revision != source_revision
@@ -97,6 +100,10 @@ def verify_statement_mapping_outcomes(
                 original=original,
                 observed_only=True,
                 input_digests=checks.identities,
+                statement_profile=request.statement_profile
+                if request.primary_selection_policy
+                == "source-structural-primary-rows-v1"
+                else None,
             )
             outcomes = role.proposal_decisions()
             if not proposals:
@@ -127,6 +134,12 @@ def verify_statement_mapping_outcomes(
                         "evidence_refs": request.evidence_refs,
                         "security_identity": request.security_identity,
                         "proposal": proposal,
+                        **(
+                            {"statement_profile": request.statement_profile}
+                            if request.primary_selection_policy
+                            == "source-structural-primary-rows-v1"
+                            else {}
+                        ),
                     },
                     context=checks.originals,
                 )

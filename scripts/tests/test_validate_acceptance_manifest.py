@@ -312,3 +312,69 @@ def test_service_shared_runtime_requires_explicit_resource_identity():
         "inspect_identity"
     ] = {}
     assert any("inspect_identity" in error for error in validate_manifest(manifest))
+
+
+def test_automatic_annual_profile_requires_every_original_acceptance_gate():
+    from validate_acceptance_manifest import (
+        ANNUAL_ADMISSION_CHECKS,
+        ANNUAL_ADMISSION_PROFILE,
+    )
+
+    manifest = service_manifest()
+    manifest.update(issue=602, acceptance_profile=ANNUAL_ADMISSION_PROFILE)
+    manifest["checks"] = [
+        {"name": name, "command": "pending", "status": "not_run"}
+        for name in sorted(ANNUAL_ADMISSION_CHECKS)
+    ]
+    assert validate_manifest(manifest, require_sec_identity=True) == []
+    for name in ANNUAL_ADMISSION_CHECKS:
+        changed = deepcopy(manifest)
+        changed["checks"] = [c for c in changed["checks"] if c["name"] != name]
+        assert any(
+            "missing automatic annual admission checks: " + name in error
+            for error in validate_manifest(changed)
+        )
+    for issue in (361, 496):
+        changed = deepcopy(manifest)
+        changed["issue"] = issue
+        assert any(
+            "requires acceptance_profile=" in error
+            for error in validate_manifest(changed)
+        )
+    manifest["acceptance_profile"] = VALUATION_FLOW_PROFILE
+    assert any(
+        "acceptance_profile=automatic-annual-admission-v1" in error
+        for error in validate_manifest(manifest)
+    )
+
+
+def test_annual_admission_cannot_disable_source_runtime_requirements():
+    from validate_acceptance_manifest import (
+        ANNUAL_ADMISSION_CHECKS,
+        ANNUAL_ADMISSION_PROFILE,
+    )
+
+    manifest = service_manifest()
+    manifest.update(
+        issue=602,
+        acceptance_profile=ANNUAL_ADMISSION_PROFILE,
+        sec_identity_required=False,
+    )
+    manifest["checks"] = [
+        {"name": name, "command": "pending", "status": "not_run"}
+        for name in ANNUAL_ADMISSION_CHECKS
+    ]
+    manifest["readiness"]["capabilities"]["identity_resolution_configured"] = False
+    assert any(
+        "identity_resolution_configured=true" in error
+        for error in validate_manifest(manifest)
+    )
+
+
+def test_malformed_issue_reports_validation_error():
+    manifest = service_manifest()
+    manifest["issue"] = []
+    assert any(
+        "issue must be a positive integer" in error
+        for error in validate_manifest(manifest)
+    )

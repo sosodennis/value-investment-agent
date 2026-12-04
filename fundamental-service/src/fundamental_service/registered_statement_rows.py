@@ -8,6 +8,10 @@ from .data_releases import DataReleaseError, ReleaseModel
 from .registered_statement_row_registry import PRIMARY_STATEMENTS
 from .original_issuer import OriginalIssuerEvidenceV1
 from .statement_contracts import CashBasis
+from .primary_statement_scope import select_primary_statement_scope
+from .serialization import sha256_digest
+from .statement_profiles import statement_row_definitions
+from pydantic import Field
 from typing import Literal
 
 CASH_STATEMENT_ROLES = frozenset(
@@ -21,15 +25,22 @@ CASH_STATEMENT_ROLES = frozenset(
 
 
 def registered_primary_concept(
-    original: OriginalIssuerEvidenceV1, row_id: str
+    original: OriginalIssuerEvidenceV1, row_id: str, *, structural: bool = False
 ) -> str | None:
+    if structural:
+        row = select_primary_statement_scope(original).row(row_id)
+        return row.source_concept if row.category == "selected" else None
     scope = PRIMARY_STATEMENTS.get(
         (original.source.cik, original.source.accession_number)
     )
     return scope.concept_for(row_id) if scope is not None else None
 
 
-def has_registered_primary_statement_scope(original: OriginalIssuerEvidenceV1) -> bool:
+def has_registered_primary_statement_scope(
+    original: OriginalIssuerEvidenceV1, *, structural: bool = False
+) -> bool:
+    if structural:
+        return True
     return (
         original.source.cik,
         original.source.accession_number,
@@ -38,7 +49,22 @@ def has_registered_primary_statement_scope(original: OriginalIssuerEvidenceV1) -
 
 def require_registered_primary_statement_scope(
     original: OriginalIssuerEvidenceV1,
+    *,
+    structural: bool = False,
 ) -> None:
+    if structural:
+        selected = select_primary_statement_scope(original)
+        required = (selected.row("revenue"), selected.row("operating_income"))
+        codes = tuple(sorted({code for row in required for code in row.reason_codes}))
+        if any(row.category != "selected" for row in required) or not any(
+            end == original.report_period_end for _, end in selected.annual_periods
+        ):
+            raise DataReleaseError(
+                "STATEMENT_PRIMARY_SCOPE_UNRESOLVED",
+                "; ".join(codes)
+                or "the original primary operating rows are unresolved",
+            )
+        return
     scope = PRIMARY_STATEMENTS.get(
         (original.source.cik, original.source.accession_number)
     )
@@ -76,8 +102,14 @@ def registered_statement_namespace(cik: str, accession_number: str) -> str:
 
 
 def statement_cash_basis(
-    original: OriginalIssuerEvidenceV1, row_id: str, concept: str
+    original: OriginalIssuerEvidenceV1,
+    row_id: str,
+    concept: str,
+    *,
+    structural: bool = False,
 ) -> CashBasis | None:
+    if structural:
+        return None
     activities = {"operating_cash_flow", "investing_cash_flow", "financing_cash_flow"}
     if row_id not in CASH_STATEMENT_ROLES | activities:
         return None
@@ -121,9 +153,9 @@ def statement_cash_basis(
 
 
 class PrimaryStatementScopeEvidenceV1(ReleaseModel):
-    selection_policy: Literal["reviewed-original-primary-row-v1"] = (
-        "reviewed-original-primary-row-v1"
-    )
+    selection_policy: Literal[
+        "reviewed-original-primary-row-v1", "source-structural-primary-rows-v1"
+    ] = "reviewed-original-primary-row-v1"
     row_id: str
     raw_content_hash: str
     parser_input_hash: str
@@ -132,11 +164,39 @@ class PrimaryStatementScopeEvidenceV1(ReleaseModel):
     row_index: int | None
     context_ids: tuple[str, ...]
     annual_periods: tuple[tuple[date, date], ...]
+    structure_digest: str | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    role_uri: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    category: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    reason_codes: tuple[str, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
 
 def primary_statement_scope_evidence(
-    original: OriginalIssuerEvidenceV1, row_id: str
+    original: OriginalIssuerEvidenceV1, row_id: str, *, structural: bool = False
 ) -> PrimaryStatementScopeEvidenceV1 | None:
+    if structural:
+        if row_id not in {row.row_id for row in statement_row_definitions()}:
+            return None
+        selected = select_primary_statement_scope(original)
+        row = selected.row(row_id)
+        return PrimaryStatementScopeEvidenceV1(
+            selection_policy=selected.selection_policy,
+            row_id=row_id,
+            raw_content_hash=selected.raw_content_hash,
+            parser_input_hash=selected.parser_input_hash,
+            source_concept=row.source_concept,
+            table_index=row.table_index,
+            row_index=row.row_index,
+            context_ids=row.context_ids,
+            annual_periods=selected.annual_periods,
+            structure_digest=selected.structure_digest,
+            role_uri=row.role_uri,
+            category=row.category,
+            reason_codes=row.reason_codes,
+        )
     scope = PRIMARY_STATEMENTS.get(
         (original.source.cik, original.source.accession_number)
     )
@@ -167,7 +227,21 @@ class PrimaryStatementSelection:
 def select_primary_statement_observations(
     original: OriginalIssuerEvidenceV1,
     row_id: str,
+    *,
+    structural: bool = False,
 ) -> PrimaryStatementSelection:
+    if structural:
+        row = select_primary_statement_scope(original).row(row_id)
+        facts = {sha256_digest(fact): fact for fact in original.report.facts}
+        return PrimaryStatementSelection(
+            selected=tuple(
+                facts[digest] for digest in row.selected_observation_digests
+            ),
+            rejected=tuple(
+                (facts[digest], reason) for digest, reason in row.rejected_observations
+            ),
+            reason_codes=row.reason_codes,
+        )
     scope = PRIMARY_STATEMENTS.get(
         (original.source.cik, original.source.accession_number)
     )

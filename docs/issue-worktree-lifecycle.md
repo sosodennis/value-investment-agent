@@ -178,6 +178,14 @@ preflight verifies the same exact source/runtime/Compose tuple. It composes SEC
 resources only when `sec_identity_required=true`; health preparation consumes
 previously admitted publications rather than acquiring sources. This profile
 cannot replace the SEC valuation profile for another issue.
+Issue #602 uses `automatic-annual-admission-v1`. It requires empty-store publication,
+new-year and unseen-issuer holdouts, original/Decimal oracle and exact source identity,
+strict validation, mapping/machine authority, canary/challenger, refusal/missing states,
+transient retry, repeat, restart/restore, immutable reads, historical replay, observed
+costs and uncertainty, complete service suite, architecture, lint/format/types, diff
+and independent review. SEC identity and assets remain mandatory for this source-producing
+profile. It makes no forecast, calculation, quarterly or application coverage claim
+and cannot replace another issue's acceptance profile.
 The existing schema version 1 and the #351–#355 app/browser contracts remain
 required for those issues. #361 is gated by the service scope in the same
 required `contract-policy` job.

@@ -16,7 +16,11 @@ from pathlib import Path
 from importlib.metadata import version
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    ValidationError,
+)
 
 from .arelle_parser import (
     ArelleParserError,
@@ -25,6 +29,7 @@ from .arelle_parser import (
     _directory_hash,
 )
 from .annual_discovery_service import AnnualDiscovery
+from .annual_discovery import AnnualFilingV1
 from .dqc_rulesets import DQC_V18_PROFILE_ID, DqcRulesetCatalogV1
 from .dqc_applicability import dqc_applicability_policy_digest
 from .automatic_source_mapping import (
@@ -75,7 +80,7 @@ from .fiscal_validation_contracts import (
     FiscalValidationPinV1,
 )
 from .historical_dqc import historical_profile
-from .ingestion import SecIngestionService
+from .ingestion import SecIngestionService, read_sec_xbrl_archive
 from .ingestion_mapping import ValidatedOriginalV1
 from .mapping_input_storage import read_mapping_batch_input
 from .parser_actions import postgres_parser_actions
@@ -105,10 +110,15 @@ from .original_preparation import (
     OriginalValidationRequestV1,
     OriginalValidationRuntimeV1,
     StatementOriginalPreparationRequestV1,
+    StatementRuntimeSelectionV1,
 )
 from .original_issuer import OriginalOperatingSourceV1, evaluate_original_issuer
 from .public_acquisition import read_public_source_acquisition
-from .sec_capture import RetainedSecSourceAdapter, SecCaptureScopeV1
+from .sec_capture import (
+    RetainedSecSourceAdapter,
+    SecCaptureScopeV1,
+)
+from .sec_taxonomy_namespace import package_us_gaap_namespace
 from .sec_submissions import SecRecentFilingsV1, SecSubmissionsV1
 from .sec_source import (
     sec_deadline_exceeded,
@@ -703,6 +713,123 @@ class SecAcquisitionUseCase:
             python_version=platform.python_version(),
             pydantic_version=version("pydantic"),
         )
+
+    def statement_original_runtime(
+        self,
+        *,
+        cik: str,
+        filing: AnnualFilingV1,
+        cutoff_at: datetime,
+        source_revision: str,
+        deadline_at: datetime,
+    ) -> StatementRuntimeSelectionV1:
+        """Choose configured validation from retained package bytes, not a filing registry."""
+        if self.capture_store is None:
+            raise SnapshotError(
+                "SEC_CAPTURE_STORE_UNAVAILABLE",
+                "statement runtime selection requires persistent source receipts",
+            )
+        adapter = RetainedSecSourceAdapter(
+            self.adapter,
+            scope=SecCaptureScopeV1(
+                cik=cik,
+                accession_number=filing.accession_number,
+                valuation_timestamp=cutoff_at,
+                source_profile="sec-pit-v1",
+            ),
+            receipts=self.capture_store,
+            content=self.content_store,
+            capture_lock=self._capture_lock,
+        )
+        namespace = None
+        runtime = None
+        codes: tuple[str, ...] = ()
+        retryable = False
+        try:
+            self._require_before_deadline(deadline_at)
+            if (
+                filing.accepted_at > cutoff_at
+                or filing.filing_date > cutoff_at.date()
+                or filing.filing_date.year not in self.settings.supported_filing_years
+                or filing.form not in self.settings.supported_filing_forms
+                or not filing.is_xbrl
+            ):
+                raise SnapshotError(
+                    "ORIGINAL_FILING_NOT_ELIGIBLE",
+                    "selected original is unavailable or unsupported",
+                )
+            selected = _SelectedFiling(
+                accession_number=filing.accession_number,
+                form=filing.form,
+                filing_date=filing.filing_date,
+                accepted_at=filing.accepted_at,
+                primary_document=filing.primary_document,
+                is_inline_xbrl=filing.is_inline_xbrl,
+            )
+            package = self._capture_original_package(
+                adapter=adapter,
+                cik=cik,
+                filing=selected,
+                deadline_at=deadline_at,
+            )
+            archive = adapter.capture_filing_archive(
+                cik=cik,
+                accession_number=filing.accession_number,
+                filed_at=filing.accepted_at,
+                filename=package.archive_filename,
+                deadline_at=deadline_at,
+            )
+            members = read_sec_xbrl_archive(
+                archive.content,
+                primary_document=package.xbrl_entrypoint,
+                dts_filenames=package.dts_filenames,
+                inline_documents=package.inline_documents,
+            )
+            namespace = package_us_gaap_namespace(
+                members,
+                schema_filename=package.dts_filenames[0],
+                documents=package.inline_documents or (package.xbrl_entrypoint,),
+            )
+            profiles = tuple(
+                profile
+                for profile, catalog in (
+                    (DQC_V18_PROFILE_ID, self.settings.dqc_v18_ruleset_catalog),
+                    ("sec-efm-us-dqc-v31.0.3", self.settings.dqc_ruleset_catalog),
+                )
+                if catalog is not None
+                and namespace
+                in {binding.taxonomy_namespace for binding in catalog.bindings}
+            )
+            if len(profiles) != 1:
+                raise SnapshotError(
+                    "STATEMENT_VALIDATION_NAMESPACE_UNAVAILABLE",
+                    "the exact original US-GAAP namespace requires one configured validation catalog",
+                )
+            runtime = self.original_validation_runtime(
+                declared_source_revision=source_revision,
+                validation_profile_id="sec-efm-us-dqc-v18-xule30055-build-v1"
+                if profiles[0] == DQC_V18_PROFILE_ID
+                else "sec-efm-us-dqc-v31.0.3",
+            )
+        except (SnapshotError, ServiceError) as error:
+            codes, retryable = (error.code,), error.retryable
+        result = StatementRuntimeSelectionV1(
+            cik=cik,
+            filing=filing,
+            cutoff_at=cutoff_at,
+            source_revision=source_revision,
+            us_gaap_namespace=namespace,
+            runtime=runtime,
+            responses=adapter.observed_responses,
+            issue_codes=codes,
+            retryable=retryable,
+        )
+        self.capture_store.put_with_receipt(
+            result.artifact_id,
+            result,
+            tuple(sorted({response.content_hash for response in result.responses})),
+        )
+        return result
 
     def validate_original_filing(
         self,

@@ -1,0 +1,95 @@
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[1]))
+import validate_issue_acceptance_policy as policy
+from validate_acceptance_manifest import (
+    ANNUAL_ADMISSION_CHECKS,
+    ANNUAL_ADMISSION_PROFILE,
+)
+from test_validate_acceptance_manifest import _manifest, service_manifest
+
+
+def install(monkeypatch, tmp_path, manifest, *, draft=True, body=""):
+    monkeypatch.chdir(tmp_path)
+    branch = "codex/issue-602-automatic-admission"
+    monkeypatch.setenv("GITHUB_HEAD_REF", branch)
+    monkeypatch.setenv("GITHUB_SHA", "1" * 40)
+    event = tmp_path / "event.json"
+    event.write_text(json.dumps({"pull_request": {"draft": draft, "body": body}}))
+    monkeypatch.setenv("GITHUB_EVENT_PATH", str(event))
+    if manifest is not None:
+        manifest["branch"] = branch
+        path = tmp_path / "docs/acceptance/issue-602-runtime.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(manifest))
+
+
+def annual_manifest(*, verified=False):
+    manifest = service_manifest()
+    manifest.update(
+        issue=602,
+        acceptance_profile=ANNUAL_ADMISSION_PROFILE,
+        status="VERIFIED" if verified else "BLOCKED",
+        blockers=[],
+    )
+    manifest["checks"] = [
+        {
+            "name": name,
+            "command": "evidence command",
+            "status": "pass" if verified else "not_run",
+            "commit": manifest["commit"],
+            "input_digest": "2" * 64,
+            "output_digest": "3" * 64,
+            "exit_code": 0,
+        }
+        for name in ANNUAL_ADMISSION_CHECKS
+    ]
+    return manifest
+
+
+def test_annual_issue_requires_a_manifest_in_actual_ci_route(
+    monkeypatch, tmp_path, capsys
+):
+    install(monkeypatch, tmp_path, None)
+    assert policy.main() == 1
+    assert "missing docs/acceptance/issue-602-runtime.json" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("draft,body", [(False, ""), (True, "Closes #602")])
+def test_incomplete_annual_issue_cannot_be_ready_or_closing(
+    monkeypatch, tmp_path, draft, body
+):
+    install(monkeypatch, tmp_path, annual_manifest(), draft=draft, body=body)
+    assert policy.main() == 1
+
+
+def test_blocked_annual_issue_may_remain_draft(monkeypatch, tmp_path):
+    install(monkeypatch, tmp_path, annual_manifest())
+    assert policy.main() == 0
+
+
+def test_legacy_schema_cannot_bypass_annual_checks(monkeypatch, tmp_path, capsys):
+    manifest = _manifest()
+    manifest.update(issue=602, status="VERIFIED", blockers=[])
+    install(monkeypatch, tmp_path, manifest, draft=False, body="Closes #602")
+    monkeypatch.setattr(policy, "_verified_commit_errors", lambda *args: [])
+    assert policy.main() == 1
+    assert "schema_version=2" in capsys.readouterr().err
+
+
+def test_verified_annual_issue_requires_complete_evidence(monkeypatch, tmp_path):
+    manifest = annual_manifest(verified=True)
+    install(monkeypatch, tmp_path, manifest, draft=False, body="Closes #602")
+    monkeypatch.setattr(policy, "_verified_commit_errors", lambda *args: [])
+    assert policy.main() == 0
+    manifest["checks"] = [
+        c for c in manifest["checks"] if c["name"] != "new_year_holdout"
+    ]
+    install(monkeypatch, tmp_path, manifest, draft=False, body="Closes #602")
+    assert policy.main() == 1

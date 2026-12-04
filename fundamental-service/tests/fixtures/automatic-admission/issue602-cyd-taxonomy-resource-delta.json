@@ -1,0 +1,27 @@
+{
+  "protocol": "arelle-taxonomy-cache-delta-v1",
+  "base_manifests": [
+    {
+      "path": "fundamental-service/tests/fixtures/annual-statements/issue494-sec-taxonomy-resources-part-1.json",
+      "sha256": "57678c9b4f035cd135e58154a5ce3dfa60df320b67a33c9e5e498442dabafe70"
+    },
+    {
+      "path": "fundamental-service/tests/fixtures/annual-statements/issue494-sec-taxonomy-resources-part-2.json",
+      "sha256": "228b82d67bfd47c8d65583d477db59013533c77c77a3c40271da7fdd7d908d3d"
+    }
+  ],
+  "base_cache_sha256": "fbcd82b406a2420f37bf17c7afc8baa823e7cfadd2308ccb8bfecf88648a9691",
+  "cache_sha256": "ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82",
+  "resources": [
+    {
+      "uri": "https://xbrl.sec.gov/cyd/2024/cyd-af-2024.xsd",
+      "sha256": "729d3676e513841f84bee264c2e1f485f52600857f691dae39e46a50a0e3085e",
+      "byte_size": 11425
+    },
+    {
+      "uri": "https://xbrl.sec.gov/cyd/2024/cyd-af-sub-2024.xsd",
+      "sha256": "d57c98665aa4552bcd0c7addeb94a80242f59f97991031c78f7f9961a50d14d0",
+      "byte_size": 29057
+    }
+  ]
+}

@@ -20,6 +20,32 @@ STATUSES = {"WIP", "BLOCKED", "VERIFIED"}
 CHECK_STATUSES = {"pass", "fail", "not_run"}
 VALUATION_FLOW_PROFILE = "persistent-valuation-flow-v1"
 HEALTH_METRICS_PROFILE = "published-health-metrics-v1"
+ANNUAL_ADMISSION_PROFILE = "automatic-annual-admission-v1"
+ANNUAL_ADMISSION_CHECKS = {
+    "empty_store_publication",
+    "new_year_holdout",
+    "unseen_issuer_holdout",
+    "original_decimal_oracle",
+    "source_identity",
+    "strict_validation",
+    "mapping_and_machine_authority",
+    "release_canary_and_challenger",
+    "refusals_and_missing_states",
+    "transient_retry",
+    "deterministic_repeat",
+    "restart_restore",
+    "immutable_read",
+    "historical_replay",
+    "cost_and_uncertainty",
+    "architecture",
+    "ruff",
+    "format",
+    "types",
+    "diff",
+    "service_acceptance",
+    "full_service_suite",
+    "review",
+}
 HEALTH_METRICS_CHECKS = {
     "original_oracle",
     "health_formulas",
@@ -366,14 +392,19 @@ def validate_manifest(
 ) -> list[str]:
     errors: list[str] = []
     service_only = manifest.get("schema_version") == 2
+    if manifest.get("issue") == 602 and not service_only:
+        errors.append("issue 602 requires acceptance schema_version=2")
     if manifest.get("schema_version") not in {1, 2}:
         errors.append("schema_version must be 1 or 2")
     if service_only and manifest.get("acceptance_scope") != "fundamental-service":
         errors.append("schema_version 2 requires acceptance_scope=fundamental-service")
-    expected_profile = (
-        HEALTH_METRICS_PROFILE
-        if manifest.get("issue") == 496
-        else VALUATION_FLOW_PROFILE
+    profile_issue = manifest.get("issue")
+    expected_profile = {
+        496: HEALTH_METRICS_PROFILE,
+        602: ANNUAL_ADMISSION_PROFILE,
+    }.get(
+        profile_issue if isinstance(profile_issue, int) else 0,
+        VALUATION_FLOW_PROFILE,
     )
     if service_only and manifest.get("acceptance_profile") != expected_profile:
         errors.append(
@@ -436,7 +467,11 @@ def validate_manifest(
         errors.append("readiness.capabilities must be an object")
         capabilities = {}
 
-    sec_required = bool(manifest.get("sec_identity_required")) or require_sec_identity
+    sec_required = (
+        bool(manifest.get("sec_identity_required"))
+        or require_sec_identity
+        or expected_profile == ANNUAL_ADMISSION_PROFILE
+    )
     if sec_required:
         if not isinstance(fundamental, dict) or not any(
             str(path).endswith("docker-compose.issue312-sec-ingestion.yml")
@@ -482,18 +517,19 @@ def validate_manifest(
         names = [check.get("name") for check in checks if isinstance(check, dict)]
         if len(names) != len(set(str(name) for name in names)):
             errors.append("checks must have unique names")
-        required_checks = (
-            HEALTH_METRICS_CHECKS
-            if expected_profile == HEALTH_METRICS_PROFILE
-            else VALUATION_FLOW_CHECKS
-        )
+        check_label, required_checks = {
+            HEALTH_METRICS_PROFILE: ("published health metrics", HEALTH_METRICS_CHECKS),
+            ANNUAL_ADMISSION_PROFILE: (
+                "automatic annual admission",
+                ANNUAL_ADMISSION_CHECKS,
+            ),
+            VALUATION_FLOW_PROFILE: (
+                "persistent valuation flow",
+                VALUATION_FLOW_CHECKS,
+            ),
+        }[expected_profile]
         missing = required_checks - set(str(name) for name in names)
         if missing:
-            check_label = (
-                "published health metrics"
-                if expected_profile == HEALTH_METRICS_PROFILE
-                else "persistent valuation flow"
-            )
             errors.append(f"missing {check_label} checks: {', '.join(sorted(missing))}")
 
     blockers = manifest.get("blockers", [])

@@ -1,0 +1,304 @@
+{
+  "protocol": "automatic-admission-independent-oracle-v1",
+  "baseline": "cfd6e3e5c4870a444485a8552b25b048bcfa3b2b",
+  "frozen_before_production_rule_changes": true,
+  "sampling_issue_comment": "https://github.com/sosodennis/value-investment-agent/issues/602#issuecomment-7404213299",
+  "numerical_oracle": "Literal original income-statement values checked by independent HTML/Decimal extraction; no production financial selection or arithmetic helper",
+  "parser_input_hash_method": "Existing source integrity owner verifies retained raw/index/archive/submission before hashing canonical parser bytes; this is source identity only",
+  "supported_history_threshold": null,
+  "denominator": {
+    "issuer_years": 3,
+    "issuer_clusters": 2,
+    "development": 1,
+    "new_year_holdouts": 1,
+    "new_issuer_holdouts": 1
+  },
+  "cases": [
+    {
+      "case_id": "development",
+      "issuer_id": "0001318605",
+      "accession_number": "0001628280-24-002390",
+      "filing": {
+        "accession_number": "0001628280-24-002390",
+        "form": "10-K",
+        "filing_date": "2024-01-29",
+        "accepted_at": "2024-01-27T02:00:20Z",
+        "report_period_end": "2023-12-31",
+        "primary_document": "tsla-20231231.htm",
+        "is_xbrl": true,
+        "is_inline_xbrl": true
+      },
+      "cutoff_at": "2024-11-02T00:00:00+00:00",
+      "raw_content_hash": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+      "parser_input_hash": "7118ce954b12dd5f43597f3939f0be4500b23f37086b2bd845653d9fb308f7ed",
+      "archive_content_hash": "078b4b6ecfcb19653af5b75e87435104eb015094da70c050d9c568e1a43d1ec4",
+      "submission_content_hash": null,
+      "exact_us_gaap_namespace": "http://fasb.org/us-gaap/2023",
+      "source_records": [
+        {
+          "role": "index",
+          "content_hash": "afa5d6634f96fe2ee844d915e9de76cb0e10c963b7c8d0349303e8a4a95aef27",
+          "uri": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/index.json",
+          "size": 11571,
+          "media_type": "application/json"
+        },
+        {
+          "role": "primary",
+          "content_hash": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+          "uri": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm",
+          "size": 2672858,
+          "media_type": "text/html"
+        },
+        {
+          "role": "archive",
+          "content_hash": "078b4b6ecfcb19653af5b75e87435104eb015094da70c050d9c568e1a43d1ec4",
+          "uri": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
+          "size": 619429,
+          "media_type": "application/zip"
+        },
+        {
+          "role": "submission",
+          "content_hash": "3de152d6410563c8e1d94e4457a3e50b9dbb6f6359f14ce31489e7321130c176",
+          "uri": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390.txt",
+          "size": 15527801,
+          "media_type": "text/plain"
+        }
+      ],
+      "required_inputs": [
+        {
+          "role": "revenue",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-1",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "unit": "iso4217:USD",
+          "dimensions": [],
+          "consolidation_scope": "consolidated",
+          "accounting_definition": "reported consolidated primary income statement total; GAAP lease and SBC expenses retained",
+          "value": "96773000000",
+          "table_index": 23,
+          "row_index": 10,
+          "source_locator": "/html/body/div[686]/table/tr[11]/td[2]/span/ix:nonfraction"
+        },
+        {
+          "role": "operating_income",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-1",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "unit": "iso4217:USD",
+          "dimensions": [],
+          "consolidation_scope": "consolidated",
+          "accounting_definition": "reported consolidated primary income statement total; GAAP lease and SBC expenses retained",
+          "value": "8891000000",
+          "table_index": 23,
+          "row_index": 24,
+          "source_locator": "/html/body/div[686]/table/tr[25]/td[2]/span/ix:nonfraction"
+        }
+      ],
+      "operating_margin": "0.09187479978919740010126791564"
+    },
+    {
+      "case_id": "new_year_holdout",
+      "issuer_id": "0001318605",
+      "accession_number": "0001628280-25-003063",
+      "filing": {
+        "accession_number": "0001628280-25-003063",
+        "form": "10-K",
+        "filing_date": "2025-01-30",
+        "accepted_at": "2025-01-30T01:42:33Z",
+        "report_period_end": "2024-12-31",
+        "primary_document": "tsla-20241231.htm",
+        "is_xbrl": true,
+        "is_inline_xbrl": true
+      },
+      "cutoff_at": "2025-03-01T00:00:00+00:00",
+      "raw_content_hash": "c7fb89268124d8633dec47546cd534b3293e2ec64e207c90d1d91ddf1bc12e07",
+      "parser_input_hash": "fcab0d691666d3b4b66da802dd6a358cc7f7561b0af83fa6bd1b6cdc2bc9bfdd",
+      "archive_content_hash": "bb3d8381ff2fd4b4187020d850d07eb02433409b1914e561bb8af820bdcdbe5c",
+      "submission_content_hash": null,
+      "exact_us_gaap_namespace": "http://fasb.org/us-gaap/2024",
+      "source_records": [
+        {
+          "role": "index",
+          "content_hash": "2ede221e5d6664edf1a0852c879c5e9571485c820885d0d5f0517245f60fbd62",
+          "uri": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/index.json",
+          "size": 11602,
+          "media_type": "application/json"
+        },
+        {
+          "role": "primary",
+          "content_hash": "c7fb89268124d8633dec47546cd534b3293e2ec64e207c90d1d91ddf1bc12e07",
+          "uri": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+          "size": 2596571,
+          "media_type": "text/html"
+        },
+        {
+          "role": "archive",
+          "content_hash": "bb3d8381ff2fd4b4187020d850d07eb02433409b1914e561bb8af820bdcdbe5c",
+          "uri": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/0001628280-25-003063-xbrl.zip",
+          "size": 614058,
+          "media_type": "application/zip"
+        },
+        {
+          "role": "submission",
+          "content_hash": "19069624d70f800c989045422851ac3b7d0101c8e9ea4a615f02a6a576f4198d",
+          "uri": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/0001628280-25-003063.txt",
+          "size": 15788647,
+          "media_type": "text/plain"
+        }
+      ],
+      "required_inputs": [
+        {
+          "role": "revenue",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-1",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "iso4217:USD",
+          "dimensions": [],
+          "consolidation_scope": "consolidated",
+          "accounting_definition": "reported consolidated primary income statement total; GAAP lease and SBC expenses retained",
+          "value": "97690000000",
+          "table_index": 23,
+          "row_index": 10,
+          "source_locator": "/html/body/div[705]/table/tr[11]/td[2]/span/ix:nonfraction"
+        },
+        {
+          "role": "operating_income",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-1",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "iso4217:USD",
+          "dimensions": [],
+          "consolidation_scope": "consolidated",
+          "accounting_definition": "reported consolidated primary income statement total; GAAP lease and SBC expenses retained",
+          "value": "7076000000",
+          "table_index": 23,
+          "row_index": 24,
+          "source_locator": "/html/body/div[705]/table/tr[25]/td[2]/span/ix:nonfraction"
+        }
+      ],
+      "operating_margin": "0.07243320708363189681646023134"
+    },
+    {
+      "case_id": "issuer_holdout",
+      "issuer_id": "0000097476",
+      "accession_number": "0000097476-25-000007",
+      "filing": {
+        "accession_number": "0000097476-25-000007",
+        "form": "10-K",
+        "filing_date": "2025-02-14",
+        "accepted_at": "2025-02-14T19:33:58Z",
+        "report_period_end": "2024-12-31",
+        "primary_document": "txn-20241231.htm",
+        "is_xbrl": true,
+        "is_inline_xbrl": true
+      },
+      "cutoff_at": "2025-03-01T00:00:00+00:00",
+      "raw_content_hash": "6235c08d8a67aa3a2850a3af0eb215d5317205f254dccc94266c80db8a7a9a95",
+      "parser_input_hash": "9c62a233fb1e070788d6d0f68b58ae14f08e91f0244133857671fecc72da8dac",
+      "archive_content_hash": "6ca26df870a9f991a974e385315304798e9455da1851d3e44a3b8935a416498e",
+      "submission_content_hash": null,
+      "exact_us_gaap_namespace": "http://fasb.org/us-gaap/2024",
+      "source_records": [
+        {
+          "role": "index",
+          "content_hash": "2e862ce3e2fca7a242e1f797ce637cb62d054391e7dfb6c7ceb34152eb5e18dc",
+          "uri": "https://www.sec.gov/Archives/edgar/data/97476/000009747625000007/index.json",
+          "size": 10505,
+          "media_type": "application/json"
+        },
+        {
+          "role": "primary",
+          "content_hash": "6235c08d8a67aa3a2850a3af0eb215d5317205f254dccc94266c80db8a7a9a95",
+          "uri": "https://www.sec.gov/Archives/edgar/data/97476/000009747625000007/txn-20241231.htm",
+          "size": 2058922,
+          "media_type": "text/html"
+        },
+        {
+          "role": "archive",
+          "content_hash": "6ca26df870a9f991a974e385315304798e9455da1851d3e44a3b8935a416498e",
+          "uri": "https://www.sec.gov/Archives/edgar/data/97476/000009747625000007/0000097476-25-000007-xbrl.zip",
+          "size": 352724,
+          "media_type": "application/zip"
+        },
+        {
+          "role": "submission",
+          "content_hash": "848a5b176a7aee724d28b417e0fa509a2e748092d95b4e1c954b0054b6d4b875",
+          "uri": "https://www.sec.gov/Archives/edgar/data/97476/000009747625000007/0000097476-25-000007.txt",
+          "size": 12998636,
+          "media_type": "text/plain"
+        }
+      ],
+      "required_inputs": [
+        {
+          "role": "revenue",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-1",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "iso4217:USD",
+          "dimensions": [],
+          "consolidation_scope": "consolidated",
+          "accounting_definition": "reported consolidated primary income statement total; GAAP lease and SBC expenses retained",
+          "value": "15641000000",
+          "table_index": 18,
+          "row_index": 3,
+          "source_locator": "/html/body/div[323]/table/tr[4]/td[4]/span[1]/ix:nonfraction"
+        },
+        {
+          "role": "operating_income",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-1",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "iso4217:USD",
+          "dimensions": [],
+          "consolidation_scope": "consolidated",
+          "accounting_definition": "reported consolidated primary income statement total; GAAP lease and SBC expenses retained",
+          "value": "5465000000",
+          "table_index": 18,
+          "row_index": 10,
+          "source_locator": "/html/body/div[323]/table/tr[11]/td[3]/span[1]/ix:nonfraction"
+        }
+      ],
+      "operating_margin": "0.3494022121347739914327728406"
+    }
+  ],
+  "delivery_threshold": {
+    "required_publications": 3,
+    "required_operating_inputs_per_case": [
+      "revenue",
+      "operating_income",
+      "operating_margin"
+    ],
+    "company_specific_rule_additions": 0,
+    "false_acceptance_in_fixed_refusals": 0,
+    "same_input_repeat_new_provider_or_parser_calls": 0
+  },
+  "refusal_cases": [
+    "conflicting_same_period_total_candidates",
+    "partial_contract_revenue_with_other_operating_revenue",
+    "segment_or_dimensioned_scope",
+    "wrong_period",
+    "wrong_unit",
+    "amended_filing_not_complete_original",
+    "accepted_after_cutoff",
+    "disclosed_value_omitted_by_parser",
+    "missing_required_input",
+    "financial_issuer_out_of_scope",
+    "unconfigured_taxonomy_namespace"
+  ],
+  "metamorphic_cases": [
+    "renamed_context_ids",
+    "reordered_tables",
+    "equal_value_different_original_identity"
+  ],
+  "cost_observation": {
+    "per_case_operator_minutes": "record during installed CLI acceptance",
+    "historic_manual_minutes": "unmeasured; do not infer a timed baseline",
+    "population_success_rate": "not_estimated_from_two_issuer_clusters"
+  }
+}

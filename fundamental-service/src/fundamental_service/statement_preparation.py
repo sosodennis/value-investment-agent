@@ -21,7 +21,6 @@ from .data_releases import (
     DataReleaseError,
     ReleaseModel,
 )
-from .dqc_rulesets import DQC_V18_PROFILE_ID
 from .issuer_identity import (
     DEFAULT_ORIGINAL_HISTORY_IDENTITY_POLICY,
     DEFAULT_ORIGINAL_SECURITY_POLICY,
@@ -32,7 +31,6 @@ from .original_preparation import (
     OriginalSecuritySelectionV1,
     StatementOriginalPreparationRequestV1,
 )
-from .registered_statement_rows import registered_statement_namespace
 from .serialization import canonical_bytes, sha256_digest
 from .source_acquisition import SecAcquisitionUseCase
 from .statement_contracts import (
@@ -64,32 +62,6 @@ class AnnualStatementPreparationResultV1(ReleaseModel):
     candidate: ArtifactRefV1
     response: AnnualStatementsReadResponseV1
     activated: bool
-
-
-def statement_validation_profile_id(
-    acquisition: SecAcquisitionUseCase, namespace: str
-) -> Literal["sec-efm-us-dqc-v31.0.3", "sec-efm-us-dqc-v18-xule30055-build-v1"]:
-    v18 = acquisition.settings.dqc_v18_ruleset_catalog
-    modern = acquisition.settings.dqc_ruleset_catalog
-    matches = tuple(
-        profile
-        for profile, catalog in (
-            (DQC_V18_PROFILE_ID, v18),
-            ("sec-efm-us-dqc-v31.0.3", modern),
-        )
-        if catalog is not None
-        and namespace in {binding.taxonomy_namespace for binding in catalog.bindings}
-    )
-    if len(matches) != 1:
-        raise DataReleaseError(
-            "STATEMENT_VALIDATION_NAMESPACE_UNAVAILABLE",
-            "the exact original US-GAAP namespace requires one configured validation catalog",
-        )
-    return (
-        "sec-efm-us-dqc-v18-xule30055-build-v1"
-        if matches[0] == DQC_V18_PROFILE_ID
-        else "sec-efm-us-dqc-v31.0.3"
-    )
 
 
 def prepare_annual_statements(
@@ -165,26 +137,42 @@ def prepare_annual_statements(
             "STATEMENT_ANNUAL_DISCOVERY_UNAVAILABLE",
             "; ".join(annual.selection.issue_codes),
         )
-    runtimes = tuple(
-        sorted(
-            (
-                OriginalFilingRuntimeV1(
-                    accession_number=filing.accession_number,
-                    runtime=acquisition.original_validation_runtime(
-                        declared_source_revision=request.source_revision,
-                        validation_profile_id=statement_validation_profile_id(
-                            acquisition,
-                            registered_statement_namespace(
-                                request.cik, filing.accession_number
-                            ),
-                        ),
-                    ),
-                )
-                for filing in annual.selection.selected
-            ),
-            key=lambda item: item.accession_number,
+    selections = tuple(
+        acquisition.statement_original_runtime(
+            cik=request.cik,
+            filing=filing,
+            cutoff_at=request.cutoff_at,
+            source_revision=request.source_revision,
+            deadline_at=deadline_at,
         )
+        for filing in annual.selection.selected
     )
+    failures = tuple(selection for selection in selections if selection.issue_codes)
+    if failures:
+        raise ServiceError(
+            failures[0].issue_codes[0],
+            "; ".join(
+                f"{selection.artifact_id}: {','.join(selection.issue_codes)}"
+                for selection in failures
+            ),
+            status_code=503
+            if any(selection.retryable for selection in failures)
+            else 422,
+            retryable=any(selection.retryable for selection in failures),
+        )
+    runtimes_list = []
+    for selection in selections:
+        assert selection.runtime is not None
+        runtimes_list.append(
+            OriginalFilingRuntimeV1(
+                accession_number=selection.filing.accession_number,
+                runtime=selection.runtime,
+                namespace_selection=originals.reference(
+                    selection.artifact_id, "statement-runtime-selection-v1"
+                ),
+            )
+        )
+    runtimes = tuple(sorted(runtimes_list, key=lambda item: item.accession_number))
     preparation = StatementOriginalPreparationRequestV1(
         annual=originals.reference(
             annual.artifact_id, "sec-original-annual-discovery-v1"
@@ -208,6 +196,14 @@ def prepare_annual_statements(
         if item.issue_codes or item.identity is None:
             continue
         validation = originals.read_validation(item.validation.artifact_id)
+        if (
+            validation.original is None
+            or validation.original.report.statement_structure is None
+        ):
+            raise DataReleaseError(
+                "STATEMENT_STRUCTURE_REQUIRED",
+                "automatic annual preparation requires source-bound parser structure",
+            )
         runtime, filing = validation.request.runtime, validation.request.filing
         ingestion = AutomaticStatementSecIngestionRequestV1(
             contract_version="fundamental.v1",
@@ -238,6 +234,7 @@ def prepare_annual_statements(
             mapping_policy_digest=automatic_mapping_policy_digest(),
             mapping_version=request.mapping_version,
             statement_profile=profile,
+            primary_selection_policy="source-structural-primary-rows-v1",
             original_preparation=original_ref,
         )
         ingestions.append(
@@ -247,6 +244,7 @@ def prepare_annual_statements(
                 organization_id=organization_id,
                 correlation_id="annual-statements:" + sha256_digest(request),
                 deadline_at=deadline_at,
+                audit_reuse=False,
             )
         )
     release = build_statement_release(

@@ -25,7 +25,10 @@ from .data_releases import (
 )
 from .facts import CanonicalFactRepository, canonical_fact_digest
 from .mapping_input_storage import read_mapping_batch_input
-from .original_preparation import OriginalPreparation
+from .original_preparation import (
+    OriginalPreparation,
+    uses_structural_statement_selection,
+)
 from .registered_statement_rows import (
     primary_statement_scope_evidence,
     statement_cash_basis,
@@ -201,8 +204,16 @@ def build_statement_release(
         batch_input_ref, batch_input = read_mapping_batch_input(
             batch.input_digest, StatementMappingBatchRequestV1, artifacts=artifacts
         )
+        structural_selection = uses_structural_statement_selection(
+            prepared.request, filing.accession_number
+        )
         if (
-            batch.statement_profile != profile
+            (
+                batch_input.primary_selection_policy
+                == "source-structural-primary-rows-v1"
+            )
+            != structural_selection
+            or batch.statement_profile != profile
             or batch_input.statement_profile != profile
             or batch_input.original != validation.original
             or batch_input.mapping_version != mapping_version
@@ -263,7 +274,10 @@ def build_statement_release(
                     snapshot_manifest_digest=snapshot.manifest_digest,
                     mapping_evidence_refs=(batch_ref, *fact_review.evidence_refs),
                     cash_basis=statement_cash_basis(
-                        validation.original, fact.normalized_field, fact.concept
+                        validation.original,
+                        fact.normalized_field,
+                        fact.concept,
+                        structural=structural_selection,
                     ),
                 )
             )
@@ -288,7 +302,20 @@ def build_statement_release(
                 fact_ids=tuple(sorted(result.canonical_fact_ids)),
             )
         )
-        primary_scope = primary_statement_scope_evidence(validation.original, "revenue")
+        primary_scope = primary_statement_scope_evidence(
+            validation.original,
+            "revenue",
+            structural=structural_selection,
+        )
+        if (
+            primary_scope is not None
+            and primary_scope.category is not None
+            and primary_scope.category != "selected"
+        ):
+            raise DataReleaseError(
+                "STATEMENT_PRIMARY_SCOPE_UNRESOLVED",
+                "; ".join(primary_scope.reason_codes),
+            )
         if primary_scope is None:
             raise DataReleaseError(
                 "STATEMENT_ORIGINAL_SCOPE_UNREVIEWED",

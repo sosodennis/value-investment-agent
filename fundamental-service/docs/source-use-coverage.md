@@ -130,3 +130,22 @@ Apple 依業務與期間證據排除。這個增量不更改 #493 固定三案�
 原文段落保留於內部來源審查，不放入 served citation 或 artifact；產品提供原始連結、
 accession、hash 與 locator。未建立 raw display、redistribution 或市場報價權利。
 Quarter、TTM、其他年份及全市場搜尋未覆蓋，市場倍數保留正式不可用或不適用。
+
+## 自動年度準入的範圍
+
+`fundamental-prepare-statements` 的新請求由公司 CIK、cutoff 與一般部署政策
+自動發現、保存及解析 original 10-K，並從原件結構產生主表與行項證據。
+正常路徑不要求 accession／hash／context／locator 白名單或公司專屬 mapping。
+支援邊界是標準 US-GAAP、合併 USD、明確年度期間及可證明的主表總收入與
+營業利益；延伸概念、競爭收入或表格／計算關係不明時保留具名拒絕。
+金融業、季度／TTM、分部及新估值模型不在此增量。
+
+採樣與原文／Decimal oracle 在調整 production 規則前固定於
+[獨立 oracle](../tests/fixtures/automatic-admission/issue602-oracle.json)。
+三個 issuer-year 僅有兩個 issuer clusters；開發樣本不算未見驗證，
+此樣本不能支持全市場成功率或零錯誤保證。正式結果與剩餘缺口以
+[#602](https://github.com/sosodennis/value-investment-agent/issues/602) 驗收證據為準。
+完整三表與 25 行決定仍保留，核心營運值發布不代表所有行或整體品質 VERIFIED。
+
+原件表格文字只供內部解析與語義驗證。來源用途沿用前節限制，
+自動準入不新增原文展示或再分發權利，也不取得報價授權。

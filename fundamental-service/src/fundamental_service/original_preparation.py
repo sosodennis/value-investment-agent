@@ -73,6 +73,36 @@ class OriginalValidationRuntimeV1(StrictModel):
     arelle_version: Literal["2.47.4"] = "2.47.4"
 
 
+class StatementRuntimeSelectionV1(StrictModel):
+    protocol: Literal["statement-runtime-selection-v1"] = (
+        "statement-runtime-selection-v1"
+    )
+    cik: str = Field(pattern=r"^[0-9]{10}$")
+    filing: AnnualFilingV1
+    cutoff_at: AwareDatetime
+    source_revision: str = Field(pattern=r"^[0-9a-f]{40}$")
+    us_gaap_namespace: str | None
+    runtime: OriginalValidationRuntimeV1 | None
+    responses: tuple[SecResponseReceiptV1, ...]
+    issue_codes: tuple[str, ...] = ()
+    retryable: bool = False
+
+    @model_validator(mode="after")
+    def resolved_or_refused(self) -> StatementRuntimeSelectionV1:
+        if bool(self.issue_codes) == (self.runtime is not None) or (
+            self.runtime is not None
+            and (self.us_gaap_namespace is None or self.retryable)
+        ):
+            raise ValueError(
+                "runtime selection must resolve or retain a classified refusal"
+            )
+        return self
+
+    @property
+    def artifact_id(self) -> str:
+        return "statement-runtime-selection-v1:" + sha256_digest(self)
+
+
 class OriginalValidationRequestV1(StrictModel):
     protocol: Literal["sec-original-validation-v1"] = "sec-original-validation-v1"
     cik: str = Field(pattern=r"^[0-9]{10}$")
@@ -287,6 +317,20 @@ class OriginalPreparationRequestV1(OriginalSecuritySelectionV1):
 class OriginalFilingRuntimeV1(StrictModel):
     accession_number: str = Field(pattern=r"^[0-9]{10}-[0-9]{2}-[0-9]{6}$")
     runtime: OriginalValidationRuntimeV1
+    namespace_selection: ArtifactRefV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def namespace_selection_purpose(self) -> OriginalFilingRuntimeV1:
+        if self.namespace_selection is not None and (
+            self.namespace_selection.role != "statement-runtime-selection-v1"
+            or self.namespace_selection.media_type != "application/json"
+        ):
+            raise ValueError(
+                "statement runtime requires its source namespace selection"
+            )
+        return self
 
 
 class StatementOriginalPreparationRequestV1(OriginalSecuritySelectionV1):
@@ -331,6 +375,16 @@ OriginalPreparationRequest = Annotated[
 _PREPARATION_REQUEST = TypeAdapter(OriginalPreparationRequest)
 
 
+def uses_structural_statement_selection(
+    request: OriginalPreparationRequest, accession_number: str
+) -> bool:
+    return isinstance(request, StatementOriginalPreparationRequestV1) and any(
+        item.accession_number == accession_number
+        and item.namespace_selection is not None
+        for item in request.original_runtimes
+    )
+
+
 class OriginalPreparedFilingV1(StrictModel):
     validation: ArtifactRefV1
     identity: IdentityV1 | None
@@ -361,6 +415,17 @@ class OriginalPreparationEvidenceV1(StrictModel):
                     self.request.digest,
                     self.request.annual.content_hash,
                     *(item.validation.content_hash for item in self.filings),
+                    *(
+                        tuple(
+                            item.namespace_selection.content_hash
+                            for item in self.request.original_runtimes
+                            if item.namespace_selection is not None
+                        )
+                        if isinstance(
+                            self.request, StatementOriginalPreparationRequestV1
+                        )
+                        else ()
+                    ),
                 }
             )
         )
@@ -619,6 +684,60 @@ class OriginalPreparation:
             ),
         )
 
+    def _runtime_namespaces(
+        self, request: OriginalPreparationRequest, annual: AnnualDiscoveryEvidenceV1
+    ) -> dict[str, str]:
+        namespaces: dict[str, str] = {}
+        if not isinstance(request, StatementOriginalPreparationRequestV1):
+            return namespaces
+        for item in request.original_runtimes:
+            reference = item.namespace_selection
+            if reference is None:
+                continue
+            selection = StatementRuntimeSelectionV1.model_validate_json(
+                self._bytes(reference)
+            )
+            filing = next(
+                (
+                    f
+                    for f in annual.selection.selected
+                    if f.accession_number == item.accession_number
+                ),
+                None,
+            )
+            if (
+                selection.artifact_id != reference.artifact_id
+                or selection.runtime != item.runtime
+                or selection.issue_codes
+                or selection.cik != annual.request.cik
+                or selection.filing != filing
+                or selection.cutoff_at != annual.request.valuation_timestamp
+                or selection.source_revision != annual.request.declared_source_revision
+                or selection.us_gaap_namespace is None
+            ):
+                raise SnapshotError(
+                    "ORIGINAL_RUNTIME_SELECTION_MISMATCH",
+                    "retained namespace selection differs from the frozen original",
+                )
+            for response in selection.responses:
+                if response.scope != SecCaptureScopeV1(
+                    cik=selection.cik,
+                    accession_number=item.accession_number,
+                    valuation_timestamp=selection.cutoff_at,
+                    source_profile="sec-pit-v1",
+                ) or self._bytes(
+                    self.reference(
+                        sec_response_artifact_id(response.scope, response.uri),
+                        "sec-response-receipt.v1",
+                    )
+                ) != canonical_bytes(response):
+                    raise SnapshotError(
+                        "ORIGINAL_RUNTIME_SELECTION_MISMATCH",
+                        "namespace selection source receipts differ",
+                    )
+            namespaces[item.accession_number] = selection.us_gaap_namespace
+        return namespaces
+
     def _assess_filings(
         self,
         request: OriginalPreparationRequest,
@@ -637,10 +756,25 @@ class OriginalPreparation:
             raise SnapshotError(
                 "ORIGINAL_PREPARATION_INVALID", "selected originals differ"
             )
+        namespaces = self._runtime_namespaces(request, annual)
         filings = []
         for validation in validations:
             identity = None
             reasons = set(validation.issue_codes)
+            expected_namespace = namespaces.get(
+                validation.request.filing.accession_number
+            )
+            if (
+                expected_namespace is not None
+                and validation.facts is not None
+                and {
+                    fact.namespace_uri
+                    for fact in validation.facts
+                    if fact.concept.startswith("us-gaap:")
+                }
+                != {expected_namespace}
+            ):
+                reasons.add("ORIGINAL_RUNTIME_NAMESPACE_MISMATCH")
             if not reasons and validation.facts is not None:
                 try:
                     identity = resolve_original_filing_identity(
@@ -787,7 +921,13 @@ class OriginalPreparation:
                         deadline_at,
                         build_checks,
                     ),
-                    project=True,
+                    project=not isinstance(
+                        request, StatementOriginalPreparationRequestV1
+                    )
+                    or not any(
+                        item.namespace_selection is not None
+                        for item in request.original_runtimes
+                    ),
                 )
                 for filing in (
                     ()
