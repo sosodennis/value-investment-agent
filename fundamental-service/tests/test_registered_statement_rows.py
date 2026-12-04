@@ -2,6 +2,8 @@ from dataclasses import replace
 from datetime import date
 import hashlib
 from io import BytesIO
+import json
+from pathlib import Path
 from zipfile import ZipFile
 
 import pytest
@@ -155,9 +157,16 @@ def test_changed_raw_original_and_unpresented_row_have_distinct_refusals(
 
 def test_registered_primary_scopes_bind_frozen_sources_without_amounts():
     originals = {(f["issuer_id"], f["accession_number"]): f for f in GOLDEN["filings"]}
-    assert rows.PRIMARY_STATEMENTS.keys() == originals.keys()
-    for key, scope in rows.PRIMARY_STATEMENTS.items():
-        filing = originals[key]
+    peer_originals = json.loads(
+        (
+            Path(__file__).parent
+            / "fixtures/peer-comparison/issue504-primary-source-review.json"
+        ).read_text()
+    )["filings"]
+    peer_keys = {(f["issuer_id"], f["accession_number"]) for f in peer_originals}
+    assert rows.PRIMARY_STATEMENTS.keys() == originals.keys() | peer_keys
+    for key, filing in originals.items():
+        scope = rows.PRIMARY_STATEMENTS[key]
         assert scope.raw_content_hash == filing["source_sha256"]
         for statement in filing["statements"]:
             for row in statement["rows"]:
@@ -172,6 +181,25 @@ def test_registered_primary_scopes_bind_frozen_sources_without_amounts():
                     else None
                 )
                 assert scope.concept_for(row["row_id"]) == expected
+    for filing in peer_originals:
+        scope = rows.PRIMARY_STATEMENTS[
+            (filing["issuer_id"], filing["accession_number"])
+        ]
+        assert scope.raw_content_hash == filing["source_sha256"]
+        assert scope.parser_input_hash == filing["parser_input_sha256"]
+        assert scope.us_gaap_namespace == filing["us_gaap_namespace"]
+        assert scope.annual_periods == tuple(
+            tuple(date.fromisoformat(d) for d in span)
+            for span in filing["annual_periods"]
+        )
+        for role, reviewed in filing["rows"].items():
+            locator = next(item for item in scope.locators if item.row_id == role)
+            assert scope.concept_for(role) == reviewed["concept"]
+            assert (locator.table_index, locator.row_index, locator.context_ids) == (
+                reviewed["table_index"],
+                reviewed["row_index"],
+                tuple(reviewed["contexts"]),
+            )
 
 
 @pytest.mark.parametrize(

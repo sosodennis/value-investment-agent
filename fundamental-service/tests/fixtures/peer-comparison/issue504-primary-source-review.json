@@ -1,0 +1,1089 @@
+{
+  "protocol": "issue504-reviewed-primary-scopes-v1",
+  "filings": [
+    {
+      "issuer_id": "0001874178",
+      "accession_number": "0001874178-23-000009",
+      "source_sha256": "eebb5a703df44a8eef65e1e50a544dd5121812d79d20cffe21dc74ca19b34ddb",
+      "parser_input_sha256": "fa537c51ee07de6ed4597f2242d87c0e580b82f95450601ca6bbf8197d9f6525",
+      "us_gaap_namespace": "http://fasb.org/us-gaap/2022",
+      "annual_periods": [
+        [
+          "2022-01-01",
+          "2022-12-31"
+        ]
+      ],
+      "rows": {
+        "revenue": {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "table_index": 26,
+          "row_index": 3,
+          "contexts": [
+            "i2a1bae9df1b34174865ce9e697cfb3f3_D20200101-20201231",
+            "i47f84b9660784bbcb1dd82b22f3108cb_D20210101-20211231",
+            "id75fb7eb11064229becbc7ef4210f3c7_D20220101-20221231"
+          ],
+          "witnesses": [
+            {
+              "context_id": "i2a1bae9df1b34174865ce9e697cfb3f3_D20200101-20201231",
+              "dates": [
+                "2020-01-01",
+                "2020-12-31"
+              ],
+              "value": "0",
+              "fact_id": "id3VybDovL2RvY3MudjEvZG9jOmVkOTEwMDIwYThhYjQzMmRiNzBjY2QzM2VkMmY0NTZlL3NlYzplZDkxMDAyMGE4YWI0MzJkYjcwY2NkMzNlZDJmNDU2ZV8xNDUvZnJhZzphNDk3Yzg5OGJhNzQ0ZDVmOWExMjc0OTViMDQyZDhkNi90YWJsZTpkYWE5Y2RhZjQ2NTY0Njk0OWRkZGFhMGJlOGFlYjEwOC90YWJsZXJhbmdlOmRhYTljZGFmNDY1NjQ2OTQ5ZGRkYWEwYmU4YWViMTA4XzItMS0xLTEtMjE3Nzg0_a23df76d-b19e-46c2-9b13-90e326147315",
+              "label": "revenues (note 2) $ \u2014 $ 55 $ 1,658",
+              "table_index": 26,
+              "row_index": 3
+            },
+            {
+              "context_id": "i47f84b9660784bbcb1dd82b22f3108cb_D20210101-20211231",
+              "dates": [
+                "2021-01-01",
+                "2021-12-31"
+              ],
+              "value": "55000000",
+              "fact_id": "id3VybDovL2RvY3MudjEvZG9jOmVkOTEwMDIwYThhYjQzMmRiNzBjY2QzM2VkMmY0NTZlL3NlYzplZDkxMDAyMGE4YWI0MzJkYjcwY2NkMzNlZDJmNDU2ZV8xNDUvZnJhZzphNDk3Yzg5OGJhNzQ0ZDVmOWExMjc0OTViMDQyZDhkNi90YWJsZTpkYWE5Y2RhZjQ2NTY0Njk0OWRkZGFhMGJlOGFlYjEwOC90YWJsZXJhbmdlOmRhYTljZGFmNDY1NjQ2OTQ5ZGRkYWEwYmU4YWViMTA4XzItMy0xLTEtMjE3Nzg0_1d9da3ee-3359-414b-af8e-b15b5c02fa29",
+              "label": "revenues (note 2) $ \u2014 $ 55 $ 1,658",
+              "table_index": 26,
+              "row_index": 3
+            },
+            {
+              "context_id": "id75fb7eb11064229becbc7ef4210f3c7_D20220101-20221231",
+              "dates": [
+                "2022-01-01",
+                "2022-12-31"
+              ],
+              "value": "1658000000",
+              "fact_id": "id3VybDovL2RvY3MudjEvZG9jOmVkOTEwMDIwYThhYjQzMmRiNzBjY2QzM2VkMmY0NTZlL3NlYzplZDkxMDAyMGE4YWI0MzJkYjcwY2NkMzNlZDJmNDU2ZV8xNDUvZnJhZzphNDk3Yzg5OGJhNzQ0ZDVmOWExMjc0OTViMDQyZDhkNi90YWJsZTpkYWE5Y2RhZjQ2NTY0Njk0OWRkZGFhMGJlOGFlYjEwOC90YWJsZXJhbmdlOmRhYTljZGFmNDY1NjQ2OTQ5ZGRkYWEwYmU4YWViMTA4XzItNS0xLTEtMjE3Nzg0_e541c96e-342d-465b-84c3-00ed8cc366a5",
+              "label": "revenues (note 2) $ \u2014 $ 55 $ 1,658",
+              "table_index": 26,
+              "row_index": 3
+            }
+          ]
+        },
+        "cash_flow_beginning_balance": {
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "table_index": 32,
+          "row_index": 39,
+          "contexts": [
+            "icb5a68aaf5574b019c1cc69aa98319c7_I20201231",
+            "ie694e7e6e2624874b9a184ae2d6d086b_I20211231",
+            "if7643ba56f754d8781c2085db11509e9_I20191231"
+          ],
+          "witnesses": [
+            {
+              "context_id": "if7643ba56f754d8781c2085db11509e9_I20191231",
+              "dates": [
+                "2019-12-31"
+              ],
+              "value": "2273000000",
+              "fact_id": "id3VybDovL2RvY3MudjEvZG9jOmVkOTEwMDIwYThhYjQzMmRiNzBjY2QzM2VkMmY0NTZlL3NlYzplZDkxMDAyMGE4YWI0MzJkYjcwY2NkMzNlZDJmNDU2ZV8xNTQvZnJhZzowMDZmMTNkZWY0NDM0MzgwODdhY2Q0MjRhN2VlZTVlOS90YWJsZTo3MDZkMGVmYzhlZTU0ZjRjOGZiZGRkY2NlNTUyNDJhOC90YWJsZXJhbmdlOjcwNmQwZWZjOGVlNTRmNGM4ZmJkZGRjY2U1NTI0MmE4XzM2LTEtMS0xLTIxNzc4NA_0900fe54-05df-4a13-8777-c9432903ce61",
+              "label": "cash, cash equivalents, and restricted cash\u2014beginning of period 2,273 3,011 18,423",
+              "table_index": 32,
+              "row_index": 39
+            },
+            {
+              "context_id": "icb5a68aaf5574b019c1cc69aa98319c7_I20201231",
+              "dates": [
+                "2020-12-31"
+              ],
+              "value": "3011000000",
+              "fact_id": "id3VybDovL2RvY3MudjEvZG9jOmVkOTEwMDIwYThhYjQzMmRiNzBjY2QzM2VkMmY0NTZlL3NlYzplZDkxMDAyMGE4YWI0MzJkYjcwY2NkMzNlZDJmNDU2ZV8xNTQvZnJhZzowMDZmMTNkZWY0NDM0MzgwODdhY2Q0MjRhN2VlZTVlOS90YWJsZTo3MDZkMGVmYzhlZTU0ZjRjOGZiZGRkY2NlNTUyNDJhOC90YWJsZXJhbmdlOjcwNmQwZWZjOGVlNTRmNGM4ZmJkZGRjY2U1NTI0MmE4XzM2LTMtMS0xLTIxNzc4NA_18dea170-0d80-464f-8a01-237d04322308",
+              "label": "cash, cash equivalents, and restricted cash\u2014beginning of period 2,273 3,011 18,423",
+              "table_index": 32,
+              "row_index": 39
+            },
+            {
+              "context_id": "ie694e7e6e2624874b9a184ae2d6d086b_I20211231",
+              "dates": [
+                "2021-12-31"
+              ],
+              "value": "18423000000",
+              "fact_id": "id3VybDovL2RvY3MudjEvZG9jOmVkOTEwMDIwYThhYjQzMmRiNzBjY2QzM2VkMmY0NTZlL3NlYzplZDkxMDAyMGE4YWI0MzJkYjcwY2NkMzNlZDJmNDU2ZV8xNTQvZnJhZzowMDZmMTNkZWY0NDM0MzgwODdhY2Q0MjRhN2VlZTVlOS90YWJsZTo3MDZkMGVmYzhlZTU0ZjRjOGZiZGRkY2NlNTUyNDJhOC90YWJsZXJhbmdlOjcwNmQwZWZjOGVlNTRmNGM4ZmJkZGRjY2U1NTI0MmE4XzM2LTUtMS0xLTIxNzc4NA_93824a67-98a1-47e7-a618-f36949e5c40e",
+              "label": "cash, cash equivalents, and restricted cash\u2014beginning of period 2,273 3,011 18,423",
+              "table_index": 32,
+              "row_index": 39
+            }
+          ]
+        },
+        "net_change_in_cash": {
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "table_index": 32,
+          "row_index": 38,
+          "contexts": [
+            "i2a1bae9df1b34174865ce9e697cfb3f3_D20200101-20201231",
+            "i47f84b9660784bbcb1dd82b22f3108cb_D20210101-20211231",
+            "id75fb7eb11064229becbc7ef4210f3c7_D20220101-20221231"
+          ],
+          "witnesses": [
+            {
+              "context_id": "i2a1bae9df1b34174865ce9e697cfb3f3_D20200101-20201231",
+              "dates": [
+                "2020-01-01",
+                "2020-12-31"
+              ],
+              "value": "738000000",
+              "fact_id": "id3VybDovL2RvY3MudjEvZG9jOmVkOTEwMDIwYThhYjQzMmRiNzBjY2QzM2VkMmY0NTZlL3NlYzplZDkxMDAyMGE4YWI0MzJkYjcwY2NkMzNlZDJmNDU2ZV8xNTQvZnJhZzowMDZmMTNkZWY0NDM0MzgwODdhY2Q0MjRhN2VlZTVlOS90YWJsZTo3MDZkMGVmYzhlZTU0ZjRjOGZiZGRkY2NlNTUyNDJhOC90YWJsZXJhbmdlOjcwNmQwZWZjOGVlNTRmNGM4ZmJkZGRjY2U1NTI0MmE4XzM1LTEtMS0xLTIxNzc4NA_3509b795-83f1-45ce-8af1-ecfb86e8d082",
+              "label": "net change in cash 738 15,412 ( 6,324 )",
+              "table_index": 32,
+              "row_index": 38
+            },
+            {
+              "context_id": "i47f84b9660784bbcb1dd82b22f3108cb_D20210101-20211231",
+              "dates": [
+                "2021-01-01",
+                "2021-12-31"
+              ],
+              "value": "15412000000",
+              "fact_id": "id3VybDovL2RvY3MudjEvZG9jOmVkOTEwMDIwYThhYjQzMmRiNzBjY2QzM2VkMmY0NTZlL3NlYzplZDkxMDAyMGE4YWI0MzJkYjcwY2NkMzNlZDJmNDU2ZV8xNTQvZnJhZzowMDZmMTNkZWY0NDM0MzgwODdhY2Q0MjRhN2VlZTVlOS90YWJsZTo3MDZkMGVmYzhlZTU0ZjRjOGZiZGRkY2NlNTUyNDJhOC90YWJsZXJhbmdlOjcwNmQwZWZjOGVlNTRmNGM4ZmJkZGRjY2U1NTI0MmE4XzM1LTMtMS0xLTIxNzc4NA_d639bb00-2b15-4103-9500-05394c5a1400",
+              "label": "net change in cash 738 15,412 ( 6,324 )",
+              "table_index": 32,
+              "row_index": 38
+            },
+            {
+              "context_id": "id75fb7eb11064229becbc7ef4210f3c7_D20220101-20221231",
+              "dates": [
+                "2022-01-01",
+                "2022-12-31"
+              ],
+              "value": "-6324000000",
+              "fact_id": "id3VybDovL2RvY3MudjEvZG9jOmVkOTEwMDIwYThhYjQzMmRiNzBjY2QzM2VkMmY0NTZlL3NlYzplZDkxMDAyMGE4YWI0MzJkYjcwY2NkMzNlZDJmNDU2ZV8xNTQvZnJhZzowMDZmMTNkZWY0NDM0MzgwODdhY2Q0MjRhN2VlZTVlOS90YWJsZTo3MDZkMGVmYzhlZTU0ZjRjOGZiZGRkY2NlNTUyNDJhOC90YWJsZXJhbmdlOjcwNmQwZWZjOGVlNTRmNGM4ZmJkZGRjY2U1NTI0MmE4XzM1LTUtMS0xLTIxNzc4NA_8abe4329-4b45-4e94-a4a8-e66e8e045e49",
+              "label": "net change in cash 738 15,412 ( 6,324 )",
+              "table_index": 32,
+              "row_index": 38
+            }
+          ]
+        },
+        "effect_of_exchange_rates_on_cash": {
+          "concept": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "table_index": 32,
+          "row_index": 37,
+          "contexts": [
+            "i2a1bae9df1b34174865ce9e697cfb3f3_D20200101-20201231",
+            "i47f84b9660784bbcb1dd82b22f3108cb_D20210101-20211231",
+            "id75fb7eb11064229becbc7ef4210f3c7_D20220101-20221231"
+          ],
+          "witnesses": [
+            {
+              "context_id": "i2a1bae9df1b34174865ce9e697cfb3f3_D20200101-20201231",
+              "dates": [
+                "2020-01-01",
+                "2020-12-31"
+              ],
+              "value": "0",
+              "fact_id": "id3VybDovL2RvY3MudjEvZG9jOmVkOTEwMDIwYThhYjQzMmRiNzBjY2QzM2VkMmY0NTZlL3NlYzplZDkxMDAyMGE4YWI0MzJkYjcwY2NkMzNlZDJmNDU2ZV8xNTQvZnJhZzowMDZmMTNkZWY0NDM0MzgwODdhY2Q0MjRhN2VlZTVlOS90YWJsZTo3MDZkMGVmYzhlZTU0ZjRjOGZiZGRkY2NlNTUyNDJhOC90YWJsZXJhbmdlOjcwNmQwZWZjOGVlNTRmNGM4ZmJkZGRjY2U1NTI0MmE4XzM2LTEtMS0xLTIyNDIzMQ_b4491262-260d-45d2-b6d4-c2819e7c4650",
+              "label": "effect of exchange rate changes on cash and cash equivalents \u2014 \u2014 ( 2 )",
+              "table_index": 32,
+              "row_index": 37
+            },
+            {
+              "context_id": "i47f84b9660784bbcb1dd82b22f3108cb_D20210101-20211231",
+              "dates": [
+                "2021-01-01",
+                "2021-12-31"
+              ],
+              "value": "0",
+              "fact_id": "id3VybDovL2RvY3MudjEvZG9jOmVkOTEwMDIwYThhYjQzMmRiNzBjY2QzM2VkMmY0NTZlL3NlYzplZDkxMDAyMGE4YWI0MzJkYjcwY2NkMzNlZDJmNDU2ZV8xNTQvZnJhZzowMDZmMTNkZWY0NDM0MzgwODdhY2Q0MjRhN2VlZTVlOS90YWJsZTo3MDZkMGVmYzhlZTU0ZjRjOGZiZGRkY2NlNTUyNDJhOC90YWJsZXJhbmdlOjcwNmQwZWZjOGVlNTRmNGM4ZmJkZGRjY2U1NTI0MmE4XzM2LTMtMS0xLTIyNDIzMQ_74eddd74-f04c-4860-8264-d383bf4fe334",
+              "label": "effect of exchange rate changes on cash and cash equivalents \u2014 \u2014 ( 2 )",
+              "table_index": 32,
+              "row_index": 37
+            },
+            {
+              "context_id": "id75fb7eb11064229becbc7ef4210f3c7_D20220101-20221231",
+              "dates": [
+                "2022-01-01",
+                "2022-12-31"
+              ],
+              "value": "-2000000",
+              "fact_id": "id3VybDovL2RvY3MudjEvZG9jOmVkOTEwMDIwYThhYjQzMmRiNzBjY2QzM2VkMmY0NTZlL3NlYzplZDkxMDAyMGE4YWI0MzJkYjcwY2NkMzNlZDJmNDU2ZV8xNTQvZnJhZzowMDZmMTNkZWY0NDM0MzgwODdhY2Q0MjRhN2VlZTVlOS90YWJsZTo3MDZkMGVmYzhlZTU0ZjRjOGZiZGRkY2NlNTUyNDJhOC90YWJsZXJhbmdlOjcwNmQwZWZjOGVlNTRmNGM4ZmJkZGRjY2U1NTI0MmE4XzM2LTUtMS0xLTIyNDIzMQ_845fa171-4602-44b4-a8bf-d521afeaff6d",
+              "label": "effect of exchange rate changes on cash and cash equivalents \u2014 \u2014 ( 2 )",
+              "table_index": 32,
+              "row_index": 37
+            }
+          ]
+        },
+        "cash_flow_ending_balance": {
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "table_index": 32,
+          "row_index": 40,
+          "contexts": [
+            "i90e1a8036e8f459bbf94f941b738ad29_I20221231",
+            "icb5a68aaf5574b019c1cc69aa98319c7_I20201231",
+            "ie694e7e6e2624874b9a184ae2d6d086b_I20211231"
+          ],
+          "witnesses": [
+            {
+              "context_id": "icb5a68aaf5574b019c1cc69aa98319c7_I20201231",
+              "dates": [
+                "2020-12-31"
+              ],
+              "value": "3011000000",
+              "fact_id": "id3VybDovL2RvY3MudjEvZG9jOmVkOTEwMDIwYThhYjQzMmRiNzBjY2QzM2VkMmY0NTZlL3NlYzplZDkxMDAyMGE4YWI0MzJkYjcwY2NkMzNlZDJmNDU2ZV8xNTQvZnJhZzowMDZmMTNkZWY0NDM0MzgwODdhY2Q0MjRhN2VlZTVlOS90YWJsZTo3MDZkMGVmYzhlZTU0ZjRjOGZiZGRkY2NlNTUyNDJhOC90YWJsZXJhbmdlOjcwNmQwZWZjOGVlNTRmNGM4ZmJkZGRjY2U1NTI0MmE4XzM3LTEtMS0xLTIxNzc4NA_38a19fd0-45b3-4d90-b1b5-f8b86f3c7c7c",
+              "label": "cash, cash equivalents, and restricted cash\u2014end of period $ 3,011 $ 18,423 $ 12,099",
+              "table_index": 32,
+              "row_index": 40
+            },
+            {
+              "context_id": "ie694e7e6e2624874b9a184ae2d6d086b_I20211231",
+              "dates": [
+                "2021-12-31"
+              ],
+              "value": "18423000000",
+              "fact_id": "id3VybDovL2RvY3MudjEvZG9jOmVkOTEwMDIwYThhYjQzMmRiNzBjY2QzM2VkMmY0NTZlL3NlYzplZDkxMDAyMGE4YWI0MzJkYjcwY2NkMzNlZDJmNDU2ZV8xNTQvZnJhZzowMDZmMTNkZWY0NDM0MzgwODdhY2Q0MjRhN2VlZTVlOS90YWJsZTo3MDZkMGVmYzhlZTU0ZjRjOGZiZGRkY2NlNTUyNDJhOC90YWJsZXJhbmdlOjcwNmQwZWZjOGVlNTRmNGM4ZmJkZGRjY2U1NTI0MmE4XzM3LTMtMS0xLTIxNzc4NA_4f35d9cb-0ea1-452b-a0d9-b7f2e63b6533",
+              "label": "cash, cash equivalents, and restricted cash\u2014end of period $ 3,011 $ 18,423 $ 12,099",
+              "table_index": 32,
+              "row_index": 40
+            },
+            {
+              "context_id": "i90e1a8036e8f459bbf94f941b738ad29_I20221231",
+              "dates": [
+                "2022-12-31"
+              ],
+              "value": "12099000000",
+              "fact_id": "id3VybDovL2RvY3MudjEvZG9jOmVkOTEwMDIwYThhYjQzMmRiNzBjY2QzM2VkMmY0NTZlL3NlYzplZDkxMDAyMGE4YWI0MzJkYjcwY2NkMzNlZDJmNDU2ZV8xNTQvZnJhZzowMDZmMTNkZWY0NDM0MzgwODdhY2Q0MjRhN2VlZTVlOS90YWJsZTo3MDZkMGVmYzhlZTU0ZjRjOGZiZGRkY2NlNTUyNDJhOC90YWJsZXJhbmdlOjcwNmQwZWZjOGVlNTRmNGM4ZmJkZGRjY2U1NTI0MmE4XzM3LTUtMS0xLTIxNzc4NA_83017379-2d75-4f47-93e2-e069359c242f",
+              "label": "cash, cash equivalents, and restricted cash\u2014end of period $ 3,011 $ 18,423 $ 12,099",
+              "table_index": 32,
+              "row_index": 40
+            }
+          ]
+        }
+      },
+      "validation_ref": {
+        "artifact_id": "original-validation:de6db2b4412dc6d94e3a00270aa284a7753fa0ead85134f05b8778a085e58d0e",
+        "content_hash": "2577c937d6688ec704f9723cd4d79a713c77770f6953b3a57da37ad62fe48de7",
+        "media_type": "application/json",
+        "role": "sec-original-validation-v1"
+      },
+      "validation_status": "matched",
+      "disclosed_annual_periods": [
+        [
+          "2020-01-01",
+          "2020-12-31"
+        ],
+        [
+          "2021-01-01",
+          "2021-12-31"
+        ],
+        [
+          "2022-01-01",
+          "2022-12-31"
+        ]
+      ],
+      "review_scope": "Current original fiscal year and its opening/closing endpoints only; comparative values retained as disclosed witnesses, not additional admitted period scope."
+    },
+    {
+      "issuer_id": "0001874178",
+      "accession_number": "0001874178-24-000014",
+      "source_sha256": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd",
+      "parser_input_sha256": "f92069d14d6c89012541dc7cd994aebaa2794318dc54ba7c15b562d902db0950",
+      "us_gaap_namespace": "http://fasb.org/us-gaap/2023",
+      "annual_periods": [
+        [
+          "2023-01-01",
+          "2023-12-31"
+        ]
+      ],
+      "rows": {
+        "revenue": {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "table_index": 25,
+          "row_index": 3,
+          "contexts": [
+            "c-1",
+            "c-7",
+            "c-8"
+          ],
+          "witnesses": [
+            {
+              "context_id": "c-7",
+              "dates": [
+                "2021-01-01",
+                "2021-12-31"
+              ],
+              "value": "55000000",
+              "fact_id": "f-108",
+              "label": "revenues (note 2) $ 55 $ 1,658 $ 4,434",
+              "table_index": 25,
+              "row_index": 3
+            },
+            {
+              "context_id": "c-8",
+              "dates": [
+                "2022-01-01",
+                "2022-12-31"
+              ],
+              "value": "1658000000",
+              "fact_id": "f-109",
+              "label": "revenues (note 2) $ 55 $ 1,658 $ 4,434",
+              "table_index": 25,
+              "row_index": 3
+            },
+            {
+              "context_id": "c-1",
+              "dates": [
+                "2023-01-01",
+                "2023-12-31"
+              ],
+              "value": "4434000000",
+              "fact_id": "f-110",
+              "label": "revenues (note 2) $ 55 $ 1,658 $ 4,434",
+              "table_index": 25,
+              "row_index": 3
+            }
+          ]
+        },
+        "cash_flow_beginning_balance": {
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "table_index": 31,
+          "row_index": 42,
+          "contexts": [
+            "c-18",
+            "c-5",
+            "c-9"
+          ],
+          "witnesses": [
+            {
+              "context_id": "c-9",
+              "dates": [
+                "2020-12-31"
+              ],
+              "value": "3011000000",
+              "fact_id": "f-336",
+              "label": "cash, cash equivalents, and restricted cash\u2014beginning of period 3,011 18,423 12,099",
+              "table_index": 31,
+              "row_index": 42
+            },
+            {
+              "context_id": "c-18",
+              "dates": [
+                "2021-12-31"
+              ],
+              "value": "18423000000",
+              "fact_id": "f-337",
+              "label": "cash, cash equivalents, and restricted cash\u2014beginning of period 3,011 18,423 12,099",
+              "table_index": 31,
+              "row_index": 42
+            },
+            {
+              "context_id": "c-5",
+              "dates": [
+                "2022-12-31"
+              ],
+              "value": "12099000000",
+              "fact_id": "f-338",
+              "label": "cash, cash equivalents, and restricted cash\u2014beginning of period 3,011 18,423 12,099",
+              "table_index": 31,
+              "row_index": 42
+            }
+          ]
+        },
+        "net_change_in_cash": {
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "table_index": 31,
+          "row_index": 41,
+          "contexts": [
+            "c-1",
+            "c-7",
+            "c-8"
+          ],
+          "witnesses": [
+            {
+              "context_id": "c-7",
+              "dates": [
+                "2021-01-01",
+                "2021-12-31"
+              ],
+              "value": "15412000000",
+              "fact_id": "f-333",
+              "label": "net change in cash 15,412 ( 6,324 ) ( 4,242 )",
+              "table_index": 31,
+              "row_index": 41
+            },
+            {
+              "context_id": "c-8",
+              "dates": [
+                "2022-01-01",
+                "2022-12-31"
+              ],
+              "value": "-6324000000",
+              "fact_id": "f-334",
+              "label": "net change in cash 15,412 ( 6,324 ) ( 4,242 )",
+              "table_index": 31,
+              "row_index": 41
+            },
+            {
+              "context_id": "c-1",
+              "dates": [
+                "2023-01-01",
+                "2023-12-31"
+              ],
+              "value": "-4242000000",
+              "fact_id": "f-335",
+              "label": "net change in cash 15,412 ( 6,324 ) ( 4,242 )",
+              "table_index": 31,
+              "row_index": 41
+            }
+          ]
+        },
+        "effect_of_exchange_rates_on_cash": {
+          "concept": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "table_index": 31,
+          "row_index": 40,
+          "contexts": [
+            "c-1",
+            "c-7",
+            "c-8"
+          ],
+          "witnesses": [
+            {
+              "context_id": "c-7",
+              "dates": [
+                "2021-01-01",
+                "2021-12-31"
+              ],
+              "value": "0",
+              "fact_id": "f-330",
+              "label": "effect of exchange rate changes on cash and cash equivalents \u2014 ( 2 ) 5",
+              "table_index": 31,
+              "row_index": 40
+            },
+            {
+              "context_id": "c-8",
+              "dates": [
+                "2022-01-01",
+                "2022-12-31"
+              ],
+              "value": "-2000000",
+              "fact_id": "f-331",
+              "label": "effect of exchange rate changes on cash and cash equivalents \u2014 ( 2 ) 5",
+              "table_index": 31,
+              "row_index": 40
+            },
+            {
+              "context_id": "c-1",
+              "dates": [
+                "2023-01-01",
+                "2023-12-31"
+              ],
+              "value": "5000000",
+              "fact_id": "f-332",
+              "label": "effect of exchange rate changes on cash and cash equivalents \u2014 ( 2 ) 5",
+              "table_index": 31,
+              "row_index": 40
+            }
+          ]
+        },
+        "cash_flow_ending_balance": {
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "table_index": 31,
+          "row_index": 43,
+          "contexts": [
+            "c-18",
+            "c-5",
+            "c-6"
+          ],
+          "witnesses": [
+            {
+              "context_id": "c-18",
+              "dates": [
+                "2021-12-31"
+              ],
+              "value": "18423000000",
+              "fact_id": "f-339",
+              "label": "cash, cash equivalents, and restricted cash\u2014end of period $ 18,423 $ 12,099 $ 7,857",
+              "table_index": 31,
+              "row_index": 43
+            },
+            {
+              "context_id": "c-5",
+              "dates": [
+                "2022-12-31"
+              ],
+              "value": "12099000000",
+              "fact_id": "f-340",
+              "label": "cash, cash equivalents, and restricted cash\u2014end of period $ 18,423 $ 12,099 $ 7,857",
+              "table_index": 31,
+              "row_index": 43
+            },
+            {
+              "context_id": "c-6",
+              "dates": [
+                "2023-12-31"
+              ],
+              "value": "7857000000",
+              "fact_id": "f-341",
+              "label": "cash, cash equivalents, and restricted cash\u2014end of period $ 18,423 $ 12,099 $ 7,857",
+              "table_index": 31,
+              "row_index": 43
+            }
+          ]
+        }
+      },
+      "validation_ref": {
+        "artifact_id": "original-validation:8af3ccba3098e18326a63841820a59ca1d998864a9a45516bcb0ec32a07f04a9",
+        "content_hash": "55734934eee027f3853c085225a2346539e76bec347f18535df30d55d6b52480",
+        "media_type": "application/json",
+        "role": "sec-original-validation-v1"
+      },
+      "validation_status": "matched",
+      "disclosed_annual_periods": [
+        [
+          "2021-01-01",
+          "2021-12-31"
+        ],
+        [
+          "2022-01-01",
+          "2022-12-31"
+        ],
+        [
+          "2023-01-01",
+          "2023-12-31"
+        ]
+      ],
+      "review_scope": "Current original fiscal year and its opening/closing endpoints only; comparative values retained as disclosed witnesses, not additional admitted period scope."
+    },
+    {
+      "issuer_id": "0001318605",
+      "accession_number": "0000950170-23-001409",
+      "source_sha256": "4a17a391b82f71611bd8dce0c5ff375895cc2ede2cc29b909017288bf3255662",
+      "parser_input_sha256": "52a2625c773c648badea7fab99ebfda14fc72a23a2177e51911e5d946cc2b0fc",
+      "us_gaap_namespace": "http://fasb.org/us-gaap/2022",
+      "annual_periods": [
+        [
+          "2022-01-01",
+          "2022-12-31"
+        ]
+      ],
+      "rows": {
+        "revenue": {
+          "concept": "us-gaap:Revenues",
+          "table_index": 24,
+          "row_index": 10,
+          "contexts": [
+            "C_855bff5f-b39b-4f9b-a1e0-2e5df6c27bac",
+            "C_b6c8c636-658e-4c1f-97de-bb0bd181ac0d",
+            "C_d227767d-8949-42a9-9fda-3b5b48f437a4"
+          ],
+          "witnesses": [
+            {
+              "context_id": "C_b6c8c636-658e-4c1f-97de-bb0bd181ac0d",
+              "dates": [
+                "2022-01-01",
+                "2022-12-31"
+              ],
+              "value": "81462000000",
+              "fact_id": "F_f9326bb2-e4da-4818-8e8a-da2fb8cc81c7",
+              "label": "total revenues 81,462 53,823 31,536",
+              "table_index": 24,
+              "row_index": 10
+            },
+            {
+              "context_id": "C_d227767d-8949-42a9-9fda-3b5b48f437a4",
+              "dates": [
+                "2021-01-01",
+                "2021-12-31"
+              ],
+              "value": "53823000000",
+              "fact_id": "F_ad33fd73-c452-476e-a5b1-11301bb9038c",
+              "label": "total revenues 81,462 53,823 31,536",
+              "table_index": 24,
+              "row_index": 10
+            },
+            {
+              "context_id": "C_855bff5f-b39b-4f9b-a1e0-2e5df6c27bac",
+              "dates": [
+                "2020-01-01",
+                "2020-12-31"
+              ],
+              "value": "31536000000",
+              "fact_id": "F_ab8b6c94-3b0f-4ecb-b104-808cff9f5a45",
+              "label": "total revenues 81,462 53,823 31,536",
+              "table_index": 24,
+              "row_index": 10
+            }
+          ]
+        },
+        "cash_flow_beginning_balance": {
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "table_index": 27,
+          "row_index": 48,
+          "contexts": [
+            "C_697337ac-13dc-45f8-b34e-ba248a705ce7",
+            "C_9f06f63b-8628-4ab5-9a72-36f3b3c02b48",
+            "C_bd25d4db-7482-4dfa-a1ab-ed7149c135a7"
+          ],
+          "witnesses": [
+            {
+              "context_id": "C_697337ac-13dc-45f8-b34e-ba248a705ce7",
+              "dates": [
+                "2021-12-31"
+              ],
+              "value": "18144000000",
+              "fact_id": "F_4398c5b0-2ca8-44ba-8ff2-c24575664c65",
+              "label": "cash and cash equivalents and restricted cash, beginning of period 18,144 19,901 6,783",
+              "table_index": 27,
+              "row_index": 48
+            },
+            {
+              "context_id": "C_bd25d4db-7482-4dfa-a1ab-ed7149c135a7",
+              "dates": [
+                "2020-12-31"
+              ],
+              "value": "19901000000",
+              "fact_id": "F_5c9c4c7b-d43d-4648-ab88-c3539bffd453",
+              "label": "cash and cash equivalents and restricted cash, beginning of period 18,144 19,901 6,783",
+              "table_index": 27,
+              "row_index": 48
+            },
+            {
+              "context_id": "C_9f06f63b-8628-4ab5-9a72-36f3b3c02b48",
+              "dates": [
+                "2019-12-31"
+              ],
+              "value": "6783000000",
+              "fact_id": "F_68a01f1b-1572-4e22-aa0a-a925de6eca76",
+              "label": "cash and cash equivalents and restricted cash, beginning of period 18,144 19,901 6,783",
+              "table_index": 27,
+              "row_index": 48
+            }
+          ]
+        },
+        "net_change_in_cash": {
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "table_index": 27,
+          "row_index": 47,
+          "contexts": [
+            "C_855bff5f-b39b-4f9b-a1e0-2e5df6c27bac",
+            "C_b6c8c636-658e-4c1f-97de-bb0bd181ac0d",
+            "C_d227767d-8949-42a9-9fda-3b5b48f437a4"
+          ],
+          "witnesses": [
+            {
+              "context_id": "C_b6c8c636-658e-4c1f-97de-bb0bd181ac0d",
+              "dates": [
+                "2022-01-01",
+                "2022-12-31"
+              ],
+              "value": "-1220000000",
+              "fact_id": "F_2d545280-df18-4421-8e1d-a3ff227e3466",
+              "label": "net (decrease) increase in cash and cash equivalents and restricted cash ( 1,220 ) ( 1,757 ) 13,118",
+              "table_index": 27,
+              "row_index": 47
+            },
+            {
+              "context_id": "C_d227767d-8949-42a9-9fda-3b5b48f437a4",
+              "dates": [
+                "2021-01-01",
+                "2021-12-31"
+              ],
+              "value": "-1757000000",
+              "fact_id": "F_775c306d-2e28-490a-b1c0-e44bb55ac630",
+              "label": "net (decrease) increase in cash and cash equivalents and restricted cash ( 1,220 ) ( 1,757 ) 13,118",
+              "table_index": 27,
+              "row_index": 47
+            },
+            {
+              "context_id": "C_855bff5f-b39b-4f9b-a1e0-2e5df6c27bac",
+              "dates": [
+                "2020-01-01",
+                "2020-12-31"
+              ],
+              "value": "13118000000",
+              "fact_id": "F_a6467e5f-9d95-41fe-b59b-1d98d41d9c9e",
+              "label": "net (decrease) increase in cash and cash equivalents and restricted cash ( 1,220 ) ( 1,757 ) 13,118",
+              "table_index": 27,
+              "row_index": 47
+            }
+          ]
+        },
+        "effect_of_exchange_rates_on_cash": {
+          "concept": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "table_index": 27,
+          "row_index": 46,
+          "contexts": [
+            "C_855bff5f-b39b-4f9b-a1e0-2e5df6c27bac",
+            "C_b6c8c636-658e-4c1f-97de-bb0bd181ac0d",
+            "C_d227767d-8949-42a9-9fda-3b5b48f437a4"
+          ],
+          "witnesses": [
+            {
+              "context_id": "C_b6c8c636-658e-4c1f-97de-bb0bd181ac0d",
+              "dates": [
+                "2022-01-01",
+                "2022-12-31"
+              ],
+              "value": "-444000000",
+              "fact_id": "F_4a749587-3d52-4337-8f2a-711ca914d423",
+              "label": "effect of exchange rate changes on cash and cash equivalents and restricted cash ( 444 ) ( 183 ) 334",
+              "table_index": 27,
+              "row_index": 46
+            },
+            {
+              "context_id": "C_d227767d-8949-42a9-9fda-3b5b48f437a4",
+              "dates": [
+                "2021-01-01",
+                "2021-12-31"
+              ],
+              "value": "-183000000",
+              "fact_id": "F_c3593f9b-4e7d-4cea-afb3-a464c28f0edb",
+              "label": "effect of exchange rate changes on cash and cash equivalents and restricted cash ( 444 ) ( 183 ) 334",
+              "table_index": 27,
+              "row_index": 46
+            },
+            {
+              "context_id": "C_855bff5f-b39b-4f9b-a1e0-2e5df6c27bac",
+              "dates": [
+                "2020-01-01",
+                "2020-12-31"
+              ],
+              "value": "334000000",
+              "fact_id": "F_bcb57f44-ca3c-4447-b1a6-90ffc20b8e55",
+              "label": "effect of exchange rate changes on cash and cash equivalents and restricted cash ( 444 ) ( 183 ) 334",
+              "table_index": 27,
+              "row_index": 46
+            }
+          ]
+        },
+        "cash_flow_ending_balance": {
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "table_index": 27,
+          "row_index": 49,
+          "contexts": [
+            "C_4e91897b-2f4e-40a6-af73-92666313a137",
+            "C_697337ac-13dc-45f8-b34e-ba248a705ce7",
+            "C_bd25d4db-7482-4dfa-a1ab-ed7149c135a7"
+          ],
+          "witnesses": [
+            {
+              "context_id": "C_4e91897b-2f4e-40a6-af73-92666313a137",
+              "dates": [
+                "2022-12-31"
+              ],
+              "value": "16924000000",
+              "fact_id": "F_b38be599-9536-4bee-baa8-0d99cc206a49",
+              "label": "cash and cash equivalents and restricted cash, end of period $ 16,924 $ 18,144 $ 19,901",
+              "table_index": 27,
+              "row_index": 49
+            },
+            {
+              "context_id": "C_697337ac-13dc-45f8-b34e-ba248a705ce7",
+              "dates": [
+                "2021-12-31"
+              ],
+              "value": "18144000000",
+              "fact_id": "F_d24b348f-8e8c-4144-8396-ccd25a3f3216",
+              "label": "cash and cash equivalents and restricted cash, end of period $ 16,924 $ 18,144 $ 19,901",
+              "table_index": 27,
+              "row_index": 49
+            },
+            {
+              "context_id": "C_bd25d4db-7482-4dfa-a1ab-ed7149c135a7",
+              "dates": [
+                "2020-12-31"
+              ],
+              "value": "19901000000",
+              "fact_id": "F_1a80dcf1-67f5-4996-a850-8671524157c4",
+              "label": "cash and cash equivalents and restricted cash, end of period $ 16,924 $ 18,144 $ 19,901",
+              "table_index": 27,
+              "row_index": 49
+            }
+          ]
+        }
+      },
+      "validation_ref": {
+        "artifact_id": "original-validation:fb432c8e50f7e27b231393ba1aed0508a469312156f1e7becd03e6c534f1f249",
+        "content_hash": "d8dae65a9e00babf58892fa6959a0f8095da4c9a27882b38a7392b064a9da4aa",
+        "media_type": "application/json",
+        "role": "sec-original-validation-v1"
+      },
+      "validation_status": "matched",
+      "disclosed_annual_periods": [
+        [
+          "2020-01-01",
+          "2020-12-31"
+        ],
+        [
+          "2021-01-01",
+          "2021-12-31"
+        ],
+        [
+          "2022-01-01",
+          "2022-12-31"
+        ]
+      ],
+      "review_scope": "Current original fiscal year and its opening/closing endpoints only; comparative values retained as disclosed witnesses, not additional admitted period scope."
+    },
+    {
+      "issuer_id": "0001318605",
+      "accession_number": "0001628280-24-002390",
+      "source_sha256": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+      "parser_input_sha256": "7118ce954b12dd5f43597f3939f0be4500b23f37086b2bd845653d9fb308f7ed",
+      "us_gaap_namespace": "http://fasb.org/us-gaap/2023",
+      "annual_periods": [
+        [
+          "2023-01-01",
+          "2023-12-31"
+        ]
+      ],
+      "rows": {
+        "revenue": {
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "table_index": 23,
+          "row_index": 10,
+          "contexts": [
+            "c-1",
+            "c-29",
+            "c-30"
+          ],
+          "witnesses": [
+            {
+              "context_id": "c-1",
+              "dates": [
+                "2023-01-01",
+                "2023-12-31"
+              ],
+              "value": "96773000000",
+              "fact_id": "f-145",
+              "label": "total revenues 96,773 81,462 53,823",
+              "table_index": 23,
+              "row_index": 10
+            },
+            {
+              "context_id": "c-29",
+              "dates": [
+                "2022-01-01",
+                "2022-12-31"
+              ],
+              "value": "81462000000",
+              "fact_id": "f-146",
+              "label": "total revenues 96,773 81,462 53,823",
+              "table_index": 23,
+              "row_index": 10
+            },
+            {
+              "context_id": "c-30",
+              "dates": [
+                "2021-01-01",
+                "2021-12-31"
+              ],
+              "value": "53823000000",
+              "fact_id": "f-147",
+              "label": "total revenues 96,773 81,462 53,823",
+              "table_index": 23,
+              "row_index": 10
+            }
+          ]
+        },
+        "cash_flow_beginning_balance": {
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "table_index": 26,
+          "row_index": 46,
+          "contexts": [
+            "c-31",
+            "c-49",
+            "c-6"
+          ],
+          "witnesses": [
+            {
+              "context_id": "c-6",
+              "dates": [
+                "2022-12-31"
+              ],
+              "value": "16924000000",
+              "fact_id": "f-474",
+              "label": "cash and cash equivalents and restricted cash, beginning of period 16,924 18,144 19,901",
+              "table_index": 26,
+              "row_index": 46
+            },
+            {
+              "context_id": "c-49",
+              "dates": [
+                "2021-12-31"
+              ],
+              "value": "18144000000",
+              "fact_id": "f-475",
+              "label": "cash and cash equivalents and restricted cash, beginning of period 16,924 18,144 19,901",
+              "table_index": 26,
+              "row_index": 46
+            },
+            {
+              "context_id": "c-31",
+              "dates": [
+                "2020-12-31"
+              ],
+              "value": "19901000000",
+              "fact_id": "f-476",
+              "label": "cash and cash equivalents and restricted cash, beginning of period 16,924 18,144 19,901",
+              "table_index": 26,
+              "row_index": 46
+            }
+          ]
+        },
+        "net_change_in_cash": {
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "table_index": 26,
+          "row_index": 45,
+          "contexts": [
+            "c-1",
+            "c-29",
+            "c-30"
+          ],
+          "witnesses": [
+            {
+              "context_id": "c-1",
+              "dates": [
+                "2023-01-01",
+                "2023-12-31"
+              ],
+              "value": "265000000",
+              "fact_id": "f-471",
+              "label": "net increase (decrease) in cash and cash equivalents and restricted cash 265 ( 1,220 ) ( 1,757 )",
+              "table_index": 26,
+              "row_index": 45
+            },
+            {
+              "context_id": "c-29",
+              "dates": [
+                "2022-01-01",
+                "2022-12-31"
+              ],
+              "value": "-1220000000",
+              "fact_id": "f-472",
+              "label": "net increase (decrease) in cash and cash equivalents and restricted cash 265 ( 1,220 ) ( 1,757 )",
+              "table_index": 26,
+              "row_index": 45
+            },
+            {
+              "context_id": "c-30",
+              "dates": [
+                "2021-01-01",
+                "2021-12-31"
+              ],
+              "value": "-1757000000",
+              "fact_id": "f-473",
+              "label": "net increase (decrease) in cash and cash equivalents and restricted cash 265 ( 1,220 ) ( 1,757 )",
+              "table_index": 26,
+              "row_index": 45
+            }
+          ]
+        },
+        "effect_of_exchange_rates_on_cash": {
+          "concept": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "table_index": 26,
+          "row_index": 44,
+          "contexts": [
+            "c-1",
+            "c-29",
+            "c-30"
+          ],
+          "witnesses": [
+            {
+              "context_id": "c-1",
+              "dates": [
+                "2023-01-01",
+                "2023-12-31"
+              ],
+              "value": "4000000",
+              "fact_id": "f-468",
+              "label": "effect of exchange rate changes on cash and cash equivalents and restricted cash 4 ( 444 ) ( 183 )",
+              "table_index": 26,
+              "row_index": 44
+            },
+            {
+              "context_id": "c-29",
+              "dates": [
+                "2022-01-01",
+                "2022-12-31"
+              ],
+              "value": "-444000000",
+              "fact_id": "f-469",
+              "label": "effect of exchange rate changes on cash and cash equivalents and restricted cash 4 ( 444 ) ( 183 )",
+              "table_index": 26,
+              "row_index": 44
+            },
+            {
+              "context_id": "c-30",
+              "dates": [
+                "2021-01-01",
+                "2021-12-31"
+              ],
+              "value": "-183000000",
+              "fact_id": "f-470",
+              "label": "effect of exchange rate changes on cash and cash equivalents and restricted cash 4 ( 444 ) ( 183 )",
+              "table_index": 26,
+              "row_index": 44
+            }
+          ]
+        },
+        "cash_flow_ending_balance": {
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "table_index": 26,
+          "row_index": 47,
+          "contexts": [
+            "c-49",
+            "c-5",
+            "c-6"
+          ],
+          "witnesses": [
+            {
+              "context_id": "c-5",
+              "dates": [
+                "2023-12-31"
+              ],
+              "value": "17189000000",
+              "fact_id": "f-477",
+              "label": "cash and cash equivalents and restricted cash, end of period $ 17,189 $ 16,924 $ 18,144",
+              "table_index": 26,
+              "row_index": 47
+            },
+            {
+              "context_id": "c-6",
+              "dates": [
+                "2022-12-31"
+              ],
+              "value": "16924000000",
+              "fact_id": "f-478",
+              "label": "cash and cash equivalents and restricted cash, end of period $ 17,189 $ 16,924 $ 18,144",
+              "table_index": 26,
+              "row_index": 47
+            },
+            {
+              "context_id": "c-49",
+              "dates": [
+                "2021-12-31"
+              ],
+              "value": "18144000000",
+              "fact_id": "f-479",
+              "label": "cash and cash equivalents and restricted cash, end of period $ 17,189 $ 16,924 $ 18,144",
+              "table_index": 26,
+              "row_index": 47
+            }
+          ]
+        }
+      },
+      "validation_ref": {
+        "artifact_id": "original-validation:6bf1a8e5df61584539fdaff9319275a1b59474579b742a4504b707e525634b92",
+        "content_hash": "5523d8a8bb70e7648115d7ab618db15c0cb86785628a4aa39afda33ca6ca46fa",
+        "media_type": "application/json",
+        "role": "sec-original-validation-v1"
+      },
+      "validation_status": "matched",
+      "disclosed_annual_periods": [
+        [
+          "2021-01-01",
+          "2021-12-31"
+        ],
+        [
+          "2022-01-01",
+          "2022-12-31"
+        ],
+        [
+          "2023-01-01",
+          "2023-12-31"
+        ]
+      ],
+      "review_scope": "Current original fiscal year and its opening/closing endpoints only; comparative values retained as disclosed witnesses, not additional admitted period scope."
+    }
+  ]
+}

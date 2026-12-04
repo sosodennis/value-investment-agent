@@ -107,6 +107,16 @@ def statement_cash_basis(
         "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
     }:
         return "cash_equivalents_and_restricted_cash"
+    if (
+        concept
+        == "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations"
+        and original.source.cik == "0001318605"
+        and original.source.accession_number
+        in {"0000950170-23-001409", "0001628280-24-002390"}
+        and original.source.content_hash == scope.raw_content_hash
+        and original.source.parser_input_hash == scope.parser_input_hash
+    ):
+        return "cash_equivalents_and_restricted_cash"
     return None
 
 

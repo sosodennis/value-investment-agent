@@ -770,3 +770,183 @@ PRIMARY_STATEMENTS = {
         "http://fasb.org/us-gaap/2022",
     ),
 }
+
+# Exact original primary rows reviewed for the bounded operating peer cohort.
+PRIMARY_STATEMENTS.update(
+    {
+        ("0001874178", "0001874178-23-000009"): PrimaryStatementScope(
+            raw_content_hash="eebb5a703df44a8eef65e1e50a544dd5121812d79d20cffe21dc74ca19b34ddb",
+            annual_periods=((date(2022, 1, 1), date(2022, 12, 31)),),
+            revenue_concept="us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+            cash_balance_concept="us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+            cash_change_concept="us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+            cash_effect_concept="us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+            parser_input_hash="fa537c51ee07de6ed4597f2242d87c0e580b82f95450601ca6bbf8197d9f6525",
+            locators=(
+                PrimaryStatementRowLocator(
+                    "revenue",
+                    26,
+                    3,
+                    (
+                        "i2a1bae9df1b34174865ce9e697cfb3f3_D20200101-20201231",
+                        "i47f84b9660784bbcb1dd82b22f3108cb_D20210101-20211231",
+                        "id75fb7eb11064229becbc7ef4210f3c7_D20220101-20221231",
+                    ),
+                ),
+                PrimaryStatementRowLocator(
+                    "cash_flow_beginning_balance",
+                    32,
+                    39,
+                    (
+                        "icb5a68aaf5574b019c1cc69aa98319c7_I20201231",
+                        "ie694e7e6e2624874b9a184ae2d6d086b_I20211231",
+                        "if7643ba56f754d8781c2085db11509e9_I20191231",
+                    ),
+                ),
+                PrimaryStatementRowLocator(
+                    "net_change_in_cash",
+                    32,
+                    38,
+                    (
+                        "i2a1bae9df1b34174865ce9e697cfb3f3_D20200101-20201231",
+                        "i47f84b9660784bbcb1dd82b22f3108cb_D20210101-20211231",
+                        "id75fb7eb11064229becbc7ef4210f3c7_D20220101-20221231",
+                    ),
+                ),
+                PrimaryStatementRowLocator(
+                    "effect_of_exchange_rates_on_cash",
+                    32,
+                    37,
+                    (
+                        "i2a1bae9df1b34174865ce9e697cfb3f3_D20200101-20201231",
+                        "i47f84b9660784bbcb1dd82b22f3108cb_D20210101-20211231",
+                        "id75fb7eb11064229becbc7ef4210f3c7_D20220101-20221231",
+                    ),
+                ),
+                PrimaryStatementRowLocator(
+                    "cash_flow_ending_balance",
+                    32,
+                    40,
+                    (
+                        "i90e1a8036e8f459bbf94f941b738ad29_I20221231",
+                        "icb5a68aaf5574b019c1cc69aa98319c7_I20201231",
+                        "ie694e7e6e2624874b9a184ae2d6d086b_I20211231",
+                    ),
+                ),
+            ),
+            us_gaap_namespace="http://fasb.org/us-gaap/2022",
+        ),
+        ("0001874178", "0001874178-24-000014"): PrimaryStatementScope(
+            raw_content_hash="07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd",
+            annual_periods=((date(2023, 1, 1), date(2023, 12, 31)),),
+            revenue_concept="us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+            cash_balance_concept="us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+            cash_change_concept="us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+            cash_effect_concept="us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+            parser_input_hash="f92069d14d6c89012541dc7cd994aebaa2794318dc54ba7c15b562d902db0950",
+            locators=(
+                PrimaryStatementRowLocator("revenue", 25, 3, ("c-1", "c-7", "c-8")),
+                PrimaryStatementRowLocator(
+                    "cash_flow_beginning_balance", 31, 42, ("c-18", "c-5", "c-9")
+                ),
+                PrimaryStatementRowLocator(
+                    "net_change_in_cash", 31, 41, ("c-1", "c-7", "c-8")
+                ),
+                PrimaryStatementRowLocator(
+                    "effect_of_exchange_rates_on_cash", 31, 40, ("c-1", "c-7", "c-8")
+                ),
+                PrimaryStatementRowLocator(
+                    "cash_flow_ending_balance", 31, 43, ("c-18", "c-5", "c-6")
+                ),
+            ),
+            us_gaap_namespace="http://fasb.org/us-gaap/2023",
+        ),
+        ("0001318605", "0000950170-23-001409"): PrimaryStatementScope(
+            raw_content_hash="4a17a391b82f71611bd8dce0c5ff375895cc2ede2cc29b909017288bf3255662",
+            annual_periods=((date(2022, 1, 1), date(2022, 12, 31)),),
+            revenue_concept="us-gaap:Revenues",
+            cash_balance_concept="us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+            cash_change_concept="us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+            cash_effect_concept="us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+            parser_input_hash="52a2625c773c648badea7fab99ebfda14fc72a23a2177e51911e5d946cc2b0fc",
+            locators=(
+                PrimaryStatementRowLocator(
+                    "revenue",
+                    24,
+                    10,
+                    (
+                        "C_855bff5f-b39b-4f9b-a1e0-2e5df6c27bac",
+                        "C_b6c8c636-658e-4c1f-97de-bb0bd181ac0d",
+                        "C_d227767d-8949-42a9-9fda-3b5b48f437a4",
+                    ),
+                ),
+                PrimaryStatementRowLocator(
+                    "cash_flow_beginning_balance",
+                    27,
+                    48,
+                    (
+                        "C_697337ac-13dc-45f8-b34e-ba248a705ce7",
+                        "C_9f06f63b-8628-4ab5-9a72-36f3b3c02b48",
+                        "C_bd25d4db-7482-4dfa-a1ab-ed7149c135a7",
+                    ),
+                ),
+                PrimaryStatementRowLocator(
+                    "net_change_in_cash",
+                    27,
+                    47,
+                    (
+                        "C_855bff5f-b39b-4f9b-a1e0-2e5df6c27bac",
+                        "C_b6c8c636-658e-4c1f-97de-bb0bd181ac0d",
+                        "C_d227767d-8949-42a9-9fda-3b5b48f437a4",
+                    ),
+                ),
+                PrimaryStatementRowLocator(
+                    "effect_of_exchange_rates_on_cash",
+                    27,
+                    46,
+                    (
+                        "C_855bff5f-b39b-4f9b-a1e0-2e5df6c27bac",
+                        "C_b6c8c636-658e-4c1f-97de-bb0bd181ac0d",
+                        "C_d227767d-8949-42a9-9fda-3b5b48f437a4",
+                    ),
+                ),
+                PrimaryStatementRowLocator(
+                    "cash_flow_ending_balance",
+                    27,
+                    49,
+                    (
+                        "C_4e91897b-2f4e-40a6-af73-92666313a137",
+                        "C_697337ac-13dc-45f8-b34e-ba248a705ce7",
+                        "C_bd25d4db-7482-4dfa-a1ab-ed7149c135a7",
+                    ),
+                ),
+            ),
+            us_gaap_namespace="http://fasb.org/us-gaap/2022",
+        ),
+        ("0001318605", "0001628280-24-002390"): PrimaryStatementScope(
+            raw_content_hash="774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+            annual_periods=((date(2023, 1, 1), date(2023, 12, 31)),),
+            revenue_concept="us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+            cash_balance_concept="us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+            cash_change_concept="us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+            cash_effect_concept="us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+            parser_input_hash="7118ce954b12dd5f43597f3939f0be4500b23f37086b2bd845653d9fb308f7ed",
+            locators=(
+                PrimaryStatementRowLocator("revenue", 23, 10, ("c-1", "c-29", "c-30")),
+                PrimaryStatementRowLocator(
+                    "cash_flow_beginning_balance", 26, 46, ("c-31", "c-49", "c-6")
+                ),
+                PrimaryStatementRowLocator(
+                    "net_change_in_cash", 26, 45, ("c-1", "c-29", "c-30")
+                ),
+                PrimaryStatementRowLocator(
+                    "effect_of_exchange_rates_on_cash", 26, 44, ("c-1", "c-29", "c-30")
+                ),
+                PrimaryStatementRowLocator(
+                    "cash_flow_ending_balance", 26, 47, ("c-49", "c-5", "c-6")
+                ),
+            ),
+            us_gaap_namespace="http://fasb.org/us-gaap/2023",
+        ),
+    }
+)
