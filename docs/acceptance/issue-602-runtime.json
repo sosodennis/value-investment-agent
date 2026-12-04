@@ -1,0 +1,173 @@
+{
+  "schema_version": 2,
+  "acceptance_scope": "fundamental-service",
+  "acceptance_profile": "persistent-valuation-flow-v1",
+  "issue": 602,
+  "status": "BLOCKED",
+  "branch": "codex/issue-602-automatic-admission",
+  "commit": "46dcbb6a69a59966b1c795e401aca23fabbfd276",
+  "sec_identity_required": true,
+  "runtime": {
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-602-automatic-admission/value-investment-agent",
+    "fundamental": {
+      "compose_project": "value-investment-agent-602-automatic-admission",
+      "compose_files": [
+        "compose/verification/docker-compose.issue280-operations.yml",
+        "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+        "/tmp/issue602/runtime/overlay.yml"
+      ],
+      "env_file": "/tmp/issue602/runtime/compose.env",
+      "env_file_sha256": "9c192714fc9b96f1055c8737817bd9422f97411c0dfe00bd7ffd941f70b9c7f9",
+      "env_files": [
+        {
+          "path": "/tmp/issue602/runtime/compose.env",
+          "sha256": "9c192714fc9b96f1055c8737817bd9422f97411c0dfe00bd7ffd941f70b9c7f9"
+        }
+      ],
+      "service": "fundamental-service",
+      "url": "http://127.0.0.1:26102",
+      "container_port": 8080,
+      "published_host": "127.0.0.1",
+      "published_port": 26102,
+      "image_id": "sha256:1e6fdefde416103ee70ec882b746c1628e06486a56084e5b31e00a1e3efb9ff0",
+      "source": {
+        "repository_path": "fundamental-service/src/fundamental_service",
+        "container_path": "/app/src/fundamental_service",
+        "sha256": "8f7a863091cad6662ab20f5a495e99ceffc1c4fa58b9461c74beaa31f41524d9",
+        "file_count": 271
+      },
+      "runtime_pins": {
+        "python": "3.12.16",
+        "arelle-release": "2.47.4",
+        "pydantic": "2.14.2"
+      },
+      "dependencies": [
+        {
+          "service": "fundamental-postgres",
+          "published_host": "127.0.0.1",
+          "published_port": 26103,
+          "container_port": 5432
+        }
+      ],
+      "networks": [
+        "value-investment-agent-602-automatic-admission_default"
+      ],
+      "volumes": [
+        "value-investment-agent-602-automatic-admission_fundamental-postgres-data",
+        "value-investment-agent-602-automatic-admission_fundamental-service-data"
+      ],
+      "resource_ownership": {
+        "networks": {},
+        "volumes": {}
+      }
+    }
+  },
+  "readiness": {
+    "status": "ready",
+    "contract_version": "internal.v1",
+    "capabilities": {
+      "identity_resolution_configured": true
+    }
+  },
+  "checks": [
+    {
+      "name": "architecture",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "artifact_retrieval",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "calculation",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "concurrent_deduplication",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "deterministic_repeat",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "diff",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "failure_retention",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "forecast",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "full_flow_repeat",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "mapping",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "preparation",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "restart_restore",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "review",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "ruff",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "service_acceptance",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "snapshot_persistence",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "source_acquisition",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "source_reuse",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "types",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    }
+  ],
+  "blockers": [
+    "#608 retained annual replay qualification; #602 full installed publication, holdouts, refusals/recovery/cost/review/main pending"
+  ],
+  "next_step": "Run empty-store installed annual preparation development case. No valuation, quarterly, TTM or Agent scope is claimed."
+}
