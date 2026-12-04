@@ -5,7 +5,7 @@
   "issue": 613,
   "status": "WIP",
   "branch": "codex/issue-613-equity-reconciliation",
-  "commit": "dfd8595b10fbe08fdb091586f98ca3c1b386e017",
+  "commit": "2b830a6f5dc445cc8302797d39d07c5102b2b160",
   "sec_identity_required": true,
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-613-equity-reconciliation/value-investment-agent",
@@ -184,5 +184,5 @@
     }
   ],
   "blockers": [],
-  "next_step": "Run installed candidate publications and source oracle comparison; qualify affected historical execution and complete final review/checks before VERIFIED."
+  "next_step": "Complete dfd installed six-case cohort and fresh TeslaFY2025 oracle comparison; final2b83 corrects comparator fixture only and has identical service source bytes to dfd."
 }
