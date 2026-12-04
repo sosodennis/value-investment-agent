@@ -28,13 +28,19 @@ When a required original witness differs from a selected later comparative, reta
 
 **Verify:** Compare both the period identity and numeric value, including a normal control and the disputed case. When disclosure versions differ, check equal amounts with different source identities. Matching numbers cannot substitute for the required accession, context or original hash. Check the original and selected evidence separately, including any supported relationship. Link the original locations and the independent calculation. Preserve a failed mapping or release verdict until its owning gate passes.
 
+When verifying source reproduction for a reconciled set of financial components, test a coordinated change that keeps every reconciliation equation balanced. Confirm that the owning preparation or release boundary rejects the changed evidence against the retained original, while the unchanged control passes and retained publications stay unchanged. A balance check alone cannot detect that substitution.
+
 ## Preserve holdout meaning after a failed attempt
 
 **When:** Evaluating a financial rule on a new company or year, or repairing a failed holdout run.
 
 **Decide and act:** Before tuning the rule, freeze the development and holdout cases, original witnesses, expected values, denominator, and success criteria. If a holdout informs a financial rule or company exception, retain its failure, relabel it as development, and select a fresh holdout before further tuning.
 
+If selection includes eligibility or admission screening, declare those conditions before reading financial answers. Retain every screened or attempted case and its outcome stage. Distinguish a refusal before the target accounting rule runs from a failed comparison under that rule. Report whether the passing case is an unseen issuer or an unseen year of a seen issuer, and which accounting representations it exercises.
+
 **Boundary:** A general deployment repair may preserve semantic holdout status only when it does not tune admission or accounting from the holdout result. For example, completing a pinned official taxonomy dependency is a deployment change; adding a company-specific mapping is rule development. Record the exact change and have a nonauthor check that distinction against the evaluation contract. Preserve the original failed attempt and identify a successful retest under the repaired runtime. Do not claim first-pass success or reuse that sample as an unseen holdout in later work.
+
+Selection conditioned on supported representations or admission does not establish random sampling, a population success rate, or coverage of untested representations. A case refused before the target accounting rule runs provides no verdict on that rule, but remains evidence about end-to-end availability.
 
 **Verify:** Compare the rule, configuration, and oracle diffs, then rerun the required cases under one declared runtime. Report failed attempts, retests, and company-specific additions separately. Count issuer clusters as well as issuer-years; repeated years from one issuer do not establish independent company coverage.
 
