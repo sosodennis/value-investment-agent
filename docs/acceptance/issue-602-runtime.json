@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "acceptance_scope": "fundamental-service",
-  "acceptance_profile": "persistent-valuation-flow-v1",
+  "acceptance_profile": "automatic-annual-admission-v1",
   "issue": 602,
   "status": "BLOCKED",
   "branch": "codex/issue-602-automatic-admission",
-  "commit": "8f2f4f1368b1376318c069598322c919dd719823",
+  "commit": "b931c9951b1d1be902380fcb080d8c15c6bc04eb",
   "sec_identity_required": true,
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-602-automatic-admission/value-investment-agent",
@@ -78,17 +78,7 @@
       "command": "Pending; automatic annual admission subset of the persistent preparation contract"
     },
     {
-      "name": "artifact_retrieval",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
-    },
-    {
-      "name": "calculation",
-      "status": "not_run",
-      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
-    },
-    {
-      "name": "concurrent_deduplication",
+      "name": "cost_and_uncertainty",
       "status": "not_run",
       "command": "Pending; automatic annual admission subset of the persistent preparation contract"
     },
@@ -103,27 +93,52 @@
       "command": "Pending; automatic annual admission subset of the persistent preparation contract"
     },
     {
-      "name": "failure_retention",
+      "name": "empty_store_publication",
       "status": "not_run",
       "command": "Pending; automatic annual admission subset of the persistent preparation contract"
     },
     {
-      "name": "forecast",
+      "name": "format",
       "status": "not_run",
       "command": "Pending; automatic annual admission subset of the persistent preparation contract"
     },
     {
-      "name": "full_flow_repeat",
+      "name": "full_service_suite",
       "status": "not_run",
       "command": "Pending; automatic annual admission subset of the persistent preparation contract"
     },
     {
-      "name": "mapping",
+      "name": "historical_replay",
       "status": "not_run",
       "command": "Pending; automatic annual admission subset of the persistent preparation contract"
     },
     {
-      "name": "preparation",
+      "name": "immutable_read",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "mapping_and_machine_authority",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "new_year_holdout",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "original_decimal_oracle",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "refusals_and_missing_states",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "release_canary_and_challenger",
       "status": "not_run",
       "command": "Pending; automatic annual admission subset of the persistent preparation contract"
     },
@@ -148,22 +163,27 @@
       "command": "Pending; automatic annual admission subset of the persistent preparation contract"
     },
     {
-      "name": "snapshot_persistence",
+      "name": "source_identity",
       "status": "not_run",
       "command": "Pending; automatic annual admission subset of the persistent preparation contract"
     },
     {
-      "name": "source_acquisition",
+      "name": "strict_validation",
       "status": "not_run",
       "command": "Pending; automatic annual admission subset of the persistent preparation contract"
     },
     {
-      "name": "source_reuse",
+      "name": "transient_retry",
       "status": "not_run",
       "command": "Pending; automatic annual admission subset of the persistent preparation contract"
     },
     {
       "name": "types",
+      "status": "not_run",
+      "command": "Pending; automatic annual admission subset of the persistent preparation contract"
+    },
+    {
+      "name": "unseen_issuer_holdout",
       "status": "not_run",
       "command": "Pending; automatic annual admission subset of the persistent preparation contract"
     }
