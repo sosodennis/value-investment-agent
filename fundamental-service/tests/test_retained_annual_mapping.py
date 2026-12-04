@@ -94,3 +94,44 @@ def test_only_deployment_loader_can_issue_retained_capability():
             RetainedAnnualMappingCertificateV1.model_validate(certificate()),
             approval=object(),
         )
+
+
+def test_execution_qualification_preserves_original_certificate_and_refuses_new_dependency_drift(
+    monkeypatch,
+):
+    import hashlib
+
+    root = Path(__file__).parent.parent / "src/fundamental_service"
+    original = root / "resources/retained-annual-mapping-31b.json"
+    assert (
+        hashlib.sha256(original.read_bytes()).hexdigest()
+        == "78c4c01d6839245905bc2b4fe4f344254b36712ac784e4408eb957f89d3802f8"
+    )
+    policy = retained_annual_mapping_policy()
+    read = Path.read_bytes
+
+    def changed(path):
+        raw = read(path)
+        return raw + b"\n" if path.name == "primary_statement_scope.py" else raw
+
+    monkeypatch.setattr(Path, "read_bytes", changed)
+    with pytest.raises(DataReleaseError):
+        policy.finish()
+
+
+def test_execution_qualification_cannot_be_changed_by_untrusted_resource_bytes(
+    monkeypatch,
+):
+    read = Path.read_bytes
+
+    def changed(path):
+        raw = read(path)
+        return (
+            raw + b" "
+            if path.name == "retained-annual-mapping-31b-execution-602.json"
+            else raw
+        )
+
+    monkeypatch.setattr(Path, "read_bytes", changed)
+    with pytest.raises(DataReleaseError):
+        retained_annual_mapping_policy()

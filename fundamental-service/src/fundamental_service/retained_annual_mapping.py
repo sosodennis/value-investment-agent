@@ -20,6 +20,9 @@ from .serialization import sha256_digest
 from .statement_contracts import StatementProfileV1
 
 _CERTIFICATE_SHA256 = "78c4c01d6839245905bc2b4fe4f344254b36712ac784e4408eb957f89d3802f8"
+_EXECUTION_QUALIFICATION_SHA256 = (
+    "5088add357896762df71f4fb9f9abfca112ead8627107ce56edd63a06f39c0a0"
+)
 _APPROVED = object()
 
 
@@ -39,6 +42,18 @@ class RetainedAnnualMappingCertificateV1(BaseModel):
     executing_closure_digest: str
 
 
+class RetainedAnnualExecutionQualificationV1(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    protocol: Literal["retained-annual-execution-qualification.v1"]
+    qualification_id: Literal["issue602-original31b-execution-v1"]
+    original_certificate_sha256: str
+    executing_sources: dict[str, str]
+    executing_closure_digest: str
+    qualification_input_digest: str
+    qualification_output_digest: str
+
+
 def _unavailable() -> DataReleaseError:
     return DataReleaseError(
         "RETAINED_ANNUAL_MAPPING_POLICY_UNAVAILABLE",
@@ -48,11 +63,16 @@ def _unavailable() -> DataReleaseError:
 
 class RetainedAnnualMappingPolicy:
     def __init__(
-        self, certificate: RetainedAnnualMappingCertificateV1, *, approval: object
+        self,
+        certificate: RetainedAnnualMappingCertificateV1,
+        *,
+        approval: object,
+        executing_sources: dict[str, str] | None = None,
     ) -> None:
         if approval is not _APPROVED:
             raise _unavailable()
         self._certificate = certificate
+        self._executing_sources = executing_sources or certificate.executing_sources
 
     def require_context(
         self,
@@ -75,7 +95,7 @@ class RetainedAnnualMappingPolicy:
 
     def _require_current(self) -> None:
         root = Path(__file__).parent
-        for name, digest in self._certificate.executing_sources.items():
+        for name, digest in self._executing_sources.items():
             if hashlib.sha256((root / name).read_bytes()).hexdigest() != digest:
                 raise _unavailable()
 
@@ -148,6 +168,24 @@ def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
         != certificate.executing_closure_digest
     ):
         raise _unavailable()
-    policy = RetainedAnnualMappingPolicy(certificate, approval=_APPROVED)
+    execution_path = path.with_name("retained-annual-mapping-31b-execution-602.json")
+    execution_raw = execution_path.read_bytes()
+    if hashlib.sha256(execution_raw).hexdigest() != _EXECUTION_QUALIFICATION_SHA256:
+        raise _unavailable()
+    execution = RetainedAnnualExecutionQualificationV1.model_validate_json(
+        execution_raw
+    )
+    if (
+        execution.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or not set(certificate.executing_sources) <= set(execution.executing_sources)
+        or sha256_digest(execution.executing_sources)
+        != execution.executing_closure_digest
+    ):
+        raise _unavailable()
+    policy = RetainedAnnualMappingPolicy(
+        certificate,
+        approval=_APPROVED,
+        executing_sources=execution.executing_sources,
+    )
     policy._require_current()
     return policy
