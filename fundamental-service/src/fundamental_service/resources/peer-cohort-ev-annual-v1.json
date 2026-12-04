@@ -21,6 +21,24 @@
           "available_at": "2024-01-27T02:00:20.000Z",
           "locator": "/html/body/div[61]/span",
           "excerpt": "We design, develop, manufacture, sell and lease high-performance fully electric vehicles and energy generation and storage systems, and offer services related to our products. We generally sell our products directly to customers, and continue to grow our customer-facing infrastructure through a global network of vehicle showrooms and service centers, Mobile Service, body shops, Supercharger stations and Destination Chargers to accelerate the widespread adoption of our products. We emphasize performance, attractive styling and the safety of our users and workforce in the design and manufacture of our products and are continuing to develop full self-driving technology for improved safety. We also strive to lower the cost of ownership for our customers through continuous efforts to reduce manufacturing costs and by offering financial and other services tailored to our products."
+        },
+        {
+          "issuer_id": "0001318605",
+          "accession_number": "0001628280-24-002390",
+          "primary_sha256": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
+          "available_at": "2024-01-27T02:00:20.000Z",
+          "locator": "/html/body/div[523]/span",
+          "excerpt": "As we accumulate additional employee stock-based awards data over time and as we incorporate market data related to our common stock, we may calculate significantly different volatilities and expected lives, which could materially impact the valuation of our stock-based awards and the stock-based compensation expense that we will recognize in future periods. Stock-based compensation expense is recorded in Cost of revenues, Research and development expense and Selling, general and administrative expense in the consolidated statements of operations."
+        },
+        {
+          "issuer_id": "0001318605",
+          "accession_number": "0001628280-24-002390",
+          "primary_sha256": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
+          "available_at": "2024-01-27T02:00:20.000Z",
+          "locator": "/html/body/ix:continuation[29]/ix:continuation/ix:continuation/ix:continuation/div[3]/span",
+          "excerpt": "Lease expense for operating leases is recognized on a straight-line basis over the lease term as cost of revenues or operating expenses depending on the nature of the leased asset. Certain operating leases provide for annual increases to lease payments based on an index or rate. We calculate the present value of future lease payments based on the index or rate at the lease commencement date for new leases. Differences between the calculated lease payment and actual payment are expensed as incurred. Amortization of finance lease assets is recognized over the lease term as cost of revenues or operating expenses depending on the nature of the leased asset. Interest expense on finance lease liabilities is recognized over the lease term within Interest expense in the consolidated statements of operations."
         }
       ]
     },
@@ -39,6 +57,24 @@
           "available_at": "2024-02-26T22:14:54.000Z",
           "locator": "/html/body/div[112]/span",
           "excerpt": "Rivian is an American automotive manufacturer that develops and builds category-defining electric vehicles (\u201cEVs\u201d) and accessories. The Company creates innovative and technologically advanced products that are designed to excel at work and play with the goal of accelerating the global transition to zero-emission transportation and energy. Rivian vehicles are built in the United States and are sold directly to consumer and commercial customers. The Company provides a full suite of services that address the entire lifecycle of the vehicle and stay true to its mission to keep the world adventurous forever. Whether taking families on new adventures or electrifying fleets at scale, Rivian vehicles all share a common goal \u2014 preserving the natural world for generations to come."
+        },
+        {
+          "issuer_id": "0001874178",
+          "accession_number": "0001874178-24-000014",
+          "primary_sha256": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014-xbrl.zip",
+          "available_at": "2024-02-26T22:14:54.000Z",
+          "locator": "/html/body/div[1318]/span",
+          "excerpt": "Vehicle production and deliveries began in September 2021. The majority of our revenues is derived from sales of consumer and commercial vehicles. The majority of our cost of revenues is driven by direct parts, material and labor costs including stock-based compensation, manufacturing overhead (e.g., depreciation of machinery and tooling), shipping and logistics costs, and reserves including for estimated warranty costs related to the production of consumer and commercial vehicles, adjustments to write down the carrying value of inventory when it exceeds its estimated net realizable value (\u201cNRV\u201d), losses on firm purchase commitments, and to adjust for excess and obsolete inventory based upon expectations of forecasted demand."
+        },
+        {
+          "issuer_id": "0001874178",
+          "accession_number": "0001874178-24-000014",
+          "primary_sha256": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014-xbrl.zip",
+          "available_at": "2024-02-26T22:14:54.000Z",
+          "locator": "/html/body/ix:continuation[23]/ix:continuation/div[2]/span/ix:continuation",
+          "excerpt": "Lease expense for operating leases is comprised of rent expense recognized on a straight-line basis over the lease term and amortization of right-of-use assets recognized as the difference between rent expense and imputed interest on the liability using the effective interest method. Lease expense for finance leases is comprised of interest expense on the liability recognized using the effective interest method and amortization of the right-of-use assets recognized on a straight-line basis over the shorter of the useful life of the asset or the lease term. The Company does not recognize right-of-use assets and lease liabilities for short-term leases with an original lease term of 12 months or less. Instead, expense representing the rent payments is recognized on a straight-line basis over the lease term."
         }
       ]
     },
@@ -81,7 +117,8 @@
     "Reported GAAP amounts include disclosed SBC and lease accounting. No SBC addback, lease capitalization, currency conversion, annualization, ranking, buy/sell conclusion or market valuation.",
     "Consolidated product mix, regulatory credits, geography and manufacturing maturity differ. Equal reported GAAP definitions do not imply economically identical businesses.",
     "Two fixed annual durations only. No TTM/quarter derivation, currency translation, lease/SBC adjustments, ranking, causal explanation or buy/sell conclusion.",
-    "Research authored after the cutoff is retrospective."
+    "Research authored after the cutoff is retrospective.",
+    "Operating lease costs and finance lease amortization remain in reported operations; finance lease interest remains outside operating income. Reported SBC expense is retained. Award assumptions and business mixes are not normalized."
   ],
   "reviewed_originals": [
     {
@@ -91,7 +128,13 @@
       "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/0000950170-23-001409-xbrl.zip",
       "available_at": "2023-01-31T02:29:15.000Z",
       "locator": "Consolidated statements of operations and cash flows",
-      "excerpt": "Exact original primary consolidated income and cash-flow statements; source scope reviewed in issue504-primary-source-review.json."
+      "excerpt": "Exact original primary consolidated income and cash-flow statements; source scope reviewed in issue504-primary-source-review.json.",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      }
     },
     {
       "issuer_id": "0001318605",
@@ -100,7 +143,13 @@
       "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
       "available_at": "2024-01-27T02:00:20.000Z",
       "locator": "/html/body/div[61]/span",
-      "excerpt": "We design, develop, manufacture, sell and lease high-performance fully electric vehicles and energy generation and storage systems, and offer services related to our products. We generally sell our products directly to customers, and continue to grow our customer-facing infrastructure through a global network of vehicle showrooms and service centers, Mobile Service, body shops, Supercharger stations and Destination Chargers to accelerate the widespread adoption of our products. We emphasize performance, attractive styling and the safety of our users and workforce in the design and manufacture of our products and are continuing to develop full self-driving technology for improved safety. We also strive to lower the cost of ownership for our customers through continuous efforts to reduce manufacturing costs and by offering financial and other services tailored to our products."
+      "excerpt": "We design, develop, manufacture, sell and lease high-performance fully electric vehicles and energy generation and storage systems, and offer services related to our products. We generally sell our products directly to customers, and continue to grow our customer-facing infrastructure through a global network of vehicle showrooms and service centers, Mobile Service, body shops, Supercharger stations and Destination Chargers to accelerate the widespread adoption of our products. We emphasize performance, attractive styling and the safety of our users and workforce in the design and manufacture of our products and are continuing to develop full self-driving technology for improved safety. We also strive to lower the cost of ownership for our customers through continuous efforts to reduce manufacturing costs and by offering financial and other services tailored to our products.",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      }
     },
     {
       "issuer_id": "0001874178",
@@ -109,7 +158,13 @@
       "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417823000009/0001874178-23-000009-xbrl.zip",
       "available_at": "2023-02-28T22:15:26.000Z",
       "locator": "Consolidated statements of operations and cash flows",
-      "excerpt": "Exact original primary consolidated income and cash-flow statements; source scope reviewed in issue504-primary-source-review.json."
+      "excerpt": "Exact original primary consolidated income and cash-flow statements; source scope reviewed in issue504-primary-source-review.json.",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      }
     },
     {
       "issuer_id": "0001874178",
@@ -118,7 +173,13 @@
       "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014-xbrl.zip",
       "available_at": "2024-02-26T22:14:54.000Z",
       "locator": "/html/body/div[112]/span",
-      "excerpt": "Rivian is an American automotive manufacturer that develops and builds category-defining electric vehicles (\u201cEVs\u201d) and accessories. The Company creates innovative and technologically advanced products that are designed to excel at work and play with the goal of accelerating the global transition to zero-emission transportation and energy. Rivian vehicles are built in the United States and are sold directly to consumer and commercial customers. The Company provides a full suite of services that address the entire lifecycle of the vehicle and stay true to its mission to keep the world adventurous forever. Whether taking families on new adventures or electrifying fleets at scale, Rivian vehicles all share a common goal \u2014 preserving the natural world for generations to come."
+      "excerpt": "Rivian is an American automotive manufacturer that develops and builds category-defining electric vehicles (\u201cEVs\u201d) and accessories. The Company creates innovative and technologically advanced products that are designed to excel at work and play with the goal of accelerating the global transition to zero-emission transportation and energy. Rivian vehicles are built in the United States and are sold directly to consumer and commercial customers. The Company provides a full suite of services that address the entire lifecycle of the vehicle and stay true to its mission to keep the world adventurous forever. Whether taking families on new adventures or electrifying fleets at scale, Rivian vehicles all share a common goal \u2014 preserving the natural world for generations to come.",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      }
     }
   ]
 }

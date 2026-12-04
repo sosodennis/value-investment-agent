@@ -21,7 +21,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Annotated, Literal
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator, field_validator, field_serializer
-from src.shared.artifacts.health_metric_contracts import HealthAvailableInputV1, HealthBindingV1, HealthCanonicalEvidenceV1, HealthMappedEvidenceV1, HealthMetricsV1, HealthReadRequestV1
+from src.shared.artifacts.health_metric_contracts import HealthAvailableInputV1, HealthBindingV1, HealthCanonicalEvidenceV1, HealthMappedEvidenceV1, HealthMetricsV1, HealthReadRequestV1, HealthInputV1
 from src.shared.artifacts.fiscal_statement_contracts import fiscal_digest as sha256_digest
 
 class PeerTransportModel(BaseModel):

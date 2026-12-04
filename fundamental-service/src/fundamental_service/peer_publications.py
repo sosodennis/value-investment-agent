@@ -38,6 +38,7 @@ def peer_executable_digest() -> str:
                 "peer_contracts.py",
                 "peer_comparison.py",
                 "peer_publications.py",
+                "peer_original_inputs.py",
                 "resources/peer-cohort-ev-annual-v1.json",
             )
         }
@@ -65,7 +66,14 @@ def publish_peer_comparison(
     artifacts.put_with_receipt(
         identity,
         result,
-        tuple(company.result_id for company in bundle.companies),
+        tuple(
+            sorted(
+                {
+                    *(company.result_id for company in bundle.companies),
+                    *(company.binding.manifest_digest for company in bundle.companies),
+                }
+            )
+        ),
         retention="evidence",
     )
     check_deadline()

@@ -162,6 +162,7 @@ from ..peer_contracts import (
     PeerPrepareRequestV1,
     PeerReadRequestV1,
 )
+from ..peer_original_inputs import original_peer_inputs
 from ..peer_publications import (
     peer_cohort,
     peer_executable_digest,
@@ -1597,6 +1598,22 @@ class FundamentalApplication:
                 cohort=cohort,
                 binding=targets[0].binding,
                 companies=companies,
+                original_inputs=tuple(
+                    operand
+                    for company in companies
+                    for operand in original_peer_inputs(
+                        self.read_annual_statements(
+                            AnnualStatementsReadRequestV1(
+                                contract_version="fundamental.annual-statements.v1",
+                                data_release_manifest_digest=company.binding.manifest_digest,
+                                cutoff_at=company.binding.cutoff_at,
+                            ),
+                            deadline_at=deadline_at,
+                        ),
+                        company,
+                        cohort,
+                    )
+                ),
                 executable_digest=peer_executable_digest(),
             )
             return publish_peer_comparison(

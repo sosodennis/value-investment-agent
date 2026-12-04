@@ -22,6 +22,7 @@ from fundamental_service.peer_contracts import (
     PeerCohortV1,
     PeerInputBundleV1,
     PeerPeriodV1,
+    PeerOriginalInputV1,
 )
 from fundamental_service.peer_comparison import compare_operating_peers
 from fundamental_service.peer_publications import (
@@ -31,6 +32,14 @@ from fundamental_service.peer_publications import (
 from fundamental_service.peer_contracts import PeerReadRequestV1
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.snapshots import SnapshotError
+from fundamental_service.app import create_app
+from fundamental_service.operations import OperationsConfig
+from fundamental_service.testsupport import (
+    TEST_SERVICE_TOKEN,
+    auth_headers,
+    make_internal_envelope,
+)
+from fastapi.testclient import TestClient
 from fundamental_service.serialization import sha256_digest
 from fundamental_service.statement_contracts import StatementScopeV1
 
@@ -86,6 +95,9 @@ def peer_bundle():
                     period_start=period.start,
                     period_end=period.end,
                     is_numeric=True,
+                    entity_identifier=issuer,
+                    consolidation_scope="consolidated",
+                    security_scope="issuer",
                 )
                 inputs.append(
                     HealthAvailableInputV1(
@@ -169,16 +181,63 @@ def peer_bundle():
                 ("0001318605", "TSLA", "Tesla, Inc."),
                 ("0001874178", "RIVN", "Rivian Automotive, Inc."),
             )
+        )
+        + (
+            {
+                "kind": "excluded",
+                "issuer_id": "0000320193",
+                "ticker": "AAPL",
+                "company_name": "Apple Inc.",
+                "reason": FREEZE["excluded"][0]["reason"],
+                "citations": (
+                    {
+                        **{
+                            key: FREEZE["excluded"][0][key]
+                            for key in (
+                                "issuer_id",
+                                "accession_number",
+                                "primary_sha256",
+                                "source_url",
+                                "locator",
+                            )
+                        },
+                        "available_at": datetime.fromisoformat(
+                            FREEZE["excluded"][0]["available_at"].replace("Z", "+00:00")
+                        ),
+                        "excerpt": "The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories.",
+                    },
+                ),
+            },
         ),
         limitations=(
             "Consolidated mixes differ; no adjusted accounting or valuation conclusion",
         ),
-        reviewed_originals=tuple(citations),
+        reviewed_originals=tuple(
+            {
+                **citation,
+                "period": PeerPeriodV1(
+                    start=date(
+                        2023 if "-24-" in citation["accession_number"] else 2022, 1, 1
+                    ),
+                    end=date(
+                        2023 if "-24-" in citation["accession_number"] else 2022, 12, 31
+                    ),
+                ),
+            }
+            for citation in citations
+        ),
     )
     return PeerInputBundleV1(
         cohort=cohort,
         binding=companies[0].binding,
         companies=tuple(companies),
+        original_inputs=tuple(
+            PeerOriginalInputV1(
+                issuer_id=company.binding.scope.issuer_id, operand=operand
+            )
+            for company in companies
+            for operand in company.inputs
+        ),
         executable_digest="d" * 64,
     )
 
@@ -246,6 +305,54 @@ def test_missing_required_company_does_not_become_a_successful_smaller_cohort():
         PeerInputBundleV1.model_validate(wire)
 
 
+def test_changed_original_disclosure_refuses_margin_and_earnings_applicability():
+    wire = peer_bundle().model_dump(mode="json")
+    original = next(
+        item
+        for item in wire["original_inputs"]
+        if item["issuer_id"] == "0001874178"
+        and item["operand"]["role"] == "operating_income"
+    )
+    original["operand"]["value"] = "-1"
+    original["operand"]["evidence"]["fact"]["value"] = "-1"
+    result = compare_operating_peers(
+        PeerInputBundleV1.model_validate_json(json.dumps(wire))
+    )
+    rejected = [
+        cell
+        for cell in result.cells
+        if cell.issuer_id == "0001874178"
+        and cell.period.end.year == 2022
+        and cell.metric_id in {"operating_income", "operating_margin"}
+    ]
+    assert len(rejected) == 2
+    assert all(
+        cell.status == "incomparable"
+        and "original_selected_value_differs" in cell.reason_codes
+        for cell in rejected
+    )
+
+
+def test_missing_original_witness_stays_missing_beside_available_selected_comparative():
+    wire = peer_bundle().model_dump(mode="json")
+    wire["original_inputs"] = [
+        item
+        for item in wire["original_inputs"]
+        if not (
+            item["issuer_id"] == "0001318605" and item["operand"]["role"] == "revenue"
+        )
+    ]
+    result = compare_operating_peers(
+        PeerInputBundleV1.model_validate_json(json.dumps(wire))
+    )
+    assert all(
+        cell.status == "missing_input"
+        for cell in result.cells
+        if cell.issuer_id == "0001318605"
+        and cell.metric_id in {"revenue", "operating_margin"}
+    )
+
+
 def test_saved_peer_read_after_reopening_does_not_calculate_or_load_source(
     tmp_path, monkeypatch
 ):
@@ -295,3 +402,49 @@ def test_saved_peer_read_after_reopening_does_not_calculate_or_load_source(
             check_deadline=lambda: None,
         )
     assert failure.value.code == "PEER_PUBLICATION_BINDING_MISMATCH"
+
+
+def test_authenticated_peer_api_reads_saved_result_and_refuses_other_organization(
+    tmp_path,
+):
+    artifacts = ArtifactStore(tmp_path)
+    result = publish_peer_comparison(
+        peer_bundle(),
+        artifacts=artifacts,
+        organization_id="org-1",
+        check_deadline=lambda: None,
+    )
+    request = PeerReadRequestV1(
+        result_id=result.result_id,
+        binding=result.binding,
+        cohort_id=result.cohort.cohort_id,
+    )
+    app = create_app(
+        artifact_store=artifacts,
+        config=OperationsConfig(service_token=TEST_SERVICE_TOKEN),
+    )
+    with TestClient(app) as client:
+        response = client.post(
+            "/v1/data/peer-comparisons",
+            json=make_internal_envelope(
+                request.model_dump(mode="json"), organization_id="org-1"
+            ),
+            headers=auth_headers(organization_id="org-1"),
+        )
+        assert response.status_code == 200, response.text
+        assert response.json()["result"]["result_id"] == result.result_id
+        denied = client.post(
+            "/v1/data/peer-comparisons",
+            json=make_internal_envelope(
+                request.model_dump(mode="json"), organization_id="org-2"
+            ),
+            headers=auth_headers(organization_id="org-2"),
+        )
+        assert denied.status_code != 200
+        unauthenticated = client.post(
+            "/v1/data/peer-comparisons",
+            json=make_internal_envelope(
+                request.model_dump(mode="json"), organization_id="org-1"
+            ),
+        )
+        assert unauthenticated.status_code == 401

@@ -16,6 +16,7 @@ from .health_contracts import (
     HealthMappedEvidenceV1,
     HealthMetricsV1,
     HealthReadRequestV1,
+    HealthInputV1,
 )
 from .serialization import sha256_digest
 
@@ -55,6 +56,10 @@ class PeerPeriodV1(ReleaseModel):
         return self
 
 
+class PeerOriginalSourceV1(PeerCitationV1):
+    period: PeerPeriodV1
+
+
 class PeerCohortV1(ReleaseModel):
     cohort_id: str
     version: str
@@ -70,7 +75,7 @@ class PeerCohortV1(ReleaseModel):
         "reported-consolidated-us-gaap-no-adjustments-v1"
     ] = "reported-consolidated-us-gaap-no-adjustments-v1"
     limitations: tuple[str, ...] = Field(min_length=1)
-    reviewed_originals: tuple[PeerCitationV1, ...] = Field(min_length=2)
+    reviewed_originals: tuple[PeerOriginalSourceV1, ...] = Field(min_length=2)
 
     @model_validator(mode="after")
     def reviewed_members(self) -> PeerCohortV1:
@@ -137,6 +142,26 @@ class PeerMarketMetricV1(ReleaseModel):
     input_ids: tuple[Digest, ...]
 
 
+class PeerOriginalInputV1(ReleaseModel):
+    issuer_id: str
+    operand: HealthInputV1
+
+
+class PeerDisclosureBridgeV1(ReleaseModel):
+    issuer_id: str
+    period: PeerPeriodV1
+    role: Literal["revenue", "operating_income", "net_income"]
+    original_input_id: Digest | None
+    selected_input_id: Digest | None
+    status: Literal[
+        "same_disclosure", "equivalent_comparative", "incomparable", "missing_input"
+    ]
+    reason_codes: tuple[str, ...]
+    policy_version: Literal["admitted-original-to-selected-disclosure-v1"] = (
+        "admitted-original-to-selected-disclosure-v1"
+    )
+
+
 class PeerInputBundleV1(ReleaseModel):
     protocol: Literal["fundamental.operating-peer-inputs.v1"] = (
         "fundamental.operating-peer-inputs.v1"
@@ -144,6 +169,7 @@ class PeerInputBundleV1(ReleaseModel):
     cohort: PeerCohortV1
     binding: HealthBindingV1
     companies: tuple[HealthMetricsV1, ...] = Field(min_length=2)
+    original_inputs: tuple[PeerOriginalInputV1, ...]
     executable_digest: Digest
     policy_version: Literal["reported-operating-peers-v1"] = (
         "reported-operating-peers-v1"
@@ -206,6 +232,56 @@ class PeerInputBundleV1(ReleaseModel):
                     raise ValueError(
                         "peer operand is outside the reviewed original sources"
                     )
+        companies = {
+            company.binding.scope.issuer_id: company for company in self.companies
+        }
+        keys = [
+            (item.issuer_id, item.operand.period_id, item.operand.role)
+            for item in self.original_inputs
+        ]
+        if len(keys) != len(set(keys)):
+            raise ValueError("peer original witness identities must be unique")
+        for item in self.original_inputs:
+            owner = companies.get(item.issuer_id)
+            operand = item.operand
+            if (
+                owner is None
+                or operand.role not in {"revenue", "operating_income", "net_income"}
+                or operand.period_id
+                not in {period.period_id for period in owner.periods}
+            ):
+                raise ValueError(
+                    "peer original witness belongs to another issuer or period"
+                )
+            if not isinstance(operand, HealthAvailableInputV1):
+                continue
+            evidence = operand.evidence
+            if isinstance(evidence, HealthCanonicalEvidenceV1):
+                identity = (
+                    item.issuer_id,
+                    evidence.fact.accession_number,
+                    evidence.fact.source.content_hash,
+                )
+            elif isinstance(evidence, HealthMappedEvidenceV1):
+                identity = (
+                    item.issuer_id,
+                    evidence.accession_number,
+                    evidence.source_content_hash,
+                )
+            else:
+                raise ValueError(
+                    "peer original witness requires annual original evidence"
+                )
+            if not any(
+                identity
+                == (source.issuer_id, source.accession_number, source.primary_sha256)
+                and (operand.period_start, operand.period_end)
+                == (source.period.start, source.period.end)
+                for source in self.cohort.reviewed_originals
+            ):
+                raise ValueError(
+                    "peer original witness is not from its original reporting period"
+                )
         return self
 
 
@@ -217,6 +293,7 @@ class PeerComparisonV1(PeerInputBundleV1):
     input_digest: Digest
     cells: tuple[PeerCellV1, ...]
     market_metrics: tuple[PeerMarketMetricV1, ...]
+    disclosure_bridges: tuple[PeerDisclosureBridgeV1, ...]
     valuation_eligibility: Literal["not_evaluated"] = "not_evaluated"
 
     @model_validator(mode="after")

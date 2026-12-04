@@ -12,6 +12,8 @@ from .health_contracts import (
     HealthInputV1,
     HealthPeriodV1,
     HealthUnavailableMetricV1,
+    HealthCanonicalEvidenceV1,
+    HealthMappedEvidenceV1,
 )
 from .peer_contracts import (
     PeerAvailableCellV1,
@@ -22,6 +24,7 @@ from .peer_contracts import (
     PeerMetricId,
     PeerPeriodV1,
     PeerUnavailableCellV1,
+    PeerDisclosureBridgeV1,
 )
 from .serialization import sha256_digest
 
@@ -51,11 +54,123 @@ def _period(company: HealthMetricsV1, period: PeerPeriodV1) -> HealthPeriodV1 | 
     return matches[0] if len(matches) == 1 else None
 
 
+def _disclosure_identity(operand: HealthAvailableInputV1) -> tuple[object, ...]:
+    evidence = operand.evidence
+    if isinstance(evidence, HealthCanonicalEvidenceV1):
+        fact = evidence.fact
+        return (
+            fact.accession_number,
+            fact.source.content_hash,
+            fact.concept,
+            fact.context.context_id,
+        )
+    if isinstance(evidence, HealthMappedEvidenceV1):
+        return (
+            evidence.accession_number,
+            evidence.source_content_hash,
+            evidence.fact.concept,
+            evidence.fact.context_id,
+        )
+    return ()
+
+
+def _accounting_identity(operand: HealthAvailableInputV1) -> tuple[object, ...]:
+    evidence = operand.evidence
+    if isinstance(evidence, HealthCanonicalEvidenceV1):
+        fact = evidence.fact
+        return (
+            fact.issuer_id,
+            fact.normalized_field,
+            fact.concept,
+            fact.period_start,
+            fact.period_end,
+            fact.instant,
+            fact.unit,
+            fact.context.consolidation_scope,
+            tuple((d.name, d.member) for d in fact.context.dimensions),
+        )
+    if isinstance(evidence, HealthMappedEvidenceV1):
+        parsed = evidence.fact
+        return (
+            parsed.entity_identifier,
+            operand.role,
+            parsed.concept,
+            parsed.period_start,
+            parsed.period_end,
+            parsed.instant,
+            parsed.unit,
+            parsed.consolidation_scope,
+            parsed.dimensions,
+        )
+    return ()
+
+
+def _bridge(
+    bundle: PeerInputBundleV1, company: HealthMetricsV1, period: PeerPeriodV1, role: str
+) -> PeerDisclosureBridgeV1:
+    selected_period = _period(company, period)
+    selected = [
+        item
+        for item in company.inputs
+        if selected_period is not None
+        and item.period_id == selected_period.period_id
+        and item.role == role
+    ]
+    originals = [
+        item.operand
+        for item in bundle.original_inputs
+        if item.issuer_id == company.binding.scope.issuer_id
+        and selected_period is not None
+        and item.operand.period_id == selected_period.period_id
+        and item.operand.role == role
+    ]
+    original = originals[0] if len(originals) == 1 else None
+    current = selected[0] if len(selected) == 1 else None
+    status = "missing_input"
+    reasons: tuple[str, ...] = ("original_or_selected_witness_missing_or_ambiguous",)
+    if isinstance(original, HealthAvailableInputV1) and isinstance(
+        current, HealthAvailableInputV1
+    ):
+        accounting = _accounting_identity(original)
+        if (
+            not accounting
+            or accounting != _accounting_identity(current)
+            or accounting[0] != company.binding.scope.issuer_id
+            or accounting[7] != "consolidated"
+            or accounting[8]
+        ):
+            status, reasons = (
+                "incomparable",
+                ("original_selected_accounting_definition_differs",),
+            )
+        elif original.value != current.value:
+            status, reasons = "incomparable", ("original_selected_value_differs",)
+        elif _disclosure_identity(original) == _disclosure_identity(current):
+            status, reasons = "same_disclosure", ()
+        else:
+            status, reasons = (
+                "equivalent_comparative",
+                ("reviewed_original_equals_selected_company_comparative",),
+            )
+    return PeerDisclosureBridgeV1.model_validate(
+        {
+            "issuer_id": company.binding.scope.issuer_id,
+            "period": period,
+            "role": role,
+            "original_input_id": original.input_id if original is not None else None,
+            "selected_input_id": current.input_id if current is not None else None,
+            "status": status,
+            "reason_codes": reasons,
+        }
+    )
+
+
 def _cell(
     company: HealthMetricsV1,
     period: PeerPeriodV1,
     metric_id: PeerMetricId,
     comparison_reasons: tuple[str, ...],
+    bridges: tuple[PeerDisclosureBridgeV1, ...],
 ) -> PeerCellV1:
     selected = _period(company, period)
     period_id = selected.period_id if selected is not None else None
@@ -70,6 +185,31 @@ def _cell(
     if comparison_reasons:
         return PeerUnavailableCellV1(
             **base, input_ids=(), status="incomparable", reason_codes=comparison_reasons
+        )
+    roles = (
+        {"revenue", "operating_income"}
+        if metric_id == "operating_margin"
+        else {metric_id}
+    )
+    refused = [
+        bridge
+        for bridge in bridges
+        if bridge.role in roles and bridge.status in {"missing_input", "incomparable"}
+    ]
+    if refused:
+        return PeerUnavailableCellV1(
+            **base,
+            input_ids=tuple(
+                bridge.selected_input_id
+                for bridge in refused
+                if bridge.selected_input_id is not None
+            ),
+            status="incomparable"
+            if any(bridge.status == "incomparable" for bridge in refused)
+            else "missing_input",
+            reason_codes=tuple(
+                sorted({reason for bridge in refused for reason in bridge.reason_codes})
+            ),
         )
     if selected is None:
         duration_differs = any(
@@ -152,8 +292,14 @@ def compare_operating_peers(bundle: PeerInputBundleV1) -> PeerComparisonV1:
     }
     cells: list[PeerCellV1] = []
     markets: list[PeerMarketMetricV1] = []
+    disclosure_bridges: list[PeerDisclosureBridgeV1] = []
     for period in bundle.cohort.periods:
         for company in bundle.companies:
+            bridges = tuple(
+                _bridge(bundle, company, period, role)
+                for role in ("revenue", "operating_income", "net_income")
+            )
+            disclosure_bridges.extend(bridges)
             for metric_id in METRICS:
                 reasons = (
                     ("currency_differs",)
@@ -174,7 +320,7 @@ def compare_operating_peers(bundle: PeerInputBundleV1) -> PeerComparisonV1:
                     )
                     else ()
                 )
-                cells.append(_cell(company, period, metric_id, reasons))
+                cells.append(_cell(company, period, metric_id, reasons, bridges))
             selected = _period(company, period)
             earnings = [
                 operand
@@ -184,7 +330,15 @@ def compare_operating_peers(bundle: PeerInputBundleV1) -> PeerComparisonV1:
                 and selected is not None
                 and operand.period_id == selected.period_id
             ]
-            negative = len(earnings) == 1 and earnings[0].value <= 0
+            earnings_bridge = next(
+                bridge for bridge in bridges if bridge.role == "net_income"
+            )
+            negative = (
+                len(earnings) == 1
+                and earnings[0].value <= 0
+                and earnings_bridge.status
+                in {"same_disclosure", "equivalent_comparative"}
+            )
             for market_id in ("price_to_earnings", "ev_to_revenue", "ev_to_ebitda"):
                 inapplicable = market_id == "price_to_earnings" and negative
                 markets.append(
@@ -212,6 +366,7 @@ def compare_operating_peers(bundle: PeerInputBundleV1) -> PeerComparisonV1:
         input_digest=sha256_digest(bundle),
         cells=tuple(cells),
         market_metrics=tuple(markets),
+        disclosure_bridges=tuple(disclosure_bridges),
         valuation_eligibility="not_evaluated",
     )
     return PeerComparisonV1(result_id=sha256_digest(payload), **payload)

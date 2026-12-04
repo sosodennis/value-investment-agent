@@ -4185,7 +4185,7 @@
         },
         "reviewed_originals": {
           "items": {
-            "$ref": "#/$defs/PeerCitationV1"
+            "$ref": "#/$defs/PeerOriginalSourceV1"
           },
           "minItems": 2,
           "title": "Reviewed Originals",
@@ -4212,6 +4212,85 @@
         "reviewed_originals"
       ],
       "title": "PeerCohortV1",
+      "type": "object"
+    },
+    "PeerDisclosureBridgeV1": {
+      "additionalProperties": false,
+      "properties": {
+        "issuer_id": {
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "original_input_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Original Input Id"
+        },
+        "period": {
+          "$ref": "#/$defs/PeerPeriodV1"
+        },
+        "policy_version": {
+          "const": "admitted-original-to-selected-disclosure-v1",
+          "default": "admitted-original-to-selected-disclosure-v1",
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "reason_codes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "role": {
+          "enum": [
+            "revenue",
+            "operating_income",
+            "net_income"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "selected_input_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Selected Input Id"
+        },
+        "status": {
+          "enum": [
+            "same_disclosure",
+            "equivalent_comparative",
+            "incomparable",
+            "missing_input"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "period",
+        "role",
+        "original_input_id",
+        "selected_input_id",
+        "status",
+        "reason_codes"
+      ],
+      "title": "PeerDisclosureBridgeV1",
       "type": "object"
     },
     "PeerMarketMetricV1": {
@@ -4267,6 +4346,98 @@
         "input_ids"
       ],
       "title": "PeerMarketMetricV1",
+      "type": "object"
+    },
+    "PeerOriginalInputV1": {
+      "additionalProperties": false,
+      "properties": {
+        "issuer_id": {
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "operand": {
+          "discriminator": {
+            "mapping": {
+              "available": "#/$defs/HealthAvailableInputV1",
+              "conflict": "#/$defs/HealthUnavailableInputV1",
+              "incomparable": "#/$defs/HealthUnavailableInputV1",
+              "invalid_denominator": "#/$defs/HealthUnavailableInputV1",
+              "invalid_input": "#/$defs/HealthUnavailableInputV1",
+              "missing_input": "#/$defs/HealthUnavailableInputV1",
+              "not_applicable": "#/$defs/HealthUnavailableInputV1",
+              "purpose_unconfirmed": "#/$defs/HealthUnavailableInputV1",
+              "source_failure": "#/$defs/HealthUnavailableInputV1",
+              "unsupported": "#/$defs/HealthUnavailableInputV1"
+            },
+            "propertyName": "status"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/HealthAvailableInputV1"
+            },
+            {
+              "$ref": "#/$defs/HealthUnavailableInputV1"
+            }
+          ],
+          "title": "Operand"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "operand"
+      ],
+      "title": "PeerOriginalInputV1",
+      "type": "object"
+    },
+    "PeerOriginalSourceV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accession_number": {
+          "title": "Accession Number",
+          "type": "string"
+        },
+        "available_at": {
+          "format": "date-time",
+          "title": "Available At",
+          "type": "string"
+        },
+        "excerpt": {
+          "minLength": 1,
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "issuer_id": {
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "locator": {
+          "title": "Locator",
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/PeerPeriodV1"
+        },
+        "primary_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Primary Sha256",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "accession_number",
+        "primary_sha256",
+        "source_url",
+        "available_at",
+        "locator",
+        "excerpt",
+        "period"
+      ],
+      "title": "PeerOriginalSourceV1",
       "type": "object"
     },
     "PeerPeriodV1": {
@@ -4870,6 +5041,13 @@
       "title": "Contract Version",
       "type": "string"
     },
+    "disclosure_bridges": {
+      "items": {
+        "$ref": "#/$defs/PeerDisclosureBridgeV1"
+      },
+      "title": "Disclosure Bridges",
+      "type": "array"
+    },
     "executable_digest": {
       "pattern": "^[0-9a-f]{64}$",
       "title": "Executable Digest",
@@ -4885,6 +5063,13 @@
         "$ref": "#/$defs/PeerMarketMetricV1"
       },
       "title": "Market Metrics",
+      "type": "array"
+    },
+    "original_inputs": {
+      "items": {
+        "$ref": "#/$defs/PeerOriginalInputV1"
+      },
+      "title": "Original Inputs",
       "type": "array"
     },
     "policy_version": {
@@ -4915,11 +5100,13 @@
     "cohort",
     "binding",
     "companies",
+    "original_inputs",
     "executable_digest",
     "result_id",
     "input_digest",
     "cells",
-    "market_metrics"
+    "market_metrics",
+    "disclosure_bridges"
   ],
   "title": "PeerComparisonV1",
   "type": "object"
