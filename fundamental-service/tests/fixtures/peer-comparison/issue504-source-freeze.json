@@ -581,7 +581,7 @@
       "period_end": "2022-12-31",
       "frequency": "annual",
       "value": "0.1676364439861530529572070413",
-      "unit": "xbrli:pure",
+      "unit": "1",
       "formula": "operating_income / revenue",
       "input_witness_ids": [
         "0001318605:0000950170-23-001409:2022:operating_income",
@@ -648,7 +648,7 @@
       "period_end": "2023-12-31",
       "frequency": "annual",
       "value": "0.09187479978919740010126791564",
-      "unit": "xbrli:pure",
+      "unit": "1",
       "formula": "operating_income / revenue",
       "input_witness_ids": [
         "0001318605:0001628280-24-002390:2023:operating_income",
@@ -715,7 +715,7 @@
       "period_end": "2022-12-31",
       "frequency": "annual",
       "value": "-4.135102533172496984318455971",
-      "unit": "xbrli:pure",
+      "unit": "1",
       "formula": "operating_income / revenue",
       "input_witness_ids": [
         "0001874178:0001874178-23-000009:2022:operating_income",
@@ -782,7 +782,7 @@
       "period_end": "2023-12-31",
       "frequency": "annual",
       "value": "-1.294316644113667117726657645",
-      "unit": "xbrli:pure",
+      "unit": "1",
       "formula": "operating_income / revenue",
       "input_witness_ids": [
         "0001874178:0001874178-24-000014:2023:operating_income",
@@ -854,6 +854,10 @@
     {
       "original_commit": "77ac2bb1",
       "reason": "Before operating comparison implementation or result execution, direct inspection of health_contracts.HealthPolicyV1 and health_metrics calculation shows precision28, distinct from valuation/segment precision50. Reuse existing health metric exactly; independent Decimal expectations corrected from raw fixed operands. Issuers, periods, source identities and reported values unchanged."
+    },
+    {
+      "original_commit": "e24cda83",
+      "reason": "Existing health metric wire unit is dimensionless 1, distinct from XBRL operand xbrli:pure. Reusing published health unit without translation. Original expected amounts and precision28 ratios unchanged."
     }
   ]
 }
