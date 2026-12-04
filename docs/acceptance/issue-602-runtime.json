@@ -5,7 +5,7 @@
   "issue": 602,
   "status": "BLOCKED",
   "branch": "codex/issue-602-automatic-admission",
-  "commit": "46dcbb6a69a59966b1c795e401aca23fabbfd276",
+  "commit": "0493e9a6cd25b5f88e38f253b36d92bcc70f2f9f",
   "sec_identity_required": true,
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-602-automatic-admission/value-investment-agent",
@@ -29,11 +29,11 @@
       "container_port": 8080,
       "published_host": "127.0.0.1",
       "published_port": 26102,
-      "image_id": "sha256:1e6fdefde416103ee70ec882b746c1628e06486a56084e5b31e00a1e3efb9ff0",
+      "image_id": "sha256:86c33c48484dee733dc28bf18925c81968eeb159697e369bcd4ab4fe731fe211",
       "source": {
         "repository_path": "fundamental-service/src/fundamental_service",
         "container_path": "/app/src/fundamental_service",
-        "sha256": "8f7a863091cad6662ab20f5a495e99ceffc1c4fa58b9461c74beaa31f41524d9",
+        "sha256": "25029f7b60b51a1e9ffd60fe41715db562d9a1c83c98081adb000fb0b2716bca",
         "file_count": 271
       },
       "runtime_pins": {
