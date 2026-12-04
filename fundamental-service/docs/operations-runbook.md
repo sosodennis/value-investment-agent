@@ -1068,7 +1068,7 @@ table contradicted the model inventory's released50-digit policy.
 
 ## 主要年度三表
 
-`fundamental-prepare-statements` 沿用 annual discovery、original preparation、SEC ingestion、canonical facts、mapping approval、release canary 與 compare-and-swap activation。它不執行 Agent 或估值，也不取得報價與市場資料。初期 source scope 限已核對的 Apple／Microsoft 原版 10-K；唯一 registry 保存原文與 canonical parser hashes、實際 US-GAAP namespace、年度期間及主表 locator，不保存報表金額。
+`fundamental-prepare-statements` 沿用 annual discovery、original preparation、SEC ingestion、canonical facts、mapping approval、release canary 與 compare-and-swap activation。它不執行 Agent 或估值，也不取得報價與市場資料。正常新請求由 retained selected-schema import 與原件 namespace 選取已配置 US-GAAP runtime，再由 Arelle 保存的主表 presentation／calculation、概念語義及可見 fact occurrence 產生來源定位。無須逐公司或逐份加入 registry。明確缺少 parser structure 的新請求回報 `STATEMENT_STRUCTURE_REQUIRED`，不降級到人工登錄規則。歷史明確釘選的 reviewed 請求保留原判定及 wire identity。
 
 先以正式 image 與相同資源設定讀取 runtime pins：
 
@@ -1096,11 +1096,13 @@ python -m fundamental_service.statement_preparation_runner \
 
 同一份 discovery 固定全部 originals，再按每份原件的實際 US-GAAP namespace 選唯一 configured catalog。V18 的 `FUNDAMENTAL_SEC_DQC_V18_RULESET_CATALOG_PATH` 與 V31 catalog 分開。每份 original 保留自己的完整 runtime、validation 結果及失敗原因，年度失敗不以較舊方便原件替代。不同 source revision 或新 capture 產生新 evidence identity；既有正式 adapter 僅在自己的 retained receipt 規則成立時重用 bytes。
 
-原件 security selection 預設使用 DEI v6，歷史 DEI namespace 仍須與同份原件的 issuer、period、class axis 和配對 title 一致。保留的 v5 請求繼續使用原判定。Mapping v45 保留年度貨幣行項的 canonical issuer scope，並讓已批准的 primary FX concept 及 locator 沿用同表 cash-balance basis。原始 FX tag、parser scope 及真正不同 cash definition 的拒絕保留；股數與每股角色不自動取得 issuer scope。
+原件 security selection 預設使用 DEI v6，歷史 DEI namespace 仍須與同份原件的 issuer、period、class axis 和配對 title 一致。保留的 v5 請求繼續使用原判定。新 annual mapping v46 將完整 installed statement profile 與 `source-structural-primary-rows-v1` 用途綁定至 batch 及逐項決定；一般 valuation mapping 不因此取得年度權限。歷史 reviewed 路徑保留 v45 的年度貨幣行項 canonical issuer scope，並讓已批准的 primary FX concept 及 locator 沿用同表 cash-balance basis。原始 FX tag、parser scope 及真正不同 cash definition 的拒絕保留；股數與每股角色不自動取得 issuer scope。
 
 Microsoft FY2020 的 HTML block LF 表示差異只由 `sec_html_representation_registry.py` 中的單一來源登錄批准。登錄綁定原件 hashes、精確 offsets、schema/context proof、V18 profile 與 taxonomy cache。未知表示差異回報 `SOURCE_HTML_REPRESENTATION_UNREGISTERED`；profile/cache 不符回報 `SOURCE_HTML_REPRESENTATION_RESOURCE_SCOPE_MISMATCH`。不得藉由補登 hash 或忽略拒絕來取得資料資格。新登錄需先核對原文、submission、ZIP、schema 和內容語義，提交獨立審閱證據，然後更新 policy pins 並重新驗收。機器 proof 位於 `tests/fixtures/sec-integrity/msft-2020-html-block-representation-proof.json`，來源 bytes 仍依既有 capture 流程保留與重取。
 
-重跑相同 retained inputs 與版本會重用 publication；新原文 hash、parser input、profile、mapping 或 executable pin 需形成新輸入。Registry 外原件、金融 SIC、錯 namespace、缺 validation、cutoff 不符及資料毀損均具名拒絕。五年度為 coverage 目標，`supported_history_threshold` 維持 null。正式成功仍須核對服務數字、每格來源、partial 結果與 workspace 行為。
+重跑相同 retained inputs 與版本會重用 publication；新原文 hash、parser input、profile、mapping 或 executable pin 需形成新輸入。主表證據不足、金融 SIC、錯 namespace、缺 validation、cutoff 不符及資料毀損均具名拒絕。收入須同時具備唯一合併主表、完整競爭行項及適用總額計算關係；名稱、相同金額、空 dimensions 或單一加總不能授權。四個 cash boundary／FX 行仍回報 unsupported，不以較廣 cash basis 冒充較窄定義。五年度為 coverage 目標，`supported_history_threshold` 維持 null。正式成功仍須核對服務數字、每格來源、partial 結果與 workspace 行為。
+
+收入與營業利益可供既有 operating margin 使用，但不是完整三表 VERIFIED 的證明。所有 25 行與三表均保留，缺失、unsupported 及 reconciliation 失敗仍影響原有整體品質；不得將 `abstain` 或 provisional 改標為完整成功。歷史四份 release 的原始 certificate 不變；其明確重播 capability 使用另行釘選的 execution qualification，執行 source drift 仍拒絕。普通保存結果讀取不走完整重播。
 
 ## 建立季度來源的 diagnostic focus witness
 
