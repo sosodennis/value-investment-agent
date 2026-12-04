@@ -66,7 +66,7 @@
       "operating_margin"
     ],
     "supporting_metric": "net_income supports P/E applicability only",
-    "definitions": "Reported consolidated primary-statement revenue and operating income; operating_margin reuses Service operating_income / revenue, Decimal precision 50 ROUND_HALF_EVEN. Exact original QName/context and primary-total bridge retained, including Tesla FY2022 Revenues vs FY2023 contract-revenue tag.",
+    "definitions": "Reported consolidated primary-statement revenue and operating income; operating_margin reuses Service operating_income / revenue, Decimal precision 28 ROUND_HALF_EVEN. Exact original QName/context and primary-total bridge retained, including Tesla FY2022 Revenues vs FY2023 contract-revenue tag.",
     "lease_sbc_basis": "as_reported_gaap_no_adjustments",
     "unsupported_frequencies": [
       "quarter",
@@ -580,7 +580,7 @@
       "period_start": "2022-01-01",
       "period_end": "2022-12-31",
       "frequency": "annual",
-      "value": "0.16763644398615305295720704131987920748324372099875",
+      "value": "0.1676364439861530529572070413",
       "unit": "xbrli:pure",
       "formula": "operating_income / revenue",
       "input_witness_ids": [
@@ -647,7 +647,7 @@
       "period_start": "2023-01-01",
       "period_end": "2023-12-31",
       "frequency": "annual",
-      "value": "0.091874799789197400101267915637626197389767807136288",
+      "value": "0.09187479978919740010126791564",
       "unit": "xbrli:pure",
       "formula": "operating_income / revenue",
       "input_witness_ids": [
@@ -714,7 +714,7 @@
       "period_start": "2022-01-01",
       "period_end": "2022-12-31",
       "frequency": "annual",
-      "value": "-4.1351025331724969843184559710494571773220747889023",
+      "value": "-4.135102533172496984318455971",
       "unit": "xbrli:pure",
       "formula": "operating_income / revenue",
       "input_witness_ids": [
@@ -781,7 +781,7 @@
       "period_start": "2023-01-01",
       "period_end": "2023-12-31",
       "frequency": "annual",
-      "value": "-1.2943166441136671177266576454668470906630581867388",
+      "value": "-1.294316644113667117726657645",
       "unit": "xbrli:pure",
       "formula": "operating_income / revenue",
       "input_witness_ids": [
@@ -849,5 +849,11 @@
   "unverified": [
     "full EFM/DQC, source integrity and canonical admission",
     "implementation, runtime/API/browser, restart/recovery, independent review, CI/main delivery"
+  ],
+  "freeze_corrections": [
+    {
+      "original_commit": "77ac2bb1",
+      "reason": "Before operating comparison implementation or result execution, direct inspection of health_contracts.HealthPolicyV1 and health_metrics calculation shows precision28, distinct from valuation/segment precision50. Reuse existing health metric exactly; independent Decimal expectations corrected from raw fixed operands. Issuers, periods, source identities and reported values unchanged."
+    }
   ]
 }
