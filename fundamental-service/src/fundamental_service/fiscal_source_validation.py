@@ -1,17 +1,13 @@
 from __future__ import annotations
 
 import hashlib
-import re
 from copy import deepcopy
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import partial
 from importlib.metadata import version
-from io import BytesIO
 from typing import TYPE_CHECKING, Literal
-
-from lxml import etree
 
 from .arelle_parser import (
     ArelleParseReportV1,
@@ -67,6 +63,7 @@ from .sec_capture import (
     sec_response_artifact_id,
 )
 from .sec_source import SecSourceError
+from .sec_taxonomy_namespace import package_us_gaap_namespace
 from .serialization import canonical_bytes
 from .snapshots import CapturedSource, SnapshotError
 
@@ -293,35 +290,17 @@ class SecFiscalSourceValidation:
             dts_filenames=package.dts_filenames,
             inline_documents=package.inline_documents,
         )
-        namespaces: set[str] = set()
-        gaap = re.compile(r"http://fasb\.org/us-gaap/20[0-9]{2}(?:-01-31)?")
-        documents = package.inline_documents or (package.xbrl_entrypoint,)
-        for filename in (*package.dts_filenames[:1], *documents):
-            try:
-                document = etree.parse(
-                    BytesIO(members[filename]),
-                    etree.XMLParser(
-                        resolve_entities=False, no_network=True, huge_tree=True
-                    ),
-                )
-            except etree.XMLSyntaxError as error:
-                raise SnapshotError(
-                    "FISCAL_TAXONOMY_NAMESPACE_INVALID", "fiscal XBRL could not be read"
-                ) from error
-            for element in document.iter():
-                namespaces.update(
-                    uri for uri in element.nsmap.values() if gaap.fullmatch(uri)
-                )
-                if element.tag == "{http://www.w3.org/2001/XMLSchema}import":
-                    namespace = element.get("namespace", "")
-                    if gaap.fullmatch(namespace):
-                        namespaces.add(namespace)
-        if len(namespaces) != 1:
+        try:
+            namespace = package_us_gaap_namespace(
+                members,
+                schema_filename=package.dts_filenames[0],
+                documents=package.inline_documents or (package.xbrl_entrypoint,),
+            )
+        except SnapshotError as error:
             raise SnapshotError(
                 "FISCAL_TAXONOMY_NAMESPACE_INVALID",
                 "fiscal package has no unique US GAAP namespace",
-            )
-        namespace = next(iter(namespaces))
+            ) from error
         return namespace, resolve_fiscal_validation_profile(self.acquisition, namespace)
 
     @staticmethod
