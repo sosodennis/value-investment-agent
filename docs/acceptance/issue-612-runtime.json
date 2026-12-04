@@ -5,7 +5,7 @@
   "issue": 612,
   "status": "WIP",
   "branch": "codex/issue-612-cash-basis",
-  "commit": "d43a38f9641c3f9d0f7c7499bd79337a0c6d0b42",
+  "commit": "ccf53545ce863bb1985de2541890a334a897090f",
   "sec_identity_required": true,
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-612-cash-basis/value-investment-agent",
@@ -30,11 +30,11 @@
       "container_port": 8080,
       "published_host": "127.0.0.1",
       "published_port": 26412,
-      "image_id": "sha256:569b9e0c92792d9c03ec24df6a6d7f620201b0515fd13d0d32cc250c41e477ea",
+      "image_id": "sha256:2195922e69018e4619ea617acd77ad1ffdf4259b3a7d7f101aa89bd193cc133a",
       "source": {
         "repository_path": "fundamental-service/src/fundamental_service",
         "container_path": "/app/src/fundamental_service",
-        "sha256": "49e351303c9a0758e482338f5a9e63b4a69924a34848b58fed91dea52d795537",
+        "sha256": "c76d69c089e0460e80afb7166870ce4640551cc92af2b84be885ae0ead0ed208",
         "file_count": 275
       },
       "runtime_pins": {
@@ -206,7 +206,7 @@
     }
   ],
   "blockers": [
-    "Linked #628 remains open until installed source reproduction and acceptance pass."
+    "Linked #628 and #630 remain open until all corrected installed, holdout and independent final acceptance evidence passes."
   ],
-  "next_step": "Complete five installed original publications, sealed issuer holdout, authenticated workspace, denied-entrypoint repeats/reads, restart/restore and final independent acceptance review."
+  "next_step": "Complete new empty-store cohort at ccf53545, strict cash and35 retained-success comparisons, sealed Salesforce holdout, denied-entrypoint repeats/reads, restart/restore, authenticated cash UI and independent final review."
 }
