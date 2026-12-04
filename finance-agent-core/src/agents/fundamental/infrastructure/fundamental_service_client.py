@@ -459,7 +459,7 @@ class HttpFundamentalServiceClient:
         correlation_id: str,
         deadline_at: datetime,
     ) -> PeerComparisonV1:
-        response = await self._post(
+        response = await self.execute(
             "read_peer_comparison",
             request.model_dump(mode="json"),
             principal=principal,
