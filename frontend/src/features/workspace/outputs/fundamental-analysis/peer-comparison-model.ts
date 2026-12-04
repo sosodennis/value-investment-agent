@@ -49,7 +49,7 @@ export function projectPeerComparison({ saved, reference, threadId }: {
     const sourceItems: EvidenceSelection[] = result.cohort.members.flatMap((member) => member.citations.map((citation, index) => ({
         ...identity, id: `${reference.artifact_id}:peers:${member.issuer_id}:selection:${index}`,
         category: 'fact', title: `${member.ticker} · ${member.kind} · selection evidence`,
-        value: member.reason, displayValue: 'Read selection evidence', rationale: citation.excerpt, sourceUrl: citation.source_url,
+        value: member.reason, displayValue: 'Read selection evidence', rationale: citation.research_summary, sourceUrl: citation.source_url,
         sourceHash: citation.primary_sha256, accessionNumber: citation.accession_number,
         availableAt: citation.available_at, source: citation.locator,
         statementEvidence: JSON.stringify({ member, citation, cohort: result.cohort.cohort_id, authored_at: result.cohort.authored_at }, null, 2),

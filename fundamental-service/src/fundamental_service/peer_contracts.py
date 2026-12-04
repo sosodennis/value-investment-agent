@@ -31,7 +31,7 @@ class PeerCitationV1(ReleaseModel):
     source_url: str
     available_at: AwareDatetime
     locator: str
-    excerpt: str = Field(min_length=1)
+    research_summary: str = Field(min_length=1)
 
 
 class PeerSelectionV1(ReleaseModel):

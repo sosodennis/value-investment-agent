@@ -22,7 +22,7 @@
             "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/0000950170-23-001409-xbrl.zip",
             "available_at": "2023-01-31T02:29:15Z",
             "locator": "Consolidated statements of operations",
-            "excerpt": "Reported consolidated GAAP operating amounts; source review fixture"
+            "research_summary": "Reported consolidated GAAP operating amounts; source review fixture"
           },
           {
             "issuer_id": "0001318605",
@@ -31,7 +31,7 @@
             "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
             "available_at": "2024-01-27T02:00:20Z",
             "locator": "Consolidated statements of operations",
-            "excerpt": "Reported consolidated GAAP operating amounts; source review fixture"
+            "research_summary": "Reported consolidated GAAP operating amounts; source review fixture"
           }
         ]
       },
@@ -49,7 +49,7 @@
             "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417823000009/0001874178-23-000009-xbrl.zip",
             "available_at": "2023-02-28T22:15:26Z",
             "locator": "Consolidated statements of operations",
-            "excerpt": "Reported consolidated GAAP operating amounts; source review fixture"
+            "research_summary": "Reported consolidated GAAP operating amounts; source review fixture"
           },
           {
             "issuer_id": "0001874178",
@@ -58,7 +58,7 @@
             "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014-xbrl.zip",
             "available_at": "2024-02-26T22:14:54Z",
             "locator": "Consolidated statements of operations",
-            "excerpt": "Reported consolidated GAAP operating amounts; source review fixture"
+            "research_summary": "Reported consolidated GAAP operating amounts; source review fixture"
           }
         ]
       },
@@ -76,7 +76,7 @@
             "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
             "available_at": "2024-11-01T10:01:36Z",
             "locator": "/html/body/div[72]/span",
-            "excerpt": "The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories."
+            "research_summary": "Research summary: Apple sells consumer devices and related services."
           }
         ]
       }
@@ -107,7 +107,7 @@
         "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/0000950170-23-001409-xbrl.zip",
         "available_at": "2023-01-31T02:29:15Z",
         "locator": "Consolidated statements of operations",
-        "excerpt": "Reported consolidated GAAP operating amounts; source review fixture",
+        "research_summary": "Reported consolidated GAAP operating amounts; source review fixture",
         "period": {
           "kind": "duration",
           "frequency": "annual",
@@ -122,7 +122,7 @@
         "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
         "available_at": "2024-01-27T02:00:20Z",
         "locator": "Consolidated statements of operations",
-        "excerpt": "Reported consolidated GAAP operating amounts; source review fixture",
+        "research_summary": "Reported consolidated GAAP operating amounts; source review fixture",
         "period": {
           "kind": "duration",
           "frequency": "annual",
@@ -137,7 +137,7 @@
         "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417823000009/0001874178-23-000009-xbrl.zip",
         "available_at": "2023-02-28T22:15:26Z",
         "locator": "Consolidated statements of operations",
-        "excerpt": "Reported consolidated GAAP operating amounts; source review fixture",
+        "research_summary": "Reported consolidated GAAP operating amounts; source review fixture",
         "period": {
           "kind": "duration",
           "frequency": "annual",
@@ -152,7 +152,7 @@
         "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014-xbrl.zip",
         "available_at": "2024-02-26T22:14:54Z",
         "locator": "Consolidated statements of operations",
-        "excerpt": "Reported consolidated GAAP operating amounts; source review fixture",
+        "research_summary": "Reported consolidated GAAP operating amounts; source review fixture",
         "period": {
           "kind": "duration",
           "frequency": "annual",
@@ -2667,8 +2667,8 @@
   "executable_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
   "policy_version": "reported-operating-peers-v1",
   "contract_version": "fundamental.operating-peers.v1",
-  "result_id": "3926a4516225657dbeb6051dfbc2eb06edf88fe30860df6d9802aee64456b722",
-  "input_digest": "cd309918b489f093c551d05935919808ce94c0cb1f819200e84e706b0cb5248f",
+  "result_id": "61fe37993978d738b93a8d8bd18aa974fcecc6d641ee3e2a10d7484fcbde7685",
+  "input_digest": "78762c6d73a3132819c7cc5a8562fb6a9f35c872768c1dbacbf3754497e60b73",
   "cells": [
     {
       "issuer_id": "0001318605",

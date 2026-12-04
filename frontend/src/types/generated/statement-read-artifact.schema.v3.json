@@ -4360,11 +4360,6 @@
           "title": "Available At",
           "type": "string"
         },
-        "excerpt": {
-          "minLength": 1,
-          "title": "Excerpt",
-          "type": "string"
-        },
         "issuer_id": {
           "title": "Issuer Id",
           "type": "string"
@@ -4376,6 +4371,11 @@
         "primary_sha256": {
           "pattern": "^[0-9a-f]{64}$",
           "title": "Primary Sha256",
+          "type": "string"
+        },
+        "research_summary": {
+          "minLength": 1,
+          "title": "Research Summary",
           "type": "string"
         },
         "source_url": {
@@ -4390,7 +4390,7 @@
         "source_url",
         "available_at",
         "locator",
-        "excerpt"
+        "research_summary"
       ],
       "title": "PeerCitationV1",
       "type": "object"
@@ -4790,11 +4790,6 @@
           "title": "Available At",
           "type": "string"
         },
-        "excerpt": {
-          "minLength": 1,
-          "title": "Excerpt",
-          "type": "string"
-        },
         "issuer_id": {
           "title": "Issuer Id",
           "type": "string"
@@ -4811,6 +4806,11 @@
           "title": "Primary Sha256",
           "type": "string"
         },
+        "research_summary": {
+          "minLength": 1,
+          "title": "Research Summary",
+          "type": "string"
+        },
         "source_url": {
           "title": "Source Url",
           "type": "string"
@@ -4823,7 +4823,7 @@
         "source_url",
         "available_at",
         "locator",
-        "excerpt",
+        "research_summary",
         "period"
       ],
       "title": "PeerOriginalSourceV1",

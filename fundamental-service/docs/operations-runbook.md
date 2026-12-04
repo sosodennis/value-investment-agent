@@ -93,6 +93,40 @@ principal organization and membership, correlation ID, and absolute deadline.
 Error responses use the shared `InternalErrorResponse`; they never include
 credentials, provider responses, filesystem paths, or raw filing content.
 
+## Prepare and read operating peers
+
+The [operating peer profile](fundamental-enterprise-grade-target-state.md#2543-published-operating-peers-v1)
+owns the fixed cohort, definitions and source-use limits.
+
+An organization in `FUNDAMENTAL_SERVICE_RELEASE_PUBLISH_ORGANIZATIONS` may call
+signed `POST /v1/data/peer-comparisons/prepare` with `PeerPrepareRequestV1`.
+Provide `cohort_id=reviewed-ev-annual-v1` and both existing health `publications`.
+The operation returns the immutable result and its publication reference.
+Install it in Core's `FUNDAMENTAL_STATEMENT_PEER_PUBLICATIONS_V1` as an array
+of `StatementPeerPublicationV1`, each with `organization_id` and `publication`.
+
+Signed `POST /v1/data/peer-comparisons` reads that saved `PeerReadRequestV1`.
+The explicit publisher-only `/replay` operation checks the recorded executable
+identity. A changed implementation requires new preparation. Preserve prior
+publications and execution evidence under their original identities.
+
+An annual-only `StatementEditionV2` has `frequencies=["annual"]` and no fiscal
+manifest digest. Core refuses unavailable frequencies before upstream calls.
+The workspace supports company and actual-period selection and saved URL reload.
+Inspect a peer value for exact precision, formula and both disclosure identities.
+
+Check a saved Service result against every frozen identity and amount:
+
+```sh
+uv run --frozen --project fundamental-service python \
+  fundamental-service/scripts/verify_operating_peer_comparison.py \
+  --result /path/to/peer-result.json --output /path/to/new-oracle.json
+```
+
+The oracle rejects required errors, missing issuers and same-count identity or
+amount mismatches. It does not establish admission, source-use permission,
+authenticated workspace behavior or delivery.
+
 ## Prepare and read segment analysis
 
 The [segment profile](fundamental-enterprise-grade-target-state.md#2542-published-segment-analysis-v1)

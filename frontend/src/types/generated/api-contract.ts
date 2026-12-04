@@ -5388,14 +5388,14 @@ export interface components {
              * Format: date-time
              */
             available_at: string;
-            /** Excerpt */
-            excerpt: string;
             /** Issuer Id */
             issuer_id: string;
             /** Locator */
             locator: string;
             /** Primary Sha256 */
             primary_sha256: string;
+            /** Research Summary */
+            research_summary: string;
             /** Source Url */
             source_url: string;
         };
@@ -5547,8 +5547,6 @@ export interface components {
              * Format: date-time
              */
             available_at: string;
-            /** Excerpt */
-            excerpt: string;
             /** Issuer Id */
             issuer_id: string;
             /** Locator */
@@ -5556,6 +5554,8 @@ export interface components {
             period: components["schemas"]["PeerPeriodV1"];
             /** Primary Sha256 */
             primary_sha256: string;
+            /** Research Summary */
+            research_summary: string;
             /** Source Url */
             source_url: string;
         };

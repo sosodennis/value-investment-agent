@@ -77,7 +77,7 @@ def peer_bundle():
                     filing["available_at"].replace("Z", "+00:00")
                 ),
                 "locator": "Consolidated statements of operations",
-                "excerpt": "Reported consolidated GAAP operating amounts; source review fixture",
+                "research_summary": "Reported consolidated GAAP operating amounts; source review fixture",
             }
             citations.append(source)
             for witness in (
@@ -204,7 +204,7 @@ def peer_bundle():
                         "available_at": datetime.fromisoformat(
                             FREEZE["excluded"][0]["available_at"].replace("Z", "+00:00")
                         ),
-                        "excerpt": "The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories.",
+                        "research_summary": "Research summary: Apple sells consumer devices and related services.",
                     },
                 ),
             },
@@ -240,6 +240,23 @@ def peer_bundle():
         ),
         executable_digest="d" * 64,
     )
+
+
+def test_served_selection_citations_contain_authored_summaries_not_raw_excerpts():
+    from pydantic import ValidationError
+    from fundamental_service.peer_contracts import PeerCitationV1
+    from fundamental_service.peer_publications import peer_cohort
+
+    cohort = peer_cohort("reviewed-ev-annual-v1")
+    for citation in (
+        *cohort.reviewed_originals,
+        *(citation for member in cohort.members for citation in member.citations),
+    ):
+        wire = citation.model_dump(mode="json")
+        assert wire["research_summary"]
+        assert "excerpt" not in wire
+        with pytest.raises(ValidationError):
+            PeerCitationV1.model_validate({**wire, "excerpt": "raw filing narrative"})
 
 
 def test_exact_frozen_issuer_period_metric_values_and_health_formula_are_preserved():
