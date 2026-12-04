@@ -27,7 +27,7 @@ EQUITY_RECONCILIATION_CHECKS = {
     "source_identity",
     "strict_validation",
     "seen_publications",
-    "unseen_issuer_holdout",
+    "unseen_issuer_or_year_holdout",
     "apple_microsoft_controls",
     "equity_scope_and_refusals",
     "mapping_and_machine_authority",

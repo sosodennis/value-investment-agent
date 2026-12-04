@@ -178,7 +178,7 @@
       "command": "Pending exact source-bound equity acceptance"
     },
     {
-      "name": "unseen_issuer_holdout",
+      "name": "unseen_issuer_or_year_holdout",
       "status": "not_run",
       "command": "Pending exact source-bound equity acceptance"
     }

@@ -120,3 +120,26 @@ def test_equity_issue_actual_ci_route_requires_its_complete_service_evidence(
     manifest.update(issue=613, status="VERIFIED", blockers=[])
     install(monkeypatch, tmp_path, manifest, issue=613, draft=False, body="Closes #613")
     assert policy.main() == 1
+
+
+def test_equity_holdout_accepts_user_defined_unseen_issuer_or_year_only(
+    monkeypatch, tmp_path
+):
+    assert "unseen_issuer_holdout" in ANNUAL_ADMISSION_CHECKS
+    assert "unseen_issuer_or_year_holdout" in EQUITY_RECONCILIATION_CHECKS
+    manifest = annual_manifest(verified=True)
+    manifest.update(issue=613, acceptance_profile=EQUITY_RECONCILIATION_PROFILE)
+    template = manifest["checks"][0]
+    manifest["checks"] = [
+        {**template, "name": name} for name in EQUITY_RECONCILIATION_CHECKS
+    ]
+    monkeypatch.setattr(policy, "_verified_commit_errors", lambda *args: [])
+    install(monkeypatch, tmp_path, manifest, issue=613, draft=False, body="Closes #613")
+    assert policy.main() == 0
+    manifest["checks"] = [
+        check
+        for check in manifest["checks"]
+        if check["name"] != "unseen_issuer_or_year_holdout"
+    ]
+    install(monkeypatch, tmp_path, manifest, issue=613, draft=False, body="Closes #613")
+    assert policy.main() == 1
