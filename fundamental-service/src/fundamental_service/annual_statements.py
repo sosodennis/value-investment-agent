@@ -547,12 +547,33 @@ def _check(
                 ]
                 for cell, (_, coefficient) in zip(reported, terms, strict=True):
                     assert isinstance(cell.fact.value, Decimal)
+                    source_decimals = (
+                        next(
+                            (
+                                item.decimals
+                                for item in equity_evidence.observations
+                                if item.concept == cell.fact.concept
+                            ),
+                            None,
+                        )
+                        if isinstance(equity_evidence, StatementEquityProvedV1)
+                        else None
+                    )
+                    bound: Decimal | None
+                    if source_decimals is not None:
+                        bound = (
+                            Decimal(0)
+                            if source_decimals == "INF"
+                            else Decimal(5).scaleb(-int(source_decimals) - 1)
+                        )
+                    elif cell.fact.decimals is not None:
+                        bound = Decimal(5).scaleb(-cell.fact.decimals - 1)
+                    else:
+                        bound = None
                     numbers.append(
                         (
                             cell.fact.value,
-                            Decimal(5).scaleb(-cell.fact.decimals - 1)
-                            if cell.fact.decimals is not None
-                            else None,
+                            bound,
                             coefficient,
                         )
                     )
@@ -696,6 +717,7 @@ def _equity_checks(
             or fact.unit != item.unit
             or fact.currency != "USD"
             or fact.value != item.value
+            or fact.decimals != (None if item.decimals == "INF" else int(item.decimals))
             or item.observation_digest not in scope.observation_digests
             or scope.parser_input_hash != proof.source.parser_input_hash
             or scope.parser_replay_digest != proof.source.parser_report_digest

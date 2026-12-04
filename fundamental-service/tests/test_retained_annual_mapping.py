@@ -63,7 +63,8 @@ def test_retained_policy_rejects_unknown_policy_or_wrong_source_or_manifest():
     descriptor = certificate()
     policy = retained_annual_mapping_policy()
     profile = annual_statement_profile(
-        executable_digest="1366c464dd6eaf91f5f948fe17e4758cf9087651e068d3dc3d996d6958eb3a95"
+        executable_digest="1366c464dd6eaf91f5f948fe17e4758cf9087651e068d3dc3d996d6958eb3a95",
+        profile_id="us-gaap-nonfinancial-annual-v1",
     )
     context = dict(
         policy_digest=policy.policy_digest,
@@ -119,18 +120,22 @@ def test_execution_qualification_preserves_original_certificate_and_refuses_new_
         policy.finish()
 
 
+@pytest.mark.parametrize(
+    "resource",
+    [
+        "retained-annual-mapping-31b-execution-602.json",
+        "retained-annual-mapping-31b-execution-613.json",
+    ],
+)
 def test_execution_qualification_cannot_be_changed_by_untrusted_resource_bytes(
     monkeypatch,
+    resource,
 ):
     read = Path.read_bytes
 
     def changed(path):
         raw = read(path)
-        return (
-            raw + b" "
-            if path.name == "retained-annual-mapping-31b-execution-602.json"
-            else raw
-        )
+        return raw + b" " if path.name == resource else raw
 
     monkeypatch.setattr(Path, "read_bytes", changed)
     with pytest.raises(DataReleaseError):

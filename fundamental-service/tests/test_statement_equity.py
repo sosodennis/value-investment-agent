@@ -47,7 +47,9 @@ G = "us-gaap:LiabilitiesAndStockholdersEquity"
 D = "us-gaap:CommitmentsAndContingencies"
 
 
-def original_for(tmp_path, *, inclusive=False, parent_only=False, mutation=None):
+def original_for(
+    tmp_path, *, inclusive=False, parent_only=False, mutation=None, precision="0"
+):
     original = case(tmp_path)[0].original
     template = next(
         fact for fact in original.report.facts if fact.concept == "us-gaap:Revenues"
@@ -76,7 +78,7 @@ def original_for(tmp_path, *, inclusive=False, parent_only=False, mutation=None)
                 "period_start": None,
                 "period_end": None,
                 "instant": instant,
-                "decimals": "0",
+                "decimals": precision,
             }
         )
         for concept in concepts
@@ -397,7 +399,7 @@ def projection_for(original, proof):
                 "accession_number": source.accession_number,
                 "available_at": source.available_at,
                 "mapping_decision_id": mapping.decision_id,
-                "decimals": 0,
+                "decimals": None if item.decimals == "INF" else int(item.decimals),
             }
         )
         evidence.append(
@@ -545,3 +547,27 @@ def test_external_component_in_a_different_amount_column_refuses(tmp_path):
     )
     assert proof.status == "refused"
     assert proof.issue_codes == ("STATEMENT_EQUITY_COMPONENT_COLUMN_MISMATCH",)
+
+
+@pytest.mark.parametrize("imbalance", [False, True])
+def test_exact_source_anchor_precision_survives_canonical_inf_representation(
+    tmp_path, imbalance
+):
+    original = original_for(
+        tmp_path, precision="INF", mutation="material_imbalance" if imbalance else None
+    )
+    request = projection_for(original, prove(original))
+    assert all(item.fact.decimals is None for item in request.facts)
+    result = project_annual_statements(
+        request, executable_digest=statement_executable_digest()
+    )
+    check = next(
+        check
+        for check in result.reconciliations
+        if check.check_id == "assets_liabilities_equity"
+    )
+    assert check.difference == Decimal(10 if imbalance else 0)
+    assert check.tolerance == Decimal(0)
+    assert check.status == ("failed" if imbalance else "passed")
+    if imbalance:
+        assert result.quality_status == "abstain"

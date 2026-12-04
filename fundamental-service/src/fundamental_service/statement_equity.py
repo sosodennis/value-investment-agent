@@ -127,7 +127,6 @@ def prove_balance_sheet_equity(
             namespace,
             "balance_sheet",
             next(iter(periods)),
-            require_consolidated_title=False,
         )
         if choice is None:
             raise _Unproved("STATEMENT_EQUITY_PRIMARY_SCOPE_UNRESOLVED")

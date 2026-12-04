@@ -7023,6 +7023,153 @@ export interface components {
             /** Ticker */
             ticker: string;
         };
+        /** StatementEquityEquationV1 */
+        StatementEquityEquationV1: {
+            /** Check Id */
+            check_id: string;
+            /** Terms */
+            terms: [
+                string,
+                number
+            ][];
+        };
+        /** StatementEquityObservationV1 */
+        StatementEquityObservationV1: {
+            /** Concept */
+            concept: string;
+            /** Context Id */
+            context_id: string;
+            /** Decimals */
+            decimals: string;
+            /** Document Hashes */
+            document_hashes: string[];
+            /** Element Paths */
+            element_paths: string[];
+            /**
+             * Instant
+             * Format: date
+             */
+            instant: string;
+            /** Namespace */
+            namespace: string;
+            /** Observation Digest */
+            observation_digest: string;
+            /**
+             * Unit
+             * @constant
+             */
+            unit: "iso4217:USD";
+            /** Value */
+            value: string;
+        };
+        /** StatementEquityProvedV1 */
+        StatementEquityProvedV1: {
+            /** Absent Reported Scopes */
+            absent_reported_scopes: ("liabilities" | "parent_permanent" | "nci_permanent" | "parent_temporary" | "nci_temporary")[];
+            /** Amount Column */
+            amount_column: number;
+            /** Component Census Digest */
+            component_census_digest: string;
+            /** Components */
+            components: components["schemas"]["StatementEquityTermV1"][];
+            /** Corroborations */
+            corroborations: components["schemas"]["StatementEquityEquationV1"][];
+            /** Covered Row Digests */
+            covered_row_digests: string[];
+            /** Document Name */
+            document_name: string;
+            /** Excluded Nil Disclosures */
+            excluded_nil_disclosures: string[];
+            /** Observations */
+            observations: components["schemas"]["StatementEquityObservationV1"][];
+            /**
+             * Parent Equity Definition
+             * @default parent-excluding-nci-and-temporary-equity
+             * @constant
+             */
+            parent_equity_definition: "parent-excluding-nci-and-temporary-equity";
+            /**
+             * Policy Version
+             * @default source-equity-partition-v1
+             * @constant
+             */
+            policy_version: "source-equity-partition-v1";
+            /** Relationship Digests */
+            relationship_digests: string[];
+            /** Role Uri */
+            role_uri: string;
+            source: components["schemas"]["StatementEquitySourceV1"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "proved";
+            /** Table Path */
+            table_path: string;
+        };
+        /** StatementEquityRefusedV1 */
+        StatementEquityRefusedV1: {
+            /** Issue Codes */
+            issue_codes: string[];
+            /**
+             * Policy Version
+             * @default source-equity-partition-v1
+             * @constant
+             */
+            policy_version: "source-equity-partition-v1";
+            source: components["schemas"]["StatementEquitySourceV1"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "refused";
+            /**
+             * Witness Digests
+             * @default []
+             */
+            witness_digests: string[];
+        };
+        /** StatementEquitySourceV1 */
+        StatementEquitySourceV1: {
+            /** Accession Number */
+            accession_number: string;
+            /**
+             * Available At
+             * Format: date-time
+             */
+            available_at: string;
+            /**
+             * Cutoff At
+             * Format: date-time
+             */
+            cutoff_at: string;
+            /**
+             * Instant
+             * Format: date
+             */
+            instant: string;
+            /** Issuer Id */
+            issuer_id: string;
+            /** Parser Input Hash */
+            parser_input_hash: string;
+            /** Parser Report Digest */
+            parser_report_digest: string;
+            /** Raw Content Hash */
+            raw_content_hash: string;
+            /** Source Url */
+            source_url: string;
+            /** Structure Digest */
+            structure_digest: string | null;
+            /** Surface Digest */
+            surface_digest: string | null;
+        };
+        /** StatementEquityTermV1 */
+        StatementEquityTermV1: {
+            /** Observation Digest */
+            observation_digest: string;
+            /** Scopes */
+            scopes: ("liabilities" | "parent_permanent" | "nci_permanent" | "parent_temporary" | "nci_temporary")[];
+        };
         /** StatementExistingThreadIntentV2 */
         StatementExistingThreadIntentV2: {
             /**
@@ -7263,14 +7410,14 @@ export interface components {
             history_coverage_target: 5;
             /**
              * Profile Id
-             * @constant
+             * @enum {string}
              */
-            profile_id: "us-gaap-nonfinancial-annual-v1";
+            profile_id: "us-gaap-nonfinancial-annual-v1" | "us-gaap-nonfinancial-annual-v2";
             /**
              * Reconciliation Policy
-             * @constant
+             * @enum {string}
              */
-            reconciliation_policy: "reported-decimals-half-unit-sum-v1";
+            reconciliation_policy: "reported-decimals-half-unit-sum-v1" | "source-equity-partition-reported-decimals-v2";
             /** Rows */
             rows: components["schemas"]["StatementRowDefinitionV1"][];
             /**
@@ -7312,6 +7459,8 @@ export interface components {
             check_id: string;
             /** Difference */
             difference: string | null;
+            /** Equity Evidence */
+            equity_evidence?: (components["schemas"]["StatementEquityProvedV1"] | components["schemas"]["StatementEquityRefusedV1"]) | null;
             /** Expression */
             expression: string;
             /** Input Fact Ids */
@@ -7322,9 +7471,9 @@ export interface components {
             period_id: string;
             /**
              * Policy Version
-             * @constant
+             * @enum {string}
              */
-            policy_version: "reported-decimals-half-unit-sum-v1";
+            policy_version: "reported-decimals-half-unit-sum-v1" | "source-equity-partition-reported-decimals-v2";
             /**
              * Severity
              * @enum {string}

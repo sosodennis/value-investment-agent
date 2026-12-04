@@ -1,3 +1,4 @@
+import pytest
 from decimal import Decimal
 
 
@@ -602,3 +603,111 @@ def test_disclosed_occurrence_cannot_be_downgraded_to_missing_parser_fact(tmp_pa
     assert select_primary_statement_scope(changed).row("revenue").reason_codes == (
         "MAPPING_PRIMARY_STATEMENT_UNPROVEN",
     )
+
+
+@pytest.mark.parametrize(
+    "title,selected",
+    [
+        ("100 - Statement - INCOME STATEMENTS", True),
+        ("100 - Statement - Parent Company Income Statements", False),
+        ("100 - Statement - Separate Income Statements", False),
+        ("100 - Statement - Standalone Income Statements", False),
+        ("100 - Statement - Company-only Income Statements", False),
+        ("100 - Statement - Registrant-only Income Statements", False),
+        ("100 - Statement - Unconsolidated Income Statements", False),
+        ("100 - Statement - INCOME STATEMENTS (Parenthetical)", False),
+        ("100 - Disclosure - INCOME STATEMENTS (Detail)", False),
+    ],
+)
+def test_primary_scope_uses_combined_evidence_without_title_consolidation_claim(
+    tmp_path, title, selected
+):
+    original = structured_original(tmp_path)
+    structure = original.report.statement_structure
+    original = original.model_copy(
+        update={
+            "report": original.report.model_copy(
+                update={
+                    "statement_structure": structure.model_copy(
+                        update={
+                            "roles": (
+                                structure.roles[0].model_copy(
+                                    update={"definitions": (title,)}
+                                ),
+                            )
+                        }
+                    )
+                }
+            )
+        }
+    )
+    result = select_primary_statement_observations(original, "revenue", structural=True)
+    assert bool(result.selected) is selected
+    if selected:
+        assert [fact.value for fact in result.selected] == ["140"]
+    else:
+        assert result.reason_codes == ("MAPPING_PRIMARY_STATEMENT_UNPROVEN",)
+
+
+def test_multiple_primary_tables_refuse_without_guessing_by_title(tmp_path):
+    original = structured_original(tmp_path)
+    structure = original.report.statement_structure
+    occurrences = tuple(
+        item.model_copy(
+            update={
+                "table_path": "/html/body/table[99]",
+                "element_path": item.element_path.replace("table[1]", "table[99]"),
+                "table_index": 98,
+            }
+        )
+        for item in structure.occurrences
+        if item.table_path is not None
+    )
+    changed = original.model_copy(
+        update={
+            "report": original.report.model_copy(
+                update={
+                    "statement_structure": structure.model_copy(
+                        update={"occurrences": (*structure.occurrences, *occurrences)}
+                    )
+                }
+            )
+        }
+    )
+    result = select_primary_statement_observations(changed, "revenue", structural=True)
+    assert not result.selected
+    assert result.reason_codes == ("MAPPING_PRIMARY_STATEMENT_UNPROVEN",)
+
+
+@pytest.mark.parametrize("partial", [False, True])
+def test_calculation_11_primary_revenue_uses_same_completeness_checks(
+    tmp_path, partial
+):
+    original = structured_original(tmp_path, partial=partial)
+    structure = original.report.statement_structure
+    changed = original.model_copy(
+        update={
+            "report": original.report.model_copy(
+                update={
+                    "statement_structure": structure.model_copy(
+                        update={
+                            "relationships": tuple(
+                                edge.model_copy(
+                                    update={
+                                        "arcrole": "https://xbrl.org/2023/arcrole/summation-item"
+                                    }
+                                )
+                                if edge.arcrole == CALCULATION
+                                else edge
+                                for edge in structure.relationships
+                            )
+                        }
+                    )
+                }
+            )
+        }
+    )
+    result = select_primary_statement_observations(changed, "revenue", structural=True)
+    assert bool(result.selected) is not partial
+    if partial:
+        assert result.reason_codes == ("MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN",)

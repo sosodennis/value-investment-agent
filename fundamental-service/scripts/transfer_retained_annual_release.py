@@ -67,6 +67,7 @@ from fundamental_service.taxonomy_evidence import (
     TaxonomyArchiveChecks,
 )
 from fundamental_service.statement_releases import (
+    RetainedStatementExecution,
     StatementReleaseChecksV1,
     read_statement_release,
     verify_statement_release_membership,
@@ -200,7 +201,10 @@ def _verify_missing_dependencies(
             canonical_bytes(value["request"])
         )
         signing_policy = AutomaticStatementReleasePolicyV1.model_validate_json(
-            canonical_bytes(value["policy"])
+            canonical_bytes(value["policy"]),
+            context=RetainedStatementExecution(
+                policy, manifest.manifest_digest, verification.source_revision
+            ),
         )
         _same(manifest, request.manifest)
         _same(verification.mapping_reviews, request.content.mapping_reviews)

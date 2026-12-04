@@ -1053,17 +1053,17 @@ compatible calculation paths. Selected parent, permanent NCI and temporary
 claims form a disjoint reported partition. Inclusive subtotals corroborate their
 components and are never additional summands.
 
-Official FASB schema/documentation pairs for2020–2026 were independently checked.
-The exact namespace is date-suffixed for2020/2021 and unsuffixed for2022–2026.
+Official FASB schema/documentation pairs for 2020–2026 were independently checked.
+The exact namespace is date-suffixed for 2020/2021 and unsuffixed for 2022–2026.
 [2022 schema](https://xbrl.fasb.org/us-gaap/2022/elts/us-gaap-2022.xsd)
-SHA256 is`e8c6b324f1b6f463eddee9d21f9e3daf13103165e8cc3ee107b4cec4d38f9693`.
+SHA256 is `e8c6b324f1b6f463eddee9d21f9e3daf13103165e8cc3ee107b4cec4d38f9693`.
 [2025 documentation](https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-doc-2025.xml)
 defines parent equity excluding NCI and temporary equity, inclusive permanent
 equity excluding temporary equity, total temporary carrying amount including
 parent and NCI, and temporary carrying amount attributable to parent.
 The other reviewed years retain those inclusion boundaries.
 
-`MinorityInterest` expressly excludes temporary equity in2023–2026. Earlier
+`MinorityInterest` expressly excludes temporary equity in 2023–2026. Earlier
 wording does not state that exclusion, so the older namespace requires a
 source-reported inclusive permanent-equity subtotal and its relationship to the
 NCI observation. `NonredeemableNoncontrollingInterest` and `MinorityInterest`
@@ -1080,3 +1080,20 @@ missing precision, unknown frontier, untagged monetary cell, overlapping scope,
 wrong identity or conflicting observation refuses. Source absence is recorded
 without constructing a zero observation. Material residuals retain the existing
 reported half-unit precision gate.
+
+
+Primary statement roles need not contain the literal word “consolidated”. The
+selector combines statement-role classification, presentation descendants,
+unique visible tables, current-period anchors and issuer/namespace/unit/scope
+checks. Explicit parent, separate, standalone, company-only, registrant-only and
+unconsolidated roles refuse, as do notes, details and parentheticals. Missing
+dimensions alone does not establish a complete primary statement. Revenue
+completeness uses the same gross-profit and operating-income relationships for
+both the 2003 and Calculation 1.1 summation-item arcroles.
+
+Retained execution qualification for #613 preserves the original certificate
+and #602 qualification. It separately pins the union of their execution sources
+and new dependencies, after reproducing the 500 retained decisions and four
+historical statement envelopes. Old signing policies decode only within the
+qualified manifest/revision/profile context; new publication still requires the
+installed annual profile.

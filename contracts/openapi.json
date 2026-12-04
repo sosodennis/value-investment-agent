@@ -16311,6 +16311,395 @@
         "title": "StatementEditionV2",
         "type": "object"
       },
+      "StatementEquityEquationV1": {
+        "additionalProperties": false,
+        "properties": {
+          "check_id": {
+            "title": "Check Id",
+            "type": "string"
+          },
+          "terms": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            "minItems": 2,
+            "title": "Terms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "check_id",
+          "terms"
+        ],
+        "title": "StatementEquityEquationV1",
+        "type": "object"
+      },
+      "StatementEquityObservationV1": {
+        "additionalProperties": false,
+        "properties": {
+          "concept": {
+            "title": "Concept",
+            "type": "string"
+          },
+          "context_id": {
+            "title": "Context Id",
+            "type": "string"
+          },
+          "decimals": {
+            "title": "Decimals",
+            "type": "string"
+          },
+          "document_hashes": {
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Document Hashes",
+            "type": "array"
+          },
+          "element_paths": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Element Paths",
+            "type": "array"
+          },
+          "instant": {
+            "format": "date",
+            "title": "Instant",
+            "type": "string"
+          },
+          "namespace": {
+            "title": "Namespace",
+            "type": "string"
+          },
+          "observation_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Observation Digest",
+            "type": "string"
+          },
+          "unit": {
+            "const": "iso4217:USD",
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "pattern": "^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "observation_digest",
+          "concept",
+          "namespace",
+          "context_id",
+          "instant",
+          "unit",
+          "value",
+          "decimals",
+          "element_paths",
+          "document_hashes"
+        ],
+        "title": "StatementEquityObservationV1",
+        "type": "object"
+      },
+      "StatementEquityProvedV1": {
+        "additionalProperties": false,
+        "properties": {
+          "absent_reported_scopes": {
+            "items": {
+              "enum": [
+                "liabilities",
+                "parent_permanent",
+                "nci_permanent",
+                "parent_temporary",
+                "nci_temporary"
+              ],
+              "type": "string"
+            },
+            "title": "Absent Reported Scopes",
+            "type": "array"
+          },
+          "amount_column": {
+            "title": "Amount Column",
+            "type": "integer"
+          },
+          "component_census_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Component Census Digest",
+            "type": "string"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/StatementEquityTermV1"
+            },
+            "title": "Components",
+            "type": "array"
+          },
+          "corroborations": {
+            "items": {
+              "$ref": "#/components/schemas/StatementEquityEquationV1"
+            },
+            "title": "Corroborations",
+            "type": "array"
+          },
+          "covered_row_digests": {
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "title": "Covered Row Digests",
+            "type": "array"
+          },
+          "document_name": {
+            "title": "Document Name",
+            "type": "string"
+          },
+          "excluded_nil_disclosures": {
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "title": "Excluded Nil Disclosures",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/StatementEquityObservationV1"
+            },
+            "title": "Observations",
+            "type": "array"
+          },
+          "parent_equity_definition": {
+            "const": "parent-excluding-nci-and-temporary-equity",
+            "default": "parent-excluding-nci-and-temporary-equity",
+            "title": "Parent Equity Definition",
+            "type": "string"
+          },
+          "policy_version": {
+            "const": "source-equity-partition-v1",
+            "default": "source-equity-partition-v1",
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "relationship_digests": {
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "title": "Relationship Digests",
+            "type": "array"
+          },
+          "role_uri": {
+            "title": "Role Uri",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/StatementEquitySourceV1"
+          },
+          "status": {
+            "const": "proved",
+            "default": "proved",
+            "title": "Status",
+            "type": "string"
+          },
+          "table_path": {
+            "title": "Table Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "role_uri",
+          "document_name",
+          "table_path",
+          "amount_column",
+          "observations",
+          "components",
+          "corroborations",
+          "covered_row_digests",
+          "relationship_digests",
+          "excluded_nil_disclosures",
+          "absent_reported_scopes",
+          "component_census_digest"
+        ],
+        "title": "StatementEquityProvedV1",
+        "type": "object"
+      },
+      "StatementEquityRefusedV1": {
+        "additionalProperties": false,
+        "properties": {
+          "issue_codes": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Issue Codes",
+            "type": "array"
+          },
+          "policy_version": {
+            "const": "source-equity-partition-v1",
+            "default": "source-equity-partition-v1",
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/StatementEquitySourceV1"
+          },
+          "status": {
+            "const": "refused",
+            "default": "refused",
+            "title": "Status",
+            "type": "string"
+          },
+          "witness_digests": {
+            "default": [],
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "title": "Witness Digests",
+            "type": "array"
+          }
+        },
+        "required": [
+          "source",
+          "issue_codes"
+        ],
+        "title": "StatementEquityRefusedV1",
+        "type": "object"
+      },
+      "StatementEquitySourceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "accession_number": {
+            "title": "Accession Number",
+            "type": "string"
+          },
+          "available_at": {
+            "format": "date-time",
+            "title": "Available At",
+            "type": "string"
+          },
+          "cutoff_at": {
+            "format": "date-time",
+            "title": "Cutoff At",
+            "type": "string"
+          },
+          "instant": {
+            "format": "date",
+            "title": "Instant",
+            "type": "string"
+          },
+          "issuer_id": {
+            "title": "Issuer Id",
+            "type": "string"
+          },
+          "parser_input_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Parser Input Hash",
+            "type": "string"
+          },
+          "parser_report_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Parser Report Digest",
+            "type": "string"
+          },
+          "raw_content_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Raw Content Hash",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "structure_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Structure Digest"
+          },
+          "surface_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surface Digest"
+          }
+        },
+        "required": [
+          "issuer_id",
+          "accession_number",
+          "source_url",
+          "raw_content_hash",
+          "parser_input_hash",
+          "parser_report_digest",
+          "instant",
+          "cutoff_at",
+          "available_at",
+          "structure_digest",
+          "surface_digest"
+        ],
+        "title": "StatementEquitySourceV1",
+        "type": "object"
+      },
+      "StatementEquityTermV1": {
+        "additionalProperties": false,
+        "properties": {
+          "observation_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Observation Digest",
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "enum": [
+                "liabilities",
+                "parent_permanent",
+                "nci_permanent",
+                "parent_temporary",
+                "nci_temporary"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Scopes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "observation_digest",
+          "scopes"
+        ],
+        "title": "StatementEquityTermV1",
+        "type": "object"
+      },
       "StatementExistingThreadIntentV2": {
         "additionalProperties": false,
         "properties": {
@@ -16960,12 +17349,18 @@
             "type": "integer"
           },
           "profile_id": {
-            "const": "us-gaap-nonfinancial-annual-v1",
+            "enum": [
+              "us-gaap-nonfinancial-annual-v1",
+              "us-gaap-nonfinancial-annual-v2"
+            ],
             "title": "Profile Id",
             "type": "string"
           },
           "reconciliation_policy": {
-            "const": "reported-decimals-half-unit-sum-v1",
+            "enum": [
+              "reported-decimals-half-unit-sum-v1",
+              "source-equity-partition-reported-decimals-v2"
+            ],
             "title": "Reconciliation Policy",
             "type": "string"
           },
@@ -17170,6 +17565,31 @@
             ],
             "title": "Difference"
           },
+          "equity_evidence": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "proved": "#/components/schemas/StatementEquityProvedV1",
+                    "refused": "#/components/schemas/StatementEquityRefusedV1"
+                  },
+                  "propertyName": "status"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/StatementEquityProvedV1"
+                  },
+                  {
+                    "$ref": "#/components/schemas/StatementEquityRefusedV1"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equity Evidence"
+          },
           "expression": {
             "title": "Expression",
             "type": "string"
@@ -17194,7 +17614,10 @@
             "type": "string"
           },
           "policy_version": {
-            "const": "reported-decimals-half-unit-sum-v1",
+            "enum": [
+              "reported-decimals-half-unit-sum-v1",
+              "source-equity-partition-reported-decimals-v2"
+            ],
             "title": "Policy Version",
             "type": "string"
           },

@@ -17,7 +17,12 @@ from .statement_profiles import statement_row_definitions
 from .xbrl_statement_structure import XbrlFactOccurrenceV1, XbrlStatementStructureV1
 
 _PRESENTATION = "http://www.xbrl.org/2003/arcrole/parent-child"
-_CALCULATION = "http://www.xbrl.org/2003/arcrole/summation-item"
+_CALCULATION = frozenset(
+    {
+        "http://www.xbrl.org/2003/arcrole/summation-item",
+        "https://xbrl.org/2023/arcrole/summation-item",
+    }
+)
 _GAAP = re.compile(r"http://(?:fasb\.org|xbrl\.us)/us-gaap/20[0-9]{2}(?:-01-31)?")
 _STATEMENTS = {
     "income_statement": (
@@ -132,8 +137,6 @@ def primary_statement_table(
     namespace: str,
     statement: str,
     current_period: tuple[date, date],
-    *,
-    require_consolidated_title: bool = True,
 ) -> tuple[str, str, str, set[str]] | None:
     root, anchors = _STATEMENTS[statement]
     choices: dict[tuple[str, str, str], set[str]] = {}
@@ -141,7 +144,10 @@ def primary_statement_table(
         definitions = " ".join(role.definitions).lower()
         if (
             "statement" not in definitions
-            or (require_consolidated_title and "consolidated" not in definitions)
+            or re.search(
+                r"\b(parent|separate|standalone|unconsolidated)\b|\b(company|registrant)[ -]only\b",
+                definitions,
+            )
             or any(
                 word in definitions
                 for word in ("detail", "parenthetical", "schedule", "note")
@@ -189,7 +195,7 @@ def _total_revenue_proven(
     calculation = tuple(
         edge
         for edge in structure.relationships
-        if edge.arcrole == _CALCULATION and edge.role_uri == role
+        if edge.arcrole in _CALCULATION and edge.role_uri == role
     )
     gross = tuple(
         edge for edge in calculation if edge.from_concept == "us-gaap:GrossProfit"
