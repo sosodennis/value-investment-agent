@@ -351,7 +351,7 @@ def _verify_statement_release_membership(
                 "STATEMENT_RELEASE_VALIDATION_UNAVAILABLE",
                 "available statement original requires passing strict validation",
             )
-        require_registered_primary_statement_scope(validation.original)
+        require_registered_primary_statement_scope(validation.original, structural=True)
         classification = reproduce_statement_issuer_classification(
             request=IssuerClassificationRequestV1(
                 issuer_id=request.cik,
@@ -407,7 +407,9 @@ def _verify_statement_release_membership(
                 }
             )
         )
-        scope = primary_statement_scope_evidence(validation.original, "revenue")
+        scope = primary_statement_scope_evidence(
+            validation.original, "revenue", structural=True
+        )
         assert scope is not None
         period = tuple(
             (start, end)
@@ -483,6 +485,7 @@ def _verify_statement_release_membership(
                     validation.original,
                     evidence.fact.normalized_field,
                     evidence.fact.concept,
+                    structural=True,
                 )
             ):
                 raise DataReleaseError(

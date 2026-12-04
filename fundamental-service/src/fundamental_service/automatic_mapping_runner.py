@@ -252,6 +252,10 @@ def approve_mapping_batch(
             original=request.original,
             observed_only=True,
             input_digests=evidence_checks.identities,
+            statement_profile=request.statement_profile
+            if isinstance(request, StatementMappingBatchRequestV1)
+            and request.original.report.statement_structure is not None
+            else None,
         )
         if not proposals:
             roles.append(
@@ -275,6 +279,12 @@ def approve_mapping_batch(
                     "evidence_refs": request.evidence_refs,
                     "security_identity": request.security_identity,
                     "proposal": proposal,
+                    **(
+                        {"statement_profile": request.statement_profile}
+                        if isinstance(request, StatementMappingBatchRequestV1)
+                        and request.original.report.statement_structure is not None
+                        else {}
+                    ),
                 },
                 context=evidence_checks.originals,
             )

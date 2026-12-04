@@ -97,6 +97,9 @@ def verify_statement_mapping_outcomes(
                 original=original,
                 observed_only=True,
                 input_digests=checks.identities,
+                statement_profile=request.statement_profile
+                if original.report.statement_structure is not None
+                else None,
             )
             outcomes = role.proposal_decisions()
             if not proposals:
@@ -127,6 +130,11 @@ def verify_statement_mapping_outcomes(
                         "evidence_refs": request.evidence_refs,
                         "security_identity": request.security_identity,
                         "proposal": proposal,
+                        **(
+                            {"statement_profile": request.statement_profile}
+                            if original.report.statement_structure is not None
+                            else {}
+                        ),
                     },
                     context=checks.originals,
                 )

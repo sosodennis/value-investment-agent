@@ -189,7 +189,7 @@ def extract_statement_structure(
             or e.get("hidden") is not None
             or "display:none" in "".join(e.get("style", "").lower().split())
             or "visibility:hidden" in "".join(e.get("style", "").lower().split())
-            for e in ancestors
+            for e in (fact, *ancestors)
         )
         occurrences.append(
             XbrlFactOccurrenceV1(

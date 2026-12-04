@@ -197,6 +197,22 @@ def _total_revenue_proven(
         for edge in gross
     ):
         return False
+    # Every positive path into operating profit must resolve through the selected
+    # revenue or gross-profit subtotal. An extra revenue below gross profit still
+    # contributes to operating revenue, including when its reported amount is zero.
+    operating = tuple(
+        edge
+        for edge in calculation
+        if edge.from_concept == "us-gaap:OperatingIncomeLoss"
+    )
+    if any(
+        edge.weight is None
+        or (edge.weight > 0 and edge.to_concept != "us-gaap:GrossProfit")
+        for edge in operating
+    ):
+        return False
+    if not any(edge.weight is not None and edge.weight < 0 for edge in operating):
+        return False
     if not any(
         edge.from_concept == "us-gaap:OperatingIncomeLoss"
         and edge.to_concept == "us-gaap:GrossProfit"
@@ -204,28 +220,24 @@ def _total_revenue_proven(
         for edge in calculation
     ):
         return False
-    gross_rows = {
+    operating_rows = {
         item.row_index
         for item in occurrences
-        if item.concept == "us-gaap:GrossProfit" and item.row_index is not None
+        if item.concept == "us-gaap:OperatingIncomeLoss" and item.row_index is not None
     }
-    if len(gross_rows) != 1:
+    if len(operating_rows) != 1:
         return False
-    gross_row = next(iter(gross_rows))
+    operating_row = next(iter(operating_rows))
     semantics = {item.concept: item for item in structure.concepts}
     for occurrence in occurrences:
         if (
             occurrence.row_index is None
-            or occurrence.row_index >= gross_row
-            or occurrence.concept == concept
+            or occurrence.row_index >= operating_row
+            or occurrence.concept in {concept, "us-gaap:GrossProfit"}
         ):
             continue
         metadata = semantics.get(occurrence.concept)
-        if (
-            metadata is not None
-            and metadata.is_monetary
-            and metadata.balance == "credit"
-        ):
+        if metadata is None or metadata.is_monetary and metadata.balance != "debit":
             return False
     return True
 
@@ -259,6 +271,17 @@ def select_primary_statement_scope(
         or structure.parser_input_hash != original.source.parser_input_hash
         or {occurrence.fact_digest for occurrence in structure.occurrences}
         != set(facts)
+        or any(
+            (
+                edge.from_concept.startswith("us-gaap:")
+                and edge.from_namespace != namespace
+            )
+            or (
+                edge.to_concept.startswith("us-gaap:")
+                and edge.to_namespace != namespace
+            )
+            for edge in structure.relationships
+        )
     )
     table_choices: dict[str, tuple[str, str, str, set[str]] | None] = {}
     if not invalid:

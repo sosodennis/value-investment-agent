@@ -78,7 +78,12 @@ from .serialization import sha256_digest
 from .sec_rebuild import parsed_facts_to_candidates
 from .snapshots import SnapshotError
 from .standard_accounting_representations import standard_accounting_representation
-from .statement_profiles import statement_row_definitions
+from .statement_profiles import (
+    statement_row_definitions,
+    annual_statement_profile,
+    statement_executable_digest,
+)
+from .statement_contracts import StatementProfileV1
 
 AUTOMATIC_MAPPING_INPUT_ROLE = "automatic-mapping-input-v1"
 AutomaticMappingPolicyVersion = Literal[
@@ -332,6 +337,22 @@ class AutomaticMappingRequestV1(AutomaticMappingSourceV1):
         "fundamental.automatic-mapping-input.v1"
     )
     proposal: CanonicalMappingV1
+    statement_profile: StatementProfileV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def installed_statement_purpose(self) -> AutomaticMappingRequestV1:
+        if self.statement_profile is not None and (
+            self.statement_profile
+            != annual_statement_profile(executable_digest=statement_executable_digest())
+            or self.proposal.normalized_field
+            not in {row.row_id for row in self.statement_profile.rows}
+        ):
+            raise ValueError(
+                "statement mapping requires the installed profile and declared row"
+            )
+        return self
 
 
 def automatic_mapping_proposal(
@@ -339,6 +360,7 @@ def automatic_mapping_proposal(
     *,
     mapping_version: str,
     original: OriginalIssuerEvidenceV1 | None = None,
+    statement_profile: StatementProfileV1 | None = None,
 ) -> CanonicalMappingV1 | None:
     """Create only proposals supported by the service's executable rule table."""
     rule = _RULES.get(normalized_field)
@@ -411,9 +433,18 @@ def automatic_mapping_proposal(
     if normalized_field == "depreciation_and_amortization" and original is not None:
         concept = registered_depreciation_concept(original)
     if normalized_field == "revenue" and original is not None:
-        concept = registered_revenue_concept(original) or concept
+        concept = (
+            registered_primary_concept(original, normalized_field, structural=True)
+            if statement_profile is not None
+            else registered_revenue_concept(original)
+        ) or concept
     if normalized_field in CASH_STATEMENT_ROLES and original is not None:
-        concept = registered_primary_concept(original, normalized_field) or concept
+        concept = (
+            registered_primary_concept(
+                original, normalized_field, structural=statement_profile is not None
+            )
+            or concept
+        )
     payload = {
         "contract_version": "fundamental.v1",
         "source_concept": concept,
@@ -434,10 +465,14 @@ def automatic_mapping_proposals(
     original: OriginalIssuerEvidenceV1,
     observed_only: bool = False,
     input_digests: MappingInputDigests | None = None,
+    statement_profile: StatementProfileV1 | None = None,
 ) -> tuple[CanonicalMappingV1, ...]:
     """Expose declared alternatives for review without approving observations."""
     primary = automatic_mapping_proposal(
-        normalized_field, mapping_version=mapping_version, original=original
+        normalized_field,
+        mapping_version=mapping_version,
+        original=original,
+        statement_profile=statement_profile,
     )
     if primary is None:
         return ()
@@ -449,7 +484,10 @@ def automatic_mapping_proposals(
     )
     if (
         normalized_field in CASH_STATEMENT_ROLES
-        and registered_primary_concept(original, normalized_field) is not None
+        and registered_primary_concept(
+            original, normalized_field, structural=statement_profile is not None
+        )
+        is not None
     ):
         concepts = (primary.source_concept,)
     representation = standard_accounting_representation(
@@ -709,7 +747,8 @@ def _evaluate_automatic_mapping(
     original, proposal = request.original, request.proposal
     rule = _RULES.get(proposal.normalized_field)
     structured_statement = (
-        original.report.statement_structure is not None
+        request.statement_profile is not None
+        and original.report.statement_structure is not None
         and proposal.normalized_field
         in {row.row_id for row in statement_row_definitions()}
     )
@@ -791,11 +830,11 @@ def _evaluate_automatic_mapping(
     classified_instants: set[date] = set()
     if structured_statement:
         primary = select_primary_statement_observations(
-            original, proposal.normalized_field
+            original, proposal.normalized_field, structural=True
         )
         reasons.update(primary.reason_codes)
         expected_concept = registered_primary_concept(
-            original, proposal.normalized_field
+            original, proposal.normalized_field, structural=True
         )
         if expected_concept is not None and expected_concept != proposal.source_concept:
             reasons.add("MAPPING_STATEMENT_ROW_CONCEPT_MISMATCH")
@@ -1162,7 +1201,9 @@ def _evaluate_automatic_mapping(
         rejected_observations=tuple(rejected),
         mapping=mapping,
         primary_statement_scope=primary_statement_scope_evidence(
-            original, proposal.normalized_field
+            original,
+            proposal.normalized_field,
+            structural=request.statement_profile is not None,
         ),
     )
 

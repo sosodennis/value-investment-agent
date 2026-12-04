@@ -263,7 +263,10 @@ def build_statement_release(
                     snapshot_manifest_digest=snapshot.manifest_digest,
                     mapping_evidence_refs=(batch_ref, *fact_review.evidence_refs),
                     cash_basis=statement_cash_basis(
-                        validation.original, fact.normalized_field, fact.concept
+                        validation.original,
+                        fact.normalized_field,
+                        fact.concept,
+                        structural=True,
                     ),
                 )
             )
@@ -288,7 +291,9 @@ def build_statement_release(
                 fact_ids=tuple(sorted(result.canonical_fact_ids)),
             )
         )
-        primary_scope = primary_statement_scope_evidence(validation.original, "revenue")
+        primary_scope = primary_statement_scope_evidence(
+            validation.original, "revenue", structural=True
+        )
         if (
             primary_scope is not None
             and primary_scope.category is not None

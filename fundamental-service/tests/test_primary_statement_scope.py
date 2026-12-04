@@ -6,6 +6,7 @@ from fundamental_service.registered_statement_rows import (
     select_primary_statement_observations,
 )
 from fundamental_service.serialization import sha256_digest
+from fundamental_service.primary_statement_scope import select_primary_statement_scope
 from fundamental_service.xbrl_statement_structure import (
     XbrlFactOccurrenceV1,
     XbrlStatementConceptV1,
@@ -14,6 +15,11 @@ from fundamental_service.xbrl_statement_structure import (
     XbrlStatementStructureV1,
 )
 from test_automatic_mapping import case
+from test_automatic_mapping import evaluate
+from fundamental_service.statement_profiles import (
+    annual_statement_profile,
+    statement_executable_digest,
+)
 
 PRESENTATION = "http://www.xbrl.org/2003/arcrole/parent-child"
 CALCULATION = "http://www.xbrl.org/2003/arcrole/summation-item"
@@ -164,14 +170,14 @@ def test_unregistered_original_selects_total_revenue_with_combined_primary_evide
     tmp_path,
 ):
     original = structured_original(tmp_path)
-    result = select_primary_statement_observations(original, "revenue")
+    result = select_primary_statement_observations(original, "revenue", structural=True)
     assert [f.value for f in result.selected] == ["140"], result.reason_codes
     assert not result.reason_codes
 
 
 def test_partial_contract_revenue_refuses_even_when_other_revenue_is_zero(tmp_path):
     original = structured_original(tmp_path, partial=True)
-    result = select_primary_statement_observations(original, "revenue")
+    result = select_primary_statement_observations(original, "revenue", structural=True)
     assert not result.selected
     assert "MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN" in result.reason_codes
 
@@ -180,7 +186,7 @@ def test_primary_label_and_dimensionless_facts_without_graph_do_not_establish_to
     tmp_path,
 ):
     original = structured_original(tmp_path, graph=False)
-    result = select_primary_statement_observations(original, "revenue")
+    result = select_primary_statement_observations(original, "revenue", structural=True)
     assert not result.selected
     assert "MAPPING_PRIMARY_STATEMENT_UNPROVEN" in result.reason_codes
 
@@ -193,10 +199,165 @@ def test_context_names_and_table_order_are_generated_provenance_not_policy_input
         tmp_path / "second", context_suffix="-changed", table_index=7
     )
     selections = [
-        select_primary_statement_observations(o, "revenue") for o in (first, second)
+        select_primary_statement_observations(o, "revenue", structural=True)
+        for o in (first, second)
     ]
     assert [[f.value for f in result.selected] for result in selections] == [
         ["140"],
         ["140"],
     ]
     assert selections[0].selected[0].context_id != selections[1].selected[0].context_id
+
+
+def test_other_operating_revenue_after_gross_profit_cannot_be_ignored(tmp_path):
+    original = structured_original(tmp_path, partial=True)
+    structure = original.report.statement_structure
+    extra = "example:OtherOperatingRevenue"
+    structure = structure.model_copy(
+        update={
+            "relationships": tuple(
+                edge.model_copy(update={"from_concept": "us-gaap:OperatingIncomeLoss"})
+                if edge.arcrole == CALCULATION and edge.to_concept == extra
+                else edge
+                for edge in structure.relationships
+            ),
+        }
+    )
+    changed = original.model_copy(
+        update={
+            "report": original.report.model_copy(
+                update={"statement_structure": structure}
+            )
+        }
+    )
+    result = select_primary_statement_scope(changed).row("revenue")
+    assert result.category != "selected"
+    assert "MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN" in result.reason_codes
+
+
+def test_lexical_standard_names_in_foreign_namespaces_do_not_authorize_selection(
+    tmp_path,
+):
+    original = structured_original(tmp_path)
+    structure = original.report.statement_structure
+    structure = structure.model_copy(
+        update={
+            "relationships": tuple(
+                edge.model_copy(
+                    update={
+                        "from_namespace": edge.from_namespace
+                        if edge.from_concept == "us-gaap:IncomeStatementAbstract"
+                        else "https://example.org/foreign",
+                        "to_namespace": "https://example.org/foreign",
+                    }
+                )
+                for edge in structure.relationships
+            )
+        }
+    )
+    changed = original.model_copy(
+        update={
+            "report": original.report.model_copy(
+                update={"statement_structure": structure}
+            )
+        }
+    )
+    assert select_primary_statement_scope(changed).row("revenue").category != "selected"
+
+
+def test_unclassified_other_revenue_without_calculation_edges_is_not_silent_absence(
+    tmp_path,
+):
+    original = structured_original(tmp_path, partial=True)
+    structure = original.report.statement_structure
+    extra = "example:OtherOperatingRevenue"
+    structure = structure.model_copy(
+        update={
+            "relationships": tuple(
+                edge
+                for edge in structure.relationships
+                if not (edge.arcrole == CALCULATION and edge.to_concept == extra)
+            ),
+            "concepts": tuple(
+                concept.model_copy(update={"balance": None})
+                if concept.concept == extra
+                else concept
+                for concept in structure.concepts
+            ),
+            "occurrences": tuple(
+                occurrence.model_copy(
+                    update={
+                        "row_index": next(
+                            item.row_index
+                            for item in structure.occurrences
+                            if item.concept == "us-gaap:OperatingIncomeLoss"
+                        )
+                        - 1
+                    }
+                )
+                if occurrence.concept == extra
+                else occurrence
+                for occurrence in structure.occurrences
+            ),
+        }
+    )
+    changed = original.model_copy(
+        update={
+            "report": original.report.model_copy(
+                update={"statement_structure": structure}
+            )
+        }
+    )
+    assert select_primary_statement_scope(changed).row("revenue").category != "selected"
+
+
+def test_generic_mapping_keeps_its_policy_when_parser_adds_nonannual_structure(
+    tmp_path,
+):
+    request, store, *_ = case(tmp_path)
+    original = request.original
+    occurrences = tuple(
+        XbrlFactOccurrenceV1(
+            fact_digest=sha256_digest(fact),
+            concept=fact.concept,
+            context_id=fact.context_id,
+            document_name="issuer.xml",
+            document_hash=original.source.parser_input_hash,
+            element_path=f"/xbrl/fact[{index + 1}]",
+            element_id=None,
+            table_path=None,
+            row_path=None,
+            table_index=None,
+            row_index=None,
+            row_text="",
+            hidden=False,
+        )
+        for index, fact in enumerate(original.report.facts)
+    )
+    structure = XbrlStatementStructureV1(
+        parser_input_hash=original.source.parser_input_hash,
+        relationships=(),
+        roles=(),
+        concepts=(),
+        occurrences=occurrences,
+    )
+    structured = evaluate_original_issuer(
+        original.report.model_copy(update={"statement_structure": structure}),
+        source=original.source,
+        decision_at=original.decision_at,
+    )
+    legacy = evaluate(request.model_copy(update={"original": structured}), store)
+    annual = evaluate(
+        request.model_copy(
+            update={
+                "original": structured,
+                "statement_profile": annual_statement_profile(
+                    executable_digest=statement_executable_digest()
+                ),
+            }
+        ),
+        store,
+    )
+    assert legacy.status == "approved", legacy.reason_codes
+    assert annual.status == "abstain"
+    assert "MAPPING_PRIMARY_STATEMENT_UNPROVEN" in annual.reason_codes
