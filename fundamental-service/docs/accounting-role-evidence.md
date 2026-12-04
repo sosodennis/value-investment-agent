@@ -1075,7 +1075,12 @@ source placement must also support that inclusion.
 
 `CommitmentsAndContingencies` is a balance-sheet caption. Only an explicit nil
 source fact and a corresponding primary disclosure row with no monetary amount
-can be excluded as non-additive. It remains null. A blank ordinary component,
+can be excluded as non-additive. It remains null. A visible primary caption
+with an explicit reported numeric zero retains its exact observation in
+`reported_zero_disclosures`, separately from nil captions and equity summands.
+All same-instant candidates must agree at zero, pass source identity/precision
+checks and lie in the current amount column between assets and the grand total.
+This witness adds no rounding allowance to the equity partition. A blank ordinary component,
 missing precision, unknown frontier, untagged monetary cell, overlapping scope,
 wrong identity or conflicting observation refuses. Source absence is recorded
 without constructing a zero observation. Material residuals retain the existing

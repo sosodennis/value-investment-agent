@@ -7096,6 +7096,8 @@ export interface components {
             policy_version: "source-equity-partition-v1";
             /** Relationship Digests */
             relationship_digests: string[];
+            /** Reported Zero Disclosures */
+            reported_zero_disclosures?: string[];
             /** Role Uri */
             role_uri: string;
             source: components["schemas"]["StatementEquitySourceV1"];

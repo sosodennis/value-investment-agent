@@ -374,6 +374,9 @@ class StatementEquityProvedV1(StatementTransportModel):
     covered_row_digests: tuple[Digest, ...]
     relationship_digests: tuple[Digest, ...]
     excluded_nil_disclosures: tuple[Digest, ...]
+    reported_zero_disclosures: tuple[Digest, ...] = Field(
+        default_factory=tuple, exclude_if=lambda value: not value
+    )
     absent_reported_scopes: tuple[EquityScope, ...]
     component_census_digest: Digest
 
@@ -400,6 +403,19 @@ class StatementEquityProvedV1(StatementTransportModel):
         refs = {term.observation_digest for term in self.components} | {
             digest for equation in self.corroborations for digest, _ in equation.terms
         }
+        if (
+            len(set(self.reported_zero_disclosures))
+            != len(self.reported_zero_disclosures)
+            or set(self.reported_zero_disclosures)
+            & (refs | set(self.excluded_nil_disclosures))
+            or any(
+                digest not in observations
+                or observations[digest].concept != "us-gaap:CommitmentsAndContingencies"
+                or Decimal(observations[digest].value) != 0
+                for digest in self.reported_zero_disclosures
+            )
+        ):
+            raise ValueError("STATEMENT_EQUITY_ZERO_DISCLOSURE_MISMATCH")
         if not refs <= set(observations) or any(
             item.instant != self.source.instant or not Decimal(item.value).is_finite()
             for item in self.observations

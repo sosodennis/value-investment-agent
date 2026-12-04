@@ -48,18 +48,24 @@ D = "us-gaap:CommitmentsAndContingencies"
 
 
 def original_for(
-    tmp_path, *, inclusive=False, parent_only=False, mutation=None, precision="0"
+    tmp_path,
+    *,
+    inclusive=False,
+    parent_only=False,
+    mutation=None,
+    precision="0",
+    disclosure="",
 ):
     original = case(tmp_path)[0].original
     template = next(
         fact for fact in original.report.facts if fact.concept == "us-gaap:Revenues"
     ).model_copy(update={"namespace_uri": "http://fasb.org/us-gaap/2024"})
     instant = original.report_period_end
-    amounts = {A: "100", L: "40", P: "55", N: "3", T: "2", G: "100", D: ""}
+    amounts = {A: "100", L: "40", P: "55", N: "3", T: "2", G: "100", D: disclosure}
     if inclusive:
         amounts[C] = "58"
     if parent_only:
-        amounts = {A: "95", L: "40", P: "55", G: "95", D: ""}
+        amounts = {A: "95", L: "40", P: "55", G: "95", D: disclosure}
     concepts = [
         A,
         L,
@@ -147,6 +153,7 @@ def original_for(
         nils = (
             (digest,)
             if concept == D
+            and not disclosure
             and mutation != "blank_disclosure"
             or concept == T
             and mutation == "nil_component"
@@ -571,3 +578,165 @@ def test_exact_source_anchor_precision_survives_canonical_inf_representation(
     assert check.status == ("failed" if imbalance else "passed")
     if imbalance:
         assert result.quality_status == "abstain"
+
+
+@pytest.mark.parametrize(
+    "value,accepted", [("0", True), ("0.000", True), ("1", False), ("-1", False)]
+)
+def test_reported_numeric_disclosure_zero_is_retained_without_equity_scope(
+    tmp_path, value, accepted
+):
+    proof = prove(original_for(tmp_path, disclosure=value))
+    assert (proof.status == "proved") is accepted
+    if accepted:
+        assert not proof.excluded_nil_disclosures
+        assert len(proof.reported_zero_disclosures) == 1
+        witness = next(
+            item
+            for item in proof.observations
+            if item.observation_digest == proof.reported_zero_disclosures[0]
+        )
+        assert witness.concept == D and witness.value == Decimal(0)
+        assert witness.observation_digest not in {
+            term.observation_digest for term in proof.components
+        }
+    else:
+        assert proof.issue_codes == ("STATEMENT_EQUITY_NIL_DISCLOSURE_UNPROVEN",)
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    ["foreign", "unit", "dimension", "column", "conflict", "outside", "hidden"],
+)
+def test_numeric_zero_disclosure_requires_exact_primary_source_scope(
+    tmp_path, mutation
+):
+    original = original_for(tmp_path, disclosure="0")
+    structure = original.report.statement_structure
+    surface = structure.surface_evidence
+    fact = next(fact for fact in original.report.facts if fact.concept == D)
+    before = sha256_digest(fact)
+    changes = {
+        "foreign": {"namespace_uri": "https://foreign.example/gaap"},
+        "unit": {"unit": "iso4217:EUR"},
+        "dimension": {"dimensions": (("example:Axis", "example:Member"),)},
+        "conflict": {"value": "1"},
+        "column": {},
+        "outside": {},
+        "hidden": {},
+    }
+    changed = fact.model_copy(update=changes[mutation])
+    after = sha256_digest(changed)
+    facts = tuple(changed if item is fact else item for item in original.report.facts)
+    occurrences = tuple(
+        item.model_copy(update={"fact_digest": after})
+        if item.fact_digest == before
+        else item
+        for item in structure.occurrences
+    )
+    if mutation == "conflict":
+        facts = (*original.report.facts, changed)
+        occurrences = (
+            *occurrences,
+            next(item for item in structure.occurrences if item.fact_digest == before),
+        )
+    rows = tuple(
+        row.model_copy(
+            update={
+                "row_index": 999
+                if mutation == "outside"
+                and any(before in cell.fact_digests for cell in row.cells)
+                else row.row_index,
+                "cells": tuple(
+                    cell.model_copy(
+                        update={
+                            "hidden": mutation == "hidden"
+                            and before in cell.fact_digests
+                            or cell.hidden,
+                            "column_index": 99
+                            if mutation == "column" and before in cell.fact_digests
+                            else cell.column_index,
+                            "fact_digests": tuple(
+                                after if digest == before else digest
+                                for digest in cell.fact_digests
+                            )
+                            + (
+                                (before,)
+                                if mutation == "conflict"
+                                and before in cell.fact_digests
+                                else ()
+                            ),
+                        }
+                    )
+                    for cell in row.cells
+                ),
+            }
+        )
+        for row in surface.rows
+    )
+    structure = structure.model_copy(
+        update={
+            "occurrences": occurrences,
+            "surface_evidence": surface.model_copy(update={"rows": rows}),
+        }
+    )
+    original = original.model_copy(
+        update={
+            "report": original.report.model_copy(
+                update={"facts": facts, "statement_structure": structure}
+            )
+        }
+    )
+    assert prove(original).status == "refused"
+
+
+def test_equal_duplicate_reported_zero_disclosures_keep_one_source_witness(tmp_path):
+    original = original_for(tmp_path, disclosure="0")
+    structure = original.report.statement_structure
+    fact = next(fact for fact in original.report.facts if fact.concept == D)
+    duplicate = fact.model_copy(update={"context_id": fact.context_id + "-duplicate"})
+    before, after = sha256_digest(fact), sha256_digest(duplicate)
+    occurrence = next(
+        item for item in structure.occurrences if item.fact_digest == before
+    )
+    surface = structure.surface_evidence
+    rows = tuple(
+        row.model_copy(
+            update={
+                "cells": tuple(
+                    cell.model_copy(
+                        update={"fact_digests": (*cell.fact_digests, after)}
+                    )
+                    if before in cell.fact_digests
+                    else cell
+                    for cell in row.cells
+                )
+            }
+        )
+        for row in surface.rows
+    )
+    structure = structure.model_copy(
+        update={
+            "occurrences": (
+                *structure.occurrences,
+                occurrence.model_copy(
+                    update={"fact_digest": after, "context_id": duplicate.context_id}
+                ),
+            ),
+            "surface_evidence": surface.model_copy(update={"rows": rows}),
+        }
+    )
+    original = original.model_copy(
+        update={
+            "report": original.report.model_copy(
+                update={
+                    "facts": (*original.report.facts, duplicate),
+                    "statement_structure": structure,
+                }
+            )
+        }
+    )
+    proof = prove(original)
+    assert proof.status == "proved"
+    assert len(proof.reported_zero_disclosures) == 1
+    assert proof.reported_zero_disclosures[0] in {before, after}

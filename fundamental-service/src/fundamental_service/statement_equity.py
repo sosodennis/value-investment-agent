@@ -258,6 +258,7 @@ def prove_balance_sheet_equity(
             observation(concept)
         components: list[StatementEquityTermV1] = []
         excluded: list[str] = []
+        reported_zero_disclosures: list[str] = []
         corroborations: list[StatementEquityEquationV1] = []
 
         def expand(concept: str, path: frozenset[str] = frozenset()) -> None:
@@ -269,6 +270,36 @@ def prove_balance_sheet_equity(
                     for digest, fact in facts.items()
                     if fact.concept == concept and fact.instant == instant
                 ]
+                if matches and all(digest not in nils for digest in matches):
+                    if any(
+                        digest not in cells
+                        or digest not in {item.fact_digest for item in occurrences}
+                        or cells[digest][1].hidden
+                        or cells[digest][1].nested_table
+                        or not (
+                            cells[selected[_ASSETS].observation_digest][0].row_index
+                            < cells[digest][0].row_index
+                            < cells[selected[_TOTAL].observation_digest][0].row_index
+                        )
+                        or primary_monetary_fact_issue(
+                            facts[digest], original, namespace
+                        )
+                        is not None
+                        or cells[digest][1].column_index + cells[digest][1].colspan
+                        != cells[selected[_ASSETS].observation_digest][1].column_index
+                        + cells[selected[_ASSETS].observation_digest][1].colspan
+                        for digest in matches
+                    ):
+                        raise _Unproved(
+                            "STATEMENT_EQUITY_NIL_DISCLOSURE_UNPROVEN", *matches
+                        )
+                    item = observation(concept)
+                    if item.value != 0:
+                        raise _Unproved(
+                            "STATEMENT_EQUITY_NIL_DISCLOSURE_UNPROVEN", *matches
+                        )
+                    reported_zero_disclosures.append(item.observation_digest)
+                    return
                 hidden_nil_note = any(
                     row.cells
                     and re.fullmatch(
@@ -459,7 +490,7 @@ def prove_balance_sheet_equity(
                         issue = primary_monetary_fact_issue(
                             fact, original, fact.namespace_uri
                         )
-                    if digest not in excluded and (
+                    if digest not in {*excluded, *reported_zero_disclosures} and (
                         fact.concept not in component_nodes | set(selected) | {_TOTAL}
                         or fact.concept not in presented_full
                         or issue is not None
@@ -548,6 +579,7 @@ def prove_balance_sheet_equity(
                 sorted(sha256_digest(edge) for edge in (*edges, *presentation_edges))
             ),
             excluded_nil_disclosures=tuple(sorted(excluded)),
+            reported_zero_disclosures=tuple(sorted(reported_zero_disclosures)),
             absent_reported_scopes=absent,
             component_census_digest=sha256_digest(census),
         )

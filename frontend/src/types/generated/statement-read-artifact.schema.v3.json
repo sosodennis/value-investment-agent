@@ -7228,6 +7228,14 @@
           "title": "Relationship Digests",
           "type": "array"
         },
+        "reported_zero_disclosures": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Reported Zero Disclosures",
+          "type": "array"
+        },
         "role_uri": {
           "title": "Role Uri",
           "type": "string"

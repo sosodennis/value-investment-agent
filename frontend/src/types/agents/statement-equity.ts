@@ -1,5 +1,5 @@
 import type { components } from '@/types/generated/api-contract';
-import { object, text, integer, nullValue, literal, union, array, decimal, digest, date, timestamp, type Parser } from './fundamental-parser-primitives';
+import { object, text, integer, nullValue, optional, literal, union, array, decimal, digest, date, timestamp, type Parser } from './fundamental-parser-primitives';
 
 type Contracts = components['schemas'];
 const scope = literal('liabilities', 'parent_permanent', 'nci_permanent', 'parent_temporary', 'nci_temporary');
@@ -55,6 +55,7 @@ const proved = object<Contracts['StatementEquityProvedV1']>({
     covered_row_digests: array(digest),
     relationship_digests: array(digest),
     excluded_nil_disclosures: array(digest),
+    reported_zero_disclosures: optional(array(digest)),
     absent_reported_scopes: array(scope),
     component_census_digest: digest,
 });

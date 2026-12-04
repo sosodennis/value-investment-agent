@@ -61,7 +61,11 @@ def verify_case(result: dict, expected: dict) -> dict:
         raise ValueError("duplicate source observations")
     checked = []
     for role, witness in expected["facts"].items():
-        if witness.get("disclosure_status") != "reported_numeric":
+        numeric_zero = (
+            witness.get("disclosure_status")
+            == "reported_numeric_zero_from_original_fixed_zero_transform"
+        )
+        if witness.get("disclosure_status") != "reported_numeric" and not numeric_zero:
             continue
         matches = [
             item for item in observations if item["concept"] == witness["concept_qname"]
@@ -69,6 +73,15 @@ def verify_case(result: dict, expected: dict) -> dict:
         if len(matches) != 1:
             raise ValueError("required component is missing or ambiguous: " + role)
         actual = matches[0]
+        if numeric_zero and (
+            Decimal(actual["value"]) != 0
+            or actual["observation_digest"]
+            not in proof.get("reported_zero_disclosures", [])
+            or actual["observation_digest"] in proof["excluded_nil_disclosures"]
+            or actual["observation_digest"]
+            in {term["observation_digest"] for term in proof["components"]}
+        ):
+            raise ValueError("reported-zero disclosure identity differs: " + role)
         if (
             actual["namespace"] != witness["concept_namespace"]
             or actual["instant"] != witness["instant"]

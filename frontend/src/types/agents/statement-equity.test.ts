@@ -32,3 +32,17 @@ describe('source equity evidence boundary', () => {
         expect(() => parse(raw)).toThrow(TypeError);
     });
 });
+
+
+it('retains an explicitly reported zero witness separately from nil and equity terms', () => {
+    const raw = structuredClone(sourceProof);
+    const reported = { ...raw.observations[0], concept: 'us-gaap:CommitmentsAndContingencies', value: '0', observation_digest: 'e'.repeat(64) };
+    raw.observations.push(reported);
+    Reflect.set(raw, 'reported_zero_disclosures', [reported.observation_digest]);
+    const parsed = parse(raw);
+    expect(parsed.status).toBe('proved');
+    if (parsed.status !== 'proved') throw new Error('Expected proved evidence');
+    expect(parsed.reported_zero_disclosures).toEqual([reported.observation_digest]);
+    expect(parsed.excluded_nil_disclosures).toEqual(sourceProof.excluded_nil_disclosures);
+    expect(parsed.components).toEqual(sourceProof.components);
+});

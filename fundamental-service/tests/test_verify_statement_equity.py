@@ -138,3 +138,38 @@ def test_every_required_balance_check_must_be_present_and_successful(tmp_path, f
         proof["corroborations"].append({"check_id": "required_subtotal", "terms": []})
     with pytest.raises(ValueError):
         verifier.verify_results({"one": result}, {"one": expected})
+
+
+@pytest.mark.parametrize("mutation", [None, "missing_witness", "wrong_value"])
+def test_explicit_zero_caption_is_a_required_independent_source_witness(
+    tmp_path, mutation
+):
+    result, expected = case(tmp_path)
+    proof = result["response"]["statements"]["reconciliations"][0]["equity_evidence"]
+    witness = deepcopy(proof["observations"][0])
+    witness.update(
+        concept="us-gaap:CommitmentsAndContingencies",
+        value="0",
+        observation_digest="a" * 64,
+    )
+    proof["observations"].append(witness)
+    proof["reported_zero_disclosures"] = [witness["observation_digest"]]
+    expected["facts"]["commitments_disclosure"] = {
+        **expected["facts"]["assets"],
+        "concept_qname": witness["concept"],
+        "context_id": witness["context_id"],
+        "value_usd": "0",
+        "disclosure_status": "reported_numeric_zero_from_original_fixed_zero_transform",
+    }
+    if mutation == "missing_witness":
+        del proof["reported_zero_disclosures"]
+    elif mutation == "wrong_value":
+        witness["value"] = "1"
+    if mutation is None:
+        assert (
+            "commitments_disclosure"
+            in verifier.verify_case(result, expected)["checked_roles"]
+        )
+    else:
+        with pytest.raises(ValueError):
+            verifier.verify_case(result, expected)
