@@ -47,7 +47,7 @@ def build_statement_router(
         response_model=StatementArtifactResponseV2,
         responses={
             code: {"model": AnnualStatementReadErrorResponse}
-            for code in (404, 408, 429, 502, 503)
+            for code in (404, 408, 422, 429, 502, 503)
         },
     )
     async def read(
@@ -73,7 +73,7 @@ def build_statement_router(
         except FundamentalServiceFailure as error:
             raise HTTPException(
                 status_code=error.status_code
-                if error.status_code in {404, 408, 429, 503}
+                if error.status_code in {404, 408, 422, 429, 503}
                 else 502,
                 detail=AnnualStatementReadFailure(
                     code=error.code,

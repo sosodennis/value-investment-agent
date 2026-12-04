@@ -51,6 +51,10 @@ from src.shared.artifacts.health_metric_contracts import (
     HealthMetricsV1,
     HealthReadRequestV1,
 )
+from src.shared.artifacts.peer_comparison_contracts import (
+    PeerComparisonV1,
+    PeerReadRequestV1,
+)
 from src.shared.artifacts.segment_analysis_contracts import (
     SegmentAnalysisV1,
     SegmentReadRequestV1,
@@ -75,6 +79,7 @@ _OPERATION_PATHS: dict[FundamentalOperation, str] = {
     "read_fiscal_statements": "/v1/data/fiscal-statements",
     "read_health_metrics": "/v1/data/health-metrics",
     "read_segment_analysis": "/v1/data/segment-analysis",
+    "read_peer_comparison": "/v1/data/peer-comparisons",
     "read_active_release": "/v1/data/releases/{profile_id}",
     "read_valuation_evidence": "/v1/valuation/evidence/facts",
     "prepare_valuation": "/v1/valuation/prepare",
@@ -441,6 +446,43 @@ class HttpFundamentalServiceClient:
             raise FundamentalServiceFailure(
                 "HEALTH_READ_BINDING_MISMATCH",
                 "Health metrics do not match the requested publication",
+                retryable=False,
+                status_code=502,
+            )
+        return result
+
+    async def read_peer_comparison(
+        self,
+        request: PeerReadRequestV1,
+        *,
+        principal: InternalPrincipal,
+        correlation_id: str,
+        deadline_at: datetime,
+    ) -> PeerComparisonV1:
+        response = await self._post(
+            "read_peer_comparison",
+            request.model_dump(mode="json"),
+            principal=principal,
+            correlation_id=correlation_id,
+            deadline_at=deadline_at,
+        )
+        try:
+            result = PeerComparisonV1.model_validate_json(json.dumps(response.result))
+        except (ValidationError, ValueError) as error:
+            raise FundamentalServiceFailure(
+                "UPSTREAM_MALFORMED",
+                "Fundamental service returned invalid peer comparison",
+                retryable=False,
+                status_code=502,
+            ) from error
+        if (
+            result.result_id != request.result_id
+            or result.binding != request.binding
+            or result.cohort.cohort_id != request.cohort_id
+        ):
+            raise FundamentalServiceFailure(
+                "PEER_READ_BINDING_MISMATCH",
+                "Peer comparison differs from its requested publication",
                 retryable=False,
                 status_code=502,
             )

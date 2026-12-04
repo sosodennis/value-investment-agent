@@ -43,6 +43,7 @@ export function saveStatementReference(expectation: StatementExpectation, freque
     url.searchParams.set('statement_artifact', expectation.artifactId);
     url.searchParams.set('statement_frequency', frequency);
     url.searchParams.delete('statement_period');
+    url.searchParams.delete('peer_company');
     window.history.pushState({ statementReadExpectation: expectation }, '', url);
     window.dispatchEvent(new Event(REFERENCE_EVENT));
 }
@@ -50,6 +51,13 @@ export function saveStatementReference(expectation: StatementExpectation, freque
 export function saveStatementPeriod(period: string) {
     const url = new URL(window.location.href);
     if (period) url.searchParams.set('statement_period', period); else url.searchParams.delete('statement_period');
+    if (url.href !== window.location.href) window.history.pushState(ownHistoryData(), '', url);
+    window.dispatchEvent(new Event(REFERENCE_EVENT));
+}
+
+export function savePeerCompany(company: string | null) {
+    const url = new URL(window.location.href);
+    if (company) url.searchParams.set('peer_company', company); else url.searchParams.delete('peer_company');
     if (url.href !== window.location.href) window.history.pushState(ownHistoryData(), '', url);
     window.dispatchEvent(new Event(REFERENCE_EVENT));
 }

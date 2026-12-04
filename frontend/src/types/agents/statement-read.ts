@@ -8,6 +8,7 @@ import { parseAnnualStatements } from './annual-statements';
 import { decimal } from './fundamental-parser-primitives';
 import { validateStatementHealth } from './health-metrics';
 import { validateStatementSegments } from './segment-analysis';
+import { validateStatementPeers } from './peer-comparison';
 
 type Contracts = components['schemas'];
 type SavedRead = Contracts['StatementReadArtifactV3'];
@@ -54,6 +55,7 @@ export function parseStatementRead(value: unknown, context = 'statement read'): 
     if (!edition.frequencies.some((available) => available === frequency)) throw new TypeError(`${context} reads an unavailable frequency.`);
     validateStatementHealth(saved, context);
     validateStatementSegments(saved, context);
+    validateStatementPeers(saved, context);
     if (read.kind === 'annual') {
         const response = parseAnnualStatements(read.response, `${context}.annual`);
         if (response.data_release_manifest_digest !== edition.annual_manifest_digest || scopeKey(response.statements.scope) !== scopeKey(edition.scope)

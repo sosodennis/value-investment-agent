@@ -8,6 +8,7 @@ export UV_CACHE_DIR="${UV_CACHE_DIR:-$UV_CACHE_DIR_DEFAULT}"
 mkdir -p "${UV_CACHE_DIR}"
 
 uv run --frozen --directory "${ROOT_DIR}/fundamental-service" python "${ROOT_DIR}/scripts/generate-segment-wire-contract.py"
+uv run --frozen --directory "${ROOT_DIR}/fundamental-service" python "${ROOT_DIR}/scripts/generate-peer-wire-contract.py"
 
 cd "${ROOT_DIR}/finance-agent-core"
 uv run python ../scripts/generate-fiscal-wire-contract.py

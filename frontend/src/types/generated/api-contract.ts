@@ -1918,6 +1918,20 @@ export interface components {
             /** Retryable */
             retryable: boolean;
         };
+        /** FailedPeerAttachmentV1 */
+        FailedPeerAttachmentV1: {
+            /** Code */
+            code: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "failed";
+            /** Message */
+            message: string;
+            /** Retryable */
+            retryable: boolean;
+        };
         /** FailedSegmentAttachmentV1 */
         FailedSegmentAttachmentV1: {
             /** Code */
@@ -4930,6 +4944,20 @@ export interface components {
              */
             kind: "not_published";
         };
+        /** MissingPeerAttachmentV1 */
+        MissingPeerAttachmentV1: {
+            /**
+             * Code
+             * @default PEER_PUBLICATION_NOT_CONFIGURED
+             * @constant
+             */
+            code: "PEER_PUBLICATION_NOT_CONFIGURED";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "not_published";
+        };
         /** MissingSegmentAttachmentV1 */
         MissingSegmentAttachmentV1: {
             /**
@@ -5321,6 +5349,299 @@ export interface components {
             /** Value */
             value: string;
         };
+        /** PeerAvailableCellV1 */
+        PeerAvailableCellV1: {
+            /** Definition Version */
+            definition_version: string;
+            /** Expression */
+            expression: string;
+            /** Health Period Id */
+            health_period_id: string | null;
+            /** Health Result Id */
+            health_result_id: string;
+            /** Input Ids */
+            input_ids: string[];
+            /** Issuer Id */
+            issuer_id: string;
+            /**
+             * Metric Id
+             * @enum {string}
+             */
+            metric_id: "revenue" | "operating_income" | "operating_margin";
+            period: components["schemas"]["PeerPeriodV1"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "available";
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: string;
+        };
+        /** PeerCitationV1 */
+        PeerCitationV1: {
+            /** Accession Number */
+            accession_number: string;
+            /**
+             * Available At
+             * Format: date-time
+             */
+            available_at: string;
+            /** Excerpt */
+            excerpt: string;
+            /** Issuer Id */
+            issuer_id: string;
+            /** Locator */
+            locator: string;
+            /** Primary Sha256 */
+            primary_sha256: string;
+            /** Source Url */
+            source_url: string;
+        };
+        /** PeerCohortV1 */
+        PeerCohortV1: {
+            /**
+             * Accounting Definition
+             * @default reported-consolidated-us-gaap-no-adjustments-v1
+             * @constant
+             */
+            accounting_definition: "reported-consolidated-us-gaap-no-adjustments-v1";
+            /**
+             * Authored At
+             * Format: date-time
+             */
+            authored_at: string;
+            /** Cohort Id */
+            cohort_id: string;
+            /**
+             * Cutoff At
+             * Format: date-time
+             */
+            cutoff_at: string;
+            /**
+             * Judgment Kind
+             * @default retrospective_research_judgment
+             * @constant
+             */
+            judgment_kind: "retrospective_research_judgment";
+            /** Limitations */
+            limitations: string[];
+            /** Members */
+            members: components["schemas"]["PeerSelectionV1"][];
+            /** Periods */
+            periods: components["schemas"]["PeerPeriodV1"][];
+            /** Reviewed Originals */
+            reviewed_originals: components["schemas"]["PeerOriginalSourceV1"][];
+            /** Target Issuer Id */
+            target_issuer_id: string;
+            /** Version */
+            version: string;
+        };
+        /** PeerComparisonV1 */
+        PeerComparisonV1: {
+            binding: components["schemas"]["HealthBindingV1"];
+            /** Cells */
+            cells: (components["schemas"]["PeerAvailableCellV1"] | components["schemas"]["PeerUnavailableCellV1"])[];
+            cohort: components["schemas"]["PeerCohortV1"];
+            /** Companies */
+            companies: components["schemas"]["HealthMetricsV1"][];
+            /**
+             * Contract Version
+             * @default fundamental.operating-peers.v1
+             * @constant
+             */
+            contract_version: "fundamental.operating-peers.v1";
+            /** Disclosure Bridges */
+            disclosure_bridges: components["schemas"]["PeerDisclosureBridgeV1"][];
+            /** Executable Digest */
+            executable_digest: string;
+            /** Input Digest */
+            input_digest: string;
+            /** Market Metrics */
+            market_metrics: components["schemas"]["PeerMarketMetricV1"][];
+            /** Original Inputs */
+            original_inputs: components["schemas"]["PeerOriginalInputV1"][];
+            /**
+             * Policy Version
+             * @default reported-operating-peers-v1
+             * @constant
+             */
+            policy_version: "reported-operating-peers-v1";
+            /**
+             * Protocol
+             * @default fundamental.operating-peer-inputs.v1
+             * @constant
+             */
+            protocol: "fundamental.operating-peer-inputs.v1";
+            /** Result Id */
+            result_id: string;
+            /**
+             * Valuation Eligibility
+             * @default not_evaluated
+             * @constant
+             */
+            valuation_eligibility: "not_evaluated";
+        };
+        /** PeerDisclosureBridgeV1 */
+        PeerDisclosureBridgeV1: {
+            /** Issuer Id */
+            issuer_id: string;
+            /** Original Input Id */
+            original_input_id: string | null;
+            period: components["schemas"]["PeerPeriodV1"];
+            /**
+             * Policy Version
+             * @default admitted-original-to-selected-disclosure-v1
+             * @constant
+             */
+            policy_version: "admitted-original-to-selected-disclosure-v1";
+            /** Reason Codes */
+            reason_codes: string[];
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "revenue" | "operating_income" | "net_income";
+            /** Selected Input Id */
+            selected_input_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "same_disclosure" | "equivalent_comparative" | "incomparable" | "missing_input";
+        };
+        /** PeerMarketMetricV1 */
+        PeerMarketMetricV1: {
+            /** Input Ids */
+            input_ids: string[];
+            /** Issuer Id */
+            issuer_id: string;
+            /**
+             * Metric Id
+             * @enum {string}
+             */
+            metric_id: "price_to_earnings" | "ev_to_revenue" | "ev_to_ebitda";
+            period: components["schemas"]["PeerPeriodV1"];
+            /** Reason Codes */
+            reason_codes: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "unavailable" | "not_applicable";
+        };
+        /** PeerOriginalInputV1 */
+        PeerOriginalInputV1: {
+            /** Issuer Id */
+            issuer_id: string;
+            /** Operand */
+            operand: components["schemas"]["HealthAvailableInputV1"] | components["schemas"]["HealthUnavailableInputV1"];
+        };
+        /** PeerOriginalSourceV1 */
+        PeerOriginalSourceV1: {
+            /** Accession Number */
+            accession_number: string;
+            /**
+             * Available At
+             * Format: date-time
+             */
+            available_at: string;
+            /** Excerpt */
+            excerpt: string;
+            /** Issuer Id */
+            issuer_id: string;
+            /** Locator */
+            locator: string;
+            period: components["schemas"]["PeerPeriodV1"];
+            /** Primary Sha256 */
+            primary_sha256: string;
+            /** Source Url */
+            source_url: string;
+        };
+        /** PeerPeriodV1 */
+        PeerPeriodV1: {
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /**
+             * Frequency
+             * @default annual
+             * @constant
+             */
+            frequency: "annual";
+            /**
+             * Kind
+             * @default duration
+             * @constant
+             */
+            kind: "duration";
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+        };
+        /** PeerReadRequestV1 */
+        PeerReadRequestV1: {
+            binding: components["schemas"]["HealthBindingV1"];
+            /** Cohort Id */
+            cohort_id: string;
+            /**
+             * Contract Version
+             * @default fundamental.operating-peers.v1
+             * @constant
+             */
+            contract_version: "fundamental.operating-peers.v1";
+            /** Result Id */
+            result_id: string;
+        };
+        /** PeerSelectionV1 */
+        PeerSelectionV1: {
+            /** Citations */
+            citations: components["schemas"]["PeerCitationV1"][];
+            /** Company Name */
+            company_name: string;
+            /** Issuer Id */
+            issuer_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "included" | "excluded";
+            /** Reason */
+            reason: string;
+            /** Ticker */
+            ticker: string;
+        };
+        /** PeerUnavailableCellV1 */
+        PeerUnavailableCellV1: {
+            /** Definition Version */
+            definition_version: string;
+            /** Health Period Id */
+            health_period_id: string | null;
+            /** Health Result Id */
+            health_result_id: string;
+            /** Input Ids */
+            input_ids: string[];
+            /** Issuer Id */
+            issuer_id: string;
+            /**
+             * Metric Id
+             * @enum {string}
+             */
+            metric_id: "revenue" | "operating_income" | "operating_margin";
+            period: components["schemas"]["PeerPeriodV1"];
+            /** Reason Codes */
+            reason_codes: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "incomparable" | "missing_input" | "source_failure" | "unsupported";
+        };
         /** PriceSeriesArtifactData */
         PriceSeriesArtifactData: {
             /** Price Series */
@@ -5564,6 +5885,15 @@ export interface components {
              */
             kind: "published";
             result: components["schemas"]["HealthMetricsV1"];
+        };
+        /** PublishedPeerAttachmentV1 */
+        PublishedPeerAttachmentV1: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "published";
+            result: components["schemas"]["PeerComparisonV1"];
         };
         /** PublishedSegmentAttachmentV1 */
         PublishedSegmentAttachmentV1: {
@@ -6967,6 +7297,9 @@ export interface components {
              * @default []
              */
             health_publications: components["schemas"]["HealthReadRequestV1"][];
+            peer_publication?: components["schemas"]["PeerReadRequestV1"] | null;
+            /** Peers */
+            peers?: (components["schemas"]["PublishedPeerAttachmentV1"] | components["schemas"]["MissingPeerAttachmentV1"] | components["schemas"]["FailedPeerAttachmentV1"]) | null;
             /** Read */
             read: components["schemas"]["AnnualSavedReadV2"] | components["schemas"]["FiscalSavedReadV3"];
             segment_publication?: components["schemas"]["SegmentReadRequestV1"] | null;
@@ -9388,13 +9721,13 @@ export interface operations {
                     "application/json": components["schemas"]["AnnualStatementReadErrorResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["AnnualStatementReadErrorResponse"];
                 };
             };
             /** @description Too Many Requests */
