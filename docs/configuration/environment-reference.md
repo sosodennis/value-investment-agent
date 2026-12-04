@@ -144,6 +144,7 @@ runtime tuple.
 | `FUNDAMENTAL_STATEMENT_EDITIONS_V2` | JSON array of published annual/fiscal statement edition pairs, including exact scope, cutoff and manifest digests. Defaults to `[]`. The authenticated statement catalogue exposes these selections. |
 | `FUNDAMENTAL_STATEMENT_HEALTH_PUBLICATIONS_V1` | Private JSON array of `{organization_id, publication}`. Each publication is an existing service `HealthReadRequestV1`, containing its result ID and exact source binding. Defaults to `[]`. Only matching authenticated organization and statement bindings are read. The catalogue does not expose these organization locators. Selection saves all matching frequency references so saved navigation does not substitute later configuration. No source access, preparation or replay occurs. |
 | `FUNDAMENTAL_STATEMENT_SEGMENT_PUBLICATIONS_V1` | Private JSON array of `{organization_id, publication}`. Each publication is an existing service `SegmentReadRequestV1` with its result ID and exact annual statement binding. Defaults to `[]`. Core reads only publications matching the authenticated organization and selected statement binding, then saves the reference with the statement artifact. Ordinary reads do not prepare or replay segment analysis. |
+| `FUNDAMENTAL_STATEMENT_PEER_PUBLICATIONS_V1` | Private JSON array of `{organization_id, publication}` using `PeerReadRequestV1`. Defaults to `[]`. Only the authenticated organization and exact annual statement binding can read a saved peer result. Core saves the publication reference with the artifact; ordinary reads do not prepare or replay comparisons. |
 | `FUNDAMENTAL_COVERAGE_PROFILE` | Coverage profile for the configured released evidence. Required for automatic valuation. |
 | `FUNDAMENTAL_SOURCE_SELECTION_POLICY` | Source selection policy for the configured released evidence. Required for automatic valuation. |
 | `LLM_PROVIDER_SERVICE_URL`, `SEARCH_SERVICE_URL`, `MODEL_INFERENCE_FLS_URL`, `MODEL_INFERENCE_NEWS_URL`, `NEXT_PUBLIC_LANGGRAPH_URL` | Internal service locations. Change them only when the Compose topology changes. |
@@ -198,6 +199,7 @@ consumer. A key that exists only in an example is not a supported setting.
 - `FUNDAMENTAL_STATEMENT_EDITIONS_V2`
 - `FUNDAMENTAL_STATEMENT_HEALTH_PUBLICATIONS_V1`
 - `FUNDAMENTAL_STATEMENT_SEGMENT_PUBLICATIONS_V1`
+- `FUNDAMENTAL_STATEMENT_PEER_PUBLICATIONS_V1`
 - `FUNDAMENTAL_DATA_RELEASE_PROFILE_ID`
 - `FUNDAMENTAL_DATA_RELEASE_TRUST_ROOTS_HOST_FILE`
 - `FUNDAMENTAL_MODEL_TRUST_ROOTS_HOST_FILE`
