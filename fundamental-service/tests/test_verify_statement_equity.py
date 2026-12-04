@@ -102,3 +102,39 @@ def test_incomplete_or_misassigned_publications_cannot_hide_behind_success(
         ]["observations"][0]["value"] = "999"
     with pytest.raises((ValueError, KeyError)):
         verifier.verify_results(results, {"one": expected, "two": second})
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        "missing_total",
+        "unresolved_total",
+        "error_total",
+        "missing_corroboration",
+        "wrong_period",
+    ],
+)
+def test_every_required_balance_check_must_be_present_and_successful(tmp_path, failure):
+    result, expected = case(tmp_path)
+    checks = result["response"]["statements"]["reconciliations"]
+    control = next(
+        check
+        for check in checks
+        if check["check_id"] == "assets_reported_liabilities_and_equity"
+    )
+    if failure == "missing_total":
+        checks.remove(control)
+    elif failure == "unresolved_total":
+        control.update(
+            status="unresolved",
+            issue_codes=["STATEMENT_RECONCILIATION_PRECISION_UNAVAILABLE"],
+        )
+    elif failure == "error_total":
+        control["severity"] = "error"
+    elif failure == "wrong_period":
+        control["period_id"] = "f" * 64
+    else:
+        proof = checks[0]["equity_evidence"]
+        proof["corroborations"].append({"check_id": "required_subtotal", "terms": []})
+    with pytest.raises(ValueError):
+        verifier.verify_results({"one": result}, {"one": expected})

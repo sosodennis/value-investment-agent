@@ -111,12 +111,38 @@ def verify_case(result: dict, expected: dict) -> dict:
         raise ValueError("parent equity display changed meaning or value")
     if sum(len(table["rows"]) for table in statements["tables"]) != 25:
         raise ValueError("annual display row coverage changed")
-    if any(
-        check["status"] == "failed"
+    balance_checks = [
+        check
         for check in statements["reconciliations"]
         if check["statement"] == "balance_sheet"
+    ]
+    required = {
+        "assets_liabilities_equity",
+        "assets_reported_liabilities_and_equity",
+    } | {
+        f"{equation['check_id']}_{index}"
+        for index, equation in enumerate(proof["corroborations"])
+    }
+    if (
+        len(balance_checks) != len(required)
+        or {check["check_id"] for check in balance_checks} != required
     ):
-        raise ValueError("a required equity subtotal failed")
+        raise ValueError("required balance check identities are missing or duplicated")
+    for check in balance_checks:
+        if (
+            check["status"] not in {"passed", "rounding"}
+            or check["severity"] == "error"
+            or check["period_id"] != checks[0]["period_id"]
+            or check.get("equity_evidence") != proof
+            or check["difference"] is None
+            or check["tolerance"] is None
+            or not Decimal(check["difference"]).is_finite()
+            or not Decimal(check["tolerance"]).is_finite()
+            or Decimal(check["tolerance"]) < 0
+            or abs(Decimal(check["difference"])) > Decimal(check["tolerance"])
+            or set(check["issue_codes"]) - {"STATEMENT_REPORTED_ROUNDING"}
+        ):
+            raise ValueError("a required equity check is unresolved, invalid or failed")
     return {
         "case_id": expected["case_id"],
         "checked_roles": checked,
