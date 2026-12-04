@@ -243,11 +243,7 @@ def _mapping_rule(
 ) -> DirectMappingRule | None:
     if profile is not None and profile.profile_id == "us-gaap-nonfinancial-annual-v3":
         row = next(
-            (
-                row
-                for row in profile.rows
-                if row.row_id == normalized_field and row.statement == "cash_flow"
-            ),
+            (row for row in profile.rows if row.row_id == normalized_field),
             None,
         )
         if row is not None:

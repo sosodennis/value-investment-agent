@@ -183,6 +183,59 @@ def test_partial_contract_revenue_refuses_even_when_other_revenue_is_zero(tmp_pa
     assert "MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN" in result.reason_codes
 
 
+def structural_revenue_mapping_case(tmp_path, *, partial=False):
+    original = structured_original(tmp_path / "source", partial=partial)
+    request, store, *_ = case(
+        tmp_path / "mapping",
+        report_changes={
+            "facts": original.report.facts,
+            "statement_structure": original.report.statement_structure,
+        },
+        proposal_changes={"source_concept": REVENUE},
+    )
+    return request.model_copy(
+        update={
+            "statement_profile": annual_statement_profile(
+                executable_digest=statement_executable_digest()
+            )
+        }
+    ), store
+
+
+def test_statement_mapping_admits_source_proved_total_contract_revenue(tmp_path):
+    request, store = structural_revenue_mapping_case(tmp_path)
+    decision = evaluate(request, store)
+    assert decision.status == "approved", decision.reason_codes
+    assert decision.mapping is not None
+    assert decision.mapping.source_concept == REVENUE
+    assert len(decision.eligible_observation_digests) == 1
+
+
+@pytest.mark.parametrize("refusal", ("partial", "generic", "other_concept"))
+def test_statement_revenue_admission_keeps_purpose_and_total_scope_guards(
+    tmp_path, refusal
+):
+    request, store = structural_revenue_mapping_case(
+        tmp_path, partial=refusal == "partial"
+    )
+    if refusal == "generic":
+        request = request.model_copy(update={"statement_profile": None})
+    elif refusal == "other_concept":
+        request = request.model_copy(
+            update={
+                "proposal": request.proposal.model_copy(
+                    update={"source_concept": "us-gaap:Revenues"}
+                )
+            }
+        )
+    decision = evaluate(request, store)
+    assert decision.status == "abstain" and decision.mapping is None
+    if refusal == "partial":
+        assert "MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN" in decision.reason_codes
+    elif refusal == "other_concept":
+        assert "MAPPING_STATEMENT_ROW_CONCEPT_MISMATCH" in decision.reason_codes
+
+
 def test_primary_label_and_dimensionless_facts_without_graph_do_not_establish_total(
     tmp_path,
 ):
