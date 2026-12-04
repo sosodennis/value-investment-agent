@@ -5,7 +5,7 @@
   "issue": 613,
   "status": "WIP",
   "branch": "codex/issue-613-equity-reconciliation",
-  "commit": "a4ea590262d79e1e4f633a6211ad5c7aafd3521c",
+  "commit": "57ce6f9872d2ad4b215bc7243679d0cd3643cd64",
   "sec_identity_required": true,
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-613-equity-reconciliation/value-investment-agent",
@@ -15,7 +15,7 @@
         "compose/verification/docker-compose.issue280-operations.yml",
         "compose/verification/docker-compose.issue312-sec-ingestion.yml",
         "compose/verification/docker-compose.parser-actions.yml",
-        "/Users/denniswong/.codex/issue-evidence/613/runtime/overlay.yml"
+        "/Users/denniswong/.codex/issue-evidence/613/runtime/overlay-57.yml"
       ],
       "env_file": "/Users/denniswong/.codex/issue-evidence/613/runtime/compose.env",
       "env_file_sha256": "cb0531f0915f7238f0c82051752a0198b5ed612a7c62750bf746ae7de7e99573",
@@ -30,11 +30,11 @@
       "container_port": 8080,
       "published_host": "127.0.0.1",
       "published_port": 26112,
-      "image_id": "sha256:c1a834de94bf8ba3d5f141ac185baa7d8984f7b8682887e4b3e002ebc0987965",
+      "image_id": "sha256:089a90d6e9cc571f6a0615a2b046bc5c07891744221a383b572e955bc0cf70f0",
       "source": {
         "repository_path": "fundamental-service/src/fundamental_service",
         "container_path": "/app/src/fundamental_service",
-        "sha256": "3d370bd451295b6bf2162c75c52213d8ccfa560b044a210b68a0ad70f5f7c6bb",
+        "sha256": "1908fb6f03fc8a8d77106d73d6451d6f06cb27216a30b4a2918f8b5b195fb0a3",
         "file_count": 273
       },
       "runtime_pins": {
