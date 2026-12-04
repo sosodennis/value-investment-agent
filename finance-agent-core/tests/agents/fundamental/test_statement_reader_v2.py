@@ -129,7 +129,7 @@ class Repository:
         return False
 
 
-def service(*, allowed=True):
+def service(*, allowed=True, editions=None):
     client = SimpleNamespace(
         read_fiscal_statements=AsyncMock(
             side_effect=lambda request, **kwargs: result(request.frequency)
@@ -143,11 +143,62 @@ def service(*, allowed=True):
     reader = StatementReaderService(
         client=client,
         artifacts=ArtifactService(repo),
-        editions=(edition(), edition("aapl-current")),
+        editions=editions
+        if editions is not None
+        else (edition(), edition("aapl-current")),
         owns_thread=owns,
         claim_thread=claim,
     )
     return reader, client, repo, owns, claim
+
+
+def annual_only_edition():
+    wire = edition().model_dump(mode="json")
+    wire.pop("fiscal_manifest_digest")
+    wire["frequencies"] = ["annual"]
+    return StatementEditionV2.model_validate(wire)
+
+
+def test_annual_only_edition_roundtrips_without_claiming_fiscal_coverage():
+    selected = annual_only_edition()
+    assert selected.frequencies == ("annual",)
+    assert selected.fiscal_manifest_digest is None
+    assert (
+        StatementEditionV2.model_validate_json(selected.model_dump_json()) == selected
+    )
+    assert edition().frequencies == ("annual", "quarter", "ttm")
+
+
+@pytest.mark.parametrize("frequency", ["quarter", "ttm"])
+@pytest.mark.asyncio
+async def test_unpublished_fiscal_frequency_refuses_before_reads_or_thread_creation(
+    frequency,
+):
+    reader, client, repo, owns, claim = service(editions=(annual_only_edition(),))
+    with pytest.raises(FundamentalServiceFailure) as failure:
+        await reader.read(
+            intent(frequency),
+            principal=principal(),
+            correlation_id="annual-only",
+            deadline_at=limit(),
+        )
+    assert failure.value.code == "STATEMENT_FREQUENCY_UNAVAILABLE"
+    assert not repo.records
+    client.read_fiscal_statements.assert_not_awaited()
+    client.read_annual_statements.assert_not_awaited()
+    owns.assert_not_awaited()
+    claim.assert_not_awaited()
+
+
+def test_fiscal_coverage_requires_its_manifest_and_available_frequency():
+    wire = edition().model_dump(mode="json")
+    wire.pop("fiscal_manifest_digest")
+    with pytest.raises(ValidationError):
+        StatementEditionV2.model_validate(wire)
+    wire = edition().model_dump(mode="json")
+    wire["frequencies"] = ["annual"]
+    with pytest.raises(ValidationError):
+        StatementEditionV2.model_validate(wire)
 
 
 @pytest.mark.asyncio

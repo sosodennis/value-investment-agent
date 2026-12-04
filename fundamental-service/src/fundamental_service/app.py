@@ -29,6 +29,7 @@ from .health_contracts import (
     HealthPrepareRequestV1,
     HealthReadRequestV1,
 )
+from .peer_contracts import PeerComparisonV1, PeerPrepareRequestV1, PeerReadRequestV1
 from .segment_contracts import (
     SegmentAnalysisV1,
     SegmentPrepareRequestV1,
@@ -839,6 +840,89 @@ def create_app(
         return success_response(request, result)
 
     @app.post(
+        "/v1/data/peer-comparisons/prepare",
+        response_model=TypedFundamentalResponseEnvelopeV1[PeerComparisonV1],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/FundamentalPeerPrepareRequestEnvelopeV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def prepare_peer_comparison_route(request: Request) -> JSONResponse:
+        value = decode_input(request, PeerPrepareRequestV1)
+        result = await run_valuation_operation(
+            request,
+            application.prepare_peer_comparison,
+            value,
+            organization_id=request.state.context.principal.organization_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
+    @app.post(
+        "/v1/data/peer-comparisons",
+        response_model=TypedFundamentalResponseEnvelopeV1[PeerComparisonV1],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/FundamentalPeerReadRequestEnvelopeV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def read_peer_comparison_route(request: Request) -> JSONResponse:
+        value = decode_input(request, PeerReadRequestV1)
+        result = await run_valuation_operation(
+            request,
+            application.read_peer_comparison,
+            value,
+            organization_id=request.state.context.principal.organization_id,
+            deadline_at=request.state.deadline,
+        )
+        response = success_response(request, result)
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
+
+    @app.post(
+        "/v1/data/peer-comparisons/replay",
+        response_model=TypedFundamentalResponseEnvelopeV1[PeerComparisonV1],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/FundamentalPeerReadRequestEnvelopeV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def replay_peer_comparison_route(request: Request) -> JSONResponse:
+        value = decode_input(request, PeerReadRequestV1)
+        result = await run_valuation_operation(
+            request,
+            application.replay_peer_comparison,
+            value,
+            organization_id=request.state.context.principal.organization_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
+    @app.post(
         "/v1/data/segment-analysis/prepare",
         response_model=TypedFundamentalResponseEnvelopeV1[SegmentPrepareResponseV1],
         openapi_extra={
@@ -1519,6 +1603,14 @@ def create_app(
             (
                 "FundamentalSegmentPrepareRequestEnvelopeV1",
                 TypedFundamentalRequestEnvelopeV1[SegmentPrepareRequestV1],
+            ),
+            (
+                "FundamentalPeerPrepareRequestEnvelopeV1",
+                TypedFundamentalRequestEnvelopeV1[PeerPrepareRequestV1],
+            ),
+            (
+                "FundamentalPeerReadRequestEnvelopeV1",
+                TypedFundamentalRequestEnvelopeV1[PeerReadRequestV1],
             ),
             (
                 "FundamentalSegmentReadRequestEnvelopeV1",

@@ -55,12 +55,18 @@ export function projectHealthOverview({ saved, reference, threadId, fiscalEviden
     fiscalEvidence?: EvidenceSelection[];
 }) {
     if (saved.health?.kind !== 'published') return null;
-    const health = saved.health.result;
+    return projectHealthPublication({ health: saved.health.result, reference, threadId, editionId: saved.edition.edition_id, fiscalEvidence });
+}
+
+export function projectHealthPublication({ health, reference, threadId, editionId, fiscalEvidence = [] }: {
+    health: HealthPublication; reference: ArtifactReference; threadId: string; editionId: string;
+    fiscalEvidence?: EvidenceSelection[];
+}) {
     const currency = health.binding.scope.currency;
     const id = (key: string) => `${reference.artifact_id}:health:${health.result_id}:${key}`;
     const identity = {
         artifactId: reference.artifact_id, artifactUrl: reference.download_url, threadId,
-        editionId: saved.edition.edition_id, frequency: health.binding.frequency,
+        editionId, frequency: health.binding.frequency,
         statementRelease: health.binding.manifest_digest, statementCutoff: health.binding.cutoff_at,
         resultHash: health.result_id, inputDigest: health.input_digest,
         healthPolicy: health.policy.policy_id, healthExecutableDigest: health.policy.executable_digest,

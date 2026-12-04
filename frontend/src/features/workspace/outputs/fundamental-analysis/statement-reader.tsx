@@ -22,6 +22,9 @@ import { healthPeriodForStatement, projectHealthOverview } from './health-overvi
 import { HealthOverview } from './health-overview';
 import { projectSegmentAnalysis, segmentPeriodForStatement } from './segment-analysis-model';
 import { SegmentAnalysisPanel } from './segment-analysis';
+import { peerPeriodsForStatement, projectPeerComparison } from './peer-comparison-model';
+import { PeerComparisonPanel } from './peer-comparison';
+import { savePeerCompany } from '../../workspace-statement-location';
 
 import { retainStatementCreationId, savedStatementExpectation, saveStatementPeriod, saveStatementReference, statementLocationSnapshot, statementServerLocationSnapshot, subscribeStatementLocation, type SavedStatementExpectation } from '../../workspace-statement-location';
 const FREQUENCIES = [{ id: 'annual', label: 'Annual' }, { id: 'quarter', label: 'Quarterly' }, { id: 'ttm', label: 'TTM' }] satisfies { id: StatementFrequency; label: string }[];
@@ -35,7 +38,7 @@ function savedSelection(search: string, threadId: string | null) {
     if (['statement_artifact', 'statement_thread', 'statement_frequency', 'statement_period'].some((key) => params.getAll(key).length > 1)
         || !/^[A-Za-z0-9-]{1,128}$/.test(id) || !/^[A-Za-z0-9_-]{1,128}$/.test(savedThread) || !isFrequency(frequency)) return null;
     return {
-        threadId: savedThread, frequency, period: params.get('statement_period'),
+        threadId: savedThread, frequency, period: params.get('statement_period'), peerCompany: params.get('peer_company'),
         reference: { artifact_id: id, download_url: `/api/v1/artifacts/${encodeURIComponent(id)}?thread_id=${encodeURIComponent(savedThread)}`, type: 'financial_reports' } satisfies ArtifactReference,
     };
 }
@@ -123,12 +126,14 @@ function StatementReaderSession({ threadId, ticker, onSelectEvidence, onEvidence
     const fiscalReport = useMemo(() => data?.statement_read?.read.kind === 'fiscal' && saved ? projectFiscalStatements({ saved: data.statement_read, reference: saved.reference, threadId: saved.threadId }) : null, [data, saved]);
     const healthReport = useMemo(() => data?.statement_read && saved ? projectHealthOverview({ saved: data.statement_read, reference: saved.reference, threadId: saved.threadId, fiscalEvidence: fiscalReport?.evidence }) : null, [data, saved, fiscalReport]);
     const segmentReport = useMemo(() => data?.statement_read && saved ? projectSegmentAnalysis({ saved: data.statement_read, reference: saved.reference, threadId: saved.threadId }) : null, [data, saved]);
-    const evidence = useMemo(() => canShowSaved ? [...annualReport?.evidence ?? fiscalReport?.evidence ?? [], ...healthReport?.evidence ?? [], ...segmentReport?.evidence ?? []] : [], [annualReport, canShowSaved, fiscalReport, healthReport, segmentReport]);
+    const peerReport = useMemo(() => data?.statement_read && saved ? projectPeerComparison({ saved: data.statement_read, reference: saved.reference, threadId: saved.threadId }) : null, [data, saved]);
+    const evidence = useMemo(() => canShowSaved ? [...new Map([...annualReport?.evidence ?? fiscalReport?.evidence ?? [], ...healthReport?.evidence ?? [], ...segmentReport?.evidence ?? [], ...peerReport?.evidence ?? []].map((item) => [item.id, item])).values()] : [], [annualReport, canShowSaved, fiscalReport, healthReport, segmentReport, peerReport]);
     useEffect(() => onEvidenceItems(evidence), [evidence, onEvidenceItems]);
     const periods = useMemo(() => annualReport ? [...new Map(annualReport.tables.flatMap((table) => table.columns.map((column) => [column.id, { id: column.id, label: `${column.label} · ${column.period}` }] satisfies [string, { id: string; label: string }]))).values()]
         : fiscalReport?.columns.map((column) => ({ id: column.id, label: column.quarters.map((quarter) => quarter.period.kind === 'instant' ? `As of ${quarter.period.instant}` : `${quarter.period.start} to ${quarter.period.end}`).join(' · ') })) ?? [], [annualReport, fiscalReport]);
     const validPeriod = saved?.period && periods.some((period) => period.id === saved.period) ? saved.period : null;
     const frequency = selectedEdition !== null || !saved ? draftFrequency : operation.kind === 'pending' ? operation.intent.frequency : saved.frequency;
+    const availableFrequencies = (selectedEdition !== null || !saved ? selected : data?.statement_read?.edition)?.frequencies;
 
     function cancelRead() { request.current?.abort(); request.current = null; artifact.retry(); setOperation({ kind: 'idle' }); }
     async function read(intent: StatementReadIntent, key: string, edition: StatementEdition) {
@@ -154,6 +159,7 @@ function StatementReaderSession({ threadId, ticker, onSelectEvidence, onEvidence
     }
     function changeFrequency(next: string) {
         if (!isFrequency(next)) return;
+        if (availableFrequencies && !availableFrequencies.some((available) => available === next)) return;
         if (selectedEdition !== null || !saved) { cancelRead(); setDraftFrequency(next); return; }
         if (!data?.statement_read) return;
         const intent: StatementReadIntent = { contract_version: 'workspace.statement-reader.v2', kind: 'saved_artifact', thread_id: saved.threadId, artifact_id: saved.reference.artifact_id, frequency: next };
@@ -162,7 +168,7 @@ function StatementReaderSession({ threadId, ticker, onSelectEvidence, onEvidence
     return <section aria-label="Financial statement reader" className="@container min-w-0 space-y-3">
         <div className="min-w-0 space-y-3 rounded-lg border bg-muted/10 p-3">
             <h2 tabIndex={-1} className="font-semibold">Read financial statements</h2>
-            <p className="text-xs text-muted-foreground">Choose a prepared edition, then read annual, quarterly or TTM statements. Saved frequency changes retain the original release pair and cutoff.</p>
+            <p className="text-xs text-muted-foreground">Choose a prepared edition, then read its available frequencies. Saved selections retain the published releases and cutoff.</p>
             <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
                     <PopoverTrigger asChild><Button type="button" role="combobox" aria-label="Statement company and edition" aria-expanded={pickerOpen} variant="outline" className="h-auto min-h-10 max-w-full justify-between whitespace-normal text-left">
@@ -170,7 +176,7 @@ function StatementReaderSession({ threadId, ticker, onSelectEvidence, onEvidence
                     </Button></PopoverTrigger>
                     <PopoverContent align="start" className="w-[min(28rem,calc(100vw-2rem))] p-0"><Command>
                         <CommandInput placeholder="Find company, CIK or edition" aria-label="Find statement edition" />
-                        <CommandList><CommandEmpty>No prepared editions found.</CommandEmpty>{catalog.data?.map((entry) => <CommandItem key={entry.edition_id} value={`${entry.company_name} ${entry.ticker} ${entry.scope.issuer_id} ${entry.label} ${entry.cutoff_at} ${entry.edition_id}`} onSelect={() => { cancelRead(); setSelectedEdition(entry.edition_id); setPickerOpen(false); }}>
+                        <CommandList><CommandEmpty>No prepared editions found.</CommandEmpty>{catalog.data?.map((entry) => <CommandItem key={entry.edition_id} value={`${entry.company_name} ${entry.ticker} ${entry.scope.issuer_id} ${entry.label} ${entry.cutoff_at} ${entry.edition_id}`} onSelect={() => { cancelRead(); setSelectedEdition(entry.edition_id); if (!entry.frequencies.some((available) => available === draftFrequency)) setDraftFrequency('annual'); setPickerOpen(false); }}>
                             <span className="min-w-0 [overflow-wrap:anywhere]">{entry.company_name} · {entry.ticker} · {entry.label}<span className="block text-xs text-muted-foreground">CIK {entry.scope.issuer_id} · cutoff {entry.cutoff_at}</span></span>
                         </CommandItem>)}</CommandList>
                     </Command></PopoverContent>
@@ -179,8 +185,9 @@ function StatementReaderSession({ threadId, ticker, onSelectEvidence, onEvidence
                 {selectedEdition !== null && saved && <Button type="button" variant="ghost" onClick={() => { cancelRead(); setSelectedEdition(null); }}>Return to saved version</Button>}
             </div>
             <RadioGroup aria-label="Statement frequency" value={frequency} onValueChange={changeFrequency} className="flex flex-wrap gap-3">
-                {FREQUENCIES.map(({ id, label }) => <label key={id} className="flex min-h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm"><RadioGroupItem value={id} disabled={saved !== null && selectedEdition === null && !data?.statement_read} />{label}</label>)}
+                {FREQUENCIES.map(({ id, label }) => <label key={id} className="flex min-h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm"><RadioGroupItem value={id} disabled={(saved !== null && selectedEdition === null && !data?.statement_read) || (availableFrequencies !== undefined && !availableFrequencies.some((available) => available === id))} />{label}</label>)}
             </RadioGroup>
+            {availableFrequencies?.length === 1 && <p className="text-xs text-muted-foreground">Quarterly and TTM statements have not been published for this edition.</p>}
             {selected && <p className="text-xs text-muted-foreground">Prepared cutoff · {selected.cutoff_at}</p>}
             {canShowSaved && data?.statement_read && <p className="text-xs text-muted-foreground">Saved edition · {data.statement_read.edition.label} · cutoff {data.statement_read.edition.cutoff_at}</p>}
             {catalog.isLoading && <p role="status" className="text-sm">Loading prepared editions…</p>}
@@ -199,6 +206,7 @@ function StatementReaderSession({ threadId, ticker, onSelectEvidence, onEvidence
         {canShowSaved && artifact.state?.kind === 'failed' && <Alert variant="warning"><AlertTitle>Saved statements unavailable</AlertTitle><AlertDescription>{artifact.state.message}<Button type="button" variant="outline" size="sm" onClick={artifact.retry}>Retry saved report</Button></AlertDescription></Alert>}
         {canShowSaved && data?.statement_read && <HealthOverview health={data.statement_read.health} model={healthReport} selectedPeriod={healthPeriodForStatement(data.statement_read, validPeriod)} onSelectEvidence={onSelectEvidence} />}
         {canShowSaved && data?.statement_read && <SegmentAnalysisPanel attachment={data.statement_read.segments} model={segmentReport} selectedPeriod={segmentPeriodForStatement(data.statement_read, validPeriod)} onSelectEvidence={onSelectEvidence} />}
+        {canShowSaved && data?.statement_read && <PeerComparisonPanel attachment={data.statement_read.peers} model={peerReport} periods={peerPeriodsForStatement(data.statement_read, validPeriod)} selectedCompany={saved?.peerCompany ?? null} onCompanyChange={savePeerCompany} onSelectEvidence={onSelectEvidence} />}
         {canShowSaved && annualReport && <AnnualStatementsTable report={annualReport} selectedPeriod={validPeriod} onSelectEvidence={onSelectEvidence} />}
         {canShowSaved && fiscalReport && <FiscalStatementsTable report={fiscalReport} selectedPeriod={validPeriod} onSelectEvidence={onSelectEvidence} />}
     </section>;

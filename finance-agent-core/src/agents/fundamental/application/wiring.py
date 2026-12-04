@@ -136,6 +136,7 @@ def build_default_statement_router() -> APIRouter:
     )
     from src.agents.fundamental.infrastructure.statement_reader_config import (
         load_statement_health_publications,
+        load_statement_peer_publications,
         load_statement_reader_editions,
         load_statement_segment_publications,
     )
@@ -150,6 +151,7 @@ def build_default_statement_router() -> APIRouter:
                 editions=load_statement_reader_editions(),
                 health_publications=load_statement_health_publications(),
                 segment_publications=load_statement_segment_publications(),
+                peer_publications=load_statement_peer_publications(),
                 owns_thread=_owns_scoped_thread,
                 claim_thread=_claim_scoped_thread,
             )

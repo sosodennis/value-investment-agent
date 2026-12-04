@@ -18,6 +18,7 @@ from src.agents.fundamental.application.statement_reader_contracts import (
     StatementCatalogV2,
     StatementExistingThreadIntentV2,
     StatementHealthPublicationV1,
+    StatementPeerPublicationV1,
     StatementReadIntentV2,
     StatementSavedArtifactIntentV2,
     StatementSegmentPublicationV1,
@@ -35,17 +36,23 @@ from src.shared.artifacts.fiscal_statement_contracts import (
     fiscal_digest,
 )
 from src.shared.artifacts.health_metric_contracts import HealthReadRequestV1
+from src.shared.artifacts.peer_comparison_contracts import PeerReadRequestV1
 from src.shared.artifacts.segment_analysis_contracts import SegmentReadRequestV1
 from src.shared.artifacts.statement_read_artifact import (
     FailedHealthAttachmentV1,
+    FailedPeerAttachmentV1,
     FailedSegmentAttachmentV1,
     HealthAttachmentV1,
     MissingHealthAttachmentV1,
+    MissingPeerAttachmentV1,
     MissingSegmentAttachmentV1,
+    PeerAttachmentV1,
     PublishedHealthAttachmentV1,
+    PublishedPeerAttachmentV1,
     PublishedSegmentAttachmentV1,
     SegmentAttachmentV1,
     StatementEditionV2,
+    StatementFrequency,
     StatementReadArtifactV3,
 )
 from src.shared.internal_services import InternalPrincipal
@@ -62,11 +69,23 @@ class StatementReaderService:
         claim_thread: Callable[[str, str, str], Awaitable[bool]],
         health_publications: tuple[StatementHealthPublicationV1, ...] = (),
         segment_publications: tuple[StatementSegmentPublicationV1, ...] = (),
+        peer_publications: tuple[StatementPeerPublicationV1, ...] = (),
     ) -> None:
         if len({item.edition_id for item in editions}) != len(editions):
             raise ValueError("Statement edition selectors must be unique")
         self._editions = {item.edition_id: item for item in editions}
         self._client = client
+        self._peer_publications = {
+            (
+                entry.organization_id,
+                fiscal_digest(entry.publication.binding),
+            ): entry.publication
+            for entry in peer_publications
+        }
+        if len(self._peer_publications) != len(peer_publications):
+            raise ValueError(
+                "Peer publication bindings must be unique per organization"
+            )
         self._artifacts = artifacts
         self._owns_thread = owns_thread
         self._claim_thread = claim_thread
@@ -96,6 +115,18 @@ class StatementReaderService:
     def catalog(self) -> StatementCatalogV2:
         return StatementCatalogV2(entries=tuple(self._editions.values()))
 
+    @staticmethod
+    def _require_frequency(
+        edition: StatementEditionV2, frequency: StatementFrequency
+    ) -> None:
+        if frequency not in edition.frequencies:
+            raise FundamentalServiceFailure(
+                "STATEMENT_FREQUENCY_UNAVAILABLE",
+                "This frequency has no published result in the selected edition",
+                retryable=False,
+                status_code=422,
+            )
+
     async def read(
         self,
         intent: StatementReadIntentV2,
@@ -108,8 +139,10 @@ class StatementReaderService:
             thread_id = intent.thread_id
             previous = await self._saved_selection(intent, principal)
             edition = previous.edition
+            self._require_frequency(edition, intent.frequency)
             health_publications = previous.health_publications
             segment_publication = previous.segment_publication
+            peer_publication = previous.peer_publication
         else:
             selected = self._editions.get(intent.edition_id)
             if selected is None:
@@ -120,6 +153,24 @@ class StatementReaderService:
                     status_code=404,
                 )
             edition = selected
+            self._require_frequency(edition, intent.frequency)
+            peer_candidates = [
+                publication
+                for (organization, _), publication in self._peer_publications.items()
+                if organization == principal.organization_id
+                and publication.binding.scope == edition.scope
+                and publication.binding.cutoff_at == edition.cutoff_at
+                and publication.binding.manifest_digest
+                == edition.annual_manifest_digest
+            ]
+            if len(peer_candidates) > 1:
+                raise FundamentalServiceFailure(
+                    "PEER_PUBLICATION_AMBIGUOUS",
+                    "Edition has conflicting peer publications",
+                    retryable=False,
+                    status_code=503,
+                )
+            peer_publication = peer_candidates[0] if peer_candidates else None
             candidates = [
                 entry
                 for (organization, _), entry in self._segment_publications.items()
@@ -195,6 +246,7 @@ class StatementReaderService:
                     status_code=502,
                 ) from error
         else:
+            assert edition.fiscal_manifest_digest is not None
             request = FiscalReadRequestV2(
                 manifest_digest=edition.fiscal_manifest_digest,
                 scope=edition.scope,
@@ -238,6 +290,14 @@ class StatementReaderService:
                 deadline_at=deadline_at,
             ),
             segment_publication=segment_publication,
+            peers=await self._read_peers(
+                saved,
+                publication=peer_publication,
+                principal=principal,
+                correlation_id=correlation_id,
+                deadline_at=deadline_at,
+            ),
+            peer_publication=peer_publication,
         )
         payload = FinancialReportsArtifactData(
             statement_read=saved, model_type="statement_read", status="done"
@@ -258,6 +318,66 @@ class StatementReaderService:
                 type="financial_reports",
             ),
         )
+
+    async def _read_peers(
+        self,
+        saved: StatementReadArtifactV3,
+        *,
+        publication: PeerReadRequestV1 | None,
+        principal: InternalPrincipal,
+        correlation_id: str,
+        deadline_at: datetime,
+    ) -> PeerAttachmentV1:
+        if publication is None or saved.read.kind != "annual":
+            return MissingPeerAttachmentV1()
+        if publication.binding != saved.health_binding:
+            return FailedPeerAttachmentV1(
+                code="PEER_READ_BINDING_MISMATCH",
+                message="Peer comparison differs from the selected statements.",
+                retryable=False,
+            )
+        peer_deadline = min(
+            deadline_at - timedelta(seconds=2),
+            datetime.now(UTC) + timedelta(seconds=10),
+        )
+        remaining = (peer_deadline - datetime.now(UTC)).total_seconds()
+        if remaining <= 0:
+            return FailedPeerAttachmentV1(
+                code="PEER_READ_DEADLINE_EXCEEDED",
+                message="Peer comparison read budget expired.",
+                retryable=True,
+            )
+        try:
+            async with asyncio.timeout(remaining):
+                result = await self._client.read_peer_comparison(
+                    publication,
+                    principal=principal,
+                    correlation_id=correlation_id,
+                    deadline_at=peer_deadline,
+                )
+            if (
+                result.binding != publication.binding
+                or result.result_id != publication.result_id
+                or result.cohort.cohort_id != publication.cohort_id
+            ):
+                return FailedPeerAttachmentV1(
+                    code="PEER_READ_BINDING_MISMATCH",
+                    message="Peer comparison differs from the pinned publication.",
+                    retryable=False,
+                )
+            return PublishedPeerAttachmentV1(result=result)
+        except TimeoutError:
+            return FailedPeerAttachmentV1(
+                code="PEER_READ_DEADLINE_EXCEEDED",
+                message="Peer comparison timed out. Statements remain available.",
+                retryable=True,
+            )
+        except FundamentalServiceFailure as error:
+            return FailedPeerAttachmentV1(
+                code=error.code,
+                message="Published peer comparison could not be read.",
+                retryable=error.retryable,
+            )
 
     async def _read_health(
         self,

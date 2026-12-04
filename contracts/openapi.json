@@ -2632,6 +2632,36 @@
         "title": "FailedHealthAttachmentV1",
         "type": "object"
       },
+      "FailedPeerAttachmentV1": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "kind": {
+            "const": "failed",
+            "default": "failed",
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "retryable": {
+            "title": "Retryable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ],
+        "title": "FailedPeerAttachmentV1",
+        "type": "object"
+      },
       "FailedSegmentAttachmentV1": {
         "additionalProperties": false,
         "properties": {
@@ -10662,6 +10692,25 @@
         "title": "MissingHealthAttachmentV1",
         "type": "object"
       },
+      "MissingPeerAttachmentV1": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "const": "PEER_PUBLICATION_NOT_CONFIGURED",
+            "default": "PEER_PUBLICATION_NOT_CONFIGURED",
+            "title": "Code",
+            "type": "string"
+          },
+          "kind": {
+            "const": "not_published",
+            "default": "not_published",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "title": "MissingPeerAttachmentV1",
+        "type": "object"
+      },
       "MissingSegmentAttachmentV1": {
         "additionalProperties": false,
         "properties": {
@@ -11776,6 +11825,752 @@
         "title": "ParsedXbrlFactV1",
         "type": "object"
       },
+      "PeerAvailableCellV1": {
+        "additionalProperties": false,
+        "properties": {
+          "definition_version": {
+            "title": "Definition Version",
+            "type": "string"
+          },
+          "expression": {
+            "title": "Expression",
+            "type": "string"
+          },
+          "health_period_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health Period Id"
+          },
+          "health_result_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Health Result Id",
+            "type": "string"
+          },
+          "input_ids": {
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "title": "Input Ids",
+            "type": "array"
+          },
+          "issuer_id": {
+            "title": "Issuer Id",
+            "type": "string"
+          },
+          "metric_id": {
+            "enum": [
+              "revenue",
+              "operating_income",
+              "operating_margin"
+            ],
+            "title": "Metric Id",
+            "type": "string"
+          },
+          "period": {
+            "$ref": "#/components/schemas/PeerPeriodV1"
+          },
+          "status": {
+            "const": "available",
+            "default": "available",
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issuer_id",
+          "period",
+          "metric_id",
+          "health_result_id",
+          "health_period_id",
+          "input_ids",
+          "definition_version",
+          "value",
+          "unit",
+          "expression"
+        ],
+        "title": "PeerAvailableCellV1",
+        "type": "object"
+      },
+      "PeerCitationV1": {
+        "additionalProperties": false,
+        "properties": {
+          "accession_number": {
+            "title": "Accession Number",
+            "type": "string"
+          },
+          "available_at": {
+            "format": "date-time",
+            "title": "Available At",
+            "type": "string"
+          },
+          "issuer_id": {
+            "title": "Issuer Id",
+            "type": "string"
+          },
+          "locator": {
+            "title": "Locator",
+            "type": "string"
+          },
+          "primary_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Primary Sha256",
+            "type": "string"
+          },
+          "research_summary": {
+            "minLength": 1,
+            "title": "Research Summary",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issuer_id",
+          "accession_number",
+          "primary_sha256",
+          "source_url",
+          "available_at",
+          "locator",
+          "research_summary"
+        ],
+        "title": "PeerCitationV1",
+        "type": "object"
+      },
+      "PeerCohortV1": {
+        "additionalProperties": false,
+        "properties": {
+          "accounting_definition": {
+            "const": "reported-consolidated-us-gaap-no-adjustments-v1",
+            "default": "reported-consolidated-us-gaap-no-adjustments-v1",
+            "title": "Accounting Definition",
+            "type": "string"
+          },
+          "authored_at": {
+            "format": "date-time",
+            "title": "Authored At",
+            "type": "string"
+          },
+          "cohort_id": {
+            "title": "Cohort Id",
+            "type": "string"
+          },
+          "cutoff_at": {
+            "format": "date-time",
+            "title": "Cutoff At",
+            "type": "string"
+          },
+          "judgment_kind": {
+            "const": "retrospective_research_judgment",
+            "default": "retrospective_research_judgment",
+            "title": "Judgment Kind",
+            "type": "string"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Limitations",
+            "type": "array"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/PeerSelectionV1"
+            },
+            "minItems": 2,
+            "title": "Members",
+            "type": "array"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/PeerPeriodV1"
+            },
+            "minItems": 1,
+            "title": "Periods",
+            "type": "array"
+          },
+          "reviewed_originals": {
+            "items": {
+              "$ref": "#/components/schemas/PeerOriginalSourceV1"
+            },
+            "minItems": 2,
+            "title": "Reviewed Originals",
+            "type": "array"
+          },
+          "target_issuer_id": {
+            "title": "Target Issuer Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cohort_id",
+          "version",
+          "target_issuer_id",
+          "cutoff_at",
+          "authored_at",
+          "members",
+          "periods",
+          "limitations",
+          "reviewed_originals"
+        ],
+        "title": "PeerCohortV1",
+        "type": "object"
+      },
+      "PeerComparisonV1": {
+        "additionalProperties": false,
+        "properties": {
+          "binding": {
+            "$ref": "#/components/schemas/HealthBindingV1"
+          },
+          "cells": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "available": "#/components/schemas/PeerAvailableCellV1",
+                  "incomparable": "#/components/schemas/PeerUnavailableCellV1",
+                  "missing_input": "#/components/schemas/PeerUnavailableCellV1",
+                  "source_failure": "#/components/schemas/PeerUnavailableCellV1",
+                  "unsupported": "#/components/schemas/PeerUnavailableCellV1"
+                },
+                "propertyName": "status"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/PeerAvailableCellV1"
+                },
+                {
+                  "$ref": "#/components/schemas/PeerUnavailableCellV1"
+                }
+              ]
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "cohort": {
+            "$ref": "#/components/schemas/PeerCohortV1"
+          },
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/HealthMetricsV1"
+            },
+            "minItems": 2,
+            "title": "Companies",
+            "type": "array"
+          },
+          "contract_version": {
+            "const": "fundamental.operating-peers.v1",
+            "default": "fundamental.operating-peers.v1",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "disclosure_bridges": {
+            "items": {
+              "$ref": "#/components/schemas/PeerDisclosureBridgeV1"
+            },
+            "title": "Disclosure Bridges",
+            "type": "array"
+          },
+          "executable_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Executable Digest",
+            "type": "string"
+          },
+          "input_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Input Digest",
+            "type": "string"
+          },
+          "market_metrics": {
+            "items": {
+              "$ref": "#/components/schemas/PeerMarketMetricV1"
+            },
+            "title": "Market Metrics",
+            "type": "array"
+          },
+          "original_inputs": {
+            "items": {
+              "$ref": "#/components/schemas/PeerOriginalInputV1"
+            },
+            "title": "Original Inputs",
+            "type": "array"
+          },
+          "policy_version": {
+            "const": "reported-operating-peers-v1",
+            "default": "reported-operating-peers-v1",
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "protocol": {
+            "const": "fundamental.operating-peer-inputs.v1",
+            "default": "fundamental.operating-peer-inputs.v1",
+            "title": "Protocol",
+            "type": "string"
+          },
+          "result_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Result Id",
+            "type": "string"
+          },
+          "valuation_eligibility": {
+            "const": "not_evaluated",
+            "default": "not_evaluated",
+            "title": "Valuation Eligibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cohort",
+          "binding",
+          "companies",
+          "original_inputs",
+          "executable_digest",
+          "result_id",
+          "input_digest",
+          "cells",
+          "market_metrics",
+          "disclosure_bridges"
+        ],
+        "title": "PeerComparisonV1",
+        "type": "object"
+      },
+      "PeerDisclosureBridgeV1": {
+        "additionalProperties": false,
+        "properties": {
+          "issuer_id": {
+            "title": "Issuer Id",
+            "type": "string"
+          },
+          "original_input_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Input Id"
+          },
+          "period": {
+            "$ref": "#/components/schemas/PeerPeriodV1"
+          },
+          "policy_version": {
+            "const": "admitted-original-to-selected-disclosure-v1",
+            "default": "admitted-original-to-selected-disclosure-v1",
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reason Codes",
+            "type": "array"
+          },
+          "role": {
+            "enum": [
+              "revenue",
+              "operating_income",
+              "net_income"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "selected_input_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Input Id"
+          },
+          "status": {
+            "enum": [
+              "same_disclosure",
+              "equivalent_comparative",
+              "incomparable",
+              "missing_input"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issuer_id",
+          "period",
+          "role",
+          "original_input_id",
+          "selected_input_id",
+          "status",
+          "reason_codes"
+        ],
+        "title": "PeerDisclosureBridgeV1",
+        "type": "object"
+      },
+      "PeerMarketMetricV1": {
+        "additionalProperties": false,
+        "properties": {
+          "input_ids": {
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "title": "Input Ids",
+            "type": "array"
+          },
+          "issuer_id": {
+            "title": "Issuer Id",
+            "type": "string"
+          },
+          "metric_id": {
+            "enum": [
+              "price_to_earnings",
+              "ev_to_revenue",
+              "ev_to_ebitda"
+            ],
+            "title": "Metric Id",
+            "type": "string"
+          },
+          "period": {
+            "$ref": "#/components/schemas/PeerPeriodV1"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Reason Codes",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "unavailable",
+              "not_applicable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issuer_id",
+          "period",
+          "metric_id",
+          "status",
+          "reason_codes",
+          "input_ids"
+        ],
+        "title": "PeerMarketMetricV1",
+        "type": "object"
+      },
+      "PeerOriginalInputV1": {
+        "additionalProperties": false,
+        "properties": {
+          "issuer_id": {
+            "title": "Issuer Id",
+            "type": "string"
+          },
+          "operand": {
+            "discriminator": {
+              "mapping": {
+                "available": "#/components/schemas/HealthAvailableInputV1",
+                "conflict": "#/components/schemas/HealthUnavailableInputV1",
+                "incomparable": "#/components/schemas/HealthUnavailableInputV1",
+                "invalid_denominator": "#/components/schemas/HealthUnavailableInputV1",
+                "invalid_input": "#/components/schemas/HealthUnavailableInputV1",
+                "missing_input": "#/components/schemas/HealthUnavailableInputV1",
+                "not_applicable": "#/components/schemas/HealthUnavailableInputV1",
+                "purpose_unconfirmed": "#/components/schemas/HealthUnavailableInputV1",
+                "source_failure": "#/components/schemas/HealthUnavailableInputV1",
+                "unsupported": "#/components/schemas/HealthUnavailableInputV1"
+              },
+              "propertyName": "status"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HealthAvailableInputV1"
+              },
+              {
+                "$ref": "#/components/schemas/HealthUnavailableInputV1"
+              }
+            ],
+            "title": "Operand"
+          }
+        },
+        "required": [
+          "issuer_id",
+          "operand"
+        ],
+        "title": "PeerOriginalInputV1",
+        "type": "object"
+      },
+      "PeerOriginalSourceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "accession_number": {
+            "title": "Accession Number",
+            "type": "string"
+          },
+          "available_at": {
+            "format": "date-time",
+            "title": "Available At",
+            "type": "string"
+          },
+          "issuer_id": {
+            "title": "Issuer Id",
+            "type": "string"
+          },
+          "locator": {
+            "title": "Locator",
+            "type": "string"
+          },
+          "period": {
+            "$ref": "#/components/schemas/PeerPeriodV1"
+          },
+          "primary_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Primary Sha256",
+            "type": "string"
+          },
+          "research_summary": {
+            "minLength": 1,
+            "title": "Research Summary",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issuer_id",
+          "accession_number",
+          "primary_sha256",
+          "source_url",
+          "available_at",
+          "locator",
+          "research_summary",
+          "period"
+        ],
+        "title": "PeerOriginalSourceV1",
+        "type": "object"
+      },
+      "PeerPeriodV1": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "frequency": {
+            "const": "annual",
+            "default": "annual",
+            "title": "Frequency",
+            "type": "string"
+          },
+          "kind": {
+            "const": "duration",
+            "default": "duration",
+            "title": "Kind",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "PeerPeriodV1",
+        "type": "object"
+      },
+      "PeerReadRequestV1": {
+        "additionalProperties": false,
+        "properties": {
+          "binding": {
+            "$ref": "#/components/schemas/HealthBindingV1"
+          },
+          "cohort_id": {
+            "title": "Cohort Id",
+            "type": "string"
+          },
+          "contract_version": {
+            "const": "fundamental.operating-peers.v1",
+            "default": "fundamental.operating-peers.v1",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "result_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Result Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result_id",
+          "binding",
+          "cohort_id"
+        ],
+        "title": "PeerReadRequestV1",
+        "type": "object"
+      },
+      "PeerSelectionV1": {
+        "additionalProperties": false,
+        "properties": {
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/PeerCitationV1"
+            },
+            "minItems": 1,
+            "title": "Citations",
+            "type": "array"
+          },
+          "company_name": {
+            "title": "Company Name",
+            "type": "string"
+          },
+          "issuer_id": {
+            "title": "Issuer Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "included",
+              "excluded"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "ticker": {
+            "title": "Ticker",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "issuer_id",
+          "ticker",
+          "company_name",
+          "reason",
+          "citations"
+        ],
+        "title": "PeerSelectionV1",
+        "type": "object"
+      },
+      "PeerUnavailableCellV1": {
+        "additionalProperties": false,
+        "properties": {
+          "definition_version": {
+            "title": "Definition Version",
+            "type": "string"
+          },
+          "health_period_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health Period Id"
+          },
+          "health_result_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Health Result Id",
+            "type": "string"
+          },
+          "input_ids": {
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "title": "Input Ids",
+            "type": "array"
+          },
+          "issuer_id": {
+            "title": "Issuer Id",
+            "type": "string"
+          },
+          "metric_id": {
+            "enum": [
+              "revenue",
+              "operating_income",
+              "operating_margin"
+            ],
+            "title": "Metric Id",
+            "type": "string"
+          },
+          "period": {
+            "$ref": "#/components/schemas/PeerPeriodV1"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Reason Codes",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "missing_input",
+              "source_failure",
+              "incomparable",
+              "unsupported"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issuer_id",
+          "period",
+          "metric_id",
+          "health_result_id",
+          "health_period_id",
+          "input_ids",
+          "definition_version",
+          "status",
+          "reason_codes"
+        ],
+        "title": "PeerUnavailableCellV1",
+        "type": "object"
+      },
       "PriceSeriesArtifactData": {
         "additionalProperties": false,
         "properties": {
@@ -12421,6 +13216,25 @@
           "result"
         ],
         "title": "PublishedHealthAttachmentV1",
+        "type": "object"
+      },
+      "PublishedPeerAttachmentV1": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "published",
+            "default": "published",
+            "title": "Kind",
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/PeerComparisonV1"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "PublishedPeerAttachmentV1",
         "type": "object"
       },
       "PublishedSegmentAttachmentV1": {
@@ -15418,34 +16232,56 @@
             "type": "string"
           },
           "fiscal_manifest_digest": {
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "Fiscal Manifest Digest",
-            "type": "string"
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiscal Manifest Digest"
           },
           "frequencies": {
+            "anyOf": [
+              {
+                "maxItems": 1,
+                "minItems": 1,
+                "prefixItems": [
+                  {
+                    "const": "annual",
+                    "type": "string"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "maxItems": 3,
+                "minItems": 3,
+                "prefixItems": [
+                  {
+                    "const": "annual",
+                    "type": "string"
+                  },
+                  {
+                    "const": "quarter",
+                    "type": "string"
+                  },
+                  {
+                    "const": "ttm",
+                    "type": "string"
+                  }
+                ],
+                "type": "array"
+              }
+            ],
             "default": [
               "annual",
               "quarter",
               "ttm"
             ],
-            "maxItems": 3,
-            "minItems": 3,
-            "prefixItems": [
-              {
-                "const": "annual",
-                "type": "string"
-              },
-              {
-                "const": "quarter",
-                "type": "string"
-              },
-              {
-                "const": "ttm",
-                "type": "string"
-              }
-            ],
-            "title": "Frequencies",
-            "type": "array"
+            "title": "Frequencies"
           },
           "label": {
             "minLength": 1,
@@ -15470,8 +16306,7 @@
           "company_name",
           "scope",
           "cutoff_at",
-          "annual_manifest_digest",
-          "fiscal_manifest_digest"
+          "annual_manifest_digest"
         ],
         "title": "StatementEditionV2",
         "type": "object"
@@ -16211,6 +17046,45 @@
             },
             "title": "Health Publications",
             "type": "array"
+          },
+          "peer_publication": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PeerReadRequestV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "peers": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "failed": "#/components/schemas/FailedPeerAttachmentV1",
+                    "not_published": "#/components/schemas/MissingPeerAttachmentV1",
+                    "published": "#/components/schemas/PublishedPeerAttachmentV1"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PublishedPeerAttachmentV1"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MissingPeerAttachmentV1"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FailedPeerAttachmentV1"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peers"
           },
           "read": {
             "discriminator": {
@@ -23367,11 +24241,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/AnnualStatementReadErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Unprocessable Entity"
           },
           "429": {
             "content": {

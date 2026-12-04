@@ -156,6 +156,20 @@ from ..health_inputs import (
     mapping_profile,
 )
 from ..health_metrics import health_policy
+from ..peer_contracts import (
+    PeerComparisonV1,
+    PeerInputBundleV1,
+    PeerPrepareRequestV1,
+    PeerReadRequestV1,
+)
+from ..peer_original_inputs import original_peer_inputs
+from ..peer_publications import (
+    peer_cohort,
+    peer_executable_digest,
+    publish_peer_comparison,
+    read_peer_comparison,
+    replay_peer_comparison,
+)
 from ..health_publications import (
     publish_health_metrics,
     read_health_metrics,
@@ -1537,6 +1551,134 @@ class FundamentalApplication:
                 artifacts=self.artifact_store,
                 organization_id=organization_id,
                 installed_executable_digest=health_executable_digest(),
+                check_deadline=lambda: guard_execution_deadline(deadline_at),
+            )
+        except SnapshotError as error:
+            raise _snapshot_error(error) from error
+
+    def prepare_peer_comparison(
+        self,
+        request: PeerPrepareRequestV1,
+        *,
+        organization_id: str | None,
+        deadline_at: datetime,
+    ) -> PeerComparisonV1:
+        if (
+            organization_id is None
+            or organization_id
+            not in self.config.release_publish_authorized_organizations
+        ):
+            raise ServiceError(
+                "PEER_PUBLICATION_FORBIDDEN",
+                "Organization cannot prepare peer comparisons",
+                status_code=403,
+                retryable=False,
+            )
+        try:
+            cohort = peer_cohort(request.cohort_id)
+            companies = tuple(
+                self.read_health_metrics(
+                    publication,
+                    organization_id=organization_id,
+                    deadline_at=deadline_at,
+                )
+                for publication in request.publications
+            )
+            targets = [
+                company
+                for company in companies
+                if company.binding.scope.issuer_id == cohort.target_issuer_id
+            ]
+            if len(targets) != 1:
+                raise SnapshotError(
+                    "PEER_TARGET_BINDING_INVALID",
+                    "Exactly one published target is required",
+                )
+            bundle = PeerInputBundleV1(
+                cohort=cohort,
+                binding=targets[0].binding,
+                companies=companies,
+                original_inputs=tuple(
+                    operand
+                    for company in companies
+                    for operand in original_peer_inputs(
+                        self.read_annual_statements(
+                            AnnualStatementsReadRequestV1(
+                                contract_version="fundamental.annual-statements.v1",
+                                data_release_manifest_digest=company.binding.manifest_digest,
+                                cutoff_at=company.binding.cutoff_at,
+                            ),
+                            deadline_at=deadline_at,
+                        ),
+                        company,
+                        cohort,
+                    )
+                ),
+                executable_digest=peer_executable_digest(),
+            )
+            return publish_peer_comparison(
+                bundle,
+                artifacts=self.artifact_store,
+                organization_id=organization_id,
+                check_deadline=lambda: guard_execution_deadline(deadline_at),
+            )
+        except SnapshotError as error:
+            raise _snapshot_error(error) from error
+        except ValueError as error:
+            raise ServiceError(
+                "PEER_INPUT_BINDING_INVALID",
+                str(error),
+                status_code=422,
+                retryable=False,
+            ) from error
+
+    def read_peer_comparison(
+        self,
+        request: PeerReadRequestV1,
+        *,
+        organization_id: str | None,
+        deadline_at: datetime,
+    ) -> PeerComparisonV1:
+        if organization_id is None:
+            raise ServiceError(
+                "PEER_PUBLICATION_FORBIDDEN",
+                "Peer comparisons require organization scope",
+                status_code=403,
+                retryable=False,
+            )
+        try:
+            return read_peer_comparison(
+                request,
+                artifacts=self.artifact_store,
+                organization_id=organization_id,
+                check_deadline=lambda: guard_execution_deadline(deadline_at),
+            )
+        except SnapshotError as error:
+            raise _snapshot_error(error) from error
+
+    def replay_peer_comparison(
+        self,
+        request: PeerReadRequestV1,
+        *,
+        organization_id: str | None,
+        deadline_at: datetime,
+    ) -> PeerComparisonV1:
+        if (
+            organization_id is None
+            or organization_id
+            not in self.config.release_publish_authorized_organizations
+        ):
+            raise ServiceError(
+                "PEER_PUBLICATION_FORBIDDEN",
+                "Organization cannot replay peer comparisons",
+                status_code=403,
+                retryable=False,
+            )
+        try:
+            return replay_peer_comparison(
+                request,
+                artifacts=self.artifact_store,
+                organization_id=organization_id,
                 check_deadline=lambda: guard_execution_deadline(deadline_at),
             )
         except SnapshotError as error:

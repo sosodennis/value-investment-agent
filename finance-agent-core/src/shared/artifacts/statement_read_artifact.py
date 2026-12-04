@@ -19,6 +19,10 @@ from src.shared.artifacts.health_metric_contracts import (
     HealthMetricsV1,
     HealthReadRequestV1,
 )
+from src.shared.artifacts.peer_comparison_contracts import (
+    PeerComparisonV1,
+    PeerReadRequestV1,
+)
 from src.shared.artifacts.segment_analysis_contracts import (
     SegmentAnalysisV1,
     SegmentBindingV1,
@@ -40,12 +44,21 @@ class StatementEditionV2(StatementWorkspaceModel):
     scope: StatementScopeV1
     cutoff_at: AwareDatetime
     annual_manifest_digest: Digest
-    fiscal_manifest_digest: Digest
-    frequencies: tuple[Literal["annual"], Literal["quarter"], Literal["ttm"]] = (
+    fiscal_manifest_digest: Digest | None = None
+    frequencies: (
+        tuple[Literal["annual"]]
+        | tuple[Literal["annual"], Literal["quarter"], Literal["ttm"]]
+    ) = (
         "annual",
         "quarter",
         "ttm",
     )
+
+    @model_validator(mode="after")
+    def published_frequencies(self) -> StatementEditionV2:
+        if (self.fiscal_manifest_digest is None) != (self.frequencies == ("annual",)):
+            raise ValueError("statement frequencies differ from published manifests")
+        return self
 
 
 class AnnualSavedReadV2(StatementWorkspaceModel):
@@ -130,6 +143,29 @@ SegmentAttachmentV1 = Annotated[
 ]
 
 
+class PublishedPeerAttachmentV1(StatementWorkspaceModel):
+    kind: Literal["published"] = "published"
+    result: PeerComparisonV1
+
+
+class MissingPeerAttachmentV1(StatementWorkspaceModel):
+    kind: Literal["not_published"] = "not_published"
+    code: Literal["PEER_PUBLICATION_NOT_CONFIGURED"] = "PEER_PUBLICATION_NOT_CONFIGURED"
+
+
+class FailedPeerAttachmentV1(StatementWorkspaceModel):
+    kind: Literal["failed"] = "failed"
+    code: str
+    message: str
+    retryable: bool
+
+
+PeerAttachmentV1 = Annotated[
+    PublishedPeerAttachmentV1 | MissingPeerAttachmentV1 | FailedPeerAttachmentV1,
+    Field(discriminator="kind"),
+]
+
+
 class StatementReadArtifactV3(StatementWorkspaceModel):
     contract_version: Literal["workspace.statement-read.v3"] = (
         "workspace.statement-read.v3"
@@ -146,6 +182,12 @@ class StatementReadArtifactV3(StatementWorkspaceModel):
         default=None, exclude_if=lambda value: value is None
     )
     segment_publication: SegmentReadRequestV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    peers: PeerAttachmentV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    peer_publication: PeerReadRequestV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
 
@@ -172,6 +214,26 @@ class StatementReadArtifactV3(StatementWorkspaceModel):
 
     @model_validator(mode="after")
     def exact_selection(self) -> StatementReadArtifactV3:
+        if self.peer_publication is not None:
+            binding = self.peer_publication.binding
+            if (
+                binding.manifest_digest != self.edition.annual_manifest_digest
+                or binding.scope != self.edition.scope
+                or binding.cutoff_at != self.edition.cutoff_at
+                or binding.frequency != "annual"
+            ):
+                raise ValueError("peer publication differs from its saved edition")
+        if isinstance(self.peers, PublishedPeerAttachmentV1) and (
+            self.peer_publication is None
+            or self.read.kind != "annual"
+            or self.peers.result.result_id != self.peer_publication.result_id
+            or self.peers.result.binding != self.health_binding
+            or self.peers.result.binding != self.peer_publication.binding
+            or self.peers.result.cohort.cohort_id != self.peer_publication.cohort_id
+        ):
+            raise ValueError(
+                "peer result differs from its pinned statement publication"
+            )
         if isinstance(self.read, AnnualSavedReadV2):
             response = self.read.response
             matches = (
@@ -183,7 +245,8 @@ class StatementReadArtifactV3(StatementWorkspaceModel):
         else:
             request = self.read.request
             matches = (
-                request.manifest_digest == self.edition.fiscal_manifest_digest
+                request.frequency in self.edition.frequencies
+                and request.manifest_digest == self.edition.fiscal_manifest_digest
                 and request.scope == self.edition.scope
                 and request.cutoff_at == self.edition.cutoff_at
             )
@@ -259,8 +322,8 @@ class StatementReadArtifactV3(StatementWorkspaceModel):
         return HealthBindingV1(
             source_kind="annual_statement" if annual else "fiscal_statement",
             manifest_digest=self.edition.annual_manifest_digest
-            if annual
-            else self.edition.fiscal_manifest_digest,
+            if isinstance(self.read, AnnualSavedReadV2)
+            else self.read.request.manifest_digest,
             source_result_digest=self.read.response.statements.statement_id
             if isinstance(self.read, AnnualSavedReadV2)
             else self.read.result_digest,

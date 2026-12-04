@@ -117,3 +117,16 @@ quote 使用其專屬 provider 及 `admit_quote_source`。
 #376 fixed-100、#350 全 Agent/provider 部署與 #339 readiness/interrupt 維持 deferred。
 本票不設定五年度／八季度充分性門檻，也不實作完整三表、季度／TTM、新指標、
 claims inventory、報價接入或估值公式。
+
+## #504 固定營運比較增量
+
+Tesla 與 Rivian FY2022/FY2023 原件沿正式 SEC capture、完整 EFM/DQC、
+primary-row review、annual 與 health publication 路徑提供收入、營業利益與
+既有 operating margin。原件身份及拒絕預期見
+[固定樣本](../tests/fixtures/peer-comparison/issue504-source-freeze.json)。
+Apple 依業務與期間證據排除。這個增量不更改 #493 固定三案的研究結果。
+
+用途仍限公開事實觀察、自行計算及作者撰寫的選擇理由與研究摘要。
+原文段落保留於內部來源審查，不放入 served citation 或 artifact；產品提供原始連結、
+accession、hash 與 locator。未建立 raw display、redistribution 或市場報價權利。
+Quarter、TTM、其他年份及全市場搜尋未覆蓋，市場倍數保留正式不可用或不適用。

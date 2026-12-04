@@ -1,0 +1,185 @@
+{
+  "cohort_id": "reviewed-ev-annual-v1",
+  "version": "1",
+  "target_issuer_id": "0001318605",
+  "cutoff_at": "2024-11-02T00:00:00Z",
+  "authored_at": "2026-12-04T05:09:53Z",
+  "judgment_kind": "retrospective_research_judgment",
+  "members": [
+    {
+      "kind": "included",
+      "issuer_id": "0001318605",
+      "ticker": "TSLA",
+      "company_name": "Tesla, Inc.",
+      "reason": "Shared disclosed electric-vehicle design/manufacturing and direct consumer sales; reported consolidated scale and profitability. Geography, commercial customers, energy, leasing, credits and maturity differ; no normalization or rank.",
+      "citations": [
+        {
+          "issuer_id": "0001318605",
+          "accession_number": "0001628280-24-002390",
+          "primary_sha256": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
+          "available_at": "2024-01-27T02:00:20.000Z",
+          "locator": "/html/body/div[61]/span",
+          "research_summary": "Research summary: Tesla reports electric vehicles, energy generation and storage, and related services, with direct customer sales and a global service network."
+        },
+        {
+          "issuer_id": "0001318605",
+          "accession_number": "0001628280-24-002390",
+          "primary_sha256": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
+          "available_at": "2024-01-27T02:00:20.000Z",
+          "locator": "/html/body/div[523]/span",
+          "research_summary": "Research summary: Tesla allocates reported employee equity compensation to production, research, and selling or administrative costs. This comparison retains those GAAP costs."
+        },
+        {
+          "issuer_id": "0001318605",
+          "accession_number": "0001628280-24-002390",
+          "primary_sha256": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
+          "available_at": "2024-01-27T02:00:20.000Z",
+          "locator": "/html/body/ix:continuation[29]/ix:continuation/ix:continuation/ix:continuation/div[3]/span",
+          "research_summary": "Research summary: Tesla places operating rent and finance-asset amortization in operating costs and finance-lease interest below operating income. The comparison makes no lease adjustment."
+        }
+      ]
+    },
+    {
+      "kind": "included",
+      "issuer_id": "0001874178",
+      "ticker": "RIVN",
+      "company_name": "Rivian Automotive, Inc.",
+      "reason": "Shared disclosed electric-vehicle design/manufacturing and direct consumer sales; reported consolidated scale and profitability. Geography, commercial customers, energy, leasing, credits and maturity differ; no normalization or rank.",
+      "citations": [
+        {
+          "issuer_id": "0001874178",
+          "accession_number": "0001874178-24-000014",
+          "primary_sha256": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014-xbrl.zip",
+          "available_at": "2024-02-26T22:14:54.000Z",
+          "locator": "/html/body/div[112]/span",
+          "research_summary": "Research summary: Rivian manufactures electric consumer and commercial vehicles in the United States and uses direct sales with vehicle services."
+        },
+        {
+          "issuer_id": "0001874178",
+          "accession_number": "0001874178-24-000014",
+          "primary_sha256": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014-xbrl.zip",
+          "available_at": "2024-02-26T22:14:54.000Z",
+          "locator": "/html/body/div[1318]/span",
+          "research_summary": "Research summary: Rivian identifies vehicle sales as its main revenue source and includes employee equity compensation among manufacturing costs. The comparison retains reported GAAP costs."
+        },
+        {
+          "issuer_id": "0001874178",
+          "accession_number": "0001874178-24-000014",
+          "primary_sha256": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014-xbrl.zip",
+          "available_at": "2024-02-26T22:14:54.000Z",
+          "locator": "/html/body/ix:continuation[23]/ix:continuation/div[2]/span/ix:continuation",
+          "research_summary": "Research summary: Rivian describes operating-rent recognition and separate finance-lease interest and asset amortization. The comparison makes no lease adjustment."
+        }
+      ]
+    },
+    {
+      "kind": "excluded",
+      "issuer_id": "0000320193",
+      "ticker": "AAPL",
+      "company_name": "Apple Inc.",
+      "reason": "Consumer electronics and related services are not the selected electric-vehicle manufacturing/direct-sales business. Its September 52/53-week year also differs. Exclusion does not require a new financial publication.",
+      "citations": [
+        {
+          "issuer_id": "0000320193",
+          "accession_number": "0000320193-24-000123",
+          "primary_sha256": "a14d584e9804a87e92ddbd2446ade975e926a494671292403c811c1f4fc4b846",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+          "available_at": "2024-11-01T10:01:36Z",
+          "locator": "/html/body/div[72]/span",
+          "research_summary": "Research summary: Apple reports consumer devices and related services. Its September year end follows a 52- or 53-week calendar, unlike the selected EV annual durations."
+        }
+      ]
+    }
+  ],
+  "periods": [
+    {
+      "kind": "duration",
+      "start": "2022-01-01",
+      "end": "2022-12-31",
+      "frequency": "annual"
+    },
+    {
+      "kind": "duration",
+      "start": "2023-01-01",
+      "end": "2023-12-31",
+      "frequency": "annual"
+    }
+  ],
+  "accounting_definition": "reported-consolidated-us-gaap-no-adjustments-v1",
+  "limitations": [
+    "Tesla includes global energy/storage/services and leasing; Rivian has a smaller consumer/commercial vehicle mix. These differences remain visible and are not normalized away.",
+    "Reported GAAP amounts include disclosed SBC and lease accounting. No SBC addback, lease capitalization, currency conversion, annualization, ranking, buy/sell conclusion or market valuation.",
+    "Consolidated product mix, regulatory credits, geography and manufacturing maturity differ. Equal reported GAAP definitions do not imply economically identical businesses.",
+    "Two fixed annual durations only. No TTM/quarter derivation, currency translation, lease/SBC adjustments, ranking, causal explanation or buy/sell conclusion.",
+    "Research authored after the cutoff is retrospective.",
+    "Operating lease costs and finance lease amortization remain in reported operations; finance lease interest remains outside operating income. Reported SBC expense is retained. Award assumptions and business mixes are not normalized."
+  ],
+  "reviewed_originals": [
+    {
+      "issuer_id": "0001318605",
+      "accession_number": "0000950170-23-001409",
+      "primary_sha256": "4a17a391b82f71611bd8dce0c5ff375895cc2ede2cc29b909017288bf3255662",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/0000950170-23-001409-xbrl.zip",
+      "available_at": "2023-01-31T02:29:15.000Z",
+      "locator": "Consolidated statements of operations and cash flows",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "research_summary": "Research summary: Reviewed original consolidated statements support the exact annual operating amounts and source identities; the internal primary-source review retains the original evidence."
+    },
+    {
+      "issuer_id": "0001318605",
+      "accession_number": "0001628280-24-002390",
+      "primary_sha256": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
+      "available_at": "2024-01-27T02:00:20.000Z",
+      "locator": "/html/body/div[61]/span",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "research_summary": "Research summary: Reviewed original consolidated statements support the exact annual operating amounts and source identities; the internal primary-source review retains the original evidence."
+    },
+    {
+      "issuer_id": "0001874178",
+      "accession_number": "0001874178-23-000009",
+      "primary_sha256": "eebb5a703df44a8eef65e1e50a544dd5121812d79d20cffe21dc74ca19b34ddb",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417823000009/0001874178-23-000009-xbrl.zip",
+      "available_at": "2023-02-28T22:15:26.000Z",
+      "locator": "Consolidated statements of operations and cash flows",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "research_summary": "Research summary: Reviewed original consolidated statements support the exact annual operating amounts and source identities; the internal primary-source review retains the original evidence."
+    },
+    {
+      "issuer_id": "0001874178",
+      "accession_number": "0001874178-24-000014",
+      "primary_sha256": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014-xbrl.zip",
+      "available_at": "2024-02-26T22:14:54.000Z",
+      "locator": "/html/body/div[112]/span",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "research_summary": "Research summary: Reviewed original consolidated statements support the exact annual operating amounts and source identities; the internal primary-source review retains the original evidence."
+    }
+  ]
+}

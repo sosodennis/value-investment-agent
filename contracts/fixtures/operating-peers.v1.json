@@ -1,0 +1,3301 @@
+{
+  "protocol": "fundamental.operating-peer-inputs.v1",
+  "cohort": {
+    "cohort_id": "reviewed-ev-annual-v1",
+    "version": "1",
+    "target_issuer_id": "0001318605",
+    "cutoff_at": "2024-11-02T00:00:00Z",
+    "authored_at": "2024-11-02T00:00:00Z",
+    "judgment_kind": "retrospective_research_judgment",
+    "members": [
+      {
+        "kind": "included",
+        "issuer_id": "0001318605",
+        "ticker": "TSLA",
+        "company_name": "Tesla, Inc.",
+        "reason": "Shared disclosed electric vehicle manufacturing/direct-sales business",
+        "citations": [
+          {
+            "issuer_id": "0001318605",
+            "accession_number": "0000950170-23-001409",
+            "primary_sha256": "4a17a391b82f71611bd8dce0c5ff375895cc2ede2cc29b909017288bf3255662",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/0000950170-23-001409-xbrl.zip",
+            "available_at": "2023-01-31T02:29:15Z",
+            "locator": "Consolidated statements of operations",
+            "research_summary": "Reported consolidated GAAP operating amounts; source review fixture"
+          },
+          {
+            "issuer_id": "0001318605",
+            "accession_number": "0001628280-24-002390",
+            "primary_sha256": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
+            "available_at": "2024-01-27T02:00:20Z",
+            "locator": "Consolidated statements of operations",
+            "research_summary": "Reported consolidated GAAP operating amounts; source review fixture"
+          }
+        ]
+      },
+      {
+        "kind": "included",
+        "issuer_id": "0001874178",
+        "ticker": "RIVN",
+        "company_name": "Rivian Automotive, Inc.",
+        "reason": "Shared disclosed electric vehicle manufacturing/direct-sales business",
+        "citations": [
+          {
+            "issuer_id": "0001874178",
+            "accession_number": "0001874178-23-000009",
+            "primary_sha256": "eebb5a703df44a8eef65e1e50a544dd5121812d79d20cffe21dc74ca19b34ddb",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417823000009/0001874178-23-000009-xbrl.zip",
+            "available_at": "2023-02-28T22:15:26Z",
+            "locator": "Consolidated statements of operations",
+            "research_summary": "Reported consolidated GAAP operating amounts; source review fixture"
+          },
+          {
+            "issuer_id": "0001874178",
+            "accession_number": "0001874178-24-000014",
+            "primary_sha256": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014-xbrl.zip",
+            "available_at": "2024-02-26T22:14:54Z",
+            "locator": "Consolidated statements of operations",
+            "research_summary": "Reported consolidated GAAP operating amounts; source review fixture"
+          }
+        ]
+      },
+      {
+        "kind": "excluded",
+        "issuer_id": "0000320193",
+        "ticker": "AAPL",
+        "company_name": "Apple Inc.",
+        "reason": "Consumer electronics and related services are not the selected electric-vehicle manufacturing/direct-sales business. Its September 52/53-week year also differs. Exclusion does not require a new financial publication.",
+        "citations": [
+          {
+            "issuer_id": "0000320193",
+            "accession_number": "0000320193-24-000123",
+            "primary_sha256": "a14d584e9804a87e92ddbd2446ade975e926a494671292403c811c1f4fc4b846",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+            "available_at": "2024-11-01T10:01:36Z",
+            "locator": "/html/body/div[72]/span",
+            "research_summary": "Research summary: Apple sells consumer devices and related services."
+          }
+        ]
+      }
+    ],
+    "periods": [
+      {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      }
+    ],
+    "accounting_definition": "reported-consolidated-us-gaap-no-adjustments-v1",
+    "limitations": [
+      "Consolidated mixes differ; no adjusted accounting or valuation conclusion"
+    ],
+    "reviewed_originals": [
+      {
+        "issuer_id": "0001318605",
+        "accession_number": "0000950170-23-001409",
+        "primary_sha256": "4a17a391b82f71611bd8dce0c5ff375895cc2ede2cc29b909017288bf3255662",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/0000950170-23-001409-xbrl.zip",
+        "available_at": "2023-01-31T02:29:15Z",
+        "locator": "Consolidated statements of operations",
+        "research_summary": "Reported consolidated GAAP operating amounts; source review fixture",
+        "period": {
+          "kind": "duration",
+          "frequency": "annual",
+          "start": "2022-01-01",
+          "end": "2022-12-31"
+        }
+      },
+      {
+        "issuer_id": "0001318605",
+        "accession_number": "0001628280-24-002390",
+        "primary_sha256": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
+        "available_at": "2024-01-27T02:00:20Z",
+        "locator": "Consolidated statements of operations",
+        "research_summary": "Reported consolidated GAAP operating amounts; source review fixture",
+        "period": {
+          "kind": "duration",
+          "frequency": "annual",
+          "start": "2023-01-01",
+          "end": "2023-12-31"
+        }
+      },
+      {
+        "issuer_id": "0001874178",
+        "accession_number": "0001874178-23-000009",
+        "primary_sha256": "eebb5a703df44a8eef65e1e50a544dd5121812d79d20cffe21dc74ca19b34ddb",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417823000009/0001874178-23-000009-xbrl.zip",
+        "available_at": "2023-02-28T22:15:26Z",
+        "locator": "Consolidated statements of operations",
+        "research_summary": "Reported consolidated GAAP operating amounts; source review fixture",
+        "period": {
+          "kind": "duration",
+          "frequency": "annual",
+          "start": "2022-01-01",
+          "end": "2022-12-31"
+        }
+      },
+      {
+        "issuer_id": "0001874178",
+        "accession_number": "0001874178-24-000014",
+        "primary_sha256": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014-xbrl.zip",
+        "available_at": "2024-02-26T22:14:54Z",
+        "locator": "Consolidated statements of operations",
+        "research_summary": "Reported consolidated GAAP operating amounts; source review fixture",
+        "period": {
+          "kind": "duration",
+          "frequency": "annual",
+          "start": "2023-01-01",
+          "end": "2023-12-31"
+        }
+      }
+    ]
+  },
+  "binding": {
+    "source_kind": "annual_statement",
+    "manifest_digest": "78a810fe3e22fb88604b89d038fed5d14b3b16a0adb0effc81934a97b27fde2f",
+    "source_result_digest": "f98441b5e8ef487b7ce8701a0b6fa38b0494320e1b9cddb354d0160a2fb57e11",
+    "scope": {
+      "issuer_id": "0001318605",
+      "security_id": null,
+      "security_scope": "issuer",
+      "entity_scope": "issuer",
+      "currency": "USD",
+      "unit": "iso4217:USD",
+      "consolidation_scope": "consolidated"
+    },
+    "cutoff_at": "2024-11-02T00:00:00Z",
+    "frequency": "annual"
+  },
+  "companies": [
+    {
+      "contract_version": "fundamental.health-metrics.v1",
+      "result_id": "4b432202899a832a26302e0bbf8e30b38ee7d8a92f97df714db8714518f022ce",
+      "input_digest": "da5dca7cee1fd4ba5dcfae513fdc34b43018c787701557cc67656f4833eb7ef4",
+      "binding": {
+        "source_kind": "annual_statement",
+        "manifest_digest": "78a810fe3e22fb88604b89d038fed5d14b3b16a0adb0effc81934a97b27fde2f",
+        "source_result_digest": "f98441b5e8ef487b7ce8701a0b6fa38b0494320e1b9cddb354d0160a2fb57e11",
+        "scope": {
+          "issuer_id": "0001318605",
+          "security_id": null,
+          "security_scope": "issuer",
+          "entity_scope": "issuer",
+          "currency": "USD",
+          "unit": "iso4217:USD",
+          "consolidation_scope": "consolidated"
+        },
+        "cutoff_at": "2024-11-02T00:00:00Z",
+        "frequency": "annual"
+      },
+      "periods": [
+        {
+          "period_id": "0001318605:annual:2022",
+          "frequency": "annual",
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "fiscal_label": "FY2022",
+          "fiscal_year": null,
+          "fiscal_slot": null
+        },
+        {
+          "period_id": "0001318605:annual:2023",
+          "frequency": "annual",
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "fiscal_label": "FY2023",
+          "fiscal_year": null,
+          "fiscal_slot": null
+        }
+      ],
+      "policy": {
+        "policy_id": "us-gaap-nonfinancial-health-v1",
+        "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "executable_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "decimal_precision": 28,
+        "rounding": "ROUND_HALF_EVEN",
+        "definitions": [
+          {
+            "metric_id": "revenue_yoy_growth",
+            "formula_version": "1",
+            "expression": "revenue / prior_revenue - 1",
+            "roles": [
+              "revenue",
+              "prior_revenue"
+            ],
+            "frequencies": [
+              "annual",
+              "quarter",
+              "ttm"
+            ],
+            "representation": "decimal_ratio",
+            "denominator_policy": "prior_revenue > 0",
+            "accounting_policy": "Reported comparable fiscal year or same fiscal quarter; TTM versus year-earlier four-quarter window. Actual 52/53-week spans retained; no week normalization."
+          },
+          {
+            "metric_id": "operating_margin",
+            "formula_version": "1",
+            "expression": "operating_income / revenue",
+            "roles": [
+              "operating_income",
+              "revenue"
+            ],
+            "frequencies": [
+              "annual",
+              "quarter",
+              "ttm"
+            ],
+            "representation": "decimal_ratio",
+            "denominator_policy": "revenue > 0",
+            "accounting_policy": "Reported operating income, including reported compensation expense; no SBC addback."
+          },
+          {
+            "metric_id": "cfo_to_net_income",
+            "formula_version": "1",
+            "expression": "operating_cash_flow / net_income",
+            "roles": [
+              "operating_cash_flow",
+              "net_income"
+            ],
+            "frequencies": [
+              "annual",
+              "quarter",
+              "ttm"
+            ],
+            "representation": "decimal_ratio",
+            "denominator_policy": "net_income > 0",
+            "accounting_policy": "Matched-duration reported CFO and net income. Negative CFO is retained."
+          },
+          {
+            "metric_id": "cfo_minus_cash_capex",
+            "formula_version": "1",
+            "expression": "operating_cash_flow - cash_capex",
+            "roles": [
+              "operating_cash_flow",
+              "cash_capex"
+            ],
+            "frequencies": [
+              "annual"
+            ],
+            "representation": "currency_amount",
+            "denominator_policy": "none; cash_capex >= 0",
+            "accounting_policy": "Gross cash purchases of PP&E are positive outflows. Preserve the source sign; reject negative rather than abs(). This FCF is not FCFF. CFO retains its reported SBC reconciliation; no additional SBC adjustment."
+          },
+          {
+            "metric_id": "roic_reported_tax_ex_leases",
+            "formula_version": "1",
+            "expression": "operating_income * (1 - reported_effective_tax_rate) / ((commercial_paper + current_term_debt + noncurrent_term_debt + equity - cash_and_equivalents + opening_commercial_paper + opening_current_term_debt + opening_noncurrent_term_debt + opening_equity - opening_cash_and_equivalents) / 2)",
+            "roles": [
+              "operating_income",
+              "reported_effective_tax_rate",
+              "commercial_paper",
+              "current_term_debt",
+              "noncurrent_term_debt",
+              "equity",
+              "cash_and_equivalents",
+              "opening_commercial_paper",
+              "opening_current_term_debt",
+              "opening_noncurrent_term_debt",
+              "opening_equity",
+              "opening_cash_and_equivalents"
+            ],
+            "frequencies": [
+              "annual"
+            ],
+            "representation": "decimal_ratio",
+            "denominator_policy": "average invested capital > 0; reported ETR in [0,1]",
+            "accounting_policy": "Diagnostic book ROIC using reported ETR (including its disclosed precision), not normalized cash taxes. Average opening/closing borrowings plus reported stockholders equity less cash/equivalents. Exclude all leases, restricted cash and securities; do not deduct other investments. R&D remains expensed. No SBC addback or valuation policy change."
+          },
+          {
+            "metric_id": "sbc_cash_flow_addback_to_revenue",
+            "formula_version": "1",
+            "expression": "sbc_cash_flow_addback / revenue",
+            "roles": [
+              "sbc_cash_flow_addback",
+              "revenue"
+            ],
+            "frequencies": [
+              "annual"
+            ],
+            "representation": "decimal_ratio",
+            "denominator_policy": "revenue > 0",
+            "accounting_policy": "Reported cash-flow ShareBasedCompensation reconciliation amount. This diagnostic is not a certification of all recognized compensation expense and makes no valuation cash-flow/dilution adjustment."
+          },
+          {
+            "metric_id": "period_end_common_shares_yoy",
+            "formula_version": "1",
+            "expression": "common_shares / prior_common_shares - 1",
+            "roles": [
+              "common_shares",
+              "prior_common_shares"
+            ],
+            "frequencies": [
+              "annual"
+            ],
+            "representation": "decimal_ratio",
+            "denominator_policy": "both fiscal-end share counts > 0",
+            "accounting_policy": "Fiscal-end common outstanding shares of the same class. Never substitute cover-page later-date shares or diluted weighted averages."
+          },
+          {
+            "metric_id": "diluted_weighted_average_shares_yoy",
+            "formula_version": "1",
+            "expression": "diluted_weighted_average_shares / prior_diluted_weighted_average_shares - 1",
+            "roles": [
+              "diluted_weighted_average_shares",
+              "prior_diluted_weighted_average_shares"
+            ],
+            "frequencies": [
+              "annual"
+            ],
+            "representation": "decimal_ratio",
+            "denominator_policy": "both full-period diluted share counts > 0",
+            "accounting_policy": "Reported full-period diluted weighted averages; separate from outstanding shares. No four-quarter summation or inferred future dilution."
+          },
+          {
+            "metric_id": "net_debt_ex_leases",
+            "formula_version": "1",
+            "expression": "commercial_paper + current_term_debt + noncurrent_term_debt - cash_and_equivalents",
+            "roles": [
+              "commercial_paper",
+              "current_term_debt",
+              "noncurrent_term_debt",
+              "cash_and_equivalents"
+            ],
+            "frequencies": [
+              "annual"
+            ],
+            "representation": "currency_amount",
+            "denominator_policy": "none; borrowing and cash operands >= 0",
+            "accounting_policy": "Carrying values of commercial paper and current/noncurrent term debt, excluding all leases. Subtract balance-sheet unrestricted cash/equivalents only. Exclude restricted cash and securities; unknown components are not zero."
+          },
+          {
+            "metric_id": "ebit_to_gross_interest_expense",
+            "formula_version": "1",
+            "expression": "operating_income / gross_interest_expense",
+            "roles": [
+              "operating_income",
+              "gross_interest_expense"
+            ],
+            "frequencies": [
+              "annual"
+            ],
+            "representation": "decimal_ratio",
+            "denominator_policy": "gross_interest_expense > 0",
+            "accounting_policy": "Matched-duration gross interest expense, not net interest or cash interest paid. Preserve negative EBIT coverage."
+          },
+          {
+            "metric_id": "current_ratio",
+            "formula_version": "1",
+            "expression": "current_assets / current_liabilities",
+            "roles": [
+              "current_assets",
+              "current_liabilities"
+            ],
+            "frequencies": [
+              "annual",
+              "quarter",
+              "ttm"
+            ],
+            "representation": "decimal_ratio",
+            "denominator_policy": "current_liabilities > 0",
+            "accounting_policy": "Both stocks at period end, including for TTM. Never sum four quarterly balance sheets."
+          }
+        ],
+        "supported_history_threshold": null
+      },
+      "inputs": [
+        {
+          "status": "available",
+          "input_id": "a9a751636adee1390feba7073220a62c09b30d79724e9516aa73e04197339c6f",
+          "role": "revenue",
+          "period_id": "0001318605:annual:2022",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "81462000000",
+          "unit": "iso4217:USD",
+          "quality": "provisional",
+          "evidence": {
+            "kind": "health_source_mapping",
+            "fact": {
+              "concept": "us-gaap:Revenues",
+              "namespace_uri": null,
+              "value": "81462000000",
+              "context_id": "C_b6c8c636-658e-4c1f-97de-bb0bd181ac0d",
+              "unit": "iso4217:USD",
+              "decimals": null,
+              "entity_scheme": null,
+              "entity_identifier": "0001318605",
+              "period_start": "2022-01-01",
+              "period_end": "2022-12-31",
+              "instant": null,
+              "dimensions": [],
+              "is_numeric": true,
+              "scale": 0,
+              "consolidation_scope": "consolidated",
+              "security_scope": "issuer"
+            },
+            "original_ref": {
+              "artifact_id": "synthetic-original:0000950170-23-001409",
+              "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "media_type": "application/json",
+              "role": "sec-original-validation-v1"
+            },
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/0000950170-23-001409-xbrl.zip",
+            "source_content_hash": "4a17a391b82f71611bd8dce0c5ff375895cc2ede2cc29b909017288bf3255662",
+            "accession_number": "0000950170-23-001409",
+            "available_at": "2023-01-31T02:29:15Z",
+            "parser_version": "synthetic-test-only",
+            "taxonomy_version": "synthetic-test-only",
+            "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "candidate_facts": [],
+            "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+            "selection_policy": "reviewed-original-exact-context-pit-v1"
+          }
+        },
+        {
+          "status": "available",
+          "input_id": "4f993fe9f4742e72afd7f597776ecb01401e7001a9622a9a615e58bbdcebb140",
+          "role": "operating_income",
+          "period_id": "0001318605:annual:2022",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "13656000000",
+          "unit": "iso4217:USD",
+          "quality": "provisional",
+          "evidence": {
+            "kind": "health_source_mapping",
+            "fact": {
+              "concept": "us-gaap:OperatingIncomeLoss",
+              "namespace_uri": null,
+              "value": "13656000000",
+              "context_id": "C_b6c8c636-658e-4c1f-97de-bb0bd181ac0d",
+              "unit": "iso4217:USD",
+              "decimals": null,
+              "entity_scheme": null,
+              "entity_identifier": "0001318605",
+              "period_start": "2022-01-01",
+              "period_end": "2022-12-31",
+              "instant": null,
+              "dimensions": [],
+              "is_numeric": true,
+              "scale": 0,
+              "consolidation_scope": "consolidated",
+              "security_scope": "issuer"
+            },
+            "original_ref": {
+              "artifact_id": "synthetic-original:0000950170-23-001409",
+              "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "media_type": "application/json",
+              "role": "sec-original-validation-v1"
+            },
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/0000950170-23-001409-xbrl.zip",
+            "source_content_hash": "4a17a391b82f71611bd8dce0c5ff375895cc2ede2cc29b909017288bf3255662",
+            "accession_number": "0000950170-23-001409",
+            "available_at": "2023-01-31T02:29:15Z",
+            "parser_version": "synthetic-test-only",
+            "taxonomy_version": "synthetic-test-only",
+            "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "candidate_facts": [],
+            "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+            "selection_policy": "reviewed-original-exact-context-pit-v1"
+          }
+        },
+        {
+          "status": "available",
+          "input_id": "5f23722bd850743f996e76b56ba5a98ac5bfce9d76a4331a3105a99d9567e058",
+          "role": "net_income",
+          "period_id": "0001318605:annual:2022",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "12556000000",
+          "unit": "iso4217:USD",
+          "quality": "provisional",
+          "evidence": {
+            "kind": "health_source_mapping",
+            "fact": {
+              "concept": "us-gaap:NetIncomeLoss",
+              "namespace_uri": null,
+              "value": "12556000000",
+              "context_id": "C_b6c8c636-658e-4c1f-97de-bb0bd181ac0d",
+              "unit": "iso4217:USD",
+              "decimals": null,
+              "entity_scheme": null,
+              "entity_identifier": "0001318605",
+              "period_start": "2022-01-01",
+              "period_end": "2022-12-31",
+              "instant": null,
+              "dimensions": [],
+              "is_numeric": true,
+              "scale": 0,
+              "consolidation_scope": "consolidated",
+              "security_scope": "issuer"
+            },
+            "original_ref": {
+              "artifact_id": "synthetic-original:0000950170-23-001409",
+              "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "media_type": "application/json",
+              "role": "sec-original-validation-v1"
+            },
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/0000950170-23-001409-xbrl.zip",
+            "source_content_hash": "4a17a391b82f71611bd8dce0c5ff375895cc2ede2cc29b909017288bf3255662",
+            "accession_number": "0000950170-23-001409",
+            "available_at": "2023-01-31T02:29:15Z",
+            "parser_version": "synthetic-test-only",
+            "taxonomy_version": "synthetic-test-only",
+            "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "candidate_facts": [],
+            "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+            "selection_policy": "reviewed-original-exact-context-pit-v1"
+          }
+        },
+        {
+          "status": "available",
+          "input_id": "bba0084e129cfafd7599cc0c8f0dbf4a7b81eb9c38dd862273a10a15fe0e57d5",
+          "role": "revenue",
+          "period_id": "0001318605:annual:2023",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "value": "96773000000",
+          "unit": "iso4217:USD",
+          "quality": "provisional",
+          "evidence": {
+            "kind": "health_source_mapping",
+            "fact": {
+              "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+              "namespace_uri": null,
+              "value": "96773000000",
+              "context_id": "c-1",
+              "unit": "iso4217:USD",
+              "decimals": null,
+              "entity_scheme": null,
+              "entity_identifier": "0001318605",
+              "period_start": "2023-01-01",
+              "period_end": "2023-12-31",
+              "instant": null,
+              "dimensions": [],
+              "is_numeric": true,
+              "scale": 0,
+              "consolidation_scope": "consolidated",
+              "security_scope": "issuer"
+            },
+            "original_ref": {
+              "artifact_id": "synthetic-original:0001628280-24-002390",
+              "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "media_type": "application/json",
+              "role": "sec-original-validation-v1"
+            },
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
+            "source_content_hash": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+            "accession_number": "0001628280-24-002390",
+            "available_at": "2024-01-27T02:00:20Z",
+            "parser_version": "synthetic-test-only",
+            "taxonomy_version": "synthetic-test-only",
+            "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "candidate_facts": [],
+            "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+            "selection_policy": "reviewed-original-exact-context-pit-v1"
+          }
+        },
+        {
+          "status": "available",
+          "input_id": "32e1f02b10922e68625a3972ba80061d43c5f4e693a3d71c82cbf93198b2abc3",
+          "role": "operating_income",
+          "period_id": "0001318605:annual:2023",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "value": "8891000000",
+          "unit": "iso4217:USD",
+          "quality": "provisional",
+          "evidence": {
+            "kind": "health_source_mapping",
+            "fact": {
+              "concept": "us-gaap:OperatingIncomeLoss",
+              "namespace_uri": null,
+              "value": "8891000000",
+              "context_id": "c-1",
+              "unit": "iso4217:USD",
+              "decimals": null,
+              "entity_scheme": null,
+              "entity_identifier": "0001318605",
+              "period_start": "2023-01-01",
+              "period_end": "2023-12-31",
+              "instant": null,
+              "dimensions": [],
+              "is_numeric": true,
+              "scale": 0,
+              "consolidation_scope": "consolidated",
+              "security_scope": "issuer"
+            },
+            "original_ref": {
+              "artifact_id": "synthetic-original:0001628280-24-002390",
+              "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "media_type": "application/json",
+              "role": "sec-original-validation-v1"
+            },
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
+            "source_content_hash": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+            "accession_number": "0001628280-24-002390",
+            "available_at": "2024-01-27T02:00:20Z",
+            "parser_version": "synthetic-test-only",
+            "taxonomy_version": "synthetic-test-only",
+            "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "candidate_facts": [],
+            "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+            "selection_policy": "reviewed-original-exact-context-pit-v1"
+          }
+        },
+        {
+          "status": "available",
+          "input_id": "bfd36e69674089e597738cafd1a517fc711b1fd93327235a5d954a85db315d5a",
+          "role": "net_income",
+          "period_id": "0001318605:annual:2023",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "value": "14997000000",
+          "unit": "iso4217:USD",
+          "quality": "provisional",
+          "evidence": {
+            "kind": "health_source_mapping",
+            "fact": {
+              "concept": "us-gaap:NetIncomeLoss",
+              "namespace_uri": null,
+              "value": "14997000000",
+              "context_id": "c-1",
+              "unit": "iso4217:USD",
+              "decimals": null,
+              "entity_scheme": null,
+              "entity_identifier": "0001318605",
+              "period_start": "2023-01-01",
+              "period_end": "2023-12-31",
+              "instant": null,
+              "dimensions": [],
+              "is_numeric": true,
+              "scale": 0,
+              "consolidation_scope": "consolidated",
+              "security_scope": "issuer"
+            },
+            "original_ref": {
+              "artifact_id": "synthetic-original:0001628280-24-002390",
+              "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "media_type": "application/json",
+              "role": "sec-original-validation-v1"
+            },
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
+            "source_content_hash": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+            "accession_number": "0001628280-24-002390",
+            "available_at": "2024-01-27T02:00:20Z",
+            "parser_version": "synthetic-test-only",
+            "taxonomy_version": "synthetic-test-only",
+            "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "candidate_facts": [],
+            "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+            "selection_policy": "reviewed-original-exact-context-pit-v1"
+          }
+        }
+      ],
+      "source_refs": [],
+      "fiscal_evidence": null,
+      "metrics": [
+        {
+          "metric_id": "revenue_yoy_growth",
+          "period_id": "0001318605:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "revenue / prior_revenue - 1",
+          "input_ids": [
+            "a9a751636adee1390feba7073220a62c09b30d79724e9516aa73e04197339c6f"
+          ],
+          "status": "incomparable",
+          "reason_codes": [
+            "HEALTH_COMPARABLE_PRIOR_PERIOD_REQUIRED"
+          ],
+          "required_inputs": [
+            "prior_revenue"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "operating_margin",
+          "period_id": "0001318605:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_income / revenue",
+          "input_ids": [
+            "4f993fe9f4742e72afd7f597776ecb01401e7001a9622a9a615e58bbdcebb140",
+            "a9a751636adee1390feba7073220a62c09b30d79724e9516aa73e04197339c6f"
+          ],
+          "status": "available",
+          "value": "0.1676364439861530529572070413",
+          "unit": "1",
+          "representation": "decimal_ratio",
+          "quality": "provisional"
+        },
+        {
+          "metric_id": "cfo_to_net_income",
+          "period_id": "0001318605:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_cash_flow / net_income",
+          "input_ids": [
+            "5f23722bd850743f996e76b56ba5a98ac5bfce9d76a4331a3105a99d9567e058"
+          ],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "operating_cash_flow"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "cfo_minus_cash_capex",
+          "period_id": "0001318605:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_cash_flow - cash_capex",
+          "input_ids": [],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "operating_cash_flow",
+            "cash_capex"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "roic_reported_tax_ex_leases",
+          "period_id": "0001318605:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_income * (1 - reported_effective_tax_rate) / ((commercial_paper + current_term_debt + noncurrent_term_debt + equity - cash_and_equivalents + opening_commercial_paper + opening_current_term_debt + opening_noncurrent_term_debt + opening_equity - opening_cash_and_equivalents) / 2)",
+          "input_ids": [
+            "4f993fe9f4742e72afd7f597776ecb01401e7001a9622a9a615e58bbdcebb140"
+          ],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "reported_effective_tax_rate",
+            "commercial_paper",
+            "current_term_debt",
+            "noncurrent_term_debt",
+            "equity",
+            "cash_and_equivalents",
+            "opening_commercial_paper",
+            "opening_current_term_debt",
+            "opening_noncurrent_term_debt",
+            "opening_equity",
+            "opening_cash_and_equivalents"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "sbc_cash_flow_addback_to_revenue",
+          "period_id": "0001318605:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "sbc_cash_flow_addback / revenue",
+          "input_ids": [
+            "a9a751636adee1390feba7073220a62c09b30d79724e9516aa73e04197339c6f"
+          ],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "sbc_cash_flow_addback"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "period_end_common_shares_yoy",
+          "period_id": "0001318605:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "common_shares / prior_common_shares - 1",
+          "input_ids": [],
+          "status": "incomparable",
+          "reason_codes": [
+            "HEALTH_COMPARABLE_PRIOR_PERIOD_REQUIRED"
+          ],
+          "required_inputs": [
+            "common_shares",
+            "prior_common_shares"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "diluted_weighted_average_shares_yoy",
+          "period_id": "0001318605:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "diluted_weighted_average_shares / prior_diluted_weighted_average_shares - 1",
+          "input_ids": [],
+          "status": "incomparable",
+          "reason_codes": [
+            "HEALTH_COMPARABLE_PRIOR_PERIOD_REQUIRED"
+          ],
+          "required_inputs": [
+            "diluted_weighted_average_shares",
+            "prior_diluted_weighted_average_shares"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "net_debt_ex_leases",
+          "period_id": "0001318605:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "commercial_paper + current_term_debt + noncurrent_term_debt - cash_and_equivalents",
+          "input_ids": [],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "commercial_paper",
+            "current_term_debt",
+            "noncurrent_term_debt",
+            "cash_and_equivalents"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "ebit_to_gross_interest_expense",
+          "period_id": "0001318605:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_income / gross_interest_expense",
+          "input_ids": [
+            "4f993fe9f4742e72afd7f597776ecb01401e7001a9622a9a615e58bbdcebb140"
+          ],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "gross_interest_expense"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "current_ratio",
+          "period_id": "0001318605:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "current_assets / current_liabilities",
+          "input_ids": [],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "current_assets",
+            "current_liabilities"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "revenue_yoy_growth",
+          "period_id": "0001318605:annual:2023",
+          "comparison_period_id": "0001318605:annual:2022",
+          "formula_version": "1",
+          "expression": "revenue / prior_revenue - 1",
+          "input_ids": [
+            "bba0084e129cfafd7599cc0c8f0dbf4a7b81eb9c38dd862273a10a15fe0e57d5",
+            "a9a751636adee1390feba7073220a62c09b30d79724e9516aa73e04197339c6f"
+          ],
+          "status": "available",
+          "value": "0.187952665046279246765362991",
+          "unit": "1",
+          "representation": "decimal_ratio",
+          "quality": "provisional"
+        },
+        {
+          "metric_id": "operating_margin",
+          "period_id": "0001318605:annual:2023",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_income / revenue",
+          "input_ids": [
+            "32e1f02b10922e68625a3972ba80061d43c5f4e693a3d71c82cbf93198b2abc3",
+            "bba0084e129cfafd7599cc0c8f0dbf4a7b81eb9c38dd862273a10a15fe0e57d5"
+          ],
+          "status": "available",
+          "value": "0.09187479978919740010126791564",
+          "unit": "1",
+          "representation": "decimal_ratio",
+          "quality": "provisional"
+        },
+        {
+          "metric_id": "cfo_to_net_income",
+          "period_id": "0001318605:annual:2023",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_cash_flow / net_income",
+          "input_ids": [
+            "bfd36e69674089e597738cafd1a517fc711b1fd93327235a5d954a85db315d5a"
+          ],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "operating_cash_flow"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "cfo_minus_cash_capex",
+          "period_id": "0001318605:annual:2023",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_cash_flow - cash_capex",
+          "input_ids": [],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "operating_cash_flow",
+            "cash_capex"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "roic_reported_tax_ex_leases",
+          "period_id": "0001318605:annual:2023",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_income * (1 - reported_effective_tax_rate) / ((commercial_paper + current_term_debt + noncurrent_term_debt + equity - cash_and_equivalents + opening_commercial_paper + opening_current_term_debt + opening_noncurrent_term_debt + opening_equity - opening_cash_and_equivalents) / 2)",
+          "input_ids": [
+            "32e1f02b10922e68625a3972ba80061d43c5f4e693a3d71c82cbf93198b2abc3"
+          ],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "reported_effective_tax_rate",
+            "commercial_paper",
+            "current_term_debt",
+            "noncurrent_term_debt",
+            "equity",
+            "cash_and_equivalents",
+            "opening_commercial_paper",
+            "opening_current_term_debt",
+            "opening_noncurrent_term_debt",
+            "opening_equity",
+            "opening_cash_and_equivalents"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "sbc_cash_flow_addback_to_revenue",
+          "period_id": "0001318605:annual:2023",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "sbc_cash_flow_addback / revenue",
+          "input_ids": [
+            "bba0084e129cfafd7599cc0c8f0dbf4a7b81eb9c38dd862273a10a15fe0e57d5"
+          ],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "sbc_cash_flow_addback"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "period_end_common_shares_yoy",
+          "period_id": "0001318605:annual:2023",
+          "comparison_period_id": "0001318605:annual:2022",
+          "formula_version": "1",
+          "expression": "common_shares / prior_common_shares - 1",
+          "input_ids": [],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "common_shares",
+            "prior_common_shares"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "diluted_weighted_average_shares_yoy",
+          "period_id": "0001318605:annual:2023",
+          "comparison_period_id": "0001318605:annual:2022",
+          "formula_version": "1",
+          "expression": "diluted_weighted_average_shares / prior_diluted_weighted_average_shares - 1",
+          "input_ids": [],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "diluted_weighted_average_shares",
+            "prior_diluted_weighted_average_shares"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "net_debt_ex_leases",
+          "period_id": "0001318605:annual:2023",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "commercial_paper + current_term_debt + noncurrent_term_debt - cash_and_equivalents",
+          "input_ids": [],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "commercial_paper",
+            "current_term_debt",
+            "noncurrent_term_debt",
+            "cash_and_equivalents"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "ebit_to_gross_interest_expense",
+          "period_id": "0001318605:annual:2023",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_income / gross_interest_expense",
+          "input_ids": [
+            "32e1f02b10922e68625a3972ba80061d43c5f4e693a3d71c82cbf93198b2abc3"
+          ],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "gross_interest_expense"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "current_ratio",
+          "period_id": "0001318605:annual:2023",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "current_assets / current_liabilities",
+          "input_ids": [],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "current_assets",
+            "current_liabilities"
+          ],
+          "quality": "abstain"
+        }
+      ],
+      "valuation_eligibility": "not_evaluated"
+    },
+    {
+      "contract_version": "fundamental.health-metrics.v1",
+      "result_id": "aab6439cfc91ccf40928cbde081f55ddd9f3058b495eeec7fed09037220c1ae7",
+      "input_digest": "de4f999f1a4487516f51f6ab3efdb9284758ca1b1bc4ec27d040800e3e3ad6c6",
+      "binding": {
+        "source_kind": "annual_statement",
+        "manifest_digest": "0f82d9258646f55585ca9b022632b8236c326216d869654b44534bb91e75b5e8",
+        "source_result_digest": "b7d95bd4f6edfa2222cd228a9d42318b79cab857c3049d07e2e0b13a780bb1c6",
+        "scope": {
+          "issuer_id": "0001874178",
+          "security_id": null,
+          "security_scope": "issuer",
+          "entity_scope": "issuer",
+          "currency": "USD",
+          "unit": "iso4217:USD",
+          "consolidation_scope": "consolidated"
+        },
+        "cutoff_at": "2024-11-02T00:00:00Z",
+        "frequency": "annual"
+      },
+      "periods": [
+        {
+          "period_id": "0001874178:annual:2022",
+          "frequency": "annual",
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "fiscal_label": "FY2022",
+          "fiscal_year": null,
+          "fiscal_slot": null
+        },
+        {
+          "period_id": "0001874178:annual:2023",
+          "frequency": "annual",
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "fiscal_label": "FY2023",
+          "fiscal_year": null,
+          "fiscal_slot": null
+        }
+      ],
+      "policy": {
+        "policy_id": "us-gaap-nonfinancial-health-v1",
+        "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "executable_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "decimal_precision": 28,
+        "rounding": "ROUND_HALF_EVEN",
+        "definitions": [
+          {
+            "metric_id": "revenue_yoy_growth",
+            "formula_version": "1",
+            "expression": "revenue / prior_revenue - 1",
+            "roles": [
+              "revenue",
+              "prior_revenue"
+            ],
+            "frequencies": [
+              "annual",
+              "quarter",
+              "ttm"
+            ],
+            "representation": "decimal_ratio",
+            "denominator_policy": "prior_revenue > 0",
+            "accounting_policy": "Reported comparable fiscal year or same fiscal quarter; TTM versus year-earlier four-quarter window. Actual 52/53-week spans retained; no week normalization."
+          },
+          {
+            "metric_id": "operating_margin",
+            "formula_version": "1",
+            "expression": "operating_income / revenue",
+            "roles": [
+              "operating_income",
+              "revenue"
+            ],
+            "frequencies": [
+              "annual",
+              "quarter",
+              "ttm"
+            ],
+            "representation": "decimal_ratio",
+            "denominator_policy": "revenue > 0",
+            "accounting_policy": "Reported operating income, including reported compensation expense; no SBC addback."
+          },
+          {
+            "metric_id": "cfo_to_net_income",
+            "formula_version": "1",
+            "expression": "operating_cash_flow / net_income",
+            "roles": [
+              "operating_cash_flow",
+              "net_income"
+            ],
+            "frequencies": [
+              "annual",
+              "quarter",
+              "ttm"
+            ],
+            "representation": "decimal_ratio",
+            "denominator_policy": "net_income > 0",
+            "accounting_policy": "Matched-duration reported CFO and net income. Negative CFO is retained."
+          },
+          {
+            "metric_id": "cfo_minus_cash_capex",
+            "formula_version": "1",
+            "expression": "operating_cash_flow - cash_capex",
+            "roles": [
+              "operating_cash_flow",
+              "cash_capex"
+            ],
+            "frequencies": [
+              "annual"
+            ],
+            "representation": "currency_amount",
+            "denominator_policy": "none; cash_capex >= 0",
+            "accounting_policy": "Gross cash purchases of PP&E are positive outflows. Preserve the source sign; reject negative rather than abs(). This FCF is not FCFF. CFO retains its reported SBC reconciliation; no additional SBC adjustment."
+          },
+          {
+            "metric_id": "roic_reported_tax_ex_leases",
+            "formula_version": "1",
+            "expression": "operating_income * (1 - reported_effective_tax_rate) / ((commercial_paper + current_term_debt + noncurrent_term_debt + equity - cash_and_equivalents + opening_commercial_paper + opening_current_term_debt + opening_noncurrent_term_debt + opening_equity - opening_cash_and_equivalents) / 2)",
+            "roles": [
+              "operating_income",
+              "reported_effective_tax_rate",
+              "commercial_paper",
+              "current_term_debt",
+              "noncurrent_term_debt",
+              "equity",
+              "cash_and_equivalents",
+              "opening_commercial_paper",
+              "opening_current_term_debt",
+              "opening_noncurrent_term_debt",
+              "opening_equity",
+              "opening_cash_and_equivalents"
+            ],
+            "frequencies": [
+              "annual"
+            ],
+            "representation": "decimal_ratio",
+            "denominator_policy": "average invested capital > 0; reported ETR in [0,1]",
+            "accounting_policy": "Diagnostic book ROIC using reported ETR (including its disclosed precision), not normalized cash taxes. Average opening/closing borrowings plus reported stockholders equity less cash/equivalents. Exclude all leases, restricted cash and securities; do not deduct other investments. R&D remains expensed. No SBC addback or valuation policy change."
+          },
+          {
+            "metric_id": "sbc_cash_flow_addback_to_revenue",
+            "formula_version": "1",
+            "expression": "sbc_cash_flow_addback / revenue",
+            "roles": [
+              "sbc_cash_flow_addback",
+              "revenue"
+            ],
+            "frequencies": [
+              "annual"
+            ],
+            "representation": "decimal_ratio",
+            "denominator_policy": "revenue > 0",
+            "accounting_policy": "Reported cash-flow ShareBasedCompensation reconciliation amount. This diagnostic is not a certification of all recognized compensation expense and makes no valuation cash-flow/dilution adjustment."
+          },
+          {
+            "metric_id": "period_end_common_shares_yoy",
+            "formula_version": "1",
+            "expression": "common_shares / prior_common_shares - 1",
+            "roles": [
+              "common_shares",
+              "prior_common_shares"
+            ],
+            "frequencies": [
+              "annual"
+            ],
+            "representation": "decimal_ratio",
+            "denominator_policy": "both fiscal-end share counts > 0",
+            "accounting_policy": "Fiscal-end common outstanding shares of the same class. Never substitute cover-page later-date shares or diluted weighted averages."
+          },
+          {
+            "metric_id": "diluted_weighted_average_shares_yoy",
+            "formula_version": "1",
+            "expression": "diluted_weighted_average_shares / prior_diluted_weighted_average_shares - 1",
+            "roles": [
+              "diluted_weighted_average_shares",
+              "prior_diluted_weighted_average_shares"
+            ],
+            "frequencies": [
+              "annual"
+            ],
+            "representation": "decimal_ratio",
+            "denominator_policy": "both full-period diluted share counts > 0",
+            "accounting_policy": "Reported full-period diluted weighted averages; separate from outstanding shares. No four-quarter summation or inferred future dilution."
+          },
+          {
+            "metric_id": "net_debt_ex_leases",
+            "formula_version": "1",
+            "expression": "commercial_paper + current_term_debt + noncurrent_term_debt - cash_and_equivalents",
+            "roles": [
+              "commercial_paper",
+              "current_term_debt",
+              "noncurrent_term_debt",
+              "cash_and_equivalents"
+            ],
+            "frequencies": [
+              "annual"
+            ],
+            "representation": "currency_amount",
+            "denominator_policy": "none; borrowing and cash operands >= 0",
+            "accounting_policy": "Carrying values of commercial paper and current/noncurrent term debt, excluding all leases. Subtract balance-sheet unrestricted cash/equivalents only. Exclude restricted cash and securities; unknown components are not zero."
+          },
+          {
+            "metric_id": "ebit_to_gross_interest_expense",
+            "formula_version": "1",
+            "expression": "operating_income / gross_interest_expense",
+            "roles": [
+              "operating_income",
+              "gross_interest_expense"
+            ],
+            "frequencies": [
+              "annual"
+            ],
+            "representation": "decimal_ratio",
+            "denominator_policy": "gross_interest_expense > 0",
+            "accounting_policy": "Matched-duration gross interest expense, not net interest or cash interest paid. Preserve negative EBIT coverage."
+          },
+          {
+            "metric_id": "current_ratio",
+            "formula_version": "1",
+            "expression": "current_assets / current_liabilities",
+            "roles": [
+              "current_assets",
+              "current_liabilities"
+            ],
+            "frequencies": [
+              "annual",
+              "quarter",
+              "ttm"
+            ],
+            "representation": "decimal_ratio",
+            "denominator_policy": "current_liabilities > 0",
+            "accounting_policy": "Both stocks at period end, including for TTM. Never sum four quarterly balance sheets."
+          }
+        ],
+        "supported_history_threshold": null
+      },
+      "inputs": [
+        {
+          "status": "available",
+          "input_id": "ee8bef9f74c84eac1849de723946099f4079eb764e4bafde2f3a6b0f4d2e6301",
+          "role": "revenue",
+          "period_id": "0001874178:annual:2022",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "1658000000",
+          "unit": "iso4217:USD",
+          "quality": "provisional",
+          "evidence": {
+            "kind": "health_source_mapping",
+            "fact": {
+              "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+              "namespace_uri": null,
+              "value": "1658000000",
+              "context_id": "id75fb7eb11064229becbc7ef4210f3c7_D20220101-20221231",
+              "unit": "iso4217:USD",
+              "decimals": null,
+              "entity_scheme": null,
+              "entity_identifier": "0001874178",
+              "period_start": "2022-01-01",
+              "period_end": "2022-12-31",
+              "instant": null,
+              "dimensions": [],
+              "is_numeric": true,
+              "scale": 0,
+              "consolidation_scope": "consolidated",
+              "security_scope": "issuer"
+            },
+            "original_ref": {
+              "artifact_id": "synthetic-original:0001874178-23-000009",
+              "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "media_type": "application/json",
+              "role": "sec-original-validation-v1"
+            },
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417823000009/0001874178-23-000009-xbrl.zip",
+            "source_content_hash": "eebb5a703df44a8eef65e1e50a544dd5121812d79d20cffe21dc74ca19b34ddb",
+            "accession_number": "0001874178-23-000009",
+            "available_at": "2023-02-28T22:15:26Z",
+            "parser_version": "synthetic-test-only",
+            "taxonomy_version": "synthetic-test-only",
+            "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "candidate_facts": [],
+            "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+            "selection_policy": "reviewed-original-exact-context-pit-v1"
+          }
+        },
+        {
+          "status": "available",
+          "input_id": "1c8270fcd8374abbfa91dc1c3b4bb23930ccecc496f0679c758c412846b43160",
+          "role": "operating_income",
+          "period_id": "0001874178:annual:2022",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "-6856000000",
+          "unit": "iso4217:USD",
+          "quality": "provisional",
+          "evidence": {
+            "kind": "health_source_mapping",
+            "fact": {
+              "concept": "us-gaap:OperatingIncomeLoss",
+              "namespace_uri": null,
+              "value": "-6856000000",
+              "context_id": "id75fb7eb11064229becbc7ef4210f3c7_D20220101-20221231",
+              "unit": "iso4217:USD",
+              "decimals": null,
+              "entity_scheme": null,
+              "entity_identifier": "0001874178",
+              "period_start": "2022-01-01",
+              "period_end": "2022-12-31",
+              "instant": null,
+              "dimensions": [],
+              "is_numeric": true,
+              "scale": 0,
+              "consolidation_scope": "consolidated",
+              "security_scope": "issuer"
+            },
+            "original_ref": {
+              "artifact_id": "synthetic-original:0001874178-23-000009",
+              "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "media_type": "application/json",
+              "role": "sec-original-validation-v1"
+            },
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417823000009/0001874178-23-000009-xbrl.zip",
+            "source_content_hash": "eebb5a703df44a8eef65e1e50a544dd5121812d79d20cffe21dc74ca19b34ddb",
+            "accession_number": "0001874178-23-000009",
+            "available_at": "2023-02-28T22:15:26Z",
+            "parser_version": "synthetic-test-only",
+            "taxonomy_version": "synthetic-test-only",
+            "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "candidate_facts": [],
+            "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+            "selection_policy": "reviewed-original-exact-context-pit-v1"
+          }
+        },
+        {
+          "status": "available",
+          "input_id": "28074b9e2983821759ab357b5e94a47469e3d65abe8b5d2ed2660938d6da9fde",
+          "role": "net_income",
+          "period_id": "0001874178:annual:2022",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "-6752000000",
+          "unit": "iso4217:USD",
+          "quality": "provisional",
+          "evidence": {
+            "kind": "health_source_mapping",
+            "fact": {
+              "concept": "us-gaap:NetIncomeLoss",
+              "namespace_uri": null,
+              "value": "-6752000000",
+              "context_id": "id75fb7eb11064229becbc7ef4210f3c7_D20220101-20221231",
+              "unit": "iso4217:USD",
+              "decimals": null,
+              "entity_scheme": null,
+              "entity_identifier": "0001874178",
+              "period_start": "2022-01-01",
+              "period_end": "2022-12-31",
+              "instant": null,
+              "dimensions": [],
+              "is_numeric": true,
+              "scale": 0,
+              "consolidation_scope": "consolidated",
+              "security_scope": "issuer"
+            },
+            "original_ref": {
+              "artifact_id": "synthetic-original:0001874178-23-000009",
+              "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "media_type": "application/json",
+              "role": "sec-original-validation-v1"
+            },
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417823000009/0001874178-23-000009-xbrl.zip",
+            "source_content_hash": "eebb5a703df44a8eef65e1e50a544dd5121812d79d20cffe21dc74ca19b34ddb",
+            "accession_number": "0001874178-23-000009",
+            "available_at": "2023-02-28T22:15:26Z",
+            "parser_version": "synthetic-test-only",
+            "taxonomy_version": "synthetic-test-only",
+            "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "candidate_facts": [],
+            "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+            "selection_policy": "reviewed-original-exact-context-pit-v1"
+          }
+        },
+        {
+          "status": "available",
+          "input_id": "930f6ff0d198e916cffae37245c770c67511c7a4905e119e6ebf2b4d033df78c",
+          "role": "revenue",
+          "period_id": "0001874178:annual:2023",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "value": "4434000000",
+          "unit": "iso4217:USD",
+          "quality": "provisional",
+          "evidence": {
+            "kind": "health_source_mapping",
+            "fact": {
+              "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+              "namespace_uri": null,
+              "value": "4434000000",
+              "context_id": "c-1",
+              "unit": "iso4217:USD",
+              "decimals": null,
+              "entity_scheme": null,
+              "entity_identifier": "0001874178",
+              "period_start": "2023-01-01",
+              "period_end": "2023-12-31",
+              "instant": null,
+              "dimensions": [],
+              "is_numeric": true,
+              "scale": 0,
+              "consolidation_scope": "consolidated",
+              "security_scope": "issuer"
+            },
+            "original_ref": {
+              "artifact_id": "synthetic-original:0001874178-24-000014",
+              "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "media_type": "application/json",
+              "role": "sec-original-validation-v1"
+            },
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014-xbrl.zip",
+            "source_content_hash": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd",
+            "accession_number": "0001874178-24-000014",
+            "available_at": "2024-02-26T22:14:54Z",
+            "parser_version": "synthetic-test-only",
+            "taxonomy_version": "synthetic-test-only",
+            "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "candidate_facts": [],
+            "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+            "selection_policy": "reviewed-original-exact-context-pit-v1"
+          }
+        },
+        {
+          "status": "available",
+          "input_id": "7db5a2aea4346a321a9f63fb3269d1982f328e58bb56cdfafd1b7cf0b863a097",
+          "role": "operating_income",
+          "period_id": "0001874178:annual:2023",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "value": "-5739000000",
+          "unit": "iso4217:USD",
+          "quality": "provisional",
+          "evidence": {
+            "kind": "health_source_mapping",
+            "fact": {
+              "concept": "us-gaap:OperatingIncomeLoss",
+              "namespace_uri": null,
+              "value": "-5739000000",
+              "context_id": "c-1",
+              "unit": "iso4217:USD",
+              "decimals": null,
+              "entity_scheme": null,
+              "entity_identifier": "0001874178",
+              "period_start": "2023-01-01",
+              "period_end": "2023-12-31",
+              "instant": null,
+              "dimensions": [],
+              "is_numeric": true,
+              "scale": 0,
+              "consolidation_scope": "consolidated",
+              "security_scope": "issuer"
+            },
+            "original_ref": {
+              "artifact_id": "synthetic-original:0001874178-24-000014",
+              "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "media_type": "application/json",
+              "role": "sec-original-validation-v1"
+            },
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014-xbrl.zip",
+            "source_content_hash": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd",
+            "accession_number": "0001874178-24-000014",
+            "available_at": "2024-02-26T22:14:54Z",
+            "parser_version": "synthetic-test-only",
+            "taxonomy_version": "synthetic-test-only",
+            "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "candidate_facts": [],
+            "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+            "selection_policy": "reviewed-original-exact-context-pit-v1"
+          }
+        },
+        {
+          "status": "available",
+          "input_id": "b9dab3bbd12ee42fbd4e92ffb784c807663225d01b77b894320526de4809a52f",
+          "role": "net_income",
+          "period_id": "0001874178:annual:2023",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "value": "-5432000000",
+          "unit": "iso4217:USD",
+          "quality": "provisional",
+          "evidence": {
+            "kind": "health_source_mapping",
+            "fact": {
+              "concept": "us-gaap:NetIncomeLoss",
+              "namespace_uri": null,
+              "value": "-5432000000",
+              "context_id": "c-1",
+              "unit": "iso4217:USD",
+              "decimals": null,
+              "entity_scheme": null,
+              "entity_identifier": "0001874178",
+              "period_start": "2023-01-01",
+              "period_end": "2023-12-31",
+              "instant": null,
+              "dimensions": [],
+              "is_numeric": true,
+              "scale": 0,
+              "consolidation_scope": "consolidated",
+              "security_scope": "issuer"
+            },
+            "original_ref": {
+              "artifact_id": "synthetic-original:0001874178-24-000014",
+              "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "media_type": "application/json",
+              "role": "sec-original-validation-v1"
+            },
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014-xbrl.zip",
+            "source_content_hash": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd",
+            "accession_number": "0001874178-24-000014",
+            "available_at": "2024-02-26T22:14:54Z",
+            "parser_version": "synthetic-test-only",
+            "taxonomy_version": "synthetic-test-only",
+            "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "candidate_facts": [],
+            "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+            "selection_policy": "reviewed-original-exact-context-pit-v1"
+          }
+        }
+      ],
+      "source_refs": [],
+      "fiscal_evidence": null,
+      "metrics": [
+        {
+          "metric_id": "revenue_yoy_growth",
+          "period_id": "0001874178:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "revenue / prior_revenue - 1",
+          "input_ids": [
+            "ee8bef9f74c84eac1849de723946099f4079eb764e4bafde2f3a6b0f4d2e6301"
+          ],
+          "status": "incomparable",
+          "reason_codes": [
+            "HEALTH_COMPARABLE_PRIOR_PERIOD_REQUIRED"
+          ],
+          "required_inputs": [
+            "prior_revenue"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "operating_margin",
+          "period_id": "0001874178:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_income / revenue",
+          "input_ids": [
+            "1c8270fcd8374abbfa91dc1c3b4bb23930ccecc496f0679c758c412846b43160",
+            "ee8bef9f74c84eac1849de723946099f4079eb764e4bafde2f3a6b0f4d2e6301"
+          ],
+          "status": "available",
+          "value": "-4.135102533172496984318455971",
+          "unit": "1",
+          "representation": "decimal_ratio",
+          "quality": "provisional"
+        },
+        {
+          "metric_id": "cfo_to_net_income",
+          "period_id": "0001874178:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_cash_flow / net_income",
+          "input_ids": [
+            "28074b9e2983821759ab357b5e94a47469e3d65abe8b5d2ed2660938d6da9fde"
+          ],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "operating_cash_flow"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "cfo_minus_cash_capex",
+          "period_id": "0001874178:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_cash_flow - cash_capex",
+          "input_ids": [],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "operating_cash_flow",
+            "cash_capex"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "roic_reported_tax_ex_leases",
+          "period_id": "0001874178:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_income * (1 - reported_effective_tax_rate) / ((commercial_paper + current_term_debt + noncurrent_term_debt + equity - cash_and_equivalents + opening_commercial_paper + opening_current_term_debt + opening_noncurrent_term_debt + opening_equity - opening_cash_and_equivalents) / 2)",
+          "input_ids": [
+            "1c8270fcd8374abbfa91dc1c3b4bb23930ccecc496f0679c758c412846b43160"
+          ],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "reported_effective_tax_rate",
+            "commercial_paper",
+            "current_term_debt",
+            "noncurrent_term_debt",
+            "equity",
+            "cash_and_equivalents",
+            "opening_commercial_paper",
+            "opening_current_term_debt",
+            "opening_noncurrent_term_debt",
+            "opening_equity",
+            "opening_cash_and_equivalents"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "sbc_cash_flow_addback_to_revenue",
+          "period_id": "0001874178:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "sbc_cash_flow_addback / revenue",
+          "input_ids": [
+            "ee8bef9f74c84eac1849de723946099f4079eb764e4bafde2f3a6b0f4d2e6301"
+          ],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "sbc_cash_flow_addback"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "period_end_common_shares_yoy",
+          "period_id": "0001874178:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "common_shares / prior_common_shares - 1",
+          "input_ids": [],
+          "status": "incomparable",
+          "reason_codes": [
+            "HEALTH_COMPARABLE_PRIOR_PERIOD_REQUIRED"
+          ],
+          "required_inputs": [
+            "common_shares",
+            "prior_common_shares"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "diluted_weighted_average_shares_yoy",
+          "period_id": "0001874178:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "diluted_weighted_average_shares / prior_diluted_weighted_average_shares - 1",
+          "input_ids": [],
+          "status": "incomparable",
+          "reason_codes": [
+            "HEALTH_COMPARABLE_PRIOR_PERIOD_REQUIRED"
+          ],
+          "required_inputs": [
+            "diluted_weighted_average_shares",
+            "prior_diluted_weighted_average_shares"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "net_debt_ex_leases",
+          "period_id": "0001874178:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "commercial_paper + current_term_debt + noncurrent_term_debt - cash_and_equivalents",
+          "input_ids": [],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "commercial_paper",
+            "current_term_debt",
+            "noncurrent_term_debt",
+            "cash_and_equivalents"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "ebit_to_gross_interest_expense",
+          "period_id": "0001874178:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_income / gross_interest_expense",
+          "input_ids": [
+            "1c8270fcd8374abbfa91dc1c3b4bb23930ccecc496f0679c758c412846b43160"
+          ],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "gross_interest_expense"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "current_ratio",
+          "period_id": "0001874178:annual:2022",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "current_assets / current_liabilities",
+          "input_ids": [],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "current_assets",
+            "current_liabilities"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "revenue_yoy_growth",
+          "period_id": "0001874178:annual:2023",
+          "comparison_period_id": "0001874178:annual:2022",
+          "formula_version": "1",
+          "expression": "revenue / prior_revenue - 1",
+          "input_ids": [
+            "930f6ff0d198e916cffae37245c770c67511c7a4905e119e6ebf2b4d033df78c",
+            "ee8bef9f74c84eac1849de723946099f4079eb764e4bafde2f3a6b0f4d2e6301"
+          ],
+          "status": "available",
+          "value": "1.674306393244873341375150784",
+          "unit": "1",
+          "representation": "decimal_ratio",
+          "quality": "provisional"
+        },
+        {
+          "metric_id": "operating_margin",
+          "period_id": "0001874178:annual:2023",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_income / revenue",
+          "input_ids": [
+            "7db5a2aea4346a321a9f63fb3269d1982f328e58bb56cdfafd1b7cf0b863a097",
+            "930f6ff0d198e916cffae37245c770c67511c7a4905e119e6ebf2b4d033df78c"
+          ],
+          "status": "available",
+          "value": "-1.294316644113667117726657645",
+          "unit": "1",
+          "representation": "decimal_ratio",
+          "quality": "provisional"
+        },
+        {
+          "metric_id": "cfo_to_net_income",
+          "period_id": "0001874178:annual:2023",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_cash_flow / net_income",
+          "input_ids": [
+            "b9dab3bbd12ee42fbd4e92ffb784c807663225d01b77b894320526de4809a52f"
+          ],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "operating_cash_flow"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "cfo_minus_cash_capex",
+          "period_id": "0001874178:annual:2023",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_cash_flow - cash_capex",
+          "input_ids": [],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "operating_cash_flow",
+            "cash_capex"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "roic_reported_tax_ex_leases",
+          "period_id": "0001874178:annual:2023",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_income * (1 - reported_effective_tax_rate) / ((commercial_paper + current_term_debt + noncurrent_term_debt + equity - cash_and_equivalents + opening_commercial_paper + opening_current_term_debt + opening_noncurrent_term_debt + opening_equity - opening_cash_and_equivalents) / 2)",
+          "input_ids": [
+            "7db5a2aea4346a321a9f63fb3269d1982f328e58bb56cdfafd1b7cf0b863a097"
+          ],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "reported_effective_tax_rate",
+            "commercial_paper",
+            "current_term_debt",
+            "noncurrent_term_debt",
+            "equity",
+            "cash_and_equivalents",
+            "opening_commercial_paper",
+            "opening_current_term_debt",
+            "opening_noncurrent_term_debt",
+            "opening_equity",
+            "opening_cash_and_equivalents"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "sbc_cash_flow_addback_to_revenue",
+          "period_id": "0001874178:annual:2023",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "sbc_cash_flow_addback / revenue",
+          "input_ids": [
+            "930f6ff0d198e916cffae37245c770c67511c7a4905e119e6ebf2b4d033df78c"
+          ],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "sbc_cash_flow_addback"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "period_end_common_shares_yoy",
+          "period_id": "0001874178:annual:2023",
+          "comparison_period_id": "0001874178:annual:2022",
+          "formula_version": "1",
+          "expression": "common_shares / prior_common_shares - 1",
+          "input_ids": [],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "common_shares",
+            "prior_common_shares"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "diluted_weighted_average_shares_yoy",
+          "period_id": "0001874178:annual:2023",
+          "comparison_period_id": "0001874178:annual:2022",
+          "formula_version": "1",
+          "expression": "diluted_weighted_average_shares / prior_diluted_weighted_average_shares - 1",
+          "input_ids": [],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "diluted_weighted_average_shares",
+            "prior_diluted_weighted_average_shares"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "net_debt_ex_leases",
+          "period_id": "0001874178:annual:2023",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "commercial_paper + current_term_debt + noncurrent_term_debt - cash_and_equivalents",
+          "input_ids": [],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "commercial_paper",
+            "current_term_debt",
+            "noncurrent_term_debt",
+            "cash_and_equivalents"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "ebit_to_gross_interest_expense",
+          "period_id": "0001874178:annual:2023",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "operating_income / gross_interest_expense",
+          "input_ids": [
+            "7db5a2aea4346a321a9f63fb3269d1982f328e58bb56cdfafd1b7cf0b863a097"
+          ],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "gross_interest_expense"
+          ],
+          "quality": "abstain"
+        },
+        {
+          "metric_id": "current_ratio",
+          "period_id": "0001874178:annual:2023",
+          "comparison_period_id": null,
+          "formula_version": "1",
+          "expression": "current_assets / current_liabilities",
+          "input_ids": [],
+          "status": "missing_input",
+          "reason_codes": [
+            "HEALTH_REQUIRED_INPUT_MISSING"
+          ],
+          "required_inputs": [
+            "current_assets",
+            "current_liabilities"
+          ],
+          "quality": "abstain"
+        }
+      ],
+      "valuation_eligibility": "not_evaluated"
+    }
+  ],
+  "original_inputs": [
+    {
+      "issuer_id": "0001318605",
+      "operand": {
+        "status": "available",
+        "input_id": "a9a751636adee1390feba7073220a62c09b30d79724e9516aa73e04197339c6f",
+        "role": "revenue",
+        "period_id": "0001318605:annual:2022",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "value": "81462000000",
+        "unit": "iso4217:USD",
+        "quality": "provisional",
+        "evidence": {
+          "kind": "health_source_mapping",
+          "fact": {
+            "concept": "us-gaap:Revenues",
+            "namespace_uri": null,
+            "value": "81462000000",
+            "context_id": "C_b6c8c636-658e-4c1f-97de-bb0bd181ac0d",
+            "unit": "iso4217:USD",
+            "decimals": null,
+            "entity_scheme": null,
+            "entity_identifier": "0001318605",
+            "period_start": "2022-01-01",
+            "period_end": "2022-12-31",
+            "instant": null,
+            "dimensions": [],
+            "is_numeric": true,
+            "scale": 0,
+            "consolidation_scope": "consolidated",
+            "security_scope": "issuer"
+          },
+          "original_ref": {
+            "artifact_id": "synthetic-original:0000950170-23-001409",
+            "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/json",
+            "role": "sec-original-validation-v1"
+          },
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/0000950170-23-001409-xbrl.zip",
+          "source_content_hash": "4a17a391b82f71611bd8dce0c5ff375895cc2ede2cc29b909017288bf3255662",
+          "accession_number": "0000950170-23-001409",
+          "available_at": "2023-01-31T02:29:15Z",
+          "parser_version": "synthetic-test-only",
+          "taxonomy_version": "synthetic-test-only",
+          "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "candidate_facts": [],
+          "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+          "selection_policy": "reviewed-original-exact-context-pit-v1"
+        }
+      }
+    },
+    {
+      "issuer_id": "0001318605",
+      "operand": {
+        "status": "available",
+        "input_id": "4f993fe9f4742e72afd7f597776ecb01401e7001a9622a9a615e58bbdcebb140",
+        "role": "operating_income",
+        "period_id": "0001318605:annual:2022",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "value": "13656000000",
+        "unit": "iso4217:USD",
+        "quality": "provisional",
+        "evidence": {
+          "kind": "health_source_mapping",
+          "fact": {
+            "concept": "us-gaap:OperatingIncomeLoss",
+            "namespace_uri": null,
+            "value": "13656000000",
+            "context_id": "C_b6c8c636-658e-4c1f-97de-bb0bd181ac0d",
+            "unit": "iso4217:USD",
+            "decimals": null,
+            "entity_scheme": null,
+            "entity_identifier": "0001318605",
+            "period_start": "2022-01-01",
+            "period_end": "2022-12-31",
+            "instant": null,
+            "dimensions": [],
+            "is_numeric": true,
+            "scale": 0,
+            "consolidation_scope": "consolidated",
+            "security_scope": "issuer"
+          },
+          "original_ref": {
+            "artifact_id": "synthetic-original:0000950170-23-001409",
+            "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/json",
+            "role": "sec-original-validation-v1"
+          },
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/0000950170-23-001409-xbrl.zip",
+          "source_content_hash": "4a17a391b82f71611bd8dce0c5ff375895cc2ede2cc29b909017288bf3255662",
+          "accession_number": "0000950170-23-001409",
+          "available_at": "2023-01-31T02:29:15Z",
+          "parser_version": "synthetic-test-only",
+          "taxonomy_version": "synthetic-test-only",
+          "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "candidate_facts": [],
+          "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+          "selection_policy": "reviewed-original-exact-context-pit-v1"
+        }
+      }
+    },
+    {
+      "issuer_id": "0001318605",
+      "operand": {
+        "status": "available",
+        "input_id": "5f23722bd850743f996e76b56ba5a98ac5bfce9d76a4331a3105a99d9567e058",
+        "role": "net_income",
+        "period_id": "0001318605:annual:2022",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "value": "12556000000",
+        "unit": "iso4217:USD",
+        "quality": "provisional",
+        "evidence": {
+          "kind": "health_source_mapping",
+          "fact": {
+            "concept": "us-gaap:NetIncomeLoss",
+            "namespace_uri": null,
+            "value": "12556000000",
+            "context_id": "C_b6c8c636-658e-4c1f-97de-bb0bd181ac0d",
+            "unit": "iso4217:USD",
+            "decimals": null,
+            "entity_scheme": null,
+            "entity_identifier": "0001318605",
+            "period_start": "2022-01-01",
+            "period_end": "2022-12-31",
+            "instant": null,
+            "dimensions": [],
+            "is_numeric": true,
+            "scale": 0,
+            "consolidation_scope": "consolidated",
+            "security_scope": "issuer"
+          },
+          "original_ref": {
+            "artifact_id": "synthetic-original:0000950170-23-001409",
+            "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/json",
+            "role": "sec-original-validation-v1"
+          },
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/0000950170-23-001409-xbrl.zip",
+          "source_content_hash": "4a17a391b82f71611bd8dce0c5ff375895cc2ede2cc29b909017288bf3255662",
+          "accession_number": "0000950170-23-001409",
+          "available_at": "2023-01-31T02:29:15Z",
+          "parser_version": "synthetic-test-only",
+          "taxonomy_version": "synthetic-test-only",
+          "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "candidate_facts": [],
+          "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+          "selection_policy": "reviewed-original-exact-context-pit-v1"
+        }
+      }
+    },
+    {
+      "issuer_id": "0001318605",
+      "operand": {
+        "status": "available",
+        "input_id": "bba0084e129cfafd7599cc0c8f0dbf4a7b81eb9c38dd862273a10a15fe0e57d5",
+        "role": "revenue",
+        "period_id": "0001318605:annual:2023",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "value": "96773000000",
+        "unit": "iso4217:USD",
+        "quality": "provisional",
+        "evidence": {
+          "kind": "health_source_mapping",
+          "fact": {
+            "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+            "namespace_uri": null,
+            "value": "96773000000",
+            "context_id": "c-1",
+            "unit": "iso4217:USD",
+            "decimals": null,
+            "entity_scheme": null,
+            "entity_identifier": "0001318605",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "instant": null,
+            "dimensions": [],
+            "is_numeric": true,
+            "scale": 0,
+            "consolidation_scope": "consolidated",
+            "security_scope": "issuer"
+          },
+          "original_ref": {
+            "artifact_id": "synthetic-original:0001628280-24-002390",
+            "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/json",
+            "role": "sec-original-validation-v1"
+          },
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
+          "source_content_hash": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+          "accession_number": "0001628280-24-002390",
+          "available_at": "2024-01-27T02:00:20Z",
+          "parser_version": "synthetic-test-only",
+          "taxonomy_version": "synthetic-test-only",
+          "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "candidate_facts": [],
+          "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+          "selection_policy": "reviewed-original-exact-context-pit-v1"
+        }
+      }
+    },
+    {
+      "issuer_id": "0001318605",
+      "operand": {
+        "status": "available",
+        "input_id": "32e1f02b10922e68625a3972ba80061d43c5f4e693a3d71c82cbf93198b2abc3",
+        "role": "operating_income",
+        "period_id": "0001318605:annual:2023",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "value": "8891000000",
+        "unit": "iso4217:USD",
+        "quality": "provisional",
+        "evidence": {
+          "kind": "health_source_mapping",
+          "fact": {
+            "concept": "us-gaap:OperatingIncomeLoss",
+            "namespace_uri": null,
+            "value": "8891000000",
+            "context_id": "c-1",
+            "unit": "iso4217:USD",
+            "decimals": null,
+            "entity_scheme": null,
+            "entity_identifier": "0001318605",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "instant": null,
+            "dimensions": [],
+            "is_numeric": true,
+            "scale": 0,
+            "consolidation_scope": "consolidated",
+            "security_scope": "issuer"
+          },
+          "original_ref": {
+            "artifact_id": "synthetic-original:0001628280-24-002390",
+            "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/json",
+            "role": "sec-original-validation-v1"
+          },
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
+          "source_content_hash": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+          "accession_number": "0001628280-24-002390",
+          "available_at": "2024-01-27T02:00:20Z",
+          "parser_version": "synthetic-test-only",
+          "taxonomy_version": "synthetic-test-only",
+          "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "candidate_facts": [],
+          "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+          "selection_policy": "reviewed-original-exact-context-pit-v1"
+        }
+      }
+    },
+    {
+      "issuer_id": "0001318605",
+      "operand": {
+        "status": "available",
+        "input_id": "bfd36e69674089e597738cafd1a517fc711b1fd93327235a5d954a85db315d5a",
+        "role": "net_income",
+        "period_id": "0001318605:annual:2023",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "value": "14997000000",
+        "unit": "iso4217:USD",
+        "quality": "provisional",
+        "evidence": {
+          "kind": "health_source_mapping",
+          "fact": {
+            "concept": "us-gaap:NetIncomeLoss",
+            "namespace_uri": null,
+            "value": "14997000000",
+            "context_id": "c-1",
+            "unit": "iso4217:USD",
+            "decimals": null,
+            "entity_scheme": null,
+            "entity_identifier": "0001318605",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "instant": null,
+            "dimensions": [],
+            "is_numeric": true,
+            "scale": 0,
+            "consolidation_scope": "consolidated",
+            "security_scope": "issuer"
+          },
+          "original_ref": {
+            "artifact_id": "synthetic-original:0001628280-24-002390",
+            "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/json",
+            "role": "sec-original-validation-v1"
+          },
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-xbrl.zip",
+          "source_content_hash": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+          "accession_number": "0001628280-24-002390",
+          "available_at": "2024-01-27T02:00:20Z",
+          "parser_version": "synthetic-test-only",
+          "taxonomy_version": "synthetic-test-only",
+          "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "candidate_facts": [],
+          "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+          "selection_policy": "reviewed-original-exact-context-pit-v1"
+        }
+      }
+    },
+    {
+      "issuer_id": "0001874178",
+      "operand": {
+        "status": "available",
+        "input_id": "ee8bef9f74c84eac1849de723946099f4079eb764e4bafde2f3a6b0f4d2e6301",
+        "role": "revenue",
+        "period_id": "0001874178:annual:2022",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "value": "1658000000",
+        "unit": "iso4217:USD",
+        "quality": "provisional",
+        "evidence": {
+          "kind": "health_source_mapping",
+          "fact": {
+            "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+            "namespace_uri": null,
+            "value": "1658000000",
+            "context_id": "id75fb7eb11064229becbc7ef4210f3c7_D20220101-20221231",
+            "unit": "iso4217:USD",
+            "decimals": null,
+            "entity_scheme": null,
+            "entity_identifier": "0001874178",
+            "period_start": "2022-01-01",
+            "period_end": "2022-12-31",
+            "instant": null,
+            "dimensions": [],
+            "is_numeric": true,
+            "scale": 0,
+            "consolidation_scope": "consolidated",
+            "security_scope": "issuer"
+          },
+          "original_ref": {
+            "artifact_id": "synthetic-original:0001874178-23-000009",
+            "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/json",
+            "role": "sec-original-validation-v1"
+          },
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417823000009/0001874178-23-000009-xbrl.zip",
+          "source_content_hash": "eebb5a703df44a8eef65e1e50a544dd5121812d79d20cffe21dc74ca19b34ddb",
+          "accession_number": "0001874178-23-000009",
+          "available_at": "2023-02-28T22:15:26Z",
+          "parser_version": "synthetic-test-only",
+          "taxonomy_version": "synthetic-test-only",
+          "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "candidate_facts": [],
+          "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+          "selection_policy": "reviewed-original-exact-context-pit-v1"
+        }
+      }
+    },
+    {
+      "issuer_id": "0001874178",
+      "operand": {
+        "status": "available",
+        "input_id": "1c8270fcd8374abbfa91dc1c3b4bb23930ccecc496f0679c758c412846b43160",
+        "role": "operating_income",
+        "period_id": "0001874178:annual:2022",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "value": "-6856000000",
+        "unit": "iso4217:USD",
+        "quality": "provisional",
+        "evidence": {
+          "kind": "health_source_mapping",
+          "fact": {
+            "concept": "us-gaap:OperatingIncomeLoss",
+            "namespace_uri": null,
+            "value": "-6856000000",
+            "context_id": "id75fb7eb11064229becbc7ef4210f3c7_D20220101-20221231",
+            "unit": "iso4217:USD",
+            "decimals": null,
+            "entity_scheme": null,
+            "entity_identifier": "0001874178",
+            "period_start": "2022-01-01",
+            "period_end": "2022-12-31",
+            "instant": null,
+            "dimensions": [],
+            "is_numeric": true,
+            "scale": 0,
+            "consolidation_scope": "consolidated",
+            "security_scope": "issuer"
+          },
+          "original_ref": {
+            "artifact_id": "synthetic-original:0001874178-23-000009",
+            "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/json",
+            "role": "sec-original-validation-v1"
+          },
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417823000009/0001874178-23-000009-xbrl.zip",
+          "source_content_hash": "eebb5a703df44a8eef65e1e50a544dd5121812d79d20cffe21dc74ca19b34ddb",
+          "accession_number": "0001874178-23-000009",
+          "available_at": "2023-02-28T22:15:26Z",
+          "parser_version": "synthetic-test-only",
+          "taxonomy_version": "synthetic-test-only",
+          "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "candidate_facts": [],
+          "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+          "selection_policy": "reviewed-original-exact-context-pit-v1"
+        }
+      }
+    },
+    {
+      "issuer_id": "0001874178",
+      "operand": {
+        "status": "available",
+        "input_id": "28074b9e2983821759ab357b5e94a47469e3d65abe8b5d2ed2660938d6da9fde",
+        "role": "net_income",
+        "period_id": "0001874178:annual:2022",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "value": "-6752000000",
+        "unit": "iso4217:USD",
+        "quality": "provisional",
+        "evidence": {
+          "kind": "health_source_mapping",
+          "fact": {
+            "concept": "us-gaap:NetIncomeLoss",
+            "namespace_uri": null,
+            "value": "-6752000000",
+            "context_id": "id75fb7eb11064229becbc7ef4210f3c7_D20220101-20221231",
+            "unit": "iso4217:USD",
+            "decimals": null,
+            "entity_scheme": null,
+            "entity_identifier": "0001874178",
+            "period_start": "2022-01-01",
+            "period_end": "2022-12-31",
+            "instant": null,
+            "dimensions": [],
+            "is_numeric": true,
+            "scale": 0,
+            "consolidation_scope": "consolidated",
+            "security_scope": "issuer"
+          },
+          "original_ref": {
+            "artifact_id": "synthetic-original:0001874178-23-000009",
+            "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/json",
+            "role": "sec-original-validation-v1"
+          },
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417823000009/0001874178-23-000009-xbrl.zip",
+          "source_content_hash": "eebb5a703df44a8eef65e1e50a544dd5121812d79d20cffe21dc74ca19b34ddb",
+          "accession_number": "0001874178-23-000009",
+          "available_at": "2023-02-28T22:15:26Z",
+          "parser_version": "synthetic-test-only",
+          "taxonomy_version": "synthetic-test-only",
+          "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "candidate_facts": [],
+          "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+          "selection_policy": "reviewed-original-exact-context-pit-v1"
+        }
+      }
+    },
+    {
+      "issuer_id": "0001874178",
+      "operand": {
+        "status": "available",
+        "input_id": "930f6ff0d198e916cffae37245c770c67511c7a4905e119e6ebf2b4d033df78c",
+        "role": "revenue",
+        "period_id": "0001874178:annual:2023",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "value": "4434000000",
+        "unit": "iso4217:USD",
+        "quality": "provisional",
+        "evidence": {
+          "kind": "health_source_mapping",
+          "fact": {
+            "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+            "namespace_uri": null,
+            "value": "4434000000",
+            "context_id": "c-1",
+            "unit": "iso4217:USD",
+            "decimals": null,
+            "entity_scheme": null,
+            "entity_identifier": "0001874178",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "instant": null,
+            "dimensions": [],
+            "is_numeric": true,
+            "scale": 0,
+            "consolidation_scope": "consolidated",
+            "security_scope": "issuer"
+          },
+          "original_ref": {
+            "artifact_id": "synthetic-original:0001874178-24-000014",
+            "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/json",
+            "role": "sec-original-validation-v1"
+          },
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014-xbrl.zip",
+          "source_content_hash": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd",
+          "accession_number": "0001874178-24-000014",
+          "available_at": "2024-02-26T22:14:54Z",
+          "parser_version": "synthetic-test-only",
+          "taxonomy_version": "synthetic-test-only",
+          "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "candidate_facts": [],
+          "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+          "selection_policy": "reviewed-original-exact-context-pit-v1"
+        }
+      }
+    },
+    {
+      "issuer_id": "0001874178",
+      "operand": {
+        "status": "available",
+        "input_id": "7db5a2aea4346a321a9f63fb3269d1982f328e58bb56cdfafd1b7cf0b863a097",
+        "role": "operating_income",
+        "period_id": "0001874178:annual:2023",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "value": "-5739000000",
+        "unit": "iso4217:USD",
+        "quality": "provisional",
+        "evidence": {
+          "kind": "health_source_mapping",
+          "fact": {
+            "concept": "us-gaap:OperatingIncomeLoss",
+            "namespace_uri": null,
+            "value": "-5739000000",
+            "context_id": "c-1",
+            "unit": "iso4217:USD",
+            "decimals": null,
+            "entity_scheme": null,
+            "entity_identifier": "0001874178",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "instant": null,
+            "dimensions": [],
+            "is_numeric": true,
+            "scale": 0,
+            "consolidation_scope": "consolidated",
+            "security_scope": "issuer"
+          },
+          "original_ref": {
+            "artifact_id": "synthetic-original:0001874178-24-000014",
+            "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/json",
+            "role": "sec-original-validation-v1"
+          },
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014-xbrl.zip",
+          "source_content_hash": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd",
+          "accession_number": "0001874178-24-000014",
+          "available_at": "2024-02-26T22:14:54Z",
+          "parser_version": "synthetic-test-only",
+          "taxonomy_version": "synthetic-test-only",
+          "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "candidate_facts": [],
+          "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+          "selection_policy": "reviewed-original-exact-context-pit-v1"
+        }
+      }
+    },
+    {
+      "issuer_id": "0001874178",
+      "operand": {
+        "status": "available",
+        "input_id": "b9dab3bbd12ee42fbd4e92ffb784c807663225d01b77b894320526de4809a52f",
+        "role": "net_income",
+        "period_id": "0001874178:annual:2023",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "value": "-5432000000",
+        "unit": "iso4217:USD",
+        "quality": "provisional",
+        "evidence": {
+          "kind": "health_source_mapping",
+          "fact": {
+            "concept": "us-gaap:NetIncomeLoss",
+            "namespace_uri": null,
+            "value": "-5432000000",
+            "context_id": "c-1",
+            "unit": "iso4217:USD",
+            "decimals": null,
+            "entity_scheme": null,
+            "entity_identifier": "0001874178",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "instant": null,
+            "dimensions": [],
+            "is_numeric": true,
+            "scale": 0,
+            "consolidation_scope": "consolidated",
+            "security_scope": "issuer"
+          },
+          "original_ref": {
+            "artifact_id": "synthetic-original:0001874178-24-000014",
+            "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/json",
+            "role": "sec-original-validation-v1"
+          },
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417824000014/0001874178-24-000014-xbrl.zip",
+          "source_content_hash": "07f540fb961044a4e1b165f3541a24e74879292d3fbd70c37bdc74bb94ab7bdd",
+          "accession_number": "0001874178-24-000014",
+          "available_at": "2024-02-26T22:14:54Z",
+          "parser_version": "synthetic-test-only",
+          "taxonomy_version": "synthetic-test-only",
+          "mapping_policy_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "candidate_facts": [],
+          "selection_reason": "latest eligible disclosure; greatest consistent reported precision",
+          "selection_policy": "reviewed-original-exact-context-pit-v1"
+        }
+      }
+    }
+  ],
+  "executable_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "policy_version": "reported-operating-peers-v1",
+  "contract_version": "fundamental.operating-peers.v1",
+  "result_id": "61fe37993978d738b93a8d8bd18aa974fcecc6d641ee3e2a10d7484fcbde7685",
+  "input_digest": "78762c6d73a3132819c7cc5a8562fb6a9f35c872768c1dbacbf3754497e60b73",
+  "cells": [
+    {
+      "issuer_id": "0001318605",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "metric_id": "revenue",
+      "health_result_id": "4b432202899a832a26302e0bbf8e30b38ee7d8a92f97df714db8714518f022ce",
+      "health_period_id": "0001318605:annual:2022",
+      "input_ids": [
+        "a9a751636adee1390feba7073220a62c09b30d79724e9516aa73e04197339c6f"
+      ],
+      "definition_version": "reported-consolidated-us-gaap-no-adjustments-v1",
+      "status": "available",
+      "value": "81462000000",
+      "unit": "iso4217:USD",
+      "expression": "reported revenue"
+    },
+    {
+      "issuer_id": "0001318605",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "metric_id": "operating_income",
+      "health_result_id": "4b432202899a832a26302e0bbf8e30b38ee7d8a92f97df714db8714518f022ce",
+      "health_period_id": "0001318605:annual:2022",
+      "input_ids": [
+        "4f993fe9f4742e72afd7f597776ecb01401e7001a9622a9a615e58bbdcebb140"
+      ],
+      "definition_version": "reported-consolidated-us-gaap-no-adjustments-v1",
+      "status": "available",
+      "value": "13656000000",
+      "unit": "iso4217:USD",
+      "expression": "reported operating_income"
+    },
+    {
+      "issuer_id": "0001318605",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "metric_id": "operating_margin",
+      "health_result_id": "4b432202899a832a26302e0bbf8e30b38ee7d8a92f97df714db8714518f022ce",
+      "health_period_id": "0001318605:annual:2022",
+      "input_ids": [
+        "4f993fe9f4742e72afd7f597776ecb01401e7001a9622a9a615e58bbdcebb140",
+        "a9a751636adee1390feba7073220a62c09b30d79724e9516aa73e04197339c6f"
+      ],
+      "definition_version": "reported-consolidated-us-gaap-no-adjustments-v1",
+      "status": "available",
+      "value": "0.1676364439861530529572070413",
+      "unit": "1",
+      "expression": "operating_income / revenue"
+    },
+    {
+      "issuer_id": "0001874178",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "metric_id": "revenue",
+      "health_result_id": "aab6439cfc91ccf40928cbde081f55ddd9f3058b495eeec7fed09037220c1ae7",
+      "health_period_id": "0001874178:annual:2022",
+      "input_ids": [
+        "ee8bef9f74c84eac1849de723946099f4079eb764e4bafde2f3a6b0f4d2e6301"
+      ],
+      "definition_version": "reported-consolidated-us-gaap-no-adjustments-v1",
+      "status": "available",
+      "value": "1658000000",
+      "unit": "iso4217:USD",
+      "expression": "reported revenue"
+    },
+    {
+      "issuer_id": "0001874178",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "metric_id": "operating_income",
+      "health_result_id": "aab6439cfc91ccf40928cbde081f55ddd9f3058b495eeec7fed09037220c1ae7",
+      "health_period_id": "0001874178:annual:2022",
+      "input_ids": [
+        "1c8270fcd8374abbfa91dc1c3b4bb23930ccecc496f0679c758c412846b43160"
+      ],
+      "definition_version": "reported-consolidated-us-gaap-no-adjustments-v1",
+      "status": "available",
+      "value": "-6856000000",
+      "unit": "iso4217:USD",
+      "expression": "reported operating_income"
+    },
+    {
+      "issuer_id": "0001874178",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "metric_id": "operating_margin",
+      "health_result_id": "aab6439cfc91ccf40928cbde081f55ddd9f3058b495eeec7fed09037220c1ae7",
+      "health_period_id": "0001874178:annual:2022",
+      "input_ids": [
+        "1c8270fcd8374abbfa91dc1c3b4bb23930ccecc496f0679c758c412846b43160",
+        "ee8bef9f74c84eac1849de723946099f4079eb764e4bafde2f3a6b0f4d2e6301"
+      ],
+      "definition_version": "reported-consolidated-us-gaap-no-adjustments-v1",
+      "status": "available",
+      "value": "-4.135102533172496984318455971",
+      "unit": "1",
+      "expression": "operating_income / revenue"
+    },
+    {
+      "issuer_id": "0001318605",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "metric_id": "revenue",
+      "health_result_id": "4b432202899a832a26302e0bbf8e30b38ee7d8a92f97df714db8714518f022ce",
+      "health_period_id": "0001318605:annual:2023",
+      "input_ids": [
+        "bba0084e129cfafd7599cc0c8f0dbf4a7b81eb9c38dd862273a10a15fe0e57d5"
+      ],
+      "definition_version": "reported-consolidated-us-gaap-no-adjustments-v1",
+      "status": "available",
+      "value": "96773000000",
+      "unit": "iso4217:USD",
+      "expression": "reported revenue"
+    },
+    {
+      "issuer_id": "0001318605",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "metric_id": "operating_income",
+      "health_result_id": "4b432202899a832a26302e0bbf8e30b38ee7d8a92f97df714db8714518f022ce",
+      "health_period_id": "0001318605:annual:2023",
+      "input_ids": [
+        "32e1f02b10922e68625a3972ba80061d43c5f4e693a3d71c82cbf93198b2abc3"
+      ],
+      "definition_version": "reported-consolidated-us-gaap-no-adjustments-v1",
+      "status": "available",
+      "value": "8891000000",
+      "unit": "iso4217:USD",
+      "expression": "reported operating_income"
+    },
+    {
+      "issuer_id": "0001318605",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "metric_id": "operating_margin",
+      "health_result_id": "4b432202899a832a26302e0bbf8e30b38ee7d8a92f97df714db8714518f022ce",
+      "health_period_id": "0001318605:annual:2023",
+      "input_ids": [
+        "32e1f02b10922e68625a3972ba80061d43c5f4e693a3d71c82cbf93198b2abc3",
+        "bba0084e129cfafd7599cc0c8f0dbf4a7b81eb9c38dd862273a10a15fe0e57d5"
+      ],
+      "definition_version": "reported-consolidated-us-gaap-no-adjustments-v1",
+      "status": "available",
+      "value": "0.09187479978919740010126791564",
+      "unit": "1",
+      "expression": "operating_income / revenue"
+    },
+    {
+      "issuer_id": "0001874178",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "metric_id": "revenue",
+      "health_result_id": "aab6439cfc91ccf40928cbde081f55ddd9f3058b495eeec7fed09037220c1ae7",
+      "health_period_id": "0001874178:annual:2023",
+      "input_ids": [
+        "930f6ff0d198e916cffae37245c770c67511c7a4905e119e6ebf2b4d033df78c"
+      ],
+      "definition_version": "reported-consolidated-us-gaap-no-adjustments-v1",
+      "status": "available",
+      "value": "4434000000",
+      "unit": "iso4217:USD",
+      "expression": "reported revenue"
+    },
+    {
+      "issuer_id": "0001874178",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "metric_id": "operating_income",
+      "health_result_id": "aab6439cfc91ccf40928cbde081f55ddd9f3058b495eeec7fed09037220c1ae7",
+      "health_period_id": "0001874178:annual:2023",
+      "input_ids": [
+        "7db5a2aea4346a321a9f63fb3269d1982f328e58bb56cdfafd1b7cf0b863a097"
+      ],
+      "definition_version": "reported-consolidated-us-gaap-no-adjustments-v1",
+      "status": "available",
+      "value": "-5739000000",
+      "unit": "iso4217:USD",
+      "expression": "reported operating_income"
+    },
+    {
+      "issuer_id": "0001874178",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "metric_id": "operating_margin",
+      "health_result_id": "aab6439cfc91ccf40928cbde081f55ddd9f3058b495eeec7fed09037220c1ae7",
+      "health_period_id": "0001874178:annual:2023",
+      "input_ids": [
+        "7db5a2aea4346a321a9f63fb3269d1982f328e58bb56cdfafd1b7cf0b863a097",
+        "930f6ff0d198e916cffae37245c770c67511c7a4905e119e6ebf2b4d033df78c"
+      ],
+      "definition_version": "reported-consolidated-us-gaap-no-adjustments-v1",
+      "status": "available",
+      "value": "-1.294316644113667117726657645",
+      "unit": "1",
+      "expression": "operating_income / revenue"
+    }
+  ],
+  "market_metrics": [
+    {
+      "issuer_id": "0001318605",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "metric_id": "price_to_earnings",
+      "status": "unavailable",
+      "reason_codes": [
+        "missing_quote",
+        "security_earnings_evidence_unavailable"
+      ],
+      "input_ids": [
+        "5f23722bd850743f996e76b56ba5a98ac5bfce9d76a4331a3105a99d9567e058"
+      ]
+    },
+    {
+      "issuer_id": "0001318605",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "metric_id": "ev_to_revenue",
+      "status": "unavailable",
+      "reason_codes": [
+        "missing_quote",
+        "capital_evidence_unavailable"
+      ],
+      "input_ids": []
+    },
+    {
+      "issuer_id": "0001318605",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "metric_id": "ev_to_ebitda",
+      "status": "unavailable",
+      "reason_codes": [
+        "missing_quote",
+        "capital_evidence_unavailable"
+      ],
+      "input_ids": []
+    },
+    {
+      "issuer_id": "0001874178",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "metric_id": "price_to_earnings",
+      "status": "not_applicable",
+      "reason_codes": [
+        "non_positive_earnings"
+      ],
+      "input_ids": [
+        "28074b9e2983821759ab357b5e94a47469e3d65abe8b5d2ed2660938d6da9fde"
+      ]
+    },
+    {
+      "issuer_id": "0001874178",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "metric_id": "ev_to_revenue",
+      "status": "unavailable",
+      "reason_codes": [
+        "missing_quote",
+        "capital_evidence_unavailable"
+      ],
+      "input_ids": []
+    },
+    {
+      "issuer_id": "0001874178",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "metric_id": "ev_to_ebitda",
+      "status": "unavailable",
+      "reason_codes": [
+        "missing_quote",
+        "capital_evidence_unavailable"
+      ],
+      "input_ids": []
+    },
+    {
+      "issuer_id": "0001318605",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "metric_id": "price_to_earnings",
+      "status": "unavailable",
+      "reason_codes": [
+        "missing_quote",
+        "security_earnings_evidence_unavailable"
+      ],
+      "input_ids": [
+        "bfd36e69674089e597738cafd1a517fc711b1fd93327235a5d954a85db315d5a"
+      ]
+    },
+    {
+      "issuer_id": "0001318605",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "metric_id": "ev_to_revenue",
+      "status": "unavailable",
+      "reason_codes": [
+        "missing_quote",
+        "capital_evidence_unavailable"
+      ],
+      "input_ids": []
+    },
+    {
+      "issuer_id": "0001318605",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "metric_id": "ev_to_ebitda",
+      "status": "unavailable",
+      "reason_codes": [
+        "missing_quote",
+        "capital_evidence_unavailable"
+      ],
+      "input_ids": []
+    },
+    {
+      "issuer_id": "0001874178",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "metric_id": "price_to_earnings",
+      "status": "not_applicable",
+      "reason_codes": [
+        "non_positive_earnings"
+      ],
+      "input_ids": [
+        "b9dab3bbd12ee42fbd4e92ffb784c807663225d01b77b894320526de4809a52f"
+      ]
+    },
+    {
+      "issuer_id": "0001874178",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "metric_id": "ev_to_revenue",
+      "status": "unavailable",
+      "reason_codes": [
+        "missing_quote",
+        "capital_evidence_unavailable"
+      ],
+      "input_ids": []
+    },
+    {
+      "issuer_id": "0001874178",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "metric_id": "ev_to_ebitda",
+      "status": "unavailable",
+      "reason_codes": [
+        "missing_quote",
+        "capital_evidence_unavailable"
+      ],
+      "input_ids": []
+    }
+  ],
+  "disclosure_bridges": [
+    {
+      "issuer_id": "0001318605",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "role": "revenue",
+      "original_input_id": "a9a751636adee1390feba7073220a62c09b30d79724e9516aa73e04197339c6f",
+      "selected_input_id": "a9a751636adee1390feba7073220a62c09b30d79724e9516aa73e04197339c6f",
+      "status": "same_disclosure",
+      "reason_codes": [],
+      "policy_version": "admitted-original-to-selected-disclosure-v1"
+    },
+    {
+      "issuer_id": "0001318605",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "role": "operating_income",
+      "original_input_id": "4f993fe9f4742e72afd7f597776ecb01401e7001a9622a9a615e58bbdcebb140",
+      "selected_input_id": "4f993fe9f4742e72afd7f597776ecb01401e7001a9622a9a615e58bbdcebb140",
+      "status": "same_disclosure",
+      "reason_codes": [],
+      "policy_version": "admitted-original-to-selected-disclosure-v1"
+    },
+    {
+      "issuer_id": "0001318605",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "role": "net_income",
+      "original_input_id": "5f23722bd850743f996e76b56ba5a98ac5bfce9d76a4331a3105a99d9567e058",
+      "selected_input_id": "5f23722bd850743f996e76b56ba5a98ac5bfce9d76a4331a3105a99d9567e058",
+      "status": "same_disclosure",
+      "reason_codes": [],
+      "policy_version": "admitted-original-to-selected-disclosure-v1"
+    },
+    {
+      "issuer_id": "0001874178",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "role": "revenue",
+      "original_input_id": "ee8bef9f74c84eac1849de723946099f4079eb764e4bafde2f3a6b0f4d2e6301",
+      "selected_input_id": "ee8bef9f74c84eac1849de723946099f4079eb764e4bafde2f3a6b0f4d2e6301",
+      "status": "same_disclosure",
+      "reason_codes": [],
+      "policy_version": "admitted-original-to-selected-disclosure-v1"
+    },
+    {
+      "issuer_id": "0001874178",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "role": "operating_income",
+      "original_input_id": "1c8270fcd8374abbfa91dc1c3b4bb23930ccecc496f0679c758c412846b43160",
+      "selected_input_id": "1c8270fcd8374abbfa91dc1c3b4bb23930ccecc496f0679c758c412846b43160",
+      "status": "same_disclosure",
+      "reason_codes": [],
+      "policy_version": "admitted-original-to-selected-disclosure-v1"
+    },
+    {
+      "issuer_id": "0001874178",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "role": "net_income",
+      "original_input_id": "28074b9e2983821759ab357b5e94a47469e3d65abe8b5d2ed2660938d6da9fde",
+      "selected_input_id": "28074b9e2983821759ab357b5e94a47469e3d65abe8b5d2ed2660938d6da9fde",
+      "status": "same_disclosure",
+      "reason_codes": [],
+      "policy_version": "admitted-original-to-selected-disclosure-v1"
+    },
+    {
+      "issuer_id": "0001318605",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "role": "revenue",
+      "original_input_id": "bba0084e129cfafd7599cc0c8f0dbf4a7b81eb9c38dd862273a10a15fe0e57d5",
+      "selected_input_id": "bba0084e129cfafd7599cc0c8f0dbf4a7b81eb9c38dd862273a10a15fe0e57d5",
+      "status": "same_disclosure",
+      "reason_codes": [],
+      "policy_version": "admitted-original-to-selected-disclosure-v1"
+    },
+    {
+      "issuer_id": "0001318605",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "role": "operating_income",
+      "original_input_id": "32e1f02b10922e68625a3972ba80061d43c5f4e693a3d71c82cbf93198b2abc3",
+      "selected_input_id": "32e1f02b10922e68625a3972ba80061d43c5f4e693a3d71c82cbf93198b2abc3",
+      "status": "same_disclosure",
+      "reason_codes": [],
+      "policy_version": "admitted-original-to-selected-disclosure-v1"
+    },
+    {
+      "issuer_id": "0001318605",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "role": "net_income",
+      "original_input_id": "bfd36e69674089e597738cafd1a517fc711b1fd93327235a5d954a85db315d5a",
+      "selected_input_id": "bfd36e69674089e597738cafd1a517fc711b1fd93327235a5d954a85db315d5a",
+      "status": "same_disclosure",
+      "reason_codes": [],
+      "policy_version": "admitted-original-to-selected-disclosure-v1"
+    },
+    {
+      "issuer_id": "0001874178",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "role": "revenue",
+      "original_input_id": "930f6ff0d198e916cffae37245c770c67511c7a4905e119e6ebf2b4d033df78c",
+      "selected_input_id": "930f6ff0d198e916cffae37245c770c67511c7a4905e119e6ebf2b4d033df78c",
+      "status": "same_disclosure",
+      "reason_codes": [],
+      "policy_version": "admitted-original-to-selected-disclosure-v1"
+    },
+    {
+      "issuer_id": "0001874178",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "role": "operating_income",
+      "original_input_id": "7db5a2aea4346a321a9f63fb3269d1982f328e58bb56cdfafd1b7cf0b863a097",
+      "selected_input_id": "7db5a2aea4346a321a9f63fb3269d1982f328e58bb56cdfafd1b7cf0b863a097",
+      "status": "same_disclosure",
+      "reason_codes": [],
+      "policy_version": "admitted-original-to-selected-disclosure-v1"
+    },
+    {
+      "issuer_id": "0001874178",
+      "period": {
+        "kind": "duration",
+        "frequency": "annual",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "role": "net_income",
+      "original_input_id": "b9dab3bbd12ee42fbd4e92ffb784c807663225d01b77b894320526de4809a52f",
+      "selected_input_id": "b9dab3bbd12ee42fbd4e92ffb784c807663225d01b77b894320526de4809a52f",
+      "status": "same_disclosure",
+      "reason_codes": [],
+      "policy_version": "admitted-original-to-selected-disclosure-v1"
+    }
+  ],
+  "valuation_eligibility": "not_evaluated"
+}

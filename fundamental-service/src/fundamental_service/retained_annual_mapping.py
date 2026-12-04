@@ -19,7 +19,7 @@ from .data_releases import DataReleaseError
 from .serialization import sha256_digest
 from .statement_contracts import StatementProfileV1
 
-_CERTIFICATE_SHA256 = "c6661def80c55dfb98c770d8c1e9709a38e6beae05ee490f1ac3eb02a51180f2"
+_CERTIFICATE_SHA256 = "78c4c01d6839245905bc2b4fe4f344254b36712ac784e4408eb957f89d3802f8"
 _APPROVED = object()
 
 

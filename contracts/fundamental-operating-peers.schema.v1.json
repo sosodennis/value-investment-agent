@@ -1,0 +1,5113 @@
+{
+  "$defs": {
+    "AbsencePassageV1": {
+      "additionalProperties": false,
+      "properties": {
+        "exact_quote": {
+          "minLength": 16,
+          "title": "Exact Quote",
+          "type": "string"
+        },
+        "parsed_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parsed Fact Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "parsed_fact_digest",
+        "exact_quote"
+      ],
+      "title": "AbsencePassageV1",
+      "type": "object"
+    },
+    "AccountingComponentV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accrued_interest_swap_exclusion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AccruedInterestSwapExclusionV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "award_disclosure_scope": {
+          "anyOf": [
+            {
+              "const": "restricted_stock_nonvested_aggregate",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Award Disclosure Scope"
+        },
+        "balance_sheet_location": {
+          "anyOf": [
+            {
+              "const": "other_current_liabilities",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Balance Sheet Location"
+        },
+        "discontinued_depreciation_exclusion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DiscontinuedDepreciationExclusionV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "equity_component": {
+          "anyOf": [
+            {
+              "const": "common_stock",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Equity Component"
+        },
+        "finance_lease_expense_location": {
+          "anyOf": [
+            {
+              "enum": [
+                "operating_expenses",
+                "interest_expense"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finance Lease Expense Location"
+        },
+        "parsed_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parsed Fact Digest",
+          "type": "string"
+        },
+        "sign": {
+          "default": 1,
+          "enum": [
+            -1,
+            1
+          ],
+          "title": "Sign",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "parsed_fact_digest"
+      ],
+      "title": "AccountingComponentV1",
+      "type": "object"
+    },
+    "AccountingPeriodRuleV1": {
+      "additionalProperties": false,
+      "properties": {
+        "absence_passages": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AbsencePassageV1"
+          },
+          "title": "Absence Passages",
+          "type": "array"
+        },
+        "components": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AccountingComponentV1"
+              },
+              {
+                "$ref": "#/$defs/DatedDisclosureComponentV1"
+              }
+            ]
+          },
+          "title": "Components",
+          "type": "array"
+        },
+        "disclosed_amount": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DisclosedAmountV1"
+            },
+            {
+              "$ref": "#/$defs/DisclosedInstantAmountV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Disclosed Amount"
+        },
+        "disposition": {
+          "enum": [
+            "derived",
+            "classified",
+            "disclosed",
+            "confirmed_absent",
+            "unknown",
+            "unsupported"
+          ],
+          "title": "Disposition",
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/AccountingPeriodV1"
+        },
+        "rationale": {
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "period",
+        "disposition",
+        "rationale"
+      ],
+      "title": "AccountingPeriodRuleV1",
+      "type": "object"
+    },
+    "AccountingPeriodV1": {
+      "additionalProperties": false,
+      "properties": {
+        "instant": {
+          "default": false,
+          "title": "Instant",
+          "type": "boolean"
+        },
+        "period_end": {
+          "format": "date",
+          "title": "Period End",
+          "type": "string"
+        },
+        "period_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Period Start"
+        }
+      },
+      "required": [
+        "period_end"
+      ],
+      "title": "AccountingPeriodV1",
+      "type": "object"
+    },
+    "AccountingRoleEvidenceV1": {
+      "additionalProperties": false,
+      "description": "A computed accounting value retains the exact observations it consumes.",
+      "properties": {
+        "period_rule": {
+          "$ref": "#/$defs/AccountingPeriodRuleV1"
+        },
+        "rule_set": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AccountingRoleRuleSetV1"
+            },
+            {
+              "$ref": "#/$defs/IssuerAccountingRoleRuleSetV1"
+            }
+          ],
+          "title": "Rule Set"
+        },
+        "source_facts": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ParsedXbrlFactV1"
+          },
+          "title": "Source Facts",
+          "type": "array"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "rule_set",
+        "period_rule"
+      ],
+      "title": "AccountingRoleEvidenceV1",
+      "type": "object"
+    },
+    "AccountingRoleRuleSetV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accession_number": {
+          "pattern": "^\\d{10}-\\d{2}-\\d{6}$",
+          "title": "Accession Number",
+          "type": "string"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Currency"
+        },
+        "issuer_id": {
+          "pattern": "^\\d{10}$",
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "normalized_field": {
+          "minLength": 1,
+          "title": "Normalized Field",
+          "type": "string"
+        },
+        "parser_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parser Fact Digest",
+          "type": "string"
+        },
+        "parser_input_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parser Input Hash",
+          "type": "string"
+        },
+        "periods": {
+          "items": {
+            "$ref": "#/$defs/AccountingPeriodRuleV1"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "title": "Periods",
+          "type": "array"
+        },
+        "policy_version": {
+          "minLength": 1,
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "protocol": {
+          "const": "sec-accounting-role-v1",
+          "default": "sec-accounting-role-v1",
+          "title": "Protocol",
+          "type": "string"
+        },
+        "raw_content_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Raw Content Hash",
+          "type": "string"
+        },
+        "security_id": {
+          "minLength": 1,
+          "title": "Security Id",
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "policy_version",
+        "normalized_field",
+        "issuer_id",
+        "accession_number",
+        "raw_content_hash",
+        "parser_input_hash",
+        "parser_fact_digest",
+        "unit",
+        "periods",
+        "security_id"
+      ],
+      "title": "AccountingRoleRuleSetV1",
+      "type": "object"
+    },
+    "AccruedInterestSwapExclusionV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accrued_base_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Accrued Base Fact Digest",
+          "type": "string"
+        },
+        "classification_passage": {
+          "$ref": "#/$defs/DerivativeClassificationPassageV1"
+        },
+        "dimensions": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 3,
+          "minItems": 2,
+          "title": "Dimensions",
+          "type": "array"
+        },
+        "noncurrent_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Noncurrent Fact Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dimensions",
+        "accrued_base_fact_digest",
+        "noncurrent_fact_digest",
+        "classification_passage"
+      ],
+      "title": "AccruedInterestSwapExclusionV1",
+      "type": "object"
+    },
+    "AmendedFiscalRevisionV1": {
+      "additionalProperties": false,
+      "properties": {
+        "amends_accession": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amends Accession"
+        },
+        "kind": {
+          "const": "amendment",
+          "default": "amendment",
+          "title": "Kind",
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "unknown",
+            "comparable"
+          ],
+          "title": "Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope"
+      ],
+      "title": "AmendedFiscalRevisionV1",
+      "type": "object"
+    },
+    "ArtifactRefV1": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "minLength": 1,
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "content_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "media_type": {
+          "minLength": 1,
+          "title": "Media Type",
+          "type": "string"
+        },
+        "role": {
+          "minLength": 1,
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "content_hash",
+        "media_type",
+        "role"
+      ],
+      "title": "ArtifactRefV1",
+      "type": "object"
+    },
+    "CandidateRejectionV1": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_id": {
+          "minLength": 1,
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "reason"
+      ],
+      "title": "CandidateRejectionV1",
+      "type": "object"
+    },
+    "CanonicalFactV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accession_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accession Number"
+        },
+        "accounting_evidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AccountingRoleEvidenceV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "amendment_scope": {
+          "anyOf": [
+            {
+              "enum": [
+                "valuation_relevant",
+                "unrelated",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amendment Scope"
+        },
+        "amends_accession": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amends Accession"
+        },
+        "as_of": {
+          "format": "date-time",
+          "title": "As Of",
+          "type": "string"
+        },
+        "available_at": {
+          "format": "date-time",
+          "title": "Available At",
+          "type": "string"
+        },
+        "captured_at": {
+          "format": "date-time",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "concept": {
+          "minLength": 1,
+          "title": "Concept",
+          "type": "string"
+        },
+        "context": {
+          "$ref": "#/$defs/XbrlContextV1"
+        },
+        "contract_version": {
+          "const": "fundamental.v1",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Currency"
+        },
+        "decimals": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decimals"
+        },
+        "fact_id": {
+          "minLength": 1,
+          "title": "Fact Id",
+          "type": "string"
+        },
+        "filed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Filed At"
+        },
+        "filing_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Filing Version"
+        },
+        "instant": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Instant"
+        },
+        "is_amendment": {
+          "default": false,
+          "title": "Is Amendment",
+          "type": "boolean"
+        },
+        "issue_codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Issue Codes",
+          "type": "array"
+        },
+        "issuer_id": {
+          "minLength": 1,
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "mapping_confidence": {
+          "anyOf": [
+            {
+              "enum": [
+                "high",
+                "medium",
+                "low",
+                "unresolved"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mapping Confidence"
+        },
+        "mapping_decision_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mapping Decision Id"
+        },
+        "normalized_field": {
+          "minLength": 1,
+          "title": "Normalized Field",
+          "type": "string"
+        },
+        "period_end": {
+          "format": "date",
+          "title": "Period End",
+          "type": "string"
+        },
+        "period_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Period Start"
+        },
+        "point_in_time_policy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Point In Time Policy"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityStatus"
+        },
+        "rejected_candidate_reasons": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CandidateRejectionV1"
+          },
+          "title": "Rejected Candidate Reasons",
+          "type": "array"
+        },
+        "rejected_candidates": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Rejected Candidates",
+          "type": "array"
+        },
+        "scale": {
+          "title": "Scale",
+          "type": "integer"
+        },
+        "security_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Security Id"
+        },
+        "security_scope": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Security Scope"
+        },
+        "selection_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Selection Reason"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceProvenanceV1"
+        },
+        "supersedes_accession": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Supersedes Accession"
+        },
+        "taxonomy_version": {
+          "minLength": 1,
+          "title": "Taxonomy Version",
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/MissingValueV1"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "contract_version",
+        "fact_id",
+        "issuer_id",
+        "concept",
+        "normalized_field",
+        "value",
+        "unit",
+        "scale",
+        "period_end",
+        "context",
+        "as_of",
+        "available_at",
+        "captured_at",
+        "taxonomy_version",
+        "source",
+        "quality"
+      ],
+      "title": "CanonicalFactV1",
+      "type": "object"
+    },
+    "DatedDisclosureComponentV1": {
+      "additionalProperties": false,
+      "properties": {
+        "amount_start": {
+          "minimum": 0,
+          "title": "Amount Start",
+          "type": "integer"
+        },
+        "amount_token": {
+          "maxLength": 80,
+          "pattern": "^-?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\\.[0-9]+)?$",
+          "title": "Amount Token",
+          "type": "string"
+        },
+        "complete_component": {
+          "const": true,
+          "title": "Complete Component",
+          "type": "boolean"
+        },
+        "covered_classes": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Covered Classes",
+          "type": "array"
+        },
+        "date": {
+          "$ref": "#/$defs/DisclosedInstantDateV1"
+        },
+        "exact_quote": {
+          "maxLength": 8192,
+          "minLength": 16,
+          "title": "Exact Quote",
+          "type": "string"
+        },
+        "kind": {
+          "const": "dated_disclosure",
+          "title": "Kind",
+          "type": "string"
+        },
+        "parsed_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parsed Fact Digest",
+          "type": "string"
+        },
+        "quote_start": {
+          "minimum": 0,
+          "title": "Quote Start",
+          "type": "integer"
+        },
+        "reported_decimals": {
+          "maximum": 18,
+          "minimum": -9,
+          "title": "Reported Decimals",
+          "type": "integer"
+        },
+        "reported_unit": {
+          "minLength": 1,
+          "title": "Reported Unit",
+          "type": "string"
+        },
+        "scale": {
+          "enum": [
+            0,
+            3,
+            6,
+            9
+          ],
+          "title": "Scale",
+          "type": "integer"
+        },
+        "scale_start": {
+          "minimum": 0,
+          "title": "Scale Start",
+          "type": "integer"
+        },
+        "scale_token": {
+          "enum": [
+            "$",
+            "dollars",
+            "shares",
+            "thousand",
+            "thousands",
+            "million",
+            "millions",
+            "billion",
+            "billions"
+          ],
+          "title": "Scale Token",
+          "type": "string"
+        },
+        "sign": {
+          "const": 1,
+          "default": 1,
+          "title": "Sign",
+          "type": "integer"
+        },
+        "unit_quote": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Unit Quote",
+          "type": "string"
+        },
+        "unit_start": {
+          "minimum": 0,
+          "title": "Unit Start",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "parsed_fact_digest",
+        "quote_start",
+        "exact_quote",
+        "amount_start",
+        "amount_token",
+        "scale_start",
+        "scale_token",
+        "scale",
+        "unit_start",
+        "unit_quote",
+        "reported_unit",
+        "reported_decimals",
+        "covered_classes",
+        "date",
+        "kind",
+        "complete_component"
+      ],
+      "title": "DatedDisclosureComponentV1",
+      "type": "object"
+    },
+    "DerivativeClassificationPassageV1": {
+      "additionalProperties": false,
+      "properties": {
+        "exact_quote": {
+          "maxLength": 65536,
+          "minLength": 16,
+          "title": "Exact Quote",
+          "type": "string"
+        },
+        "parsed_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parsed Fact Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "parsed_fact_digest",
+        "exact_quote"
+      ],
+      "title": "DerivativeClassificationPassageV1",
+      "type": "object"
+    },
+    "DimensionV1": {
+      "additionalProperties": false,
+      "properties": {
+        "member": {
+          "minLength": 1,
+          "title": "Member",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "member"
+      ],
+      "title": "DimensionV1",
+      "type": "object"
+    },
+    "DisclosedAmountV1": {
+      "additionalProperties": false,
+      "properties": {
+        "amount_start": {
+          "minimum": 0,
+          "title": "Amount Start",
+          "type": "integer"
+        },
+        "amount_token": {
+          "maxLength": 80,
+          "pattern": "^-?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\\.[0-9]+)?$",
+          "title": "Amount Token",
+          "type": "string"
+        },
+        "complete_role": {
+          "const": true,
+          "title": "Complete Role",
+          "type": "boolean"
+        },
+        "covered_classes": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Covered Classes",
+          "type": "array"
+        },
+        "exact_quote": {
+          "maxLength": 8192,
+          "minLength": 16,
+          "title": "Exact Quote",
+          "type": "string"
+        },
+        "parsed_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parsed Fact Digest",
+          "type": "string"
+        },
+        "quote_start": {
+          "minimum": 0,
+          "title": "Quote Start",
+          "type": "integer"
+        },
+        "reported_decimals": {
+          "maximum": 18,
+          "minimum": -9,
+          "title": "Reported Decimals",
+          "type": "integer"
+        },
+        "reported_unit": {
+          "minLength": 1,
+          "title": "Reported Unit",
+          "type": "string"
+        },
+        "scale": {
+          "enum": [
+            0,
+            3,
+            6,
+            9
+          ],
+          "title": "Scale",
+          "type": "integer"
+        },
+        "scale_start": {
+          "minimum": 0,
+          "title": "Scale Start",
+          "type": "integer"
+        },
+        "scale_token": {
+          "enum": [
+            "$",
+            "dollars",
+            "shares",
+            "thousand",
+            "thousands",
+            "million",
+            "millions",
+            "billion",
+            "billions"
+          ],
+          "title": "Scale Token",
+          "type": "string"
+        },
+        "unit_quote": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Unit Quote",
+          "type": "string"
+        },
+        "unit_start": {
+          "minimum": 0,
+          "title": "Unit Start",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "parsed_fact_digest",
+        "quote_start",
+        "exact_quote",
+        "amount_start",
+        "amount_token",
+        "scale_start",
+        "scale_token",
+        "scale",
+        "unit_start",
+        "unit_quote",
+        "reported_unit",
+        "reported_decimals",
+        "covered_classes",
+        "complete_role"
+      ],
+      "title": "DisclosedAmountV1",
+      "type": "object"
+    },
+    "DisclosedInstantAmountV1": {
+      "additionalProperties": false,
+      "properties": {
+        "amount_start": {
+          "minimum": 0,
+          "title": "Amount Start",
+          "type": "integer"
+        },
+        "amount_token": {
+          "maxLength": 80,
+          "pattern": "^-?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\\.[0-9]+)?$",
+          "title": "Amount Token",
+          "type": "string"
+        },
+        "complete_role": {
+          "const": true,
+          "title": "Complete Role",
+          "type": "boolean"
+        },
+        "covered_classes": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Covered Classes",
+          "type": "array"
+        },
+        "date": {
+          "$ref": "#/$defs/DisclosedInstantDateV1"
+        },
+        "exact_quote": {
+          "maxLength": 8192,
+          "minLength": 16,
+          "title": "Exact Quote",
+          "type": "string"
+        },
+        "parsed_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parsed Fact Digest",
+          "type": "string"
+        },
+        "quote_start": {
+          "minimum": 0,
+          "title": "Quote Start",
+          "type": "integer"
+        },
+        "reported_decimals": {
+          "maximum": 18,
+          "minimum": -9,
+          "title": "Reported Decimals",
+          "type": "integer"
+        },
+        "reported_unit": {
+          "minLength": 1,
+          "title": "Reported Unit",
+          "type": "string"
+        },
+        "scale": {
+          "enum": [
+            0,
+            3,
+            6,
+            9
+          ],
+          "title": "Scale",
+          "type": "integer"
+        },
+        "scale_start": {
+          "minimum": 0,
+          "title": "Scale Start",
+          "type": "integer"
+        },
+        "scale_token": {
+          "enum": [
+            "$",
+            "dollars",
+            "shares",
+            "thousand",
+            "thousands",
+            "million",
+            "millions",
+            "billion",
+            "billions"
+          ],
+          "title": "Scale Token",
+          "type": "string"
+        },
+        "unit_quote": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Unit Quote",
+          "type": "string"
+        },
+        "unit_start": {
+          "minimum": 0,
+          "title": "Unit Start",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "parsed_fact_digest",
+        "quote_start",
+        "exact_quote",
+        "amount_start",
+        "amount_token",
+        "scale_start",
+        "scale_token",
+        "scale",
+        "unit_start",
+        "unit_quote",
+        "reported_unit",
+        "reported_decimals",
+        "covered_classes",
+        "date",
+        "complete_role"
+      ],
+      "title": "DisclosedInstantAmountV1",
+      "type": "object"
+    },
+    "DisclosedInstantDateV1": {
+      "additionalProperties": false,
+      "properties": {
+        "month_day_start": {
+          "minimum": 0,
+          "title": "Month Day Start",
+          "type": "integer"
+        },
+        "month_day_token": {
+          "maxLength": 12,
+          "minLength": 5,
+          "title": "Month Day Token",
+          "type": "string"
+        },
+        "period_end": {
+          "format": "date",
+          "title": "Period End",
+          "type": "string"
+        },
+        "year_start": {
+          "minimum": 0,
+          "title": "Year Start",
+          "type": "integer"
+        },
+        "year_token": {
+          "pattern": "^[0-9]{4}$",
+          "title": "Year Token",
+          "type": "string"
+        }
+      },
+      "required": [
+        "period_end",
+        "month_day_start",
+        "month_day_token",
+        "year_start",
+        "year_token"
+      ],
+      "title": "DisclosedInstantDateV1",
+      "type": "object"
+    },
+    "DiscontinuedDepreciationExclusionV1": {
+      "additionalProperties": false,
+      "properties": {
+        "classification_passage": {
+          "$ref": "#/$defs/DiscontinuedDepreciationPassageV1"
+        },
+        "consolidated_base_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Consolidated Base Fact Digest",
+          "type": "string"
+        },
+        "dimensions": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 2,
+          "minItems": 1,
+          "title": "Dimensions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "dimensions",
+        "consolidated_base_fact_digest",
+        "classification_passage"
+      ],
+      "title": "DiscontinuedDepreciationExclusionV1",
+      "type": "object"
+    },
+    "DiscontinuedDepreciationPassageV1": {
+      "additionalProperties": false,
+      "properties": {
+        "exact_quote": {
+          "maxLength": 65536,
+          "minLength": 16,
+          "title": "Exact Quote",
+          "type": "string"
+        },
+        "parsed_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parsed Fact Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "parsed_fact_digest",
+        "exact_quote"
+      ],
+      "title": "DiscontinuedDepreciationPassageV1",
+      "type": "object"
+    },
+    "FiscalBasisFilingV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accepted_at": {
+          "format": "date-time",
+          "title": "Accepted At",
+          "type": "string"
+        },
+        "accession_number": {
+          "title": "Accession Number",
+          "type": "string"
+        },
+        "amends_accession": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amends Accession"
+        },
+        "disclosure_refs": {
+          "items": {
+            "$ref": "#/$defs/ArtifactRefV1"
+          },
+          "minItems": 1,
+          "title": "Disclosure Refs",
+          "type": "array"
+        },
+        "primary_document_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Primary Document Sha256",
+          "type": "string"
+        },
+        "supersedes_accession": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Supersedes Accession"
+        }
+      },
+      "required": [
+        "accession_number",
+        "primary_document_sha256",
+        "accepted_at",
+        "disclosure_refs"
+      ],
+      "title": "FiscalBasisFilingV1",
+      "type": "object"
+    },
+    "FiscalBasisObservationV1": {
+      "additionalProperties": false,
+      "properties": {
+        "observation_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Observation Digest",
+          "type": "string"
+        },
+        "observation_id": {
+          "title": "Observation Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "observation_id",
+        "observation_digest"
+      ],
+      "title": "FiscalBasisObservationV1",
+      "type": "object"
+    },
+    "FiscalCandidateDecisionV1": {
+      "additionalProperties": false,
+      "properties": {
+        "observation_id": {
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "selected",
+            "superseded",
+            "equivalent_duplicate",
+            "rejected"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "observation_id",
+        "outcome",
+        "reason"
+      ],
+      "title": "FiscalCandidateDecisionV1",
+      "type": "object"
+    },
+    "FiscalCashContinuityV1": {
+      "additionalProperties": false,
+      "properties": {
+        "boundary_date": {
+          "format": "date",
+          "title": "Boundary Date",
+          "type": "string"
+        },
+        "input_node_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Input Node Ids",
+          "type": "array"
+        },
+        "reason_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason Code"
+        },
+        "status": {
+          "enum": [
+            "consistent_at_reported_precision",
+            "conflict",
+            "unresolved_missing_inputs",
+            "unresolved_precision"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "window_id": {
+          "title": "Window Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "window_id",
+        "boundary_date",
+        "status",
+        "input_node_ids"
+      ],
+      "title": "FiscalCashContinuityV1",
+      "type": "object"
+    },
+    "FiscalComparativePairV1": {
+      "additionalProperties": false,
+      "properties": {
+        "comparative_id": {
+          "title": "Comparative Id",
+          "type": "string"
+        },
+        "original_id": {
+          "title": "Original Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "original_id",
+        "comparative_id"
+      ],
+      "title": "FiscalComparativePairV1",
+      "type": "object"
+    },
+    "FiscalDisplayGraphV1": {
+      "additionalProperties": false,
+      "properties": {
+        "cash_continuities": {
+          "items": {
+            "$ref": "#/$defs/FiscalCashContinuityV1"
+          },
+          "title": "Cash Continuities",
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/FiscalValueNodeV1"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "observations": {
+          "items": {
+            "$ref": "#/$defs/FiscalObservationV1"
+          },
+          "title": "Observations",
+          "type": "array"
+        },
+        "reconciliations": {
+          "items": {
+            "$ref": "#/$defs/FiscalReconciliationV1"
+          },
+          "title": "Reconciliations",
+          "type": "array"
+        },
+        "source_uses": {
+          "items": {
+            "$ref": "#/$defs/FiscalSourceInspectionV1"
+          },
+          "title": "Source Uses",
+          "type": "array"
+        }
+      },
+      "required": [
+        "nodes",
+        "observations",
+        "source_uses",
+        "reconciliations",
+        "cash_continuities"
+      ],
+      "title": "FiscalDisplayGraphV1",
+      "type": "object"
+    },
+    "FiscalDurationPeriodV1": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "fiscal_period": {
+          "enum": [
+            "Q1",
+            "Q2",
+            "Q3",
+            "FY",
+            "TTM"
+          ],
+          "title": "Fiscal Period",
+          "type": "string"
+        },
+        "fiscal_year": {
+          "title": "Fiscal Year",
+          "type": "integer"
+        },
+        "fiscal_year_start": {
+          "format": "date",
+          "title": "Fiscal Year Start",
+          "type": "string"
+        },
+        "inclusive_days": {
+          "exclusiveMinimum": 0,
+          "title": "Inclusive Days",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "duration",
+          "default": "duration",
+          "title": "Kind",
+          "type": "string"
+        },
+        "start": {
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "fiscal_year_start",
+        "fiscal_year",
+        "fiscal_period",
+        "inclusive_days"
+      ],
+      "title": "FiscalDurationPeriodV1",
+      "type": "object"
+    },
+    "FiscalInputEdgeV1": {
+      "additionalProperties": false,
+      "properties": {
+        "coefficient": {
+          "enum": [
+            -1,
+            1
+          ],
+          "title": "Coefficient",
+          "type": "integer"
+        },
+        "input_id": {
+          "title": "Input Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "input_id",
+        "coefficient"
+      ],
+      "title": "FiscalInputEdgeV1",
+      "type": "object"
+    },
+    "FiscalInstantPeriodV1": {
+      "additionalProperties": false,
+      "properties": {
+        "fiscal_period": {
+          "enum": [
+            "Q1",
+            "Q2",
+            "Q3",
+            "FY",
+            "TTM"
+          ],
+          "title": "Fiscal Period",
+          "type": "string"
+        },
+        "fiscal_year": {
+          "title": "Fiscal Year",
+          "type": "integer"
+        },
+        "instant": {
+          "format": "date",
+          "title": "Instant",
+          "type": "string"
+        },
+        "kind": {
+          "const": "instant",
+          "default": "instant",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "instant",
+        "fiscal_year",
+        "fiscal_period"
+      ],
+      "title": "FiscalInstantPeriodV1",
+      "type": "object"
+    },
+    "FiscalObservationV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accepted_at": {
+          "format": "date-time",
+          "title": "Accepted At",
+          "type": "string"
+        },
+        "accession_number": {
+          "title": "Accession Number",
+          "type": "string"
+        },
+        "available_at": {
+          "format": "date-time",
+          "title": "Available At",
+          "type": "string"
+        },
+        "basis": {
+          "$ref": "#/$defs/FiscalReportingBasisV1"
+        },
+        "concept": {
+          "title": "Concept",
+          "type": "string"
+        },
+        "decimals": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "const": "INF",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decimals"
+        },
+        "filing_date": {
+          "format": "date",
+          "title": "Filing Date",
+          "type": "string"
+        },
+        "filing_revision": {
+          "default": {
+            "kind": "original"
+          },
+          "discriminator": {
+            "mapping": {
+              "amendment": "#/$defs/AmendedFiscalRevisionV1",
+              "original": "#/$defs/OriginalFiscalRevisionV1"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OriginalFiscalRevisionV1"
+            },
+            {
+              "$ref": "#/$defs/AmendedFiscalRevisionV1"
+            }
+          ],
+          "title": "Filing Revision"
+        },
+        "form": {
+          "enum": [
+            "10-K",
+            "10-Q",
+            "10-K/A",
+            "10-Q/A"
+          ],
+          "title": "Form",
+          "type": "string"
+        },
+        "issuer_id": {
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "mapping_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Mapping Digest",
+          "type": "string"
+        },
+        "namespace_uri": {
+          "title": "Namespace Uri",
+          "type": "string"
+        },
+        "observation_id": {
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "parser_action_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parser Action Digest",
+          "type": "string"
+        },
+        "period": {
+          "discriminator": {
+            "mapping": {
+              "reported_fiscal_year": "#/$defs/ReportedFiscalYearV1",
+              "reported_instant": "#/$defs/ReportedInstantV1",
+              "reported_quarter": "#/$defs/ReportedQuarterV1",
+              "reported_ytd": "#/$defs/ReportedYtdV1",
+              "unsupported_duration": "#/$defs/UnsupportedDurationV1"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ReportedQuarterV1"
+            },
+            {
+              "$ref": "#/$defs/ReportedYtdV1"
+            },
+            {
+              "$ref": "#/$defs/ReportedFiscalYearV1"
+            },
+            {
+              "$ref": "#/$defs/ReportedInstantV1"
+            },
+            {
+              "$ref": "#/$defs/UnsupportedDurationV1"
+            }
+          ],
+          "title": "Period"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityStatus",
+          "default": "verified"
+        },
+        "raw_text": {
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "report_date": {
+          "format": "date",
+          "title": "Report Date",
+          "type": "string"
+        },
+        "row_id": {
+          "title": "Row Id",
+          "type": "string"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scale"
+        },
+        "sign": {
+          "anyOf": [
+            {
+              "enum": [
+                "+",
+                "-"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sign"
+        },
+        "source_artifact_id": {
+          "title": "Source Artifact Id",
+          "type": "string"
+        },
+        "source_binding_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Binding Digest",
+          "type": "string"
+        },
+        "source_fact_key": {
+          "title": "Source Fact Key",
+          "type": "string"
+        },
+        "source_locator": {
+          "$ref": "#/$defs/FiscalSourceLocatorV1"
+        },
+        "statement": {
+          "enum": [
+            "income_statement",
+            "balance_sheet",
+            "cash_flow"
+          ],
+          "title": "Statement",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "observation_id",
+        "row_id",
+        "statement",
+        "source_artifact_id",
+        "accession_number",
+        "form",
+        "issuer_id",
+        "accepted_at",
+        "available_at",
+        "filing_date",
+        "report_date",
+        "period",
+        "basis",
+        "source_locator",
+        "concept",
+        "namespace_uri",
+        "source_fact_key",
+        "raw_text",
+        "value",
+        "source_binding_digest",
+        "parser_action_digest",
+        "mapping_digest"
+      ],
+      "title": "FiscalObservationV1",
+      "type": "object"
+    },
+    "FiscalPrecisionIntervalV1": {
+      "additionalProperties": false,
+      "properties": {
+        "lower": {
+          "title": "Lower",
+          "type": "string"
+        },
+        "lower_inclusive": {
+          "default": true,
+          "title": "Lower Inclusive",
+          "type": "boolean"
+        },
+        "upper": {
+          "title": "Upper",
+          "type": "string"
+        },
+        "upper_inclusive": {
+          "default": true,
+          "title": "Upper Inclusive",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "title": "FiscalPrecisionIntervalV1",
+      "type": "object"
+    },
+    "FiscalReconciliationV1": {
+      "additionalProperties": false,
+      "properties": {
+        "frequency": {
+          "enum": [
+            "quarter",
+            "ttm"
+          ],
+          "title": "Frequency",
+          "type": "string"
+        },
+        "input_node_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Input Node Ids",
+          "type": "array"
+        },
+        "period_id": {
+          "title": "Period Id",
+          "type": "string"
+        },
+        "precision_interval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FiscalPrecisionIntervalV1"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason Code"
+        },
+        "residual": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Residual"
+        },
+        "rule": {
+          "enum": [
+            "opening_plus_change_equals_closing",
+            "flows_plus_fx_equals_change"
+          ],
+          "title": "Rule",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "consistent_at_reported_precision",
+            "conflict",
+            "unresolved_missing_inputs",
+            "unresolved_precision"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "period_id",
+        "frequency",
+        "rule",
+        "status",
+        "input_node_ids",
+        "residual",
+        "precision_interval"
+      ],
+      "title": "FiscalReconciliationV1",
+      "type": "object"
+    },
+    "FiscalReportingBasisV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accounting_scope": {
+          "default": "consolidated_us_gaap",
+          "title": "Accounting Scope",
+          "type": "string"
+        },
+        "cash_basis": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cash Basis"
+        },
+        "consolidation_scope": {
+          "title": "Consolidation Scope",
+          "type": "string"
+        },
+        "currency": {
+          "title": "Currency",
+          "type": "string"
+        },
+        "dimensions": {
+          "default": [],
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Dimensions",
+          "type": "array"
+        },
+        "entity_scope": {
+          "title": "Entity Scope",
+          "type": "string"
+        },
+        "issuer_id": {
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "revision_basis_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision Basis Id"
+        },
+        "security_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Security Id"
+        },
+        "security_scope": {
+          "title": "Security Scope",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "security_id",
+        "security_scope",
+        "entity_scope",
+        "currency",
+        "unit",
+        "consolidation_scope"
+      ],
+      "title": "FiscalReportingBasisV1",
+      "type": "object"
+    },
+    "FiscalRevisionBasisProofV1": {
+      "additionalProperties": false,
+      "properties": {
+        "comparative_pairs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FiscalComparativePairV1"
+          },
+          "title": "Comparative Pairs",
+          "type": "array"
+        },
+        "component_period_digests": {
+          "default": [],
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Component Period Digests",
+          "type": "array"
+        },
+        "cutoff_at": {
+          "format": "date-time",
+          "title": "Cutoff At",
+          "type": "string"
+        },
+        "filings": {
+          "items": {
+            "$ref": "#/$defs/FiscalBasisFilingV1"
+          },
+          "minItems": 1,
+          "title": "Filings",
+          "type": "array"
+        },
+        "intermediate_published_revisions": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Intermediate Published Revisions",
+          "type": "array"
+        },
+        "observations": {
+          "items": {
+            "$ref": "#/$defs/FiscalBasisObservationV1"
+          },
+          "minItems": 1,
+          "title": "Observations",
+          "type": "array"
+        },
+        "period": {
+          "$ref": "#/$defs/FiscalDurationPeriodV1"
+        },
+        "protocol": {
+          "const": "fundamental.fiscal-revision-basis.v1",
+          "default": "fundamental.fiscal-revision-basis.v1",
+          "title": "Protocol",
+          "type": "string"
+        },
+        "public_available_at": {
+          "format": "date-time",
+          "title": "Public Available At",
+          "type": "string"
+        },
+        "review_evidence_ref": {
+          "$ref": "#/$defs/ArtifactRefV1"
+        },
+        "revision_bridges": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FiscalRevisionBridgeV1"
+          },
+          "title": "Revision Bridges",
+          "type": "array"
+        },
+        "row_id": {
+          "title": "Row Id",
+          "type": "string"
+        },
+        "source_revision": {
+          "title": "Source Revision",
+          "type": "string"
+        }
+      },
+      "required": [
+        "row_id",
+        "period",
+        "observations",
+        "filings",
+        "source_revision",
+        "cutoff_at",
+        "public_available_at",
+        "review_evidence_ref"
+      ],
+      "title": "FiscalRevisionBasisProofV1",
+      "type": "object"
+    },
+    "FiscalRevisionBridgeV1": {
+      "additionalProperties": false,
+      "properties": {
+        "disclosure_refs": {
+          "items": {
+            "$ref": "#/$defs/ArtifactRefV1"
+          },
+          "minItems": 1,
+          "title": "Disclosure Refs",
+          "type": "array"
+        },
+        "observations": {
+          "items": {
+            "$ref": "#/$defs/FiscalBasisObservationV1"
+          },
+          "minItems": 2,
+          "title": "Observations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "observations",
+        "disclosure_refs"
+      ],
+      "title": "FiscalRevisionBridgeV1",
+      "type": "object"
+    },
+    "FiscalSourceDocumentV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accession_number": {
+          "pattern": "^[0-9]{10}-[0-9]{2}-[0-9]{6}$",
+          "title": "Accession Number",
+          "type": "string"
+        },
+        "archive_member_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Archive Member Sha256",
+          "type": "string"
+        },
+        "issuer_id": {
+          "pattern": "^[0-9]{10}$",
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "primary_document_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Primary Document Sha256",
+          "type": "string"
+        },
+        "primary_document_url": {
+          "minLength": 1,
+          "title": "Primary Document Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "accession_number",
+        "primary_document_url",
+        "primary_document_sha256",
+        "archive_member_sha256"
+      ],
+      "title": "FiscalSourceDocumentV1",
+      "type": "object"
+    },
+    "FiscalSourceInspectionV1": {
+      "additionalProperties": false,
+      "properties": {
+        "classification_refs": {
+          "items": {
+            "$ref": "#/$defs/ArtifactRefV1"
+          },
+          "title": "Classification Refs",
+          "type": "array"
+        },
+        "mapping_approval_ref": {
+          "$ref": "#/$defs/ArtifactRefV1"
+        },
+        "mapping_ref": {
+          "$ref": "#/$defs/ArtifactRefV1"
+        },
+        "parser_action_refs": {
+          "items": {
+            "$ref": "#/$defs/ArtifactRefV1"
+          },
+          "title": "Parser Action Refs",
+          "type": "array"
+        },
+        "raw_report_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Raw Report Digest",
+          "type": "string"
+        },
+        "source_binding_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Binding Digest",
+          "type": "string"
+        },
+        "source_document": {
+          "$ref": "#/$defs/FiscalSourceDocumentV1"
+        },
+        "source_validation_ref": {
+          "$ref": "#/$defs/ArtifactRefV1"
+        },
+        "validation_kind": {
+          "enum": [
+            "complete_matched",
+            "complete_refused"
+          ],
+          "title": "Validation Kind",
+          "type": "string"
+        },
+        "witness_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRefV1"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "source_validation_ref",
+        "source_document",
+        "validation_kind",
+        "source_binding_digest",
+        "raw_report_digest",
+        "parser_action_refs",
+        "witness_ref",
+        "classification_refs",
+        "mapping_ref",
+        "mapping_approval_ref"
+      ],
+      "title": "FiscalSourceInspectionV1",
+      "type": "object"
+    },
+    "FiscalSourceLocatorV1": {
+      "additionalProperties": false,
+      "properties": {
+        "context_id": {
+          "title": "Context Id",
+          "type": "string"
+        },
+        "fact_index": {
+          "minimum": 0,
+          "title": "Fact Index",
+          "type": "integer"
+        },
+        "primary_document_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Primary Document Sha256",
+          "type": "string"
+        },
+        "row_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Row Index"
+        },
+        "table_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Table Index"
+        }
+      },
+      "required": [
+        "primary_document_sha256",
+        "context_id",
+        "fact_index"
+      ],
+      "title": "FiscalSourceLocatorV1",
+      "type": "object"
+    },
+    "FiscalValueNodeV1": {
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "enum": [
+            "reported",
+            "derived",
+            "unavailable",
+            "conflict"
+          ],
+          "title": "Availability",
+          "type": "string"
+        },
+        "available_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Available At"
+        },
+        "candidates": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FiscalCandidateDecisionV1"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "executable_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Executable Digest",
+          "type": "string"
+        },
+        "formula": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Formula"
+        },
+        "frequency": {
+          "enum": [
+            "quarter",
+            "ttm"
+          ],
+          "title": "Frequency",
+          "type": "string"
+        },
+        "input_edges": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FiscalInputEdgeV1"
+          },
+          "title": "Input Edges",
+          "type": "array"
+        },
+        "node_id": {
+          "title": "Node Id",
+          "type": "string"
+        },
+        "period": {
+          "discriminator": {
+            "mapping": {
+              "duration": "#/$defs/FiscalDurationPeriodV1",
+              "instant": "#/$defs/FiscalInstantPeriodV1"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/FiscalDurationPeriodV1"
+            },
+            {
+              "$ref": "#/$defs/FiscalInstantPeriodV1"
+            }
+          ],
+          "title": "Period"
+        },
+        "policy_id": {
+          "title": "Policy Id",
+          "type": "string"
+        },
+        "precision_interval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FiscalPrecisionIntervalV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityStatus"
+        },
+        "reason_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason Code"
+        },
+        "reporting_basis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FiscalReportingBasisV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "revision_basis_proof": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FiscalRevisionBasisProofV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "row_id": {
+          "title": "Row Id",
+          "type": "string"
+        },
+        "source_binding_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Binding Digest",
+          "type": "string"
+        },
+        "source_observation_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Observation Ids",
+          "type": "array"
+        },
+        "statement": {
+          "enum": [
+            "income_statement",
+            "balance_sheet",
+            "cash_flow"
+          ],
+          "title": "Statement",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        },
+        "verification_edges": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FiscalInputEdgeV1"
+          },
+          "title": "Verification Edges",
+          "type": "array"
+        },
+        "verification_node_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Verification Node Ids",
+          "type": "array"
+        },
+        "verification_observation_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Verification Observation Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "node_id",
+        "row_id",
+        "statement",
+        "frequency",
+        "period",
+        "availability",
+        "value",
+        "policy_id",
+        "executable_digest",
+        "source_binding_digest",
+        "quality"
+      ],
+      "title": "FiscalValueNodeV1",
+      "type": "object"
+    },
+    "HealthAvailableInputV1": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "discriminator": {
+            "mapping": {
+              "canonical_fact": "#/$defs/HealthCanonicalEvidenceV1",
+              "fiscal_node": "#/$defs/HealthFiscalEvidenceV1",
+              "health_source_mapping": "#/$defs/HealthMappedEvidenceV1"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/HealthCanonicalEvidenceV1"
+            },
+            {
+              "$ref": "#/$defs/HealthFiscalEvidenceV1"
+            },
+            {
+              "$ref": "#/$defs/HealthMappedEvidenceV1"
+            }
+          ],
+          "title": "Evidence"
+        },
+        "input_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Input Id",
+          "type": "string"
+        },
+        "period_end": {
+          "format": "date",
+          "title": "Period End",
+          "type": "string"
+        },
+        "period_id": {
+          "title": "Period Id",
+          "type": "string"
+        },
+        "period_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Period Start"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityStatus"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "status": {
+          "const": "available",
+          "default": "available",
+          "title": "Status",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "input_id",
+        "role",
+        "period_id",
+        "period_start",
+        "period_end",
+        "value",
+        "unit",
+        "quality",
+        "evidence"
+      ],
+      "title": "HealthAvailableInputV1",
+      "type": "object"
+    },
+    "HealthAvailableMetricV1": {
+      "additionalProperties": false,
+      "properties": {
+        "comparison_period_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Comparison Period Id"
+        },
+        "expression": {
+          "title": "Expression",
+          "type": "string"
+        },
+        "formula_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Formula Version",
+          "type": "string"
+        },
+        "input_ids": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Input Ids",
+          "type": "array"
+        },
+        "metric_id": {
+          "enum": [
+            "revenue_yoy_growth",
+            "operating_margin",
+            "cfo_to_net_income",
+            "cfo_minus_cash_capex",
+            "roic_reported_tax_ex_leases",
+            "sbc_cash_flow_addback_to_revenue",
+            "period_end_common_shares_yoy",
+            "diluted_weighted_average_shares_yoy",
+            "net_debt_ex_leases",
+            "ebit_to_gross_interest_expense",
+            "current_ratio"
+          ],
+          "title": "Metric Id",
+          "type": "string"
+        },
+        "period_id": {
+          "title": "Period Id",
+          "type": "string"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityStatus"
+        },
+        "representation": {
+          "enum": [
+            "decimal_ratio",
+            "currency_amount"
+          ],
+          "title": "Representation",
+          "type": "string"
+        },
+        "status": {
+          "const": "available",
+          "default": "available",
+          "title": "Status",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "metric_id",
+        "period_id",
+        "comparison_period_id",
+        "expression",
+        "input_ids",
+        "value",
+        "unit",
+        "representation",
+        "quality"
+      ],
+      "title": "HealthAvailableMetricV1",
+      "type": "object"
+    },
+    "HealthBindingV1": {
+      "additionalProperties": false,
+      "properties": {
+        "cutoff_at": {
+          "format": "date-time",
+          "title": "Cutoff At",
+          "type": "string"
+        },
+        "frequency": {
+          "enum": [
+            "annual",
+            "quarter",
+            "ttm"
+          ],
+          "title": "Frequency",
+          "type": "string"
+        },
+        "manifest_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Manifest Digest",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/StatementScopeV1"
+        },
+        "source_kind": {
+          "enum": [
+            "annual_statement",
+            "fiscal_statement"
+          ],
+          "title": "Source Kind",
+          "type": "string"
+        },
+        "source_result_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Result Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_kind",
+        "manifest_digest",
+        "source_result_digest",
+        "scope",
+        "cutoff_at",
+        "frequency"
+      ],
+      "title": "HealthBindingV1",
+      "type": "object"
+    },
+    "HealthCanonicalEvidenceV1": {
+      "additionalProperties": false,
+      "properties": {
+        "fact": {
+          "$ref": "#/$defs/CanonicalFactV1"
+        },
+        "kind": {
+          "const": "canonical_fact",
+          "default": "canonical_fact",
+          "title": "Kind",
+          "type": "string"
+        },
+        "mapping_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Mapping Digest",
+          "type": "string"
+        },
+        "snapshot_id": {
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "snapshot_manifest_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Snapshot Manifest Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fact",
+        "snapshot_id",
+        "snapshot_manifest_digest",
+        "mapping_digest"
+      ],
+      "title": "HealthCanonicalEvidenceV1",
+      "type": "object"
+    },
+    "HealthFiscalEvidenceV1": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "fiscal_node",
+          "default": "fiscal_node",
+          "title": "Kind",
+          "type": "string"
+        },
+        "node": {
+          "$ref": "#/$defs/FiscalValueNodeV1"
+        },
+        "source_result_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Result Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "node",
+        "source_result_digest"
+      ],
+      "title": "HealthFiscalEvidenceV1",
+      "type": "object"
+    },
+    "HealthMappedEvidenceV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accession_number": {
+          "title": "Accession Number",
+          "type": "string"
+        },
+        "available_at": {
+          "format": "date-time",
+          "title": "Available At",
+          "type": "string"
+        },
+        "candidate_facts": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ParsedXbrlFactV1"
+          },
+          "title": "Candidate Facts",
+          "type": "array"
+        },
+        "fact": {
+          "$ref": "#/$defs/ParsedXbrlFactV1"
+        },
+        "kind": {
+          "const": "health_source_mapping",
+          "default": "health_source_mapping",
+          "title": "Kind",
+          "type": "string"
+        },
+        "mapping_policy_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Mapping Policy Digest",
+          "type": "string"
+        },
+        "original_ref": {
+          "$ref": "#/$defs/ArtifactRefV1"
+        },
+        "parser_version": {
+          "title": "Parser Version",
+          "type": "string"
+        },
+        "selection_policy": {
+          "const": "reviewed-original-exact-context-pit-v1",
+          "default": "reviewed-original-exact-context-pit-v1",
+          "title": "Selection Policy",
+          "type": "string"
+        },
+        "selection_reason": {
+          "default": "latest eligible disclosure; greatest consistent reported precision",
+          "title": "Selection Reason",
+          "type": "string"
+        },
+        "source_content_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Content Hash",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "taxonomy_version": {
+          "title": "Taxonomy Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fact",
+        "original_ref",
+        "source_url",
+        "source_content_hash",
+        "accession_number",
+        "available_at",
+        "parser_version",
+        "taxonomy_version",
+        "mapping_policy_digest"
+      ],
+      "title": "HealthMappedEvidenceV1",
+      "type": "object"
+    },
+    "HealthMetricDefinitionV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accounting_policy": {
+          "title": "Accounting Policy",
+          "type": "string"
+        },
+        "denominator_policy": {
+          "title": "Denominator Policy",
+          "type": "string"
+        },
+        "expression": {
+          "title": "Expression",
+          "type": "string"
+        },
+        "formula_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Formula Version",
+          "type": "string"
+        },
+        "frequencies": {
+          "items": {
+            "enum": [
+              "annual",
+              "quarter",
+              "ttm"
+            ],
+            "type": "string"
+          },
+          "title": "Frequencies",
+          "type": "array"
+        },
+        "metric_id": {
+          "enum": [
+            "revenue_yoy_growth",
+            "operating_margin",
+            "cfo_to_net_income",
+            "cfo_minus_cash_capex",
+            "roic_reported_tax_ex_leases",
+            "sbc_cash_flow_addback_to_revenue",
+            "period_end_common_shares_yoy",
+            "diluted_weighted_average_shares_yoy",
+            "net_debt_ex_leases",
+            "ebit_to_gross_interest_expense",
+            "current_ratio"
+          ],
+          "title": "Metric Id",
+          "type": "string"
+        },
+        "representation": {
+          "enum": [
+            "decimal_ratio",
+            "currency_amount"
+          ],
+          "title": "Representation",
+          "type": "string"
+        },
+        "roles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Roles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "metric_id",
+        "expression",
+        "roles",
+        "frequencies",
+        "representation",
+        "denominator_policy",
+        "accounting_policy"
+      ],
+      "title": "HealthMetricDefinitionV1",
+      "type": "object"
+    },
+    "HealthMetricsV1": {
+      "additionalProperties": false,
+      "properties": {
+        "binding": {
+          "$ref": "#/$defs/HealthBindingV1"
+        },
+        "contract_version": {
+          "const": "fundamental.health-metrics.v1",
+          "default": "fundamental.health-metrics.v1",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "fiscal_evidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FiscalDisplayGraphV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "input_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Input Digest",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "available": "#/$defs/HealthAvailableInputV1",
+                "conflict": "#/$defs/HealthUnavailableInputV1",
+                "incomparable": "#/$defs/HealthUnavailableInputV1",
+                "invalid_denominator": "#/$defs/HealthUnavailableInputV1",
+                "invalid_input": "#/$defs/HealthUnavailableInputV1",
+                "missing_input": "#/$defs/HealthUnavailableInputV1",
+                "not_applicable": "#/$defs/HealthUnavailableInputV1",
+                "purpose_unconfirmed": "#/$defs/HealthUnavailableInputV1",
+                "source_failure": "#/$defs/HealthUnavailableInputV1",
+                "unsupported": "#/$defs/HealthUnavailableInputV1"
+              },
+              "propertyName": "status"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/HealthAvailableInputV1"
+              },
+              {
+                "$ref": "#/$defs/HealthUnavailableInputV1"
+              }
+            ]
+          },
+          "title": "Inputs",
+          "type": "array"
+        },
+        "metrics": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "available": "#/$defs/HealthAvailableMetricV1",
+                "conflict": "#/$defs/HealthUnavailableMetricV1",
+                "incomparable": "#/$defs/HealthUnavailableMetricV1",
+                "invalid_denominator": "#/$defs/HealthUnavailableMetricV1",
+                "invalid_input": "#/$defs/HealthUnavailableMetricV1",
+                "missing_input": "#/$defs/HealthUnavailableMetricV1",
+                "not_applicable": "#/$defs/HealthUnavailableMetricV1",
+                "purpose_unconfirmed": "#/$defs/HealthUnavailableMetricV1",
+                "source_failure": "#/$defs/HealthUnavailableMetricV1",
+                "unsupported": "#/$defs/HealthUnavailableMetricV1"
+              },
+              "propertyName": "status"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/HealthAvailableMetricV1"
+              },
+              {
+                "$ref": "#/$defs/HealthUnavailableMetricV1"
+              }
+            ]
+          },
+          "title": "Metrics",
+          "type": "array"
+        },
+        "periods": {
+          "items": {
+            "$ref": "#/$defs/HealthPeriodV1"
+          },
+          "title": "Periods",
+          "type": "array"
+        },
+        "policy": {
+          "$ref": "#/$defs/HealthPolicyV1"
+        },
+        "result_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Result Id",
+          "type": "string"
+        },
+        "source_refs": {
+          "items": {
+            "$ref": "#/$defs/ArtifactRefV1"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        },
+        "valuation_eligibility": {
+          "const": "not_evaluated",
+          "default": "not_evaluated",
+          "title": "Valuation Eligibility",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result_id",
+        "input_digest",
+        "binding",
+        "periods",
+        "policy",
+        "inputs",
+        "source_refs",
+        "metrics"
+      ],
+      "title": "HealthMetricsV1",
+      "type": "object"
+    },
+    "HealthPeriodV1": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "fiscal_label": {
+          "title": "Fiscal Label",
+          "type": "string"
+        },
+        "fiscal_slot": {
+          "anyOf": [
+            {
+              "enum": [
+                "Q1",
+                "Q2",
+                "Q3",
+                "FY",
+                "TTM"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fiscal Slot"
+        },
+        "fiscal_year": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fiscal Year"
+        },
+        "frequency": {
+          "enum": [
+            "annual",
+            "quarter",
+            "ttm"
+          ],
+          "title": "Frequency",
+          "type": "string"
+        },
+        "period_id": {
+          "minLength": 1,
+          "title": "Period Id",
+          "type": "string"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Start"
+        }
+      },
+      "required": [
+        "period_id",
+        "frequency",
+        "start",
+        "end",
+        "fiscal_label"
+      ],
+      "title": "HealthPeriodV1",
+      "type": "object"
+    },
+    "HealthPolicyV1": {
+      "additionalProperties": false,
+      "properties": {
+        "decimal_precision": {
+          "const": 28,
+          "default": 28,
+          "title": "Decimal Precision",
+          "type": "integer"
+        },
+        "definitions": {
+          "items": {
+            "$ref": "#/$defs/HealthMetricDefinitionV1"
+          },
+          "title": "Definitions",
+          "type": "array"
+        },
+        "executable_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Executable Digest",
+          "type": "string"
+        },
+        "mapping_policy_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Mapping Policy Digest",
+          "type": "string"
+        },
+        "policy_id": {
+          "const": "us-gaap-nonfinancial-health-v1",
+          "default": "us-gaap-nonfinancial-health-v1",
+          "title": "Policy Id",
+          "type": "string"
+        },
+        "rounding": {
+          "const": "ROUND_HALF_EVEN",
+          "default": "ROUND_HALF_EVEN",
+          "title": "Rounding",
+          "type": "string"
+        },
+        "supported_history_threshold": {
+          "default": null,
+          "title": "Supported History Threshold",
+          "type": "null"
+        }
+      },
+      "required": [
+        "mapping_policy_digest",
+        "executable_digest",
+        "definitions"
+      ],
+      "title": "HealthPolicyV1",
+      "type": "object"
+    },
+    "HealthReviewedOriginalV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accession_number": {
+          "title": "Accession Number",
+          "type": "string"
+        },
+        "available_at": {
+          "format": "date-time",
+          "title": "Available At",
+          "type": "string"
+        },
+        "original_ref": {
+          "$ref": "#/$defs/ArtifactRefV1"
+        },
+        "parser_version": {
+          "title": "Parser Version",
+          "type": "string"
+        },
+        "source_content_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Content Hash",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "taxonomy_version": {
+          "title": "Taxonomy Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "original_ref",
+        "source_url",
+        "source_content_hash",
+        "accession_number",
+        "available_at",
+        "parser_version",
+        "taxonomy_version"
+      ],
+      "title": "HealthReviewedOriginalV1",
+      "type": "object"
+    },
+    "HealthSourceReviewV1": {
+      "additionalProperties": false,
+      "properties": {
+        "concept": {
+          "title": "Concept",
+          "type": "string"
+        },
+        "conclusion": {
+          "const": "not_separately_disclosed_in_reviewed_originals",
+          "default": "not_separately_disclosed_in_reviewed_originals",
+          "title": "Conclusion",
+          "type": "string"
+        },
+        "kind": {
+          "const": "health_source_review",
+          "default": "health_source_review",
+          "title": "Kind",
+          "type": "string"
+        },
+        "mapping_policy_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Mapping Policy Digest",
+          "type": "string"
+        },
+        "originals": {
+          "items": {
+            "$ref": "#/$defs/HealthReviewedOriginalV1"
+          },
+          "minItems": 1,
+          "title": "Originals",
+          "type": "array"
+        },
+        "period_end": {
+          "format": "date",
+          "title": "Period End",
+          "type": "string"
+        },
+        "period_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Period Start"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "concept",
+        "period_start",
+        "period_end",
+        "unit",
+        "mapping_policy_digest",
+        "originals"
+      ],
+      "title": "HealthSourceReviewV1",
+      "type": "object"
+    },
+    "HealthUnavailableInputV1": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "canonical_fact": "#/$defs/HealthCanonicalEvidenceV1",
+                  "fiscal_node": "#/$defs/HealthFiscalEvidenceV1",
+                  "health_source_mapping": "#/$defs/HealthMappedEvidenceV1"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/HealthCanonicalEvidenceV1"
+                },
+                {
+                  "$ref": "#/$defs/HealthFiscalEvidenceV1"
+                },
+                {
+                  "$ref": "#/$defs/HealthMappedEvidenceV1"
+                }
+              ]
+            },
+            {
+              "$ref": "#/$defs/HealthSourceReviewV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ArtifactRefV1"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "input_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Input Id",
+          "type": "string"
+        },
+        "period_id": {
+          "title": "Period Id",
+          "type": "string"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityStatus",
+          "default": "abstain"
+        },
+        "reason_code": {
+          "minLength": 1,
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "missing_input",
+            "source_failure",
+            "purpose_unconfirmed",
+            "conflict",
+            "incomparable",
+            "not_applicable",
+            "unsupported",
+            "invalid_denominator",
+            "invalid_input"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "input_id",
+        "role",
+        "period_id",
+        "reason_code"
+      ],
+      "title": "HealthUnavailableInputV1",
+      "type": "object"
+    },
+    "HealthUnavailableMetricV1": {
+      "additionalProperties": false,
+      "properties": {
+        "comparison_period_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Comparison Period Id"
+        },
+        "expression": {
+          "title": "Expression",
+          "type": "string"
+        },
+        "formula_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Formula Version",
+          "type": "string"
+        },
+        "input_ids": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Input Ids",
+          "type": "array"
+        },
+        "metric_id": {
+          "enum": [
+            "revenue_yoy_growth",
+            "operating_margin",
+            "cfo_to_net_income",
+            "cfo_minus_cash_capex",
+            "roic_reported_tax_ex_leases",
+            "sbc_cash_flow_addback_to_revenue",
+            "period_end_common_shares_yoy",
+            "diluted_weighted_average_shares_yoy",
+            "net_debt_ex_leases",
+            "ebit_to_gross_interest_expense",
+            "current_ratio"
+          ],
+          "title": "Metric Id",
+          "type": "string"
+        },
+        "period_id": {
+          "title": "Period Id",
+          "type": "string"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityStatus"
+        },
+        "reason_codes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "required_inputs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required Inputs",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "missing_input",
+            "source_failure",
+            "purpose_unconfirmed",
+            "conflict",
+            "incomparable",
+            "not_applicable",
+            "unsupported",
+            "invalid_denominator",
+            "invalid_input"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "metric_id",
+        "period_id",
+        "comparison_period_id",
+        "expression",
+        "input_ids",
+        "status",
+        "reason_codes",
+        "required_inputs",
+        "quality"
+      ],
+      "title": "HealthUnavailableMetricV1",
+      "type": "object"
+    },
+    "IssuerAccountingRoleRuleSetV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accession_number": {
+          "pattern": "^\\d{10}-\\d{2}-\\d{6}$",
+          "title": "Accession Number",
+          "type": "string"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Currency"
+        },
+        "issuer_id": {
+          "pattern": "^\\d{10}$",
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "normalized_field": {
+          "minLength": 1,
+          "title": "Normalized Field",
+          "type": "string"
+        },
+        "parser_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parser Fact Digest",
+          "type": "string"
+        },
+        "parser_input_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parser Input Hash",
+          "type": "string"
+        },
+        "periods": {
+          "items": {
+            "$ref": "#/$defs/AccountingPeriodRuleV1"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "title": "Periods",
+          "type": "array"
+        },
+        "policy_version": {
+          "minLength": 1,
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "protocol": {
+          "const": "sec-accounting-role-issuer-v1",
+          "default": "sec-accounting-role-issuer-v1",
+          "title": "Protocol",
+          "type": "string"
+        },
+        "raw_content_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Raw Content Hash",
+          "type": "string"
+        },
+        "security_id": {
+          "default": null,
+          "title": "Security Id",
+          "type": "null"
+        },
+        "unit": {
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "policy_version",
+        "normalized_field",
+        "issuer_id",
+        "accession_number",
+        "raw_content_hash",
+        "parser_input_hash",
+        "parser_fact_digest",
+        "unit",
+        "periods"
+      ],
+      "title": "IssuerAccountingRoleRuleSetV1",
+      "type": "object"
+    },
+    "MissingValueV1": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "missing",
+            "not_applicable",
+            "unsupported",
+            "unresolved"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "reason"
+      ],
+      "title": "MissingValueV1",
+      "type": "object"
+    },
+    "OriginalFiscalRevisionV1": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "original",
+          "default": "original",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "title": "OriginalFiscalRevisionV1",
+      "type": "object"
+    },
+    "ParsedXbrlFactV1": {
+      "additionalProperties": false,
+      "properties": {
+        "concept": {
+          "minLength": 1,
+          "title": "Concept",
+          "type": "string"
+        },
+        "consolidation_scope": {
+          "default": "unknown",
+          "title": "Consolidation Scope",
+          "type": "string"
+        },
+        "context_id": {
+          "minLength": 1,
+          "title": "Context Id",
+          "type": "string"
+        },
+        "decimals": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decimals"
+        },
+        "dimension_namespace_uris": {
+          "default": [],
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Dimension Namespace Uris",
+          "type": "array"
+        },
+        "dimensions": {
+          "default": [],
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Dimensions",
+          "type": "array"
+        },
+        "entity_identifier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Entity Identifier"
+        },
+        "entity_scheme": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Entity Scheme"
+        },
+        "instant": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Instant"
+        },
+        "is_numeric": {
+          "default": false,
+          "title": "Is Numeric",
+          "type": "boolean"
+        },
+        "namespace_uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Namespace Uri"
+        },
+        "period_end": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Period End"
+        },
+        "period_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Period Start"
+        },
+        "scale": {
+          "default": 0,
+          "title": "Scale",
+          "type": "integer"
+        },
+        "security_scope": {
+          "default": "unknown",
+          "title": "Security Scope",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "concept",
+        "value",
+        "context_id"
+      ],
+      "title": "ParsedXbrlFactV1",
+      "type": "object"
+    },
+    "PeerAvailableCellV1": {
+      "additionalProperties": false,
+      "properties": {
+        "definition_version": {
+          "title": "Definition Version",
+          "type": "string"
+        },
+        "expression": {
+          "title": "Expression",
+          "type": "string"
+        },
+        "health_period_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Health Period Id"
+        },
+        "health_result_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Health Result Id",
+          "type": "string"
+        },
+        "input_ids": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Input Ids",
+          "type": "array"
+        },
+        "issuer_id": {
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "metric_id": {
+          "enum": [
+            "revenue",
+            "operating_income",
+            "operating_margin"
+          ],
+          "title": "Metric Id",
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/PeerPeriodV1"
+        },
+        "status": {
+          "const": "available",
+          "default": "available",
+          "title": "Status",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "period",
+        "metric_id",
+        "health_result_id",
+        "health_period_id",
+        "input_ids",
+        "definition_version",
+        "value",
+        "unit",
+        "expression"
+      ],
+      "title": "PeerAvailableCellV1",
+      "type": "object"
+    },
+    "PeerCitationV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accession_number": {
+          "title": "Accession Number",
+          "type": "string"
+        },
+        "available_at": {
+          "format": "date-time",
+          "title": "Available At",
+          "type": "string"
+        },
+        "issuer_id": {
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "locator": {
+          "title": "Locator",
+          "type": "string"
+        },
+        "primary_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Primary Sha256",
+          "type": "string"
+        },
+        "research_summary": {
+          "minLength": 1,
+          "title": "Research Summary",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "accession_number",
+        "primary_sha256",
+        "source_url",
+        "available_at",
+        "locator",
+        "research_summary"
+      ],
+      "title": "PeerCitationV1",
+      "type": "object"
+    },
+    "PeerCohortV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accounting_definition": {
+          "const": "reported-consolidated-us-gaap-no-adjustments-v1",
+          "default": "reported-consolidated-us-gaap-no-adjustments-v1",
+          "title": "Accounting Definition",
+          "type": "string"
+        },
+        "authored_at": {
+          "format": "date-time",
+          "title": "Authored At",
+          "type": "string"
+        },
+        "cohort_id": {
+          "title": "Cohort Id",
+          "type": "string"
+        },
+        "cutoff_at": {
+          "format": "date-time",
+          "title": "Cutoff At",
+          "type": "string"
+        },
+        "judgment_kind": {
+          "const": "retrospective_research_judgment",
+          "default": "retrospective_research_judgment",
+          "title": "Judgment Kind",
+          "type": "string"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Limitations",
+          "type": "array"
+        },
+        "members": {
+          "items": {
+            "$ref": "#/$defs/PeerSelectionV1"
+          },
+          "minItems": 2,
+          "title": "Members",
+          "type": "array"
+        },
+        "periods": {
+          "items": {
+            "$ref": "#/$defs/PeerPeriodV1"
+          },
+          "minItems": 1,
+          "title": "Periods",
+          "type": "array"
+        },
+        "reviewed_originals": {
+          "items": {
+            "$ref": "#/$defs/PeerOriginalSourceV1"
+          },
+          "minItems": 2,
+          "title": "Reviewed Originals",
+          "type": "array"
+        },
+        "target_issuer_id": {
+          "title": "Target Issuer Id",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cohort_id",
+        "version",
+        "target_issuer_id",
+        "cutoff_at",
+        "authored_at",
+        "members",
+        "periods",
+        "limitations",
+        "reviewed_originals"
+      ],
+      "title": "PeerCohortV1",
+      "type": "object"
+    },
+    "PeerDisclosureBridgeV1": {
+      "additionalProperties": false,
+      "properties": {
+        "issuer_id": {
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "original_input_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Original Input Id"
+        },
+        "period": {
+          "$ref": "#/$defs/PeerPeriodV1"
+        },
+        "policy_version": {
+          "const": "admitted-original-to-selected-disclosure-v1",
+          "default": "admitted-original-to-selected-disclosure-v1",
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "reason_codes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "role": {
+          "enum": [
+            "revenue",
+            "operating_income",
+            "net_income"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "selected_input_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Selected Input Id"
+        },
+        "status": {
+          "enum": [
+            "same_disclosure",
+            "equivalent_comparative",
+            "incomparable",
+            "missing_input"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "period",
+        "role",
+        "original_input_id",
+        "selected_input_id",
+        "status",
+        "reason_codes"
+      ],
+      "title": "PeerDisclosureBridgeV1",
+      "type": "object"
+    },
+    "PeerMarketMetricV1": {
+      "additionalProperties": false,
+      "properties": {
+        "input_ids": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Input Ids",
+          "type": "array"
+        },
+        "issuer_id": {
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "metric_id": {
+          "enum": [
+            "price_to_earnings",
+            "ev_to_revenue",
+            "ev_to_ebitda"
+          ],
+          "title": "Metric Id",
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/PeerPeriodV1"
+        },
+        "reason_codes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "unavailable",
+            "not_applicable"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "period",
+        "metric_id",
+        "status",
+        "reason_codes",
+        "input_ids"
+      ],
+      "title": "PeerMarketMetricV1",
+      "type": "object"
+    },
+    "PeerOriginalInputV1": {
+      "additionalProperties": false,
+      "properties": {
+        "issuer_id": {
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "operand": {
+          "discriminator": {
+            "mapping": {
+              "available": "#/$defs/HealthAvailableInputV1",
+              "conflict": "#/$defs/HealthUnavailableInputV1",
+              "incomparable": "#/$defs/HealthUnavailableInputV1",
+              "invalid_denominator": "#/$defs/HealthUnavailableInputV1",
+              "invalid_input": "#/$defs/HealthUnavailableInputV1",
+              "missing_input": "#/$defs/HealthUnavailableInputV1",
+              "not_applicable": "#/$defs/HealthUnavailableInputV1",
+              "purpose_unconfirmed": "#/$defs/HealthUnavailableInputV1",
+              "source_failure": "#/$defs/HealthUnavailableInputV1",
+              "unsupported": "#/$defs/HealthUnavailableInputV1"
+            },
+            "propertyName": "status"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/HealthAvailableInputV1"
+            },
+            {
+              "$ref": "#/$defs/HealthUnavailableInputV1"
+            }
+          ],
+          "title": "Operand"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "operand"
+      ],
+      "title": "PeerOriginalInputV1",
+      "type": "object"
+    },
+    "PeerOriginalSourceV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accession_number": {
+          "title": "Accession Number",
+          "type": "string"
+        },
+        "available_at": {
+          "format": "date-time",
+          "title": "Available At",
+          "type": "string"
+        },
+        "issuer_id": {
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "locator": {
+          "title": "Locator",
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/PeerPeriodV1"
+        },
+        "primary_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Primary Sha256",
+          "type": "string"
+        },
+        "research_summary": {
+          "minLength": 1,
+          "title": "Research Summary",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "accession_number",
+        "primary_sha256",
+        "source_url",
+        "available_at",
+        "locator",
+        "research_summary",
+        "period"
+      ],
+      "title": "PeerOriginalSourceV1",
+      "type": "object"
+    },
+    "PeerPeriodV1": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "frequency": {
+          "const": "annual",
+          "default": "annual",
+          "title": "Frequency",
+          "type": "string"
+        },
+        "kind": {
+          "const": "duration",
+          "default": "duration",
+          "title": "Kind",
+          "type": "string"
+        },
+        "start": {
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "PeerPeriodV1",
+      "type": "object"
+    },
+    "PeerSelectionV1": {
+      "additionalProperties": false,
+      "properties": {
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/PeerCitationV1"
+          },
+          "minItems": 1,
+          "title": "Citations",
+          "type": "array"
+        },
+        "company_name": {
+          "title": "Company Name",
+          "type": "string"
+        },
+        "issuer_id": {
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "included",
+            "excluded"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "ticker": {
+          "title": "Ticker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "issuer_id",
+        "ticker",
+        "company_name",
+        "reason",
+        "citations"
+      ],
+      "title": "PeerSelectionV1",
+      "type": "object"
+    },
+    "PeerUnavailableCellV1": {
+      "additionalProperties": false,
+      "properties": {
+        "definition_version": {
+          "title": "Definition Version",
+          "type": "string"
+        },
+        "health_period_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Health Period Id"
+        },
+        "health_result_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Health Result Id",
+          "type": "string"
+        },
+        "input_ids": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Input Ids",
+          "type": "array"
+        },
+        "issuer_id": {
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "metric_id": {
+          "enum": [
+            "revenue",
+            "operating_income",
+            "operating_margin"
+          ],
+          "title": "Metric Id",
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/PeerPeriodV1"
+        },
+        "reason_codes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "missing_input",
+            "source_failure",
+            "incomparable",
+            "unsupported"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "period",
+        "metric_id",
+        "health_result_id",
+        "health_period_id",
+        "input_ids",
+        "definition_version",
+        "status",
+        "reason_codes"
+      ],
+      "title": "PeerUnavailableCellV1",
+      "type": "object"
+    },
+    "PeriodType": {
+      "enum": [
+        "instant",
+        "duration"
+      ],
+      "title": "PeriodType",
+      "type": "string"
+    },
+    "QualityStatus": {
+      "enum": [
+        "verified",
+        "provisional",
+        "degraded",
+        "unsupported",
+        "abstain",
+        "error"
+      ],
+      "title": "QualityStatus",
+      "type": "string"
+    },
+    "ReportedFiscalYearV1": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "reported_fiscal_year",
+          "default": "reported_fiscal_year",
+          "title": "Kind",
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/FiscalDurationPeriodV1"
+        }
+      },
+      "required": [
+        "period"
+      ],
+      "title": "ReportedFiscalYearV1",
+      "type": "object"
+    },
+    "ReportedInstantV1": {
+      "additionalProperties": false,
+      "properties": {
+        "instant": {
+          "format": "date",
+          "title": "Instant",
+          "type": "string"
+        },
+        "kind": {
+          "const": "reported_instant",
+          "default": "reported_instant",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "instant"
+      ],
+      "title": "ReportedInstantV1",
+      "type": "object"
+    },
+    "ReportedQuarterV1": {
+      "additionalProperties": false,
+      "properties": {
+        "applicability": {
+          "default": "quarter",
+          "enum": [
+            "quarter",
+            "quarter_and_ytd"
+          ],
+          "title": "Applicability",
+          "type": "string"
+        },
+        "kind": {
+          "const": "reported_quarter",
+          "default": "reported_quarter",
+          "title": "Kind",
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/FiscalDurationPeriodV1"
+        }
+      },
+      "required": [
+        "period"
+      ],
+      "title": "ReportedQuarterV1",
+      "type": "object"
+    },
+    "ReportedYtdV1": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "reported_ytd",
+          "default": "reported_ytd",
+          "title": "Kind",
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/FiscalDurationPeriodV1"
+        }
+      },
+      "required": [
+        "period"
+      ],
+      "title": "ReportedYtdV1",
+      "type": "object"
+    },
+    "SourceProvenanceV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accession_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accession Number"
+        },
+        "available_at": {
+          "format": "date-time",
+          "title": "Available At",
+          "type": "string"
+        },
+        "captured_at": {
+          "format": "date-time",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "content_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "filed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Filed At"
+        },
+        "parser_version": {
+          "minLength": 1,
+          "title": "Parser Version",
+          "type": "string"
+        },
+        "source_role": {
+          "$ref": "#/$defs/SourceRole"
+        },
+        "source_url": {
+          "minLength": 1,
+          "title": "Source Url",
+          "type": "string"
+        },
+        "taxonomy_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Taxonomy Version"
+        },
+        "terms_reference": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Terms Reference"
+        }
+      },
+      "required": [
+        "source_url",
+        "content_hash",
+        "source_role",
+        "captured_at",
+        "available_at",
+        "parser_version"
+      ],
+      "title": "SourceProvenanceV1",
+      "type": "object"
+    },
+    "SourceRole": {
+      "enum": [
+        "filing",
+        "company_facts",
+        "taxonomy",
+        "acquisition",
+        "macro",
+        "market",
+        "reference"
+      ],
+      "title": "SourceRole",
+      "type": "string"
+    },
+    "StatementScopeV1": {
+      "additionalProperties": false,
+      "properties": {
+        "consolidation_scope": {
+          "const": "consolidated",
+          "default": "consolidated",
+          "title": "Consolidation Scope",
+          "type": "string"
+        },
+        "currency": {
+          "title": "Currency",
+          "type": "string"
+        },
+        "entity_scope": {
+          "title": "Entity Scope",
+          "type": "string"
+        },
+        "issuer_id": {
+          "minLength": 1,
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "security_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Security Id"
+        },
+        "security_scope": {
+          "title": "Security Scope",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "security_id",
+        "security_scope",
+        "entity_scope",
+        "currency",
+        "unit"
+      ],
+      "title": "StatementScopeV1",
+      "type": "object"
+    },
+    "UnsupportedDurationV1": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "kind": {
+          "const": "unsupported_duration",
+          "default": "unsupported_duration",
+          "title": "Kind",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "start": {
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "reason"
+      ],
+      "title": "UnsupportedDurationV1",
+      "type": "object"
+    },
+    "XbrlContextV1": {
+      "additionalProperties": false,
+      "properties": {
+        "concept_qname": {
+          "minLength": 1,
+          "title": "Concept Qname",
+          "type": "string"
+        },
+        "consolidation_scope": {
+          "minLength": 1,
+          "title": "Consolidation Scope",
+          "type": "string"
+        },
+        "context_id": {
+          "minLength": 1,
+          "title": "Context Id",
+          "type": "string"
+        },
+        "dimensions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DimensionV1"
+          },
+          "title": "Dimensions",
+          "type": "array"
+        },
+        "end_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Date"
+        },
+        "entity_scope": {
+          "minLength": 1,
+          "title": "Entity Scope",
+          "type": "string"
+        },
+        "instant": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Instant"
+        },
+        "measure": {
+          "minLength": 1,
+          "title": "Measure",
+          "type": "string"
+        },
+        "period_type": {
+          "$ref": "#/$defs/PeriodType"
+        },
+        "start_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Date"
+        },
+        "unit_qname": {
+          "minLength": 1,
+          "title": "Unit Qname",
+          "type": "string"
+        }
+      },
+      "required": [
+        "concept_qname",
+        "period_type",
+        "unit_qname",
+        "measure",
+        "entity_scope",
+        "consolidation_scope",
+        "context_id"
+      ],
+      "title": "XbrlContextV1",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "binding": {
+      "$ref": "#/$defs/HealthBindingV1"
+    },
+    "cells": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "available": "#/$defs/PeerAvailableCellV1",
+            "incomparable": "#/$defs/PeerUnavailableCellV1",
+            "missing_input": "#/$defs/PeerUnavailableCellV1",
+            "source_failure": "#/$defs/PeerUnavailableCellV1",
+            "unsupported": "#/$defs/PeerUnavailableCellV1"
+          },
+          "propertyName": "status"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/PeerAvailableCellV1"
+          },
+          {
+            "$ref": "#/$defs/PeerUnavailableCellV1"
+          }
+        ]
+      },
+      "title": "Cells",
+      "type": "array"
+    },
+    "cohort": {
+      "$ref": "#/$defs/PeerCohortV1"
+    },
+    "companies": {
+      "items": {
+        "$ref": "#/$defs/HealthMetricsV1"
+      },
+      "minItems": 2,
+      "title": "Companies",
+      "type": "array"
+    },
+    "contract_version": {
+      "const": "fundamental.operating-peers.v1",
+      "default": "fundamental.operating-peers.v1",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "disclosure_bridges": {
+      "items": {
+        "$ref": "#/$defs/PeerDisclosureBridgeV1"
+      },
+      "title": "Disclosure Bridges",
+      "type": "array"
+    },
+    "executable_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Executable Digest",
+      "type": "string"
+    },
+    "input_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Input Digest",
+      "type": "string"
+    },
+    "market_metrics": {
+      "items": {
+        "$ref": "#/$defs/PeerMarketMetricV1"
+      },
+      "title": "Market Metrics",
+      "type": "array"
+    },
+    "original_inputs": {
+      "items": {
+        "$ref": "#/$defs/PeerOriginalInputV1"
+      },
+      "title": "Original Inputs",
+      "type": "array"
+    },
+    "policy_version": {
+      "const": "reported-operating-peers-v1",
+      "default": "reported-operating-peers-v1",
+      "title": "Policy Version",
+      "type": "string"
+    },
+    "protocol": {
+      "const": "fundamental.operating-peer-inputs.v1",
+      "default": "fundamental.operating-peer-inputs.v1",
+      "title": "Protocol",
+      "type": "string"
+    },
+    "result_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Result Id",
+      "type": "string"
+    },
+    "valuation_eligibility": {
+      "const": "not_evaluated",
+      "default": "not_evaluated",
+      "title": "Valuation Eligibility",
+      "type": "string"
+    }
+  },
+  "required": [
+    "cohort",
+    "binding",
+    "companies",
+    "original_inputs",
+    "executable_digest",
+    "result_id",
+    "input_digest",
+    "cells",
+    "market_metrics",
+    "disclosure_bridges"
+  ],
+  "title": "PeerComparisonV1",
+  "type": "object"
+}

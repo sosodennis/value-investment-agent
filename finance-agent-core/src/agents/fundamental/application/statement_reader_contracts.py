@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from src.artifacts.public import ArtifactReference
 from src.shared.artifacts.health_metric_contracts import HealthReadRequestV1
+from src.shared.artifacts.peer_comparison_contracts import PeerReadRequestV1
 from src.shared.artifacts.segment_analysis_contracts import SegmentReadRequestV1
 from src.shared.artifacts.statement_read_artifact import (
     StatementEditionV2,
@@ -26,6 +27,11 @@ class StatementHealthPublicationV1(StatementReaderModel):
 class StatementSegmentPublicationV1(StatementReaderModel):
     organization_id: str = Field(min_length=1)
     publication: SegmentReadRequestV1
+
+
+class StatementPeerPublicationV1(StatementReaderModel):
+    organization_id: str = Field(min_length=1)
+    publication: PeerReadRequestV1
 
 
 class StatementCatalogV2(StatementReaderModel):

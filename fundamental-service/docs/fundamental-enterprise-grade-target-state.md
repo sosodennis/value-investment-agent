@@ -1437,6 +1437,39 @@ Unpublished, unsupported or failed segment analysis cannot hide accessible
 statements or health metrics. Saved reload and focus preserve the selected result
 and provenance even when preparation or source services are unavailable.
 
+### 25.4.3 Published operating peers v1
+
+`fundamental.operating-peers.v1` compares the reviewed Tesla and Rivian
+consolidated US-GAAP annual durations for January 1 through December 31 in
+2022 and 2023, in USD, with cutoff `2024-11-02T00:00:00Z`. Apple is an explicit
+excluded case. Economic selection uses cited product, customer and sales-model
+observations rather than SIC equality. The [fixed source witnesses](../tests/fixtures/peer-comparison/issue504-source-freeze.json)
+precede implementation. Coverage does not imply a general peer search or ranking.
+
+The Service reuses published revenue, operating income and the existing health
+operating margin with its Decimal precision of 28. Reported lease and SBC costs
+remain included. Exact durations, accounting definitions, issuer scope, currency
+and units control comparison for each measure. Missing inputs, mismatched
+periods or definitions retain explicit missing or incomparable results without
+zeros, annualization or normalization. Quarterly and TTM are unsupported for
+this cohort. Non-positive earnings make P/E not applicable. Other market
+multiples remain unavailable without quote and security or capital evidence.
+
+Explicit publisher preparation binds the two published annual health results
+and their admitted original-period witnesses. Reviewed bridges preserve both
+original and later selected comparative disclosure identities. Equal numbers
+alone cannot establish an admissible bridge. Core attaches the immutable,
+organization-scoped comparison to the matching statement edition and saves it
+with the existing artifact. Ordinary reads, reload, focus and selection do not
+parse originals or recalculate. Optional comparison failures leave statements
+and health accessible; access and saved-artifact corruption still refuse.
+
+Selection reasons and citation `research_summary` fields are authored research,
+with authorship time distinct from the evidence cutoff. Source links, hashes,
+accessions and locators support inspection. Verbatim filing narrative remains
+in internal review evidence and is not part of the served peer citation contract.
+This profile does not grant raw filing display or redistribution rights.
+
 ### 25.5 Target-compatible service contract chain
 
 The isolated service must create the contracts that the enterprise stage will consume from its first release. It must not expose a temporary payload and plan to replace it later.
