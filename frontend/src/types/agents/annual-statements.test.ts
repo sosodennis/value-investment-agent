@@ -85,7 +85,7 @@ it('preserves the v3 source scope, exact Decimal and fixed check inventory', () 
     expect(result.statements.valuation_eligibility).toBe('not_evaluated');
 });
 
-it.each(['missing-scope', 'missing-proof', 'numeric-amount', 'unknown-scope', 'missing-decision', 'mismatched-policy', 'wrong-reference'])(
+it.each(['missing-scope', 'missing-proof', 'numeric-amount', 'unknown-scope', 'missing-decision', 'mismatched-policy', 'wrong-reference', 'wrong-proof-digest', 'wrong-check-digest'])(
     'rejects malformed v3 cash evidence: %s', (mutation) => {
         const result = loadCashStatementFixture();
         const candidate = result.statements.candidate_evidence[0];
@@ -97,6 +97,17 @@ it.each(['missing-scope', 'missing-proof', 'numeric-amount', 'unknown-scope', 'm
         else if (mutation === 'unknown-scope') Reflect.set(candidate, 'cash_scope', { kind: 'inferred_zero' });
         else if (mutation === 'missing-decision') proof.rows.pop();
         else if (mutation === 'mismatched-policy') Reflect.set(result.statements.profile, 'reconciliation_policy', 'reported-decimals-half-unit-sum-v1');
+        else if (mutation === 'wrong-proof-digest') {
+            Reflect.set(candidate.cash_proof_ref ?? {}, 'proof_digest', 'e'.repeat(64));
+            const cell = result.statements.tables.flatMap((table) => table.rows).flatMap((row) => row.cells)
+                .find((cell) => cell.status === 'reported' && cell.fact.fact_id === candidate.fact.fact_id);
+            if (cell?.status === 'reported') Reflect.set(cell.cash_proof_ref ?? {}, 'proof_digest', 'e'.repeat(64));
+        }
+        else if (mutation === 'wrong-check-digest') {
+            const check = result.statements.reconciliations.find((check) => check.cash_evidence_digest);
+            if (!check) throw new Error('Expected cash check');
+            Reflect.set(check, 'cash_evidence_digest', 'f'.repeat(64));
+        }
         else Reflect.set(candidate.cash_proof_ref ?? {}, 'observation_digest', 'f'.repeat(64));
         expect(() => parseAnnualStatements(result)).toThrow(TypeError);
     },

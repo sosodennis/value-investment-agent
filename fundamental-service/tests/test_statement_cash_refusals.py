@@ -369,6 +369,7 @@ def test_cash_only_stock_cannot_be_equated_with_restricted_cash_flows(tmp_path):
     "caption,expected",
     [
         ("Year Ended December 31,", "selected"),
+        ("Years ended", "selected"),
         ("For Years Ended December 31,", "selected"),
         ("For the Years Ended December 31,", "selected"),
         ("The Year Ended December 31", "selected"),
@@ -678,6 +679,93 @@ def test_a_disclosed_unusable_fx_amount_is_not_nondisclosure(
     assert checks["reported_cash_change"].status == "unresolved"
 
 
+@pytest.mark.parametrize("reported_fx", [False, True])
+@pytest.mark.parametrize("position", ["before_activities", "after_closing"])
+@pytest.mark.parametrize(
+    "caption",
+    [
+        "Foreign currency translation",
+        "Exchange-rate impact on cash",
+        "Other changes in cash and restricted cash",
+    ],
+)
+def test_unknown_primary_amount_cannot_prove_fx_absence_or_hide_a_conflict(
+    tmp_path, reported_fx, caption, position
+):
+    original = append_amount(
+        cash_original(tmp_path, reported_fx=reported_fx),
+        concept="issuer:UnclassifiedCashAmount",
+        namespace="https://example.org/taxonomy",
+        label=caption,
+        value="0",
+    )
+    if position == "before_activities":
+        structure = original.report.statement_structure
+        extra = structure.surface_evidence.rows[-1]
+        rows = tuple(
+            row.model_copy(update={"row_index": -1})
+            if row.row_path == extra.row_path
+            else row
+            for row in structure.surface_evidence.rows
+        )
+        occurrences = tuple(
+            item.model_copy(update={"row_index": -1})
+            if item.row_path == extra.row_path
+            else item
+            for item in structure.occurrences
+        )
+        original = rebuild(
+            original,
+            structure=structure.model_copy(
+                update={
+                    "occurrences": occurrences,
+                    "surface_evidence": structure.surface_evidence.model_copy(
+                        update={"rows": rows}
+                    ),
+                }
+            ),
+        )
+    selected = select_primary_statement_scope(original, cash_relations=True)
+    assert selected.row("effect_of_exchange_rates_on_cash").category not in {
+        "selected",
+        "missing",
+    }
+    proof = selected.cash_evidence[0]
+    assert all(item.status == "unresolved" for item in proof.relations[:3])
+
+
+def test_valid_fx_cannot_suppress_an_invalid_same_column_contender(tmp_path):
+    original = append_amount(
+        cash_original(tmp_path), concept=FX, value="999", decimals=None
+    )
+    selected = select_primary_statement_scope(original, cash_relations=True)
+    assert selected.row("effect_of_exchange_rates_on_cash").category != "selected"
+    assert (
+        next(
+            row
+            for row in selected.cash_evidence[0].rows
+            if row.row_id == "effect_of_exchange_rates_on_cash"
+        ).category
+        == "invalid"
+    )
+    assert selected.row("effect_of_exchange_rates_on_cash").rejected_observations
+    assert all(
+        item.status == "unresolved" for item in selected.cash_evidence[0].relations[:3]
+    )
+
+
+def test_untagged_dash_in_an_unknown_cash_row_is_not_reported_fx_absence(tmp_path):
+    original = append_amount(
+        cash_original(tmp_path, inclusive=False, reported_fx=False),
+        concept="issuer:UnrecognizedCashMovement",
+        value="—",
+        label="Foreign currency translation",
+        untagged=True,
+    )
+    selected = select_primary_statement_scope(original, cash_relations=True)
+    assert selected.row("effect_of_exchange_rates_on_cash").category == "unsupported"
+
+
 def test_an_explicit_continuing_change_cannot_sum_all_operations_without_a_bridge(
     tmp_path,
 ):
@@ -901,3 +989,211 @@ def test_duration_activities_cannot_decode_as_balance_composition_components(tmp
         ValidationError, match="STATEMENT_CASH_COMPONENT_SCOPE_MISMATCH"
     ):
         StatementCashProvedV1.model_validate_json(json.dumps(payload))
+
+
+def exclusion_source(
+    base,
+    kind="activity",
+    *,
+    signed_path=True,
+    presentation_path=True,
+    direct_change=False,
+):
+    original = append_amount(
+        base,
+        concept="issuer:ExplicitActivityDetail",
+        namespace="https://example.org/taxonomy",
+        value="0",
+        label="Unfamiliar detail",
+    )
+    s = original.report.statement_structure
+    surface = s.surface_evidence
+    extra = surface.rows[-1]
+    detail_index = -1 if kind == "activity" else extra.row_index + 1
+    heading_index = -2 if kind == "activity" else extra.row_index
+    header_text = (
+        "Operating activities"
+        if kind == "activity"
+        else "Supplemental cash flow information"
+    )
+    header = extra.model_copy(
+        update={
+            "row_path": extra.row_path + "-heading",
+            "row_index": heading_index,
+            "cells": tuple(
+                c.model_copy(
+                    update={
+                        "cell_path": c.cell_path + "-heading",
+                        "text": header_text if i == 0 else "",
+                        "fact_digests": (),
+                        "nil_fact_digests": (),
+                        "unmapped_text": (
+                            (c.cell_path + "-heading/text()", header_text),
+                        )
+                        if i == 0
+                        else (),
+                    }
+                )
+                for i, c in enumerate(extra.cells)
+            ),
+        }
+    )
+    rows = tuple(
+        r.model_copy(update={"row_index": detail_index})
+        if r.row_path == extra.row_path
+        else r
+        for r in surface.rows
+    )
+    occurrences = tuple(
+        o.model_copy(update={"row_index": detail_index})
+        if o.row_path == extra.row_path
+        else o
+        for o in s.occurrences
+    )
+    edge = next(e for e in s.relationships if e.role_uri == ROLE and e.weight is None)
+    p = edge.model_copy(
+        update={
+            "from_concept": ACTIVITIES[0] + "Abstract"
+            if kind == "activity"
+            else "us-gaap:SupplementalCashFlowInformationAbstract",
+            "to_concept": "issuer:ExplicitActivityDetail",
+            "to_namespace": "https://example.org/taxonomy",
+            "preferred_label": None,
+        }
+    )
+    c = next(
+        e for e in s.relationships if e.role_uri == ROLE and e.weight is not None
+    ).model_copy(
+        update={
+            "from_concept": ACTIVITIES[0],
+            "to_concept": "issuer:ExplicitActivityDetail",
+            "to_namespace": "https://example.org/taxonomy",
+        }
+    )
+    root_edge = edge.model_copy(
+        update={"to_concept": p.from_concept, "preferred_label": None}
+    )
+    edges = (
+        *s.relationships,
+        root_edge,
+        *([p] if presentation_path else []),
+        *([c] if kind == "activity" and signed_path else []),
+        *([c.model_copy(update={"from_concept": CHANGE})] if direct_change else []),
+    )
+    return rebuild(
+        original,
+        structure=s.model_copy(
+            update={
+                "relationships": edges,
+                "occurrences": occurrences,
+                "surface_evidence": surface.model_copy(
+                    update={"rows": (*rows, header)}
+                ),
+            }
+        ),
+    )
+
+
+@pytest.mark.parametrize("kind", ["activity", "supplemental"])
+@pytest.mark.parametrize(
+    "changes",
+    [
+        None,
+        {"unit": "iso4217:EUR"},
+        {"entity_identifier": "9999999999"},
+        {"entity_scheme": "https://foreign.example"},
+        {"dimensions": (("issuer:SegmentAxis", "issuer:ForeignMember"),)},
+        {"consolidation_scope": "unknown"},
+        {"decimals": None},
+        {"value": "NaN"},
+    ],
+)
+def test_source_section_exclusion_requires_full_monetary_eligibility(
+    tmp_path, kind, changes
+):
+    original = exclusion_source(
+        cash_original(tmp_path, inclusive=False, reported_fx=False), kind
+    )
+    if changes:
+        original = change_fact(original, "issuer:ExplicitActivityDetail", **changes)
+    proof = select_primary_statement_scope(original, cash_relations=True).cash_evidence[
+        0
+    ]
+    fx = next(
+        row for row in proof.rows if row.row_id == "effect_of_exchange_rates_on_cash"
+    )
+    checks = {check.check_id: check for check in proof.relations}
+    if changes is None:
+        assert fx.category == "missing"
+        assert checks["cash_categories_to_reported_change"].status == "supported"
+    else:
+        assert fx.category == "unsupported"
+        assert checks["cash_categories_to_reported_change"].status == "unresolved"
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"signed_path": False},
+        {"presentation_path": False},
+        {"direct_change": True},
+    ],
+)
+def test_unknown_detail_requires_both_source_paths_and_cannot_hide_a_change_child(
+    tmp_path, options
+):
+    original = exclusion_source(
+        cash_original(tmp_path, inclusive=False, reported_fx=False), **options
+    )
+    proof = select_primary_statement_scope(original, cash_relations=True).cash_evidence[
+        0
+    ]
+    assert (
+        next(
+            row
+            for row in proof.rows
+            if row.row_id == "effect_of_exchange_rates_on_cash"
+        ).category
+        == "unsupported"
+    )
+
+
+def test_cash_only_fx_keeps_unknown_restricted_scope_under_source_bound_substitution(
+    tmp_path,
+):
+    original = rename_concept(
+        cash_original(tmp_path),
+        FX,
+        "us-gaap:EffectOfExchangeRateOnCashAndCashEquivalents",
+    )
+    proof = select_primary_statement_scope(original, cash_relations=True).cash_evidence[
+        0
+    ]
+    fx = next(
+        item
+        for item in proof.observations
+        if item.concept == "us-gaap:EffectOfExchangeRateOnCashAndCashEquivalents"
+    )
+    assert fx.scope.restricted_cash == "not_specified"
+    assert all(check.status == "supported" for check in proof.relations[:3])
+    structure = original.report.statement_structure
+    original = rebuild(
+        original,
+        structure=structure.model_copy(
+            update={
+                "relationships": tuple(
+                    edge
+                    for edge in structure.relationships
+                    if not (
+                        edge.from_concept == CHANGE
+                        and edge.to_concept == fx.concept
+                        and edge.weight is not None
+                    )
+                )
+            }
+        ),
+    )
+    proof = select_primary_statement_scope(original, cash_relations=True).cash_evidence[
+        0
+    ]
+    assert all(check.status == "unresolved" for check in proof.relations[:3])

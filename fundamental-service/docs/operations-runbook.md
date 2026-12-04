@@ -1112,7 +1112,10 @@ including、excluding 或 not_specified。概念定義綁定確切 taxonomy name
 讀回新 publication 時，核對期初、期末、reported change、FX 的原值與 scope，
 再核對五項 reconciliation 的 applicability、operands、來源及披露精度。
 主表未獨立披露 FX 時保留 missing，三活動小計及 endpoint 關係可各自成立，
-完整含 FX 關係保持 unresolved。不同 disposal 或 discontinued scope 沒有
+完整含 FX 關係保持 unresolved。整個年度金額欄的其餘 observation 必須由
+可見 section、exact namespace presentation 路徑及適用 activity calculation 路徑
+正面分類；未知、nil、缺精度或衝突金額不能因已有成功 FX 而略過。
+不同 disposal 或 discontinued scope 沒有
 原文 bridge 時，即使差額為零也保持 unresolved。現金流口徑不改寫資產負債表
 cash 或估值 cash 的定義。舊 v1、v2 profile 和 publication 保留原 bytes；
 明確歷史重播使用另行釘選的 #612 execution qualification。

@@ -254,6 +254,10 @@ def _scope_conflicts(left: StatementCashScopeV1, right: StatementCashScopeV1) ->
 
 def _period_header(text: str, period_ends: set[date]) -> bool:
     normalized = " ".join(text.strip().split())
+    if period_ends and re.fullmatch(
+        r"(?:(?:for (?:the )?|the ))?years? ended,?", normalized, re.IGNORECASE
+    ):
+        return True
     if normalized.isdigit() and len(normalized) == 4:
         return int(normalized) in {end.year for end in period_ends}
     for end in period_ends:
@@ -273,18 +277,6 @@ def _boundary_caption(text: str, *, opening: bool) -> bool:
     beginning = re.search(r"\b(beginning|start)\b", text.lower()) is not None
     ending = re.search(r"\b(end|ending)\b", text.lower()) is not None
     return beginning and not ending if opening else ending and not beginning
-
-
-def _fx_caption(text: str) -> bool:
-    words = text.lower()
-    return all(
-        re.search(pattern, words) is not None
-        for pattern in (
-            r"\bcash\b",
-            r"\beffects?\b",
-            r"\bexchange\b|\bcurrency translation\b",
-        )
-    )
 
 
 def _cash_composition(
@@ -350,9 +342,9 @@ def _cash_composition(
             presentation = tuple(
                 edge for edge in edges if edge.arcrole == _PRESENTATION
             )
-            if not components | {boundary.concept} <= {
-                edge.to_concept for edge in presentation
-            }:
+            if not {
+                (namespace, concept) for concept in components | {boundary.concept}
+            } <= {(edge.to_namespace, edge.to_concept) for edge in presentation}:
                 continue
             options.append((role, occurrence.document_name, occurrence.table_path))
     choices = sorted(set(options))
@@ -528,6 +520,7 @@ class _CashColumn:
     presented: set[str]
     facts: dict[str, ParsedXbrlFactV1]
     observation_issues: dict[str, str | None]
+    detail_observation_issues: dict[str, str | None]
     occurrences: tuple[XbrlFactOccurrenceV1, ...]
     rows: tuple[XbrlStatementRowV1, ...]
     columns: dict[str, int]
@@ -536,6 +529,201 @@ class _CashColumn:
     amount_end: int
     presentation: tuple[XbrlStatementRelationshipV1, ...]
     calculation: tuple[XbrlStatementRelationshipV1, ...]
+
+
+def _cash_section_members(
+    edges: tuple[XbrlStatementRelationshipV1, ...], root: tuple[str, str]
+) -> set[tuple[str, str]]:
+    children: dict[tuple[str, str], set[tuple[str, str]]] = {}
+    for edge in edges:
+        if edge.arcrole in _CALCULATION and (
+            edge.weight is None or not edge.weight.is_finite() or edge.weight == 0
+        ):
+            continue
+        children.setdefault((edge.from_namespace, edge.from_concept), set()).add(
+            (edge.to_namespace, edge.to_concept)
+        )
+    found: set[tuple[str, str]] = set()
+    pending = [root]
+    while pending:
+        item = pending.pop()
+        if item in found:
+            continue
+        found.add(item)
+        pending.extend(children.get(item, ()))
+    return found
+
+
+def _cash_column_unclassified(
+    column: _CashColumn,
+    decisions: tuple[StatementCashRowDecisionV1, ...],
+    observed: set[str],
+) -> tuple[StatementCashRejectedWitnessV1, ...]:
+    """Exclude details only with source network membership and a visible section."""
+    all_cash_concepts = {
+        concept for role in CASH_ROW_IDS for concept in cash_concepts(role)
+    }
+    explained = (
+        observed
+        | {digest for row in decisions for digest in row.selected_observation_digests}
+        | {
+            witness.observation_digest
+            for row in decisions
+            for witness in row.rejected
+            if witness.observation_digest is not None
+        }
+    )
+    rows = sorted(column.rows, key=lambda row: row.row_index)
+    headers = {
+        row.row_index: " ".join(
+            " ".join(cell.text for cell in row.cells).lower().split()
+        ).rstrip(":")
+        for row in rows
+        if not any(cell.fact_digests or cell.nil_fact_digests for cell in row.cells)
+    }
+    groups: list[tuple[int, int, set[tuple[str, str]]]] = []
+    for activity, concept in _ACTIVITIES.items():
+        word = activity.removesuffix("_cash_flow")
+        terms = _cash_section_members(column.calculation, (column.namespace, concept))
+        presented = set().union(
+            *(
+                _cash_section_members(
+                    column.presentation,
+                    (column.namespace, concept + suffix + "Abstract"),
+                )
+                for suffix in ("", "ContinuingOperations")
+                if concept + suffix + "Abstract" in column.presented
+            )
+        )
+        totals = {
+            row.row_index
+            for (digest, _), (row, cell) in column.cells.items()
+            if column.facts[digest].concept == concept
+            and (column.facts[digest].period_start, column.facts[digest].period_end)
+            == column.period
+            and column.columns[cell.cell_path] < column.amount_end
+            and column.columns[cell.cell_path] + cell.colspan > column.amount_column
+        }
+        heading_pattern = rf"(?:cash flows? from )?{word}(?: activities)?"
+        if word == "operating":
+            heading_pattern += "|operations"
+        matching = [
+            index
+            for index, text in headers.items()
+            if re.fullmatch(heading_pattern, text)
+        ]
+        if len(totals) == 1:
+            total = next(iter(totals))
+            preceding = [index for index in matching if index < total]
+            if len(preceding) == 1:
+                groups.append((preceding[0], total, terms & presented))
+    closing = next(row for row in decisions if row.row_id == "cash_flow_ending_balance")
+    closing_rows = {
+        row.row_index
+        for (digest, _), (row, cell) in column.cells.items()
+        if digest in closing.selected_observation_digests
+        and column.columns[cell.cell_path] < column.amount_end
+        and column.columns[cell.cell_path] + cell.colspan > column.amount_column
+    }
+    supplemental: list[tuple[int, int, set[tuple[str, str]]]] = []
+    if len(closing_rows) == 1:
+        closing_index = next(iter(closing_rows))
+        for root, pattern in (
+            (
+                "us-gaap:SupplementalCashFlowInformationAbstract",
+                r"supplemental (?:cash flow (?:information|disclosures?)|disclosures?)",
+            ),
+            (
+                "us-gaap:NoncashInvestingAndFinancingItemsAbstract",
+                r"supplemental non[ -]?cash investing and financing activities",
+            ),
+        ):
+            if root not in column.presented:
+                continue
+            members = _cash_section_members(
+                column.presentation, (column.namespace, root)
+            )
+            for index, text in headers.items():
+                if index > closing_index and re.fullmatch(pattern, text):
+                    following = [
+                        other
+                        for other in headers
+                        if other > index
+                        and re.search(r"\bsupplemental\b", headers[other])
+                    ]
+                    supplemental.append(
+                        (
+                            index,
+                            min(
+                                following,
+                                default=max(row.row_index for row in rows) + 1,
+                            ),
+                            members,
+                        )
+                    )
+    change_children = {
+        (edge.to_namespace, edge.to_concept)
+        for edge in column.calculation
+        if edge.from_concept in cash_concepts("net_change_in_cash")
+    }
+    rejected = []
+    first_numeric_row = min(
+        row.row_index
+        for (digest, _), (row, _) in column.cells.items()
+        if column.facts[digest].is_numeric
+    )
+    period_ends = {
+        fact.period_end
+        for fact in column.facts.values()
+        if fact.concept in _ACTIVITIES.values() and fact.period_end is not None
+    }
+    for row in rows:
+        for cell in row.cells:
+            if (
+                cell.hidden
+                or column.columns[cell.cell_path] >= column.amount_end
+                or column.columns[cell.cell_path] + cell.colspan <= column.amount_column
+            ):
+                continue
+            unknown = bool(cell.nil_fact_digests) or (
+                not cell.fact_digests
+                and bool(cell.text.strip())
+                and column.columns[cell.cell_path] >= column.amount_column
+                and cell.text.strip() not in {"$", "(", ")"}
+                and not (
+                    row.row_index < first_numeric_row
+                    and _period_header(cell.text, period_ends)
+                )
+            )
+            for digest in cell.fact_digests:
+                fact = column.facts[digest]
+                if fact.concept in all_cash_concepts:
+                    if digest not in explained:
+                        unknown = True
+                    continue
+                if not fact.is_numeric:
+                    continue
+                key = (fact.namespace_uri or "", fact.concept)
+                memberships = sum(
+                    lower < row.row_index < upper and key in members
+                    for lower, upper, members in (*groups, *supplemental)
+                )
+                issue = column.detail_observation_issues[digest]
+                if (
+                    issue is not None
+                    or (fact.period_start, fact.period_end) != column.period
+                    or key in change_children
+                    or memberships != 1
+                ):
+                    unknown = True
+            if unknown:
+                rejected.append(
+                    StatementCashRejectedWitnessV1(
+                        reason_code="STATEMENT_CASH_UNCLASSIFIED_MONETARY_CELL",
+                        source_cell=_cell_witness(row, cell),
+                    )
+                )
+    return tuple(rejected)
 
 
 def _select_cash_rows(
@@ -549,6 +737,7 @@ def _select_cash_rows(
         concepts = set(cash_concepts(row_id))
         candidates = []
         rejected = []
+        relevant_rejected = []
         for occurrence in column.occurrences:
             fact = column.facts[occurrence.fact_digest]
             if fact.concept not in concepts:
@@ -566,9 +755,21 @@ def _select_cash_rows(
                 else (fact.period_start, fact.period_end) == column.period
                 and fact.instant is None
             )
-            if not matches:
-                continue
             row, cell = column.cells[occurrence.fact_digest, occurrence.row_path]
+            in_column = (
+                column.columns[cell.cell_path] < column.amount_end
+                and column.columns[cell.cell_path] + cell.colspan > column.amount_column
+            )
+            if not matches:
+                if in_column and not (opening or ending):
+                    relevant_rejected.append(
+                        StatementCashRejectedWitnessV1(
+                            reason_code="STATEMENT_CASH_ROW_PERIOD_MISMATCH",
+                            observation_digest=occurrence.fact_digest,
+                            source_cell=_cell_witness(row, cell),
+                        )
+                    )
+                continue
             issue = column.observation_issues[occurrence.fact_digest]
             if issue is None and (
                 fact.concept not in column.presented
@@ -610,6 +811,8 @@ def _select_cash_rows(
                         source_cell=_cell_witness(row, cell),
                     )
                 )
+                if in_column:
+                    relevant_rejected.append(rejected[-1])
                 continue
             assert scope is not None
             assert fact.decimals is not None
@@ -643,59 +846,14 @@ def _select_cash_rows(
             "selected" if candidates else "invalid" if rejected else "missing"
         )
         reasons: tuple[str, ...] = ()
-        if not candidates:
+        if relevant_rejected:
+            category = "invalid"
+            rejected.extend(item for item in relevant_rejected if item not in rejected)
+            reasons = tuple(sorted({item.reason_code for item in relevant_rejected}))
+        elif not candidates:
             reasons = tuple(sorted({item.reason_code for item in rejected})) or (
                 "MAPPING_STATEMENT_ROW_NOT_PRESENTED",
             )
-            if row_id == "effect_of_exchange_rates_on_cash" and (not rejected):
-                disclosed_fx = [
-                    row
-                    for row in column.rows
-                    if _fx_caption(
-                        " ".join(
-                            (
-                                cell.text
-                                for cell in row.cells
-                                if column.columns[cell.cell_path] + cell.colspan
-                                <= column.amount_column
-                            )
-                        )
-                    )
-                    and any(
-                        (
-                            not cell.hidden
-                            and column.columns[cell.cell_path] < column.amount_end
-                            and (
-                                column.columns[cell.cell_path] + cell.colspan
-                                > column.amount_column
-                            )
-                            and (
-                                cell.fact_digests
-                                or cell.nil_fact_digests
-                                or cell.text.strip()
-                            )
-                            for cell in row.cells
-                        )
-                    )
-                ]
-                if disclosed_fx:
-                    category, reasons = (
-                        "unsupported",
-                        ("STATEMENT_CASH_DISCLOSED_FX_UNRESOLVED",),
-                    )
-                    rejected.extend(
-                        (
-                            StatementCashRejectedWitnessV1(
-                                reason_code=reasons[0],
-                                source_cell=_cell_witness(row, cell),
-                            )
-                            for row in disclosed_fx
-                            for cell in row.cells
-                            if column.columns[cell.cell_path] < column.amount_end
-                            and column.columns[cell.cell_path] + cell.colspan
-                            > column.amount_column
-                        )
-                    )
         elif (
             len(
                 {
@@ -724,6 +882,21 @@ def _select_cash_rows(
                 rejected=tuple(rejected),
             )
         )
+    unclassified = _cash_column_unclassified(column, tuple(decisions), set(observed))
+    if unclassified:
+        decisions = [
+            row.model_copy(
+                update={
+                    "category": "unsupported",
+                    "selected_observation_digests": (),
+                    "reason_codes": ("STATEMENT_CASH_UNCLASSIFIED_MONETARY_CELL",),
+                    "rejected": (*row.rejected, *unclassified),
+                }
+            )
+            if row.row_id == "effect_of_exchange_rates_on_cash"
+            else row
+            for row in decisions
+        ]
     return observed, tuple(decisions)
 
 
@@ -935,6 +1108,7 @@ def prove_cash_period(
     period: tuple[date, date],
     namespace: str,
     observation_issues: dict[str, str | None],
+    detail_observation_issues: dict[str, str | None],
     cutoff_at: datetime,
 ) -> StatementCashEvidenceV1:
     """Consume a selected source table and the primary boundary's fact validation."""
@@ -1092,6 +1266,7 @@ def prove_cash_period(
             presented=presented,
             facts=facts,
             observation_issues=observation_issues,
+            detail_observation_issues=detail_observation_issues,
             occurrences=occurrences,
             rows=rows,
             columns=columns,

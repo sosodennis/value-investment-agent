@@ -114,9 +114,9 @@ def _descendants(
 
 
 def primary_monetary_fact_issue(
-    fact: ParsedXbrlFactV1, original: OriginalIssuerEvidenceV1, namespace: str
+    fact: ParsedXbrlFactV1, original: OriginalIssuerEvidenceV1, namespace: str | None
 ) -> str | None:
-    if fact.namespace_uri != namespace:
+    if namespace is not None and fact.namespace_uri != namespace:
         return "MAPPING_NAMESPACE_UNSUPPORTED"
     if fact.entity_scheme != "http://www.sec.gov/CIK" or (
         fact.entity_identifier or ""
@@ -339,6 +339,10 @@ def select_primary_statement_scope(
             digest: primary_monetary_fact_issue(fact, original, namespace)
             for digest, fact in facts.items()
         }
+        detail_issues = {
+            digest: primary_monetary_fact_issue(fact, original, None)
+            for digest, fact in facts.items()
+        }
         cash_evidence = tuple(
             prove_cash_period(
                 original,
@@ -346,6 +350,7 @@ def select_primary_statement_scope(
                 period=period,
                 namespace=namespace,
                 observation_issues=issues,
+                detail_observation_issues=detail_issues,
                 cutoff_at=original.decision_at,
             )
             for period in sorted(set.intersection(*activity_periods))
