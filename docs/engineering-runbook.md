@@ -34,15 +34,19 @@ Use this guide when deciding how to investigate, change, or verify the system. S
 
 ## Test the shared premise before another patch
 
-**When:** Several fixes fail at the same point, or a synthetic example suggests a broader defect.
+**When:** Several fixes fail at the same point, a synthetic example suggests a broader defect, or an acceptance harness needs validation.
 
 **Decide and act:** State the hypothesis and identify the first observable divergence. Trace the real supported caller, then run the smallest check that can distinguish competing explanations. Test the harness against one normal result and one known failure before trusting its verdict. Check subprocess exit status, output shape, async completion, and retained outputs, rather than assuming an empty report means success.
+
+For a comparison harness, declare the required input and result identities before processing. Check each required input against its expected case. When a successful result is required, treat missing or error-only output as failure or inconclusive. Other matching results cannot satisfy that requirement. Report optional or excluded inputs separately. Matching counts alone do not establish coverage. Test a valid result beside a failing required input, then swap result assignments without changing counts. Reject both incomplete and misassigned sets.
 
 **Boundary:** A synthetic case can establish a mechanism defect. It does not establish real-source frequency or full-path reachability. Apply [finding impact assessment](issue-worktree-lifecycle.md#assess-findings-before-expanding-scope) before adding blockers, expanding syntax support, or deleting protections. Preserve severe contract risks even when frequency is unknown.
 
 **Verify:** Keep the original counterexample and verdict, the supported-path result, and the reason for the disposition. Stop broad mutation searches when the bounded decision is resolved. Escalate a demonstrated contract gap at its owner.
 
-For UI acceptance, establish one real route and action before expanding the viewport or data matrix. Verify the action's observable state change before checking the resulting layout. For example, a narrow-pane check first requires the pane width to decrease; a successful drag command followed by an unchanged width is not narrow-pane evidence. Inspect the current accessible state when a locator fails before changing product behavior or weakening the expected result.
+For UI acceptance, establish one real route and action before expanding the viewport or data matrix. Include representative actions that select or switch displayed results. Traversing every value in the initial view does not establish those transitions. Use real response identities and verify the displayed subset, saved binding, and provenance after selection or navigation. Check reload and return paths when they belong to the promised workflow.
+
+Verify the action's observable state change before checking the resulting layout. For example, a narrow-pane check first requires the pane width to decrease; a successful drag command followed by an unchanged width is not narrow-pane evidence. Inspect the current accessible state when a locator fails before changing product behavior or weakening the expected result.
 
 ## Recover partial success before retrying
 
