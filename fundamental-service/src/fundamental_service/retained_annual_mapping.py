@@ -127,7 +127,9 @@ class RetainedAnnualMappingPolicy:
             request,
             contents=contents,
             evidence_checks=evidence_checks,
-            policy=_MappingPolicyIdentity(self.policy_digest),
+            policy=_MappingPolicyIdentity(
+                self.policy_digest, version="source-bound-us-gaap-v45"
+            ),
         )
         return result
 

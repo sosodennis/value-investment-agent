@@ -741,6 +741,21 @@ def test_captured_sec_filing_rebuilds_with_pinned_taxonomy_cache_without_network
     )
     assert report.offline is True
     assert len(report.facts) >= 1000
+    structure = report.statement_structure
+    assert structure is not None
+    assert structure.parser_input_hash == report.source_content_hash
+    assert any(
+        relationship.arcrole == "http://www.xbrl.org/2003/arcrole/parent-child"
+        and relationship.to_concept == "us-gaap:OperatingIncomeLoss"
+        for relationship in structure.relationships
+    )
+    assert any(
+        occurrence.concept == "us-gaap:OperatingIncomeLoss"
+        and occurrence.context_id
+        and occurrence.table_path
+        and occurrence.row_path
+        for occurrence in structure.occurrences
+    )
     assert any(
         fact.concept == "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax"
         and fact.value == "391035000000"

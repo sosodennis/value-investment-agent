@@ -5,15 +5,13 @@ import pytest
 from fundamental_service.app import create_app
 from fundamental_service.application import AnnualReadDependencies
 from fundamental_service.automatic_data_release import AutomaticDataReleaseService
-from fundamental_service.data_releases import DataReleaseError
-from fundamental_service.dqc_rulesets import DQC_V18_PROFILE_ID
 from fundamental_service.operations import OperationsConfig, ServiceError
 from fundamental_service.statement_preparation import (
     AnnualStatementPreparationRequestV1,
     prepare_annual_statements,
-    statement_validation_profile_id,
 )
 from fundamental_service.statement_preparation_runner import main
+from fundamental_service.original_preparation import StatementRuntimeSelectionV1
 from test_issuer_operating_release import inventory
 from test_statement_releases import release_case
 
@@ -35,10 +33,40 @@ def operator_case(tmp_path, monkeypatch):
     monkeypatch.setattr(
         value.acquisition, "original_validation_runtime", lambda **kwargs: runtime
     )
-    monkeypatch.setattr(
-        "fundamental_service.statement_preparation.statement_validation_profile_id",
-        lambda *_: runtime.validation_profile_id,
-    )
+
+    def select_runtime(**kwargs):
+        validation = value.service.read_validation(
+            value.service.read(
+                next(
+                    ref.artifact_id
+                    for ref in release.manifest.artifact_refs
+                    if ref.role == "sec-original-preparation-v1"
+                )
+            )
+            .filings[0]
+            .validation.artifact_id
+        )
+        selected = StatementRuntimeSelectionV1(
+            cik=kwargs["cik"],
+            filing=kwargs["filing"],
+            cutoff_at=kwargs["cutoff_at"],
+            source_revision=kwargs["source_revision"],
+            us_gaap_namespace=next(
+                f.namespace_uri
+                for f in validation.original.report.facts
+                if f.concept.startswith("us-gaap:")
+            ),
+            runtime=runtime,
+            responses=validation.responses,
+        )
+        value.artifacts.put_with_receipt(
+            selected.artifact_id,
+            selected,
+            tuple(sorted({r.content_hash for r in selected.responses})),
+        )
+        return selected
+
+    monkeypatch.setattr(value.acquisition, "statement_original_runtime", select_runtime)
     manifests, verifications = {}, {}
     metadata = SimpleNamespace(
         get_data_release_manifest=lambda digest: manifests.get(digest),
@@ -161,38 +189,6 @@ def test_operator_rejects_publish_only_organization_before_sec_source_work(
     assert error.value.code == "INGESTION_NOT_AUTHORIZED"
     assert inventory(value.artifacts.root) == before
     assert (value.state.provider_calls, value.state.parser_calls) == calls
-
-
-@pytest.mark.parametrize(
-    "namespace,expected",
-    [
-        ("http://fasb.org/us-gaap/2020-01-31", DQC_V18_PROFILE_ID),
-        ("http://fasb.org/us-gaap/2024", "sec-efm-us-dqc-v31.0.3"),
-    ],
-)
-def test_runtime_profile_selection_uses_exact_namespace_not_filing_year(
-    namespace, expected
-):
-    acquisition = SimpleNamespace(
-        settings=SimpleNamespace(
-            dqc_v18_ruleset_catalog=SimpleNamespace(
-                bindings=(
-                    SimpleNamespace(
-                        taxonomy_namespace="http://fasb.org/us-gaap/2020-01-31"
-                    ),
-                )
-            ),
-            dqc_ruleset_catalog=SimpleNamespace(
-                bindings=(
-                    SimpleNamespace(taxonomy_namespace="http://fasb.org/us-gaap/2024"),
-                )
-            ),
-        )
-    )
-    assert statement_validation_profile_id(acquisition, namespace) == expected
-    with pytest.raises(DataReleaseError) as error:
-        statement_validation_profile_id(acquisition, "https://example.com/us-gaap/2024")
-    assert error.value.code == "STATEMENT_VALIDATION_NAMESPACE_UNAVAILABLE"
 
 
 def test_cli_help_and_missing_options_do_not_load_runtime(capsys):

@@ -57,6 +57,10 @@ from .dqc_applicability import (
     evaluate_dqc_applicability,
     dqc_applicability_policy_digest,
 )
+from .xbrl_statement_structure import (
+    XbrlStatementStructureV1,
+    extract_statement_structure,
+)
 
 _NON_BLOCKING_ARELLE_CODES = frozenset(
     {
@@ -488,6 +492,9 @@ class ArelleParseReportV1(BaseModel):
     dqc_filing_context: DqcFilingContextV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    statement_structure: XbrlStatementStructureV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @field_serializer("parsed_at", when_used="json")
     def serialize_parse_time(self, value: datetime) -> str:
@@ -517,6 +524,19 @@ class ArelleParseReportV1(BaseModel):
         ):
             raise ValueError(
                 "DQC filing-date context lacks matching validation evidence"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def statement_structure_matches_observations(self) -> ArelleParseReportV1:
+        structure = self.statement_structure
+        if structure is not None and (
+            structure.parser_input_hash != self.source_content_hash
+            or {item.fact_digest for item in structure.occurrences}
+            != {sha256_digest(fact) for fact in self.facts}
+        ):
+            raise ValueError(
+                "statement structure must bind the exact parser input and every observation"
             )
         return self
 
@@ -571,6 +591,11 @@ class ArelleParseReportV1(BaseModel):
                     "validation_evidence": self.validation_evidence,
                     "offline": self.offline,
                     "network_attempt_count": self.network_attempt_count,
+                    **(
+                        {"statement_structure": self.statement_structure.digest}
+                        if self.statement_structure is not None
+                        else {}
+                    ),
                 },
                 {
                     "facts": canonical_array_parts(_sorted_report_items(self.facts)),
@@ -1365,6 +1390,7 @@ def _parse_in_process(
                     + ", ".join(blocking_model_errors),
                 )
         facts: list[ParsedXbrlFactV1] = []
+        fact_digests: dict[int, str] = {}
         for fact in getattr(model, "facts", ()):
             concept = getattr(getattr(fact, "concept", None), "qname", None)
             context = getattr(fact, "contextID", None)
@@ -1445,6 +1471,10 @@ def _parse_in_process(
                     security_scope="segmented" if dimensions else "unspecified",
                 )
             )
+            fact_digests[fact.objectIndex] = sha256_digest(facts[-1])
+        statement_structure = extract_statement_structure(
+            model, parser_input_hash=actual_source_hash, fact_digests=fact_digests
+        )
         model_manager, manager = manager, None
         _close_parser_models(controller, model_manager)
         return ArelleParseReportV1(
@@ -1454,6 +1484,7 @@ def _parse_in_process(
             validation_profile=profile,
             validation_profile_digest=profile.digest(),
             facts=tuple(facts),
+            statement_structure=statement_structure,
             findings=findings,
             finding_codes=tuple(sorted({item.code for item in findings})),
             validation_engines=validation_engines,

@@ -17,12 +17,9 @@ from importlib.metadata import version
 from typing import Literal
 
 from pydantic import (
-    AwareDatetime,
     BaseModel,
     ConfigDict,
-    Field,
     ValidationError,
-    model_validator,
 )
 
 from .arelle_parser import (
@@ -113,13 +110,13 @@ from .original_preparation import (
     OriginalValidationRequestV1,
     OriginalValidationRuntimeV1,
     StatementOriginalPreparationRequestV1,
+    StatementRuntimeSelectionV1,
 )
 from .original_issuer import OriginalOperatingSourceV1, evaluate_original_issuer
 from .public_acquisition import read_public_source_acquisition
 from .sec_capture import (
     RetainedSecSourceAdapter,
     SecCaptureScopeV1,
-    SecResponseReceiptV1,
 )
 from .sec_taxonomy_namespace import package_us_gaap_namespace
 from .sec_submissions import SecRecentFilingsV1, SecSubmissionsV1
@@ -290,38 +287,6 @@ class _OriginalPackage:
     dts_filenames: tuple[str, ...]
     archive_filename: str
     inline_documents: tuple[str, ...] = ()
-
-
-class StatementRuntimeSelectionV1(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    protocol: Literal["statement-runtime-selection-v1"] = (
-        "statement-runtime-selection-v1"
-    )
-    cik: str = Field(pattern=r"^[0-9]{10}$")
-    filing: AnnualFilingV1
-    cutoff_at: AwareDatetime
-    source_revision: str = Field(pattern=r"^[0-9a-f]{40}$")
-    us_gaap_namespace: str | None
-    runtime: OriginalValidationRuntimeV1 | None
-    responses: tuple[SecResponseReceiptV1, ...]
-    issue_codes: tuple[str, ...] = ()
-    retryable: bool = False
-
-    @model_validator(mode="after")
-    def resolved_or_refused(self) -> StatementRuntimeSelectionV1:
-        if bool(self.issue_codes) == (self.runtime is not None) or (
-            self.runtime is not None
-            and (self.us_gaap_namespace is None or self.retryable)
-        ):
-            raise ValueError(
-                "runtime selection must resolve or retain a classified refusal"
-            )
-        return self
-
-    @property
-    def artifact_id(self) -> str:
-        return "statement-runtime-selection-v1:" + sha256_digest(self)
 
 
 @dataclass(frozen=True)

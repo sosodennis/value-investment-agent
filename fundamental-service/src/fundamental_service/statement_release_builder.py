@@ -289,6 +289,15 @@ def build_statement_release(
             )
         )
         primary_scope = primary_statement_scope_evidence(validation.original, "revenue")
+        if (
+            primary_scope is not None
+            and primary_scope.category is not None
+            and primary_scope.category != "selected"
+        ):
+            raise DataReleaseError(
+                "STATEMENT_PRIMARY_SCOPE_UNRESOLVED",
+                "; ".join(primary_scope.reason_codes),
+            )
         if primary_scope is None:
             raise DataReleaseError(
                 "STATEMENT_ORIGINAL_SCOPE_UNREVIEWED",
