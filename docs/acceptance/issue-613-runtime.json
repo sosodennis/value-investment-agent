@@ -1,0 +1,188 @@
+{
+  "schema_version": 2,
+  "acceptance_scope": "fundamental-service",
+  "acceptance_profile": "statement-equity-reconciliation-v1",
+  "issue": 613,
+  "status": "WIP",
+  "branch": "codex/issue-613-equity-reconciliation",
+  "commit": "a4ea590262d79e1e4f633a6211ad5c7aafd3521c",
+  "sec_identity_required": true,
+  "runtime": {
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-613-equity-reconciliation/value-investment-agent",
+    "fundamental": {
+      "compose_project": "value-investment-agent-613-equity-reconciliation",
+      "compose_files": [
+        "compose/verification/docker-compose.issue280-operations.yml",
+        "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+        "compose/verification/docker-compose.parser-actions.yml",
+        "/Users/denniswong/.codex/issue-evidence/613/runtime/overlay.yml"
+      ],
+      "env_file": "/Users/denniswong/.codex/issue-evidence/613/runtime/compose.env",
+      "env_file_sha256": "cb0531f0915f7238f0c82051752a0198b5ed612a7c62750bf746ae7de7e99573",
+      "env_files": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/613/runtime/compose.env",
+          "sha256": "cb0531f0915f7238f0c82051752a0198b5ed612a7c62750bf746ae7de7e99573"
+        }
+      ],
+      "service": "fundamental-service",
+      "url": "http://127.0.0.1:26112",
+      "container_port": 8080,
+      "published_host": "127.0.0.1",
+      "published_port": 26112,
+      "image_id": "sha256:c1a834de94bf8ba3d5f141ac185baa7d8984f7b8682887e4b3e002ebc0987965",
+      "source": {
+        "repository_path": "fundamental-service/src/fundamental_service",
+        "container_path": "/app/src/fundamental_service",
+        "sha256": "3d370bd451295b6bf2162c75c52213d8ccfa560b044a210b68a0ad70f5f7c6bb",
+        "file_count": 273
+      },
+      "runtime_pins": {
+        "python": "3.12.16",
+        "arelle-release": "2.47.4",
+        "pydantic": "2.14.2"
+      },
+      "dependencies": [
+        {
+          "service": "fundamental-postgres",
+          "published_host": "127.0.0.1",
+          "published_port": 26113,
+          "container_port": 5432
+        }
+      ],
+      "networks": [
+        "value-investment-agent-613-equity-reconciliation_default"
+      ],
+      "volumes": [
+        "value-investment-agent-613-equity-reconciliation_fundamental-postgres-data",
+        "value-investment-agent-613-equity-reconciliation_fundamental-service-data",
+        "value-investment-agent-613-equity-reconciliation_fundamental-parser-scratch"
+      ],
+      "resource_ownership": {
+        "networks": {},
+        "volumes": {}
+      }
+    }
+  },
+  "readiness": {
+    "status": "ready",
+    "contract_version": "internal.v1",
+    "capabilities": {
+      "identity_resolution_configured": true
+    }
+  },
+  "checks": [
+    {
+      "name": "apple_microsoft_controls",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "architecture",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "deterministic_repeat",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "diff",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "downstream_contract",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "equity_scope_and_refusals",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "format",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "full_service_suite",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "historical_replay",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "immutable_historical_evidence",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "immutable_read",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "mapping_and_machine_authority",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "original_decimal_oracle",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "release_canary",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "review",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "ruff",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "seen_publications",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "service_acceptance",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "source_identity",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "strict_validation",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "types",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    },
+    {
+      "name": "unseen_issuer_holdout",
+      "status": "not_run",
+      "command": "Pending exact source-bound equity acceptance"
+    }
+  ],
+  "blockers": [],
+  "next_step": "Run installed candidate publications and source oracle comparison; qualify affected historical execution and complete final review/checks before VERIFIED."
+}
