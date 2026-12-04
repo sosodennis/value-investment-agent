@@ -17,11 +17,11 @@
         "/tmp/issue602/runtime/overlay.yml"
       ],
       "env_file": "/tmp/issue602/runtime/compose.env",
-      "env_file_sha256": "9c192714fc9b96f1055c8737817bd9422f97411c0dfe00bd7ffd941f70b9c7f9",
+      "env_file_sha256": "8f3820f3303273d8ae8743dd9db665b418dad7022f330cd4f1dc6775729535b1",
       "env_files": [
         {
           "path": "/tmp/issue602/runtime/compose.env",
-          "sha256": "9c192714fc9b96f1055c8737817bd9422f97411c0dfe00bd7ffd941f70b9c7f9"
+          "sha256": "8f3820f3303273d8ae8743dd9db665b418dad7022f330cd4f1dc6775729535b1"
         }
       ],
       "service": "fundamental-service",
