@@ -120,7 +120,9 @@ Check a saved Service result against every frozen identity and amount:
 ```sh
 uv run --frozen --project fundamental-service python \
   fundamental-service/scripts/verify_operating_peer_comparison.py \
-  --result /path/to/peer-result.json --output /path/to/new-oracle.json
+  --result /path/to/peer-result.json \
+  --freeze fundamental-service/tests/fixtures/peer-comparison/issue504-source-freeze.json \
+  --output /path/to/new-oracle.json
 ```
 
 The oracle rejects required errors, missing issuers and same-count identity or
