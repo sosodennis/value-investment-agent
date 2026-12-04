@@ -392,6 +392,8 @@ def validate_manifest(
 ) -> list[str]:
     errors: list[str] = []
     service_only = manifest.get("schema_version") == 2
+    if manifest.get("issue") == 602 and not service_only:
+        errors.append("issue 602 requires acceptance schema_version=2")
     if manifest.get("schema_version") not in {1, 2}:
         errors.append("schema_version must be 1 or 2")
     if service_only and manifest.get("acceptance_scope") != "fundamental-service":
