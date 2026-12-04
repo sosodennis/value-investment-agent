@@ -5,7 +5,7 @@
   "issue": 602,
   "status": "BLOCKED",
   "branch": "codex/issue-602-automatic-admission",
-  "commit": "e111c99b295ca58a9b4e5acb5e5560c579171a73",
+  "commit": "532c46fae6aecf3dddc0d6cde47040f9c0b34c47",
   "sec_identity_required": true,
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-602-automatic-admission/value-investment-agent",
