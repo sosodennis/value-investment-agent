@@ -44,3 +44,31 @@ describe('annual statement artifact boundary', () => {
         expect(() => parseAnnualStatements(raw)).toThrow(TypeError);
     });
 });
+
+it('accepts v2 source policy and preserves explicit refusal evidence', () => {
+    const raw = fixture();
+    Reflect.set(raw.statements.profile, 'profile_id', 'us-gaap-nonfinancial-annual-v2');
+    Reflect.set(raw.statements.profile, 'reconciliation_policy', 'source-equity-partition-reported-decimals-v2');
+    const check = raw.statements.reconciliations[0];
+    if (!check) throw new Error('Expected reconciliation fixture');
+    const evidence = {
+        status: 'refused',
+        policy_version: 'source-equity-partition-v1',
+        source: {
+            issuer_id: raw.statements.scope.issuer_id,
+            accession_number: '0000000001-24-000001',
+            source_url: 'https://www.sec.gov/Archives/example',
+            raw_content_hash: 'a'.repeat(64), parser_input_hash: 'b'.repeat(64),
+            parser_report_digest: 'c'.repeat(64), instant: '2023-09-30',
+            cutoff_at: raw.statements.cutoff_at, available_at: raw.statements.cutoff_at,
+            structure_digest: null, surface_digest: null,
+        },
+        issue_codes: ['STATEMENT_EQUITY_COMPONENT_MISSING'],
+        witness_digests: [],
+    };
+    Reflect.set(check, 'equity_evidence', evidence);
+    Reflect.set(check, 'policy_version', 'source-equity-partition-reported-decimals-v2');
+    expect(parseAnnualStatements(raw).statements.reconciliations[0]?.equity_evidence).toEqual(evidence);
+    Reflect.set(raw.statements.profile, 'reconciliation_policy', 'reported-decimals-half-unit-sum-v1');
+    expect(() => parseAnnualStatements(raw)).toThrow(/mismatched statement profile policy/);
+});

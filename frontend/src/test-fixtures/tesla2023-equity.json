@@ -1,0 +1,324 @@
+{
+  "absent_reported_scopes": [
+    "parent_temporary"
+  ],
+  "amount_column": 4,
+  "component_census_digest": "37757ee338f14db63c1cf82fd713eb77673787db81cecb5920e45504bc5290ec",
+  "components": [
+    {
+      "observation_digest": "dfcd8b4f013fb76fd021e3fc7408544295ec3a421ecf828484b092a5d6a126eb",
+      "scopes": [
+        "nci_temporary"
+      ]
+    },
+    {
+      "observation_digest": "20bc08e7aba114b1ccc33212bf70204dc8065b231d717a76028d90456109f736",
+      "scopes": [
+        "liabilities"
+      ]
+    },
+    {
+      "observation_digest": "8e794c072e11ffeff1022602f28a041a8e38ede3c78047cf73483f0235ed6f4e",
+      "scopes": [
+        "nci_permanent"
+      ]
+    },
+    {
+      "observation_digest": "fd1b9e15f8ac97dc7d018223344b4bfa27d1950ef989c92622be022aa64957b3",
+      "scopes": [
+        "parent_permanent"
+      ]
+    }
+  ],
+  "corroborations": [
+    {
+      "check_id": "reported_equity_subtotal",
+      "terms": [
+        [
+          "54ba0ba0527f44f3ef3cdc8e18e458a8af9ad497531ffe2a62c06bdfd23d5479",
+          1
+        ],
+        [
+          "8e794c072e11ffeff1022602f28a041a8e38ede3c78047cf73483f0235ed6f4e",
+          -1
+        ],
+        [
+          "fd1b9e15f8ac97dc7d018223344b4bfa27d1950ef989c92622be022aa64957b3",
+          -1
+        ]
+      ]
+    },
+    {
+      "check_id": "reported_equity_subtotal",
+      "terms": [
+        [
+          "8ddaf2eacd84cca53fe14c01520280fedcd71eee57bc079a5e85aa7b884e6a3c",
+          1
+        ],
+        [
+          "dfcd8b4f013fb76fd021e3fc7408544295ec3a421ecf828484b092a5d6a126eb",
+          -1
+        ]
+      ]
+    }
+  ],
+  "covered_row_digests": [
+    "83a5364d8508413c01d8e411325ef69cd932c491b30dbf09b74cde57a4034c81",
+    "1e880f215cde18589505dd0d8ec6389390959ada69312d2dcaec6af48184bd41",
+    "f29e1e54d17386b0d075b8a6160c76fe4c0a4a5733db435e75770eca657c418d",
+    "892619d0d48f74600385d0204b004023fc47c9fdb74df0948cab0d0608065dd6",
+    "fd3b5c8bed3d60b9c972e8c35d051f9bcf0d10531214d39436614760c4acda04",
+    "7e41195256a540300c9132ff18d606f5a00048beff1351a34c1c8be8f664edd8",
+    "34ba516c0c411703349e41b13f0f8ca673e6c81772e11e4910f350dc570a3cc5",
+    "3d27176fb4800cd4f8c97805e9dd9b8f34dcd92257ad989577744cd87738457c",
+    "83b48ce91facca7db7a0eef59f9b6163f3191e8b362ae6e2523935a0a53fd2ba",
+    "87ae87573f9148f0567aae7061053b5c852974d27b76cff53dad96e5665bfd55",
+    "8e079bd99ee48b3fc5d87eeac794cba2ce1fb3bee8ee12f5a1b7e91af401424c",
+    "337df3728bc2f6e09a3466cfc1ee05921fded5627bf6b698caed2b2a79fc5535",
+    "7998edadbbff791e8b2fde0de1558f18ff8b78389229e68266e526df7298da5f",
+    "3467afbb344532048da53168df81b7e9d15213c492df7c46aa86175eabae5109",
+    "37158ecb0ae11c2989843e7c1db93abd7236cd92f64c6aa37ae3a0d46460d4eb",
+    "e74b6bd98528e1eb201040a37ebcc7b74958bfafce9cb5e4322ebbc40b04eb09",
+    "e95af1b6bc4d183f5450cb7d384c2565667a76d0188087a340065db6e487eb65",
+    "5fd930b147d580127c59ac2bc0a675822b68ff832a0ee4afe15d8b090eb26022",
+    "65b375a49c3004991bcd6f52ee11a7ef3e3fe74a9ff51741884e3c32eff2cfad",
+    "89bdc7e19bcdb81b74802a538d25221deaad33525394b35df683d3fb12bb39e9",
+    "db4659e20b37319a6f72330eab5d321423c05f8a582a03b0991a93c2590b690b",
+    "6df6ddb66982c2e904b65b3181935f4f5e5c2ffcff406a0ece2baffba51a5f9f",
+    "facbe818a866d075f7883161ec152563ea19d0bedd681a944ba36c300f77b4fb"
+  ],
+  "document_name": "tsla-20231231.htm",
+  "excluded_nil_disclosures": [
+    "7676ca3aa37c08cbf9c3d7b21d90d217a5368847b2aa30647a4ce684bf2c62b7"
+  ],
+  "observations": [
+    {
+      "concept": "us-gaap:Liabilities",
+      "context_id": "c-5",
+      "decimals": "-6",
+      "document_hashes": [
+        "7118ce954b12dd5f43597f3939f0be4500b23f37086b2bd845653d9fb308f7ed"
+      ],
+      "element_paths": [
+        "/*/*[2]/*[728]/*/*[31]/*[2]/*/ix:nonFraction"
+      ],
+      "instant": "2023-12-31",
+      "namespace": "http://fasb.org/us-gaap/2023",
+      "observation_digest": "20bc08e7aba114b1ccc33212bf70204dc8065b231d717a76028d90456109f736",
+      "unit": "iso4217:USD",
+      "value": "43009000000"
+    },
+    {
+      "concept": "us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+      "context_id": "c-5",
+      "decimals": "-6",
+      "document_hashes": [
+        "7118ce954b12dd5f43597f3939f0be4500b23f37086b2bd845653d9fb308f7ed"
+      ],
+      "element_paths": [
+        "/*/*[2]/*[755]/*/*[30]/*[34]/*/ix:nonFraction"
+      ],
+      "instant": "2023-12-31",
+      "namespace": "http://fasb.org/us-gaap/2023",
+      "observation_digest": "54ba0ba0527f44f3ef3cdc8e18e458a8af9ad497531ffe2a62c06bdfd23d5479",
+      "unit": "iso4217:USD",
+      "value": "63367000000"
+    },
+    {
+      "concept": "us-gaap:TemporaryEquityCarryingAmountIncludingPortionAttributableToNoncontrollingInterests",
+      "context_id": "c-5",
+      "decimals": "-6",
+      "document_hashes": [
+        "7118ce954b12dd5f43597f3939f0be4500b23f37086b2bd845653d9fb308f7ed"
+      ],
+      "element_paths": [
+        "/*/*[2]/*[755]/*/*[30]/*[3]/*/ix:nonFraction"
+      ],
+      "instant": "2023-12-31",
+      "namespace": "http://fasb.org/us-gaap/2023",
+      "observation_digest": "8ddaf2eacd84cca53fe14c01520280fedcd71eee57bc079a5e85aa7b884e6a3c",
+      "unit": "iso4217:USD",
+      "value": "242000000"
+    },
+    {
+      "concept": "us-gaap:MinorityInterest",
+      "context_id": "c-5",
+      "decimals": "-6",
+      "document_hashes": [
+        "7118ce954b12dd5f43597f3939f0be4500b23f37086b2bd845653d9fb308f7ed"
+      ],
+      "element_paths": [
+        "/*/*[2]/*[728]/*/*[42]/*[2]/*/ix:nonFraction"
+      ],
+      "instant": "2023-12-31",
+      "namespace": "http://fasb.org/us-gaap/2023",
+      "observation_digest": "8e794c072e11ffeff1022602f28a041a8e38ede3c78047cf73483f0235ed6f4e",
+      "unit": "iso4217:USD",
+      "value": "733000000"
+    },
+    {
+      "concept": "us-gaap:RedeemableNoncontrollingInterestEquityCarryingAmount",
+      "context_id": "c-5",
+      "decimals": "-6",
+      "document_hashes": [
+        "7118ce954b12dd5f43597f3939f0be4500b23f37086b2bd845653d9fb308f7ed"
+      ],
+      "element_paths": [
+        "/*/*[2]/*[728]/*/*[33]/*[2]/*/ix:nonFraction"
+      ],
+      "instant": "2023-12-31",
+      "namespace": "http://fasb.org/us-gaap/2023",
+      "observation_digest": "dfcd8b4f013fb76fd021e3fc7408544295ec3a421ecf828484b092a5d6a126eb",
+      "unit": "iso4217:USD",
+      "value": "242000000"
+    },
+    {
+      "concept": "us-gaap:LiabilitiesAndStockholdersEquity",
+      "context_id": "c-5",
+      "decimals": "-6",
+      "document_hashes": [
+        "7118ce954b12dd5f43597f3939f0be4500b23f37086b2bd845653d9fb308f7ed"
+      ],
+      "element_paths": [
+        "/*/*[2]/*[728]/*/*[43]/*[3]/*/ix:nonFraction"
+      ],
+      "instant": "2023-12-31",
+      "namespace": "http://fasb.org/us-gaap/2023",
+      "observation_digest": "e9ef731becb3b1cc982c03158a62f48e98ada7113248489910ef84c252b775a9",
+      "unit": "iso4217:USD",
+      "value": "106618000000"
+    },
+    {
+      "concept": "us-gaap:Assets",
+      "context_id": "c-5",
+      "decimals": "-6",
+      "document_hashes": [
+        "7118ce954b12dd5f43597f3939f0be4500b23f37086b2bd845653d9fb308f7ed"
+      ],
+      "element_paths": [
+        "/*/*[2]/*[728]/*/*[20]/*[3]/*/ix:nonFraction"
+      ],
+      "instant": "2023-12-31",
+      "namespace": "http://fasb.org/us-gaap/2023",
+      "observation_digest": "f4b46afede25ee7e5ea481335f6582a4c945965975bd6683e6bbdf2c4fd4b8e5",
+      "unit": "iso4217:USD",
+      "value": "106618000000"
+    },
+    {
+      "concept": "us-gaap:StockholdersEquity",
+      "context_id": "c-5",
+      "decimals": "-6",
+      "document_hashes": [
+        "7118ce954b12dd5f43597f3939f0be4500b23f37086b2bd845653d9fb308f7ed"
+      ],
+      "element_paths": [
+        "/*/*[2]/*[728]/*/*[41]/*[2]/*/ix:nonFraction"
+      ],
+      "instant": "2023-12-31",
+      "namespace": "http://fasb.org/us-gaap/2023",
+      "observation_digest": "fd1b9e15f8ac97dc7d018223344b4bfa27d1950ef989c92622be022aa64957b3",
+      "unit": "iso4217:USD",
+      "value": "62634000000"
+    }
+  ],
+  "parent_equity_definition": "parent-excluding-nci-and-temporary-equity",
+  "policy_version": "source-equity-partition-v1",
+  "relationship_digests": [
+    "034549f328f8349959aae07ee991a47e2409859362e100fe6d2ed70791666f92",
+    "06e8708e51111d1bbd92fc9679c623dc57865c77bdf608fe5c8e3a3654a63637",
+    "110b1ecd7f945fefcb166a33d140666354f5e4d2c5e718b8c9ea96ceadc058fc",
+    "121c7dbd14acc7e3c8d47658e060beea77913d879a8c8ce52fef836ccbf37574",
+    "18e169ead5c8fa6443f738afda41a0dde4934f445cd1cabade51bf01bc2de9d7",
+    "1943ce2cda7a94034c732c0dffc599e152a76bf2ce61b30fbf0413dbee7a2528",
+    "2393aca4f797ed11c128af3d267abe3f4f447bd4057c388af5e373642f2938cf",
+    "24b45f84c7ccd47d491bfcab9e02f76694c9d2c8ff113745a632ef8a4a819220",
+    "27dc1af0595271d1cc6d4ac6c3f359584c77c5d2de98c0d3fb70e53817cc604a",
+    "2a82b55987778758c19a29f559e126f0718a56dd750baf482da87906438f2f36",
+    "32f86afb86c0834b7e69a7afb50c5f1fc3d3d36ad5317dacc580841557f37f09",
+    "347ef74369fdd7a45777faa1316f3953eac7579b92158b3dafa8c51364bbf9d0",
+    "39bccfeacc1aebd64e51ff73af5f0572c65622b4d8135c9a18769c21b60bed4d",
+    "3a0ce3293003b05cc5445476d939cb70264f5c0409cba66aa61a12f7ae239583",
+    "3f4c8471831dde9f1ad88e39d9ed8323765b07bfd08583062d002adb1c8b5e1f",
+    "401a38c572d7632ed23d9cb81e6259070d1849fd064069ab096d7c89ae2972bf",
+    "444bb6dbaab5fef17e69e0cc8d342161de82f80a7217aecde4573b3502d84b91",
+    "46575bb534abd2b6228b4acb40bc2a49110ced9085aaed73bb0221b2f98d0492",
+    "4982f66c05fd3fce5e769d264029f8363dbb3614bdccb4139e5790eda0a471ac",
+    "4bf6f702c4e3cfe6241ac477f8c2452d7bd4586f263b8310209cf9c7063e5ae8",
+    "4c2221b27221e9b0b8d1910785f6a329100e8f70118f56535084b85cf2e51836",
+    "4daf94e5a4039dc655148c765972a7c5619d424240524e53e079ccf12d88e81d",
+    "50a6f2648f517057749cb0d10359ae122de836b17aeebfa82176c585d7dcf85f",
+    "52e21b2361bc8be92fd1087de3c014df5d33c4871d1bc61c63609962b56357f5",
+    "58984354947fc19c799bfda3647dd04ca9d3bf2452136e3ba3140dd76936fa10",
+    "5a79bd24f1e50b23ab7b590248493b0381e3f2e5f11399d78858142da4175c57",
+    "5a8dacf0a913c511cd7ce5cd72e3c93723cecdd4ea7baf3ae147fbb3c5a2a2c4",
+    "5b88bac1b79d2f718274b8fd8d4566865cc163e5ab9de04dbd96f345fb066279",
+    "5be36b939b003964f2b92f53ddf53f154a5c70ee1be4e605882d3766e1c8fa56",
+    "5f9aef3f86e3c832260974ce30f98fd117c073d6e254d2724749d09c231b4ecb",
+    "60aa4524bc89546aefa60eab258aa0428898458cd228b1d348bc48c7f0904f2a",
+    "60dfdd19ef5b8d375d2d6587d8820f20f653254b9dbe400c643dcda57c6ec7bc",
+    "65c3b0610b67eeeadeefc673dc3d5c05eb4c7cc5e567b140d19155b99430dfbd",
+    "669d2a567cb8fdcbbaebc013ffe1c97ae0ebf5f670598bf70f8dc506bd44b061",
+    "6b33e21d7e9a4eac1b95920549f66780f3702bf11b60463d63467968d14719ea",
+    "6b73af1cb800233a4c5aea142344920b2382071c89bffeac76f1f03054bcee55",
+    "6fbc8c0205318a1794b488fd2249bd5b8decfa5fd1ca72c91d2b8e82a26ab514",
+    "7066b4029fceb28f29d19f7f2f0fdd637996f7d504b82ddddb501a69eae7b876",
+    "72da520b2180d63d3e5903cceb3bc72f9585ed75f9889de63ae8bac2d98ea9f9",
+    "7998c26f0a4e672290074cf247eca8dd4b132b0ba00ab316962905880ed85aa2",
+    "8111382f0719359defd80d4c234ec28e9dc75e2c1340ccb0736a4a6b1cb87395",
+    "83b8e936d8f1eeaaff723950402ad3e2b35e26df568b7b1214a18874d40eec8e",
+    "894991a78292b359ee376d3aee9789810a53560ee6355f66838ca47b5955f5cf",
+    "8991c309b480bcc32170e3ae4d09a85309bde5f265c10b71268c872f077a9693",
+    "8a53211504cd8e9526ea38472b549d68132c3dc127adb8f10bf31f4a6b2e813c",
+    "8d4c5f6ac459338a9adb4ab59506a485b051f2b63c02154240368fb0617aa0f6",
+    "8e1b80e55d0d11fd82e0731943c23e19cba11eb5dd4dfaa14fdb68926b7d2836",
+    "974b38fbb25314896c7b16462bf464436c123e46007056fdde1b5864d98dd357",
+    "9a9b2e0aa9305bbe1099b2e1429ea12006fd67a2dca3cdbd16a503572e414396",
+    "9c68c97f5e35b20f89d4f6b671bb6d1ad40e8605151c8ec9f7445d8db3f31d57",
+    "a0f6171947c081d2e7ddde425e16b350c9b709a0628b053e2ffb4f904de19f36",
+    "a2fee63022b5086d3e95b36ff38daf6137f5149c9d2ed446d6a723c58a6b8cec",
+    "a44d5d0aa61f6cdd5fe7aab42498a242df7ff5218906038b99b35739ef9a6e1a",
+    "a84918006f99a9f0b068b5568b5f43119101336ca7f41bfee99a43b9f8820aa9",
+    "abc58bdf7ed771bf56ea900c5aa6ebb8f610a8bee12120eb83972e0a22c79d64",
+    "ac2c602d8d34a81c13c7505bd2e8c85e28ee8639db72a7a4d12c3ec8da33fc43",
+    "b0a06ed5c8b1f22a2b50219d6bbb12cedabf779e6e7aa8603b16f224a404541a",
+    "b2705d5de1f91a9c4a40a1f28562caecde3c5e1eb8de5cf8011a040f5bf1ec4f",
+    "ba3ed8eb7bc9780b0f727da10e7943b75a42a30916d8faa1ef6a81783d32071e",
+    "bee5a8cc7608a563b4271916df3b35ef667a357b4810e30f0627a53f23084ef9",
+    "c131c196202e25180c2cde06cdf998253ea0307be35e476adec7cb6bdc014216",
+    "c84eb63abf24ac7becdb14dc381fada9015a11a40a8a22719c6986ef66be6b1f",
+    "cc1bc957f157b0feb6d4ec0bec5e281ec8082d8acd23e182d90ca55c75f259df",
+    "cf01d3a7387d9cc495826d03c6d006f65b5c4f3c1526d163e3bbb38c0e28622d",
+    "d13a8efcc563b27aaca877610937632535a8c30dba0cfd25d595f3c5653523df",
+    "d2c7eb54da88105eead440ffcff3ed44369e4c359b03d626d75ea62a8e71b537",
+    "d2e14de6f9c14d3cef55f970c6f2a0d2976ea89f804465ee5ddf830d8179c7fd",
+    "d4e79d317181e238feeef5c399a88b8428bb9828af3f30ec735331edd690953c",
+    "d5b5d047261b80051df1e3f3b1914fd4b34ee220fb847f363bc1e899aa3bb624",
+    "dd672061a790a210fb757531af062b07f56daf2506a4784f9bbcf32743785e2b",
+    "df14bec5abe78af627c376a0908ae83632511c3352cfb7597b180ac42b182083",
+    "eacad38672124b4e019fe698b1748fddb1a69bd58ce24157a4fb984e792adee0",
+    "ebff0407bdd27e6a4fe3ab6ad3e1833a459f320a0584a73d096e8e7ca4037b9a",
+    "f191f8c8337a4bd3bb8cc8c8a569d06c036a951b02096d9670fd77925405df0d",
+    "f1932886d5955a584af50a1e0502e33b5e4bbe2773e19e8c75edb5041d728666",
+    "f96322a23dbbcff5f168ef0358560d26a137e3b6b3109a4aa20902347c65a188",
+    "fb485f0888e4a23d4f191f63d0b65355ad7851ec31ecc1a1cbb316d1962c0967",
+    "fde4334bb02116131cae8ce55ec92d6cb12a67c7c43065109d60998e121f8bd4",
+    "ff59f1c7bc3127b71879c759c9477a4c56901000c512e2ffd648d9a6a37f81e9",
+    "ffc90abc822340b37e0c57f2569d8061a884ae5de509f62ec1e506e592511f62"
+  ],
+  "role_uri": "http://www.tesla.com/role/ConsolidatedBalanceSheets",
+  "source": {
+    "accession_number": "0001628280-24-002390",
+    "available_at": "2024-01-27T02:00:20Z",
+    "cutoff_at": "2024-11-02T00:00:00Z",
+    "instant": "2023-12-31",
+    "issuer_id": "0001318605",
+    "parser_input_hash": "7118ce954b12dd5f43597f3939f0be4500b23f37086b2bd845653d9fb308f7ed",
+    "parser_report_digest": "f2466b9c4394f0cec4c442773034d9b10a5de8febc8dda03e8ee55736a34d09c",
+    "raw_content_hash": "774552de0faf966a81f6f15a45b5757486c2fa986b06b352b6900055d69c69dc",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm",
+    "structure_digest": "37dd8a19da0fc682a4fd9042b808306413434692b5ed4f68a85e85bd6485a40c",
+    "surface_digest": "1bb32c1aad90701e2503eb2de4abde2400a6fec5d82405b706317ea4c0550e28"
+  },
+  "status": "proved",
+  "table_path": "/*/*[2]/*[728]/*"
+}
