@@ -24,6 +24,7 @@ from fundamental_service.arelle_parser import (
     _missing_dqc_error,
     _parser_slot,
     _unlogged_model_error_findings,
+    _validation_plugin_root,
     fact_semantic_digest,
     parse_filing_offline,
 )
@@ -31,6 +32,66 @@ from fundamental_service.contracts import SourceRole
 from fundamental_service.regulatory_validation import require_sec_validation_evidence
 from fundamental_service.sec_integrity import assess_filing_response
 from fundamental_service.snapshots import CapturedSource
+
+
+@pytest.mark.parametrize("missing_dependency", (False, True))
+def test_validation_plugin_loads_declared_sibling_dependency(
+    tmp_path, monkeypatch, missing_dependency
+):
+    from arelle.CntlrCmdLine import CntlrCmdLine
+
+    edgar = tmp_path / "EDGAR"
+    edgar.mkdir()
+    xule = tmp_path / "xule-package"
+    (xule / "xule").mkdir(parents=True)
+    (xule / "validate").mkdir()
+    (xule / "validate" / "DQC.py").write_text("")
+    (xule / "xule" / "__init__.py").write_text(
+        "def dependency():\n"
+        "    from semanticHash import witness\n"
+        "    return witness()\n"
+        "__pluginInfo__ = {'name': 'dependency-test-xule', "
+        "'import': 'semanticHash', 'Test.PinnedDependency': dependency}\n"
+    )
+    (xule / "semanticHash.py").write_text(
+        "def witness():\n"
+        "    return 'pinned sibling loaded'\n"
+        "__pluginInfo__ = {'name': 'dependency-test-semantic-hash'}\n"
+    )
+    ruleset = tmp_path / "ruleset.zip"
+    ruleset.write_bytes(b"synthetic ruleset identity")
+    profile = ArelleValidationProfileV1(
+        profile_id="declared-plugin-dependency-test",
+        edgar_plugin_dir=edgar,
+        xule_plugin_dir=xule,
+        dqc_ruleset_path=ruleset,
+        edgar_plugin_sha256=_directory_hash(edgar),
+        xule_plugin_sha256=_directory_hash(xule),
+        dqc_ruleset_sha256=hashlib.sha256(ruleset.read_bytes()).hexdigest(),
+    )
+    if missing_dependency:
+        (xule / "semanticHash.py").unlink()
+        with pytest.raises(ArelleParserError) as error:
+            _validation_plugin_root(profile)
+        assert error.value.code == "DQC_PLUGIN_UNAVAILABLE"
+        return
+    for module in ("xule", "semanticHash"):
+        monkeypatch.delitem(sys.modules, module, raising=False)
+    import_paths = tuple(sys.path)
+    controller = CntlrCmdLine(disable_persistent_config=True)
+    try:
+        controller._pluginManager._pluginBase = (
+            str(_validation_plugin_root(profile)) + os.sep
+        )
+        assert controller._pluginManager.addPluginModule("xule") is not None
+        hooks = tuple(controller.plugins.hooks("Test.PinnedDependency"))
+        assert len(hooks) == 1
+        assert hooks[0]() == "pinned sibling loaded"
+        assert tuple(sys.path) == import_paths
+    finally:
+        controller.close()
+        for module in ("xule", "semanticHash"):
+            sys.modules.pop(module, None)
 
 
 def _configured_sec_profile() -> tuple[ArelleValidationProfileV1, Path]:
