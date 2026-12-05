@@ -62,6 +62,8 @@ Verify the action's observable state change before checking the resulting layout
 
 If the contract also promises no repeated source or parser work, test that claim separately. Keep the same inputs, versions, and runtime configuration, deny or count the provider and parser entrypoints, then compare the response and retained data. Identical output proves convergence, not absence of recomputation. If configuration changes to enable reuse, establish a new cold run and repeat under that configuration. Keep both attempts under their actual runtime identities.
 
+Before trusting zero calls, exercise a bounded cold-path control that must reach each guarded operation. Confirm that the exact helper used for the repeat or saved read counts or rejects that call, including through imported aliases or alternate bindings used by the caller. A patched definition alone may leave those bindings untouched. The control can stop at the guard without completing acquisition or parsing. Keep it separate from the repeat result. If it exposes a missed call, repair the guard and rerun the affected check before claiming no recomputation.
+
 ## Measure the complete path before increasing a limit
 
 **When:** A timeout, payload cap, or resource limit blocks an otherwise valid operation.

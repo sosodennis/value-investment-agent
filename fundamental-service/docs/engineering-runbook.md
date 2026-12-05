@@ -18,15 +18,19 @@ Test historical replay availability separately from ordinary saved reads and new
 
 ## Check periods and values with an independent oracle
 
-**When:** Financial values or their required disclosure identities disagree, or a mapping appears to fit several contexts.
+**When:** Financial values or their required disclosure identities disagree, a mapping appears to fit several contexts, or a new interpretation needs taxonomy-edition review.
 
 **Decide and act:** Inspect the original statement, units, sign, dimensions, true fiscal dates, and point-in-time availability. Distinguish a duration from an instant and a standalone quarter from year-to-date values. Derive the expected value using independent Decimal arithmetic from the original evidence, not the production helper being checked. Preserve missing inputs as missing and record source-bound exceptions at the owning accounting policy.
 
 When a required original witness differs from a selected later comparative, retain both disclosure identities. Review their periods, scope, units and definitions at the owning preparation or mapping boundary before recording a relationship. Preserve legitimate source selection and the fixed original expectation. Record unsupported relationships explicitly.
 
+When introducing or changing a taxonomy mapping, compare the complete official schema and documentation for the exact namespaces and supported editions before choosing its scope model. A concept can retain its local name while its definition adds or removes an inclusion qualifier. Keep independently varying qualifiers separate and preserve an unstated scope as unknown. Use the [canonical accounting contract](fundamental-enterprise-grade-target-state.md#10-xbrl-and-accounting-validation) for the required semantics; this review does not grant mapping or release approval.
+
 **Boundary:** Calendar labels do not establish a fiscal period. A valid numeric formula does not establish admissibility, source permission, or release eligibility. A real accounting exception needs its own evidence; it does not justify general HTML or CSS interpretation rules.
 
 **Verify:** Compare both the period identity and numeric value, including a normal control and the disputed case. When disclosure versions differ, check equal amounts with different source identities. Matching numbers cannot substitute for the required accession, context or original hash. Check the original and selected evidence separately, including any supported relationship. Link the original locations and the independent calculation. Preserve a failed mapping or release verdict until its owning gate passes.
+
+For an edition-dependent mapping, include a changed-definition case and an unchanged-definition control where available. Derive their expected qualifiers from the official definitions independently of the production mapping. Verify both the scope values and the relations they permit; equal reported amounts do not establish that the definitions stayed equivalent.
 
 When verifying source reproduction for a reconciled set of financial components, test a coordinated change that keeps every reconciliation equation balanced. Confirm that the owning preparation or release boundary rejects the changed evidence against the retained original, while the unchanged control passes and retained publications stay unchanged. A balance check alone cannot detect that substitution.
 
