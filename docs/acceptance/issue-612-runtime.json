@@ -3,7 +3,7 @@
   "acceptance_scope": "fundamental-service",
   "acceptance_profile": "statement-cash-reconciliation-v1",
   "issue": 612,
-  "status": "WIP",
+  "status": "VERIFIED",
   "branch": "codex/issue-612-cash-basis",
   "commit": "7cd5ab2c8e3d0b26d0d084bd8f53dbbcfa8abb9d",
   "sec_identity_required": true,
@@ -146,8 +146,16 @@
     },
     {
       "name": "diff",
-      "status": "not_run",
-      "command": "Pending independent final review of committed WIP metadata and actual evidence."
+      "status": "pass",
+      "command": "Independent nonauthor final diff/originalacceptance review at implementation7cd5ab2c and final acceptance metadata",
+      "commit": "7cd5ab2c8e3d0b26d0d084bd8f53dbbcfa8abb9d",
+      "input_digest": "aacae1aa21e6c84eacc8f1836566aee33dfb083ff27b43b5ecd84c76daa229ef",
+      "output_digest": "9d8b3e93561b641b666f0ab5d3fe0a6d3c2e4eac3c9bf4795500dbf09fbf87c9",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/612/acceptance-descriptors/diff.json",
+        "sha256": "b7dba22c9cacc6dc6cbac0a926a051d5edd2d2f168b602e0eded3245fde57be9"
+      }
     },
     {
       "name": "downstream_contract",
@@ -307,8 +315,16 @@
     },
     {
       "name": "review",
-      "status": "not_run",
-      "command": "Pending independent final review of committed WIP metadata and actual evidence."
+      "status": "pass",
+      "command": "Independent nonauthor source/accounting/installed/holdout/readrepeatrestore/UI/replay/cost review with finding dispositions",
+      "commit": "7cd5ab2c8e3d0b26d0d084bd8f53dbbcfa8abb9d",
+      "input_digest": "0cc49a860a53e85d8b947eb0fbeb1e2f048e1cddb17efde7c2f681570f56fe86",
+      "output_digest": "d137539d334b077120eda81687ae50c7927a5533ca421fd329f542d636bece16",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/612/acceptance-descriptors/review.json",
+        "sha256": "ad065ac5b161bdbfcb5122058968102c0bad0c83fcb533eb8d02c3a597c08582"
+      }
     },
     {
       "name": "ruff",
@@ -389,8 +405,6 @@
       }
     }
   ],
-  "blockers": [
-    "Linked #628/#630/#631 remain open until final installed source-gate cohort, positive unseen issuer holdout, consumer and final review complete."
-  ],
-  "next_step": "Nonauthor acceptance review and final verified manifest approval before normal PR/main delivery."
+  "blockers": [],
+  "next_step": "Await final metadata review and final-head CI, then normal merge; confirm actual main bytes/CI/feature before issue closure and owned backup/cleanup."
 }
