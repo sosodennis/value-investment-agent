@@ -1,0 +1,3217 @@
+{
+  "contract_version": "fundamental.annual-statements.v1",
+  "data_release_manifest_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+  "statements": {
+    "contract_version": "fundamental.annual-statements.v1",
+    "statement_id": "2146160cd27ffafe890c2e7249938be3576a1d5ba0044cd85cc5d17ae91562d0",
+    "input_digest": "821953acebc358ed35e6de5465eea3ab2596cf47aa5aa770d9bf17ff19b9f539",
+    "scope": {
+      "issuer_id": "0000000001",
+      "security_id": null,
+      "security_scope": "issuer",
+      "entity_scope": "0000000001",
+      "currency": "USD",
+      "unit": "iso4217:USD",
+      "consolidation_scope": "consolidated"
+    },
+    "cutoff_at": "2026-03-01T00:00:00Z",
+    "profile": {
+      "profile_id": "us-gaap-nonfinancial-annual-v3",
+      "contract_version": "fundamental.annual-statements.v1",
+      "rows": [
+        {
+          "row_id": "revenue",
+          "statement": "income_statement",
+          "label": "Revenue",
+          "value_period_role": "duration",
+          "concepts": [
+            "us-gaap:Revenues",
+            "us-gaap:SalesRevenueNet",
+            "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "cost_of_revenue",
+          "statement": "income_statement",
+          "label": "Cost of revenue",
+          "value_period_role": "duration",
+          "concepts": [
+            "us-gaap:CostOfRevenue",
+            "us-gaap:CostOfGoodsAndServicesSold"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "gross_profit",
+          "statement": "income_statement",
+          "label": "Gross profit",
+          "value_period_role": "duration",
+          "concepts": [
+            "us-gaap:GrossProfit"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "operating_income",
+          "statement": "income_statement",
+          "label": "Operating income",
+          "value_period_role": "duration",
+          "concepts": [
+            "us-gaap:OperatingIncomeLoss"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "income_before_tax",
+          "statement": "income_statement",
+          "label": "Income before tax",
+          "value_period_role": "duration",
+          "concepts": [
+            "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+            "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "income_tax_expense",
+          "statement": "income_statement",
+          "label": "Income tax",
+          "value_period_role": "duration",
+          "concepts": [
+            "us-gaap:IncomeTaxExpenseBenefit"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "net_income",
+          "statement": "income_statement",
+          "label": "Net income",
+          "value_period_role": "duration",
+          "concepts": [
+            "us-gaap:NetIncomeLoss"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "cash_and_equivalents",
+          "statement": "balance_sheet",
+          "label": "Cash and equivalents",
+          "value_period_role": "period_end",
+          "concepts": [
+            "us-gaap:CashAndCashEquivalentsAtCarryingValue"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "operating_current_receivables",
+          "statement": "balance_sheet",
+          "label": "Accounts receivable",
+          "value_period_role": "period_end",
+          "concepts": [
+            "us-gaap:AccountsReceivableNetCurrent"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "inventory",
+          "statement": "balance_sheet",
+          "label": "Inventory",
+          "value_period_role": "period_end",
+          "concepts": [
+            "us-gaap:InventoryNet"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "current_assets",
+          "statement": "balance_sheet",
+          "label": "Current assets",
+          "value_period_role": "period_end",
+          "concepts": [
+            "us-gaap:AssetsCurrent"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "property_plant_and_equipment",
+          "statement": "balance_sheet",
+          "label": "Property, plant and equipment",
+          "value_period_role": "period_end",
+          "concepts": [
+            "us-gaap:PropertyPlantAndEquipmentNet"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "total_assets",
+          "statement": "balance_sheet",
+          "label": "Total assets",
+          "value_period_role": "period_end",
+          "concepts": [
+            "us-gaap:Assets"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "operating_current_payables",
+          "statement": "balance_sheet",
+          "label": "Accounts payable",
+          "value_period_role": "period_end",
+          "concepts": [
+            "us-gaap:AccountsPayableCurrent"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "current_liabilities",
+          "statement": "balance_sheet",
+          "label": "Current liabilities",
+          "value_period_role": "period_end",
+          "concepts": [
+            "us-gaap:LiabilitiesCurrent"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "total_liabilities",
+          "statement": "balance_sheet",
+          "label": "Total liabilities",
+          "value_period_role": "period_end",
+          "concepts": [
+            "us-gaap:Liabilities"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "total_equity",
+          "statement": "balance_sheet",
+          "label": "Total equity",
+          "value_period_role": "period_end",
+          "concepts": [
+            "us-gaap:StockholdersEquity"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "liabilities_and_equity",
+          "statement": "balance_sheet",
+          "label": "Liabilities and equity",
+          "value_period_role": "period_end",
+          "concepts": [
+            "us-gaap:LiabilitiesAndStockholdersEquity"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "operating_cash_flow",
+          "statement": "cash_flow",
+          "label": "Operating cash flow",
+          "value_period_role": "duration",
+          "concepts": [
+            "us-gaap:NetCashProvidedByUsedInOperatingActivities"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "investing_cash_flow",
+          "statement": "cash_flow",
+          "label": "Investing cash flow",
+          "value_period_role": "duration",
+          "concepts": [
+            "us-gaap:NetCashProvidedByUsedInInvestingActivities"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "financing_cash_flow",
+          "statement": "cash_flow",
+          "label": "Financing cash flow",
+          "value_period_role": "duration",
+          "concepts": [
+            "us-gaap:NetCashProvidedByUsedInFinancingActivities"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "effect_of_exchange_rates_on_cash",
+          "statement": "cash_flow",
+          "label": "Effect of exchange rates",
+          "value_period_role": "duration",
+          "concepts": [
+            "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+            "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+            "us-gaap:EffectOfExchangeRateOnCashAndCashEquivalents"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "net_change_in_cash",
+          "statement": "cash_flow",
+          "label": "Net change in cash",
+          "value_period_role": "duration",
+          "concepts": [
+            "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+            "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffectContinuingOperations"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "cash_flow_beginning_balance",
+          "statement": "cash_flow",
+          "label": "Beginning cash balance",
+          "value_period_role": "day_before_period_start",
+          "concepts": [
+            "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+            "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+            "us-gaap:CashAndCashEquivalentsAtCarryingValue"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        },
+        {
+          "row_id": "cash_flow_ending_balance",
+          "statement": "cash_flow",
+          "label": "Ending cash balance",
+          "value_period_role": "period_end",
+          "concepts": [
+            "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+            "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+            "us-gaap:CashAndCashEquivalentsAtCarryingValue"
+          ],
+          "sign_policy": "reported_signed_decimal_v1"
+        }
+      ],
+      "selection_policy": "canonical-pit-exact-row-key-v1",
+      "reconciliation_policy": "source-cash-relations-reported-decimals-v3",
+      "comparability_policy": "actual-annual-periods-no-annualization-v1",
+      "executable_digest": "b6a31bef5c7574c3115acc5df6f501a6e65256b0a9a392be02fbb0feb8a0dfb0",
+      "history_coverage_target": 5,
+      "supported_history_threshold": null
+    },
+    "tables": [
+      {
+        "statement": "income_statement",
+        "columns": [
+          {
+            "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+            "fiscal_label": "FY2025",
+            "period": {
+              "kind": "duration",
+              "period_start": "2025-01-01",
+              "period_end": "2025-12-31"
+            },
+            "duration_days": 365,
+            "calendar": "calendar_year"
+          }
+        ],
+        "rows": [
+          {
+            "definition": {
+              "row_id": "revenue",
+              "statement": "income_statement",
+              "label": "Revenue",
+              "value_period_role": "duration",
+              "concepts": [
+                "us-gaap:Revenues",
+                "us-gaap:SalesRevenueNet",
+                "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "unavailable",
+                "cell_id": "fcbb267d7217217ddeb8a943bfdb6eace2d2acfc5c110d0edce75c3b824917ef",
+                "row_id": "revenue",
+                "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+                "missing": {
+                  "status": "unresolved",
+                  "reason": "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                },
+                "quality_status": "provisional",
+                "issue_codes": [
+                  "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                ],
+                "evidence_refs": [],
+                "candidate_fact_ids": [],
+                "rejected_candidates": []
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "cost_of_revenue",
+              "statement": "income_statement",
+              "label": "Cost of revenue",
+              "value_period_role": "duration",
+              "concepts": [
+                "us-gaap:CostOfRevenue",
+                "us-gaap:CostOfGoodsAndServicesSold"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "unavailable",
+                "cell_id": "d7645bd93c31a9f09c4cc76c1e1fc844ff76af87d14ff2fd80da0343b16926e5",
+                "row_id": "cost_of_revenue",
+                "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+                "missing": {
+                  "status": "unresolved",
+                  "reason": "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                },
+                "quality_status": "provisional",
+                "issue_codes": [
+                  "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                ],
+                "evidence_refs": [],
+                "candidate_fact_ids": [],
+                "rejected_candidates": []
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "gross_profit",
+              "statement": "income_statement",
+              "label": "Gross profit",
+              "value_period_role": "duration",
+              "concepts": [
+                "us-gaap:GrossProfit"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "unavailable",
+                "cell_id": "86f7f683583504a11d3cc0d491416f2a4b24e83fa9fcec2452f2371ed8dc360c",
+                "row_id": "gross_profit",
+                "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+                "missing": {
+                  "status": "unresolved",
+                  "reason": "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                },
+                "quality_status": "provisional",
+                "issue_codes": [
+                  "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                ],
+                "evidence_refs": [],
+                "candidate_fact_ids": [],
+                "rejected_candidates": []
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "operating_income",
+              "statement": "income_statement",
+              "label": "Operating income",
+              "value_period_role": "duration",
+              "concepts": [
+                "us-gaap:OperatingIncomeLoss"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "unavailable",
+                "cell_id": "6c0fae5daba5fbe03993b5bb9322864e00fb7ec13d7abf0bc17b0082729de1bc",
+                "row_id": "operating_income",
+                "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+                "missing": {
+                  "status": "unresolved",
+                  "reason": "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                },
+                "quality_status": "provisional",
+                "issue_codes": [
+                  "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                ],
+                "evidence_refs": [],
+                "candidate_fact_ids": [],
+                "rejected_candidates": []
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "income_before_tax",
+              "statement": "income_statement",
+              "label": "Income before tax",
+              "value_period_role": "duration",
+              "concepts": [
+                "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+                "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "unavailable",
+                "cell_id": "cc27a9912e43f9cb088a2a4519ed0e5956864ec47cd02e6cabdbeac4535ac3d1",
+                "row_id": "income_before_tax",
+                "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+                "missing": {
+                  "status": "unresolved",
+                  "reason": "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                },
+                "quality_status": "provisional",
+                "issue_codes": [
+                  "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                ],
+                "evidence_refs": [],
+                "candidate_fact_ids": [],
+                "rejected_candidates": []
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "income_tax_expense",
+              "statement": "income_statement",
+              "label": "Income tax",
+              "value_period_role": "duration",
+              "concepts": [
+                "us-gaap:IncomeTaxExpenseBenefit"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "unavailable",
+                "cell_id": "a8b29d067d371d006081a22e09f644e9575688f4fc95c9066923361db182569e",
+                "row_id": "income_tax_expense",
+                "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+                "missing": {
+                  "status": "unresolved",
+                  "reason": "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                },
+                "quality_status": "provisional",
+                "issue_codes": [
+                  "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                ],
+                "evidence_refs": [],
+                "candidate_fact_ids": [],
+                "rejected_candidates": []
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "net_income",
+              "statement": "income_statement",
+              "label": "Net income",
+              "value_period_role": "duration",
+              "concepts": [
+                "us-gaap:NetIncomeLoss"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "unavailable",
+                "cell_id": "09a82f0ee2352b2b79184dd6f7586863722986827e27b8a1dfef69c1c1729547",
+                "row_id": "net_income",
+                "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+                "missing": {
+                  "status": "unresolved",
+                  "reason": "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                },
+                "quality_status": "provisional",
+                "issue_codes": [
+                  "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                ],
+                "evidence_refs": [],
+                "candidate_fact_ids": [],
+                "rejected_candidates": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "statement": "balance_sheet",
+        "columns": [
+          {
+            "period_id": "362419e2202633f84f4b60c86b399eae39cf8f8e946b0c0dc6b4283757f6b4bc",
+            "fiscal_label": "FY2025",
+            "period": {
+              "kind": "instant",
+              "instant": "2025-12-31"
+            },
+            "duration_days": null,
+            "calendar": "calendar_year"
+          }
+        ],
+        "rows": [
+          {
+            "definition": {
+              "row_id": "cash_and_equivalents",
+              "statement": "balance_sheet",
+              "label": "Cash and equivalents",
+              "value_period_role": "period_end",
+              "concepts": [
+                "us-gaap:CashAndCashEquivalentsAtCarryingValue"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "unavailable",
+                "cell_id": "a3c15f1a28c0521e6efd8fb18e5d9b17af43d3bf2a93c2a4dbbf520f0556933d",
+                "row_id": "cash_and_equivalents",
+                "period_id": "362419e2202633f84f4b60c86b399eae39cf8f8e946b0c0dc6b4283757f6b4bc",
+                "missing": {
+                  "status": "unresolved",
+                  "reason": "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                },
+                "quality_status": "provisional",
+                "issue_codes": [
+                  "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                ],
+                "evidence_refs": [],
+                "candidate_fact_ids": [],
+                "rejected_candidates": []
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "operating_current_receivables",
+              "statement": "balance_sheet",
+              "label": "Accounts receivable",
+              "value_period_role": "period_end",
+              "concepts": [
+                "us-gaap:AccountsReceivableNetCurrent"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "unavailable",
+                "cell_id": "c91885c236ef263d4b60e43392e49c7e3257372da3b34a4cdfb97f91441f7e03",
+                "row_id": "operating_current_receivables",
+                "period_id": "362419e2202633f84f4b60c86b399eae39cf8f8e946b0c0dc6b4283757f6b4bc",
+                "missing": {
+                  "status": "unresolved",
+                  "reason": "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                },
+                "quality_status": "provisional",
+                "issue_codes": [
+                  "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                ],
+                "evidence_refs": [],
+                "candidate_fact_ids": [],
+                "rejected_candidates": []
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "inventory",
+              "statement": "balance_sheet",
+              "label": "Inventory",
+              "value_period_role": "period_end",
+              "concepts": [
+                "us-gaap:InventoryNet"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "unavailable",
+                "cell_id": "5c774b842ee462271dbfef966a91bb545eb1abe74d0468c3f2b758c3d74322a3",
+                "row_id": "inventory",
+                "period_id": "362419e2202633f84f4b60c86b399eae39cf8f8e946b0c0dc6b4283757f6b4bc",
+                "missing": {
+                  "status": "unresolved",
+                  "reason": "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                },
+                "quality_status": "provisional",
+                "issue_codes": [
+                  "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                ],
+                "evidence_refs": [],
+                "candidate_fact_ids": [],
+                "rejected_candidates": []
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "current_assets",
+              "statement": "balance_sheet",
+              "label": "Current assets",
+              "value_period_role": "period_end",
+              "concepts": [
+                "us-gaap:AssetsCurrent"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "unavailable",
+                "cell_id": "f9a956f2466e1da0088fc2c3e6e9a5ba319b5e1d5eda4ebe6fd89b121cb9378a",
+                "row_id": "current_assets",
+                "period_id": "362419e2202633f84f4b60c86b399eae39cf8f8e946b0c0dc6b4283757f6b4bc",
+                "missing": {
+                  "status": "unresolved",
+                  "reason": "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                },
+                "quality_status": "provisional",
+                "issue_codes": [
+                  "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                ],
+                "evidence_refs": [],
+                "candidate_fact_ids": [],
+                "rejected_candidates": []
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "property_plant_and_equipment",
+              "statement": "balance_sheet",
+              "label": "Property, plant and equipment",
+              "value_period_role": "period_end",
+              "concepts": [
+                "us-gaap:PropertyPlantAndEquipmentNet"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "unavailable",
+                "cell_id": "9829cb13f397fddcd90edf1485c12d766cbf84bf66dc977946325c5c823e5a07",
+                "row_id": "property_plant_and_equipment",
+                "period_id": "362419e2202633f84f4b60c86b399eae39cf8f8e946b0c0dc6b4283757f6b4bc",
+                "missing": {
+                  "status": "unresolved",
+                  "reason": "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                },
+                "quality_status": "provisional",
+                "issue_codes": [
+                  "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                ],
+                "evidence_refs": [],
+                "candidate_fact_ids": [],
+                "rejected_candidates": []
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "total_assets",
+              "statement": "balance_sheet",
+              "label": "Total assets",
+              "value_period_role": "period_end",
+              "concepts": [
+                "us-gaap:Assets"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "unavailable",
+                "cell_id": "ce8dfbe2cc57451b66f7ea4f07b33f92c2b9adb568bb3d0ebf6ce4da688a5957",
+                "row_id": "total_assets",
+                "period_id": "362419e2202633f84f4b60c86b399eae39cf8f8e946b0c0dc6b4283757f6b4bc",
+                "missing": {
+                  "status": "unresolved",
+                  "reason": "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                },
+                "quality_status": "provisional",
+                "issue_codes": [
+                  "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                ],
+                "evidence_refs": [],
+                "candidate_fact_ids": [],
+                "rejected_candidates": []
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "operating_current_payables",
+              "statement": "balance_sheet",
+              "label": "Accounts payable",
+              "value_period_role": "period_end",
+              "concepts": [
+                "us-gaap:AccountsPayableCurrent"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "unavailable",
+                "cell_id": "36feadda659f160799682a4703159cb5a9453b31a55f710661ffca1b3f4ebc56",
+                "row_id": "operating_current_payables",
+                "period_id": "362419e2202633f84f4b60c86b399eae39cf8f8e946b0c0dc6b4283757f6b4bc",
+                "missing": {
+                  "status": "unresolved",
+                  "reason": "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                },
+                "quality_status": "provisional",
+                "issue_codes": [
+                  "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                ],
+                "evidence_refs": [],
+                "candidate_fact_ids": [],
+                "rejected_candidates": []
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "current_liabilities",
+              "statement": "balance_sheet",
+              "label": "Current liabilities",
+              "value_period_role": "period_end",
+              "concepts": [
+                "us-gaap:LiabilitiesCurrent"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "unavailable",
+                "cell_id": "0480f8935a9c98380543c9b34cb3b0d366df474a72bd28f3aa943d62a88e2342",
+                "row_id": "current_liabilities",
+                "period_id": "362419e2202633f84f4b60c86b399eae39cf8f8e946b0c0dc6b4283757f6b4bc",
+                "missing": {
+                  "status": "unresolved",
+                  "reason": "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                },
+                "quality_status": "provisional",
+                "issue_codes": [
+                  "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                ],
+                "evidence_refs": [],
+                "candidate_fact_ids": [],
+                "rejected_candidates": []
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "total_liabilities",
+              "statement": "balance_sheet",
+              "label": "Total liabilities",
+              "value_period_role": "period_end",
+              "concepts": [
+                "us-gaap:Liabilities"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "unavailable",
+                "cell_id": "34bb663247239a90a30876b54d017671303c515aa408ce2a82b9105e14e16d1b",
+                "row_id": "total_liabilities",
+                "period_id": "362419e2202633f84f4b60c86b399eae39cf8f8e946b0c0dc6b4283757f6b4bc",
+                "missing": {
+                  "status": "unresolved",
+                  "reason": "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                },
+                "quality_status": "provisional",
+                "issue_codes": [
+                  "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                ],
+                "evidence_refs": [],
+                "candidate_fact_ids": [],
+                "rejected_candidates": []
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "total_equity",
+              "statement": "balance_sheet",
+              "label": "Total equity",
+              "value_period_role": "period_end",
+              "concepts": [
+                "us-gaap:StockholdersEquity"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "unavailable",
+                "cell_id": "f138416ba4f88da20521411d21f17855a09f7ee46b86ffb1f2fca62e750dbd80",
+                "row_id": "total_equity",
+                "period_id": "362419e2202633f84f4b60c86b399eae39cf8f8e946b0c0dc6b4283757f6b4bc",
+                "missing": {
+                  "status": "unresolved",
+                  "reason": "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                },
+                "quality_status": "provisional",
+                "issue_codes": [
+                  "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                ],
+                "evidence_refs": [],
+                "candidate_fact_ids": [],
+                "rejected_candidates": []
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "liabilities_and_equity",
+              "statement": "balance_sheet",
+              "label": "Liabilities and equity",
+              "value_period_role": "period_end",
+              "concepts": [
+                "us-gaap:LiabilitiesAndStockholdersEquity"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "unavailable",
+                "cell_id": "de769fe70dc3db31ef9dbc6b489c259dc395c09be820cc4524e99a017cf160ed",
+                "row_id": "liabilities_and_equity",
+                "period_id": "362419e2202633f84f4b60c86b399eae39cf8f8e946b0c0dc6b4283757f6b4bc",
+                "missing": {
+                  "status": "unresolved",
+                  "reason": "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                },
+                "quality_status": "provisional",
+                "issue_codes": [
+                  "STATEMENT_ROW_EVIDENCE_UNRESOLVED"
+                ],
+                "evidence_refs": [],
+                "candidate_fact_ids": [],
+                "rejected_candidates": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "statement": "cash_flow",
+        "columns": [
+          {
+            "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+            "fiscal_label": "FY2025",
+            "period": {
+              "kind": "duration",
+              "period_start": "2025-01-01",
+              "period_end": "2025-12-31"
+            },
+            "duration_days": 365,
+            "calendar": "calendar_year"
+          }
+        ],
+        "rows": [
+          {
+            "definition": {
+              "row_id": "operating_cash_flow",
+              "statement": "cash_flow",
+              "label": "Operating cash flow",
+              "value_period_role": "duration",
+              "concepts": [
+                "us-gaap:NetCashProvidedByUsedInOperatingActivities"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "reported",
+                "cell_id": "ebef217a8a0f5ebc471e8341c4839c133ea2567e39ba4313aa28845ecd0cb66f",
+                "row_id": "operating_cash_flow",
+                "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+                "selected_version_id": "22bbc37251f115101670464dab30c840adc40d44b99ee00afe567d1aa2f0f955",
+                "fact": {
+                  "contract_version": "fundamental.v1",
+                  "fact_id": "cash-test:operating_cash_flow",
+                  "issuer_id": "0000000001",
+                  "security_id": null,
+                  "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+                  "normalized_field": "operating_cash_flow",
+                  "value": "120",
+                  "unit": "iso4217:USD",
+                  "scale": 6,
+                  "currency": "USD",
+                  "period_start": "2025-01-01",
+                  "period_end": "2025-12-31",
+                  "instant": null,
+                  "context": {
+                    "concept_qname": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+                    "period_type": "duration",
+                    "start_date": "2025-01-01",
+                    "end_date": "2025-12-31",
+                    "instant": null,
+                    "unit_qname": "iso4217:USD",
+                    "measure": "iso4217:USD",
+                    "dimensions": [],
+                    "entity_scope": "0000000001",
+                    "consolidation_scope": "consolidated",
+                    "context_id": "cash-context-0"
+                  },
+                  "security_scope": "issuer",
+                  "as_of": "2024-09-28T00:00:00Z",
+                  "available_at": "2026-02-01T00:00:00Z",
+                  "filed_at": "2024-11-01T10:01:36Z",
+                  "captured_at": "2026-11-24T02:44:10.021248Z",
+                  "accession_number": "0000000001-26-000001",
+                  "filing_version": "0000320193-24-000123",
+                  "is_amendment": false,
+                  "amends_accession": null,
+                  "supersedes_accession": null,
+                  "amendment_scope": null,
+                  "decimals": null,
+                  "taxonomy_version": "http://fasb.org/us-gaap/2024",
+                  "source": {
+                    "source_url": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+                    "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                    "source_role": "filing",
+                    "captured_at": "2026-11-24T02:44:10.021248Z",
+                    "available_at": "2024-11-01T10:01:36Z",
+                    "filed_at": "2024-11-01T10:01:36Z",
+                    "accession_number": "0000000001-26-000001",
+                    "parser_version": "synthetic-fixture-parser",
+                    "taxonomy_version": null,
+                    "terms_reference": null
+                  },
+                  "quality": "verified",
+                  "issue_codes": [],
+                  "mapping_decision_id": "mapping:cash-test:operating_cash_flow",
+                  "mapping_confidence": "high",
+                  "rejected_candidates": [],
+                  "rejected_candidate_reasons": [],
+                  "point_in_time_policy": "canonical-pit-exact-row-key-v1",
+                  "selection_reason": "latest_eligible_available_fact_for_exact_key"
+                },
+                "snapshot_id": "cash-snapshot",
+                "snapshot_manifest_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "mapping_digest": "a7a7865532c78eaecea7fa3c834cc299b8a39e14e679ca908c847aa5fa53ad21",
+                "mapping_evidence_refs": [
+                  {
+                    "artifact_id": "fixture:cash-parser-input",
+                    "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                    "media_type": "application/json",
+                    "role": "sec-parser-input-v1"
+                  }
+                ],
+                "cash_basis": null,
+                "cash_scope": {
+                  "kind": "activity",
+                  "activity": "operating",
+                  "discontinued_operations": "including"
+                },
+                "cash_proof_ref": {
+                  "proof_digest": "23158e6de84028c991ebb03425e866e665e5d39150c908daac53068f34c341ee",
+                  "observation_digest": "affffd34196a7bfbd823bec74b5be9d73aa2816b0903ec5a0e590c5fff2b184c",
+                  "row_id": "operating_cash_flow"
+                },
+                "selection_reason": "latest_eligible_available_fact_for_exact_key",
+                "selection_kind": "original",
+                "source_report_period_end": "2025-12-31",
+                "candidate_fact_ids": [
+                  "cash-test:operating_cash_flow"
+                ],
+                "rejected_candidates": [],
+                "quality_status": "verified"
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "investing_cash_flow",
+              "statement": "cash_flow",
+              "label": "Investing cash flow",
+              "value_period_role": "duration",
+              "concepts": [
+                "us-gaap:NetCashProvidedByUsedInInvestingActivities"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "reported",
+                "cell_id": "631090e2c01c5f02e7c1cb40857f7a0fb9e1e82f81302a999313a9e2840374b3",
+                "row_id": "investing_cash_flow",
+                "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+                "selected_version_id": "b3eca6e4e0e06d9166fd21a03bce8b3ef084ff0c7ff532f1b201a87b481fb764",
+                "fact": {
+                  "contract_version": "fundamental.v1",
+                  "fact_id": "cash-test:investing_cash_flow",
+                  "issuer_id": "0000000001",
+                  "security_id": null,
+                  "concept": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+                  "normalized_field": "investing_cash_flow",
+                  "value": "-30",
+                  "unit": "iso4217:USD",
+                  "scale": 6,
+                  "currency": "USD",
+                  "period_start": "2025-01-01",
+                  "period_end": "2025-12-31",
+                  "instant": null,
+                  "context": {
+                    "concept_qname": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+                    "period_type": "duration",
+                    "start_date": "2025-01-01",
+                    "end_date": "2025-12-31",
+                    "instant": null,
+                    "unit_qname": "iso4217:USD",
+                    "measure": "iso4217:USD",
+                    "dimensions": [],
+                    "entity_scope": "0000000001",
+                    "consolidation_scope": "consolidated",
+                    "context_id": "cash-context-1"
+                  },
+                  "security_scope": "issuer",
+                  "as_of": "2024-09-28T00:00:00Z",
+                  "available_at": "2026-02-01T00:00:00Z",
+                  "filed_at": "2024-11-01T10:01:36Z",
+                  "captured_at": "2026-11-24T02:44:10.021248Z",
+                  "accession_number": "0000000001-26-000001",
+                  "filing_version": "0000320193-24-000123",
+                  "is_amendment": false,
+                  "amends_accession": null,
+                  "supersedes_accession": null,
+                  "amendment_scope": null,
+                  "decimals": null,
+                  "taxonomy_version": "http://fasb.org/us-gaap/2024",
+                  "source": {
+                    "source_url": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+                    "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                    "source_role": "filing",
+                    "captured_at": "2026-11-24T02:44:10.021248Z",
+                    "available_at": "2024-11-01T10:01:36Z",
+                    "filed_at": "2024-11-01T10:01:36Z",
+                    "accession_number": "0000000001-26-000001",
+                    "parser_version": "synthetic-fixture-parser",
+                    "taxonomy_version": null,
+                    "terms_reference": null
+                  },
+                  "quality": "verified",
+                  "issue_codes": [],
+                  "mapping_decision_id": "mapping:cash-test:investing_cash_flow",
+                  "mapping_confidence": "high",
+                  "rejected_candidates": [],
+                  "rejected_candidate_reasons": [],
+                  "point_in_time_policy": "canonical-pit-exact-row-key-v1",
+                  "selection_reason": "latest_eligible_available_fact_for_exact_key"
+                },
+                "snapshot_id": "cash-snapshot",
+                "snapshot_manifest_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "mapping_digest": "726d58fb8643a2ebf192f0d31fadcfeca748404e7e4ef2f40aef54b816e4e682",
+                "mapping_evidence_refs": [
+                  {
+                    "artifact_id": "fixture:cash-parser-input",
+                    "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                    "media_type": "application/json",
+                    "role": "sec-parser-input-v1"
+                  }
+                ],
+                "cash_basis": null,
+                "cash_scope": {
+                  "kind": "activity",
+                  "activity": "investing",
+                  "discontinued_operations": "including"
+                },
+                "cash_proof_ref": {
+                  "proof_digest": "23158e6de84028c991ebb03425e866e665e5d39150c908daac53068f34c341ee",
+                  "observation_digest": "8a46795f72bc3c9f569242ccd9eaf7096fb067b2829cdf47c2dc05e790c9ec47",
+                  "row_id": "investing_cash_flow"
+                },
+                "selection_reason": "latest_eligible_available_fact_for_exact_key",
+                "selection_kind": "original",
+                "source_report_period_end": "2025-12-31",
+                "candidate_fact_ids": [
+                  "cash-test:investing_cash_flow"
+                ],
+                "rejected_candidates": [],
+                "quality_status": "verified"
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "financing_cash_flow",
+              "statement": "cash_flow",
+              "label": "Financing cash flow",
+              "value_period_role": "duration",
+              "concepts": [
+                "us-gaap:NetCashProvidedByUsedInFinancingActivities"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "reported",
+                "cell_id": "ac0c68d3715dd7fbf02e8877ed710c5d44ba953e0a4e753182d546dcf53dc1f1",
+                "row_id": "financing_cash_flow",
+                "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+                "selected_version_id": "14fe527b607206fab6f8f5b38eb595832c7a607b94d2beee680a13f8e95b0ab6",
+                "fact": {
+                  "contract_version": "fundamental.v1",
+                  "fact_id": "cash-test:financing_cash_flow",
+                  "issuer_id": "0000000001",
+                  "security_id": null,
+                  "concept": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+                  "normalized_field": "financing_cash_flow",
+                  "value": "-70",
+                  "unit": "iso4217:USD",
+                  "scale": 6,
+                  "currency": "USD",
+                  "period_start": "2025-01-01",
+                  "period_end": "2025-12-31",
+                  "instant": null,
+                  "context": {
+                    "concept_qname": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+                    "period_type": "duration",
+                    "start_date": "2025-01-01",
+                    "end_date": "2025-12-31",
+                    "instant": null,
+                    "unit_qname": "iso4217:USD",
+                    "measure": "iso4217:USD",
+                    "dimensions": [],
+                    "entity_scope": "0000000001",
+                    "consolidation_scope": "consolidated",
+                    "context_id": "cash-context-2"
+                  },
+                  "security_scope": "issuer",
+                  "as_of": "2024-09-28T00:00:00Z",
+                  "available_at": "2026-02-01T00:00:00Z",
+                  "filed_at": "2024-11-01T10:01:36Z",
+                  "captured_at": "2026-11-24T02:44:10.021248Z",
+                  "accession_number": "0000000001-26-000001",
+                  "filing_version": "0000320193-24-000123",
+                  "is_amendment": false,
+                  "amends_accession": null,
+                  "supersedes_accession": null,
+                  "amendment_scope": null,
+                  "decimals": null,
+                  "taxonomy_version": "http://fasb.org/us-gaap/2024",
+                  "source": {
+                    "source_url": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+                    "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                    "source_role": "filing",
+                    "captured_at": "2026-11-24T02:44:10.021248Z",
+                    "available_at": "2024-11-01T10:01:36Z",
+                    "filed_at": "2024-11-01T10:01:36Z",
+                    "accession_number": "0000000001-26-000001",
+                    "parser_version": "synthetic-fixture-parser",
+                    "taxonomy_version": null,
+                    "terms_reference": null
+                  },
+                  "quality": "verified",
+                  "issue_codes": [],
+                  "mapping_decision_id": "mapping:cash-test:financing_cash_flow",
+                  "mapping_confidence": "high",
+                  "rejected_candidates": [],
+                  "rejected_candidate_reasons": [],
+                  "point_in_time_policy": "canonical-pit-exact-row-key-v1",
+                  "selection_reason": "latest_eligible_available_fact_for_exact_key"
+                },
+                "snapshot_id": "cash-snapshot",
+                "snapshot_manifest_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "mapping_digest": "005794e3da6e63b3f5c009a7a66739b3007e98db7a091a79751e0d6223585932",
+                "mapping_evidence_refs": [
+                  {
+                    "artifact_id": "fixture:cash-parser-input",
+                    "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                    "media_type": "application/json",
+                    "role": "sec-parser-input-v1"
+                  }
+                ],
+                "cash_basis": null,
+                "cash_scope": {
+                  "kind": "activity",
+                  "activity": "financing",
+                  "discontinued_operations": "including"
+                },
+                "cash_proof_ref": {
+                  "proof_digest": "23158e6de84028c991ebb03425e866e665e5d39150c908daac53068f34c341ee",
+                  "observation_digest": "27bcf35c0fafb4453effc301ea20475028c0919c5b81f1bf3856cfbaeb5ac444",
+                  "row_id": "financing_cash_flow"
+                },
+                "selection_reason": "latest_eligible_available_fact_for_exact_key",
+                "selection_kind": "original",
+                "source_report_period_end": "2025-12-31",
+                "candidate_fact_ids": [
+                  "cash-test:financing_cash_flow"
+                ],
+                "rejected_candidates": [],
+                "quality_status": "verified"
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "effect_of_exchange_rates_on_cash",
+              "statement": "cash_flow",
+              "label": "Effect of exchange rates",
+              "value_period_role": "duration",
+              "concepts": [
+                "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+                "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+                "us-gaap:EffectOfExchangeRateOnCashAndCashEquivalents"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "reported",
+                "cell_id": "04750c27ca90436d5a3396d005cf775083f8192d0e8729c729817f8996b18f52",
+                "row_id": "effect_of_exchange_rates_on_cash",
+                "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+                "selected_version_id": "c77e0f6dd2132c4a45cc0432e4fb7970f0beaae3d955b4614844fe8169a5cf61",
+                "fact": {
+                  "contract_version": "fundamental.v1",
+                  "fact_id": "cash-test:effect_of_exchange_rates_on_cash",
+                  "issuer_id": "0000000001",
+                  "security_id": null,
+                  "concept": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+                  "normalized_field": "effect_of_exchange_rates_on_cash",
+                  "value": "4",
+                  "unit": "iso4217:USD",
+                  "scale": 6,
+                  "currency": "USD",
+                  "period_start": "2025-01-01",
+                  "period_end": "2025-12-31",
+                  "instant": null,
+                  "context": {
+                    "concept_qname": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+                    "period_type": "duration",
+                    "start_date": "2025-01-01",
+                    "end_date": "2025-12-31",
+                    "instant": null,
+                    "unit_qname": "iso4217:USD",
+                    "measure": "iso4217:USD",
+                    "dimensions": [],
+                    "entity_scope": "0000000001",
+                    "consolidation_scope": "consolidated",
+                    "context_id": "cash-context-3"
+                  },
+                  "security_scope": "issuer",
+                  "as_of": "2024-09-28T00:00:00Z",
+                  "available_at": "2026-02-01T00:00:00Z",
+                  "filed_at": "2024-11-01T10:01:36Z",
+                  "captured_at": "2026-11-24T02:44:10.021248Z",
+                  "accession_number": "0000000001-26-000001",
+                  "filing_version": "0000320193-24-000123",
+                  "is_amendment": false,
+                  "amends_accession": null,
+                  "supersedes_accession": null,
+                  "amendment_scope": null,
+                  "decimals": null,
+                  "taxonomy_version": "http://fasb.org/us-gaap/2024",
+                  "source": {
+                    "source_url": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+                    "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                    "source_role": "filing",
+                    "captured_at": "2026-11-24T02:44:10.021248Z",
+                    "available_at": "2024-11-01T10:01:36Z",
+                    "filed_at": "2024-11-01T10:01:36Z",
+                    "accession_number": "0000000001-26-000001",
+                    "parser_version": "synthetic-fixture-parser",
+                    "taxonomy_version": null,
+                    "terms_reference": null
+                  },
+                  "quality": "verified",
+                  "issue_codes": [],
+                  "mapping_decision_id": "mapping:cash-test:effect_of_exchange_rates_on_cash",
+                  "mapping_confidence": "high",
+                  "rejected_candidates": [],
+                  "rejected_candidate_reasons": [],
+                  "point_in_time_policy": "canonical-pit-exact-row-key-v1",
+                  "selection_reason": "latest_eligible_available_fact_for_exact_key"
+                },
+                "snapshot_id": "cash-snapshot",
+                "snapshot_manifest_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "mapping_digest": "19bab04490bc03595a1f6ce6d7040b46e320ebfd0827c7ad63275e141c482014",
+                "mapping_evidence_refs": [
+                  {
+                    "artifact_id": "fixture:cash-parser-input",
+                    "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                    "media_type": "application/json",
+                    "role": "sec-parser-input-v1"
+                  }
+                ],
+                "cash_basis": null,
+                "cash_scope": {
+                  "kind": "cash_measure",
+                  "measure": "exchange_effect",
+                  "restricted_cash": "including",
+                  "disposal_group": "including",
+                  "discontinued_operations": "including"
+                },
+                "cash_proof_ref": {
+                  "proof_digest": "23158e6de84028c991ebb03425e866e665e5d39150c908daac53068f34c341ee",
+                  "observation_digest": "4879c3e8b6014faa58ce1f5acebd7869c2a009e5a8ecaae1a5c6775ebbaa7cca",
+                  "row_id": "effect_of_exchange_rates_on_cash"
+                },
+                "selection_reason": "latest_eligible_available_fact_for_exact_key",
+                "selection_kind": "original",
+                "source_report_period_end": "2025-12-31",
+                "candidate_fact_ids": [
+                  "cash-test:effect_of_exchange_rates_on_cash"
+                ],
+                "rejected_candidates": [],
+                "quality_status": "verified"
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "net_change_in_cash",
+              "statement": "cash_flow",
+              "label": "Net change in cash",
+              "value_period_role": "duration",
+              "concepts": [
+                "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+                "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffectContinuingOperations"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "reported",
+                "cell_id": "817e3a2759eec2a52756994c8800dd9f81781574299517661f6835004573e3be",
+                "row_id": "net_change_in_cash",
+                "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+                "selected_version_id": "3ae0eca93031c67a55fa38496aa6ae8e9c042e3c54c27685fb512ba0b6cf0150",
+                "fact": {
+                  "contract_version": "fundamental.v1",
+                  "fact_id": "cash-test:net_change_in_cash",
+                  "issuer_id": "0000000001",
+                  "security_id": null,
+                  "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+                  "normalized_field": "net_change_in_cash",
+                  "value": "24",
+                  "unit": "iso4217:USD",
+                  "scale": 6,
+                  "currency": "USD",
+                  "period_start": "2025-01-01",
+                  "period_end": "2025-12-31",
+                  "instant": null,
+                  "context": {
+                    "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+                    "period_type": "duration",
+                    "start_date": "2025-01-01",
+                    "end_date": "2025-12-31",
+                    "instant": null,
+                    "unit_qname": "iso4217:USD",
+                    "measure": "iso4217:USD",
+                    "dimensions": [],
+                    "entity_scope": "0000000001",
+                    "consolidation_scope": "consolidated",
+                    "context_id": "cash-context-4"
+                  },
+                  "security_scope": "issuer",
+                  "as_of": "2024-09-28T00:00:00Z",
+                  "available_at": "2026-02-01T00:00:00Z",
+                  "filed_at": "2024-11-01T10:01:36Z",
+                  "captured_at": "2026-11-24T02:44:10.021248Z",
+                  "accession_number": "0000000001-26-000001",
+                  "filing_version": "0000320193-24-000123",
+                  "is_amendment": false,
+                  "amends_accession": null,
+                  "supersedes_accession": null,
+                  "amendment_scope": null,
+                  "decimals": null,
+                  "taxonomy_version": "http://fasb.org/us-gaap/2024",
+                  "source": {
+                    "source_url": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+                    "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                    "source_role": "filing",
+                    "captured_at": "2026-11-24T02:44:10.021248Z",
+                    "available_at": "2024-11-01T10:01:36Z",
+                    "filed_at": "2024-11-01T10:01:36Z",
+                    "accession_number": "0000000001-26-000001",
+                    "parser_version": "synthetic-fixture-parser",
+                    "taxonomy_version": null,
+                    "terms_reference": null
+                  },
+                  "quality": "verified",
+                  "issue_codes": [],
+                  "mapping_decision_id": "mapping:cash-test:net_change_in_cash",
+                  "mapping_confidence": "high",
+                  "rejected_candidates": [],
+                  "rejected_candidate_reasons": [],
+                  "point_in_time_policy": "canonical-pit-exact-row-key-v1",
+                  "selection_reason": "latest_eligible_available_fact_for_exact_key"
+                },
+                "snapshot_id": "cash-snapshot",
+                "snapshot_manifest_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "mapping_digest": "ad7b7f401d6bf7abeff2e39b2290fa099851199cb628dc6f7377cfcd3860ddb0",
+                "mapping_evidence_refs": [
+                  {
+                    "artifact_id": "fixture:cash-parser-input",
+                    "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                    "media_type": "application/json",
+                    "role": "sec-parser-input-v1"
+                  }
+                ],
+                "cash_basis": null,
+                "cash_scope": {
+                  "kind": "cash_measure",
+                  "measure": "reported_change",
+                  "restricted_cash": "including",
+                  "disposal_group": "not_specified",
+                  "discontinued_operations": "not_specified"
+                },
+                "cash_proof_ref": {
+                  "proof_digest": "23158e6de84028c991ebb03425e866e665e5d39150c908daac53068f34c341ee",
+                  "observation_digest": "fb4266ce1bb7f0bad030a2435b6c7f1184af4af99795ec213946e1849daec797",
+                  "row_id": "net_change_in_cash"
+                },
+                "selection_reason": "latest_eligible_available_fact_for_exact_key",
+                "selection_kind": "original",
+                "source_report_period_end": "2025-12-31",
+                "candidate_fact_ids": [
+                  "cash-test:net_change_in_cash"
+                ],
+                "rejected_candidates": [],
+                "quality_status": "verified"
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "cash_flow_beginning_balance",
+              "statement": "cash_flow",
+              "label": "Beginning cash balance",
+              "value_period_role": "day_before_period_start",
+              "concepts": [
+                "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+                "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+                "us-gaap:CashAndCashEquivalentsAtCarryingValue"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "reported",
+                "cell_id": "848dcf6a3377055686fefa3b2b330e9d40c4a5df0e48fc14e029ba0f89deb80d",
+                "row_id": "cash_flow_beginning_balance",
+                "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+                "selected_version_id": "c636dcf00fb782d9ca8f8d4c7ade7fde15706be9cec4d13e1ae4f872debd5b6c",
+                "fact": {
+                  "contract_version": "fundamental.v1",
+                  "fact_id": "cash-test:cash_flow_beginning_balance",
+                  "issuer_id": "0000000001",
+                  "security_id": null,
+                  "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+                  "normalized_field": "cash_flow_beginning_balance",
+                  "value": "100",
+                  "unit": "iso4217:USD",
+                  "scale": 6,
+                  "currency": "USD",
+                  "period_start": null,
+                  "period_end": "2024-12-31",
+                  "instant": "2024-12-31",
+                  "context": {
+                    "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+                    "period_type": "instant",
+                    "start_date": null,
+                    "end_date": null,
+                    "instant": "2024-12-31",
+                    "unit_qname": "iso4217:USD",
+                    "measure": "iso4217:USD",
+                    "dimensions": [],
+                    "entity_scope": "0000000001",
+                    "consolidation_scope": "consolidated",
+                    "context_id": "cash-context-5"
+                  },
+                  "security_scope": "issuer",
+                  "as_of": "2024-09-28T00:00:00Z",
+                  "available_at": "2026-02-01T00:00:00Z",
+                  "filed_at": "2024-11-01T10:01:36Z",
+                  "captured_at": "2026-11-24T02:44:10.021248Z",
+                  "accession_number": "0000000001-26-000001",
+                  "filing_version": "0000320193-24-000123",
+                  "is_amendment": false,
+                  "amends_accession": null,
+                  "supersedes_accession": null,
+                  "amendment_scope": null,
+                  "decimals": null,
+                  "taxonomy_version": "http://fasb.org/us-gaap/2024",
+                  "source": {
+                    "source_url": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+                    "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                    "source_role": "filing",
+                    "captured_at": "2026-11-24T02:44:10.021248Z",
+                    "available_at": "2024-11-01T10:01:36Z",
+                    "filed_at": "2024-11-01T10:01:36Z",
+                    "accession_number": "0000000001-26-000001",
+                    "parser_version": "synthetic-fixture-parser",
+                    "taxonomy_version": null,
+                    "terms_reference": null
+                  },
+                  "quality": "verified",
+                  "issue_codes": [],
+                  "mapping_decision_id": "mapping:cash-test:cash_flow_beginning_balance",
+                  "mapping_confidence": "high",
+                  "rejected_candidates": [],
+                  "rejected_candidate_reasons": [],
+                  "point_in_time_policy": "canonical-pit-exact-row-key-v1",
+                  "selection_reason": "latest_eligible_available_fact_for_exact_key"
+                },
+                "snapshot_id": "cash-snapshot",
+                "snapshot_manifest_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "mapping_digest": "155e812e2fd3ffca382b046ba57973462c5c4d918eb95d21fa559e11a13e1223",
+                "mapping_evidence_refs": [
+                  {
+                    "artifact_id": "fixture:cash-parser-input",
+                    "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                    "media_type": "application/json",
+                    "role": "sec-parser-input-v1"
+                  }
+                ],
+                "cash_basis": null,
+                "cash_scope": {
+                  "kind": "cash_measure",
+                  "measure": "balance",
+                  "restricted_cash": "including",
+                  "disposal_group": "including",
+                  "discontinued_operations": "including"
+                },
+                "cash_proof_ref": {
+                  "proof_digest": "23158e6de84028c991ebb03425e866e665e5d39150c908daac53068f34c341ee",
+                  "observation_digest": "d79f6723f24ffc0eb6592c041d6011698d397026a73a6dc0964787c7a709b0c5",
+                  "row_id": "cash_flow_beginning_balance"
+                },
+                "selection_reason": "latest_eligible_available_fact_for_exact_key",
+                "selection_kind": "original",
+                "source_report_period_end": "2025-12-31",
+                "candidate_fact_ids": [
+                  "cash-test:cash_flow_beginning_balance"
+                ],
+                "rejected_candidates": [],
+                "quality_status": "verified"
+              }
+            ]
+          },
+          {
+            "definition": {
+              "row_id": "cash_flow_ending_balance",
+              "statement": "cash_flow",
+              "label": "Ending cash balance",
+              "value_period_role": "period_end",
+              "concepts": [
+                "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+                "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+                "us-gaap:CashAndCashEquivalentsAtCarryingValue"
+              ],
+              "sign_policy": "reported_signed_decimal_v1"
+            },
+            "cells": [
+              {
+                "status": "reported",
+                "cell_id": "a22eed26106ad0426c95f167b3fe26fc3399bd08b2a79d65929c7d6e715c202a",
+                "row_id": "cash_flow_ending_balance",
+                "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+                "selected_version_id": "a6362228c064355ac1eb5c95101e5569994b63e49c136aaa1d6139e83df92228",
+                "fact": {
+                  "contract_version": "fundamental.v1",
+                  "fact_id": "cash-test:cash_flow_ending_balance",
+                  "issuer_id": "0000000001",
+                  "security_id": null,
+                  "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+                  "normalized_field": "cash_flow_ending_balance",
+                  "value": "124",
+                  "unit": "iso4217:USD",
+                  "scale": 6,
+                  "currency": "USD",
+                  "period_start": null,
+                  "period_end": "2025-12-31",
+                  "instant": "2025-12-31",
+                  "context": {
+                    "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+                    "period_type": "instant",
+                    "start_date": null,
+                    "end_date": null,
+                    "instant": "2025-12-31",
+                    "unit_qname": "iso4217:USD",
+                    "measure": "iso4217:USD",
+                    "dimensions": [],
+                    "entity_scope": "0000000001",
+                    "consolidation_scope": "consolidated",
+                    "context_id": "cash-context-6"
+                  },
+                  "security_scope": "issuer",
+                  "as_of": "2024-09-28T00:00:00Z",
+                  "available_at": "2026-02-01T00:00:00Z",
+                  "filed_at": "2024-11-01T10:01:36Z",
+                  "captured_at": "2026-11-24T02:44:10.021248Z",
+                  "accession_number": "0000000001-26-000001",
+                  "filing_version": "0000320193-24-000123",
+                  "is_amendment": false,
+                  "amends_accession": null,
+                  "supersedes_accession": null,
+                  "amendment_scope": null,
+                  "decimals": null,
+                  "taxonomy_version": "http://fasb.org/us-gaap/2024",
+                  "source": {
+                    "source_url": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+                    "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                    "source_role": "filing",
+                    "captured_at": "2026-11-24T02:44:10.021248Z",
+                    "available_at": "2024-11-01T10:01:36Z",
+                    "filed_at": "2024-11-01T10:01:36Z",
+                    "accession_number": "0000000001-26-000001",
+                    "parser_version": "synthetic-fixture-parser",
+                    "taxonomy_version": null,
+                    "terms_reference": null
+                  },
+                  "quality": "verified",
+                  "issue_codes": [],
+                  "mapping_decision_id": "mapping:cash-test:cash_flow_ending_balance",
+                  "mapping_confidence": "high",
+                  "rejected_candidates": [],
+                  "rejected_candidate_reasons": [],
+                  "point_in_time_policy": "canonical-pit-exact-row-key-v1",
+                  "selection_reason": "latest_eligible_available_fact_for_exact_key"
+                },
+                "snapshot_id": "cash-snapshot",
+                "snapshot_manifest_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "mapping_digest": "8492f6c074a90f7b8178c598dd5cf9fa2dc3e9f3c43567151dca33b406af462b",
+                "mapping_evidence_refs": [
+                  {
+                    "artifact_id": "fixture:cash-parser-input",
+                    "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                    "media_type": "application/json",
+                    "role": "sec-parser-input-v1"
+                  }
+                ],
+                "cash_basis": null,
+                "cash_scope": {
+                  "kind": "cash_measure",
+                  "measure": "balance",
+                  "restricted_cash": "including",
+                  "disposal_group": "including",
+                  "discontinued_operations": "including"
+                },
+                "cash_proof_ref": {
+                  "proof_digest": "23158e6de84028c991ebb03425e866e665e5d39150c908daac53068f34c341ee",
+                  "observation_digest": "2ef5027478180dad35ab931dcc84c09a66aa91a0cea4530bda3a5b183550683c",
+                  "row_id": "cash_flow_ending_balance"
+                },
+                "selection_reason": "latest_eligible_available_fact_for_exact_key",
+                "selection_kind": "original",
+                "source_report_period_end": "2025-12-31",
+                "candidate_fact_ids": [
+                  "cash-test:cash_flow_ending_balance"
+                ],
+                "rejected_candidates": [],
+                "quality_status": "verified"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "source_outcomes": [
+      {
+        "kind": "available",
+        "accession_number": "0000000001-26-000001",
+        "available_at": "2026-02-01T00:00:00Z",
+        "report_period_end": "2025-12-31",
+        "outcome_ref": {
+          "artifact_id": "fixture:cash-original",
+          "content_hash": "2d36d69309ffa07a5c354148c228fa52aa8a477b4d8399e1fe9891aaa32a74e4",
+          "media_type": "application/json",
+          "role": "annual-statement-test-evidence"
+        },
+        "fact_ids": [
+          "cash-test:operating_cash_flow",
+          "cash-test:investing_cash_flow",
+          "cash-test:financing_cash_flow",
+          "cash-test:effect_of_exchange_rates_on_cash",
+          "cash-test:net_change_in_cash",
+          "cash-test:cash_flow_beginning_balance",
+          "cash-test:cash_flow_ending_balance"
+        ]
+      }
+    ],
+    "candidate_evidence": [
+      {
+        "fact": {
+          "contract_version": "fundamental.v1",
+          "fact_id": "cash-test:cash_flow_beginning_balance",
+          "issuer_id": "0000000001",
+          "security_id": null,
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "normalized_field": "cash_flow_beginning_balance",
+          "value": "100",
+          "unit": "iso4217:USD",
+          "scale": 6,
+          "currency": "USD",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "instant": "2024-12-31",
+          "context": {
+            "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+            "period_type": "instant",
+            "start_date": null,
+            "end_date": null,
+            "instant": "2024-12-31",
+            "unit_qname": "iso4217:USD",
+            "measure": "iso4217:USD",
+            "dimensions": [],
+            "entity_scope": "0000000001",
+            "consolidation_scope": "consolidated",
+            "context_id": "cash-context-5"
+          },
+          "security_scope": "issuer",
+          "as_of": "2024-09-28T00:00:00Z",
+          "available_at": "2026-02-01T00:00:00Z",
+          "filed_at": "2024-11-01T10:01:36Z",
+          "captured_at": "2026-11-24T02:44:10.021248Z",
+          "accession_number": "0000000001-26-000001",
+          "filing_version": "0000320193-24-000123",
+          "is_amendment": false,
+          "amends_accession": null,
+          "supersedes_accession": null,
+          "amendment_scope": null,
+          "decimals": null,
+          "taxonomy_version": "http://fasb.org/us-gaap/2024",
+          "source": {
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+            "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+            "source_role": "filing",
+            "captured_at": "2026-11-24T02:44:10.021248Z",
+            "available_at": "2024-11-01T10:01:36Z",
+            "filed_at": "2024-11-01T10:01:36Z",
+            "accession_number": "0000000001-26-000001",
+            "parser_version": "synthetic-fixture-parser",
+            "taxonomy_version": null,
+            "terms_reference": null
+          },
+          "quality": "verified",
+          "issue_codes": [],
+          "mapping_decision_id": "mapping:cash-test:cash_flow_beginning_balance",
+          "mapping_confidence": "high",
+          "rejected_candidates": [],
+          "rejected_candidate_reasons": [],
+          "point_in_time_policy": null,
+          "selection_reason": null
+        },
+        "mapping": {
+          "contract_version": "fundamental.v1",
+          "decision_id": "mapping:cash-test:cash_flow_beginning_balance",
+          "source_concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "normalized_field": "cash_flow_beginning_balance",
+          "mapping_version": "synthetic-mapping-v1",
+          "anchor_concept": null,
+          "confidence": "high",
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "status": "approved"
+        },
+        "source": {
+          "source_id": "sec-filing",
+          "uri": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+          "role": "filing",
+          "available_at": "2026-02-01T00:00:00Z",
+          "captured_at": "2026-11-24T02:44:10.021248Z",
+          "publication_at": "2024-11-01T10:01:36Z",
+          "http_status": 200,
+          "media_type": "text/html",
+          "terms_reference": "https://www.sec.gov/edgar",
+          "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+          "parser_input_hash": null,
+          "parser_version": "synthetic-fixture-parser",
+          "accession_number": "0000000001-26-000001",
+          "form": "10-K",
+          "filing_date": null,
+          "filed_at": "2024-11-01T10:01:36Z",
+          "filing_version": "0000320193-24-000123",
+          "is_amendment": false,
+          "amends_accession": null,
+          "supersedes_accession": null,
+          "amendment_scope": null,
+          "taxonomy_manifest_id": null,
+          "response_headers": [],
+          "declared_size": null,
+          "received_size": null,
+          "point_in_time_relevant": true
+        },
+        "snapshot_id": "cash-snapshot",
+        "snapshot_manifest_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "mapping_evidence_refs": [
+          {
+            "artifact_id": "fixture:cash-parser-input",
+            "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+            "media_type": "application/json",
+            "role": "sec-parser-input-v1"
+          }
+        ],
+        "cash_basis": null,
+        "cash_scope": {
+          "kind": "cash_measure",
+          "measure": "balance",
+          "restricted_cash": "including",
+          "disposal_group": "including",
+          "discontinued_operations": "including"
+        },
+        "cash_proof_ref": {
+          "proof_digest": "23158e6de84028c991ebb03425e866e665e5d39150c908daac53068f34c341ee",
+          "observation_digest": "d79f6723f24ffc0eb6592c041d6011698d397026a73a6dc0964787c7a709b0c5",
+          "row_id": "cash_flow_beginning_balance"
+        }
+      },
+      {
+        "fact": {
+          "contract_version": "fundamental.v1",
+          "fact_id": "cash-test:cash_flow_ending_balance",
+          "issuer_id": "0000000001",
+          "security_id": null,
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "normalized_field": "cash_flow_ending_balance",
+          "value": "124",
+          "unit": "iso4217:USD",
+          "scale": 6,
+          "currency": "USD",
+          "period_start": null,
+          "period_end": "2025-12-31",
+          "instant": "2025-12-31",
+          "context": {
+            "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+            "period_type": "instant",
+            "start_date": null,
+            "end_date": null,
+            "instant": "2025-12-31",
+            "unit_qname": "iso4217:USD",
+            "measure": "iso4217:USD",
+            "dimensions": [],
+            "entity_scope": "0000000001",
+            "consolidation_scope": "consolidated",
+            "context_id": "cash-context-6"
+          },
+          "security_scope": "issuer",
+          "as_of": "2024-09-28T00:00:00Z",
+          "available_at": "2026-02-01T00:00:00Z",
+          "filed_at": "2024-11-01T10:01:36Z",
+          "captured_at": "2026-11-24T02:44:10.021248Z",
+          "accession_number": "0000000001-26-000001",
+          "filing_version": "0000320193-24-000123",
+          "is_amendment": false,
+          "amends_accession": null,
+          "supersedes_accession": null,
+          "amendment_scope": null,
+          "decimals": null,
+          "taxonomy_version": "http://fasb.org/us-gaap/2024",
+          "source": {
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+            "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+            "source_role": "filing",
+            "captured_at": "2026-11-24T02:44:10.021248Z",
+            "available_at": "2024-11-01T10:01:36Z",
+            "filed_at": "2024-11-01T10:01:36Z",
+            "accession_number": "0000000001-26-000001",
+            "parser_version": "synthetic-fixture-parser",
+            "taxonomy_version": null,
+            "terms_reference": null
+          },
+          "quality": "verified",
+          "issue_codes": [],
+          "mapping_decision_id": "mapping:cash-test:cash_flow_ending_balance",
+          "mapping_confidence": "high",
+          "rejected_candidates": [],
+          "rejected_candidate_reasons": [],
+          "point_in_time_policy": null,
+          "selection_reason": null
+        },
+        "mapping": {
+          "contract_version": "fundamental.v1",
+          "decision_id": "mapping:cash-test:cash_flow_ending_balance",
+          "source_concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "normalized_field": "cash_flow_ending_balance",
+          "mapping_version": "synthetic-mapping-v1",
+          "anchor_concept": null,
+          "confidence": "high",
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "status": "approved"
+        },
+        "source": {
+          "source_id": "sec-filing",
+          "uri": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+          "role": "filing",
+          "available_at": "2026-02-01T00:00:00Z",
+          "captured_at": "2026-11-24T02:44:10.021248Z",
+          "publication_at": "2024-11-01T10:01:36Z",
+          "http_status": 200,
+          "media_type": "text/html",
+          "terms_reference": "https://www.sec.gov/edgar",
+          "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+          "parser_input_hash": null,
+          "parser_version": "synthetic-fixture-parser",
+          "accession_number": "0000000001-26-000001",
+          "form": "10-K",
+          "filing_date": null,
+          "filed_at": "2024-11-01T10:01:36Z",
+          "filing_version": "0000320193-24-000123",
+          "is_amendment": false,
+          "amends_accession": null,
+          "supersedes_accession": null,
+          "amendment_scope": null,
+          "taxonomy_manifest_id": null,
+          "response_headers": [],
+          "declared_size": null,
+          "received_size": null,
+          "point_in_time_relevant": true
+        },
+        "snapshot_id": "cash-snapshot",
+        "snapshot_manifest_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "mapping_evidence_refs": [
+          {
+            "artifact_id": "fixture:cash-parser-input",
+            "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+            "media_type": "application/json",
+            "role": "sec-parser-input-v1"
+          }
+        ],
+        "cash_basis": null,
+        "cash_scope": {
+          "kind": "cash_measure",
+          "measure": "balance",
+          "restricted_cash": "including",
+          "disposal_group": "including",
+          "discontinued_operations": "including"
+        },
+        "cash_proof_ref": {
+          "proof_digest": "23158e6de84028c991ebb03425e866e665e5d39150c908daac53068f34c341ee",
+          "observation_digest": "2ef5027478180dad35ab931dcc84c09a66aa91a0cea4530bda3a5b183550683c",
+          "row_id": "cash_flow_ending_balance"
+        }
+      },
+      {
+        "fact": {
+          "contract_version": "fundamental.v1",
+          "fact_id": "cash-test:effect_of_exchange_rates_on_cash",
+          "issuer_id": "0000000001",
+          "security_id": null,
+          "concept": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "normalized_field": "effect_of_exchange_rates_on_cash",
+          "value": "4",
+          "unit": "iso4217:USD",
+          "scale": 6,
+          "currency": "USD",
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31",
+          "instant": null,
+          "context": {
+            "concept_qname": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+            "period_type": "duration",
+            "start_date": "2025-01-01",
+            "end_date": "2025-12-31",
+            "instant": null,
+            "unit_qname": "iso4217:USD",
+            "measure": "iso4217:USD",
+            "dimensions": [],
+            "entity_scope": "0000000001",
+            "consolidation_scope": "consolidated",
+            "context_id": "cash-context-3"
+          },
+          "security_scope": "issuer",
+          "as_of": "2024-09-28T00:00:00Z",
+          "available_at": "2026-02-01T00:00:00Z",
+          "filed_at": "2024-11-01T10:01:36Z",
+          "captured_at": "2026-11-24T02:44:10.021248Z",
+          "accession_number": "0000000001-26-000001",
+          "filing_version": "0000320193-24-000123",
+          "is_amendment": false,
+          "amends_accession": null,
+          "supersedes_accession": null,
+          "amendment_scope": null,
+          "decimals": null,
+          "taxonomy_version": "http://fasb.org/us-gaap/2024",
+          "source": {
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+            "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+            "source_role": "filing",
+            "captured_at": "2026-11-24T02:44:10.021248Z",
+            "available_at": "2024-11-01T10:01:36Z",
+            "filed_at": "2024-11-01T10:01:36Z",
+            "accession_number": "0000000001-26-000001",
+            "parser_version": "synthetic-fixture-parser",
+            "taxonomy_version": null,
+            "terms_reference": null
+          },
+          "quality": "verified",
+          "issue_codes": [],
+          "mapping_decision_id": "mapping:cash-test:effect_of_exchange_rates_on_cash",
+          "mapping_confidence": "high",
+          "rejected_candidates": [],
+          "rejected_candidate_reasons": [],
+          "point_in_time_policy": null,
+          "selection_reason": null
+        },
+        "mapping": {
+          "contract_version": "fundamental.v1",
+          "decision_id": "mapping:cash-test:effect_of_exchange_rates_on_cash",
+          "source_concept": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "normalized_field": "effect_of_exchange_rates_on_cash",
+          "mapping_version": "synthetic-mapping-v1",
+          "anchor_concept": null,
+          "confidence": "high",
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "status": "approved"
+        },
+        "source": {
+          "source_id": "sec-filing",
+          "uri": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+          "role": "filing",
+          "available_at": "2026-02-01T00:00:00Z",
+          "captured_at": "2026-11-24T02:44:10.021248Z",
+          "publication_at": "2024-11-01T10:01:36Z",
+          "http_status": 200,
+          "media_type": "text/html",
+          "terms_reference": "https://www.sec.gov/edgar",
+          "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+          "parser_input_hash": null,
+          "parser_version": "synthetic-fixture-parser",
+          "accession_number": "0000000001-26-000001",
+          "form": "10-K",
+          "filing_date": null,
+          "filed_at": "2024-11-01T10:01:36Z",
+          "filing_version": "0000320193-24-000123",
+          "is_amendment": false,
+          "amends_accession": null,
+          "supersedes_accession": null,
+          "amendment_scope": null,
+          "taxonomy_manifest_id": null,
+          "response_headers": [],
+          "declared_size": null,
+          "received_size": null,
+          "point_in_time_relevant": true
+        },
+        "snapshot_id": "cash-snapshot",
+        "snapshot_manifest_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "mapping_evidence_refs": [
+          {
+            "artifact_id": "fixture:cash-parser-input",
+            "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+            "media_type": "application/json",
+            "role": "sec-parser-input-v1"
+          }
+        ],
+        "cash_basis": null,
+        "cash_scope": {
+          "kind": "cash_measure",
+          "measure": "exchange_effect",
+          "restricted_cash": "including",
+          "disposal_group": "including",
+          "discontinued_operations": "including"
+        },
+        "cash_proof_ref": {
+          "proof_digest": "23158e6de84028c991ebb03425e866e665e5d39150c908daac53068f34c341ee",
+          "observation_digest": "4879c3e8b6014faa58ce1f5acebd7869c2a009e5a8ecaae1a5c6775ebbaa7cca",
+          "row_id": "effect_of_exchange_rates_on_cash"
+        }
+      },
+      {
+        "fact": {
+          "contract_version": "fundamental.v1",
+          "fact_id": "cash-test:financing_cash_flow",
+          "issuer_id": "0000000001",
+          "security_id": null,
+          "concept": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+          "normalized_field": "financing_cash_flow",
+          "value": "-70",
+          "unit": "iso4217:USD",
+          "scale": 6,
+          "currency": "USD",
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31",
+          "instant": null,
+          "context": {
+            "concept_qname": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+            "period_type": "duration",
+            "start_date": "2025-01-01",
+            "end_date": "2025-12-31",
+            "instant": null,
+            "unit_qname": "iso4217:USD",
+            "measure": "iso4217:USD",
+            "dimensions": [],
+            "entity_scope": "0000000001",
+            "consolidation_scope": "consolidated",
+            "context_id": "cash-context-2"
+          },
+          "security_scope": "issuer",
+          "as_of": "2024-09-28T00:00:00Z",
+          "available_at": "2026-02-01T00:00:00Z",
+          "filed_at": "2024-11-01T10:01:36Z",
+          "captured_at": "2026-11-24T02:44:10.021248Z",
+          "accession_number": "0000000001-26-000001",
+          "filing_version": "0000320193-24-000123",
+          "is_amendment": false,
+          "amends_accession": null,
+          "supersedes_accession": null,
+          "amendment_scope": null,
+          "decimals": null,
+          "taxonomy_version": "http://fasb.org/us-gaap/2024",
+          "source": {
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+            "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+            "source_role": "filing",
+            "captured_at": "2026-11-24T02:44:10.021248Z",
+            "available_at": "2024-11-01T10:01:36Z",
+            "filed_at": "2024-11-01T10:01:36Z",
+            "accession_number": "0000000001-26-000001",
+            "parser_version": "synthetic-fixture-parser",
+            "taxonomy_version": null,
+            "terms_reference": null
+          },
+          "quality": "verified",
+          "issue_codes": [],
+          "mapping_decision_id": "mapping:cash-test:financing_cash_flow",
+          "mapping_confidence": "high",
+          "rejected_candidates": [],
+          "rejected_candidate_reasons": [],
+          "point_in_time_policy": null,
+          "selection_reason": null
+        },
+        "mapping": {
+          "contract_version": "fundamental.v1",
+          "decision_id": "mapping:cash-test:financing_cash_flow",
+          "source_concept": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+          "normalized_field": "financing_cash_flow",
+          "mapping_version": "synthetic-mapping-v1",
+          "anchor_concept": null,
+          "confidence": "high",
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "status": "approved"
+        },
+        "source": {
+          "source_id": "sec-filing",
+          "uri": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+          "role": "filing",
+          "available_at": "2026-02-01T00:00:00Z",
+          "captured_at": "2026-11-24T02:44:10.021248Z",
+          "publication_at": "2024-11-01T10:01:36Z",
+          "http_status": 200,
+          "media_type": "text/html",
+          "terms_reference": "https://www.sec.gov/edgar",
+          "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+          "parser_input_hash": null,
+          "parser_version": "synthetic-fixture-parser",
+          "accession_number": "0000000001-26-000001",
+          "form": "10-K",
+          "filing_date": null,
+          "filed_at": "2024-11-01T10:01:36Z",
+          "filing_version": "0000320193-24-000123",
+          "is_amendment": false,
+          "amends_accession": null,
+          "supersedes_accession": null,
+          "amendment_scope": null,
+          "taxonomy_manifest_id": null,
+          "response_headers": [],
+          "declared_size": null,
+          "received_size": null,
+          "point_in_time_relevant": true
+        },
+        "snapshot_id": "cash-snapshot",
+        "snapshot_manifest_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "mapping_evidence_refs": [
+          {
+            "artifact_id": "fixture:cash-parser-input",
+            "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+            "media_type": "application/json",
+            "role": "sec-parser-input-v1"
+          }
+        ],
+        "cash_basis": null,
+        "cash_scope": {
+          "kind": "activity",
+          "activity": "financing",
+          "discontinued_operations": "including"
+        },
+        "cash_proof_ref": {
+          "proof_digest": "23158e6de84028c991ebb03425e866e665e5d39150c908daac53068f34c341ee",
+          "observation_digest": "27bcf35c0fafb4453effc301ea20475028c0919c5b81f1bf3856cfbaeb5ac444",
+          "row_id": "financing_cash_flow"
+        }
+      },
+      {
+        "fact": {
+          "contract_version": "fundamental.v1",
+          "fact_id": "cash-test:investing_cash_flow",
+          "issuer_id": "0000000001",
+          "security_id": null,
+          "concept": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+          "normalized_field": "investing_cash_flow",
+          "value": "-30",
+          "unit": "iso4217:USD",
+          "scale": 6,
+          "currency": "USD",
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31",
+          "instant": null,
+          "context": {
+            "concept_qname": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+            "period_type": "duration",
+            "start_date": "2025-01-01",
+            "end_date": "2025-12-31",
+            "instant": null,
+            "unit_qname": "iso4217:USD",
+            "measure": "iso4217:USD",
+            "dimensions": [],
+            "entity_scope": "0000000001",
+            "consolidation_scope": "consolidated",
+            "context_id": "cash-context-1"
+          },
+          "security_scope": "issuer",
+          "as_of": "2024-09-28T00:00:00Z",
+          "available_at": "2026-02-01T00:00:00Z",
+          "filed_at": "2024-11-01T10:01:36Z",
+          "captured_at": "2026-11-24T02:44:10.021248Z",
+          "accession_number": "0000000001-26-000001",
+          "filing_version": "0000320193-24-000123",
+          "is_amendment": false,
+          "amends_accession": null,
+          "supersedes_accession": null,
+          "amendment_scope": null,
+          "decimals": null,
+          "taxonomy_version": "http://fasb.org/us-gaap/2024",
+          "source": {
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+            "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+            "source_role": "filing",
+            "captured_at": "2026-11-24T02:44:10.021248Z",
+            "available_at": "2024-11-01T10:01:36Z",
+            "filed_at": "2024-11-01T10:01:36Z",
+            "accession_number": "0000000001-26-000001",
+            "parser_version": "synthetic-fixture-parser",
+            "taxonomy_version": null,
+            "terms_reference": null
+          },
+          "quality": "verified",
+          "issue_codes": [],
+          "mapping_decision_id": "mapping:cash-test:investing_cash_flow",
+          "mapping_confidence": "high",
+          "rejected_candidates": [],
+          "rejected_candidate_reasons": [],
+          "point_in_time_policy": null,
+          "selection_reason": null
+        },
+        "mapping": {
+          "contract_version": "fundamental.v1",
+          "decision_id": "mapping:cash-test:investing_cash_flow",
+          "source_concept": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+          "normalized_field": "investing_cash_flow",
+          "mapping_version": "synthetic-mapping-v1",
+          "anchor_concept": null,
+          "confidence": "high",
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "status": "approved"
+        },
+        "source": {
+          "source_id": "sec-filing",
+          "uri": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+          "role": "filing",
+          "available_at": "2026-02-01T00:00:00Z",
+          "captured_at": "2026-11-24T02:44:10.021248Z",
+          "publication_at": "2024-11-01T10:01:36Z",
+          "http_status": 200,
+          "media_type": "text/html",
+          "terms_reference": "https://www.sec.gov/edgar",
+          "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+          "parser_input_hash": null,
+          "parser_version": "synthetic-fixture-parser",
+          "accession_number": "0000000001-26-000001",
+          "form": "10-K",
+          "filing_date": null,
+          "filed_at": "2024-11-01T10:01:36Z",
+          "filing_version": "0000320193-24-000123",
+          "is_amendment": false,
+          "amends_accession": null,
+          "supersedes_accession": null,
+          "amendment_scope": null,
+          "taxonomy_manifest_id": null,
+          "response_headers": [],
+          "declared_size": null,
+          "received_size": null,
+          "point_in_time_relevant": true
+        },
+        "snapshot_id": "cash-snapshot",
+        "snapshot_manifest_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "mapping_evidence_refs": [
+          {
+            "artifact_id": "fixture:cash-parser-input",
+            "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+            "media_type": "application/json",
+            "role": "sec-parser-input-v1"
+          }
+        ],
+        "cash_basis": null,
+        "cash_scope": {
+          "kind": "activity",
+          "activity": "investing",
+          "discontinued_operations": "including"
+        },
+        "cash_proof_ref": {
+          "proof_digest": "23158e6de84028c991ebb03425e866e665e5d39150c908daac53068f34c341ee",
+          "observation_digest": "8a46795f72bc3c9f569242ccd9eaf7096fb067b2829cdf47c2dc05e790c9ec47",
+          "row_id": "investing_cash_flow"
+        }
+      },
+      {
+        "fact": {
+          "contract_version": "fundamental.v1",
+          "fact_id": "cash-test:net_change_in_cash",
+          "issuer_id": "0000000001",
+          "security_id": null,
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "normalized_field": "net_change_in_cash",
+          "value": "24",
+          "unit": "iso4217:USD",
+          "scale": 6,
+          "currency": "USD",
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31",
+          "instant": null,
+          "context": {
+            "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+            "period_type": "duration",
+            "start_date": "2025-01-01",
+            "end_date": "2025-12-31",
+            "instant": null,
+            "unit_qname": "iso4217:USD",
+            "measure": "iso4217:USD",
+            "dimensions": [],
+            "entity_scope": "0000000001",
+            "consolidation_scope": "consolidated",
+            "context_id": "cash-context-4"
+          },
+          "security_scope": "issuer",
+          "as_of": "2024-09-28T00:00:00Z",
+          "available_at": "2026-02-01T00:00:00Z",
+          "filed_at": "2024-11-01T10:01:36Z",
+          "captured_at": "2026-11-24T02:44:10.021248Z",
+          "accession_number": "0000000001-26-000001",
+          "filing_version": "0000320193-24-000123",
+          "is_amendment": false,
+          "amends_accession": null,
+          "supersedes_accession": null,
+          "amendment_scope": null,
+          "decimals": null,
+          "taxonomy_version": "http://fasb.org/us-gaap/2024",
+          "source": {
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+            "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+            "source_role": "filing",
+            "captured_at": "2026-11-24T02:44:10.021248Z",
+            "available_at": "2024-11-01T10:01:36Z",
+            "filed_at": "2024-11-01T10:01:36Z",
+            "accession_number": "0000000001-26-000001",
+            "parser_version": "synthetic-fixture-parser",
+            "taxonomy_version": null,
+            "terms_reference": null
+          },
+          "quality": "verified",
+          "issue_codes": [],
+          "mapping_decision_id": "mapping:cash-test:net_change_in_cash",
+          "mapping_confidence": "high",
+          "rejected_candidates": [],
+          "rejected_candidate_reasons": [],
+          "point_in_time_policy": null,
+          "selection_reason": null
+        },
+        "mapping": {
+          "contract_version": "fundamental.v1",
+          "decision_id": "mapping:cash-test:net_change_in_cash",
+          "source_concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "normalized_field": "net_change_in_cash",
+          "mapping_version": "synthetic-mapping-v1",
+          "anchor_concept": null,
+          "confidence": "high",
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "status": "approved"
+        },
+        "source": {
+          "source_id": "sec-filing",
+          "uri": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+          "role": "filing",
+          "available_at": "2026-02-01T00:00:00Z",
+          "captured_at": "2026-11-24T02:44:10.021248Z",
+          "publication_at": "2024-11-01T10:01:36Z",
+          "http_status": 200,
+          "media_type": "text/html",
+          "terms_reference": "https://www.sec.gov/edgar",
+          "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+          "parser_input_hash": null,
+          "parser_version": "synthetic-fixture-parser",
+          "accession_number": "0000000001-26-000001",
+          "form": "10-K",
+          "filing_date": null,
+          "filed_at": "2024-11-01T10:01:36Z",
+          "filing_version": "0000320193-24-000123",
+          "is_amendment": false,
+          "amends_accession": null,
+          "supersedes_accession": null,
+          "amendment_scope": null,
+          "taxonomy_manifest_id": null,
+          "response_headers": [],
+          "declared_size": null,
+          "received_size": null,
+          "point_in_time_relevant": true
+        },
+        "snapshot_id": "cash-snapshot",
+        "snapshot_manifest_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "mapping_evidence_refs": [
+          {
+            "artifact_id": "fixture:cash-parser-input",
+            "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+            "media_type": "application/json",
+            "role": "sec-parser-input-v1"
+          }
+        ],
+        "cash_basis": null,
+        "cash_scope": {
+          "kind": "cash_measure",
+          "measure": "reported_change",
+          "restricted_cash": "including",
+          "disposal_group": "not_specified",
+          "discontinued_operations": "not_specified"
+        },
+        "cash_proof_ref": {
+          "proof_digest": "23158e6de84028c991ebb03425e866e665e5d39150c908daac53068f34c341ee",
+          "observation_digest": "fb4266ce1bb7f0bad030a2435b6c7f1184af4af99795ec213946e1849daec797",
+          "row_id": "net_change_in_cash"
+        }
+      },
+      {
+        "fact": {
+          "contract_version": "fundamental.v1",
+          "fact_id": "cash-test:operating_cash_flow",
+          "issuer_id": "0000000001",
+          "security_id": null,
+          "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "normalized_field": "operating_cash_flow",
+          "value": "120",
+          "unit": "iso4217:USD",
+          "scale": 6,
+          "currency": "USD",
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31",
+          "instant": null,
+          "context": {
+            "concept_qname": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "period_type": "duration",
+            "start_date": "2025-01-01",
+            "end_date": "2025-12-31",
+            "instant": null,
+            "unit_qname": "iso4217:USD",
+            "measure": "iso4217:USD",
+            "dimensions": [],
+            "entity_scope": "0000000001",
+            "consolidation_scope": "consolidated",
+            "context_id": "cash-context-0"
+          },
+          "security_scope": "issuer",
+          "as_of": "2024-09-28T00:00:00Z",
+          "available_at": "2026-02-01T00:00:00Z",
+          "filed_at": "2024-11-01T10:01:36Z",
+          "captured_at": "2026-11-24T02:44:10.021248Z",
+          "accession_number": "0000000001-26-000001",
+          "filing_version": "0000320193-24-000123",
+          "is_amendment": false,
+          "amends_accession": null,
+          "supersedes_accession": null,
+          "amendment_scope": null,
+          "decimals": null,
+          "taxonomy_version": "http://fasb.org/us-gaap/2024",
+          "source": {
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+            "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+            "source_role": "filing",
+            "captured_at": "2026-11-24T02:44:10.021248Z",
+            "available_at": "2024-11-01T10:01:36Z",
+            "filed_at": "2024-11-01T10:01:36Z",
+            "accession_number": "0000000001-26-000001",
+            "parser_version": "synthetic-fixture-parser",
+            "taxonomy_version": null,
+            "terms_reference": null
+          },
+          "quality": "verified",
+          "issue_codes": [],
+          "mapping_decision_id": "mapping:cash-test:operating_cash_flow",
+          "mapping_confidence": "high",
+          "rejected_candidates": [],
+          "rejected_candidate_reasons": [],
+          "point_in_time_policy": null,
+          "selection_reason": null
+        },
+        "mapping": {
+          "contract_version": "fundamental.v1",
+          "decision_id": "mapping:cash-test:operating_cash_flow",
+          "source_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "normalized_field": "operating_cash_flow",
+          "mapping_version": "synthetic-mapping-v1",
+          "anchor_concept": null,
+          "confidence": "high",
+          "evidence_refs": [],
+          "reviewer": null,
+          "reviewed_at": null,
+          "status": "approved"
+        },
+        "source": {
+          "source_id": "sec-filing",
+          "uri": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+          "role": "filing",
+          "available_at": "2026-02-01T00:00:00Z",
+          "captured_at": "2026-11-24T02:44:10.021248Z",
+          "publication_at": "2024-11-01T10:01:36Z",
+          "http_status": 200,
+          "media_type": "text/html",
+          "terms_reference": "https://www.sec.gov/edgar",
+          "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+          "parser_input_hash": null,
+          "parser_version": "synthetic-fixture-parser",
+          "accession_number": "0000000001-26-000001",
+          "form": "10-K",
+          "filing_date": null,
+          "filed_at": "2024-11-01T10:01:36Z",
+          "filing_version": "0000320193-24-000123",
+          "is_amendment": false,
+          "amends_accession": null,
+          "supersedes_accession": null,
+          "amendment_scope": null,
+          "taxonomy_manifest_id": null,
+          "response_headers": [],
+          "declared_size": null,
+          "received_size": null,
+          "point_in_time_relevant": true
+        },
+        "snapshot_id": "cash-snapshot",
+        "snapshot_manifest_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "mapping_evidence_refs": [
+          {
+            "artifact_id": "fixture:cash-parser-input",
+            "content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+            "media_type": "application/json",
+            "role": "sec-parser-input-v1"
+          }
+        ],
+        "cash_basis": null,
+        "cash_scope": {
+          "kind": "activity",
+          "activity": "operating",
+          "discontinued_operations": "including"
+        },
+        "cash_proof_ref": {
+          "proof_digest": "23158e6de84028c991ebb03425e866e665e5d39150c908daac53068f34c341ee",
+          "observation_digest": "affffd34196a7bfbd823bec74b5be9d73aa2816b0903ec5a0e590c5fff2b184c",
+          "row_id": "operating_cash_flow"
+        }
+      }
+    ],
+    "coverage": [
+      {
+        "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+        "statement": "income_statement",
+        "fiscal_label": "FY2025",
+        "reported_rows": 0,
+        "declared_rows": 7,
+        "unavailable_row_ids": [
+          "revenue",
+          "cost_of_revenue",
+          "gross_profit",
+          "operating_income",
+          "income_before_tax",
+          "income_tax_expense",
+          "net_income"
+        ]
+      },
+      {
+        "period_id": "362419e2202633f84f4b60c86b399eae39cf8f8e946b0c0dc6b4283757f6b4bc",
+        "statement": "balance_sheet",
+        "fiscal_label": "FY2025",
+        "reported_rows": 0,
+        "declared_rows": 11,
+        "unavailable_row_ids": [
+          "cash_and_equivalents",
+          "operating_current_receivables",
+          "inventory",
+          "current_assets",
+          "property_plant_and_equipment",
+          "total_assets",
+          "operating_current_payables",
+          "current_liabilities",
+          "total_liabilities",
+          "total_equity",
+          "liabilities_and_equity"
+        ]
+      },
+      {
+        "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+        "statement": "cash_flow",
+        "fiscal_label": "FY2025",
+        "reported_rows": 7,
+        "declared_rows": 7,
+        "unavailable_row_ids": []
+      }
+    ],
+    "comparability": [],
+    "reconciliations": [
+      {
+        "statement": "balance_sheet",
+        "period_id": "362419e2202633f84f4b60c86b399eae39cf8f8e946b0c0dc6b4283757f6b4bc",
+        "check_id": "assets_liabilities_equity",
+        "status": "unresolved",
+        "severity": "error",
+        "expression": "source-proved assets - liabilities - parent equity - external equity",
+        "input_fact_ids": [],
+        "difference": null,
+        "tolerance": null,
+        "issue_codes": [
+          "STATEMENT_RECONCILIATION_INPUT_UNAVAILABLE"
+        ],
+        "policy_version": "source-equity-partition-reported-decimals-v2"
+      },
+      {
+        "statement": "cash_flow",
+        "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+        "check_id": "cash_categories_to_reported_change",
+        "status": "passed",
+        "severity": "info",
+        "expression": "1 * operating_cash_flow + 1 * investing_cash_flow + 1 * financing_cash_flow + 1 * effect_of_exchange_rates_on_cash + -1 * net_change_in_cash",
+        "input_fact_ids": [
+          "cash-test:operating_cash_flow",
+          "cash-test:investing_cash_flow",
+          "cash-test:financing_cash_flow",
+          "cash-test:effect_of_exchange_rates_on_cash",
+          "cash-test:net_change_in_cash"
+        ],
+        "difference": "0",
+        "tolerance": "0",
+        "issue_codes": [],
+        "policy_version": "source-cash-relations-reported-decimals-v3",
+        "cash_evidence_digest": "23158e6de84028c991ebb03425e866e665e5d39150c908daac53068f34c341ee"
+      },
+      {
+        "statement": "cash_flow",
+        "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+        "check_id": "reported_cash_change",
+        "status": "passed",
+        "severity": "info",
+        "expression": "1 * cash_flow_beginning_balance + 1 * net_change_in_cash + -1 * cash_flow_ending_balance",
+        "input_fact_ids": [
+          "cash-test:cash_flow_beginning_balance",
+          "cash-test:net_change_in_cash",
+          "cash-test:cash_flow_ending_balance"
+        ],
+        "difference": "0",
+        "tolerance": "0",
+        "issue_codes": [],
+        "policy_version": "source-cash-relations-reported-decimals-v3",
+        "cash_evidence_digest": "23158e6de84028c991ebb03425e866e665e5d39150c908daac53068f34c341ee"
+      },
+      {
+        "statement": "cash_flow",
+        "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+        "check_id": "cash_rollforward_with_fx",
+        "status": "passed",
+        "severity": "info",
+        "expression": "1 * cash_flow_beginning_balance + 1 * operating_cash_flow + 1 * investing_cash_flow + 1 * financing_cash_flow + 1 * effect_of_exchange_rates_on_cash + -1 * cash_flow_ending_balance",
+        "input_fact_ids": [
+          "cash-test:cash_flow_beginning_balance",
+          "cash-test:operating_cash_flow",
+          "cash-test:investing_cash_flow",
+          "cash-test:financing_cash_flow",
+          "cash-test:effect_of_exchange_rates_on_cash",
+          "cash-test:cash_flow_ending_balance"
+        ],
+        "difference": "0",
+        "tolerance": "0",
+        "issue_codes": [],
+        "policy_version": "source-cash-relations-reported-decimals-v3",
+        "cash_evidence_digest": "23158e6de84028c991ebb03425e866e665e5d39150c908daac53068f34c341ee"
+      },
+      {
+        "statement": "cash_flow",
+        "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+        "check_id": "opening_cash_composition",
+        "status": "unresolved",
+        "severity": "warning",
+        "expression": "opening_cash_composition",
+        "input_fact_ids": [],
+        "difference": null,
+        "tolerance": null,
+        "issue_codes": [
+          "STATEMENT_CASH_COMPOSITION_UNRESOLVED"
+        ],
+        "policy_version": "source-cash-relations-reported-decimals-v3"
+      },
+      {
+        "statement": "cash_flow",
+        "period_id": "1e27666857fa90e0a27fb79f133883f7eff7f3e112107b9e98e6bf19d1e02d1e",
+        "check_id": "closing_cash_composition",
+        "status": "unresolved",
+        "severity": "warning",
+        "expression": "closing_cash_composition",
+        "input_fact_ids": [],
+        "difference": null,
+        "tolerance": null,
+        "issue_codes": [
+          "STATEMENT_CASH_COMPOSITION_UNRESOLVED"
+        ],
+        "policy_version": "source-cash-relations-reported-decimals-v3"
+      }
+    ],
+    "cash_evidence": [
+      {
+        "status": "proved",
+        "policy_version": "source-primary-cash-relations-v1",
+        "source": {
+          "issuer_id": "0000000001",
+          "accession_number": "0000000001-26-000001",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/original.xml",
+          "raw_content_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+          "parser_input_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+          "parser_report_digest": "d3f612a55a287297da0d4241c2b75f3832f738e05073d780c78b6e905c0fb1dd",
+          "structure_digest": "34f92ff59721cc7271ec9f2478465e944d25ab8a3c2bd7e6f4b62af6818154ec",
+          "surface_digest": "8eff0eec822384fd5eb98101fa3667215a181d05919f02219471a18c773c9041",
+          "taxonomy_namespace": "http://fasb.org/us-gaap/2024",
+          "taxonomy_documentation_digest": "96b321b294493af54253a45e3694e85d501857cb4029ba2529089ad9d7880872",
+          "source_documents": [
+            [
+              "issuer.htm",
+              "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c"
+            ]
+          ],
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31",
+          "cutoff_at": "2026-03-01T00:00:00Z",
+          "available_at": "2026-02-01T00:00:00Z"
+        },
+        "role_uri": "https://example.org/role/ConsolidatedCashFlows",
+        "document_name": "issuer.htm",
+        "table_path": "/html/body/table[2]",
+        "amount_column": 1,
+        "observations": [
+          {
+            "observation_digest": "27bcf35c0fafb4453effc301ea20475028c0919c5b81f1bf3856cfbaeb5ac444",
+            "concept": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+            "namespace": "http://fasb.org/us-gaap/2024",
+            "context_id": "cash-context-2",
+            "period_start": "2025-01-01",
+            "period_end": "2025-12-31",
+            "instant": null,
+            "unit": "iso4217:USD",
+            "value": "-70",
+            "decimals": "INF",
+            "scope": {
+              "kind": "activity",
+              "activity": "financing",
+              "discontinued_operations": "including"
+            },
+            "occurrence_digests": [
+              "2cf917e2051881fb40e19ed6d5d61714054638ed78b8400b060aaeba7a7471c5"
+            ],
+            "source_cells": [
+              {
+                "document_name": "issuer.htm",
+                "document_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                "table_path": "/html/body/table[2]",
+                "row_path": "/html/body/table[2]/tr[3]",
+                "cell_path": "/html/body/table[2]/tr[3]/td[2]",
+                "cell_digest": "802e038205bee762070dd1e9d6231cf77313e5793f367c3292dda93855f4f543"
+              }
+            ]
+          },
+          {
+            "observation_digest": "2ef5027478180dad35ab931dcc84c09a66aa91a0cea4530bda3a5b183550683c",
+            "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+            "namespace": "http://fasb.org/us-gaap/2024",
+            "context_id": "cash-context-6",
+            "period_start": null,
+            "period_end": null,
+            "instant": "2025-12-31",
+            "unit": "iso4217:USD",
+            "value": "124",
+            "decimals": "INF",
+            "scope": {
+              "kind": "cash_measure",
+              "measure": "balance",
+              "restricted_cash": "including",
+              "disposal_group": "including",
+              "discontinued_operations": "including"
+            },
+            "occurrence_digests": [
+              "0d6cbff7fefd566adf6cc583b6dd5601f37b0b47861d7ac0f96119bea99048e8"
+            ],
+            "source_cells": [
+              {
+                "document_name": "issuer.htm",
+                "document_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                "table_path": "/html/body/table[2]",
+                "row_path": "/html/body/table[2]/tr[7]",
+                "cell_path": "/html/body/table[2]/tr[7]/td[2]",
+                "cell_digest": "01d2e740fd865cc6dfd96c2986b8d3e3b8ebe92aaa5c0e79a3d5d3f693b7b154"
+              }
+            ]
+          },
+          {
+            "observation_digest": "4879c3e8b6014faa58ce1f5acebd7869c2a009e5a8ecaae1a5c6775ebbaa7cca",
+            "concept": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+            "namespace": "http://fasb.org/us-gaap/2024",
+            "context_id": "cash-context-3",
+            "period_start": "2025-01-01",
+            "period_end": "2025-12-31",
+            "instant": null,
+            "unit": "iso4217:USD",
+            "value": "4",
+            "decimals": "INF",
+            "scope": {
+              "kind": "cash_measure",
+              "measure": "exchange_effect",
+              "restricted_cash": "including",
+              "disposal_group": "including",
+              "discontinued_operations": "including"
+            },
+            "occurrence_digests": [
+              "1d4aa7b8a7999e57b4d89697c26d0853a32233ae8ebbbc78c39c9a37c1713cc0"
+            ],
+            "source_cells": [
+              {
+                "document_name": "issuer.htm",
+                "document_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                "table_path": "/html/body/table[2]",
+                "row_path": "/html/body/table[2]/tr[4]",
+                "cell_path": "/html/body/table[2]/tr[4]/td[2]",
+                "cell_digest": "a9e1344c47b0e990919b6b8aaca2e0c74d76197a6486e5951ce37b9af477b3c9"
+              }
+            ]
+          },
+          {
+            "observation_digest": "8a46795f72bc3c9f569242ccd9eaf7096fb067b2829cdf47c2dc05e790c9ec47",
+            "concept": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+            "namespace": "http://fasb.org/us-gaap/2024",
+            "context_id": "cash-context-1",
+            "period_start": "2025-01-01",
+            "period_end": "2025-12-31",
+            "instant": null,
+            "unit": "iso4217:USD",
+            "value": "-30",
+            "decimals": "INF",
+            "scope": {
+              "kind": "activity",
+              "activity": "investing",
+              "discontinued_operations": "including"
+            },
+            "occurrence_digests": [
+              "5a247508f521abe08e14f5567e7f99e4079b4357ff861b38093fc83f61016e7f"
+            ],
+            "source_cells": [
+              {
+                "document_name": "issuer.htm",
+                "document_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                "table_path": "/html/body/table[2]",
+                "row_path": "/html/body/table[2]/tr[2]",
+                "cell_path": "/html/body/table[2]/tr[2]/td[2]",
+                "cell_digest": "a7406c408ceac8431216fd8cb517430636188fa9fba9191e848192f3ff277271"
+              }
+            ]
+          },
+          {
+            "observation_digest": "affffd34196a7bfbd823bec74b5be9d73aa2816b0903ec5a0e590c5fff2b184c",
+            "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "namespace": "http://fasb.org/us-gaap/2024",
+            "context_id": "cash-context-0",
+            "period_start": "2025-01-01",
+            "period_end": "2025-12-31",
+            "instant": null,
+            "unit": "iso4217:USD",
+            "value": "120",
+            "decimals": "INF",
+            "scope": {
+              "kind": "activity",
+              "activity": "operating",
+              "discontinued_operations": "including"
+            },
+            "occurrence_digests": [
+              "d4ed653aba24f74ad0a2c63834f1c0fd68a9da70792dc70946054f8e9aa010ab"
+            ],
+            "source_cells": [
+              {
+                "document_name": "issuer.htm",
+                "document_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                "table_path": "/html/body/table[2]",
+                "row_path": "/html/body/table[2]/tr[1]",
+                "cell_path": "/html/body/table[2]/tr[1]/td[2]",
+                "cell_digest": "129dfc55dcdd8cf2dcfda0ddd29a0b16652262bffead308117c0d022dafb1b66"
+              }
+            ]
+          },
+          {
+            "observation_digest": "d79f6723f24ffc0eb6592c041d6011698d397026a73a6dc0964787c7a709b0c5",
+            "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+            "namespace": "http://fasb.org/us-gaap/2024",
+            "context_id": "cash-context-5",
+            "period_start": null,
+            "period_end": null,
+            "instant": "2024-12-31",
+            "unit": "iso4217:USD",
+            "value": "100",
+            "decimals": "INF",
+            "scope": {
+              "kind": "cash_measure",
+              "measure": "balance",
+              "restricted_cash": "including",
+              "disposal_group": "including",
+              "discontinued_operations": "including"
+            },
+            "occurrence_digests": [
+              "c225d6bf5efcdac8e3fe58af58af32700be93e286da91009a9609da25e3eee19"
+            ],
+            "source_cells": [
+              {
+                "document_name": "issuer.htm",
+                "document_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                "table_path": "/html/body/table[2]",
+                "row_path": "/html/body/table[2]/tr[6]",
+                "cell_path": "/html/body/table[2]/tr[6]/td[2]",
+                "cell_digest": "9302c18ff7b9075166e3b048f80a694ffe83f6cc8d56aadae95823d9bd3a7591"
+              }
+            ]
+          },
+          {
+            "observation_digest": "fb4266ce1bb7f0bad030a2435b6c7f1184af4af99795ec213946e1849daec797",
+            "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+            "namespace": "http://fasb.org/us-gaap/2024",
+            "context_id": "cash-context-4",
+            "period_start": "2025-01-01",
+            "period_end": "2025-12-31",
+            "instant": null,
+            "unit": "iso4217:USD",
+            "value": "24",
+            "decimals": "INF",
+            "scope": {
+              "kind": "cash_measure",
+              "measure": "reported_change",
+              "restricted_cash": "including",
+              "disposal_group": "not_specified",
+              "discontinued_operations": "not_specified"
+            },
+            "occurrence_digests": [
+              "fa1ecb079d11a43a083df0f78fb7a44c4acb6d177275753afd2699a3bf8288d9"
+            ],
+            "source_cells": [
+              {
+                "document_name": "issuer.htm",
+                "document_hash": "38e72ed1af816760c6b8dcea0944a8effe8e8fbd0865ebede52ed75fa525e78c",
+                "table_path": "/html/body/table[2]",
+                "row_path": "/html/body/table[2]/tr[5]",
+                "cell_path": "/html/body/table[2]/tr[5]/td[2]",
+                "cell_digest": "f59277c3898aa3e7a33c5675d581f595c7468629eacbccee22cfbc34f3b63c92"
+              }
+            ]
+          }
+        ],
+        "rows": [
+          {
+            "row_id": "operating_cash_flow",
+            "category": "selected",
+            "selected_observation_digests": [
+              "affffd34196a7bfbd823bec74b5be9d73aa2816b0903ec5a0e590c5fff2b184c"
+            ],
+            "reason_codes": [],
+            "rejected": []
+          },
+          {
+            "row_id": "investing_cash_flow",
+            "category": "selected",
+            "selected_observation_digests": [
+              "8a46795f72bc3c9f569242ccd9eaf7096fb067b2829cdf47c2dc05e790c9ec47"
+            ],
+            "reason_codes": [],
+            "rejected": []
+          },
+          {
+            "row_id": "financing_cash_flow",
+            "category": "selected",
+            "selected_observation_digests": [
+              "27bcf35c0fafb4453effc301ea20475028c0919c5b81f1bf3856cfbaeb5ac444"
+            ],
+            "reason_codes": [],
+            "rejected": []
+          },
+          {
+            "row_id": "effect_of_exchange_rates_on_cash",
+            "category": "selected",
+            "selected_observation_digests": [
+              "4879c3e8b6014faa58ce1f5acebd7869c2a009e5a8ecaae1a5c6775ebbaa7cca"
+            ],
+            "reason_codes": [],
+            "rejected": []
+          },
+          {
+            "row_id": "net_change_in_cash",
+            "category": "selected",
+            "selected_observation_digests": [
+              "fb4266ce1bb7f0bad030a2435b6c7f1184af4af99795ec213946e1849daec797"
+            ],
+            "reason_codes": [],
+            "rejected": []
+          },
+          {
+            "row_id": "cash_flow_beginning_balance",
+            "category": "selected",
+            "selected_observation_digests": [
+              "d79f6723f24ffc0eb6592c041d6011698d397026a73a6dc0964787c7a709b0c5"
+            ],
+            "reason_codes": [],
+            "rejected": []
+          },
+          {
+            "row_id": "cash_flow_ending_balance",
+            "category": "selected",
+            "selected_observation_digests": [
+              "2ef5027478180dad35ab931dcc84c09a66aa91a0cea4530bda3a5b183550683c"
+            ],
+            "reason_codes": [],
+            "rejected": []
+          }
+        ],
+        "relations": [
+          {
+            "status": "supported",
+            "check_id": "cash_categories_to_reported_change",
+            "operands": {
+              "kind": "activities_with_fx",
+              "operating": "affffd34196a7bfbd823bec74b5be9d73aa2816b0903ec5a0e590c5fff2b184c",
+              "investing": "8a46795f72bc3c9f569242ccd9eaf7096fb067b2829cdf47c2dc05e790c9ec47",
+              "financing": "27bcf35c0fafb4453effc301ea20475028c0919c5b81f1bf3856cfbaeb5ac444",
+              "reported_fx": "4879c3e8b6014faa58ce1f5acebd7869c2a009e5a8ecaae1a5c6775ebbaa7cca",
+              "reported_change": "fb4266ce1bb7f0bad030a2435b6c7f1184af4af99795ec213946e1849daec797"
+            },
+            "presentation_edge_digests": [
+              "20b9bef8538368fa47c40bce1328939c6803656478995aa91bff2503f9ce7da2",
+              "42743eececfaffb387e8e6c8687bccd7f59f1e4911a3199192e411972f20a348",
+              "74e1f358f276e66f551a2c27ec00c8b46282184352c56267f577907415a4ae12",
+              "92e980dfbe2d7b41311d119ea7fdba09e528506aaad90220553a4674aac8c660",
+              "93ce966422be0ba3908ca6235487f236bf4f107c0e1b3e560823fdba9eeebf8a",
+              "c5dc8cccce42274878fdf582687e5d30fcd554d45a7aa54d41bccb09c362652e",
+              "ffc85d4803d142934c1608a6fddb448e642f3346545c141ddc0e2e38c1a1264f"
+            ],
+            "calculation_edge_digests": [
+              "0dd4caede0c4b09d8ca7da3d481b83ef025f402b4cc5cce93862fcfa4ef73589",
+              "c66d8ac9c07b129cf0d98e5ab2950ca844cf68470666657f8245bf5e4cf5b3e3",
+              "efe23c3b0d2453f07a6a14dc53f50f84a20fe6c0c62b5d0fc15cdc3b590ad5bf",
+              "feada5d0288e7217d1fc5743c83fa7bc2fd1e0dddc5e5f58c6e2cb99f9dac6de"
+            ],
+            "covered_row_digests": [
+              "60a157d78e5026609c811cb446766d2f5f504bdda84226ed44d00b07053c79ff",
+              "69335844b6ecb59311909b7cc1e602cdefb949775ee2a4e9261603215376da42",
+              "a36f755f2a89a77c0dd895a8fcf906be59a3747c1bf7327b26e27fd7f91a2681",
+              "a638ee3758a22f26c2959531d41602746d9f34abec1230d36a8afc831788fc72",
+              "bfbe0770ea5b09d80888c31669745afb1aa2f2e4392d26416677682a129fbf40",
+              "c14c154b241427347002f0423fb73c49196551d2be30a2d96f69a377b96f62be",
+              "f6c6cc49acde10ab8ca5963d71ee23ad4c3d3031a9b52325e653d7a342d13aa2"
+            ]
+          },
+          {
+            "status": "supported",
+            "check_id": "reported_cash_change",
+            "operands": {
+              "kind": "reported_cash_change",
+              "opening": "d79f6723f24ffc0eb6592c041d6011698d397026a73a6dc0964787c7a709b0c5",
+              "reported_change": "fb4266ce1bb7f0bad030a2435b6c7f1184af4af99795ec213946e1849daec797",
+              "closing": "2ef5027478180dad35ab931dcc84c09a66aa91a0cea4530bda3a5b183550683c"
+            },
+            "presentation_edge_digests": [
+              "20b9bef8538368fa47c40bce1328939c6803656478995aa91bff2503f9ce7da2",
+              "42743eececfaffb387e8e6c8687bccd7f59f1e4911a3199192e411972f20a348",
+              "74e1f358f276e66f551a2c27ec00c8b46282184352c56267f577907415a4ae12",
+              "92e980dfbe2d7b41311d119ea7fdba09e528506aaad90220553a4674aac8c660",
+              "93ce966422be0ba3908ca6235487f236bf4f107c0e1b3e560823fdba9eeebf8a",
+              "c5dc8cccce42274878fdf582687e5d30fcd554d45a7aa54d41bccb09c362652e",
+              "ffc85d4803d142934c1608a6fddb448e642f3346545c141ddc0e2e38c1a1264f"
+            ],
+            "calculation_edge_digests": [],
+            "covered_row_digests": [
+              "60a157d78e5026609c811cb446766d2f5f504bdda84226ed44d00b07053c79ff",
+              "69335844b6ecb59311909b7cc1e602cdefb949775ee2a4e9261603215376da42",
+              "a36f755f2a89a77c0dd895a8fcf906be59a3747c1bf7327b26e27fd7f91a2681",
+              "a638ee3758a22f26c2959531d41602746d9f34abec1230d36a8afc831788fc72",
+              "bfbe0770ea5b09d80888c31669745afb1aa2f2e4392d26416677682a129fbf40",
+              "c14c154b241427347002f0423fb73c49196551d2be30a2d96f69a377b96f62be",
+              "f6c6cc49acde10ab8ca5963d71ee23ad4c3d3031a9b52325e653d7a342d13aa2"
+            ]
+          },
+          {
+            "status": "supported",
+            "check_id": "cash_rollforward_with_fx",
+            "operands": {
+              "kind": "cash_rollforward_with_fx",
+              "opening": "d79f6723f24ffc0eb6592c041d6011698d397026a73a6dc0964787c7a709b0c5",
+              "operating": "affffd34196a7bfbd823bec74b5be9d73aa2816b0903ec5a0e590c5fff2b184c",
+              "investing": "8a46795f72bc3c9f569242ccd9eaf7096fb067b2829cdf47c2dc05e790c9ec47",
+              "financing": "27bcf35c0fafb4453effc301ea20475028c0919c5b81f1bf3856cfbaeb5ac444",
+              "reported_fx": "4879c3e8b6014faa58ce1f5acebd7869c2a009e5a8ecaae1a5c6775ebbaa7cca",
+              "closing": "2ef5027478180dad35ab931dcc84c09a66aa91a0cea4530bda3a5b183550683c"
+            },
+            "presentation_edge_digests": [
+              "20b9bef8538368fa47c40bce1328939c6803656478995aa91bff2503f9ce7da2",
+              "42743eececfaffb387e8e6c8687bccd7f59f1e4911a3199192e411972f20a348",
+              "74e1f358f276e66f551a2c27ec00c8b46282184352c56267f577907415a4ae12",
+              "92e980dfbe2d7b41311d119ea7fdba09e528506aaad90220553a4674aac8c660",
+              "93ce966422be0ba3908ca6235487f236bf4f107c0e1b3e560823fdba9eeebf8a",
+              "c5dc8cccce42274878fdf582687e5d30fcd554d45a7aa54d41bccb09c362652e",
+              "ffc85d4803d142934c1608a6fddb448e642f3346545c141ddc0e2e38c1a1264f"
+            ],
+            "calculation_edge_digests": [
+              "0dd4caede0c4b09d8ca7da3d481b83ef025f402b4cc5cce93862fcfa4ef73589",
+              "c66d8ac9c07b129cf0d98e5ab2950ca844cf68470666657f8245bf5e4cf5b3e3",
+              "efe23c3b0d2453f07a6a14dc53f50f84a20fe6c0c62b5d0fc15cdc3b590ad5bf",
+              "feada5d0288e7217d1fc5743c83fa7bc2fd1e0dddc5e5f58c6e2cb99f9dac6de"
+            ],
+            "covered_row_digests": [
+              "60a157d78e5026609c811cb446766d2f5f504bdda84226ed44d00b07053c79ff",
+              "69335844b6ecb59311909b7cc1e602cdefb949775ee2a4e9261603215376da42",
+              "a36f755f2a89a77c0dd895a8fcf906be59a3747c1bf7327b26e27fd7f91a2681",
+              "a638ee3758a22f26c2959531d41602746d9f34abec1230d36a8afc831788fc72",
+              "bfbe0770ea5b09d80888c31669745afb1aa2f2e4392d26416677682a129fbf40",
+              "c14c154b241427347002f0423fb73c49196551d2be30a2d96f69a377b96f62be",
+              "f6c6cc49acde10ab8ca5963d71ee23ad4c3d3031a9b52325e653d7a342d13aa2"
+            ]
+          },
+          {
+            "status": "unresolved",
+            "check_id": "opening_cash_composition",
+            "issue_codes": [
+              "STATEMENT_CASH_COMPOSITION_UNRESOLVED"
+            ],
+            "witness_digests": []
+          },
+          {
+            "status": "unresolved",
+            "check_id": "closing_cash_composition",
+            "issue_codes": [
+              "STATEMENT_CASH_COMPOSITION_UNRESOLVED"
+            ],
+            "witness_digests": []
+          }
+        ],
+        "covered_row_digests": [
+          "60a157d78e5026609c811cb446766d2f5f504bdda84226ed44d00b07053c79ff",
+          "69335844b6ecb59311909b7cc1e602cdefb949775ee2a4e9261603215376da42",
+          "a36f755f2a89a77c0dd895a8fcf906be59a3747c1bf7327b26e27fd7f91a2681",
+          "a638ee3758a22f26c2959531d41602746d9f34abec1230d36a8afc831788fc72",
+          "bfbe0770ea5b09d80888c31669745afb1aa2f2e4392d26416677682a129fbf40",
+          "c14c154b241427347002f0423fb73c49196551d2be30a2d96f69a377b96f62be",
+          "f6c6cc49acde10ab8ca5963d71ee23ad4c3d3031a9b52325e653d7a342d13aa2"
+        ]
+      }
+    ],
+    "quality_status": "abstain",
+    "valuation_eligibility": "not_evaluated"
+  }
+}

@@ -19,6 +19,13 @@ from .data_releases import ArtifactRefV1, ReleaseModel
 from .facts import CanonicalMappingV1
 from .serialization import sha256_digest
 from .statement_equity_contracts import StatementEquityEvidenceV1
+from .statement_cash_contracts import (
+    CASH_ROW_IDS,
+    StatementCashEvidenceV1,
+    StatementCashProofRefV1,
+    StatementCashProvedV1,
+    StatementCashScopeV1,
+)
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 StatementKind = Literal["income_statement", "balance_sheet", "cash_flow"]
@@ -136,7 +143,9 @@ class StatementRowDefinitionV1(ReleaseModel):
 
 class StatementProfileV1(ReleaseModel):
     profile_id: Literal[
-        "us-gaap-nonfinancial-annual-v1", "us-gaap-nonfinancial-annual-v2"
+        "us-gaap-nonfinancial-annual-v1",
+        "us-gaap-nonfinancial-annual-v2",
+        "us-gaap-nonfinancial-annual-v3",
     ]
     contract_version: Literal["fundamental.annual-statements.v1"]
     rows: tuple[StatementRowDefinitionV1, ...]
@@ -144,6 +153,7 @@ class StatementProfileV1(ReleaseModel):
     reconciliation_policy: Literal[
         "reported-decimals-half-unit-sum-v1",
         "source-equity-partition-reported-decimals-v2",
+        "source-cash-relations-reported-decimals-v3",
     ]
     comparability_policy: Literal["actual-annual-periods-no-annualization-v1"]
     executable_digest: Digest
@@ -163,6 +173,12 @@ class StatementFactEvidenceV1(ReleaseModel):
     snapshot_manifest_digest: Digest
     mapping_evidence_refs: tuple[ArtifactRefV1, ...] = ()
     cash_basis: CashBasis | None = None
+    cash_scope: StatementCashScopeV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    cash_proof_ref: StatementCashProofRefV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def fact_is_bound_to_source_and_mapping(self) -> StatementFactEvidenceV1:
@@ -258,6 +274,9 @@ class StatementProjectionInputV1(ReleaseModel):
     equity_evidence: tuple[StatementEquityEvidenceV1, ...] = Field(
         default=(), exclude_if=lambda value: not value
     )
+    cash_evidence: tuple[StatementCashEvidenceV1, ...] = Field(
+        default_factory=tuple, exclude_if=lambda value: not value
+    )
 
     @model_validator(mode="after")
     def coverage_and_sources_are_exact(self) -> StatementProjectionInputV1:
@@ -326,6 +345,87 @@ class StatementProjectionInputV1(ReleaseModel):
                 or item.source.instant > source.report_period_end
             ):
                 raise ValueError("STATEMENT_EQUITY_SOURCE_IDENTITY_MISMATCH")
+        cash_proofs = {sha256_digest(item): item for item in self.cash_evidence}
+        if len(cash_proofs) != len(self.cash_evidence) or len(
+            {
+                (
+                    item.source.accession_number,
+                    item.source.period_start,
+                    item.source.period_end,
+                )
+                for item in self.cash_evidence
+            }
+        ) != len(self.cash_evidence):
+            raise ValueError("STATEMENT_CASH_EVIDENCE_DUPLICATE")
+        for cash_proof in self.cash_evidence:
+            source = sources.get(cash_proof.source.accession_number)
+            if not isinstance(source, StatementAvailableSourceV1) or (
+                cash_proof.source.issuer_id != self.scope.issuer_id
+                or cash_proof.source.cutoff_at != self.cutoff_at
+                or cash_proof.source.available_at != source.available_at
+                or cash_proof.source.period_end > source.report_period_end
+            ):
+                raise ValueError("STATEMENT_CASH_SOURCE_IDENTITY_MISMATCH")
+        for evidence in self.facts:
+            if evidence.fact.normalized_field not in CASH_ROW_IDS:
+                if (
+                    evidence.cash_scope is not None
+                    or evidence.cash_proof_ref is not None
+                ):
+                    raise ValueError("STATEMENT_CASH_FACT_ROLE_MISMATCH")
+                continue
+            if self.profile.profile_id != "us-gaap-nonfinancial-annual-v3":
+                continue
+            reference = evidence.cash_proof_ref
+            proof = (
+                cash_proofs.get(reference.proof_digest)
+                if reference is not None
+                else None
+            )
+            if (
+                not isinstance(proof, StatementCashProvedV1)
+                or reference is None
+                or evidence.cash_scope is None
+            ):
+                raise ValueError("STATEMENT_CASH_FACT_PROOF_REQUIRED")
+            observation = next(
+                (
+                    item
+                    for item in proof.observations
+                    if item.observation_digest == reference.observation_digest
+                ),
+                None,
+            )
+            row = next(
+                (item for item in proof.rows if item.row_id == reference.row_id), None
+            )
+            fact = evidence.fact
+            if (
+                observation is None
+                or row is None
+                or (
+                    reference.observation_digest not in row.selected_observation_digests
+                    or reference.row_id != fact.normalized_field
+                    or observation.scope != evidence.cash_scope
+                    or proof.source.accession_number != fact.accession_number
+                    or proof.source.raw_content_hash != evidence.source.content_hash
+                    or observation.concept != fact.concept
+                    or observation.context_id != fact.context.context_id
+                    or observation.value != fact.value
+                    or observation.unit != fact.unit
+                    or observation.period_start != fact.period_start
+                    or observation.instant != fact.instant
+                    or observation.period_end
+                    != (fact.period_end if fact.instant is None else None)
+                    or (
+                        None
+                        if observation.decimals == "INF"
+                        else int(observation.decimals)
+                    )
+                    != fact.decimals
+                )
+            ):
+                raise ValueError("STATEMENT_CASH_FACT_PROOF_MISMATCH")
         return self
 
     @property
@@ -362,6 +462,12 @@ class ReportedStatementCellV1(ReleaseModel):
     mapping_digest: Digest
     mapping_evidence_refs: tuple[ArtifactRefV1, ...]
     cash_basis: CashBasis | None
+    cash_scope: StatementCashScopeV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    cash_proof_ref: StatementCashProofRefV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     selection_reason: str
     selection_kind: Literal["original", "amended", "later_comparative"]
     source_report_period_end: date
@@ -447,8 +553,12 @@ class StatementReconciliationV1(ReleaseModel):
     policy_version: Literal[
         "reported-decimals-half-unit-sum-v1",
         "source-equity-partition-reported-decimals-v2",
+        "source-cash-relations-reported-decimals-v3",
     ]
     equity_evidence: StatementEquityEvidenceV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    cash_evidence_digest: Digest | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
 
@@ -475,6 +585,9 @@ class AnnualStatementsV1(ReleaseModel):
     coverage: tuple[StatementCoverageV1, ...]
     comparability: tuple[StatementComparabilityV1, ...]
     reconciliations: tuple[StatementReconciliationV1, ...]
+    cash_evidence: tuple[StatementCashEvidenceV1, ...] = Field(
+        default_factory=tuple, exclude_if=lambda value: not value
+    )
     quality_status: QualityStatus
     valuation_eligibility: Literal["not_evaluated"] = "not_evaluated"
 

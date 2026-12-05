@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadAnnualStatementFixture } from '@/test-fixtures/annual-statements';
+import { loadAnnualStatementFixture, loadCashStatementFixture } from '@/test-fixtures/annual-statements';
 import { parseAnnualStatements } from './annual-statements';
 
 const fixture = loadAnnualStatementFixture;
@@ -72,3 +72,43 @@ it('accepts v2 source policy and preserves explicit refusal evidence', () => {
     Reflect.set(raw.statements.profile, 'reconciliation_policy', 'reported-decimals-half-unit-sum-v1');
     expect(() => parseAnnualStatements(raw)).toThrow(/mismatched statement profile policy/);
 });
+
+it('preserves the v3 source scope, exact Decimal and fixed check inventory', () => {
+    const result = loadCashStatementFixture();
+    const proof = result.statements.cash_evidence?.[0];
+    expect(proof?.status).toBe('proved');
+    if (proof?.status !== 'proved') throw new Error('Expected cash proof');
+    expect(proof.rows).toHaveLength(7);
+    expect(proof.relations).toHaveLength(5);
+    expect(result.statements.candidate_evidence[0]?.cash_proof_ref).toBeDefined();
+    expect(result.statements.tables.flatMap((table) => table.rows)).toHaveLength(25);
+    expect(result.statements.valuation_eligibility).toBe('not_evaluated');
+});
+
+it.each(['missing-scope', 'missing-proof', 'numeric-amount', 'unknown-scope', 'missing-decision', 'mismatched-policy', 'wrong-reference', 'wrong-proof-digest', 'wrong-check-digest'])(
+    'rejects malformed v3 cash evidence: %s', (mutation) => {
+        const result = loadCashStatementFixture();
+        const candidate = result.statements.candidate_evidence[0];
+        const proof = result.statements.cash_evidence?.[0];
+        if (!candidate || proof?.status !== 'proved') throw new Error('Expected cash fixture');
+        if (mutation === 'missing-scope') Reflect.deleteProperty(candidate, 'cash_scope');
+        else if (mutation === 'missing-proof') Reflect.deleteProperty(result.statements, 'cash_evidence');
+        else if (mutation === 'numeric-amount') Reflect.set(proof.observations[0] ?? {}, 'value', 42);
+        else if (mutation === 'unknown-scope') Reflect.set(candidate, 'cash_scope', { kind: 'inferred_zero' });
+        else if (mutation === 'missing-decision') proof.rows.pop();
+        else if (mutation === 'mismatched-policy') Reflect.set(result.statements.profile, 'reconciliation_policy', 'reported-decimals-half-unit-sum-v1');
+        else if (mutation === 'wrong-proof-digest') {
+            Reflect.set(candidate.cash_proof_ref ?? {}, 'proof_digest', 'e'.repeat(64));
+            const cell = result.statements.tables.flatMap((table) => table.rows).flatMap((row) => row.cells)
+                .find((cell) => cell.status === 'reported' && cell.fact.fact_id === candidate.fact.fact_id);
+            if (cell?.status === 'reported') Reflect.set(cell.cash_proof_ref ?? {}, 'proof_digest', 'e'.repeat(64));
+        }
+        else if (mutation === 'wrong-check-digest') {
+            const check = result.statements.reconciliations.find((check) => check.cash_evidence_digest);
+            if (!check) throw new Error('Expected cash check');
+            Reflect.set(check, 'cash_evidence_digest', 'f'.repeat(64));
+        }
+        else Reflect.set(candidate.cash_proof_ref ?? {}, 'observation_digest', 'f'.repeat(64));
+        expect(() => parseAnnualStatements(result)).toThrow(TypeError);
+    },
+);

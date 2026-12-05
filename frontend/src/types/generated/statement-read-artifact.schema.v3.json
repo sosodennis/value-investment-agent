@@ -93,6 +93,27 @@
           "title": "Candidate Evidence",
           "type": "array"
         },
+        "cash_evidence": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "proved": "#/$defs/StatementCashProvedV1",
+                "refused": "#/$defs/StatementCashRefusedV1"
+              },
+              "propertyName": "status"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/StatementCashProvedV1"
+              },
+              {
+                "$ref": "#/$defs/StatementCashRefusedV1"
+              }
+            ]
+          },
+          "title": "Cash Evidence",
+          "type": "array"
+        },
         "comparability": {
           "items": {
             "$ref": "#/$defs/StatementComparabilityV1"
@@ -237,6 +258,220 @@
         "role"
       ],
       "title": "ArtifactRefV1",
+      "type": "object"
+    },
+    "CashActivitiesOnlyOperandsV1": {
+      "additionalProperties": false,
+      "properties": {
+        "financing": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Financing",
+          "type": "string"
+        },
+        "investing": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Investing",
+          "type": "string"
+        },
+        "kind": {
+          "const": "activities_only",
+          "default": "activities_only",
+          "title": "Kind",
+          "type": "string"
+        },
+        "operating": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Operating",
+          "type": "string"
+        },
+        "reported_change": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Reported Change",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "operating",
+        "investing",
+        "financing",
+        "reported_change"
+      ],
+      "title": "CashActivitiesOnlyOperandsV1",
+      "type": "object"
+    },
+    "CashActivitiesWithFxOperandsV1": {
+      "additionalProperties": false,
+      "properties": {
+        "financing": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Financing",
+          "type": "string"
+        },
+        "investing": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Investing",
+          "type": "string"
+        },
+        "kind": {
+          "const": "activities_with_fx",
+          "default": "activities_with_fx",
+          "title": "Kind",
+          "type": "string"
+        },
+        "operating": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Operating",
+          "type": "string"
+        },
+        "reported_change": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Reported Change",
+          "type": "string"
+        },
+        "reported_fx": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Reported Fx",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "operating",
+        "investing",
+        "financing",
+        "reported_fx",
+        "reported_change"
+      ],
+      "title": "CashActivitiesWithFxOperandsV1",
+      "type": "object"
+    },
+    "CashCompositionOperandsV1": {
+      "additionalProperties": false,
+      "properties": {
+        "cash_and_equivalents": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Cash And Equivalents",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "opening_cash_composition",
+            "closing_cash_composition"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "reported_total": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Reported Total",
+          "type": "string"
+        },
+        "restricted_current": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Restricted Current",
+          "type": "string"
+        },
+        "restricted_noncurrent": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Restricted Noncurrent",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "cash_and_equivalents",
+        "restricted_current",
+        "restricted_noncurrent",
+        "reported_total"
+      ],
+      "title": "CashCompositionOperandsV1",
+      "type": "object"
+    },
+    "CashEndpointOperandsV1": {
+      "additionalProperties": false,
+      "properties": {
+        "closing": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Closing",
+          "type": "string"
+        },
+        "kind": {
+          "const": "reported_cash_change",
+          "default": "reported_cash_change",
+          "title": "Kind",
+          "type": "string"
+        },
+        "opening": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Opening",
+          "type": "string"
+        },
+        "reported_change": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Reported Change",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "opening",
+        "reported_change",
+        "closing"
+      ],
+      "title": "CashEndpointOperandsV1",
+      "type": "object"
+    },
+    "CashRollforwardOperandsV1": {
+      "additionalProperties": false,
+      "properties": {
+        "closing": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Closing",
+          "type": "string"
+        },
+        "financing": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Financing",
+          "type": "string"
+        },
+        "investing": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Investing",
+          "type": "string"
+        },
+        "kind": {
+          "const": "cash_rollforward_with_fx",
+          "default": "cash_rollforward_with_fx",
+          "title": "Kind",
+          "type": "string"
+        },
+        "opening": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Opening",
+          "type": "string"
+        },
+        "operating": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Operating",
+          "type": "string"
+        },
+        "reported_fx": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Reported Fx",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "opening",
+        "operating",
+        "investing",
+        "financing",
+        "reported_fx",
+        "closing"
+      ],
+      "title": "CashRollforwardOperandsV1",
       "type": "object"
     },
     "DurationStatementPeriodV1": {
@@ -5192,6 +5427,47 @@
           ],
           "title": "Cash Basis"
         },
+        "cash_proof_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StatementCashProofRefV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "cash_scope": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "activity": "#/$defs/StatementCashActivityScopeV1",
+                  "cash_measure": "#/$defs/StatementCashMeasureScopeV1",
+                  "component": "#/$defs/StatementCashComponentScopeV1"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/StatementCashMeasureScopeV1"
+                },
+                {
+                  "$ref": "#/$defs/StatementCashActivityScopeV1"
+                },
+                {
+                  "$ref": "#/$defs/StatementCashComponentScopeV1"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cash Scope"
+        },
         "cell_id": {
           "pattern": "^[0-9a-f]{64}$",
           "title": "Cell Id",
@@ -6712,6 +6988,841 @@
       "title": "StatementAvailableSourceV1",
       "type": "object"
     },
+    "StatementCashActivityScopeV1": {
+      "additionalProperties": false,
+      "properties": {
+        "activity": {
+          "enum": [
+            "operating",
+            "investing",
+            "financing"
+          ],
+          "title": "Activity",
+          "type": "string"
+        },
+        "discontinued_operations": {
+          "enum": [
+            "including",
+            "excluding",
+            "not_specified"
+          ],
+          "title": "Discontinued Operations",
+          "type": "string"
+        },
+        "kind": {
+          "const": "activity",
+          "default": "activity",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "activity",
+        "discontinued_operations"
+      ],
+      "title": "StatementCashActivityScopeV1",
+      "type": "object"
+    },
+    "StatementCashCellWitnessV1": {
+      "additionalProperties": false,
+      "properties": {
+        "cell_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Cell Digest",
+          "type": "string"
+        },
+        "cell_path": {
+          "title": "Cell Path",
+          "type": "string"
+        },
+        "document_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Document Hash",
+          "type": "string"
+        },
+        "document_name": {
+          "title": "Document Name",
+          "type": "string"
+        },
+        "row_path": {
+          "title": "Row Path",
+          "type": "string"
+        },
+        "table_path": {
+          "title": "Table Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "document_name",
+        "document_hash",
+        "table_path",
+        "row_path",
+        "cell_path",
+        "cell_digest"
+      ],
+      "title": "StatementCashCellWitnessV1",
+      "type": "object"
+    },
+    "StatementCashComponentScopeV1": {
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "enum": [
+            "restricted_cash_current",
+            "restricted_cash_noncurrent"
+          ],
+          "title": "Component",
+          "type": "string"
+        },
+        "kind": {
+          "const": "component",
+          "default": "component",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "component"
+      ],
+      "title": "StatementCashComponentScopeV1",
+      "type": "object"
+    },
+    "StatementCashMeasureScopeV1": {
+      "additionalProperties": false,
+      "properties": {
+        "discontinued_operations": {
+          "enum": [
+            "including",
+            "excluding",
+            "not_specified"
+          ],
+          "title": "Discontinued Operations",
+          "type": "string"
+        },
+        "disposal_group": {
+          "enum": [
+            "including",
+            "excluding",
+            "not_specified"
+          ],
+          "title": "Disposal Group",
+          "type": "string"
+        },
+        "kind": {
+          "const": "cash_measure",
+          "default": "cash_measure",
+          "title": "Kind",
+          "type": "string"
+        },
+        "measure": {
+          "enum": [
+            "balance",
+            "reported_change",
+            "exchange_effect"
+          ],
+          "title": "Measure",
+          "type": "string"
+        },
+        "restricted_cash": {
+          "enum": [
+            "including",
+            "excluding",
+            "not_specified"
+          ],
+          "title": "Restricted Cash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "measure",
+        "restricted_cash",
+        "disposal_group",
+        "discontinued_operations"
+      ],
+      "title": "StatementCashMeasureScopeV1",
+      "type": "object"
+    },
+    "StatementCashObservationV1": {
+      "additionalProperties": false,
+      "properties": {
+        "concept": {
+          "title": "Concept",
+          "type": "string"
+        },
+        "context_id": {
+          "title": "Context Id",
+          "type": "string"
+        },
+        "decimals": {
+          "pattern": "^(?:INF|-?[0-9]+)$",
+          "title": "Decimals",
+          "type": "string"
+        },
+        "instant": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Instant"
+        },
+        "namespace": {
+          "title": "Namespace",
+          "type": "string"
+        },
+        "observation_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Observation Digest",
+          "type": "string"
+        },
+        "occurrence_digests": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Occurrence Digests",
+          "type": "array"
+        },
+        "period_end": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Period End"
+        },
+        "period_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Period Start"
+        },
+        "scope": {
+          "discriminator": {
+            "mapping": {
+              "activity": "#/$defs/StatementCashActivityScopeV1",
+              "cash_measure": "#/$defs/StatementCashMeasureScopeV1",
+              "component": "#/$defs/StatementCashComponentScopeV1"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/StatementCashMeasureScopeV1"
+            },
+            {
+              "$ref": "#/$defs/StatementCashActivityScopeV1"
+            },
+            {
+              "$ref": "#/$defs/StatementCashComponentScopeV1"
+            }
+          ],
+          "title": "Scope"
+        },
+        "source_cells": {
+          "items": {
+            "$ref": "#/$defs/StatementCashCellWitnessV1"
+          },
+          "minItems": 1,
+          "title": "Source Cells",
+          "type": "array"
+        },
+        "unit": {
+          "const": "iso4217:USD",
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "pattern": "^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$",
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "observation_digest",
+        "concept",
+        "namespace",
+        "context_id",
+        "period_start",
+        "period_end",
+        "instant",
+        "unit",
+        "value",
+        "decimals",
+        "scope",
+        "occurrence_digests",
+        "source_cells"
+      ],
+      "title": "StatementCashObservationV1",
+      "type": "object"
+    },
+    "StatementCashProofRefV1": {
+      "additionalProperties": false,
+      "properties": {
+        "observation_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Observation Digest",
+          "type": "string"
+        },
+        "proof_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Proof Digest",
+          "type": "string"
+        },
+        "row_id": {
+          "enum": [
+            "operating_cash_flow",
+            "investing_cash_flow",
+            "financing_cash_flow",
+            "cash_flow_beginning_balance",
+            "cash_flow_ending_balance",
+            "net_change_in_cash",
+            "effect_of_exchange_rates_on_cash"
+          ],
+          "title": "Row Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "proof_digest",
+        "observation_digest",
+        "row_id"
+      ],
+      "title": "StatementCashProofRefV1",
+      "type": "object"
+    },
+    "StatementCashProvedV1": {
+      "additionalProperties": false,
+      "properties": {
+        "amount_column": {
+          "minimum": 0,
+          "title": "Amount Column",
+          "type": "integer"
+        },
+        "covered_row_digests": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Covered Row Digests",
+          "type": "array"
+        },
+        "document_name": {
+          "title": "Document Name",
+          "type": "string"
+        },
+        "observations": {
+          "items": {
+            "$ref": "#/$defs/StatementCashObservationV1"
+          },
+          "title": "Observations",
+          "type": "array"
+        },
+        "policy_version": {
+          "const": "source-primary-cash-relations-v1",
+          "default": "source-primary-cash-relations-v1",
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "relations": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "supported": "#/$defs/StatementCashSupportedRelationV1",
+                "unresolved": "#/$defs/StatementCashUnresolvedRelationV1"
+              },
+              "propertyName": "status"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/StatementCashSupportedRelationV1"
+              },
+              {
+                "$ref": "#/$defs/StatementCashUnresolvedRelationV1"
+              }
+            ]
+          },
+          "title": "Relations",
+          "type": "array"
+        },
+        "role_uri": {
+          "title": "Role Uri",
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/StatementCashRowDecisionV1"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "source": {
+          "$ref": "#/$defs/StatementCashSourceV1"
+        },
+        "status": {
+          "const": "proved",
+          "default": "proved",
+          "title": "Status",
+          "type": "string"
+        },
+        "table_path": {
+          "title": "Table Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "policy_version",
+        "source",
+        "role_uri",
+        "document_name",
+        "table_path",
+        "amount_column",
+        "observations",
+        "rows",
+        "relations",
+        "covered_row_digests"
+      ],
+      "title": "StatementCashProvedV1",
+      "type": "object"
+    },
+    "StatementCashRefusedV1": {
+      "additionalProperties": false,
+      "properties": {
+        "issue_codes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Issue Codes",
+          "type": "array"
+        },
+        "policy_version": {
+          "const": "source-primary-cash-relations-v1",
+          "default": "source-primary-cash-relations-v1",
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/StatementCashSourceV1"
+        },
+        "status": {
+          "const": "refused",
+          "default": "refused",
+          "title": "Status",
+          "type": "string"
+        },
+        "witnesses": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StatementCashRejectedWitnessV1"
+          },
+          "title": "Witnesses",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "policy_version",
+        "source",
+        "issue_codes",
+        "witnesses"
+      ],
+      "title": "StatementCashRefusedV1",
+      "type": "object"
+    },
+    "StatementCashRejectedWitnessV1": {
+      "additionalProperties": false,
+      "properties": {
+        "observation_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observation Digest"
+        },
+        "reason_code": {
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "source_cell": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StatementCashCellWitnessV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "reason_code"
+      ],
+      "title": "StatementCashRejectedWitnessV1",
+      "type": "object"
+    },
+    "StatementCashRowDecisionV1": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "enum": [
+            "selected",
+            "missing",
+            "unsupported",
+            "semantic_conflict",
+            "invalid"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "reason_codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "rejected": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StatementCashRejectedWitnessV1"
+          },
+          "title": "Rejected",
+          "type": "array"
+        },
+        "row_id": {
+          "enum": [
+            "operating_cash_flow",
+            "investing_cash_flow",
+            "financing_cash_flow",
+            "cash_flow_beginning_balance",
+            "cash_flow_ending_balance",
+            "net_change_in_cash",
+            "effect_of_exchange_rates_on_cash"
+          ],
+          "title": "Row Id",
+          "type": "string"
+        },
+        "selected_observation_digests": {
+          "default": [],
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Selected Observation Digests",
+          "type": "array"
+        }
+      },
+      "required": [
+        "row_id",
+        "category",
+        "selected_observation_digests",
+        "reason_codes",
+        "rejected"
+      ],
+      "title": "StatementCashRowDecisionV1",
+      "type": "object"
+    },
+    "StatementCashSourceV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accession_number": {
+          "title": "Accession Number",
+          "type": "string"
+        },
+        "available_at": {
+          "format": "date-time",
+          "title": "Available At",
+          "type": "string"
+        },
+        "cutoff_at": {
+          "format": "date-time",
+          "title": "Cutoff At",
+          "type": "string"
+        },
+        "issuer_id": {
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "parser_input_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parser Input Hash",
+          "type": "string"
+        },
+        "parser_report_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parser Report Digest",
+          "type": "string"
+        },
+        "period_end": {
+          "format": "date",
+          "title": "Period End",
+          "type": "string"
+        },
+        "period_start": {
+          "format": "date",
+          "title": "Period Start",
+          "type": "string"
+        },
+        "raw_content_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Raw Content Hash",
+          "type": "string"
+        },
+        "source_documents": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Source Documents",
+          "type": "array"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "structure_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Structure Digest"
+        },
+        "surface_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Surface Digest"
+        },
+        "taxonomy_documentation_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Taxonomy Documentation Digest"
+        },
+        "taxonomy_namespace": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Taxonomy Namespace"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "accession_number",
+        "source_url",
+        "raw_content_hash",
+        "parser_input_hash",
+        "parser_report_digest",
+        "structure_digest",
+        "surface_digest",
+        "taxonomy_namespace",
+        "taxonomy_documentation_digest",
+        "source_documents",
+        "period_start",
+        "period_end",
+        "cutoff_at",
+        "available_at"
+      ],
+      "title": "StatementCashSourceV1",
+      "type": "object"
+    },
+    "StatementCashSupportedRelationV1": {
+      "additionalProperties": false,
+      "properties": {
+        "calculation_edge_digests": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Calculation Edge Digests",
+          "type": "array"
+        },
+        "check_id": {
+          "enum": [
+            "reported_cash_change",
+            "cash_categories_to_reported_change",
+            "cash_rollforward_with_fx",
+            "opening_cash_composition",
+            "closing_cash_composition"
+          ],
+          "title": "Check Id",
+          "type": "string"
+        },
+        "covered_row_digests": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Covered Row Digests",
+          "type": "array"
+        },
+        "operands": {
+          "discriminator": {
+            "mapping": {
+              "activities_only": "#/$defs/CashActivitiesOnlyOperandsV1",
+              "activities_with_fx": "#/$defs/CashActivitiesWithFxOperandsV1",
+              "cash_rollforward_with_fx": "#/$defs/CashRollforwardOperandsV1",
+              "closing_cash_composition": "#/$defs/CashCompositionOperandsV1",
+              "opening_cash_composition": "#/$defs/CashCompositionOperandsV1",
+              "reported_cash_change": "#/$defs/CashEndpointOperandsV1"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/CashEndpointOperandsV1"
+            },
+            {
+              "$ref": "#/$defs/CashActivitiesOnlyOperandsV1"
+            },
+            {
+              "$ref": "#/$defs/CashActivitiesWithFxOperandsV1"
+            },
+            {
+              "$ref": "#/$defs/CashRollforwardOperandsV1"
+            },
+            {
+              "$ref": "#/$defs/CashCompositionOperandsV1"
+            }
+          ],
+          "title": "Operands"
+        },
+        "presentation_edge_digests": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Presentation Edge Digests",
+          "type": "array"
+        },
+        "status": {
+          "const": "supported",
+          "default": "supported",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "check_id",
+        "operands",
+        "presentation_edge_digests",
+        "calculation_edge_digests",
+        "covered_row_digests"
+      ],
+      "title": "StatementCashSupportedRelationV1",
+      "type": "object"
+    },
+    "StatementCashUnresolvedRelationV1": {
+      "additionalProperties": false,
+      "properties": {
+        "check_id": {
+          "enum": [
+            "reported_cash_change",
+            "cash_categories_to_reported_change",
+            "cash_rollforward_with_fx",
+            "opening_cash_composition",
+            "closing_cash_composition"
+          ],
+          "title": "Check Id",
+          "type": "string"
+        },
+        "issue_codes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Issue Codes",
+          "type": "array"
+        },
+        "status": {
+          "const": "unresolved",
+          "default": "unresolved",
+          "title": "Status",
+          "type": "string"
+        },
+        "witness_digests": {
+          "default": [],
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Witness Digests",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "check_id",
+        "issue_codes",
+        "witness_digests"
+      ],
+      "title": "StatementCashUnresolvedRelationV1",
+      "type": "object"
+    },
     "StatementColumnV1": {
       "additionalProperties": false,
       "properties": {
@@ -7457,6 +8568,47 @@
           "default": null,
           "title": "Cash Basis"
         },
+        "cash_proof_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StatementCashProofRefV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "cash_scope": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "activity": "#/$defs/StatementCashActivityScopeV1",
+                  "cash_measure": "#/$defs/StatementCashMeasureScopeV1",
+                  "component": "#/$defs/StatementCashComponentScopeV1"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/StatementCashMeasureScopeV1"
+                },
+                {
+                  "$ref": "#/$defs/StatementCashActivityScopeV1"
+                },
+                {
+                  "$ref": "#/$defs/StatementCashComponentScopeV1"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cash Scope"
+        },
         "fact": {
           "$ref": "#/$defs/FundamentalCanonicalFactV1"
         },
@@ -8050,7 +9202,8 @@
         "profile_id": {
           "enum": [
             "us-gaap-nonfinancial-annual-v1",
-            "us-gaap-nonfinancial-annual-v2"
+            "us-gaap-nonfinancial-annual-v2",
+            "us-gaap-nonfinancial-annual-v3"
           ],
           "title": "Profile Id",
           "type": "string"
@@ -8058,7 +9211,8 @@
         "reconciliation_policy": {
           "enum": [
             "reported-decimals-half-unit-sum-v1",
-            "source-equity-partition-reported-decimals-v2"
+            "source-equity-partition-reported-decimals-v2",
+            "source-cash-relations-reported-decimals-v3"
           ],
           "title": "Reconciliation Policy",
           "type": "string"
@@ -8098,6 +9252,19 @@
     "StatementReconciliationV1": {
       "additionalProperties": false,
       "properties": {
+        "cash_evidence_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cash Evidence Digest"
+        },
         "check_id": {
           "title": "Check Id",
           "type": "string"
@@ -8166,7 +9333,8 @@
         "policy_version": {
           "enum": [
             "reported-decimals-half-unit-sum-v1",
-            "source-equity-partition-reported-decimals-v2"
+            "source-equity-partition-reported-decimals-v2",
+            "source-cash-relations-reported-decimals-v3"
           ],
           "title": "Policy Version",
           "type": "string"

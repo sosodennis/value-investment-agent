@@ -5,6 +5,7 @@ import type { EvidenceSelection } from '../../workspace-evidence-inspector';
 import { formatReportNumber } from './fundamental-number-format';
 import { exactNumber } from './fundamental-report-model';
 import type { StatementTrend } from './statement-trend-model';
+import { statementCashProofDigest } from '@/types/agents/statement-cash';
 
 type Contracts = components['schemas'];
 type Period = Contracts['StatementColumnV1']['period'];
@@ -33,6 +34,7 @@ export function projectAnnualStatements({ response, reference, threadId, company
         statementRelease: response.data_release_manifest_digest, statementCutoff: statement.cutoff_at,
     };
     const candidates = new Map(statement.candidate_evidence.map((item) => [item.fact.fact_id, item]));
+    const cashProofs = new Map(statement.cash_evidence?.map((proof) => [statementCashProofDigest(proof), proof]));
     const tables = statement.tables.map((table) => ({
         kind: table.statement, title: STATEMENT_TITLES[table.statement],
         columns: table.columns.map((column) => ({
@@ -67,6 +69,7 @@ export function projectAnnualStatements({ response, reference, threadId, company
                 const fact = cell.fact;
                 const raw = fact.value;
                 const selectedEvidence = candidates.get(fact.fact_id);
+                const cashEvidence = cell.cash_proof_ref ? cashProofs.get(cell.cash_proof_ref.proof_digest) : undefined;
                 const evidence: EvidenceSelection = {
                     ...base, value: raw,
                     displayValue: formatReportNumber(raw, { kind: 'money', currency: statement.scope.currency }),
@@ -80,10 +83,11 @@ export function projectAnnualStatements({ response, reference, threadId, company
                     snapshotId: cell.snapshot_id, snapshotManifestDigest: cell.snapshot_manifest_digest,
                     mappingVersion: selectedEvidence?.mapping.mapping_version, mappingDigest: cell.mapping_digest,
                     unit: fact.unit, scale: fact.scale, cashBasis: cell.cash_basis ?? undefined,
+                    cashScope: cell.cash_scope ?? undefined,
                     dimensions: fact.context.dimensions.map((item) => `${item.name}: ${item.member}`),
                     issueCodes: fact.issue_codes,
                     period: fact.context.period_type === 'instant' ? `As of ${fact.context.instant}` : `${fact.context.start_date} to ${fact.context.end_date}`,
-                    statementEvidence: JSON.stringify({ cell, candidate_evidence: cell.candidate_fact_ids.map((id) => candidates.get(id)).filter((item) => item !== undefined) }, null, 2),
+                    statementEvidence: JSON.stringify({ cell, candidate_evidence: cell.candidate_fact_ids.map((id) => candidates.get(id)).filter((item) => item !== undefined), cash_evidence: cashEvidence }, null, 2),
                 };
                 return { id: cell.cell_id, kind: 'reported', label: evidence.displayValue ?? raw, reason: cell.selection_kind.replaceAll('_', ' '), evidence };
             });

@@ -646,6 +646,12 @@ def _directory_hash(root: Path) -> str:
 
 def _validation_plugin_root(profile: "ArelleValidationProfileV1") -> Path:
     assert profile.edgar_plugin_dir and profile.xule_plugin_dir
+    semantic_hash = profile.xule_plugin_dir / "semanticHash.py"
+    if not semantic_hash.is_file():
+        raise ArelleParserError(
+            "DQC_PLUGIN_UNAVAILABLE",
+            "pinned XULE semantic hash dependency is unavailable",
+        )
     cache_key = hashlib.sha256(
         f"{profile.edgar_plugin_sha256}:{profile.xule_plugin_sha256}".encode()
     ).hexdigest()
@@ -664,6 +670,7 @@ def _validation_plugin_root(profile: "ArelleValidationProfileV1") -> Path:
         (plugin_root / "xule").symlink_to(
             profile.xule_plugin_dir / "xule", target_is_directory=True
         )
+        (plugin_root / "semanticHash.py").symlink_to(semantic_hash)
         (plugin_root / "validate").mkdir()
         (plugin_root / "validate" / "DQC.py").symlink_to(
             profile.xule_plugin_dir / "validate" / "DQC.py"

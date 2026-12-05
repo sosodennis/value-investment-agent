@@ -143,3 +143,112 @@ def test_equity_holdout_accepts_user_defined_unseen_issuer_or_year_only(
     ]
     install(monkeypatch, tmp_path, manifest, issue=613, draft=False, body="Closes #613")
     assert policy.main() == 1
+
+
+CASH_REQUIRED_CHECKS = {
+    "original_decimal_oracle",
+    "source_identity",
+    "strict_validation",
+    "empty_store_publication",
+    "unseen_issuer_or_year_holdout",
+    "apple_microsoft_controls",
+    "cash_scope_and_refusals",
+    "required_input_comparator",
+    "mapping_and_machine_authority",
+    "release_canary_and_challenger",
+    "immutable_historical_evidence",
+    "deterministic_repeat",
+    "immutable_read",
+    "historical_replay",
+    "restart_restore",
+    "downstream_contract",
+    "cost_and_uncertainty",
+    "architecture",
+    "ruff",
+    "format",
+    "types",
+    "diff",
+    "service_acceptance",
+    "full_service_suite",
+    "review",
+}
+
+
+def cash_manifest(*, verified=False):
+    manifest = annual_manifest(verified=verified)
+    manifest.update(issue=612, acceptance_profile="statement-cash-reconciliation-v1")
+    template = manifest["checks"][0]
+    manifest["checks"] = [
+        {**template, "name": name} for name in sorted(CASH_REQUIRED_CHECKS)
+    ]
+    return manifest
+
+
+def test_cash_issue_requires_manifest_through_actual_ci_route(
+    monkeypatch, tmp_path, capsys
+):
+    install(monkeypatch, tmp_path, None, issue=612)
+    assert policy.main() == 1
+    assert "missing docs/acceptance/issue-612-runtime.json" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("draft,body", [(False, ""), (True, "Closes #612")])
+def test_incomplete_cash_issue_cannot_be_ready_or_closing(
+    monkeypatch, tmp_path, draft, body
+):
+    install(monkeypatch, tmp_path, cash_manifest(), issue=612, draft=draft, body=body)
+    assert policy.main() == 1
+
+
+def test_cash_issue_requires_every_acceptance_gate_through_ci_route(
+    monkeypatch, tmp_path
+):
+    manifest = cash_manifest(verified=True)
+    monkeypatch.setattr(policy, "_verified_commit_errors", lambda *args: [])
+    install(monkeypatch, tmp_path, manifest, issue=612, draft=False, body="Closes #612")
+    assert policy.main() == 0
+    for name in CASH_REQUIRED_CHECKS:
+        incomplete = json.loads(json.dumps(manifest))
+        incomplete["checks"] = [
+            check for check in incomplete["checks"] if check["name"] != name
+        ]
+        install(
+            monkeypatch,
+            tmp_path,
+            incomplete,
+            issue=612,
+            draft=False,
+            body="Closes #612",
+        )
+        assert policy.main() == 1, name
+
+
+@pytest.mark.parametrize(
+    "profile", [ANNUAL_ADMISSION_PROFILE, EQUITY_RECONCILIATION_PROFILE]
+)
+def test_cash_issue_cannot_borrow_another_issues_profile(
+    monkeypatch, tmp_path, profile
+):
+    manifest = cash_manifest(verified=True)
+    manifest["acceptance_profile"] = profile
+    monkeypatch.setattr(policy, "_verified_commit_errors", lambda *args: [])
+    install(monkeypatch, tmp_path, manifest, issue=612, draft=False, body="Closes #612")
+    assert policy.main() == 1
+
+
+def test_cash_issue_cannot_bypass_service_or_sec_contract(monkeypatch, tmp_path):
+    monkeypatch.setattr(policy, "_verified_commit_errors", lambda *args: [])
+    legacy = _manifest()
+    legacy.update(issue=612, status="VERIFIED", blockers=[])
+    install(monkeypatch, tmp_path, legacy, issue=612, draft=False, body="Closes #612")
+    assert policy.main() == 1
+
+    manifest = cash_manifest()
+    manifest["sec_identity_required"] = False
+    manifest["readiness"]["capabilities"]["identity_resolution_configured"] = False
+    install(monkeypatch, tmp_path, manifest, issue=612)
+    assert policy.main() == 1
+
+    manifest["readiness"]["capabilities"]["identity_resolution_configured"] = True
+    install(monkeypatch, tmp_path, manifest, issue=612)
+    assert policy.main() == 1

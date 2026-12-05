@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { loadAnnualStatementFixture } from '@/test-fixtures/annual-statements';
+import { loadAnnualStatementFixture, loadCashStatementFixture } from '@/test-fixtures/annual-statements';
 import { EvidenceInspector } from '../../workspace-evidence-inspector';
 import { projectAnnualStatements } from './annual-statements-model';
 import { AnnualStatementsTable } from './annual-statements-table';
+import { statementCashProofDigest } from '@/types/agents/statement-cash';
 
 beforeAll(() => {
     vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
@@ -16,6 +17,29 @@ function report() {
 }
 
 describe('annual statement comparison and inspection', () => {
+    it('inspects the exact annual cash proof when an instant also occurs in an earlier proof', () => {
+        const response = loadCashStatementFixture();
+        const proof = response.statements.cash_evidence?.[0];
+        if (proof?.status !== 'proved') throw new Error('Expected cash proof');
+        const earlier = structuredClone(proof);
+        earlier.source.period_start = '2024-01-01'; earlier.source.period_end = '2024-12-31';
+        response.statements.cash_evidence?.unshift(earlier);
+        const model = projectAnnualStatements({response,reference:null,companyName:'Example Issuer',ticker:'TEST'});
+        const evidence = model.evidence.find((item) => item.rowId === 'cash_flow_beginning_balance');
+        expect(statementCashProofDigest(earlier)).not.toBe(statementCashProofDigest(proof));
+        const inspection: unknown = JSON.parse(evidence?.statementEvidence ?? '{}');
+        expect(inspection).toMatchObject({cash_evidence:{source:{period_start:'2025-01-01',period_end:'2025-12-31'}}});
+    });
+    it('shows the reported cash scope and retains its saved source proof in the inspector', () => {
+        const model = projectAnnualStatements({response:loadCashStatementFixture(),reference:null,companyName:'Example Issuer',ticker:'TEST'});
+        const evidence = model.evidence.find((item) => item.rowId === 'cash_flow_ending_balance');
+        if (!evidence) throw new Error('Expected closing cash evidence');
+        const view = render(<EvidenceInspector items={model.evidence} selected={evidence} onSelect={vi.fn()} />);
+        expect(screen.getByText('Reported cash scope')).toBeTruthy();
+        expect(screen.getByText(/restricted cash: including · disposal group: including · discontinued operations: including/)).toBeTruthy();
+        expect(screen.getByLabelText('Statement cell and candidate evidence').textContent).toContain('source-primary-cash-relations-v1');
+        view.unmount();
+    });
     it('renders all statement names, actual dates, source coverage and zero/negative values', () => {
         render(<AnnualStatementsTable report={report()} />);
         expect(screen.getByRole('region', { name: 'Income statement' })).toBeTruthy();

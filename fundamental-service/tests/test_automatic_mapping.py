@@ -60,6 +60,7 @@ def case(
     extra=(),
     normalize_revenue=True,
     observation_concept="us-gaap:Revenues",
+    report_changes=None,
 ):
     bundle, _, evidence, roots, _ = fixture(tmp_path)
     original = bundle.sources[0].originals[0]
@@ -76,7 +77,9 @@ def case(
             else fact
             for fact in facts
         )
-    report = original.report.model_copy(update={"facts": (*facts, *extra)})
+    report = original.report.model_copy(
+        update={"facts": (*facts, *extra), **(report_changes or {})}
+    )
     claim = evaluate_original_issuer(
         report, source=original.source, decision_at=original.decision_at
     )
@@ -238,7 +241,7 @@ def test_option_facts_receive_scoped_replayable_machine_approval(tmp_path, field
         store.read(receipt.decision_publication.artifact.artifact_id)
     )
     assert decision.status == "approved" and not decision.reason_codes
-    assert decision.policy_version == "source-bound-us-gaap-v47"
+    assert decision.policy_version == "source-bound-us-gaap-v48"
     mapping = decision.mapping
     assert mapping.normalized_field == field
     assert mapping.security_scope is None
@@ -350,7 +353,7 @@ def test_gross_balance_approval_is_source_bound_and_reused_after_restart(
         store.read(first.decision_publication.artifact.artifact_id)
     )
     assert decision.status == "approved"
-    assert decision.policy_version == "source-bound-us-gaap-v47"
+    assert decision.policy_version == "source-bound-us-gaap-v48"
     mapping = decision.mapping
     scope = mapping.observation_scope
     assert scope.issuer_id == request.original.source.cik

@@ -1303,6 +1303,8 @@ export interface components {
         AnnualStatementsV1: {
             /** Candidate Evidence */
             candidate_evidence: components["schemas"]["StatementFactEvidenceV1"][];
+            /** Cash Evidence */
+            cash_evidence?: (components["schemas"]["StatementCashProvedV1"] | components["schemas"]["StatementCashRefusedV1"])[];
             /** Comparability */
             comparability: components["schemas"]["StatementComparabilityV1"][];
             /**
@@ -1469,6 +1471,90 @@ export interface components {
             source: string;
             /** @description Observed result of this capability's readiness probe. */
             status: components["schemas"]["DashboardStatus"];
+        };
+        /** CashActivitiesOnlyOperandsV1 */
+        CashActivitiesOnlyOperandsV1: {
+            /** Financing */
+            financing: string;
+            /** Investing */
+            investing: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "activities_only";
+            /** Operating */
+            operating: string;
+            /** Reported Change */
+            reported_change: string;
+        };
+        /** CashActivitiesWithFxOperandsV1 */
+        CashActivitiesWithFxOperandsV1: {
+            /** Financing */
+            financing: string;
+            /** Investing */
+            investing: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "activities_with_fx";
+            /** Operating */
+            operating: string;
+            /** Reported Change */
+            reported_change: string;
+            /** Reported Fx */
+            reported_fx: string;
+        };
+        /** CashCompositionOperandsV1 */
+        CashCompositionOperandsV1: {
+            /** Cash And Equivalents */
+            cash_and_equivalents: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "closing_cash_composition" | "opening_cash_composition";
+            /** Reported Total */
+            reported_total: string;
+            /** Restricted Current */
+            restricted_current: string;
+            /** Restricted Noncurrent */
+            restricted_noncurrent: string;
+        };
+        /** CashEndpointOperandsV1 */
+        CashEndpointOperandsV1: {
+            /** Closing */
+            closing: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "reported_cash_change";
+            /** Opening */
+            opening: string;
+            /** Reported Change */
+            reported_change: string;
+        };
+        /** CashRollforwardOperandsV1 */
+        CashRollforwardOperandsV1: {
+            /** Closing */
+            closing: string;
+            /** Financing */
+            financing: string;
+            /** Investing */
+            investing: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "cash_rollforward_with_fx";
+            /** Opening */
+            opening: string;
+            /** Operating */
+            operating: string;
+            /** Reported Fx */
+            reported_fx: string;
         };
         /**
          * CheckpointIdentity
@@ -6106,6 +6192,9 @@ export interface components {
             candidate_fact_ids: string[];
             /** Cash Basis */
             cash_basis: ("cash_and_equivalents" | "cash_equivalents_and_restricted_cash") | null;
+            cash_proof_ref?: components["schemas"]["StatementCashProofRefV1"] | null;
+            /** Cash Scope */
+            cash_scope?: (components["schemas"]["StatementCashMeasureScopeV1"] | components["schemas"]["StatementCashActivityScopeV1"] | components["schemas"]["StatementCashComponentScopeV1"]) | null;
             /** Cell Id */
             cell_id: string;
             fact: components["schemas"]["StatementNumericFactV1"];
@@ -6923,6 +7012,302 @@ export interface components {
              */
             report_period_end: string;
         };
+        /** StatementCashActivityScopeV1 */
+        StatementCashActivityScopeV1: {
+            /**
+             * Activity
+             * @enum {string}
+             */
+            activity: "operating" | "investing" | "financing";
+            /**
+             * Discontinued Operations
+             * @enum {string}
+             */
+            discontinued_operations: "including" | "excluding" | "not_specified";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "activity";
+        };
+        /** StatementCashCellWitnessV1 */
+        StatementCashCellWitnessV1: {
+            /** Cell Digest */
+            cell_digest: string;
+            /** Cell Path */
+            cell_path: string;
+            /** Document Hash */
+            document_hash: string;
+            /** Document Name */
+            document_name: string;
+            /** Row Path */
+            row_path: string;
+            /** Table Path */
+            table_path: string;
+        };
+        /** StatementCashComponentScopeV1 */
+        StatementCashComponentScopeV1: {
+            /**
+             * Component
+             * @enum {string}
+             */
+            component: "restricted_cash_current" | "restricted_cash_noncurrent";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "component";
+        };
+        /** StatementCashMeasureScopeV1 */
+        StatementCashMeasureScopeV1: {
+            /**
+             * Discontinued Operations
+             * @enum {string}
+             */
+            discontinued_operations: "including" | "excluding" | "not_specified";
+            /**
+             * Disposal Group
+             * @enum {string}
+             */
+            disposal_group: "including" | "excluding" | "not_specified";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "cash_measure";
+            /**
+             * Measure
+             * @enum {string}
+             */
+            measure: "balance" | "reported_change" | "exchange_effect";
+            /**
+             * Restricted Cash
+             * @enum {string}
+             */
+            restricted_cash: "including" | "excluding" | "not_specified";
+        };
+        /** StatementCashObservationV1 */
+        StatementCashObservationV1: {
+            /** Concept */
+            concept: string;
+            /** Context Id */
+            context_id: string;
+            /** Decimals */
+            decimals: string;
+            /** Instant */
+            instant: string | null;
+            /** Namespace */
+            namespace: string;
+            /** Observation Digest */
+            observation_digest: string;
+            /** Occurrence Digests */
+            occurrence_digests: string[];
+            /** Period End */
+            period_end: string | null;
+            /** Period Start */
+            period_start: string | null;
+            /** Scope */
+            scope: components["schemas"]["StatementCashMeasureScopeV1"] | components["schemas"]["StatementCashActivityScopeV1"] | components["schemas"]["StatementCashComponentScopeV1"];
+            /** Source Cells */
+            source_cells: components["schemas"]["StatementCashCellWitnessV1"][];
+            /**
+             * Unit
+             * @constant
+             */
+            unit: "iso4217:USD";
+            /** Value */
+            value: string;
+        };
+        /** StatementCashProofRefV1 */
+        StatementCashProofRefV1: {
+            /** Observation Digest */
+            observation_digest: string;
+            /** Proof Digest */
+            proof_digest: string;
+            /**
+             * Row Id
+             * @enum {string}
+             */
+            row_id: "operating_cash_flow" | "investing_cash_flow" | "financing_cash_flow" | "cash_flow_beginning_balance" | "cash_flow_ending_balance" | "net_change_in_cash" | "effect_of_exchange_rates_on_cash";
+        };
+        /** StatementCashProvedV1 */
+        StatementCashProvedV1: {
+            /** Amount Column */
+            amount_column: number;
+            /** Covered Row Digests */
+            covered_row_digests: string[];
+            /** Document Name */
+            document_name: string;
+            /** Observations */
+            observations: components["schemas"]["StatementCashObservationV1"][];
+            /**
+             * Policy Version
+             * @default source-primary-cash-relations-v1
+             * @constant
+             */
+            policy_version: "source-primary-cash-relations-v1";
+            /** Relations */
+            relations: (components["schemas"]["StatementCashSupportedRelationV1"] | components["schemas"]["StatementCashUnresolvedRelationV1"])[];
+            /** Role Uri */
+            role_uri: string;
+            /** Rows */
+            rows: components["schemas"]["StatementCashRowDecisionV1"][];
+            source: components["schemas"]["StatementCashSourceV1"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "proved";
+            /** Table Path */
+            table_path: string;
+        };
+        /** StatementCashRefusedV1 */
+        StatementCashRefusedV1: {
+            /** Issue Codes */
+            issue_codes: string[];
+            /**
+             * Policy Version
+             * @default source-primary-cash-relations-v1
+             * @constant
+             */
+            policy_version: "source-primary-cash-relations-v1";
+            source: components["schemas"]["StatementCashSourceV1"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "refused";
+            /**
+             * Witnesses
+             * @default []
+             */
+            witnesses: components["schemas"]["StatementCashRejectedWitnessV1"][];
+        };
+        /** StatementCashRejectedWitnessV1 */
+        StatementCashRejectedWitnessV1: {
+            /** Observation Digest */
+            observation_digest?: string | null;
+            /** Reason Code */
+            reason_code: string;
+            source_cell?: components["schemas"]["StatementCashCellWitnessV1"] | null;
+        };
+        /** StatementCashRowDecisionV1 */
+        StatementCashRowDecisionV1: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "selected" | "missing" | "unsupported" | "semantic_conflict" | "invalid";
+            /**
+             * Reason Codes
+             * @default []
+             */
+            reason_codes: string[];
+            /**
+             * Rejected
+             * @default []
+             */
+            rejected: components["schemas"]["StatementCashRejectedWitnessV1"][];
+            /**
+             * Row Id
+             * @enum {string}
+             */
+            row_id: "operating_cash_flow" | "investing_cash_flow" | "financing_cash_flow" | "cash_flow_beginning_balance" | "cash_flow_ending_balance" | "net_change_in_cash" | "effect_of_exchange_rates_on_cash";
+            /**
+             * Selected Observation Digests
+             * @default []
+             */
+            selected_observation_digests: string[];
+        };
+        /** StatementCashSourceV1 */
+        StatementCashSourceV1: {
+            /** Accession Number */
+            accession_number: string;
+            /**
+             * Available At
+             * Format: date-time
+             */
+            available_at: string;
+            /**
+             * Cutoff At
+             * Format: date-time
+             */
+            cutoff_at: string;
+            /** Issuer Id */
+            issuer_id: string;
+            /** Parser Input Hash */
+            parser_input_hash: string;
+            /** Parser Report Digest */
+            parser_report_digest: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Raw Content Hash */
+            raw_content_hash: string;
+            /** Source Documents */
+            source_documents: [
+                string,
+                string
+            ][];
+            /** Source Url */
+            source_url: string;
+            /** Structure Digest */
+            structure_digest: string | null;
+            /** Surface Digest */
+            surface_digest: string | null;
+            /** Taxonomy Documentation Digest */
+            taxonomy_documentation_digest: string | null;
+            /** Taxonomy Namespace */
+            taxonomy_namespace: string | null;
+        };
+        /** StatementCashSupportedRelationV1 */
+        StatementCashSupportedRelationV1: {
+            /** Calculation Edge Digests */
+            calculation_edge_digests: string[];
+            /**
+             * Check Id
+             * @enum {string}
+             */
+            check_id: "reported_cash_change" | "cash_categories_to_reported_change" | "cash_rollforward_with_fx" | "opening_cash_composition" | "closing_cash_composition";
+            /** Covered Row Digests */
+            covered_row_digests: string[];
+            /** Operands */
+            operands: components["schemas"]["CashEndpointOperandsV1"] | components["schemas"]["CashActivitiesOnlyOperandsV1"] | components["schemas"]["CashActivitiesWithFxOperandsV1"] | components["schemas"]["CashRollforwardOperandsV1"] | components["schemas"]["CashCompositionOperandsV1"];
+            /** Presentation Edge Digests */
+            presentation_edge_digests: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "supported";
+        };
+        /** StatementCashUnresolvedRelationV1 */
+        StatementCashUnresolvedRelationV1: {
+            /**
+             * Check Id
+             * @enum {string}
+             */
+            check_id: "reported_cash_change" | "cash_categories_to_reported_change" | "cash_rollforward_with_fx" | "opening_cash_composition" | "closing_cash_composition";
+            /** Issue Codes */
+            issue_codes: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "unresolved";
+            /**
+             * Witness Digests
+             * @default []
+             */
+            witness_digests: string[];
+        };
         /** StatementCatalogV2 */
         StatementCatalogV2: {
             /**
@@ -7198,6 +7583,9 @@ export interface components {
         StatementFactEvidenceV1: {
             /** Cash Basis */
             cash_basis?: ("cash_and_equivalents" | "cash_equivalents_and_restricted_cash") | null;
+            cash_proof_ref?: components["schemas"]["StatementCashProofRefV1"] | null;
+            /** Cash Scope */
+            cash_scope?: (components["schemas"]["StatementCashMeasureScopeV1"] | components["schemas"]["StatementCashActivityScopeV1"] | components["schemas"]["StatementCashComponentScopeV1"]) | null;
             fact: components["schemas"]["FundamentalCanonicalFactV1"];
             mapping: components["schemas"]["StatementMappingV1"];
             /**
@@ -7414,12 +7802,12 @@ export interface components {
              * Profile Id
              * @enum {string}
              */
-            profile_id: "us-gaap-nonfinancial-annual-v1" | "us-gaap-nonfinancial-annual-v2";
+            profile_id: "us-gaap-nonfinancial-annual-v1" | "us-gaap-nonfinancial-annual-v2" | "us-gaap-nonfinancial-annual-v3";
             /**
              * Reconciliation Policy
              * @enum {string}
              */
-            reconciliation_policy: "reported-decimals-half-unit-sum-v1" | "source-equity-partition-reported-decimals-v2";
+            reconciliation_policy: "reported-decimals-half-unit-sum-v1" | "source-equity-partition-reported-decimals-v2" | "source-cash-relations-reported-decimals-v3";
             /** Rows */
             rows: components["schemas"]["StatementRowDefinitionV1"][];
             /**
@@ -7457,6 +7845,8 @@ export interface components {
         };
         /** StatementReconciliationV1 */
         StatementReconciliationV1: {
+            /** Cash Evidence Digest */
+            cash_evidence_digest?: string | null;
             /** Check Id */
             check_id: string;
             /** Difference */
@@ -7475,7 +7865,7 @@ export interface components {
              * Policy Version
              * @enum {string}
              */
-            policy_version: "reported-decimals-half-unit-sum-v1" | "source-equity-partition-reported-decimals-v2";
+            policy_version: "reported-decimals-half-unit-sum-v1" | "source-equity-partition-reported-decimals-v2" | "source-cash-relations-reported-decimals-v3";
             /**
              * Severity
              * @enum {string}

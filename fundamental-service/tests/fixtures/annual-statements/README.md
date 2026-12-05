@@ -55,3 +55,31 @@ Microsoft FY2020、FY2021 的 primary cash-flow table 已用含 restricted cash 
 `issue494-boundary-cases.json` 固定真實來源限制及合成邊界變異。合成案例明標 `synthetic`，不能被解讀為 issuer 披露。#493 Tesla 原件的 276 facts、修訂件的 0 facts、unknown amendment scope 和 `SEC_VALIDATION_REQUIRED` 不變。該資料只約束原 parse-only 輸入，不授予新三表資格。
 
 每份正向 original 的 `validation_state_at_freeze` 均為 `not_run`。來源可得及原文 golden 不代表完整 strict validation、mapping、release、估值資格或財報附註完整。後續實作需以同一批 immutable inputs 逐案完成正式流程，驗證結果另存，不回填或改寫此處的預期以配合輸出。五年度只是覆蓋目標，`supported_history_threshold` 保持 null。
+
+## 核對現金流 scope 與勾稽
+
+`issue612-cash-oracle.json` 保存五個已見原件的獨立原值、context、期間、unit、
+precision、intrinsic cash scope 及五項關係的適用預期。來源 oracle SHA 與
+完整官方 taxonomy 定義另由獨立會計 review 核對。Fixture 不包含原文 body，
+不參與 production 選取，也不是未見公司盲測。
+
+以安裝版年度 CLI 的完整成功輸出逐案核對。每個 case 都是必要輸入，錯誤輸出
+不能當作可忽略樣本。`--result` 必須覆蓋 oracle 的確切 case IDs。
+
+```sh
+python fundamental-service/scripts/verify_statement_cash.py \
+  --oracle fundamental-service/tests/fixtures/annual-statements/issue612-cash-oracle.json \
+  --result tesla_fy2023 /path/to/tesla-fy2023.json \
+  --result tesla_fy2024 /path/to/tesla-fy2024.json \
+  --result texas_instruments_fy2024 /path/to/ti-fy2024.json \
+  --result apple_fy2024 /path/to/apple-fy2024.json \
+  --result microsoft_fy2024 /path/to/microsoft-fy2024.json \
+  --output /path/to/cash-comparison.json
+```
+
+比較器不 import production selector、會計政策或 projector。它分別檢查 required
+numeric success、expected FX missing、原件身分、每個 operand 的 scope、必要
+check inventory 及獨立 Decimal 和 precision。它不授予整張 issue 或完整三表資格。
+`contracts/fixtures/annual-statements.v3.json` 是合成的 consumer wire fixture，
+由 `scripts/tests/test_cash_client_boundary.py` 的 `wire` builder 產生；其金額不是
+原件 oracle，也不能代替安裝版服務驗收。

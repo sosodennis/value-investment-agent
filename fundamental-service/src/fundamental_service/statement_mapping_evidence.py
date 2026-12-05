@@ -22,6 +22,7 @@ from .retained_annual_mapping import RetainedAnnualMappingPolicy
 from .mapping_input_storage import read_mapping_batch_input
 from .original_issuer import OriginalIssuerEvidenceV1
 from .serialization import canonical_bytes
+from .statement_cash_contracts import StatementCashEvidenceV1, StatementCashProvedV1
 from .statement_contracts import (
     StatementProfileV1,
     StatementScopeV1,
@@ -174,13 +175,30 @@ def statement_missing_evidence(
     scope: StatementScopeV1,
     column: StatementAnnualColumnV1,
     observed_fields: set[str],
+    *,
+    cash_evidence: tuple[StatementCashEvidenceV1, ...] = (),
 ) -> tuple[StatementMissingEvidenceV1, ...]:
     missing = []
     definitions: dict[str, StatementRowDefinitionV1] = {
         row.row_id: row for row in batch.statement_profile.rows
     }
     for role in batch.roles:
-        if role.normalized_field in observed_fields:
+        cash_row = next(
+            (
+                row
+                for proof in cash_evidence
+                if isinstance(proof, StatementCashProvedV1)
+                and isinstance(column.period, DurationStatementPeriodV1)
+                and (proof.source.period_start, proof.source.period_end)
+                == (column.period.period_start, column.period.period_end)
+                for row in proof.rows
+                if row.row_id == role.normalized_field
+            ),
+            None,
+        )
+        if role.normalized_field in observed_fields and (
+            cash_row is None or cash_row.category == "selected"
+        ):
             continue
         codes = tuple(
             sorted(
@@ -191,6 +209,8 @@ def statement_missing_evidence(
                 }
             )
         ) or ("STATEMENT_ROW_EVIDENCE_UNRESOLVED",)
+        if cash_row is not None:
+            codes = cash_row.reason_codes or codes
         status: Literal["unresolved", "missing", "unsupported"] = "unresolved"
         reason = "No approved observation is available for this row in the original."
         if "MAPPING_STATEMENT_ROW_NOT_PRESENTED" in codes:

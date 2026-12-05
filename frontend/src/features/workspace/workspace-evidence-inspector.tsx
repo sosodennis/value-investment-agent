@@ -7,9 +7,20 @@ import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import type { AgentOutputViewModel } from '@/types/agents/output-adapter';
 import type { AgentInfo } from '@/types/agents';
+import type { components } from '@/types/generated/api-contract';
 import { cn } from '@/lib/cn';
 
 export type EvidenceCategory = 'fact' | 'assumption' | 'node' | 'scenario' | 'other';
+type CashScope = NonNullable<components['schemas']['ReportedStatementCellV1']['cash_scope']>;
+
+function cashScopeLabel(scope: CashScope | undefined): string | undefined {
+    if (!scope) return undefined;
+    switch (scope.kind) {
+        case 'cash_measure': return `${scope.measure.replaceAll('_', ' ')} · restricted cash: ${scope.restricted_cash.replaceAll('_', ' ')} · disposal group: ${scope.disposal_group.replaceAll('_', ' ')} · discontinued operations: ${scope.discontinued_operations.replaceAll('_', ' ')}`;
+        case 'activity': return `${scope.activity} activities · discontinued operations: ${scope.discontinued_operations.replaceAll('_', ' ')}`;
+        case 'component': return scope.component.replaceAll('_', ' ');
+    }
+}
 
 export interface EvidenceSelection {
     id: string;
@@ -68,6 +79,7 @@ export interface EvidenceSelection {
     sourceReportPeriodEnd?: string;
     mappingDigest?: string;
     cashBasis?: string;
+    cashScope?: CashScope;
     candidateFactIds?: string[];
     rejectedCandidates?: string[];
     statementEvidence?: string;
@@ -275,6 +287,7 @@ function EvidenceDetail({ item, items, onSelect }: { item: EvidenceSelection; it
                     <EvidenceField label="Selection" value={item.selectionKind?.replaceAll('_', ' ')} />
                     <EvidenceField label="Source report end" value={item.sourceReportPeriodEnd} />
                     <EvidenceField label="Cash definition" value={item.cashBasis?.replaceAll('_', ' ')} />
+                    <EvidenceField label="Reported cash scope" value={cashScopeLabel(item.cashScope)} />
                     <EvidenceField label="Source" value={item.source} />
                     <EvidenceField label="Citation" value={item.citation} />
                     <EvidenceField label="License" value={item.licenseReference} />

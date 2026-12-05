@@ -64,6 +64,9 @@ from .statement_mapping_evidence import (
 )
 from .statement_equity import prove_balance_sheet_equity
 from .statement_equity_contracts import StatementEquityEvidenceV1
+from .primary_statement_scope import select_primary_statement_scope
+from .statement_cash import bind_cash_fact
+from .statement_cash_contracts import StatementCashEvidenceV1
 
 STATEMENT_RELEASE_ROLE: Final = "annual-statement-release-input-v1"
 
@@ -337,6 +340,7 @@ def _verify_statement_release_membership(
     regulatory: list[str] = []
     expected_missing: list[StatementMissingEvidenceV1] = []
     expected_equity: list[StatementEquityEvidenceV1] = []
+    expected_cash: list[StatementCashEvidenceV1] = []
     for outcome in projection.source_outcomes:
         validation = by_accession[outcome.accession_number]
         prepared_item = prepared_items[outcome.accession_number]
@@ -400,7 +404,21 @@ def _verify_statement_release_membership(
         structural_selection = uses_structural_statement_selection(
             prepared.request, request.filing.accession_number
         )
-        if projection.profile.profile_id == "us-gaap-nonfinancial-annual-v2":
+        cash_relations = (
+            projection.profile.profile_id == "us-gaap-nonfinancial-annual-v3"
+        )
+        local_cash = (
+            select_primary_statement_scope(
+                validation.original, cash_relations=True
+            ).cash_evidence
+            if cash_relations
+            else ()
+        )
+        expected_cash.extend(local_cash)
+        if projection.profile.profile_id in {
+            "us-gaap-nonfinancial-annual-v2",
+            "us-gaap-nonfinancial-annual-v3",
+        }:
             instants = {
                 item.fact.instant
                 for item in projection.facts
@@ -415,7 +433,9 @@ def _verify_statement_release_membership(
                 for instant in sorted(instants)
             )
         require_registered_primary_statement_scope(
-            validation.original, structural=structural_selection
+            validation.original,
+            structural=structural_selection,
+            cash_relations=cash_relations,
         )
         classification = reproduce_statement_issuer_classification(
             request=IssuerClassificationRequestV1(
@@ -476,6 +496,7 @@ def _verify_statement_release_membership(
             validation.original,
             "revenue",
             structural=structural_selection,
+            cash_relations=cash_relations,
         )
         assert scope is not None
         period = tuple(
@@ -529,12 +550,21 @@ def _verify_statement_release_membership(
                     fact_evidence[fact_id].fact.normalized_field
                     for fact_id in outcome.fact_ids
                 },
+                cash_evidence=local_cash,
             )
         )
         for fact_id in outcome.fact_ids:
             evidence = fact_evidence[fact_id]
             live = facts.get(fact_id)
             mapping = mappings.get_mapping(evidence.mapping.decision_id)
+            binding = bind_cash_fact(local_cash, live) if local_cash else None
+            if (evidence.cash_scope, evidence.cash_proof_ref) != (
+                binding if binding is not None else (None, None)
+            ):
+                raise DataReleaseError(
+                    "STATEMENT_CASH_FACT_PROOF_MISMATCH",
+                    "cash fact scope must reproduce its original observation and period proof",
+                )
             if (
                 live != evidence.fact
                 or canonical_fact_digest(live) != declared[fact_id][1]
@@ -567,6 +597,13 @@ def _verify_statement_release_membership(
         raise DataReleaseError(
             "STATEMENT_EQUITY_EVIDENCE_MISMATCH",
             "statement equity composition must reproduce the exact retained original and policy",
+        )
+    if tuple(sorted(projection.cash_evidence, key=sha256_digest)) != tuple(
+        sorted(expected_cash, key=sha256_digest)
+    ):
+        raise DataReleaseError(
+            "STATEMENT_CASH_EVIDENCE_MISMATCH",
+            "cash relations must reproduce the exact original, period and installed policy",
         )
     if used_snapshots != set(snapshot_refs) or used_mappings != {
         ref.mapping_id: ref.mapping_digest for ref in manifest.mapping_refs
