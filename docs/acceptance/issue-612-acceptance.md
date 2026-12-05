@@ -1,6 +1,6 @@
 # #612 source-bound cash reconciliation acceptance
 
-Status: VERIFIED for the implemented acceptance at `7cd5ab2c8e3d0b26d0d084bd8f53dbbcfa8abb9d`. Final metadata review, final-head CI and normal main delivery remain separate gates. PR [#629](https://github.com/sosodennis/value-investment-agent/pull/629), [#612](https://github.com/sosodennis/value-investment-agent/issues/612) and linked correctness issues [#628](https://github.com/sosodennis/value-investment-agent/issues/628), [#630](https://github.com/sosodennis/value-investment-agent/issues/630) and [#631](https://github.com/sosodennis/value-investment-agent/issues/631) remain open until main verification.
+Status: VERIFIED for the implemented acceptance at `7cd5ab2c8e3d0b26d0d084bd8f53dbbcfa8abb9d`. Final metadata review, final-head CI and normal main delivery remain separate gates. PR [#629](https://github.com/sosodennis/value-investment-agent/pull/629) awaits normal merge after final review and CI. [#612](https://github.com/sosodennis/value-investment-agent/issues/612) and linked correctness issues [#628](https://github.com/sosodennis/value-investment-agent/issues/628), [#630](https://github.com/sosodennis/value-investment-agent/issues/630) and [#631](https://github.com/sosodennis/value-investment-agent/issues/631) remain open until main verification.
 
 ## Result and identities
 
