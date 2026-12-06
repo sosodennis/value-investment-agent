@@ -881,3 +881,77 @@ def test_distinct_annual_cash_definitions_use_disjoint_concept_bound_proposals(
     scopes = [set(decision.eligible_observation_digests) for decision in decisions]
     assert all(len(scope) == 1 for scope in scopes)
     assert not scopes[0] & scopes[1]
+
+
+def test_yearlike_untagged_cash_activity_is_not_a_period_header(tmp_path):
+    original = cash_original(tmp_path, inclusive=False, reported_fx=False)
+    structure = original.report.statement_structure
+    surface = structure.surface_evidence
+    table = "/html/body/table[2]"
+    template = next(row for row in surface.rows if row.table_path == table)
+    path = table + "/other-cash-activity"
+    contender = template.model_copy(
+        update={
+            "row_path": path,
+            "row_index": 0,
+            "cells": (
+                template.cells[0].model_copy(
+                    update={
+                        "cell_path": path + "/label",
+                        "column_index": 0,
+                        "text": "Other cash activity",
+                        "unmapped_text": (),
+                        "fact_digests": (),
+                        "nil_fact_digests": (),
+                    }
+                ),
+                template.cells[1].model_copy(
+                    update={
+                        "cell_path": path + "/amount",
+                        "column_index": 1,
+                        "text": "2025",
+                        "unmapped_text": ((path + "/amount/text()", "2025"),),
+                        "fact_digests": (),
+                        "nil_fact_digests": (),
+                    }
+                ),
+            ),
+        }
+    )
+    changed = evaluate_original_issuer(
+        original.report.model_copy(
+            update={
+                "statement_structure": structure.model_copy(
+                    update={
+                        "occurrences": tuple(
+                            item.model_copy(update={"row_index": item.row_index + 1})
+                            if item.table_path == table and item.row_index is not None
+                            else item
+                            for item in structure.occurrences
+                        ),
+                        "surface_evidence": surface.model_copy(
+                            update={
+                                "rows": (
+                                    contender,
+                                    *(
+                                        row.model_copy(
+                                            update={"row_index": row.row_index + 1}
+                                        )
+                                        if row.table_path == table
+                                        else row
+                                        for row in surface.rows
+                                    ),
+                                )
+                            }
+                        ),
+                    }
+                )
+            }
+        ),
+        source=original.source,
+        decision_at=original.decision_at,
+    )
+    result = select_primary_statement_scope(changed, cash_relations=True)
+    assert len(result.cash_evidence) == 1
+    assert result.cash_evidence[0].status == "refused"
+    assert all(result.row(row).category != "selected" for row in CASH_ROWS)

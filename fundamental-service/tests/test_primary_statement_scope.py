@@ -14,6 +14,9 @@ from fundamental_service.xbrl_statement_structure import (
     XbrlStatementRelationshipV1,
     XbrlStatementRoleV1,
     XbrlStatementStructureV1,
+    XbrlStatementCellV1,
+    XbrlStatementRowV1,
+    XbrlStatementSurfaceV1,
 )
 from test_automatic_mapping import case
 from test_automatic_mapping import evaluate
@@ -33,7 +36,9 @@ def structured_original(
 ):
     request, *_ = case(tmp_path, observation_changes={"concept": REVENUE})
     original = request.original
-    revenue = next(f for f in original.report.facts if f.concept == REVENUE)
+    revenue = next(f for f in original.report.facts if f.concept == REVENUE).model_copy(
+        update={"namespace_uri": "http://fasb.org/us-gaap/2024"}
+    )
     amounts = {
         REVENUE: "140",
         "us-gaap:CostOfRevenue": "20",
@@ -44,7 +49,13 @@ def structured_original(
     }
     if partial:
         amounts["example:OtherOperatingRevenue"] = "0"
-    facts = tuple(f for f in original.report.facts if f.concept != REVENUE) + tuple(
+    facts = tuple(
+        f.model_copy(update={"namespace_uri": revenue.namespace_uri})
+        if f.concept.startswith("us-gaap:")
+        else f
+        for f in original.report.facts
+        if f.concept != REVENUE
+    ) + tuple(
         revenue.model_copy(
             update={
                 "concept": concept,
@@ -157,6 +168,38 @@ def structured_original(
         ),
         concepts=concepts,
         occurrences=occurrences,
+        surface_evidence=XbrlStatementSurfaceV1(
+            parser_input_hash=original.source.parser_input_hash,
+            rows=tuple(
+                XbrlStatementRowV1(
+                    document_name=item.document_name,
+                    document_hash=item.document_hash,
+                    table_path=item.table_path,
+                    row_path=item.row_path,
+                    row_index=item.row_index,
+                    cells=(
+                        XbrlStatementCellV1(
+                            cell_path=item.row_path + "/td",
+                            column_index=0,
+                            colspan=1,
+                            rowspan=1,
+                            text=next(
+                                f.value
+                                for f in facts
+                                if sha256_digest(f) == item.fact_digest
+                            ),
+                            unmapped_text=(),
+                            fact_digests=(item.fact_digest,),
+                            nil_fact_digests=(),
+                            hidden=item.hidden,
+                            nested_table=False,
+                        ),
+                    ),
+                )
+                for item in occurrences
+                if item.table_path is not None
+            ),
+        ),
     )
     return evaluate_original_issuer(
         original.report.model_copy(
@@ -633,6 +676,7 @@ def test_foreign_namespace_metadata_cannot_hide_other_operating_revenue(tmp_path
     )
     assert select_primary_statement_scope(changed).row("revenue").reason_codes == (
         "MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN",
+        "MAPPING_PRIMARY_REVENUE_PARSER_OMISSION",
     )
 
 
@@ -763,4 +807,7 @@ def test_calculation_11_primary_revenue_uses_same_completeness_checks(
     result = select_primary_statement_observations(changed, "revenue", structural=True)
     assert bool(result.selected) is not partial
     if partial:
-        assert result.reason_codes == ("MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN",)
+        assert result.reason_codes == (
+            "MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN",
+            "MAPPING_PRIMARY_REVENUE_NETWORK_UNRESOLVED",
+        )

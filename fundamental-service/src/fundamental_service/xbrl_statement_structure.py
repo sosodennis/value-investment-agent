@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import hashlib
+import re
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
 from typing import Literal
@@ -112,6 +114,69 @@ class XbrlStatementStructureV1(StructureModel):
     @property
     def digest(self) -> str:
         return sha256_digest(self)
+
+
+def statement_cell_columns(rows: tuple[XbrlStatementRowV1, ...]) -> dict[str, int]:
+    """Resolve physical columns, including cells occupied by earlier row spans."""
+    columns: dict[str, int] = {}
+    occupied: dict[int, int] = {}
+    for row in sorted(rows, key=lambda item: item.row_index):
+        next_occupied = {
+            column: remaining - 1
+            for column, remaining in occupied.items()
+            if remaining > 1
+        }
+        column = 0
+        for cell in row.cells:
+            while column in occupied:
+                column += 1
+            columns[cell.cell_path] = column
+            if cell.rowspan > 1:
+                for position in range(column, column + cell.colspan):
+                    next_occupied[position] = cell.rowspan - 1
+            column += cell.colspan
+        occupied = next_occupied
+    return columns
+
+
+def statement_period_header(
+    cell: XbrlStatementCellV1,
+    row: XbrlStatementRowV1,
+    period_ends: set[date],
+) -> bool:
+    """Require the visible row to contain only established period headings."""
+    return _period_header_text(cell.text, period_ends) and all(
+        not candidate.fact_digests
+        and not candidate.nil_fact_digests
+        and not candidate.nested_table
+        and (
+            not candidate.text.strip()
+            or _period_header_text(candidate.text, period_ends)
+        )
+        for candidate in row.cells
+        if not candidate.hidden
+    )
+
+
+def _period_header_text(text: str, period_ends: set[date]) -> bool:
+    normalized = " ".join(text.strip().split())
+    if period_ends and re.fullmatch(
+        r"(?:(?:for (?:the )?|the ))?years? ended,?", normalized, re.IGNORECASE
+    ):
+        return True
+    if normalized.isdigit() and len(normalized) == 4:
+        return int(normalized) in {end.year for end in period_ends}
+    for end in period_ends:
+        if normalized == end.strftime("%B %d, %Y").replace(" 0", " "):
+            return True
+        month_day = re.escape(end.strftime("%B %d").replace(" 0", " "))
+        if re.fullmatch(
+            rf"(?:(?:for (?:the )?|the ))?years? ended {month_day},?",
+            normalized,
+            re.IGNORECASE,
+        ):
+            return True
+    return False
 
 
 def _hidden(element: ModelObject) -> bool:

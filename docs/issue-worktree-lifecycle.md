@@ -200,6 +200,16 @@ SEC identity and the source-producing overlay are mandatory. Partial results
 retain their reported, missing and unresolved states. This profile does not
 grant complete three-statement or valuation eligibility.
 
+Issue #622 uses `statement-direct-revenue-v1`. Its source-producing Service
+scope requires the retained original refusal, independent original/Decimal
+answers, a preregistered direct-revenue holdout, existing income/cash/equity
+controls, complete source and refusal checks, and strict required-input
+comparison. It also requires machine authority and source reproduction, repeat
+and immutable reads, historical replay, recovery, consumer checks, the complete
+Service suite, and independent final review. The SEC overlay and identity
+preflight are mandatory. Other issues' profiles, a legacy schema, or a successful
+GrossProfit case cannot satisfy this profile.
+
 The service tuple records ordered `env_files` with a SHA-256 for each file, the
 Fundamental image ID, installed package source digest and file count, Python/
 Arelle/Pydantic versions, required healthy services and ports, and project-owned

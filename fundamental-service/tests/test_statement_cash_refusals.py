@@ -1197,3 +1197,106 @@ def test_cash_only_fx_keeps_unknown_restricted_scope_under_source_bound_substitu
         0
     ]
     assert all(check.status == "unresolved" for check in proof.relations[:3])
+
+
+@pytest.mark.parametrize("comparative_disclosed", [True, False])
+def test_cash_note_header_uses_all_component_instants_in_its_table(
+    tmp_path, comparative_disclosed
+):
+    original = make_note(cash_original(tmp_path))
+    table = "/html/body/table[3]"
+    previous = original.report_period_end.replace(
+        year=original.report_period_end.year - 1
+    )
+    if comparative_disclosed:
+        original = append_amount(
+            original,
+            concept="us-gaap:RestrictedCashCurrent",
+            value="8",
+            table=table,
+            instant=previous,
+            role="https://example.org/role/CashComposition",
+            label="Restricted cash in the comparative period",
+        )
+    structure = original.report.statement_structure
+    surface = structure.surface_evidence
+    if comparative_disclosed:
+        comparative = surface.rows[-1]
+        label, amount = comparative.cells
+        surface = surface.model_copy(
+            update={
+                "rows": (
+                    *surface.rows[:-1],
+                    comparative.model_copy(
+                        update={
+                            "cells": (
+                                label,
+                                amount.model_copy(
+                                    update={
+                                        "cell_path": comparative.row_path + "/empty",
+                                        "text": "",
+                                        "unmapped_text": (),
+                                        "fact_digests": (),
+                                        "nil_fact_digests": (),
+                                    }
+                                ),
+                                amount.model_copy(update={"column_index": 2}),
+                            )
+                        }
+                    ),
+                )
+            }
+        )
+    first = next(row for row in surface.rows if row.table_path == table)
+    path = table + "/period-heading"
+    cells = tuple(
+        first.cells[1].model_copy(
+            update={
+                "cell_path": path + f"/td[{index}]",
+                "column_index": index,
+                "text": text,
+                "unmapped_text": ((path + f"/td[{index}]/text()", text),)
+                if text
+                else (),
+                "fact_digests": (),
+                "nil_fact_digests": (),
+            }
+        )
+        for index, text in enumerate(
+            ("", str(original.report_period_end.year), str(previous.year))
+        )
+    )
+    header = first.model_copy(update={"row_path": path, "row_index": 0, "cells": cells})
+    changed = rebuild(
+        original,
+        structure=structure.model_copy(
+            update={
+                "occurrences": tuple(
+                    item.model_copy(update={"row_index": item.row_index + 1})
+                    if item.table_path == table and item.row_index is not None
+                    else item
+                    for item in structure.occurrences
+                ),
+                "surface_evidence": surface.model_copy(
+                    update={
+                        "rows": (
+                            header,
+                            *(
+                                row.model_copy(update={"row_index": row.row_index + 1})
+                                if row.table_path == table
+                                else row
+                                for row in surface.rows
+                            ),
+                        )
+                    }
+                ),
+            }
+        ),
+    )
+    proof = select_primary_statement_scope(changed, cash_relations=True).cash_evidence[
+        0
+    ]
+    relation = next(
+        item for item in proof.relations if item.check_id == "closing_cash_composition"
+    )
+    assert relation.status == ("supported" if comparative_disclosed else "unresolved")

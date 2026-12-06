@@ -29,6 +29,9 @@ _PREVIOUS_EXECUTION_QUALIFICATION_SHA256 = (
 _EXECUTION_QUALIFICATION_SHA256 = (
     "fc3df43144e3ff8c46fb66953508079c42f1e2b88b4b0efd112516e52da4e659"
 )
+_DIRECT_REVENUE_QUALIFICATION_SHA256 = (
+    "eb828e5905eaadb20624eabe6eeb7172edb3ff2c49edfb0979adf0bb60fcd5e7"
+)
 _APPROVED = object()
 
 
@@ -56,6 +59,7 @@ class RetainedAnnualExecutionQualificationV1(BaseModel):
         "issue602-original31b-execution-v1",
         "issue613-original31b-execution-v1",
         "issue612-original31b-execution-v1",
+        "issue622-original31b-execution-v1",
     ]
     original_certificate_sha256: str
     executing_sources: dict[str, str]
@@ -214,10 +218,23 @@ def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
         != execution.executing_closure_digest
     ):
         raise _unavailable()
+    direct_raw = path.with_name(
+        "retained-annual-mapping-31b-execution-622.json"
+    ).read_bytes()
+    if hashlib.sha256(direct_raw).hexdigest() != _DIRECT_REVENUE_QUALIFICATION_SHA256:
+        raise _unavailable()
+    direct = RetainedAnnualExecutionQualificationV1.model_validate_json(direct_raw)
+    if (
+        direct.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or direct.qualification_id != "issue622-original31b-execution-v1"
+        or not set(execution.executing_sources) <= set(direct.executing_sources)
+        or sha256_digest(direct.executing_sources) != direct.executing_closure_digest
+    ):
+        raise _unavailable()
     policy = RetainedAnnualMappingPolicy(
         certificate,
         approval=_APPROVED,
-        executing_sources=execution.executing_sources,
+        executing_sources=direct.executing_sources,
     )
     policy._require_current()
     return policy
