@@ -139,8 +139,26 @@ def statement_cell_columns(rows: tuple[XbrlStatementRowV1, ...]) -> dict[str, in
     return columns
 
 
-def statement_period_header(text: str, period_ends: set[date]) -> bool:
-    """Recognize a source header only against independently established periods."""
+def statement_period_header(
+    cell: XbrlStatementCellV1,
+    row: XbrlStatementRowV1,
+    period_ends: set[date],
+) -> bool:
+    """Require the visible row to contain only established period headings."""
+    return _period_header_text(cell.text, period_ends) and all(
+        not candidate.fact_digests
+        and not candidate.nil_fact_digests
+        and not candidate.nested_table
+        and (
+            not candidate.text.strip()
+            or _period_header_text(candidate.text, period_ends)
+        )
+        for candidate in row.cells
+        if not candidate.hidden
+    )
+
+
+def _period_header_text(text: str, period_ends: set[date]) -> bool:
     normalized = " ".join(text.strip().split())
     if period_ends and re.fullmatch(
         r"(?:(?:for (?:the )?|the ))?years? ended,?", normalized, re.IGNORECASE

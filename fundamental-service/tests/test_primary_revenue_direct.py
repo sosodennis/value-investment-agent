@@ -547,3 +547,97 @@ def test_direct_representation_uses_both_supported_calculation_networks(
     )
     result = select_primary_statement_scope(changed).row("revenue")
     assert result.category == "selected", result.reason_codes
+
+
+@pytest.mark.parametrize(
+    ("label", "selected"),
+    (("Other operating revenue", False), ("", True), ("Year ended", True)),
+)
+def test_yearlike_untagged_amount_needs_a_complete_period_header_row(
+    tmp_path, label, selected
+):
+    original = direct_original(tmp_path)
+    structure = original.report.statement_structure
+    surface = structure.surface_evidence
+    rows = tuple(
+        row.model_copy(
+            update={
+                "row_index": row.row_index + 1,
+                "cells": (
+                    row.cells[0].model_copy(
+                        update={
+                            "cell_path": row.row_path + "/label",
+                            "column_index": 0,
+                            "text": "Reported line label",
+                            "unmapped_text": (),
+                            "fact_digests": (),
+                            "nil_fact_digests": (),
+                        }
+                    ),
+                    *row.cells,
+                ),
+            }
+        )
+        for row in surface.rows
+    )
+    template = surface.rows[0]
+    path = "/income/header-or-amount"
+    contender = template.model_copy(
+        update={
+            "row_path": path,
+            "row_index": 0,
+            "cells": (
+                template.cells[0].model_copy(
+                    update={
+                        "cell_path": path + "/label",
+                        "column_index": 0,
+                        "text": label,
+                        "unmapped_text": (),
+                        "fact_digests": (),
+                        "nil_fact_digests": (),
+                    }
+                ),
+                template.cells[0].model_copy(
+                    update={
+                        "cell_path": path + "/amount",
+                        "column_index": 1,
+                        "text": "2025",
+                        "unmapped_text": ((path + "/amount/text()", "2025"),),
+                        "fact_digests": (),
+                        "nil_fact_digests": (),
+                    }
+                ),
+            ),
+        }
+    )
+    changed = evaluate_original_issuer(
+        original.report.model_copy(
+            update={
+                "statement_structure": structure.model_copy(
+                    update={
+                        "occurrences": tuple(
+                            item.model_copy(update={"row_index": item.row_index + 1})
+                            if item.table_path == "/income"
+                            and item.row_index is not None
+                            else item
+                            for item in structure.occurrences
+                        ),
+                        "surface_evidence": surface.model_copy(
+                            update={"rows": (contender, *rows)}
+                        ),
+                    }
+                )
+            }
+        ),
+        source=original.source,
+        decision_at=original.decision_at,
+    )
+    result = select_primary_statement_scope(changed).row("revenue")
+    if selected:
+        assert result.category == "selected", result.reason_codes
+    else:
+        assert result.category == "unsupported"
+        assert set(result.reason_codes) == {
+            "MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN",
+            "MAPPING_PRIMARY_REVENUE_UNCOVERED_MONETARY_CELL",
+        }

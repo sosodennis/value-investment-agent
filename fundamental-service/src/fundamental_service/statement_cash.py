@@ -416,7 +416,7 @@ def _cash_composition(
                 _MONEY.search(text) for _, text in cell.unmapped_text
             ):
                 if row.row_index < first_monetary_row and statement_period_header(
-                    cell.text, {boundary.instant}
+                    cell, row, {boundary.instant}
                 ):
                     continue
                 return StatementCashUnresolvedRelationV1(
@@ -651,7 +651,7 @@ def _cash_column_unclassified(
                 and cell.text.strip() not in {"$", "(", ")"}
                 and not (
                     row.row_index < first_numeric_row
-                    and statement_period_header(cell.text, period_ends)
+                    and statement_period_header(cell, row, period_ends)
                 )
             )
             for digest in cell.fact_digests:
@@ -1193,7 +1193,7 @@ def prove_cash_period(
                     if (
                         not cell.fact_digests
                         and row.row_index < first_monetary_row
-                        and statement_period_header(cell.text, period_ends)
+                        and statement_period_header(cell, row, period_ends)
                     ):
                         continue
                     raise _Unproved(

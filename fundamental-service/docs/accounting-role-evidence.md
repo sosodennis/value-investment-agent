@@ -1115,7 +1115,9 @@ the primary role positively binds the context's expanded axis/member through
 presentation and dimension-domain/member paths. This bounded evidence does not
 claim full hypercube validation. Unknown, untagged, nil, dash or invalid amount
 contenders and parser omissions refuse rather than disappearing behind a
-selected fact.
+selected fact. A period header requires the complete visible row to contain
+only established period headings or empty cells. A year-like amount in a
+labeled monetary row cannot be excluded as a header.
 
 The exact official 2020–2026 schemas and documentation define
 `CostsAndExpenses` as total costs of sales and operating expenses. It is not

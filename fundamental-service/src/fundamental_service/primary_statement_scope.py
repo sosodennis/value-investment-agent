@@ -557,7 +557,7 @@ def _check_revenue_period(
             if (
                 not cell.fact_digests
                 and row.row_index < first_amount
-                and statement_period_header(cell.text, period_ends)
+                and statement_period_header(cell, row, period_ends)
             ):
                 continue
             if cell.nested_table or cell.nil_fact_digests or untagged:
