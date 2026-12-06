@@ -329,6 +329,13 @@ def _cash_composition(
         if not cell.hidden
         for digest in cell.fact_digests
     }
+    period_ends = {
+        fact.instant
+        for digest, _ in source_cells
+        if (fact := facts[digest]).concept in components | {boundary.concept}
+        and fact.instant is not None
+        and observation_issues[digest] is None
+    }
     for concept in sorted(components | {boundary.concept}):
         candidates = [
             item
@@ -416,7 +423,7 @@ def _cash_composition(
                 _MONEY.search(text) for _, text in cell.unmapped_text
             ):
                 if row.row_index < first_monetary_row and statement_period_header(
-                    cell, row, {boundary.instant}
+                    cell, row, period_ends
                 ):
                     continue
                 return StatementCashUnresolvedRelationV1(
