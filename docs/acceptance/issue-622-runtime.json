@@ -3,7 +3,7 @@
   "acceptance_scope": "fundamental-service",
   "acceptance_profile": "statement-direct-revenue-v1",
   "issue": 622,
-  "status": "WIP",
+  "status": "VERIFIED",
   "branch": "codex/issue-622-direct-revenue",
   "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
   "sec_identity_required": true,
@@ -412,13 +412,24 @@
     },
     {
       "name": "review",
-      "status": "not_run",
+      "status": "pass",
       "command": "Nonauthor actual final diff/source/oracle/installed/replay/recovery/consumer review",
-      "pending_evidence": "design/final-acceptance-review.json"
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "42002e99d6d0f83a20046bdefc04ab3239130de3db4846389572fd4ab3bc4172",
+      "output_digest": "9b1f95d6a887a031209c8e569eb08463205422b04adc85e58b9bd0e1e836fa49",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/review.json",
+        "sha256": "8c1867b1b932e89d22d605cc176adb5c4e8e68113f375a66bc6477c326bfb472"
+      }
     }
   ],
-  "blockers": [
-    "#635, #636 and #638 require final corrected installed acceptance and main delivery."
-  ],
-  "next_step": "Complete pending exact evidence and independent final review before VERIFIED."
+  "blockers": [],
+  "next_step": "Required final PR CI and normal merge, actual main verification/CI, issue closure and owned-resource cleanup remain delivery gates.",
+  "independent_review": {
+    "reviewer": "independent_oracle nonauthor agent",
+    "reviewed_metadata_commit": "8d115f0b6b4dc6e708bb6999361f7c915df57301",
+    "report_sha256": "74ef1a42d260991c3ea1f9b17393d88331f7bcdc9f24891f57e008303da21b35",
+    "unresolved_findings": 0
+  }
 }
