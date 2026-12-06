@@ -1120,6 +1120,23 @@ including、excluding 或 not_specified。概念定義綁定確切 taxonomy name
 cash 或估值 cash 的定義。舊 v1、v2 profile 和 publication 保留原 bytes；
 明確歷史重播使用另行釘選的 #612 execution qualification。
 
+新 preparation 的 mapping policy v49 同時支援既有 GrossProfit bridge 與
+`OperatingIncomeLoss = Revenues - CostsAndExpenses`。兩種表示共用完整主表
+amount census、確切 QName/期間/issuer/USD/precision 與候選保護，再獨立核對
+披露精度內的等式。額外正向 contributor（含零）、重複或矛盾網路、未分類金額、
+nil/dash/untagged cell 或 parser omission 保持拒絕。`CostsAndExpenses` 不填入
+cost_of_revenue，也不反推 GrossProfit。Statement profile 與 generic valuation
+revenue 是分開的用途契約。更新部署時重新讀取 installed runtime pins；舊的
+mapping signature 不授權新執行。
+
+#622 的獨立 comparator 使用 `verify_automatic_admission.py --source CASE EVIDENCE`。
+EVIDENCE 由 installed store 讀出原本的 `sec-original-issuer-evidence-v1` 與
+`primary-statement-scope-v1`，使用 `original` 和 `primary_scope` 欄位。比較器逐個
+required income cell 核對 retained refs，核對三個 direct inputs 的原件身份、
+namespace、年度、精度、同一可見主表、完整 operating graph，以及 expected missing
+與三表 checks。它不 import production accounting helper，也不授予整張 issue 或
+完整三表資格。原文與 Decimal 答案仍須事先獨立固定。
+
 收入與營業利益可供既有 operating margin 使用，但不是完整三表 VERIFIED 的證明。所有 25 行與三表均保留，缺失、unsupported 及 reconciliation 失敗仍影響原有整體品質；不得將 `abstain` 或 provisional 改標為完整成功。歷史四份 release 的原始 certificate 不變；其明確重播 capability 使用另行釘選的 execution qualification，執行 source drift 仍拒絕。普通保存結果讀取不走完整重播。
 
 年度 profile v2 及 v3 的 balance reconciliation 保存 `equity_evidence`。其中

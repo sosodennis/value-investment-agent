@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
+from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, InvalidOperation
+from enum import Enum
 from typing import Literal
 
 from pydantic import Field
@@ -14,7 +17,16 @@ from .data_releases import ReleaseModel
 from .original_issuer import OriginalIssuerEvidenceV1
 from .serialization import sha256_digest
 from .statement_profiles import statement_row_definitions
-from .xbrl_statement_structure import XbrlFactOccurrenceV1, XbrlStatementStructureV1
+from .xbrl_statement_structure import (
+    XbrlFactOccurrenceV1,
+    XbrlStatementStructureV1,
+    XbrlStatementRelationshipV1,
+    XbrlStatementRowV1,
+    XbrlStatementCellV1,
+    statement_cell_columns,
+    statement_period_header,
+)
+from .xbrl_precision import numeric_duplicate_issue, reported_sum_issue
 from .statement_cash import prove_cash_period
 from .statement_cash_contracts import (
     CASH_ROW_IDS,
@@ -124,6 +136,10 @@ def primary_monetary_fact_issue(
         return "MAPPING_ISSUER_MISMATCH"
     if fact.dimensions or fact.consolidation_scope != "consolidated":
         return "MAPPING_SCOPE_UNSUPPORTED"
+    return _monetary_amount_issue(fact)
+
+
+def _monetary_amount_issue(fact: ParsedXbrlFactV1) -> str | None:
     if not fact.is_numeric or fact.unit != "iso4217:USD":
         return "MAPPING_UNIT_UNSUPPORTED"
     try:
@@ -194,74 +210,491 @@ def primary_statement_table(
     return role_uri, document, table, descendants
 
 
-def _total_revenue_proven(
-    structure: XbrlStatementStructureV1,
-    role: str,
+_Concept = tuple[str, str]
+_OPERATING = "us-gaap:OperatingIncomeLoss"
+_GROSS = "us-gaap:GrossProfit"
+_COSTS = "us-gaap:CostsAndExpenses"
+_REVENUE_NAMESPACES = frozenset(
+    [f"http://fasb.org/us-gaap/{year}" for year in range(2022, 2027)]
+    + [f"http://fasb.org/us-gaap/{year}-01-31" for year in (2020, 2021)]
+)
+
+
+class _RevenueSpecification(Enum):
+    GROSS_PROFIT = "gross-profit-bridge"
+    DIRECT_COSTS = "direct-costs-and-expenses"
+
+
+class _RevenueUnproved(ValueError):
+    def __init__(
+        self,
+        code: str,
+        *,
+        category: Literal[
+            "unsupported", "semantic_conflict", "invalid"
+        ] = "unsupported",
+        observation: str | None = None,
+    ) -> None:
+        self.code, self.category = code, category
+        self.rejected = ((observation, code),) if observation is not None else ()
+
+
+@dataclass(frozen=True)
+class _RevenueNetwork:
+    specification: _RevenueSpecification
+    children: Mapping[_Concept, tuple[tuple[_Concept, Decimal], ...]]
+    covered: frozenset[_Concept]
+
+
+@dataclass(frozen=True)
+class _RevenueSource:
+    original: OriginalIssuerEvidenceV1
+    structure: XbrlStatementStructureV1
+    namespace: str
+    role: str
+    facts: Mapping[str, ParsedXbrlFactV1]
+    occurrences: tuple[XbrlFactOccurrenceV1, ...]
+    rows: tuple[XbrlStatementRowV1, ...]
+    columns: Mapping[str, int]
+    presentation: tuple[XbrlStatementRelationshipV1, ...]
+
+
+def _source_path(
+    edges: tuple[XbrlStatementRelationshipV1, ...],
+    root: _Concept,
+    target: _Concept,
+) -> bool:
+    pending, seen = [root], set()
+    children: dict[_Concept, set[_Concept]] = {}
+    for edge in edges:
+        if edge.target_role is None:
+            children.setdefault((edge.from_namespace, edge.from_concept), set()).add(
+                (edge.to_namespace, edge.to_concept)
+            )
+    while pending:
+        item = pending.pop()
+        if item == target:
+            return True
+        if item not in seen:
+            seen.add(item)
+            pending.extend(children.get(item, ()))
+    return False
+
+
+def _revenue_networks(
+    source: _RevenueSource, revenue: str
+) -> tuple[_RevenueNetwork, ...]:
+    namespace, structure = source.namespace, source.structure
+    operating, gross, costs, selected = (
+        (namespace, concept) for concept in (_OPERATING, _GROSS, _COSTS, revenue)
+    )
+    metadata = {(item.namespace, item.concept): item for item in structure.concepts}
+    calculations = tuple(
+        edge
+        for edge in structure.relationships
+        if edge.role_uri == source.role and edge.arcrole in _CALCULATION
+    )
+    networks = []
+    for arcrole in sorted({edge.arcrole for edge in calculations}):
+        graph: dict[_Concept, list[tuple[_Concept, Decimal]]] = {}
+        for edge in calculations:
+            if edge.arcrole != arcrole:
+                continue
+            if edge.weight is None or edge.target_role is not None:
+                raise _RevenueUnproved("MAPPING_PRIMARY_REVENUE_NETWORK_UNRESOLVED")
+            graph.setdefault((edge.from_namespace, edge.from_concept), []).append(
+                ((edge.to_namespace, edge.to_concept), edge.weight)
+            )
+        operating_children = graph.get(operating, [])
+        claims = tuple(
+            specification
+            for specification, applicable in (
+                (
+                    _RevenueSpecification.GROSS_PROFIT,
+                    gross in graph or any(k == gross for k, _ in operating_children),
+                ),
+                (
+                    _RevenueSpecification.DIRECT_COSTS,
+                    any(k in {selected, costs} for k, _ in operating_children),
+                ),
+            )
+            if applicable
+        )
+        if len(claims) > 1:
+            raise _RevenueUnproved(
+                "MAPPING_PRIMARY_REVENUE_REPRESENTATION_CONFLICT",
+                category="semantic_conflict",
+            )
+        if not claims:
+            raise _RevenueUnproved("MAPPING_PRIMARY_REVENUE_NETWORK_UNRESOLVED")
+        specification = claims[0]
+        if specification is _RevenueSpecification.DIRECT_COSTS:
+            valid = len(operating_children) == 2 and set(operating_children) == {
+                (selected, Decimal(1)),
+                (costs, Decimal(-1)),
+            }
+        else:
+            gross_children = graph.get(gross, [])
+            valid = (
+                len(gross_children) == 2
+                and (selected, Decimal(1)) in gross_children
+                and any(
+                    key[0] == namespace
+                    and key[1]
+                    in {"us-gaap:CostOfRevenue", "us-gaap:CostOfGoodsAndServicesSold"}
+                    and weight == -1
+                    for key, weight in gross_children
+                )
+                and len(operating_children) >= 2
+                and [item for item in operating_children if item[1] > 0]
+                == [(gross, Decimal(1))]
+                and all(
+                    weight in {Decimal(-1), Decimal(1)}
+                    for _, weight in operating_children
+                )
+            )
+        if not valid:
+            raise _RevenueUnproved("MAPPING_PRIMARY_REVENUE_NETWORK_UNRESOLVED")
+        covered: set[_Concept] = set()
+
+        def visit(key: _Concept, *, expense: bool) -> None:
+            if key in covered:
+                raise _RevenueUnproved("MAPPING_PRIMARY_REVENUE_DUPLICATE_CONTRIBUTOR")
+            covered.add(key)
+            concept = metadata.get(key)
+            if (
+                concept is None
+                or not concept.is_monetary
+                or concept.period_type != "duration"
+            ):
+                raise _RevenueUnproved("MAPPING_PRIMARY_REVENUE_CONCEPT_UNRESOLVED")
+            if key not in {operating, gross} and (
+                concept.balance != ("debit" if expense else "credit")
+                or not expense
+                and key[0] != namespace
+            ):
+                raise _RevenueUnproved("MAPPING_PRIMARY_REVENUE_CONCEPT_UNRESOLVED")
+            if not _source_path(
+                source.presentation, (namespace, "us-gaap:IncomeStatementAbstract"), key
+            ):
+                raise _RevenueUnproved(
+                    "MAPPING_PRIMARY_REVENUE_PRESENTATION_UNRESOLVED"
+                )
+            children = graph.get(key, [])
+            if len({child for child, _ in children}) != len(children):
+                raise _RevenueUnproved("MAPPING_PRIMARY_REVENUE_DUPLICATE_CONTRIBUTOR")
+            for child, weight in children:
+                if key not in {operating, gross} and weight != 1:
+                    raise _RevenueUnproved("MAPPING_PRIMARY_REVENUE_NETWORK_UNRESOLVED")
+                visit(
+                    child, expense=weight < 0 if key in {operating, gross} else expense
+                )
+
+        visit(operating, expense=False)
+        networks.append(
+            _RevenueNetwork(
+                specification,
+                {key: tuple(value) for key, value in graph.items() if key in covered},
+                frozenset(covered),
+            )
+        )
+    if not networks:
+        raise _RevenueUnproved("MAPPING_PRIMARY_REVENUE_NETWORK_UNRESOLVED")
+    if len({(network.specification, network.covered) for network in networks}) != 1:
+        raise _RevenueUnproved(
+            "MAPPING_PRIMARY_REVENUE_REPRESENTATION_CONFLICT",
+            category="semantic_conflict",
+        )
+    return tuple(networks)
+
+
+def _revenue_dimension_detail(
+    source: _RevenueSource,
+    fact: ParsedXbrlFactV1,
+    occurrence: XbrlFactOccurrenceV1,
+    totals: Mapping[_Concept, tuple[XbrlFactOccurrenceV1, ...]],
+) -> bool:
+    key = (fact.namespace_uri or "", fact.concept)
+    matches = totals.get(key, ())
+    if (
+        len(fact.dimensions) != 1
+        or not matches
+        or occurrence.row_index is None
+        or any(
+            item.row_index is None or item.row_index <= occurrence.row_index
+            for item in matches
+        )
+    ):
+        return False
+    axis, member = fact.dimensions[0]
+    if axis != "srt:ProductOrServiceAxis":
+        return False
+    names = {
+        name: {
+            (item.namespace, item.concept)
+            for item in source.structure.concepts
+            if item.concept == name
+        }
+        for name in (axis, member)
+    }
+    if any(len(keys) != 1 for keys in names.values()):
+        return False
+    axis_key, member_key = next(iter(names[axis])), next(iter(names[member]))
+    if fact.dimension_namespace_uris != ((axis, axis_key[0], member_key[0]),):
+        return False
+    if axis_key[0] != source.namespace.replace("/us-gaap/", "/srt/"):
+        return False
+    if not _source_path(
+        source.presentation,
+        (source.namespace, "us-gaap:IncomeStatementAbstract"),
+        axis_key,
+    ):
+        return False
+    domain_edges = tuple(
+        edge
+        for edge in source.structure.relationships
+        if edge.role_uri == source.role
+        and edge.arcrole == "http://xbrl.org/int/dim/arcrole/dimension-domain"
+    )
+    member_edges = tuple(
+        edge
+        for edge in source.structure.relationships
+        if edge.role_uri == source.role
+        and edge.arcrole == "http://xbrl.org/int/dim/arcrole/domain-member"
+    )
+    return any(
+        (edge.from_namespace, edge.from_concept) == axis_key
+        and edge.target_role is None
+        and _source_path(member_edges, (edge.to_namespace, edge.to_concept), member_key)
+        and _source_path(
+            source.presentation, axis_key, (edge.to_namespace, edge.to_concept)
+        )
+        and _source_path(
+            source.presentation, (edge.to_namespace, edge.to_concept), member_key
+        )
+        for edge in domain_edges
+    )
+
+
+def _check_revenue_period(
+    source: _RevenueSource,
+    revenue: str,
+    period: tuple[date, date],
+    networks: tuple[_RevenueNetwork, ...],
+) -> None:
+    current = tuple(
+        item
+        for item in source.occurrences
+        if (
+            source.facts[item.fact_digest].period_start,
+            source.facts[item.fact_digest].period_end,
+        )
+        == period
+    )
+    operating_rows = {item.row_index for item in current if item.concept == _OPERATING}
+    if len(operating_rows) != 1 or None in operating_rows:
+        raise _RevenueUnproved("MAPPING_PRIMARY_REVENUE_OPERATING_ROW_UNRESOLVED")
+    operating_row = next(iter(operating_rows))
+    assert operating_row is not None
+    cells: dict[
+        tuple[str, str | None], tuple[XbrlStatementRowV1, XbrlStatementCellV1]
+    ] = {
+        (digest, row.row_path): (row, cell)
+        for row in source.rows
+        for cell in row.cells
+        if not cell.hidden
+        for digest in cell.fact_digests
+    }
+    if any(
+        (item.fact_digest, item.row_path) not in cells
+        or cells[item.fact_digest, item.row_path][0].row_index != item.row_index
+        or cells[item.fact_digest, item.row_path][0].document_hash != item.document_hash
+        for item in source.occurrences
+    ):
+        raise _RevenueUnproved("MAPPING_PRIMARY_REVENUE_PARSER_OMISSION")
+    anchors = [
+        cells[item.fact_digest, item.row_path][1]
+        for item in current
+        if item.concept in {revenue, _OPERATING}
+        and not source.facts[item.fact_digest].dimensions
+    ]
+    if not anchors:
+        raise _RevenueUnproved("MAPPING_PRIMARY_REVENUE_AMOUNT_COLUMN_UNRESOLVED")
+    lower = max(source.columns[cell.cell_path] for cell in anchors)
+    upper = min(source.columns[cell.cell_path] + cell.colspan for cell in anchors)
+    if lower >= upper:
+        raise _RevenueUnproved("MAPPING_PRIMARY_REVENUE_AMOUNT_COLUMN_UNRESOLVED")
+    totals: dict[_Concept, tuple[XbrlFactOccurrenceV1, ...]] = {}
+    for item in current:
+        candidate = source.facts[item.fact_digest]
+        if not candidate.dimensions:
+            key = (candidate.namespace_uri or "", candidate.concept)
+            totals[key] = (*totals.get(key, ()), item)
+    first_amount = min(item.row_index for item in current if item.row_index is not None)
+    period_ends = {
+        fact.period_end
+        for fact in source.facts.values()
+        if fact.concept == revenue and fact.period_end is not None
+    }
+    covered = networks[0].covered
+    observed: dict[_Concept, dict[str, ParsedXbrlFactV1]] = {}
+    occurrences = {
+        (item.fact_digest, item.row_path): item for item in source.occurrences
+    }
+    for row in source.rows:
+        if row.row_index > operating_row:
+            continue
+        for cell in row.cells:
+            if (
+                cell.hidden
+                or source.columns[cell.cell_path] >= upper
+                or source.columns[cell.cell_path] + cell.colspan <= lower
+            ):
+                continue
+            untagged = any(
+                re.search(r"\d|[—–−-]", text) for _, text in cell.unmapped_text
+            )
+            if (
+                not cell.fact_digests
+                and row.row_index < first_amount
+                and statement_period_header(cell.text, period_ends)
+            ):
+                continue
+            if cell.nested_table or cell.nil_fact_digests or untagged:
+                raise _RevenueUnproved(
+                    "MAPPING_PRIMARY_REVENUE_UNCOVERED_MONETARY_CELL"
+                )
+            for digest in cell.fact_digests:
+                fact = source.facts.get(digest)
+                occurrence = occurrences.get((digest, row.row_path))
+                if fact is None or occurrence is None:
+                    raise _RevenueUnproved("MAPPING_PRIMARY_REVENUE_PARSER_OMISSION")
+                key = (fact.namespace_uri or "", fact.concept)
+                issue = primary_monetary_fact_issue(
+                    fact,
+                    source.original,
+                    source.namespace if fact.concept.startswith("us-gaap:") else None,
+                )
+                detail = (
+                    issue == "MAPPING_SCOPE_UNSUPPORTED"
+                    and _revenue_dimension_detail(source, fact, occurrence, totals)
+                )
+                if detail:
+                    issue = _monetary_amount_issue(fact)
+                if (
+                    issue is not None
+                    or (fact.period_start, fact.period_end) != period
+                    or fact.instant is not None
+                ):
+                    raise _RevenueUnproved(
+                        issue or "MAPPING_PERIOD_UNSUPPORTED",
+                        category="invalid",
+                        observation=digest,
+                    )
+                if key not in covered:
+                    raise _RevenueUnproved(
+                        "MAPPING_PRIMARY_REVENUE_UNCOVERED_MONETARY_ROW",
+                        observation=digest,
+                    )
+                if not detail:
+                    observed.setdefault(key, {})[digest] = fact
+    if set(observed) != covered:
+        raise _RevenueUnproved("MAPPING_PRIMARY_REVENUE_CONTRIBUTOR_UNAVAILABLE")
+    chosen: dict[_Concept, ParsedXbrlFactV1] = {}
+    for key, values in observed.items():
+        issue = numeric_duplicate_issue(
+            (
+                Decimal(fact.value),
+                None if fact.decimals == "INF" else int(fact.decimals or "0"),
+            )
+            for fact in values.values()
+        )
+        if issue is not None:
+            raise _RevenueUnproved(issue, category="semantic_conflict")
+        chosen[key] = max(
+            values.values(),
+            key=lambda fact: (
+                Decimal("Infinity")
+                if fact.decimals == "INF"
+                else Decimal(fact.decimals or "0"),
+                sha256_digest(fact),
+            ),
+        )
+    for network in networks:
+        for parent, children in network.children.items():
+            if not children:
+                continue
+            terms = [
+                (chosen[parent], Decimal(1)),
+                *((chosen[child], -weight) for child, weight in children),
+            ]
+            issue = reported_sum_issue(
+                (Decimal(fact.value), fact.decimals or "", weight)
+                for fact, weight in terms
+            )
+            if issue is not None:
+                raise _RevenueUnproved(issue, category="invalid")
+
+
+def _prove_primary_revenue(
+    original: OriginalIssuerEvidenceV1,
+    choice: tuple[str, str, str, set[str]],
     concept: str,
     occurrences: tuple[XbrlFactOccurrenceV1, ...],
     facts: dict[str, ParsedXbrlFactV1],
-) -> bool:
-    calculation = tuple(
-        edge
-        for edge in structure.relationships
-        if edge.arcrole in _CALCULATION and edge.role_uri == role
-    )
-    gross = tuple(
-        edge for edge in calculation if edge.from_concept == "us-gaap:GrossProfit"
-    )
-    if {edge.to_concept for edge in gross if edge.weight == Decimal(1)} != {concept}:
-        return False
-    if not any(
-        edge.weight == Decimal(-1)
-        and edge.to_concept
-        in {"us-gaap:CostOfRevenue", "us-gaap:CostOfGoodsAndServicesSold"}
-        for edge in gross
+    namespace: str,
+    eligible: tuple[XbrlFactOccurrenceV1, ...],
+) -> None:
+    structure = original.report.statement_structure
+    assert structure is not None
+    surface = structure.surface_evidence
+    if (
+        namespace not in _REVENUE_NAMESPACES
+        or concept == "us-gaap:SalesRevenueNet"
+        and not namespace.endswith("2020-01-31")
     ):
-        return False
-    # Every positive path into operating profit must resolve through the selected
-    # revenue or gross-profit subtotal. An extra revenue below gross profit still
-    # contributes to operating revenue, including when its reported amount is zero.
-    operating = tuple(
-        edge
-        for edge in calculation
-        if edge.from_concept == "us-gaap:OperatingIncomeLoss"
+        raise _RevenueUnproved("MAPPING_NAMESPACE_UNSUPPORTED")
+    if (
+        surface is None
+        or surface.parser_input_hash != original.source.parser_input_hash
+    ):
+        raise _RevenueUnproved("MAPPING_PRIMARY_REVENUE_SURFACE_UNAVAILABLE")
+    role, document, table, _ = choice
+    rows = tuple(
+        row
+        for row in surface.rows
+        if row.document_name == document and row.table_path == table
     )
-    if any(
-        edge.weight is None
-        or (edge.weight > 0 and edge.to_concept != "us-gaap:GrossProfit")
-        for edge in operating
+    if (
+        not rows
+        or len({row.row_path for row in rows}) != len(rows)
+        or len({row.row_index for row in rows}) != len(rows)
+        or any(row.document_hash != original.source.parser_input_hash for row in rows)
     ):
-        return False
-    if not any(edge.weight is not None and edge.weight < 0 for edge in operating):
-        return False
-    if not any(
-        edge.from_concept == "us-gaap:OperatingIncomeLoss"
-        and edge.to_concept == "us-gaap:GrossProfit"
-        and edge.weight == Decimal(1)
-        for edge in calculation
-    ):
-        return False
-    operating_rows = {
-        item.row_index
-        for item in occurrences
-        if item.concept == "us-gaap:OperatingIncomeLoss" and item.row_index is not None
+        raise _RevenueUnproved("MAPPING_PRIMARY_REVENUE_SURFACE_UNAVAILABLE")
+    source = _RevenueSource(
+        original,
+        structure,
+        namespace,
+        role,
+        facts,
+        occurrences,
+        rows,
+        statement_cell_columns(rows),
+        tuple(
+            edge
+            for edge in structure.relationships
+            if edge.role_uri == role and edge.arcrole == _PRESENTATION
+        ),
+    )
+    networks = _revenue_networks(source, concept)
+    periods = {
+        (facts[item.fact_digest].period_start, facts[item.fact_digest].period_end)
+        for item in eligible
     }
-    if len(operating_rows) != 1:
-        return False
-    operating_row = next(iter(operating_rows))
-    semantics = {(item.namespace, item.concept): item for item in structure.concepts}
-    for occurrence in occurrences:
-        if (
-            occurrence.row_index is None
-            or occurrence.row_index >= operating_row
-            or occurrence.concept in {concept, "us-gaap:GrossProfit"}
-        ):
-            continue
-        fact = facts[occurrence.fact_digest]
-        metadata = semantics.get((fact.namespace_uri or "", fact.concept))
-        if metadata is None or metadata.is_monetary and metadata.balance != "debit":
-            return False
-    return True
+    for start, end in sorted(periods):
+        assert start is not None and end is not None
+        _check_revenue_period(source, concept, (start, end), networks)
 
 
 def select_primary_statement_scope(
@@ -503,13 +936,24 @@ def select_primary_statement_scope(
                 ("MAPPING_PRIMARY_ROW_CONFLICT",),
                 "semantic_conflict",
             )
-        elif definition.row_id == "revenue" and not _total_revenue_proven(
-            structure, role, concept or "", occurrences, facts
-        ):
-            reason_codes, category = (
-                ("MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN",),
-                "unsupported",
-            )
+        elif definition.row_id == "revenue":
+            try:
+                _prove_primary_revenue(
+                    original,
+                    choice,
+                    concept or "",
+                    occurrences,
+                    facts,
+                    namespace,
+                    tuple(eligible),
+                )
+            except _RevenueUnproved as error:
+                reason_codes = (
+                    "MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN",
+                    error.code,
+                )
+                category = error.category
+                rejected.extend(error.rejected)
         values: dict[tuple[date | None, date | None, date | None], set[Decimal]] = {}
         for item in eligible:
             fact = facts[item.fact_digest]

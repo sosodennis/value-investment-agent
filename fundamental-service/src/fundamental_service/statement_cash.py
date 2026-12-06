@@ -47,6 +47,8 @@ from .xbrl_statement_structure import (
     XbrlStatementRelationshipV1,
     XbrlStatementCellV1,
     XbrlStatementRowV1,
+    statement_cell_columns,
+    statement_period_header,
 )
 
 _PRESENTATION = "http://www.xbrl.org/2003/arcrole/parent-child"
@@ -214,28 +216,6 @@ def _cell_witness(
     )
 
 
-def _cell_columns(rows: tuple[XbrlStatementRowV1, ...]) -> dict[str, int]:
-    columns: dict[str, int] = {}
-    occupied: dict[int, int] = {}
-    for row in sorted(rows, key=lambda item: item.row_index):
-        next_occupied = {
-            column: remaining - 1
-            for column, remaining in occupied.items()
-            if remaining > 1
-        }
-        column = 0
-        for cell in row.cells:
-            while column in occupied:
-                column += 1
-            columns[cell.cell_path] = column
-            if cell.rowspan > 1:
-                for position in range(column, column + cell.colspan):
-                    next_occupied[position] = cell.rowspan - 1
-            column += cell.colspan
-        occupied = next_occupied
-    return columns
-
-
 def _scope_conflicts(left: StatementCashScopeV1, right: StatementCashScopeV1) -> bool:
     if not isinstance(left, StatementCashMeasureScopeV1) or not isinstance(
         right, StatementCashMeasureScopeV1
@@ -250,27 +230,6 @@ def _scope_conflicts(left: StatementCashScopeV1, right: StatementCashScopeV1) ->
             (left.discontinued_operations, right.discontinued_operations),
         )
     )
-
-
-def _period_header(text: str, period_ends: set[date]) -> bool:
-    normalized = " ".join(text.strip().split())
-    if period_ends and re.fullmatch(
-        r"(?:(?:for (?:the )?|the ))?years? ended,?", normalized, re.IGNORECASE
-    ):
-        return True
-    if normalized.isdigit() and len(normalized) == 4:
-        return int(normalized) in {end.year for end in period_ends}
-    for end in period_ends:
-        if normalized == end.strftime("%B %d, %Y").replace(" 0", " "):
-            return True
-        month_day = re.escape(end.strftime("%B %d").replace(" 0", " "))
-        if re.fullmatch(
-            rf"(?:(?:for (?:the )?|the ))?years? ended {month_day},?",
-            normalized,
-            re.IGNORECASE,
-        ):
-            return True
-    return False
 
 
 def _boundary_caption(text: str, *, opening: bool) -> bool:
@@ -359,7 +318,7 @@ def _cash_composition(
         for row in structure.surface_evidence.rows
         if row.document_name == document and row.table_path == table
     )
-    columns = _cell_columns(rows)
+    columns = statement_cell_columns(rows)
     selected: dict[str, StatementCashObservationV1] = {}
     source_cells: dict[
         tuple[str, str | None], tuple[XbrlStatementRowV1, XbrlStatementCellV1]
@@ -456,7 +415,7 @@ def _cash_composition(
             if cell.nested_table or any(
                 _MONEY.search(text) for _, text in cell.unmapped_text
             ):
-                if row.row_index < first_monetary_row and _period_header(
+                if row.row_index < first_monetary_row and statement_period_header(
                     cell.text, {boundary.instant}
                 ):
                     continue
@@ -692,7 +651,7 @@ def _cash_column_unclassified(
                 and cell.text.strip() not in {"$", "(", ")"}
                 and not (
                     row.row_index < first_numeric_row
-                    and _period_header(cell.text, period_ends)
+                    and statement_period_header(cell.text, period_ends)
                 )
             )
             for digest in cell.fact_digests:
@@ -1184,7 +1143,7 @@ def prove_cash_period(
         )
         if not rows or len({row.row_path for row in rows}) != len(rows):
             raise _Unproved("STATEMENT_CASH_SURFACE_COVERAGE_UNRESOLVED")
-        columns = _cell_columns(rows)
+        columns = statement_cell_columns(rows)
         cells: dict[
             tuple[str, str | None], tuple[XbrlStatementRowV1, XbrlStatementCellV1]
         ] = {
@@ -1234,7 +1193,7 @@ def prove_cash_period(
                     if (
                         not cell.fact_digests
                         and row.row_index < first_monetary_row
-                        and _period_header(cell.text, period_ends)
+                        and statement_period_header(cell.text, period_ends)
                     ):
                         continue
                     raise _Unproved(

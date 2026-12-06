@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import importlib.util
+import hashlib
+import json
 from copy import deepcopy
 from pathlib import Path
 
@@ -185,3 +187,273 @@ def test_same_row_count_with_wrong_table_or_duplicate_identity_refuses():
     )
     with pytest.raises(ValueError, match="row identities"):
         module.verify_results({"first": actual}, {"cases": [expected]}, ())
+
+
+def direct_case():
+    actual, expected = case("first", "1")
+    result, health = actual
+    required = expected["required_inputs"]
+    for witness in required:
+        witness.update(namespace="http://fasb.org/us-gaap/2024", decimals="0")
+    expected["direct_source_inputs"] = [
+        {
+            **required[0],
+            "role": "costs_and_expenses",
+            "concept": "us-gaap:CostsAndExpenses",
+            "value": "75",
+        }
+    ]
+    expected["expected_unavailable"] = [
+        {
+            "role": "gross_profit",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "permitted_missing_statuses": ["missing"],
+        }
+    ]
+    facts = [
+        {
+            "concept": w["concept"],
+            "context_id": w["context_id"],
+            "period_start": w["period_start"],
+            "period_end": w["period_end"],
+            "namespace_uri": w["namespace"],
+            "unit": w["unit"],
+            "dimensions": [],
+            "decimals": "0",
+            "entity_identifier": "1",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "instant": None,
+            "consolidation_scope": "consolidated",
+            "value": w["value"],
+        }
+        for w in [*required, *expected["direct_source_inputs"]]
+    ]
+
+    def digest(value):
+        return hashlib.sha256(
+            json.dumps(
+                value, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+            ).encode()
+        ).hexdigest()
+
+    original = {
+        "status": "matched",
+        "decision_at": expected["cutoff_at"],
+        "source": {
+            "cik": "1",
+            "accession_number": "first",
+            "content_hash": "a" * 64,
+            "parser_input_hash": "b" * 64,
+        },
+        "report": {"source_content_hash": "b" * 64, "facts": facts},
+    }
+    structure = {
+        "occurrences": [],
+        "surface_evidence": {"rows": []},
+        "relationships": [],
+    }
+    original["report"].update(
+        filing_path="/source/issuer.htm", statement_structure=structure
+    )
+    for witness, fact, index in zip(
+        [*required, *expected["direct_source_inputs"]], facts, (0, 2, 1), strict=True
+    ):
+        witness.update(table_index=0, row_index=index)
+        structure["occurrences"].append(
+            {
+                "fact_digest": digest(fact),
+                "hidden": False,
+                "table_index": 0,
+                "row_index": index,
+                "document_hash": "b" * 64,
+                "document_name": "issuer.htm",
+                "table_path": "/income",
+                "row_path": f"/income/{index}",
+            }
+        )
+        structure["surface_evidence"]["rows"].append(
+            {
+                "document_name": "issuer.htm",
+                "table_path": "/income",
+                "row_path": f"/income/{index}",
+                "cells": [
+                    {
+                        "fact_digests": [digest(fact)],
+                        "nil_fact_digests": [],
+                        "hidden": False,
+                        "nested_table": False,
+                    }
+                ],
+            }
+        )
+    for concept, weight in (
+        ("us-gaap:Revenues", "1"),
+        ("us-gaap:CostsAndExpenses", "-1"),
+    ):
+        structure["relationships"].append(
+            {
+                "role_uri": "primary",
+                "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+                "from_concept": "us-gaap:OperatingIncomeLoss",
+                "from_namespace": "http://fasb.org/us-gaap/2024",
+                "to_concept": concept,
+                "to_namespace": "http://fasb.org/us-gaap/2024",
+                "weight": weight,
+                "target_role": None,
+            }
+        )
+    primary = {
+        "raw_content_hash": "a" * 64,
+        "parser_input_hash": "b" * 64,
+        "rows": [
+            {
+                "row_id": witness["role"],
+                "category": "selected",
+                "role_uri": "primary",
+                "selected_observation_digests": [digest(fact)],
+            }
+            for witness, fact in zip(required, facts, strict=False)
+        ],
+    }
+    statement = result["response"]["statements"]
+    for table in statement["tables"]:
+        table["columns"][0]["period_id"] = "current"
+        for row in table["rows"]:
+            cell = row["cells"][0]
+            if cell["status"] == "reported":
+                cell["mapping_evidence_refs"].extend(
+                    [
+                        {
+                            "role": "sec-original-issuer-evidence-v1",
+                            "content_hash": digest(original),
+                        },
+                        {
+                            "role": "primary-statement-scope-v1",
+                            "content_hash": digest(primary),
+                        },
+                    ]
+                )
+            else:
+                cell.update(missing={"status": "missing"}, issue_codes=["NOT_REPORTED"])
+    statement["reconciliations"] = [
+        {
+            "period_id": "current",
+            "check_id": name,
+            "statement": "balance_sheet" if name.startswith("assets_") else "cash_flow",
+        }
+        for name in (
+            "assets_liabilities_equity",
+            "assets_reported_liabilities_and_equity",
+            "cash_categories_to_reported_change",
+            "reported_cash_change",
+            "cash_rollforward_with_fx",
+            "opening_cash_composition",
+            "closing_cash_composition",
+        )
+    ]
+    statement["cash_evidence"] = [{"status": "refused"}]
+    statement["valuation_eligibility"] = "not_evaluated"
+    return actual, expected, {"original": original, "primary_scope": primary}
+
+
+def test_direct_comparator_requires_source_numeric_inputs_and_expected_missing_separately():
+    actual, expected, source = direct_case()
+    report = module.verify_results(
+        {"first": actual}, {"cases": [expected]}, (), {"first": source}
+    )
+    assert len(report["direct_source_checks"]["first"]["source_inputs"]) == 3
+    with pytest.raises(ValueError, match="source evidence identities"):
+        module.verify_results({"first": actual}, {"cases": [expected]}, ())
+    missing_input = deepcopy(expected)
+    missing_input["direct_source_inputs"] = []
+    with pytest.raises(ValueError, match="source evidence identities"):
+        module.verify_results(
+            {"first": actual}, {"cases": [missing_input]}, (), {"first": source}
+        )
+    source["original"]["report"]["facts"][-1]["value"] = "76"
+    with pytest.raises(ValueError, match="not bound"):
+        module.verify_results(
+            {"first": actual}, {"cases": [expected]}, (), {"first": source}
+        )
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    ("checks", "scope", "invented_gross", "selection", "namespace", "precision"),
+)
+def test_direct_comparator_rejects_missing_checks_scope_and_invented_outputs(mutation):
+    actual, expected, source = direct_case()
+    statement = actual[0]["response"]["statements"]
+    if mutation == "checks":
+        statement["reconciliations"].pop()
+    elif mutation == "scope":
+        statement["scope"]["consolidation_scope"] = "segment"
+    elif mutation == "invented_gross":
+        statement["tables"][0]["rows"][2]["cells"][0] = {"status": "reported"}
+    elif mutation == "selection":
+        source["primary_scope"]["rows"][0]["selected_observation_digests"] = []
+    else:
+        source["original"]["report"]["facts"][0][
+            "namespace_uri" if mutation == "namespace" else "decimals"
+        ] = "invalid"
+    with pytest.raises((ValueError, KeyError)):
+        module.verify_results(
+            {"first": actual}, {"cases": [expected]}, (), {"first": source}
+        )
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    (
+        "gross_only",
+        "hidden_costs",
+        "note_costs",
+        "duplicate_edge",
+        "wrong_statement",
+        "unrelated_refs",
+    ),
+)
+def test_direct_comparator_cannot_count_another_representation_as_the_holdout(mutation):
+    actual, expected, source = direct_case()
+    statements = actual[0]["response"]["statements"]
+    structure = source["original"]["report"]["statement_structure"]
+    if mutation == "gross_only":
+        structure["relationships"][0]["to_concept"] = "us-gaap:GrossProfit"
+    elif mutation == "hidden_costs":
+        structure["occurrences"][-1]["hidden"] = True
+    elif mutation == "note_costs":
+        structure["occurrences"][-1]["table_path"] = "/notes"
+        structure["surface_evidence"]["rows"][-1]["table_path"] = "/notes"
+    elif mutation == "duplicate_edge":
+        structure["relationships"].append(deepcopy(structure["relationships"][0]))
+    elif mutation == "wrong_statement":
+        for check in statements["reconciliations"]:
+            check["statement"] = "income_statement"
+    elif mutation == "unrelated_refs":
+        statements["tables"][1]["rows"][0]["cells"][0]["mapping_evidence_refs"] = (
+            deepcopy(
+                statements["tables"][0]["rows"][0]["cells"][0]["mapping_evidence_refs"]
+            )
+        )
+        for row in statements["tables"][0]["rows"]:
+            for cell in row["cells"]:
+                cell["mapping_evidence_refs"] = []
+    if mutation != "unrelated_refs":
+        digest = hashlib.sha256(
+            json.dumps(
+                source["original"],
+                sort_keys=True,
+                separators=(",", ":"),
+                ensure_ascii=False,
+            ).encode()
+        ).hexdigest()
+        for row in statements["tables"][0]["rows"]:
+            for cell in row["cells"]:
+                for ref in cell.get("mapping_evidence_refs", []):
+                    if ref["role"] == "sec-original-issuer-evidence-v1":
+                        ref["content_hash"] = digest
+    with pytest.raises(ValueError):
+        module.verify_results(
+            {"first": actual}, {"cases": [expected]}, (), {"first": source}
+        )

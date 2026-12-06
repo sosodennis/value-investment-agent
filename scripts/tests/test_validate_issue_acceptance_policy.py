@@ -252,3 +252,101 @@ def test_cash_issue_cannot_bypass_service_or_sec_contract(monkeypatch, tmp_path)
     manifest["readiness"]["capabilities"]["identity_resolution_configured"] = True
     install(monkeypatch, tmp_path, manifest, issue=612)
     assert policy.main() == 1
+
+
+DIRECT_REVENUE_CHECKS = CASH_REQUIRED_CHECKS - {
+    "unseen_issuer_or_year_holdout",
+    "apple_microsoft_controls",
+    "cash_scope_and_refusals",
+} | {
+    "original_revenue_refusal",
+    "direct_representation_holdout",
+    "retained_income_cash_equity_controls",
+    "complete_revenue_source_and_refusals",
+}
+
+
+def direct_revenue_manifest(*, verified=False):
+    manifest = annual_manifest(verified=verified)
+    manifest.update(issue=622, acceptance_profile="statement-direct-revenue-v1")
+    template = manifest["checks"][0]
+    manifest["checks"] = [
+        {**template, "name": name} for name in sorted(DIRECT_REVENUE_CHECKS)
+    ]
+    return manifest
+
+
+def test_direct_revenue_issue_requires_manifest_through_actual_ci_route(
+    monkeypatch, tmp_path, capsys
+):
+    install(monkeypatch, tmp_path, None, issue=622)
+    assert policy.main() == 1
+    assert "missing docs/acceptance/issue-622-runtime.json" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("draft,body", [(False, ""), (True, "Closes #622")])
+def test_incomplete_direct_revenue_issue_cannot_be_ready_or_closing(
+    monkeypatch, tmp_path, draft, body
+):
+    install(
+        monkeypatch,
+        tmp_path,
+        direct_revenue_manifest(),
+        issue=622,
+        draft=draft,
+        body=body,
+    )
+    assert policy.main() == 1
+
+
+def test_direct_revenue_issue_requires_every_gate_through_ci_route(
+    monkeypatch, tmp_path
+):
+    manifest = direct_revenue_manifest(verified=True)
+    monkeypatch.setattr(policy, "_verified_commit_errors", lambda *args: [])
+    install(monkeypatch, tmp_path, manifest, issue=622, draft=False, body="Closes #622")
+    assert policy.main() == 0
+    for name in DIRECT_REVENUE_CHECKS:
+        incomplete = json.loads(json.dumps(manifest))
+        incomplete["checks"] = [c for c in incomplete["checks"] if c["name"] != name]
+        install(
+            monkeypatch,
+            tmp_path,
+            incomplete,
+            issue=622,
+            draft=False,
+            body="Closes #622",
+        )
+        assert policy.main() == 1, name
+
+
+@pytest.mark.parametrize(
+    "profile",
+    (
+        "automatic-annual-admission-v1",
+        "statement-cash-reconciliation-v1",
+        "statement-equity-reconciliation-v1",
+    ),
+)
+def test_direct_revenue_issue_cannot_borrow_another_profile(
+    monkeypatch, tmp_path, profile
+):
+    manifest = direct_revenue_manifest(verified=True)
+    manifest["acceptance_profile"] = profile
+    monkeypatch.setattr(policy, "_verified_commit_errors", lambda *args: [])
+    install(monkeypatch, tmp_path, manifest, issue=622, draft=False, body="Closes #622")
+    assert policy.main() == 1
+
+
+def test_direct_revenue_issue_cannot_bypass_schema_or_sec_contract(
+    monkeypatch, tmp_path
+):
+    monkeypatch.setattr(policy, "_verified_commit_errors", lambda *args: [])
+    legacy = _manifest()
+    legacy.update(issue=622, status="VERIFIED", blockers=[])
+    install(monkeypatch, tmp_path, legacy, issue=622, draft=False, body="Closes #622")
+    assert policy.main() == 1
+    manifest = direct_revenue_manifest()
+    manifest["sec_identity_required"] = False
+    install(monkeypatch, tmp_path, manifest, issue=622)
+    assert policy.main() == 1

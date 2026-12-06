@@ -1096,6 +1096,43 @@ dimensions alone does not establish a complete primary statement. Revenue
 completeness uses the same gross-profit and operating-income relationships for
 both the 2003 and Calculation 1.1 summation-item arcroles.
 
+Automatic policy `source-bound-us-gaap-v49` also supports the direct
+`OperatingIncomeLoss = Revenues - CostsAndExpenses` representation. The same
+primary accounting owner evaluates both fixed representations and every
+applicable effective calculation network. Repeated contributors, unexpected
+weights, incomplete networks and contradictory alternatives refuse, including
+an additional positive contributor reported as zero. Each reported equation
+must separately reconcile within the sum of its operands' reported half-units.
+Arithmetic equality does not prove a complete revenue total.
+
+Both representations require the complete visible amount column through
+operating income. Source cells, parsed observations, exact annual periods,
+expanded namespaces, issuer, USD, precision and presentation/calculation
+membership must agree. Expense detail belongs to its reported subtotal only
+through positive source relationships. Product/service detail is excluded from
+summation only when an exact same-concept consolidated total follows it and
+the primary role positively binds the context's expanded axis/member through
+presentation and dimension-domain/member paths. This bounded evidence does not
+claim full hypercube validation. Unknown, untagged, nil, dash or invalid amount
+contenders and parser omissions refuse rather than disappearing behind a
+selected fact.
+
+The exact official 2020–2026 schemas and documentation define
+`CostsAndExpenses` as total costs of sales and operating expenses. It is not
+`CostOfRevenue`. A direct bridge does not create cost of revenue or GrossProfit;
+undisclosed or unsupported rows remain unavailable. Those editions retain the
+relevant revenue/operating-total definitions. `SalesRevenueNet` is declared in
+2020 and absent from the complete 2021–2026 schemas, so a later lexical name
+does not acquire standard authority. New statements keep their installed profile
+and complete source proof; generic valuation revenue keeps its separate rule.
+
+The proof uses the existing retained original, primary-scope artifact, selected
+observations and executable policy identity. The public 25-row annual wire
+does not add another revenue proof schema. A separate #622 qualification
+preserves the original certificate and #602/#613/#612 resources after actual
+500-decision and four-envelope reproduction. Saved reads retain their existing
+bounded publication path.
+
 Retained execution qualification for #613 preserves the original certificate
 and #602 qualification. It separately pins the union of their execution sources
 and new dependencies, after reproducing the 500 retained decisions and four
