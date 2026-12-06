@@ -219,6 +219,17 @@ def verify_direct_source(result: dict, evidence: dict, expected: dict) -> dict:
     roles = set()
     structure = report["statement_structure"]
     for witness in [*required, *supporting]:
+        source_digests = {
+            item["fact_digest"]
+            for item in structure["occurrences"]
+            if item["concept"] == witness["concept"]
+            and item["context_id"] == witness["context_id"]
+            and not item["hidden"]
+            and item["table_index"] == witness["table_index"]
+            and item["row_index"] == witness["row_index"]
+            and item["document_hash"] == expected["parser_input_hash"]
+            and item["document_name"] == Path(report["filing_path"]).name
+        }
         matches = [
             fact
             for fact in report["facts"]
@@ -227,11 +238,23 @@ def verify_direct_source(result: dict, evidence: dict, expected: dict) -> dict:
                 and fact["context_id"] == witness["context_id"]
                 and fact["period_start"] == witness["period_start"]
                 and fact["period_end"] == witness["period_end"]
+                and hashlib.sha256(
+                    json.dumps(
+                        fact, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+                    ).encode()
+                ).hexdigest()
+                in source_digests
             )
         ]
-        if len(matches) != 1:
+        unique = {
+            json.dumps(
+                fact, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+            ): fact
+            for fact in matches
+        }
+        if len(unique) != 1:
             raise ValueError("required direct source input missing or ambiguous")
-        fact = matches[0]
+        fact = next(iter(unique.values()))
         if (
             fact["namespace_uri"] != witness["namespace"]
             or fact["unit"] != witness["unit"]
@@ -404,10 +427,22 @@ def verify_direct_source(result: dict, evidence: dict, expected: dict) -> dict:
             ]
             if len(present) != len(required_checks) or set(present) != required_checks:
                 raise ValueError("required statement reconciliation checks are missing")
-    if (
-        not statements.get("cash_evidence")
-        or statements["valuation_eligibility"] != "not_evaluated"
-    ):
+    if statements.get("cash_evidence", []) != primary.get("cash_evidence", []):
+        raise ValueError(
+            "published cash evidence differs from the primary source decision"
+        )
+    if not statements.get("cash_evidence"):
+        cash_decisions = {row["row_id"]: row for row in primary["rows"]}
+        cash_cells = [cell for row in tables[2]["rows"] for cell in row["cells"]]
+        if any(cell["status"] != "unavailable" for cell in cash_cells) or any(
+            cash_decisions[row["definition"]["row_id"]]["category"] != "unsupported"
+            or not cash_decisions[row["definition"]["row_id"]]["reason_codes"]
+            for row in tables[2]["rows"]
+        ):
+            raise ValueError(
+                "missing cash source proof must preserve explicit unsupported rows"
+            )
+    if statements["valuation_eligibility"] != "not_evaluated":
         raise ValueError("required partial evidence or valuation boundary differs")
     return {
         "source_inputs": checked,

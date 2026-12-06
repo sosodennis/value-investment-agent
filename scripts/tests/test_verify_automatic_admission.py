@@ -263,6 +263,8 @@ def direct_case():
         structure["occurrences"].append(
             {
                 "fact_digest": digest(fact),
+                "concept": fact["concept"],
+                "context_id": fact["context_id"],
                 "hidden": False,
                 "table_index": 0,
                 "row_index": index,
@@ -353,6 +355,17 @@ def direct_case():
         )
     ]
     statement["cash_evidence"] = [{"status": "refused"}]
+    primary["cash_evidence"] = [{"status": "refused"}]
+    primary_digest = hashlib.sha256(
+        json.dumps(
+            primary, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        ).encode()
+    ).hexdigest()
+    for row in statement["tables"][0]["rows"]:
+        for cell in row["cells"]:
+            for ref in cell.get("mapping_evidence_refs", []):
+                if ref["role"] == "primary-statement-scope-v1":
+                    ref["content_hash"] = primary_digest
     statement["valuation_eligibility"] = "not_evaluated"
     return actual, expected, {"original": original, "primary_scope": primary}
 
@@ -454,6 +467,66 @@ def test_direct_comparator_cannot_count_another_representation_as_the_holdout(mu
                     if ref["role"] == "sec-original-issuer-evidence-v1":
                         ref["content_hash"] = digest
     with pytest.raises(ValueError):
+        module.verify_results(
+            {"first": actual}, {"cases": [expected]}, (), {"first": source}
+        )
+
+
+def test_direct_comparator_uses_exact_occurrence_when_report_repeats_identical_facts():
+    actual, expected, source = direct_case()
+    report = source["original"]["report"]
+    report["facts"].extend(deepcopy(report["facts"][:2]))
+    digest = hashlib.sha256(
+        json.dumps(
+            source["original"],
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+        ).encode()
+    ).hexdigest()
+    for row in actual[0]["response"]["statements"]["tables"][0]["rows"]:
+        for cell in row["cells"]:
+            for ref in cell.get("mapping_evidence_refs", []):
+                if ref["role"] == "sec-original-issuer-evidence-v1":
+                    ref["content_hash"] = digest
+    result = module.verify_results(
+        {"first": actual}, {"cases": [expected]}, (), {"first": source}
+    )
+    assert result["status"] == "pass"
+
+
+def test_direct_comparator_preserves_explicit_unsupported_cash_partial():
+    actual, expected, source = direct_case()
+    statements = actual[0]["response"]["statements"]
+    statements["cash_evidence"] = []
+    source["primary_scope"]["cash_evidence"] = []
+    source["primary_scope"]["rows"].extend(
+        {
+            "row_id": row["definition"]["row_id"],
+            "category": "unsupported",
+            "reason_codes": ["MAPPING_PRIMARY_STATEMENT_UNPROVEN"],
+        }
+        for row in statements["tables"][2]["rows"]
+    )
+    digest = hashlib.sha256(
+        json.dumps(
+            source["primary_scope"],
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+        ).encode()
+    ).hexdigest()
+    for row in statements["tables"][0]["rows"]:
+        for cell in row["cells"]:
+            for ref in cell.get("mapping_evidence_refs", []):
+                if ref["role"] == "primary-statement-scope-v1":
+                    ref["content_hash"] = digest
+    result = module.verify_results(
+        {"first": actual}, {"cases": [expected]}, (), {"first": source}
+    )
+    assert result["checked"][0]["quality_status"] == "provisional"
+    statements["tables"][2]["rows"][0]["cells"][0]["status"] = "reported"
+    with pytest.raises(ValueError, match="explicit unsupported"):
         module.verify_results(
             {"first": actual}, {"cases": [expected]}, (), {"first": source}
         )
