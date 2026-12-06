@@ -1,0 +1,15 @@
+# #622 direct primary revenue acceptance
+
+Status: WIP. Implementation and tooling commit `ddf1843c30d61b563ebe63660b32356a8acf83b4` is frozen. Financial source bytes are identical to `2e7b24a7fbd076c93e63d6911806adbf17ace568`. The [runtime manifest](issue-622-runtime.json) records the isolated installed image, source identity, SEC configuration, ports and required checks. Later acceptance metadata does not relabel the original executions or publications.
+
+The primary-statement owner supports the existing gross-profit bridge and the direct representation `OperatingIncomeLoss = Revenues - CostsAndExpenses`. Complete source-column coverage and exact source identity, annual period, scope, precision and effective graph evidence precede separate Decimal equations. Conflicting alternatives remain conflicts. Total costs do not supply gross profit or cost of revenue. Generic valuation revenue rules and the public annual wire remain unchanged.
+
+The installed Uber FY2024 publication reports revenue USD43,978,000,000 and operating income USD2,799,000,000. Its independently checked operating margin is `0.06364545909318295511392059666`. Gross profit and cost of revenue remain unavailable. All25 rows remain, quality is provisional, and valuation eligibility is not_evaluated. Cash anchors span two tables, so cash stays unsupported and unverified. This limitation differs from #632 income-table ambiguity.
+
+Apple FY2024 installed publication and independent original, cash and equity comparison pass, including missing FX. Microsoft FY2024 and Tesla FY2023 control acceptance remains in progress. The new-year direct-revenue candidate, Uber FY2025, is preregistered and running with financial answers sealed. It is an unseen year of a seen issuer. Preregistered Lyft FY2024 stopped at the existing historical-security-title prerequisite before revenue and does not count as a positive holdout. Instrumentation failures and genuine refusals remain distinct and retained.
+
+Complete frozen Service tests, focused accounting and comparator checks, downstream boundaries, pinned lint, format, types, architecture and documentation checks have passed at their recorded commits. Separate #622 historical qualification reproduces 500 decisions and four historical envelopes through the actual deployment loader. Existing certificates and #602, #613 and #612 resources remain unchanged.
+
+Installed repeat, source tampering, recovery, remaining controls, holdout comparison and nonauthor final review are not complete. Required PR CI, normal merge, main verification, issue closure and owned-resource cleanup remain delivery gates. No company-specific code exception or successful fact, mapping or publication injection is introduced. Human engineering minutes are unmeasured. Individual run receipts are observations, not a latency benchmark or market coverage estimate.
+
+Private originals, sealed answers, scripts, failures, reviews and backups are retained under `/Users/denniswong/.codex/issue-evidence/622/`. Existing #612 and #613 evidence is read-only. Linked blockers #635 and #636 remain open until all acceptance and main delivery gates pass.

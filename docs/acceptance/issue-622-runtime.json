@@ -1,0 +1,223 @@
+{
+  "schema_version": 2,
+  "acceptance_scope": "fundamental-service",
+  "acceptance_profile": "statement-direct-revenue-v1",
+  "issue": 622,
+  "status": "WIP",
+  "branch": "codex/issue-622-direct-revenue",
+  "commit": "ddf1843c30d61b563ebe63660b32356a8acf83b4",
+  "sec_identity_required": true,
+  "runtime": {
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-622-direct-revenue/value-investment-agent",
+    "fundamental": {
+      "compose_project": "value-investment-agent-622-direct-revenue",
+      "compose_files": [
+        "compose/verification/docker-compose.issue280-operations.yml",
+        "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+        "compose/verification/docker-compose.parser-actions.yml",
+        "/Users/denniswong/.codex/issue-evidence/622/runtime/overlay.yml"
+      ],
+      "env_file": "/Users/denniswong/.codex/issue-evidence/622/runtime/compose.env",
+      "env_file_sha256": "0a6c4b35436dd198590a9e09a739a63898ff870da6af07b9a4ff5a49b035982a",
+      "env_files": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/622/runtime/compose.env",
+          "sha256": "0a6c4b35436dd198590a9e09a739a63898ff870da6af07b9a4ff5a49b035982a"
+        }
+      ],
+      "service": "fundamental-service",
+      "url": "http://127.0.0.1:26522",
+      "container_port": 8080,
+      "published_host": "127.0.0.1",
+      "published_port": 26522,
+      "image_id": "sha256:6bd8d19e87eaf3d8b38f4815b9af6ecffc9bac984bee927e9df9f62895b5bc4e",
+      "source": {
+        "repository_path": "fundamental-service/src/fundamental_service",
+        "container_path": "/app/src/fundamental_service",
+        "sha256": "b88fc1825ec60752a4f0073045505370f473c74254bb1e0168fcb07946964422",
+        "file_count": 275
+      },
+      "runtime_pins": {
+        "python": "3.12.16",
+        "arelle-release": "2.47.4",
+        "pydantic": "2.14.2"
+      },
+      "dependencies": [
+        {
+          "service": "fundamental-postgres",
+          "published_host": "127.0.0.1",
+          "published_port": 26523,
+          "container_port": 5432
+        },
+        {
+          "service": "fundamental-postgres-without-tracking",
+          "published_host": "127.0.0.1",
+          "published_port": 26524,
+          "container_port": 5432
+        }
+      ],
+      "networks": [
+        "value-investment-agent-622-direct-revenue_default"
+      ],
+      "volumes": [
+        "value-investment-agent-622-direct-revenue_fundamental-parser-scratch",
+        "value-investment-agent-622-direct-revenue_fundamental-postgres-data",
+        "value-investment-agent-622-direct-revenue_fundamental-service-data",
+        "value-investment-agent-622-direct-revenue_fundamental-test-without-tracking"
+      ],
+      "resource_ownership": {
+        "networks": {},
+        "volumes": {}
+      },
+      "financial_store_binding": {
+        "database": "issue622_ccf_uber_fy2024",
+        "data_root": "/var/lib/fundamental/cases-2e7b24a7/uber_fy2024",
+        "purpose": "Read actual Uber publication through authenticated API; case CLIs use their separate recorded stores."
+      }
+    },
+    "financial_execution_sha": "2e7b24a7fbd076c93e63d6911806adbf17ace568"
+  },
+  "readiness": {
+    "status": "ready",
+    "contract_version": "internal.v1",
+    "capabilities": {
+      "identity_resolution_configured": true
+    }
+  },
+  "checks": [
+    {
+      "name": "architecture",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "complete_revenue_source_and_refusals",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "cost_and_uncertainty",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "deterministic_repeat",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "diff",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "direct_representation_holdout",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "downstream_contract",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "empty_store_publication",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "format",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "full_service_suite",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "historical_replay",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "immutable_historical_evidence",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "immutable_read",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "mapping_and_machine_authority",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "original_decimal_oracle",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "original_revenue_refusal",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "release_canary_and_challenger",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "required_input_comparator",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "restart_restore",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "retained_income_cash_equity_controls",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "review",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "ruff",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "service_acceptance",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "source_identity",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "strict_validation",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    },
+    {
+      "name": "types",
+      "status": "not_run",
+      "command": "Pending exact source-bound direct revenue acceptance"
+    }
+  ],
+  "blockers": [
+    "#635 and #636 fixes have development evidence; final installed acceptance and review remain required."
+  ],
+  "next_step": "Complete installed empty-store publication, sealed holdout comparison and all remaining verification before VERIFIED."
+}
