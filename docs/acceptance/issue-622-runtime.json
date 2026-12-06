@@ -70,9 +70,9 @@
         "volumes": {}
       },
       "financial_store_binding": {
-        "database": "fundamental",
-        "data_root": "/var/lib/fundamental/base-v51",
-        "purpose": "Initial v51 runtime; source-producing CLIs use independent proven-empty case stores."
+        "database": "issue622_v51_uber_fy2024",
+        "data_root": "/var/lib/fundamental/cases-8f5b298c/uber_fy2024",
+        "purpose": "Actual authenticated annual and health Service reads of final Uber publication; case CLIs retain their separate stores."
       }
     },
     "financial_execution_sha": "8f5b298c49cac5c7e8bd47b37608516b4a51fc97"
@@ -86,138 +86,339 @@
   },
   "checks": [
     {
-      "name": "architecture",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
-    },
-    {
-      "name": "complete_revenue_source_and_refusals",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
-    },
-    {
-      "name": "cost_and_uncertainty",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
-    },
-    {
-      "name": "deterministic_repeat",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
-    },
-    {
-      "name": "diff",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
-    },
-    {
-      "name": "direct_representation_holdout",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
-    },
-    {
-      "name": "downstream_contract",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
-    },
-    {
-      "name": "empty_store_publication",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
-    },
-    {
-      "name": "format",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
-    },
-    {
-      "name": "full_service_suite",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
-    },
-    {
-      "name": "historical_replay",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
-    },
-    {
-      "name": "immutable_historical_evidence",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
-    },
-    {
-      "name": "immutable_read",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
-    },
-    {
-      "name": "mapping_and_machine_authority",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
+      "name": "original_revenue_refusal",
+      "status": "pass",
+      "command": "Execute baseline primary caller before enabling direct representation",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "e1b9431bea3adb514c7ee0e7dfef0f3695fe9c7649b6530f164c28b1c1c06d6c",
+      "output_digest": "1b68e3b1a5995ff81f95b2fbd1eabd12ec9290b18dfe072eaaba93ec245e29d8",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/original_revenue_refusal.json",
+        "sha256": "0f3f1fcf2be8b0f680cd953a334678ed49aba0287ce9d22314a0470f5281e6ef"
+      }
     },
     {
       "name": "original_decimal_oracle",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
+      "status": "pass",
+      "command": "Independent retained original/Decimal and strict all25 source comparator",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "4c83a872b9ce1ccd79b38aa93852472960e5bbddf8a75d768d4fc8900d406dff",
+      "output_digest": "b9bee73b2d4274d2d547d8fe988717e829cc8e1735dc0cacd5a1357f2abf910c",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/original_decimal_oracle.json",
+        "sha256": "e330e1e597731e5f4339ba092b0dc8f3dcaf9212b64ba85a6a85387dd8108295"
+      }
     },
     {
-      "name": "original_revenue_refusal",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
+      "name": "source_identity",
+      "status": "pass",
+      "command": "Exact installed-source/SEC readiness preflight and independent freeze",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "4651523915186c0125fc6cc883357ca13162c4610759ef74f0f55bcb412d3665",
+      "output_digest": "a401f04d60df80ad2007ce6f24d47f4a3cf002c3df93e843cee348b8638076f7",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/source_identity.json",
+        "sha256": "3c3e9f39c87f91464b0551f93f2f6e4e9769df7afd71b3b01b0fae770a4da89d"
+      }
     },
     {
-      "name": "release_canary_and_challenger",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
+      "name": "strict_validation",
+      "status": "pass",
+      "command": "Installed actual strict SEC acquisition and retained validation/publication",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "8cee913cb0a1004972722fdb26fdb428e9abe882607acc11831ffabd876f9746",
+      "output_digest": "0cd2db1720aceccb5626e88b0015ca6d5eab089e0c13a288799599fd51b79450",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/strict_validation.json",
+        "sha256": "edeb4bd7018102090b8a1b15639dcb14123d7cd49488fd55bf2905bf7ee96da8"
+      }
     },
     {
-      "name": "required_input_comparator",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
+      "name": "empty_store_publication",
+      "status": "pass",
+      "command": "Run actual installed counted CLI from separately proven-empty stores",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "f8b5d87ec15722b32363fdae35a30f1ba8f235a2423926b4417136b461341ee4",
+      "output_digest": "da1be9d608667eca88e16db0f0618c7c5c416ba228dbb1cf72401ef6d363069c",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/empty_store_publication.json",
+        "sha256": "69d18f4cc9a92c54decf6e2c1a8fc55c90055af09dacb7f8b193abeb23ec1407"
+      }
     },
     {
-      "name": "restart_restore",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
+      "name": "direct_representation_holdout",
+      "status": "pass",
+      "command": "Preregistered sealed new-year direct representation, freeze then installed independent comparison",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "4c83a872b9ce1ccd79b38aa93852472960e5bbddf8a75d768d4fc8900d406dff",
+      "output_digest": "576c472e87581ef15217f3d7dfeaae1e19b7f22572c0c90cf7137607c5f246f8",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/direct_representation_holdout.json",
+        "sha256": "94ad5972d13307064566dbb08156a57fd75b2205b46347ab00db7aca125cba16"
+      }
     },
     {
       "name": "retained_income_cash_equity_controls",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
+      "status": "pass",
+      "command": "Independent original/all25/cash/equity comparison of retained controls",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "6c216abfb0d52c8803d9b9fbc4b560b1bf1d35e4d3d69dd0217c9702bba1dca3",
+      "output_digest": "4fc464f73a6f21fe9d2e2caadff690298c337f914d679ad4a5c9be00bacc487e",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/retained_income_cash_equity_controls.json",
+        "sha256": "b1bae39af1420441a085124460e035fc6a5390ee194d099de748b7dbd293441f"
+      }
+    },
+    {
+      "name": "complete_revenue_source_and_refusals",
+      "status": "pass",
+      "command": "Focused public accounting tests and independent source/census header probes",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "42002e99d6d0f83a20046bdefc04ab3239130de3db4846389572fd4ab3bc4172",
+      "output_digest": "44a37a23e2797590a968f8047a410f9ec21420bb171dc1a4b9c0d1ee9484b865",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/complete_revenue_source_and_refusals.json",
+        "sha256": "4eb07e69cc6578f466ef2a9a1b8bdb4fe1cb1fc8b0d958cf190893e0059caec6"
+      }
+    },
+    {
+      "name": "required_input_comparator",
+      "status": "pass",
+      "command": "Actual issue profile CI route and source comparator negative tests",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "7b55d3c7392246da757de7bd65f442b98089e5f7d76a9040c509eeab34817626",
+      "output_digest": "ac2fcbb1c42630a2106935febbcc876c21684670fb9ff6b22d8843dcc79c4b5d",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/required_input_comparator.json",
+        "sha256": "0192d2ee067a01de3679f286b8f9bed4975674b6a9c4d7fa36008220aa114f3b"
+      }
+    },
+    {
+      "name": "mapping_and_machine_authority",
+      "status": "pass",
+      "command": "Verify exact configured signatures and all8 gates",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "d1708f1c97b94f6f8c9a107e6c58bd52ac6becc418301c5b2b2bd5d34d64b03b",
+      "output_digest": "3e6f129d68b29f2dc40a1ce90b536faaede2c66e5ccace33f63f24bca957ca7b",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/mapping_and_machine_authority.json",
+        "sha256": "9fc1cbfb34911e424382d693cc189881e7a941133d0695eaed0046dc30960e2d"
+      }
+    },
+    {
+      "name": "release_canary_and_challenger",
+      "status": "pass",
+      "command": "Join persisted canary/decision records and reject balanced source mutations",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "0cbbad37bb9248526876312cf7fd0796cdeb5b1f695b3644fb1a711de37054d1",
+      "output_digest": "4ec66f290f3050fdc94608ea7313d0aa207ca8ebc669dc0bdcb569c3b5502826",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/release_canary_and_challenger.json",
+        "sha256": "dabf71fb6614f5acf751cf8084e3d760fd492539a7c16b56a9522bc0c81a3ba4"
+      }
+    },
+    {
+      "name": "immutable_historical_evidence",
+      "status": "pass",
+      "command": "Verify original certificate/resources and old612 publication identity preserved",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "5687f3ba3cbfaca0f395d6a588dc44cd9686e32f66198afcbf89945ceaffb8a5",
+      "output_digest": "d06b79f0634d2dd893ec2e2a0e3346216a0f22b3262d907784ace6f6a916908b",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/immutable_historical_evidence.json",
+        "sha256": "c03be28ba3f6b0a88092e004a99e2c27315d601e8689981e51eab7a6528bb95e"
+      }
+    },
+    {
+      "name": "deterministic_repeat",
+      "status": "pass",
+      "command": "Exact CLI repeat denies cold-proven real provider/all3parserbindings; compare all output and inventories",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "6ae14098f3067e2aaf639b85369b2b24ccc0624b8c80d075f49ee9634bb101e5",
+      "output_digest": "0add5741de15d1e46a3c63e7b8dcefa6c1e2413599c72ffabc19f3b72e756836",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/deterministic_repeat.json",
+        "sha256": "259ea7a4c6e1afd1ef1899e2df1e23d99d7598bd70c60553effc939dac9366da"
+      }
+    },
+    {
+      "name": "immutable_read",
+      "status": "pass",
+      "command": "Three exact saved reads per case with every loaded source/parser/mapping/projection/fullverification alias denied",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "84ee8b0c77f41ecf14fb860bb33a5b08f24f9e4674c03e1b4199f74d7d994fe1",
+      "output_digest": "6607895df9a38e699440ea020ae06b5adf5f6343757650026e9e91c8f2fecc1a",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/immutable_read.json",
+        "sha256": "54652c2e9157f5f7f9d84ef2ebc2abb8b94eaf5279046394f00b2101658417bc"
+      }
+    },
+    {
+      "name": "historical_replay",
+      "status": "pass",
+      "command": "Official deployment-loader replay500decisions and4envelopes",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "bc591f2d0147148ac2d7d9c42e563106147fc7dbaf77dfedd18b520e5f8c5b4a",
+      "output_digest": "00f979153bd26f03e700507d66c9812da525db5577d13e910ba56bb8ddb99f18",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/historical_replay.json",
+        "sha256": "925ed9728c41c36ecbee30d6b296206585f5929268912adbc2647fc7fcdd42cc"
+      }
+    },
+    {
+      "name": "restart_restore",
+      "status": "pass",
+      "command": "Canonical export/restore/repeat and actual restricted-login saved reads plus service restart",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "cbbd56c42d3563df370891341dd57a2e076c4c83961ce2b98ef61293779aa242",
+      "output_digest": "de6d160f57eec77e1342c656e0ece9290e3f92a20e77cc7a9021f94253c022da",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/restart_restore.json",
+        "sha256": "8b04ab231a6cbc3eb906233a2d9f685cf9b18a05c98c46e9140bb35f076d8085"
+      }
+    },
+    {
+      "name": "downstream_contract",
+      "status": "pass",
+      "command": "Typed Service/Core boundary tests and applicable actual CI codegen/backend/frontend checks",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "42002e99d6d0f83a20046bdefc04ab3239130de3db4846389572fd4ab3bc4172",
+      "output_digest": "7026c3f169d52ff0fdeb7cc226e217b64adc1dce8d43f83d752a3db018879df6",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/downstream_contract.json",
+        "sha256": "e3e57adc582fdb04f7e5d04c44f5793933c1ffe1ee78978657a588c77b86964a"
+      }
+    },
+    {
+      "name": "cost_and_uncertainty",
+      "status": "pass",
+      "command": "Inventory actual successes/failures/calls/time observations with explicit unmeasured human time",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "2808674b518eaeffe03a08f020706f5f7a359bcf5a70a3c0d52bcae5a05c04a7",
+      "output_digest": "e27f082bddd2b1ccd265b4d7e4950cefe176d0db588f2347554f8173954270f4",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/cost_and_uncertainty.json",
+        "sha256": "b961d249fbf03a913672cf1aab2c6bb38b0b7c2bb7da7d19a9f80b0be56801b3"
+      }
+    },
+    {
+      "name": "architecture",
+      "status": "pass",
+      "command": "Run existing architecture guard; Agent topology/wire unchanged",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "42002e99d6d0f83a20046bdefc04ab3239130de3db4846389572fd4ab3bc4172",
+      "output_digest": "231f4cc6319d9076e038cd11149bf026914b97fa96dc9e67d27aa887954d14ec",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/architecture.json",
+        "sha256": "3807efedea47a19ecc4fd77cb3e4cea445e2d9f6b2570362e89175417247084d"
+      }
+    },
+    {
+      "name": "ruff",
+      "status": "pass",
+      "command": "Pinned Ruff0.14.10 Fundamental check",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "42002e99d6d0f83a20046bdefc04ab3239130de3db4846389572fd4ab3bc4172",
+      "output_digest": "ba00773d1bba21f735208506998fe5be26c409b38b52ea3f113793bd0aee2862",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/ruff.json",
+        "sha256": "f20b26daf4ec55d78bed2f47ccef4eb997336ab9ea40329c01810e5acdee56ee"
+      }
+    },
+    {
+      "name": "format",
+      "status": "pass",
+      "command": "Pinned Ruff0.14.10 format check on every changed Fundamental Python file",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "e3c71c0e5540e1d66d02b03e45f91ecf74a015a5b59d1c0e2228acda7853320f",
+      "output_digest": "922dcc1f5ac70b8e2b3207c13f7385724784eaeab1766d4d42bd56aeb6fb8769",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/format.json",
+        "sha256": "a5351f6ea1feadb745c2c0a81d52036244925c37a2d79d0539b1c519e31a14e8"
+      }
+    },
+    {
+      "name": "types",
+      "status": "pass",
+      "command": "Pinned mypy1.19.1 all affected source/script paths",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "40476f089bb59433fb0299c997ed0388506067633f687caf4ab85fd2a21c70c4",
+      "output_digest": "04090e48249dd7b9739e3bc60f5bf432f13eb449b885392535634f2ad3d4755f",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/types.json",
+        "sha256": "2b05e984235be0996246cc0f0b1b69d9e8bd59babd632080d29dcf2433296db1"
+      }
+    },
+    {
+      "name": "diff",
+      "status": "pass",
+      "command": "Inspect actual final diff against original task and git diff --check",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "42002e99d6d0f83a20046bdefc04ab3239130de3db4846389572fd4ab3bc4172",
+      "output_digest": "60aa7bab3368caf1ccb0b96908689a3a91c8f939dfab488c4d70bed73d556687",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/diff.json",
+        "sha256": "980cff5781bf39fd1d309a4aefc5fe3d680fa4082175c941e6a6f2ad22700bb9"
+      }
+    },
+    {
+      "name": "service_acceptance",
+      "status": "pass",
+      "command": "Authenticated actual annual HTTP read and existing health prepare/read with exact CLI equality",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "7ccbdbbb32eab8f2d477204042aa2d441255be9b2c44dd957d4f613b86021cf8",
+      "output_digest": "927f12daa9fcd58c3c5c57e032ec7305c8de6fa364cb7f93f79289deb451274f",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/service_acceptance.json",
+        "sha256": "3f2e3a60d5b43801139e05097fa7d7b3f78823768691ff470bc73d5eb2b2b7b0"
+      }
+    },
+    {
+      "name": "full_service_suite",
+      "status": "pass",
+      "command": "Complete frozen Service suite with both isolated PostgreSQL modes",
+      "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
+      "input_digest": "42002e99d6d0f83a20046bdefc04ab3239130de3db4846389572fd4ab3bc4172",
+      "output_digest": "4a8ee70fd1d9ee4deae8cd9c169d60efc2285be1e6e362365c53178999ce297e",
+      "exit_code": 0,
+      "evidence": {
+        "path": "/Users/denniswong/.codex/issue-evidence/622/acceptance-descriptors-v51/full_service_suite.json",
+        "sha256": "91aa34627b164f2ded5429c0485a57c4d9b7ae1d16381f26340ebdf9d2f29cae"
+      }
     },
     {
       "name": "review",
       "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
-    },
-    {
-      "name": "ruff",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
-    },
-    {
-      "name": "service_acceptance",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
-    },
-    {
-      "name": "source_identity",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
-    },
-    {
-      "name": "strict_validation",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
-    },
-    {
-      "name": "types",
-      "status": "not_run",
-      "command": "Pending exact source-bound direct revenue acceptance"
+      "command": "Nonauthor actual final diff/source/oracle/installed/replay/recovery/consumer review",
+      "pending_evidence": "design/final-acceptance-review.json"
     }
   ],
   "blockers": [
     "#635, #636 and #638 require final corrected installed acceptance and main delivery."
   ],
-  "next_step": "Complete new v50 empty-store publications, sealed holdout comparison and final review."
+  "next_step": "Complete pending exact evidence and independent final review before VERIFIED."
 }
