@@ -5,7 +5,7 @@
   "issue": 622,
   "status": "WIP",
   "branch": "codex/issue-622-direct-revenue",
-  "commit": "8f5b298c49cac5c7e8bd47b37608516b4a51fc97",
+  "commit": "1cbe76e398fad7a5d5c7126036bc7725677ade93",
   "sec_identity_required": true,
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-622-direct-revenue/value-investment-agent",
