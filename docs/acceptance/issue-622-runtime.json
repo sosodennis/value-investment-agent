@@ -5,7 +5,7 @@
   "issue": 622,
   "status": "WIP",
   "branch": "codex/issue-622-direct-revenue",
-  "commit": "98860cd4e57c241318b1783d6c59a5774de536a8",
+  "commit": "8f5b298c49cac5c7e8bd47b37608516b4a51fc97",
   "sec_identity_required": true,
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-622-direct-revenue/value-investment-agent",
@@ -15,14 +15,14 @@
         "compose/verification/docker-compose.issue280-operations.yml",
         "compose/verification/docker-compose.issue312-sec-ingestion.yml",
         "compose/verification/docker-compose.parser-actions.yml",
-        "/Users/denniswong/.codex/issue-evidence/622/runtime-v50/overlay.yml"
+        "/Users/denniswong/.codex/issue-evidence/622/runtime-v51/overlay.yml"
       ],
-      "env_file": "/Users/denniswong/.codex/issue-evidence/622/runtime-v50/compose.env",
-      "env_file_sha256": "f031cf31a24acd055bcf8ae817227cde0ec0a15054e7aa1b075f93b7aea53e9d",
+      "env_file": "/Users/denniswong/.codex/issue-evidence/622/runtime-v51/compose.env",
+      "env_file_sha256": "4891bfd043b8db4c1aa43efcb21dc202ba796e51ecab454a161986d1d7319db9",
       "env_files": [
         {
-          "path": "/Users/denniswong/.codex/issue-evidence/622/runtime-v50/compose.env",
-          "sha256": "f031cf31a24acd055bcf8ae817227cde0ec0a15054e7aa1b075f93b7aea53e9d"
+          "path": "/Users/denniswong/.codex/issue-evidence/622/runtime-v51/compose.env",
+          "sha256": "4891bfd043b8db4c1aa43efcb21dc202ba796e51ecab454a161986d1d7319db9"
         }
       ],
       "service": "fundamental-service",
@@ -30,11 +30,11 @@
       "container_port": 8080,
       "published_host": "127.0.0.1",
       "published_port": 26522,
-      "image_id": "sha256:179e3aabc835bd080b05fd552807a2084dabd6d5ed3e1f677d1925ed5e84026a",
+      "image_id": "sha256:184afb269c66727f92c84e8f75d0fc45dc6afb249b80623ce9bda8f6cd0f615c",
       "source": {
         "repository_path": "fundamental-service/src/fundamental_service",
         "container_path": "/app/src/fundamental_service",
-        "sha256": "515d706575add16dd923864f12bce9d5c82d41434232c74ca9e91b97c03e8279",
+        "sha256": "c82a10ea880be188d94fd41622cc8e498f783434831c91a3cc3d9de396af64e8",
         "file_count": 275
       },
       "runtime_pins": {
@@ -71,11 +71,11 @@
       },
       "financial_store_binding": {
         "database": "fundamental",
-        "data_root": "/var/lib/fundamental/base-v50",
-        "purpose": "Initial v50 runtime; source-producing CLIs use independent proven-empty case stores."
+        "data_root": "/var/lib/fundamental/base-v51",
+        "purpose": "Initial v51 runtime; source-producing CLIs use independent proven-empty case stores."
       }
     },
-    "financial_execution_sha": "98860cd4e57c241318b1783d6c59a5774de536a8"
+    "financial_execution_sha": "8f5b298c49cac5c7e8bd47b37608516b4a51fc97"
   },
   "readiness": {
     "status": "ready",
