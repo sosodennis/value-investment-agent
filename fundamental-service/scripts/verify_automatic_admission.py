@@ -427,7 +427,13 @@ def verify_direct_source(result: dict, evidence: dict, expected: dict) -> dict:
             ]
             if len(present) != len(required_checks) or set(present) != required_checks:
                 raise ValueError("required statement reconciliation checks are missing")
-    if statements.get("cash_evidence", []) != primary.get("cash_evidence", []):
+    if sorted(
+        json.dumps(proof, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        for proof in statements.get("cash_evidence", [])
+    ) != sorted(
+        json.dumps(proof, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        for proof in primary.get("cash_evidence", [])
+    ):
         raise ValueError(
             "published cash evidence differs from the primary source decision"
         )

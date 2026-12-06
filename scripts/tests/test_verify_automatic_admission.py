@@ -530,3 +530,44 @@ def test_direct_comparator_preserves_explicit_unsupported_cash_partial():
         module.verify_results(
             {"first": actual}, {"cases": [expected]}, (), {"first": source}
         )
+
+
+@pytest.mark.parametrize("mutation", ("reorder", "missing", "duplicate", "changed"))
+def test_cash_source_comparison_preserves_proof_content_and_multiplicity(mutation):
+    actual, expected, source = direct_case()
+    proofs = [
+        {"status": "refused", "source": {"period_end": year + "-12-31"}}
+        for year in ("2023", "2024", "2025")
+    ]
+    source["primary_scope"]["cash_evidence"] = deepcopy(proofs)
+    statements = actual[0]["response"]["statements"]
+    statements["cash_evidence"] = list(reversed(deepcopy(proofs)))
+    if mutation == "missing":
+        statements["cash_evidence"].pop()
+    elif mutation == "duplicate":
+        statements["cash_evidence"][0] = deepcopy(statements["cash_evidence"][1])
+    elif mutation == "changed":
+        statements["cash_evidence"][0]["status"] = "proved"
+    digest = hashlib.sha256(
+        json.dumps(
+            source["primary_scope"],
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+        ).encode()
+    ).hexdigest()
+    for row in statements["tables"][0]["rows"]:
+        for cell in row["cells"]:
+            for ref in cell.get("mapping_evidence_refs", []):
+                if ref["role"] == "primary-statement-scope-v1":
+                    ref["content_hash"] = digest
+    if mutation == "reorder":
+        result = module.verify_results(
+            {"first": actual}, {"cases": [expected]}, (), {"first": source}
+        )
+        assert result["status"] == "pass"
+    else:
+        with pytest.raises(ValueError, match="published cash evidence differs"):
+            module.verify_results(
+                {"first": actual}, {"cases": [expected]}, (), {"first": source}
+            )
