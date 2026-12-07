@@ -1497,6 +1497,158 @@ def verify_failure_audit(
     return result
 
 
+def verify_source_validation_refusal(
+    entry: dict, receipt: Receipt, *, case: Case
+) -> dict:
+    """Recheck a completed parser rejection with the existing validation owners."""
+    from fundamental_service.arelle_parser import ArelleParseReportV1
+    from fundamental_service.contracts import (
+        ArelleFindingEvidenceV1,
+        SecIngestionRejectionEvidenceV1,
+    )
+    from fundamental_service.original_preparation import OriginalValidationEvidenceV1
+    from fundamental_service.regulatory_validation import bind_dqc_filing_context
+
+    evidence = json.loads((Path(entry["failure_audit"]) / "stdout").read_bytes())
+    artifacts = {item["artifact_id"]: item for item in evidence["artifacts"]}
+    validations = [
+        OriginalValidationEvidenceV1.model_validate_json(canonical(item["payload"]))
+        for identity, item in artifacts.items()
+        if identity.startswith("original-validation:")
+    ]
+    if len(validations) != 1:
+        raise ValueError("source refusal requires one exact original validation")
+    (validation,) = validations
+    request = validation.request
+    if (
+        request.cik != case.cik
+        or request.filing.accession_number != case.accession_number
+        or request.filing.accepted_at != case.accepted_at
+        or request.filing.filing_date != case.filing_date
+        or request.filing.report_period_end != case.fiscal_end
+        or request.valuation_timestamp != case.cutoff_at
+        or request.runtime.declared_source_revision != receipt.commit
+        or validation.original is not None
+        or validation.integrity is not None
+        or validation.retryable
+        or validation.issue_codes != ("PARSER_VALIDATION_BLOCKED",)
+        or validation.failure_evidence is None
+    ):
+        raise ValueError("source refusal differs from the failed original or stage")
+    reference = validation.failure_evidence
+    rejection_item = artifacts.get(reference.artifact_id)
+    if (
+        rejection_item is None
+        or rejection_item["record"]["content_hash"] != reference.content_hash
+        or rejection_item["record"]["media_type"] != reference.media_type
+    ):
+        raise ValueError("source refusal omits its owning rejection")
+    rejection = SecIngestionRejectionEvidenceV1.model_validate_json(
+        canonical(rejection_item["payload"])
+    )
+    integrity = rejection.integrity_evidence
+    context = integrity.dqc_filing_context
+    if (
+        integrity.accession_number != case.accession_number
+        or integrity.raw_content_hash != case.metadata_original_sha256
+        or integrity.primary_document_uri != case.source_url
+        or integrity.validation_profile_digest
+        != request.runtime.validation_profile_digest
+        or context is None
+        or context.filing_date != case.filing_date
+    ):
+        raise ValueError("source refusal source, profile or filing context differs")
+    reports: list[tuple[str, ArelleParseReportV1]] = []
+    required_hashes: list[str] = []
+    for marker in integrity.validation_evidence:
+        if not marker.startswith("sec-parser-action-v2:"):
+            continue
+        _, phase, action_key, result_hash, delivery_hash = marker.split(":")
+        delivery = artifacts.get("sec-parser-action-delivery-v2:" + delivery_hash)
+        result = artifacts.get(
+            "sec-parser-action-result-v2:" + action_key + ":" + result_hash
+        )
+        if delivery is None or result is None:
+            raise ValueError("source refusal omits parser action dependencies")
+        delivery_payload, result_payload = delivery["payload"], result["payload"]
+        report_hash = delivery_payload["report_content_hash"]
+        report_item = artifacts.get("sec-parser-action-report-v1:" + report_hash)
+        if (
+            report_item is None
+            or result_payload["report_content_hash"] != report_hash
+            or delivery_payload["action_key"] != action_key
+            or delivery_payload["result_artifact_id"] != result["artifact_id"]
+            or delivery_payload["delivery_revision"] != receipt.commit
+        ):
+            raise ValueError("source refusal parser action bindings differ")
+        report = ArelleParseReportV1.model_validate_json(
+            canonical(report_item["payload"])
+        )
+        report = report.model_copy(
+            update={"validation_evidence": (*report.validation_evidence, marker)}
+        )
+        report = bind_dqc_filing_context(report, context)
+        if phase == "normalized":
+            report = report.model_copy(
+                update={
+                    "validation_evidence": (
+                        *report.validation_evidence,
+                        *(
+                            item
+                            for item in integrity.validation_evidence
+                            if item.startswith("sec-parser-action-v2:archive:")
+                        ),
+                    )
+                }
+            )
+        expected_hash = (
+            integrity.parser_input_hash
+            if phase == "normalized"
+            else integrity.archive_member_hash
+        )
+        if phase not in {"normalized", "archive"} or (
+            report.source_content_hash != expected_hash
+            or report.validation_profile_digest != integrity.validation_profile_digest
+            or not report.blocking_finding_codes()
+        ):
+            raise ValueError(
+                "source refusal report differs or has no applicable blocker"
+            )
+        if phase == "normalized":
+            findings = tuple(
+                ArelleFindingEvidenceV1.model_validate(
+                    {
+                        "code": finding.code,
+                        "severity": finding.severity,
+                        "blocks": finding.code in report.blocking_finding_codes(),
+                        "rule_severity": finding.rule_severity,
+                        "rule_effective_date": finding.rule_effective_date,
+                        "rule_applicability": report.finding_applicability(finding),
+                    }
+                )
+                for finding in report.findings
+            )
+            if findings != integrity.findings:
+                raise ValueError(
+                    "source refusal rule applicability differs from its owner"
+                )
+        reports.append((phase, report))
+        required_hashes.extend((delivery_hash, result_hash, report_hash))
+    if Counter(phase for phase, _ in reports) != Counter(("normalized", "archive")) or {
+        report.replay_digest() for _, report in reports
+    } != set(rejection.parser_replay_digests):
+        raise ValueError("source refusal lacks the complete parser replay set")
+    return {
+        "rejection_artifact_id": reference.artifact_id,
+        "rejection_content_hash": reference.content_hash,
+        "parser_dependency_hashes": sorted(required_hashes),
+        "applicable_blocking_codes": sorted(
+            {code for _, report in reports for code in report.blocking_finding_codes()}
+        ),
+        "financial_stages": "not_run",
+    }
+
+
 def verify_repeat_and_saved_read(
     entry: dict,
     receipt: Receipt,

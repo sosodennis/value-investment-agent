@@ -27,6 +27,7 @@ from provider_baseline import (
     publication,
     reviewed_outcome,
     verify_failure_audit,
+    verify_source_validation_refusal,
     verify_repeat_and_saved_read,
     write_json,
 )
@@ -423,6 +424,9 @@ def verify(
                 independent_source_comparison="not_run",
                 cash_membership="not_run",
                 relation_comparison="not_run",
+                row_amount_comparison="not_run",
+                release_reproduction="not_run",
+                independent_oracle_expectations="preserved; not compared",
                 repeat="not_run",
                 saved_read="not_run",
             )
@@ -435,7 +439,30 @@ def verify(
                     review=review,
                 )
             )
+            if raw.strip():
+                try:
+                    failed_output = json.loads(raw)
+                except json.JSONDecodeError:
+                    failed_output = None
+                if isinstance(failed_output, dict) and failed_output.get(
+                    "protocol"
+                ) == ("annual-statement-preparation-result-v1"):
+                    raise ValueError(
+                        "nonzero command exit cannot masquerade as a successful result"
+                    )
             if review is not None:
+                if review.outcome == "correct_refusal":
+                    if review.stage != "source_validation":
+                        raise ValueError(
+                            "continuation refusal review requires the actual source-validation stage"
+                        )
+                    result["source_validation_refusal"] = (
+                        verify_source_validation_refusal(
+                            entry.model_dump(mode="json", exclude_none=True),
+                            cold,
+                            case=case,
+                        )
+                    )
                 result.update(
                     outcome=review.outcome,
                     stage=review.stage,

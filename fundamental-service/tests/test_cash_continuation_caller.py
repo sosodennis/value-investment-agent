@@ -326,3 +326,167 @@ def test_failure_investigation_binds_its_actual_cold_and_owner_artifacts(
         actual = verify_actual()
         assert actual["failure_audit"]["receipt"]["execution_id"] == audit.name
         assert actual["failure_audit"]["artifact_ids"] == [artifact["artifact_id"]]
+
+
+def test_generic_hash_consistent_evidence_does_not_prove_source_refusal(tmp_path):
+    from provider_baseline import canonical, verify_source_validation_refusal
+
+    case, _, cold = execution(tmp_path, continuation_cohort())
+    directory = tmp_path / "audit"
+    directory.mkdir()
+    (directory / "stdout").write_bytes(
+        canonical(
+            {
+                "artifacts": [
+                    {
+                        "artifact_id": "unrelated",
+                        "payload": {"issue_codes": ["PARSER_VALIDATION_BLOCKED"]},
+                    }
+                ]
+            }
+        )
+    )
+    with pytest.raises(ValueError, match="one exact original validation"):
+        verify_source_validation_refusal(
+            {"failure_audit": str(directory)}, cold, case=case
+        )
+
+
+def test_actual_source_refusal_requires_the_complete_applicable_owner_evidence(
+    tmp_path,
+):
+    import copy
+    import os
+
+    from provider_baseline import Receipt, canonical, verify_source_validation_refusal
+    from fundamental_service.snapshots import SnapshotError
+
+    source = os.getenv("ISSUE639_SOURCE_REFUSAL_SELECTION")
+    if source is None:
+        pytest.skip("requires retained independently reviewed actual source refusal")
+    selection = json.loads(Path(source).read_bytes())
+    cold = Receipt.model_validate_json(
+        (Path(selection["cold"]) / "receipt.json").read_bytes()
+    )
+    case = next(
+        case for case in continuation_cohort().cases if case.case_id == cold.case_id
+    )
+    actual = verify_source_validation_refusal(selection, cold, case=case)
+    assert actual["applicable_blocking_codes"]
+    assert actual["financial_stages"] == "not_run"
+    original = json.loads((Path(selection["failure_audit"]) / "stdout").read_bytes())
+    for mutation in (
+        "missing_validation",
+        "missing_rejection",
+        "missing_report",
+        "missing_action",
+        "wrong_source",
+        "wrong_context",
+        "future_rule",
+        "incomplete_engine",
+    ):
+        evidence = copy.deepcopy(original)
+        artifacts = evidence["artifacts"]
+        validation = next(
+            a["payload"]
+            for a in artifacts
+            if a["artifact_id"].startswith("original-validation:")
+        )
+        rejection = next(
+            a["payload"]
+            for a in artifacts
+            if a["artifact_id"].startswith("sec-ingestion-rejection-")
+        )
+        reports = [
+            a["payload"]
+            for a in artifacts
+            if a["artifact_id"].startswith("sec-parser-action-report-")
+        ]
+        error = None
+        if mutation.startswith("missing_"):
+            prefix = {
+                "missing_validation": "original-validation:",
+                "missing_rejection": "sec-ingestion-rejection-",
+                "missing_report": "sec-parser-action-report-",
+                "missing_action": "sec-parser-action-result-",
+            }[mutation]
+            artifacts[:] = [
+                a for a in artifacts if not a["artifact_id"].startswith(prefix)
+            ]
+            error = {
+                "missing_validation": "one exact original validation",
+                "missing_rejection": "omits its owning rejection",
+                "missing_report": "parser action bindings differ",
+                "missing_action": "omits parser action dependencies",
+            }[mutation]
+        elif mutation == "wrong_source":
+            validation["request"]["cik"] = "0000000001"
+            error = "original responses must retain the exact capture scope"
+        elif mutation == "wrong_context":
+            rejection["integrity_evidence"]["dqc_filing_context"]["filing_date"] = (
+                "2000-01-01"
+            )
+            error = "filing context differs"
+        elif mutation == "future_rule":
+            for report in reports:
+                for finding in report["findings"]:
+                    if finding.get("rule_severity") == "error":
+                        finding["rule_effective_date"] = "2099-01-01"
+            error = "rule applicability differs from its owner"
+        elif mutation == "incomplete_engine":
+            for report in reports:
+                report["validation_engines"] = ["sec-efm"]
+            error = "lacks EFM/DQC engine evidence"
+        directory = tmp_path / mutation
+        directory.mkdir()
+        (directory / "stdout").write_bytes(canonical(evidence))
+        with pytest.raises((ValueError, SnapshotError), match=error):
+            verify_source_validation_refusal(
+                {"failure_audit": str(directory)}, cold, case=case
+            )
+
+
+def test_failed_continuation_cannot_masquerade_as_a_published_result(
+    tmp_path, monkeypatch
+):
+    from provider_baseline import digest
+
+    root = Path(__file__).parent / "fixtures/cash-continuations"
+    cohort_path = root / "issue639-cohort.json"
+    cohort = continuation_cohort()
+    case, cold_path, cold = execution(tmp_path, cohort)
+    cold = cold.model_copy(
+        update={"exit_code": 2, "cohort_sha256": digest(cohort_path.read_bytes())}
+    )
+    selection = tmp_path / "selection.json"
+    selection.write_text(
+        BatchSelection(
+            cohort_sha256=cold.cohort_sha256,
+            cases=(
+                CaseSelection(
+                    case_id=case.case_id,
+                    cold=cold_path,
+                    empty_database_tables=0,
+                    data_root_existed=False,
+                ),
+            ),
+        ).model_dump_json()
+    )
+    monkeypatch.setattr(
+        cash_continuations,
+        "checked_execution",
+        lambda *a, **k: (
+            cold,
+            b'{"protocol":"annual-statement-preparation-result-v1"}',
+            {},
+        ),
+    )
+    monkeypatch.setattr(cash_continuations, "verify_failure_audit", lambda *a, **k: {})
+    with pytest.raises(ValueError, match="nonzero command exit cannot masquerade"):
+        verify(
+            cohort_path,
+            root / "oracles/source/index.json",
+            root / "oracles/relations/index.json",
+            selection,
+            tmp_path / "report.json",
+        )
