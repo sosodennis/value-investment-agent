@@ -829,7 +829,7 @@ def inspect_failure(
     )
     if cold.exit_code == 0:
         raise ValueError("failure inspection requires a retained failed cold command")
-    query = "SELECT artifact_id FROM fundamental.artifact_references WHERE artifact_id LIKE 'original-validation:%' OR artifact_id LIKE 'annual-statement-issuer-classification-%' OR artifact_id LIKE 'primary-statement-scope-v1:%' ORDER BY artifact_id"
+    query = "SELECT artifact_id FROM fundamental.artifact_references WHERE artifact_id LIKE 'statement-runtime-selection-v1:%' OR artifact_id LIKE 'original-validation:%' OR artifact_id LIKE 'annual-statement-issuer-classification-%' OR artifact_id LIKE 'primary-statement-scope-v1:%' ORDER BY artifact_id"
     names = subprocess.check_output(
         [
             *runtime.compose_command,
@@ -1231,6 +1231,8 @@ def compare_relations(
     cohort_sha256: str,
     original_oracle_sha256: str,
     index_path: Path,
+    *,
+    audit: dict,
 ) -> dict:
     from verify_statement_cash import verify_case as verify_cash
     from verify_statement_equity import verify_case as verify_equity
@@ -1272,6 +1274,55 @@ def compare_relations(
         if item["source"]["period_start"] == case.fiscal_start.isoformat()
         and item["source"]["period_end"] == case.fiscal_end.isoformat()
     ]
+    for row_id, expectation in predicates.get(
+        "source_disclosed_but_unadmitted_cash_rows", {}
+    ).items():
+        table = next(
+            item for item in statements["tables"] if item["statement"] == "cash_flow"
+        )
+        current_index = next(
+            i
+            for i, column in enumerate(table["columns"])
+            if column["period"].get("period_start") == case.fiscal_start.isoformat()
+            and column["period"].get("period_end") == case.fiscal_end.isoformat()
+        )
+        row = next(
+            item for item in table["rows"] if item["definition"]["row_id"] == row_id
+        )
+        cell = row["cells"][current_index]
+        primary_rows = audit["primary_scopes"][0]["evidence"]["rows"]
+        anchor = next(
+            item for item in primary_rows if item["row_id"] == "operating_cash_flow"
+        )
+        report = audit["validations"][0]["original"]["report"]
+        occurrences = [
+            item
+            for item in report["statement_structure"]["occurrences"]
+            if item["element_id"] in expectation["source_fact_ids"]
+            and item["table_index"] in expectation["source_table_indices"]
+            and not item["hidden"]
+        ]
+        facts = {digest(canonical(item)): item for item in report["facts"]}
+        if (
+            expectation["source_disclosed"] is not True
+            or expectation["filing_wide_absence"] is not False
+            or cell["status"] != expectation["published_status"]
+            or cell["missing"]["status"] != expectation["published_missing_status"]
+            or Counter(cell["issue_codes"])
+            != Counter(expectation["published_issue_codes"])
+            or anchor["table_index"]
+            != expectation["admitted_physical_primary_table_index"]
+            or Counter(item["element_id"] for item in occurrences)
+            != Counter(expectation["source_fact_ids"])
+            or any(
+                Decimal(facts[item["fact_digest"]]["value"])
+                != Decimal(expectation["source_expected_decimal"])
+                for item in occurrences
+            )
+        ):
+            raise ValueError(
+                "disclosed continuation cash cannot become filing-wide absence or admitted cash"
+            )
     if expected["cash"] is None and predicates["cash_current_proof_status"] == "absent":
         if current_cash:
             raise ValueError("an unexpected current cash proof was published")
@@ -1581,6 +1632,7 @@ def verify(
                 "independent_original_oracle_sha256", oracle_entry["sha256"]
             ),
             relation_path or cohort_path.parent / "relations/index.json",
+            audit=json.loads(audit_raw),
         )
         result.update(
             rows=rows,

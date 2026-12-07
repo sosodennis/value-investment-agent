@@ -51,6 +51,14 @@
       "source_oracle_sha256": "5f69dd1066ffb4e6cf8089a9c4e86c47e0986fa59ec4f819922add75928a6827",
       "cash_supported": false,
       "equity_supported": true
+    },
+    {
+      "case_id": "uber_fy2025",
+      "file": "uber_fy2025.json",
+      "sha256": "ad9fbd5eeec0db87592192be72eb169e7ce39d87abf3e7840b93bba7eb417342",
+      "source_oracle_sha256": "34bab5f00949039faa80770b590d18b3aa7b2f21884f644c20c7d78ca2f840d5",
+      "cash_supported": true,
+      "equity_supported": true
     }
   ]
 }

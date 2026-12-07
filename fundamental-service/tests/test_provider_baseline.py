@@ -15,6 +15,7 @@ from provider_baseline import (
     Cohort,
     Receipt,
     checked_execution,
+    compare_relations,
     compare_rows,
     compare_source_proofs,
     complete_multiset,
@@ -527,3 +528,54 @@ def test_actual_refusal_requires_the_reviewed_container_and_artifact_set(tmp_pat
                 review_path=changed_review_path,
                 allow_incomplete=True,
             )
+
+
+def test_actual_disclosed_continuation_preserves_unadmitted_outcome(cohort):
+    selection_name = os.getenv("PROVIDER_BASELINE_CONTINUATION_SELECTION")
+    if selection_name is None:
+        pytest.skip(
+            "requires actual disclosed continuation with unadmitted cash endpoints"
+        )
+    selected = json.loads(Path(selection_name).read_bytes())
+    assigned = next(
+        item for item in selected["cases"] if item["case_id"] == "uber_fy2025"
+    )
+    case = next(item for item in cohort.cases if item.case_id == assigned["case_id"])
+    root = Path(__file__).parent / "fixtures/provider-baseline"
+    index = json.loads((root / "oracle/index.json").read_bytes())
+    oracle = next(item for item in index["cases"] if item["case_id"] == case.case_id)
+    raw = (Path(assigned["cold"]) / "stdout").read_bytes()
+    original = json.loads(Path(assigned["audit"]).read_bytes())
+
+    def compare(value, audit):
+        return compare_relations(
+            value,
+            case,
+            selected["cohort_sha256"],
+            oracle["independent_original_oracle_sha256"],
+            root / "relations/index.json",
+            audit=audit,
+        )
+
+    assert "cash" in compare(raw, original)["checks"]
+    for mutation in ("source_occurrence", "source_amount", "admitted_table"):
+        audit = json.loads(json.dumps(original))
+        report = audit["validations"][0]["original"]["report"]
+        endpoint = next(
+            item
+            for item in report["statement_structure"]["occurrences"]
+            if item["element_id"] == "f-478"
+        )
+        if mutation == "source_occurrence":
+            report["statement_structure"]["occurrences"].remove(endpoint)
+        elif mutation == "source_amount":
+            endpoint["fact_digest"] = "0" * 64
+        else:
+            anchor = next(
+                item
+                for item in audit["primary_scopes"][0]["evidence"]["rows"]
+                if item["row_id"] == "operating_cash_flow"
+            )
+            anchor["table_index"] = 37
+        with pytest.raises((ValueError, KeyError)):
+            compare(raw, audit)
