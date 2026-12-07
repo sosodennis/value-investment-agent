@@ -1,0 +1,242 @@
+{
+  "schema_version": 2,
+  "acceptance_scope": "fundamental-service",
+  "sec_identity_required": true,
+  "readiness": {
+    "status": "ready",
+    "capabilities": {
+      "identity_resolution_configured": true
+    }
+  },
+  "acceptance_profile": "statement-cash-continuations-v1",
+  "issue": 639,
+  "status": "WIP",
+  "branch": "codex/issue-639-cash-continuations",
+  "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+  "runtime": {
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-639-cash-continuations/value-investment-agent",
+    "fundamental": {
+      "compose_project": "value-investment-agent-639-cash-continuations",
+      "compose_files": [
+        "/Users/denniswong/.codex/worktrees/issue-639-cash-continuations/value-investment-agent/compose/verification/docker-compose.issue280-operations.yml",
+        "/Users/denniswong/.codex/worktrees/issue-639-cash-continuations/value-investment-agent/compose/verification/docker-compose.issue312-sec-ingestion.yml",
+        "/Users/denniswong/.codex/worktrees/issue-639-cash-continuations/value-investment-agent/compose/verification/docker-compose.parser-actions.yml",
+        "/Users/denniswong/.codex/issue-evidence/639/runtime/overlay.json"
+      ],
+      "env_file": "/Users/denniswong/.codex/issue-evidence/639/runtime/compose.env",
+      "env_file_sha256": "680d004fdc64a8f75d67c05a67d7d5b4696b293034e3c8f159083c0493c52845",
+      "env_files": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/runtime/compose.env",
+          "sha256": "680d004fdc64a8f75d67c05a67d7d5b4696b293034e3c8f159083c0493c52845"
+        }
+      ],
+      "service": "fundamental-service",
+      "url": "http://127.0.0.1:26639",
+      "container_port": 8080,
+      "published_host": "0.0.0.0",
+      "published_port": 26639,
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "source": {
+        "repository_path": "fundamental-service/src/fundamental_service",
+        "container_path": "/app/src/fundamental_service",
+        "sha256": "df5649cf199ffcbf3549c5cb7be74e6e91ad9efec723af9130827b5636187c52",
+        "file_count": 332
+      },
+      "runtime_pins": {
+        "python": "3.12.16",
+        "arelle-release": "2.47.4",
+        "pydantic": "2.14.2"
+      },
+      "dependencies": [
+        {
+          "service": "fundamental-postgres",
+          "published_host": "0.0.0.0",
+          "published_port": 26640,
+          "container_port": 5432
+        }
+      ],
+      "networks": [
+        "value-investment-agent-639-cash-continuations_default"
+      ],
+      "volumes": [
+        "value-investment-agent-639-cash-continuations_fundamental-parser-scratch",
+        "value-investment-agent-639-cash-continuations_fundamental-postgres-data",
+        "value-investment-agent-639-cash-continuations_fundamental-service-data"
+      ],
+      "resource_ownership": {
+        "networks": {},
+        "volumes": {}
+      },
+      "financial_store_binding": {
+        "database": "per-case unique issue639 database",
+        "data_root": "/var/lib/fundamental/issue639/",
+        "purpose": "Fresh financial stores; shared pinned parser resources mounted read-only."
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "architecture",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "cost_and_uncertainty",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "deterministic_repeat",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "diff",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "downstream_contract",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "format",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "full_service_suite",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "guard_controls",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "historical_replay",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "immutable_read",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "independent_source_freeze",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "installed_publications",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "logical_membership_and_refusals",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "mapping_and_release_reproduction",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "old_publication_read",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "original_decimal_oracle",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "required_input_comparator",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "restart_restore",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "retained_before_results",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "retained_cash_equity_controls",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "review",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "ruff",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "service_acceptance",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "source_identity",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "source_integrity_and_balanced_tamper",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    },
+    {
+      "name": "types",
+      "status": "not_run",
+      "command": "pending exact installed implementation checks",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1"
+    }
+  ],
+  "blockers": [
+    "#651 deterministic proof identity: installed verification pending",
+    "#652 primary note/segment exclusion: installed verification pending",
+    "#653 legacy consumer profile prohibition: verification pending"
+  ],
+  "next_step": "Verify exact source/image tuple, all six installed cases, historical qualification, recovery, required gates and independent review before normal merge."
+}
