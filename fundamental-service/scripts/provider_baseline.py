@@ -151,6 +151,62 @@ class Receipt(Record):
     active_engineering_minutes: float | None = None
 
 
+class CaseReview(Record):
+    case_id: str
+    execution_id: str
+    stdout_sha256: str
+    stderr_sha256: str
+    outcome: Literal[
+        "correct_complete",
+        "correct_partial",
+        "correct_refusal",
+        "wrong_acceptance",
+        "wrong_refusal",
+        "system_failure",
+        "unverified",
+    ]
+    stage: str
+    reviewer: str
+    evidence_path: Path
+    evidence_sha256: str
+    reason: str
+
+
+def reviewed_outcome(
+    receipt: Receipt, reviews: tuple[CaseReview, ...]
+) -> CaseReview | None:
+    matches = [item for item in reviews if item.case_id == receipt.case_id]
+    if len(matches) > 1:
+        raise ValueError("duplicate independent case review")
+    if not matches:
+        return None
+    review = matches[0]
+    if (
+        review.execution_id != receipt.execution_id
+        or review.stdout_sha256 != receipt.stdout_sha256
+        or review.stderr_sha256 != receipt.stderr_sha256
+        or digest(review.evidence_path.read_bytes()) != review.evidence_sha256
+    ):
+        raise ValueError(
+            "independent review does not bind actual case/execution/output evidence"
+        )
+    if receipt.exit_code != 0 and review.outcome in {
+        "correct_complete",
+        "correct_partial",
+    }:
+        raise ValueError(
+            "failed installed command cannot be reviewed as a successful publication"
+        )
+    if receipt.exit_code == 0 and review.outcome in {
+        "correct_refusal",
+        "wrong_refusal",
+    }:
+        raise ValueError(
+            "a published command cannot be classified as an absent publication"
+        )
+    return review
+
+
 def write_json(path: Path, value: object) -> None:
     raw = json.dumps(value, indent=2, ensure_ascii=False, default=str) + "\n"
     with path.open("x") as output:
@@ -879,6 +935,8 @@ def compare_source_proofs(
     source, report = original["source"], original["report"]
     if (
         source["cik"] != case.cik
+        or source["form"] != case.form
+        or source["is_amendment"] is not False
         or source["accession_number"] != case.accession_number
         or source["content_hash"] != case.metadata_original_sha256
         or report["source_content_hash"] != source["parser_input_hash"]
@@ -992,8 +1050,14 @@ def compare_source_proofs(
 
 
 def verify(
-    cohort_path: Path, oracle_path: Path, selection_path: Path, report_path: Path
-) -> None:
+    cohort_path: Path,
+    oracle_path: Path,
+    selection_path: Path,
+    report_path: Path,
+    *,
+    review_path: Path | None = None,
+    allow_incomplete: bool = False,
+) -> bool:
     cohort_raw = cohort_path.read_bytes()
     cohort = Cohort.model_validate_json(cohort_raw)
     index = json.loads(oracle_path.read_bytes())
@@ -1012,6 +1076,24 @@ def verify(
         item["case_id"] for item in selected
     } <= {case.case_id for case in cohort.cases}:
         raise ValueError("duplicate or foreign execution assignments")
+    if not allow_incomplete and {item["case_id"] for item in selected} != {
+        case.case_id for case in cohort.cases
+    }:
+        raise ValueError("required cohort case executions are missing")
+    reviews = (
+        ()
+        if review_path is None
+        else tuple(
+            CaseReview.model_validate(item)
+            for item in json.loads(review_path.read_bytes())["cases"]
+        )
+    )
+    if len({item.case_id for item in reviews}) != len(reviews):
+        raise ValueError("duplicate case review assignments")
+    if not {item.case_id for item in reviews} <= {
+        case.case_id for case in cohort.cases
+    }:
+        raise ValueError("foreign independent case review")
     results: list[dict[str, object]] = []
     for case in cohort.cases:
         entry = next(
@@ -1042,11 +1124,32 @@ def verify(
             "metrics": metrics,
             "outcome": "unverified",
         }
+        review = reviewed_outcome(receipt, reviews)
         if receipt.exit_code != 0:
+            if raw.strip():
+                try:
+                    failed_output = json.loads(raw)
+                except json.JSONDecodeError:
+                    failed_output = None
+                if (
+                    isinstance(failed_output, dict)
+                    and failed_output.get("protocol")
+                    == "annual-statement-preparation-result-v1"
+                ):
+                    raise ValueError(
+                        "nonzero command exit cannot masquerade as a successful result"
+                    )
             result["reason"] = (Path(entry["cold"]) / "stderr").read_text()
             result["financial_rules"] = (
                 "not_verified; failure stage requires source/owner review"
             )
+            if review is not None:
+                result.update(
+                    outcome=review.outcome,
+                    stage=review.stage,
+                    reason=review.reason,
+                    independent_review=review.model_dump(mode="json"),
+                )
             results.append(result)
             continue
         response = publication(raw, receipt, case, cohort)
@@ -1060,6 +1163,21 @@ def verify(
         if digest(oracle_raw) != oracle_entry["sha256"]:
             raise ValueError("independent oracle bytes changed after freeze")
         rows = compare_rows(response, json.loads(oracle_raw), case, cohort)
+        if (
+            review is not None
+            and review.outcome == "correct_complete"
+            and (
+                any(row["actual_status"] != "reported" for row in rows)
+                or response["statements"]["quality_status"] != "verified"
+                or any(
+                    check["status"] != "passed"
+                    for check in response["statements"]["reconciliations"]
+                )
+            )
+        ):
+            raise ValueError(
+                "partial or provisional statement cannot become complete coverage"
+            )
         if "audit" not in entry:
             raise ValueError("source-owner audit is missing from published case")
         audit_raw = Path(entry["audit"]).read_bytes()
@@ -1152,6 +1270,28 @@ def verify(
                 "metrics": phase_metrics,
             }
         results.append(result)
+        if review is not None:
+            result.update(
+                outcome=review.outcome,
+                stage=review.stage,
+                reason=review.reason,
+                independent_review=review.model_dump(mode="json"),
+            )
+    successful_issuers = {
+        item["cik"]
+        for item in results
+        if item["outcome"] in {"correct_complete", "correct_partial"}
+        and "repeat" in item
+        and "saved_read" in item
+    }
+    complete = (
+        len(selected) == 16
+        and len(reviews) == 16
+        and len(successful_issuers) >= 2
+        and not any(
+            item["outcome"] in {"wrong_acceptance", "wrong_refusal"} for item in results
+        )
+    )
     report = {
         "cohort_sha256": digest(cohort_raw),
         "oracle_index_sha256": digest(oracle_path.read_bytes()),
@@ -1159,15 +1299,16 @@ def verify(
         "issuer_year_count": 16,
         "results": results,
         "outcome_counts": dict(Counter(item["outcome"] for item in results)),
-        "complete": False,
+        "complete": complete,
         "limits": "Financial source/limitation review and real success gates remain explicit; unknown is never zero errors.",
     }
     write_json(report_path, report)
     print(
         json.dumps(
-            {"report": str(report_path), "results": len(results), "complete": False}
+            {"report": str(report_path), "results": len(results), "complete": complete}
         )
     )
+    return complete
 
 
 def main() -> None:
@@ -1178,6 +1319,8 @@ def main() -> None:
     parser.add_argument("--oracle", type=Path)
     parser.add_argument("--selection", type=Path)
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--review-index", type=Path)
+    parser.add_argument("--allow-incomplete", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--case")
     args = parser.parse_args()
@@ -1186,7 +1329,16 @@ def main() -> None:
     elif args.command == "resume":
         resume(args.cohort, args.runtime, args.selection, args.output)
     else:
-        verify(args.cohort, args.oracle, args.selection, args.report)
+        complete = verify(
+            args.cohort,
+            args.oracle,
+            args.selection,
+            args.report,
+            review_path=args.review_index,
+            allow_incomplete=args.allow_incomplete,
+        )
+        if not complete and not args.allow_incomplete:
+            raise SystemExit(2)
 
 
 if __name__ == "__main__":

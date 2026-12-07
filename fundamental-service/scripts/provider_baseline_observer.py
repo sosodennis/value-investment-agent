@@ -256,6 +256,15 @@ def cold_controls() -> dict:
         ("publication", FundamentalApplication.publish_data_release_candidate),
     ):
         expect(name, target)
+    import http.client
+    import urllib.request
+
+    for name, target in (
+        ("http_transport", http.client.HTTPConnection.request),
+        ("https_transport", http.client.HTTPSConnection.request),
+        ("urlopen", urllib.request.urlopen),
+    ):
+        expect(name, target)
     aliases = []
     for module_name, module in tuple(sys.modules.items()):
         if module_name.startswith("fundamental_service") and module is not None:

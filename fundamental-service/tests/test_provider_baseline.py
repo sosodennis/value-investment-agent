@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -17,6 +19,7 @@ from provider_baseline import (
     complete_multiset,
     digest,
     publication,
+    verify,
 )
 
 
@@ -283,3 +286,107 @@ def test_all25_comparator_rejects_incomplete_duplicate_and_changed_witnesses(coh
             )
         with pytest.raises(ValueError):
             compare_rows(actual, expected, case, cohort)
+
+
+def test_actual_publication_comparator_controls(tmp_path):
+    selection_name = os.getenv("PROVIDER_BASELINE_CONTROL_SELECTION")
+    if selection_name is None:
+        pytest.skip("requires a retained actual installed publication selection")
+    root = Path(__file__).parent / "fixtures/provider-baseline"
+    cohort_path, oracle_path = root / "issue625-cohort.json", root / "oracle/index.json"
+    source_selection = json.loads(Path(selection_name).read_bytes())
+    success = next(
+        item for item in source_selection["cases"] if "audit_execution" in item
+    )
+    original = {"cohort_sha256": source_selection["cohort_sha256"], "cases": [success]}
+    selected = tmp_path / "positive-selection.json"
+    selected.write_text(json.dumps(original))
+    assert (
+        verify(
+            cohort_path,
+            oracle_path,
+            selected,
+            tmp_path / "positive.json",
+            allow_incomplete=True,
+        )
+        is False
+    )
+    for mutation in (
+        "case",
+        "phase",
+        "execution",
+        "nonzero",
+        "output_bytes",
+        "error_only",
+        "mixed_success_error",
+        "repeat_arguments",
+        "audit_command",
+        "missing_counters",
+    ):
+        directory = tmp_path / mutation
+        directory.mkdir()
+        candidate = json.loads(json.dumps(original))
+        assigned = candidate["cases"][0]
+        phase = (
+            "audit_execution"
+            if mutation == "audit_command"
+            else "repeat"
+            if mutation == "repeat_arguments"
+            else "saved_read"
+            if mutation == "missing_counters"
+            else "cold"
+        )
+        execution_path = Path(assigned[phase])
+        copied = directory / execution_path.name
+        shutil.copytree(execution_path, copied)
+        assigned[phase] = str(copied)
+        if phase == "audit_execution":
+            assigned["audit"] = str(copied / "stdout")
+        receipt_path = copied / "receipt.json"
+        receipt = json.loads(receipt_path.read_bytes())
+        if mutation == "case":
+            receipt["case_id"] = "different_case"
+        elif mutation == "phase":
+            receipt["phase"] = "saved_read"
+        elif mutation == "execution":
+            receipt["execution_id"] = "different_execution"
+        elif mutation == "nonzero":
+            receipt["exit_code"] = 2
+        elif mutation == "output_bytes":
+            (copied / "stdout").write_bytes(b"different")
+        elif mutation in {"error_only", "mixed_success_error"}:
+            value = (
+                {"error": "injected"}
+                if mutation == "error_only"
+                else {
+                    **json.loads((copied / "stdout").read_bytes()),
+                    "error": "injected",
+                }
+            )
+            (copied / "stdout").write_text(json.dumps(value))
+            receipt["stdout_sha256"] = digest((copied / "stdout").read_bytes())
+        elif mutation == "repeat_arguments":
+            receipt["command"][receipt["command"].index("--timeout-seconds") + 1] = "1"
+        elif mutation == "audit_command":
+            receipt["command"] = ["python", "unrelated.py"]
+        else:
+            metrics_path = copied / "metrics.json"
+            metrics = json.loads(metrics_path.read_bytes())
+            metrics["calls"] = {
+                name: 0 for name in ("provider", "http_attempt", "parser")
+            }
+            metrics_path.write_text(json.dumps(metrics))
+            receipt["metrics_sha256"] = digest(metrics_path.read_bytes())
+        receipt_path.write_text(json.dumps(receipt))
+        target = directory / "selection.json"
+        target.write_text(json.dumps(candidate))
+        with pytest.raises((ValueError, ValidationError)):
+            verify(
+                cohort_path,
+                oracle_path,
+                target,
+                directory / "report.json",
+                allow_incomplete=True,
+            )
+    with pytest.raises(ValueError, match="case executions are missing"):
+        verify(cohort_path, oracle_path, selected, tmp_path / "missing-case.json")
