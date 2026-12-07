@@ -16,6 +16,8 @@ The manifest's `financial_values_screened=false` and `production_results_screene
 
 Independent source review checked all16 cases and400 row slots. The source-only census has368 numeric rows and32 bounded lookup gaps. These are source observations, not product publication counts. Supplemental fixed-zero and namespace-year scope evidence remains separate from the original oracle freeze.
 
+The [relation expectations](../../fundamental-service/tests/fixtures/provider-baseline/relations/index.json) export the independent source review into the existing cash and equity comparator formats. They preserve amounts, scope, precision, nil, zero, absence and unresolved relations. These supplemental exports follow the installed-result review; they are not presented as an earlier complete-proof preregistration. Their index retains the original400-row oracle identity. No financial rule or original expectation changed after execution.
+
 ## Responsibility and execution boundaries
 
 The [caller](../../fundamental-service/scripts/provider_baseline.py) owns experiment identities, command capture, batch recovery, external input validation and reports. The [observer](../../fundamental-service/scripts/provider_baseline_observer.py) runs the installed `fundamental-prepare-statements` console script and the existing ordinary reader. Explicit source audit invokes the existing integrity owner, including the complete capture set and raw-to-parser-member relationship.
@@ -62,6 +64,8 @@ python fundamental-service/scripts/provider_baseline.py verify \
 ```
 
 The normal verifier refuses missing targets and returns exit2 for incomplete acceptance. `--allow-incomplete` explicitly produces a WIP report. A success-looking JSON with a nonzero process exit cannot establish a publication. A refusal before accounting does not receive a financial-rule pass.
+
+The verifier defaults to `relations/index.json` beside the cohort manifest. Use `--relations <index.json>` for another explicitly reviewed relation oracle. It calls the existing cash and equity comparators after the exact original and publication identities pass. Missing relation expectations remain an unmet verification requirement.
 
 Inspect the actual receipt and terminal output first. Confirm the case, phase, command, exit and byte hashes before investigating the owning refusal. Follow source validation and primary-scope references through the explicit audit. Preserve missing, nil, numeric zero, unsupported, conflict, unexecuted, fault and unknown states. A source-disclosed continuation endpoint outside the admitted physical table remains disclosed but unadmitted.
 

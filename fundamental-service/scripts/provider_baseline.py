@@ -1135,6 +1135,89 @@ def compare_source_proofs(
                 )
 
 
+def compare_relations(
+    raw: bytes,
+    case: Case,
+    cohort_sha256: str,
+    original_oracle_sha256: str,
+    index_path: Path,
+) -> dict:
+    from verify_statement_cash import verify_case as verify_cash
+    from verify_statement_equity import verify_case as verify_equity
+
+    index = json.loads(index_path.read_bytes())
+    matches = [item for item in index["cases"] if item["case_id"] == case.case_id]
+    if len(matches) != 1:
+        raise ValueError("independent relation expectations are missing or duplicated")
+    entry = matches[0]
+    expected_raw = (index_path.parent / entry["file"]).read_bytes()
+    if digest(expected_raw) != entry["sha256"]:
+        raise ValueError("independent relation oracle bytes changed")
+    expected = json.loads(expected_raw)
+    if (
+        expected["case_id"] != case.case_id
+        or expected["cohort_sha256"] != cohort_sha256
+        or expected["source_oracle_sha256"] != original_oracle_sha256
+    ):
+        raise ValueError(
+            "relation oracle differs from case or independent source freeze"
+        )
+    actual = json.loads(raw)
+    checked = {}
+    if expected["cash"] is not None:
+        checked["cash"] = verify_cash(actual, expected["cash"])
+    if expected["equity"] is not None:
+        checked["equity"] = verify_equity(actual, expected["equity"])
+    predicates = expected["additional_predicates"]
+    statements = actual["response"]["statements"]
+    if (
+        statements["quality_status"] != predicates["current_quality_status"]
+        or actual["activated"] != predicates["activated"]
+        or statements["valuation_eligibility"] != predicates["valuation_eligibility"]
+    ):
+        raise ValueError("publication quality, activation or valuation state differs")
+    current_cash = [
+        item
+        for item in statements["cash_evidence"]
+        if item["source"]["period_start"] == case.fiscal_start.isoformat()
+        and item["source"]["period_end"] == case.fiscal_end.isoformat()
+    ]
+    if (
+        len(current_cash) != 1
+        or current_cash[0]["status"] != predicates["cash_current_proof_status"]
+    ):
+        raise ValueError("current cash proof status differs from independent review")
+    equity_checks = [
+        item
+        for item in statements["reconciliations"]
+        if item["check_id"] == "assets_liabilities_equity"
+    ]
+    if len(equity_checks) != 1:
+        raise ValueError("equity relation missing or duplicated")
+    equity = equity_checks[0]["equity_evidence"]
+    if expected["equity"] is not None and (
+        equity["status"] != predicates["equity_proof_status"]
+        or equity["parent_equity_definition"] != predicates["parent_equity_definition"]
+        or complete_multiset([item["scopes"] for item in equity["components"]])
+        != complete_multiset(predicates["equity_component_scope_multiset"])
+        or Counter(equity["absent_reported_scopes"])
+        != Counter(predicates["equity_absent_reported_scopes"])
+        or len(equity.get("reported_zero_disclosures", []))
+        != predicates["equity_reported_zero_disclosure_count"]
+        or len(equity["excluded_nil_disclosures"])
+        != predicates["equity_excluded_nil_disclosure_count"]
+        or len(equity["corroborations"]) != predicates["equity_corroboration_count"]
+    ):
+        raise ValueError(
+            "equity scope partition, absence, nil or zero evidence differs"
+        )
+    return {
+        "oracle_sha256": digest(expected_raw),
+        "checks": checked,
+        "limitations": expected["unmeasured_or_unapproved"],
+    }
+
+
 def verify(
     cohort_path: Path,
     oracle_path: Path,
@@ -1144,6 +1227,7 @@ def verify(
     review_path: Path | None = None,
     allow_incomplete: bool = False,
     attempt_root: Path | None = None,
+    relation_path: Path | None = None,
 ) -> bool:
     cohort_raw = cohort_path.read_bytes()
     cohort = Cohort.model_validate_json(cohort_raw)
@@ -1294,6 +1378,15 @@ def verify(
         compare_source_proofs(
             response, json.loads(audit_raw), json.loads(oracle_raw), case
         )
+        relations = compare_relations(
+            raw,
+            case,
+            digest(cohort_raw),
+            oracle_entry.get(
+                "independent_original_oracle_sha256", oracle_entry["sha256"]
+            ),
+            relation_path or cohort_path.parent / "relations/index.json",
+        )
         result.update(
             rows=rows,
             manifest_digest=response["data_release_manifest_digest"],
@@ -1302,6 +1395,7 @@ def verify(
             valuation_eligibility=response["statements"]["valuation_eligibility"],
             activated=json.loads(raw)["activated"],
             outcome="unverified",
+            independent_relations=relations,
             reason="all25 numeric source checks complete; source proof/limitation review pending",
         )
         for phase in ("repeat", "saved_read"):
@@ -1414,6 +1508,14 @@ def verify(
     report = {
         "cohort_sha256": digest(cohort_raw),
         "oracle_index_sha256": digest(oracle_path.read_bytes()),
+        "selection_sha256": digest(selection_path.read_bytes()),
+        "review_index_sha256": digest(review_path.read_bytes())
+        if review_path is not None
+        else None,
+        "relation_index_sha256": digest(
+            (relation_path or cohort_path.parent / "relations/index.json").read_bytes()
+        ),
+        "verifier_sha256": digest(Path(__file__).read_bytes()),
         "issuer_count": 8,
         "issuer_year_count": 16,
         "results": results,
@@ -1466,6 +1568,7 @@ def main() -> None:
     parser.add_argument("--selection", type=Path)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--review-index", type=Path)
+    parser.add_argument("--relations", type=Path)
     parser.add_argument("--allow-incomplete", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--case")
@@ -1483,6 +1586,7 @@ def main() -> None:
             review_path=args.review_index,
             allow_incomplete=args.allow_incomplete,
             attempt_root=args.output,
+            relation_path=args.relations,
         )
         if not complete and not args.allow_incomplete:
             raise SystemExit(2)

@@ -1,0 +1,32 @@
+{
+  "schema_version": "issue625.independent-specialized-oracle-index.v1",
+  "frozen_at": "2026-12-07T11:10:54.379753+00:00",
+  "export_script_sha256": "8e69498866bfbcd8d59fa7aabe63e52d33f45d99a9910856991fcc244b633fcd",
+  "frozen_original400_row_oracle_index_sha256": "7c1ce762ac0560f001a4809634e33336029eb3be50f1f01b0d80bb593e1adabf",
+  "cases": [
+    {
+      "case_id": "apple_fy2023",
+      "file": "apple_fy2023.json",
+      "sha256": "ff3b39ed9227db335399e7e76a097a14e29e8f401ecbefd2d519648ca29c8f28",
+      "source_oracle_sha256": "5e48656128f4e5f43d664ad8844e9c44ba347ececed422fe1a1d0b85faf9012d",
+      "cash_supported": true,
+      "equity_supported": true
+    },
+    {
+      "case_id": "apple_fy2024",
+      "file": "apple_fy2024.json",
+      "sha256": "e67d460c886959ac13e2ec09fe72649729c2e763b4be3ca24fe5a4927c89dcb8",
+      "source_oracle_sha256": "2ed59efa67455616b61703c52c48036a7306c00f08778e9312fba3d387feeafc",
+      "cash_supported": true,
+      "equity_supported": true
+    },
+    {
+      "case_id": "microsoft_fy2023",
+      "file": "microsoft_fy2023.json",
+      "sha256": "f664d757e82ded72b48aceadb05f4dbab2bada359b9704efc68fbcdb376721c6",
+      "source_oracle_sha256": "ff8dbc7d642a4471b6dec16bbf5c4b8dcd343dfe1cdd3c0276c0bc2f548d0982",
+      "cash_supported": true,
+      "equity_supported": true
+    }
+  ]
+}
