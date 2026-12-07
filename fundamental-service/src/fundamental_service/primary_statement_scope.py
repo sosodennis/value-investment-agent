@@ -21,6 +21,8 @@ from .statement_cash_contracts import (
     CASH_ROW_IDS,
     StatementCashEvidence,
     StatementCashProvedV2,
+    StatementCashRefusedV1,
+    StatementCashRefusedV2,
     is_cash_proved,
 )
 from .statement_profiles import statement_row_definitions
@@ -750,7 +752,7 @@ def _cash_primary_row(
             {
                 code
                 for proof in cash_evidence
-                if not is_cash_proved(proof)
+                if isinstance(proof, (StatementCashRefusedV1, StatementCashRefusedV2))
                 for code in proof.issue_codes
             }
             | {code for row in dispositions for code in row.reason_codes}

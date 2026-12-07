@@ -373,7 +373,7 @@ def verify(
         item.case_id for item in reviews
     } <= set(case_ids):
         raise ValueError("independent review inventory is duplicated or foreign")
-    results = []
+    results: list[dict[str, object]] = []
     for case in cohort.cases:
         entry = next(
             (item for item in selection.cases if item.case_id == case.case_id), None
@@ -390,7 +390,7 @@ def verify(
         cold, raw, metrics = checked_execution(
             entry.cold, case=case, cohort_sha256=cohort_sha256, phase="cold"
         )
-        result = {
+        result: dict[str, object] = {
             "case_id": case.case_id,
             "cold": cold.model_dump(mode="json"),
             "metrics": metrics,
@@ -501,11 +501,13 @@ def verify(
         if key in {"cold", "repeat", "saved_read", "audit_execution"}
     }
     attempts = []
+    retained_execution_ids: set[str] = set()
     if attempt_root is not None:
         for path in sorted(attempt_root.rglob("receipt.json")):
             receipt = Receipt.model_validate_json(path.read_bytes())
             if receipt.cohort_sha256 != cohort_sha256:
                 raise ValueError("attempt ledger contains another cohort")
+            retained_execution_ids.add(receipt.execution_id)
             attempts.append(
                 {
                     "path": str(path),
@@ -514,7 +516,6 @@ def verify(
                     "receipt": receipt.model_dump(mode="json"),
                 }
             )
-        retained_execution_ids = {item["receipt"]["execution_id"] for item in attempts}
         if not selected_execution_ids <= retained_execution_ids:
             raise ValueError("attempt ledger omits a selected execution")
     complete = (

@@ -1202,7 +1202,9 @@ def _prove_cash_continuation(
         for member in logical.members
         for path, index in statement_cell_columns(member.rows).items()
     }
-    cells = {
+    cells: dict[
+        tuple[str, str | None], tuple[XbrlStatementRowV1, XbrlStatementCellV1]
+    ] = {
         (digest, row.row_path): (row, cell)
         for row in rows
         for cell in row.cells
