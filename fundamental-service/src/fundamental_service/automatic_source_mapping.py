@@ -129,6 +129,9 @@ class AutomaticStatementSecIngestionRequestV1(SecSourceRequestV1):
         exclude_if=lambda value: value == "reviewed-original-primary-row-v1",
     )
     original_preparation: ArtifactRefV1
+    issuer_classification_policy: Literal["same-original-header-dei-v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     public_source_cutoff: None = None
 
     @model_validator(mode="after")
@@ -312,6 +315,11 @@ class _AutomaticSourceMappingResolver:
                 ),
                 captured_sources=validated.captured_sources,
                 content=authority.content,
+                validated=validated
+                if request.issuer_classification_policy is not None
+                else None,
+                artifacts=authority.artifacts,
+                source_revision=request.source_revision,
             )
             publication = authority.artifacts.put_with_receipt(
                 "annual-statement-issuer-classification-"
@@ -323,7 +331,7 @@ class _AutomaticSourceMappingResolver:
                     artifact_id=publication.artifact.artifact_id,
                     content_hash=publication.artifact.content_hash,
                     media_type=publication.artifact.media_type,
-                    role="annual-statement-issuer-classification-v1",
+                    role="annual-statement-" + classification.protocol,
                 )
             )
             require_statement_issuer_scope(classification)

@@ -188,6 +188,15 @@ The resulting plan carries those exact service policy pins into the existing
 issuer-market preparation owner; conflicting original identities and
 non-USD identities refuse compilation. Templates do not contain market values,
 capture receipts, source-use permissions or issuer-specific selections.
+The `sec-submission-original-dei-v2` classification provider uses the same
+validated original's standard DEI jurisdiction evidence alongside its SEC
+submission header. The compiler pins that original's validation reference.
+Current annual statement preparation selects this policy automatically. The
+classification retains the complete source and transformation evidence and
+refuses conflicting, ambiguous or unsupported observations. A valid header
+still supports originals without a DEI jurisdiction occurrence. Historical
+`sec-submission-header` evidence keeps its original interpretation and bytes.
+Passing classification does not establish statement or valuation eligibility.
 For these automatic plans, `terminal_growth_policy_id` supplies a deployment
 namespace. The compiler derives an immutable policy ID from that namespace,
 the installed model/profile, complete compilation request, original

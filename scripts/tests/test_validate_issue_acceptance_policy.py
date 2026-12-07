@@ -13,6 +13,8 @@ from validate_acceptance_manifest import (
     ANNUAL_ADMISSION_PROFILE,
     EQUITY_RECONCILIATION_CHECKS,
     EQUITY_RECONCILIATION_PROFILE,
+    ORIGINAL_JURISDICTION_CHECKS,
+    ORIGINAL_JURISDICTION_PROFILE,
 )
 from test_validate_acceptance_manifest import _manifest, service_manifest
 
@@ -274,6 +276,35 @@ def direct_revenue_manifest(*, verified=False):
         {**template, "name": name} for name in sorted(DIRECT_REVENUE_CHECKS)
     ]
     return manifest
+
+
+def test_jurisdiction_issue_requires_complete_profile_through_ci_entrypoint(
+    monkeypatch, tmp_path, capsys
+):
+    install(monkeypatch, tmp_path, None, issue=621)
+    assert policy.main() == 1
+    assert "issue-621-runtime.json" in capsys.readouterr().err
+    manifest = annual_manifest()
+    manifest.update(issue=621, acceptance_profile=ORIGINAL_JURISDICTION_PROFILE)
+    template = manifest["checks"][0]
+    manifest["checks"] = [
+        {**template, "name": name} for name in sorted(ORIGINAL_JURISDICTION_CHECKS)
+    ]
+    install(monkeypatch, tmp_path, manifest, issue=621)
+    assert policy.main() == 0
+    for check in ORIGINAL_JURISDICTION_CHECKS:
+        broken = json.loads(json.dumps(manifest))
+        broken["checks"] = [item for item in broken["checks"] if item["name"] != check]
+        install(monkeypatch, tmp_path, broken, issue=621)
+        assert policy.main() == 1
+    for changes in (
+        {"schema_version": 1},
+        {"acceptance_profile": "automatic-annual-admission-v1"},
+        {"sec_identity_required": False},
+    ):
+        broken = {**manifest, **changes}
+        install(monkeypatch, tmp_path, broken, issue=621)
+        assert policy.main() == 1
 
 
 def test_direct_revenue_issue_requires_manifest_through_actual_ci_route(

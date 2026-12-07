@@ -295,6 +295,7 @@ def automatic_mapping_policy_digest() -> str:
                     "statement_issuer_scope.py",
                     "issuer_classification.py",
                     "sec_classification_source.py",
+                    "sec_jurisdiction_source.py",
                     "registered_investment_assets.py",
                     "registered_noncontrolling_equity.py",
                     "registered_liability_residuals.py",

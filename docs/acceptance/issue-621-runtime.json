@@ -1,0 +1,277 @@
+{
+  "schema_version": 2,
+  "acceptance_scope": "fundamental-service",
+  "acceptance_profile": "same-original-jurisdiction-v1",
+  "issue": 621,
+  "status": "VERIFIED",
+  "branch": "codex/issue-621-original-jurisdiction",
+  "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+  "sec_identity_required": true,
+  "runtime": {
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-621-original-jurisdiction/value-investment-agent",
+    "fundamental": {
+      "compose_project": "value-investment-agent-621-jurisdiction",
+      "compose_files": [
+        "/Users/denniswong/.codex/worktrees/issue-621-original-jurisdiction/value-investment-agent/compose/verification/docker-compose.issue280-operations.yml",
+        "/Users/denniswong/.codex/worktrees/issue-621-original-jurisdiction/value-investment-agent/compose/verification/docker-compose.issue312-sec-ingestion.yml",
+        "/Users/denniswong/.codex/worktrees/issue-621-original-jurisdiction/value-investment-agent/compose/verification/docker-compose.parser-actions.yml",
+        "/Users/denniswong/.codex/issue-evidence/621/runtime/17453aea/overlay.json"
+      ],
+      "env_file": "/Users/denniswong/.codex/issue-evidence/621/runtime/compose.env",
+      "env_file_sha256": "01c344a5043f79db766cb8b0a693c478d42ec242ea7114f68c30d9a74ea4a8ee",
+      "env_files": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/621/runtime/compose.env",
+          "sha256": "01c344a5043f79db766cb8b0a693c478d42ec242ea7114f68c30d9a74ea4a8ee"
+        }
+      ],
+      "service": "fundamental-service",
+      "url": "http://127.0.0.1:26621",
+      "container_port": 8080,
+      "published_host": "0.0.0.0",
+      "published_port": 26621,
+      "image_id": "sha256:391a17438d49bd2719e2c8f33c57dc69d56a4d3a806fafbb464fdfa4d94dd07d",
+      "source": {
+        "repository_path": "fundamental-service/src/fundamental_service",
+        "container_path": "/app/src/fundamental_service",
+        "sha256": "45013c052ec034829a5d18c8e16cb8d9a5e80c69442a97e70cab145e5e4ccab5",
+        "file_count": 276
+      },
+      "runtime_pins": {
+        "python": "3.12.16",
+        "arelle-release": "2.47.4",
+        "pydantic": "2.14.2"
+      },
+      "dependencies": [
+        {
+          "service": "fundamental-postgres",
+          "published_host": "0.0.0.0",
+          "published_port": 26622,
+          "container_port": 5432
+        },
+        {
+          "service": "fundamental-postgres-without-tracking",
+          "published_host": "127.0.0.1",
+          "published_port": 26623,
+          "container_port": 5432
+        }
+      ],
+      "networks": [
+        "value-investment-agent-621-jurisdiction_default"
+      ],
+      "volumes": [
+        "value-investment-agent-621-jurisdiction_fundamental-parser-scratch",
+        "value-investment-agent-621-jurisdiction_fundamental-postgres-data",
+        "value-investment-agent-621-jurisdiction_fundamental-service-data",
+        "value-investment-agent-621-jurisdiction_fundamental-test-without-tracking"
+      ],
+      "resource_ownership": {
+        "networks": {},
+        "volumes": {}
+      },
+      "financial_store_binding": {
+        "database": "issue621_final_17453aea",
+        "data_root": "/var/lib/fundamental/final-17453aea",
+        "purpose": "Dedicated final installed classification acceptance; prior source captures and publications preserved."
+      }
+    },
+    "financial_execution_sha": "17453aeae69edd42122bce5cb54d03b4bfb37bec"
+  },
+  "readiness": {
+    "status": "ready",
+    "capabilities": {
+      "identity_resolution_configured": true
+    }
+  },
+  "checks": [
+    {
+      "name": "architecture",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check architecture",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "d54755d70b5ab057c7a56a2d73f7068e15e5642e816120176a27980b85232bdd",
+      "output_digest": "4ec69f79bd5d6fb922b19cb0f84360e161095192f3cbac8e26253e7f165204aa",
+      "exit_code": 0
+    },
+    {
+      "name": "consumer_contracts",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check consumer_contracts",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "513106ca03607c4719c91ff8046951f497d67d91fd5b9320aff3aa50c4d9d5a3",
+      "output_digest": "947e5cb6639078b1e37002a3d2d8f2f8d05f8ca90e91058853d3b1a4492ed032",
+      "exit_code": 0
+    },
+    {
+      "name": "deterministic_repeat",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check deterministic_repeat",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "a1b447a881e32c3c4c088261338f7610b3cb328cac7547e1a7d4a3c76f8e4595",
+      "output_digest": "2832b904bcb4668caafa571082053abe3a4b4c5a8c82418d062ba2ad4d1222ac",
+      "exit_code": 0
+    },
+    {
+      "name": "diff",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check diff",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "abf2eaa543c82fe512958470b686b2a9d3aad7ef4bfba5eadd5ad74894882df0",
+      "output_digest": "7f91a49536ca538ddf53853088951582d840670541b345ed461c296067ade69f",
+      "exit_code": 0
+    },
+    {
+      "name": "format",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check format",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "df818e4564972a5195b6cc7dd217bc50008dd6b95e9f73d7a0fce15316be9212",
+      "output_digest": "b0d299411fd99db501e7833a6466e82f2b7974ed408e35d5bcaf4cfd1d6b9765",
+      "exit_code": 0
+    },
+    {
+      "name": "full_service_suite",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check full_service_suite",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "eeb6f65d1d0ca67e6170b787ed6ca4d555e0361e9072445eef88c56d26cd0919",
+      "output_digest": "5f29feda0e820213bccc126d63a25b011b27bbf52e1ac795f5ff28f1e4a7f4de",
+      "exit_code": 0
+    },
+    {
+      "name": "header_and_non_gm_controls",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check header_and_non_gm_controls",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "e2bc9206e54be1cc89aa4546adc419b0e272134a270047efb9df052f50b3f669",
+      "output_digest": "3e1af256f3123b8e3c5f6870d8a47db0f76018c444f91439d310da198a10b805",
+      "exit_code": 0
+    },
+    {
+      "name": "historical_replay",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check historical_replay",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "b4c2d6899511b294f1934ae6c833525cc8b0ec04cb8c3b4ca64b71ddef045d19",
+      "output_digest": "15813f9f216316ea4919a9bdb51f3de6b64de3dedcbcf1f3b5ea54a45f6337bc",
+      "exit_code": 0
+    },
+    {
+      "name": "immutable_read",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check immutable_read",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "93876a8c26a6f686acc8bf9e02ff8bdd9ffe225027c5a3c9117a7dc72150126c",
+      "output_digest": "164da304b1349228281796d621a06c5996c175dc05bd609999a75fdb9ba3f649",
+      "exit_code": 0
+    },
+    {
+      "name": "installed_classification",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check installed_classification",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "cd622432d40ae0f9b97a1dd33c43340a3f282236b283846eb192ae8979c06c48",
+      "output_digest": "fbe5871dd9c25484ad022ef5be6c66f4938e179ca8a1ff6533c6be7afd8a1e0f",
+      "exit_code": 0
+    },
+    {
+      "name": "original_refusal",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check original_refusal",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "616d9f5208b2bd68670bcf3d137fb3815b0a0e54f33414d435dfc030ded35c1e",
+      "output_digest": "01faa102f7c58a082c347bac6f0668d4507397bddfa547e3a253142007c0072b",
+      "exit_code": 0
+    },
+    {
+      "name": "required_input_comparator",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check required_input_comparator",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "cb0015df4bd620eb35639119037406fcba012fd9f7ce31bf426f495f0d3070d0",
+      "output_digest": "85c7b228c87fef41fcb7d9ee9b4ff229d0d97585a241f5eb99cc1fc55ac83d83",
+      "exit_code": 0
+    },
+    {
+      "name": "review",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check review",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "1991e6959be0d477c6ad210a57561d9ca4c2f0c015c4d4bf4cbfe929fc2df4ef",
+      "output_digest": "5850196b6bda2d4875475c16aec9539095a64a91ca8ff1555bd6a8e2cb521e7b",
+      "exit_code": 0
+    },
+    {
+      "name": "ruff",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check ruff",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "710c84a14159debab06e064624f9240699eabf0b5a7118d0cb8a840cae259ee9",
+      "output_digest": "4d04036047b96f47525d7b3675e4c140757173adca980b0a21b503f58883ab05",
+      "exit_code": 0
+    },
+    {
+      "name": "scope_conflict_and_transform_refusals",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check scope_conflict_and_transform_refusals",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "98f62b6e8129b2d83ba232ba25fb4ff0c449abffdc286c54ae337f426e00f9a1",
+      "output_digest": "d4b998eb7d57c8ec1a6bea1d5505df779e1d99f60b3edbd4299ab28e8839912e",
+      "exit_code": 0
+    },
+    {
+      "name": "service_acceptance",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check service_acceptance",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "b2468c7988a57660f2ceb3a00b306ef3406d964cefbe06e8c177cc862c97c185",
+      "output_digest": "76e28a90e296bda40301e7a46c993783301017f62203e89511e860a82839aa2a",
+      "exit_code": 0
+    },
+    {
+      "name": "source_identity",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check source_identity",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "31f9033d707c96b85063bcac80ab9b4671a388668044bb8897f605a1aefa1359",
+      "output_digest": "baa68d8689660348278f017b5544a77ea67dd31710506d3237a527d28beeabc5",
+      "exit_code": 0
+    },
+    {
+      "name": "source_oracle",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check source_oracle",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "58b1d475a410261abaeb85b06588c0729784e2ea0e49dc68d6437806867278dc",
+      "output_digest": "876469c20fceb840f82130d24a53b06f2550ec1ff95191d7a79aedb54ff147a9",
+      "exit_code": 0
+    },
+    {
+      "name": "source_tamper",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check source_tamper",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "cda172d385b3abfb9a87bf3f8b4e05ef1548231a2dc2ed3002d8d4cce0d89de2",
+      "output_digest": "90d91dacb8c6edd712e1c63c8366b1a1e47ce48cbdcf8ea36fc7f756ae2041a7",
+      "exit_code": 0
+    },
+    {
+      "name": "types",
+      "status": "pass",
+      "command": "/Users/denniswong/.codex/issue-evidence/621/venv/bin/python /Users/denniswong/.codex/issue-evidence/621/verify_acceptance.py --check types",
+      "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+      "input_digest": "d6ec45e83c7a5506b66e03287e1d9798b13693fe55ccf2a72bc9f88bcbd05fd3",
+      "output_digest": "175b43fa75d4586be6f3ecf80615d14cd8bbced5d24dbc35d978e4bee6dd57cc",
+      "exit_code": 0
+    }
+  ],
+  "blockers": [],
+  "next_step": "Merge PR #643 after final metadata checks pass; verify main and issue closure, then retire only issue-owned worktree, branch and Docker resources.",
+  "independent_review": {
+    "reviewed_implementation_commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+    "evidence_path": "/Users/denniswong/.codex/issue-evidence/621/review/final-installed-review.md",
+    "sha256": "6cb744fbcedb37d0d3ef1b2402faeb3a9880fc1f507ae88024996d917e933e1e",
+    "reviewer": "Independent source-flow reviewer, separate from implementation author",
+    "remaining_condition": "Final metadata CI must pass and implementation source must remain unchanged."
+  }
+}

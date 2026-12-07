@@ -4,7 +4,7 @@ from typing import Final, Literal, Protocol
 from datetime import datetime
 from dataclasses import dataclass
 
-from pydantic import Field, ValidationInfo, model_validator
+from pydantic import Field, TypeAdapter, ValidationInfo, model_validator
 
 from .annual_statements import project_annual_statements
 from .annual_discovery import AnnualFilingV1
@@ -28,7 +28,12 @@ from .data_releases import (
     ReleaseModel,
 )
 from .facts import CanonicalMappingV1, canonical_fact_digest
-from .issuer_classification import IssuerClassificationRequestV1
+from .issuer_classification import (
+    IssuerClassificationRequestV1,
+    IssuerClassificationEvidence,
+    IssuerClassificationEvidenceV2,
+)
+from .ingestion_mapping import ValidatedOriginalV1
 from .original_preparation import (
     uses_structural_statement_selection,
     OriginalPreparation,
@@ -437,6 +442,41 @@ def _verify_statement_release_membership(
             structural=structural_selection,
             cash_relations=cash_relations,
         )
+        retained_classifications = []
+        for classification_ref in manifest.artifact_refs:
+            if classification_ref.role not in {
+                "annual-statement-issuer-classification-v1",
+                "annual-statement-issuer-classification-v2",
+            }:
+                continue
+            saved = TypeAdapter(IssuerClassificationEvidence).validate_json(
+                read_retained_artifact(artifacts, classification_ref)
+            )
+            if classification_ref.role != "annual-statement-" + saved.protocol:
+                raise DataReleaseError(
+                    "STATEMENT_CLASSIFICATION_VERSION_MISMATCH",
+                    "classification reference differs from its recorded version",
+                )
+            if saved.request.accession_number == request.filing.accession_number:
+                retained_classifications.append(saved)
+        if len(retained_classifications) != 1 and not (
+            not retained_classifications and retained_mapping is not None
+        ):
+            raise DataReleaseError(
+                "STATEMENT_CLASSIFICATION_EVIDENCE_MISSING",
+                "statement release requires one exact classification per original",
+            )
+        saved_classification = (
+            retained_classifications[0] if retained_classifications else None
+        )
+        use_original = isinstance(saved_classification, IssuerClassificationEvidenceV2)
+        if use_original and (
+            validation.primary_media_type is None or prepared_item.identity is None
+        ):
+            raise DataReleaseError(
+                "STATEMENT_CLASSIFICATION_EVIDENCE_MISSING",
+                "classification original is incomplete",
+            )
         classification = reproduce_statement_issuer_classification(
             request=IssuerClassificationRequestV1(
                 issuer_id=request.cik,
@@ -446,7 +486,28 @@ def _verify_statement_release_membership(
             ),
             captured_sources=validation.captured_sources,
             content=content,
+            validated=(
+                ValidatedOriginalV1(
+                    identity=prepared_item.identity,
+                    original=validation.original,
+                    integrity=validation.integrity,
+                    captured_sources=validation.captured_sources,
+                    primary_media_type=validation.primary_media_type,
+                )
+                if use_original
+                and prepared_item.identity is not None
+                and validation.integrity is not None
+                and validation.primary_media_type is not None
+                else None
+            ),
+            artifacts=artifacts,
+            source_revision=source_revision,
         )
+        if saved_classification is not None and classification != saved_classification:
+            raise DataReleaseError(
+                "STATEMENT_CLASSIFICATION_REPLAY_MISMATCH",
+                "statement classification does not reproduce its retained evidence",
+            )
         require_statement_issuer_scope(classification)
         identities = {
             fact_evidence[fact_id].snapshot_id for fact_id in outcome.fact_ids

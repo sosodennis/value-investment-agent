@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import Literal, Protocol
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import TypeAdapter, BaseModel, ConfigDict, Field, model_validator
 
-from .issuer_classification import IssuerClassificationEvidenceV1
+from .issuer_classification import IssuerClassificationEvidence
 from .serialization import sha256_digest
 from .snapshots import SnapshotError
 
@@ -123,14 +123,14 @@ class IssuerCountryCrosswalkEvidenceV1(CountryCrosswalkModel):
 
 
 def apply_country_crosswalk(
-    classification: IssuerClassificationEvidenceV1,
+    classification: IssuerClassificationEvidence,
     *,
     policy: CountryCrosswalkPolicyV1,
     provider: CountryCrosswalkProviderPort,
     expected: IssuerCountryCrosswalkEvidenceV1 | None = None,
 ) -> IssuerCountryCrosswalkEvidenceV1:
     """Map only one exact, point-in-time jurisdiction attribute."""
-    classification = IssuerClassificationEvidenceV1.model_validate_json(
+    classification = TypeAdapter(IssuerClassificationEvidence).validate_json(
         classification.model_dump_json()
     )
     policy = CountryCrosswalkPolicyV1.model_validate_json(policy.model_dump_json())

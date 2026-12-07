@@ -420,6 +420,7 @@ def compile_issuer_market_request(
     *,
     model: ModelSpecV1,
     classification: IssuerClassificationRequestV1,
+    original_validation: ArtifactRefV1 | None = None,
 ) -> IssuerMarketPreparationRequestV1:
     """Expand approved template pins without granting deployment authority."""
     configuration = request.configuration
@@ -441,6 +442,7 @@ def compile_issuer_market_request(
         source_revision=request.runtime_source_revision,
         classification_provider_id=template.classification_provider_id,
         classification_request=classification,
+        original_validation=original_validation,
         country_policy=template.country_policy,
         industry_policy=template.industry_policy,
         reference_policy=template.reference_policy,
@@ -740,6 +742,19 @@ class OriginalSourcePlan:
                             accession_number=accession,
                             report_period_end=period_end,
                             valuation_at=valuation_at,
+                        ),
+                        original_validation=(
+                            next(
+                                item.validation
+                                for item, validated in zip(
+                                    prepared.filings, validations, strict=True
+                                )
+                                if validated.request.filing.accession_number
+                                == accession
+                            )
+                            if market_template.classification_provider_id
+                            == "sec-submission-original-dei-v2"
+                            else None
                         ),
                     )
                     public_sources, source_admissions = _market_source_requests(

@@ -235,6 +235,7 @@ def prepare_annual_statements(
             mapping_version=request.mapping_version,
             statement_profile=profile,
             primary_selection_policy="source-structural-primary-rows-v1",
+            issuer_classification_policy="same-original-header-dei-v1",
             original_preparation=original_ref,
         )
         ingestions.append(

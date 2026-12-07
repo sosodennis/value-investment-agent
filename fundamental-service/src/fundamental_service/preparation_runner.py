@@ -2607,7 +2607,9 @@ def _runtime_issuer_market_preparation(
     return IssuerMarketPreparation(
         classification_provider=SecSubmissionClassificationProvider(),
         classification_sources=SecSnapshotClassificationSources(
-            application.content_store
+            application.content_store,
+            originals=application.statement_originals,
+            artifacts=application.artifact_store,
         ),
         country_provider=SecStateCountryCrosswalk(),
         industry_provider=SecSicDamodaranIndustryCrosswalk(),

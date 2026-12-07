@@ -9,6 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from fundamental_service.classification_crosswalk import ClassificationCrosswalkPolicyV1
+from fundamental_service.issuer_classification import IssuerClassificationSources
 from fundamental_service.contracts import SourceRecordV1, SourceRole
 from fundamental_service.automatic_market_policy_evidence import (
     AUTOMATIC_MARKET_POLICY_REF_PREFIX,
@@ -275,6 +276,63 @@ def test_preparation_uses_formal_existing_policies_and_publishes_exact_release_i
     )
 
 
+def test_dei_only_classification_flows_through_market_crosswalks_and_saved_evidence(
+    tmp_path,
+):
+    from fundamental_service.issuer_classification import (
+        ORIGINAL_CLASSIFICATION_PROVIDER,
+    )
+    from fundamental_service.data_releases import ArtifactRefV1
+    from test_original_jurisdiction import occurrence, source
+
+    f = fixture(tmp_path)
+    original = sec_submission(state=None)
+    digest = f.content.put(original.content, media_type="text/plain")
+    f.snapshot = _changed(
+        f.snapshot,
+        source_records=(
+            f.snapshot.source_records[0].model_copy(update={"content_hash": digest}),
+        ),
+    )
+    payload = f.request.model_dump()
+    payload.update(
+        classification_provider_id=ORIGINAL_CLASSIFICATION_PROVIDER,
+        original_validation=ArtifactRefV1(
+            artifact_id="original-validation:synthetic-consumer-input",
+            content_hash="e" * 64,
+            media_type="application/json",
+            role="sec-original-validation-v1",
+        ),
+    )
+    f.request = IssuerMarketPreparationRequestV1.model_validate(payload)
+    f.preparation = IssuerMarketPreparation(
+        classification_provider=SecSubmissionClassificationProvider(),
+        classification_sources=SimpleNamespace(
+            retained_sources=lambda request, snapshot: IssuerClassificationSources(
+                (original,), source(occurrence())
+            )
+        ),
+        country_provider=SecStateCountryCrosswalk(),
+        industry_provider=SecSicDamodaranIndustryCrosswalk(),
+        artifacts=f.artifacts,
+    )
+    result, publication = execute(f)
+    assert result.classification.protocol == "issuer-classification-v2"
+    assert result.classification.status == "matched"
+    assert result.country_mapping.target_country_code == "US"
+    assert result.country_mapping.source_code == "DE"
+    assert result.industry_mapping.status == "mapped"
+    assert result.market.decision.status == "approved"
+    assert (
+        IssuerMarketPreparationEvidenceV1.model_validate_json(
+            f.artifacts.read(publication.artifact.artifact_id)
+        )
+        == result
+    )
+    repeated, publication2 = execute(f)
+    assert repeated == result and not publication2.wrote
+
+
 def test_repeat_reopen_and_concurrent_reorders_reuse_every_artifact_unchanged(tmp_path):
     f = fixture(tmp_path)
     first, publication = execute(f)
@@ -372,7 +430,9 @@ def test_alternate_classification_format_is_injected_without_changing_assembly(
     f.preparation = IssuerMarketPreparation(
         classification_provider=provider,
         classification_sources=SimpleNamespace(
-            retained_sources=lambda request, snapshot: (original,)
+            retained_sources=lambda request, snapshot: IssuerClassificationSources(
+                (original,)
+            )
         ),
         country_provider=SecStateCountryCrosswalk(),
         industry_provider=SecSicDamodaranIndustryCrosswalk(),
@@ -586,7 +646,9 @@ def test_prepared_market_proposal_cannot_bypass_exact_release_binding(
     stage = IssuerMarketPreparation(
         classification_provider=SecSubmissionClassificationProvider(),
         classification_sources=SimpleNamespace(
-            retained_sources=lambda request, snapshot: (original,)
+            retained_sources=lambda request, snapshot: IssuerClassificationSources(
+                (original,)
+            )
         ),
         country_provider=SecStateCountryCrosswalk(),
         industry_provider=SecSicDamodaranIndustryCrosswalk(),
@@ -692,7 +754,9 @@ def test_automatic_release_reuse_requires_the_exact_prepared_market_request(
     stage = IssuerMarketPreparation(
         classification_provider=SecSubmissionClassificationProvider(),
         classification_sources=SimpleNamespace(
-            retained_sources=lambda request, snapshot: (original,)
+            retained_sources=lambda request, snapshot: IssuerClassificationSources(
+                (original,)
+            )
         ),
         country_provider=SecStateCountryCrosswalk(),
         industry_provider=SecSicDamodaranIndustryCrosswalk(),

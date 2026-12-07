@@ -10,10 +10,17 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Final, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    TypeAdapter,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from .classification_crosswalk import IndustryCrosswalkEvidenceV1
-from .issuer_classification import IssuerClassificationEvidenceV1
+from .issuer_classification import IssuerClassificationEvidence
 from .issuer_country_crosswalk import IssuerCountryCrosswalkEvidenceV1
 from .market_reference import ReferenceMetric
 from .market_reference_selection import (
@@ -125,7 +132,7 @@ class IssuerMarketReferencePlanDecisionV1(BaseModel):
 
 
 def build_issuer_market_reference_plan(
-    classification: IssuerClassificationEvidenceV1,
+    classification: IssuerClassificationEvidence,
     *,
     country_mapping: IssuerCountryCrosswalkEvidenceV1,
     industry_mapping: IndustryCrosswalkEvidenceV1,
@@ -135,7 +142,7 @@ def build_issuer_market_reference_plan(
 ) -> IssuerMarketReferencePlanDecisionV1:
     """Join exact SEC classifications to reference subjects without guessing."""
 
-    classification = IssuerClassificationEvidenceV1.model_validate_json(
+    classification = TypeAdapter(IssuerClassificationEvidence).validate_json(
         classification.model_dump_json()
     )
     country_mapping = IssuerCountryCrosswalkEvidenceV1.model_validate_json(

@@ -22,7 +22,10 @@ from .classification_crosswalk import (
 from .contracts import InitialModelId, SourceSnapshotV1, StrictModel
 from .data_releases import ArtifactRefV1
 from .issuer_classification import (
-    IssuerClassificationEvidenceV1,
+    IssuerClassificationEvidence,
+    IssuerClassificationSources,
+    ORIGINAL_CLASSIFICATION_PROVIDER,
+    classify_original_jurisdiction,
     IssuerClassificationProviderPort,
     IssuerClassificationRequestV1,
     reproduce_issuer_classification,
@@ -43,7 +46,6 @@ from .replay import ArtifactPublicationV1
 from .serialization import sha256_digest
 from .snapshots import SnapshotError
 from .source_admission import SourceAdmissionV1
-from .source_evidence import RetainedSourceV1
 from .terminal_growth_evidence import TERMINAL_GROWTH_PLAN_ROLE
 
 
@@ -62,6 +64,9 @@ class IssuerMarketPreparationRequestV1(StrictModel):
     source_revision: str = Field(pattern=r"^[0-9a-f]{40}$")
     classification_provider_id: str = Field(min_length=1)
     classification_request: IssuerClassificationRequestV1
+    original_validation: ArtifactRefV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     country_policy: CountryCrosswalkPolicyV1
     industry_policy: ClassificationCrosswalkPolicyV1
     reference_policy: IssuerMarketReferencePlanPolicyV1
@@ -72,6 +77,18 @@ class IssuerMarketPreparationRequestV1(StrictModel):
 
     @model_validator(mode="after")
     def same_context(self) -> IssuerMarketPreparationRequestV1:
+        if (
+            (self.classification_provider_id == ORIGINAL_CLASSIFICATION_PROVIDER)
+            != (self.original_validation is not None)
+            or self.original_validation is not None
+            and (
+                self.original_validation.role != "sec-original-validation-v1"
+                or self.original_validation.media_type != "application/json"
+            )
+        ):
+            raise ValueError(
+                "original DEI classification requires its validation reference"
+            )
         terminal = self.market_policy.terminal_growth_plan
         if (
             terminal.issuer_id != self.classification_request.issuer_id
@@ -107,6 +124,11 @@ class IssuerMarketPreparationRequestV1(StrictModel):
                 "source_revision": self.source_revision,
                 "classification_request": classification,
                 "classification_provider_id": self.classification_provider_id,
+                **(
+                    {"original_validation": self.original_validation}
+                    if self.original_validation is not None
+                    else {}
+                ),
                 "country_policy": self.country_policy,
                 "industry_policy": self.industry_policy,
                 "reference_policy": self.reference_policy,
@@ -145,8 +167,8 @@ class IssuerMarketPreparationRequestV1(StrictModel):
 
 class IssuerClassificationSnapshotSourcePort(Protocol):
     def retained_sources(
-        self, request: IssuerClassificationRequestV1, snapshot: SourceSnapshotV1
-    ) -> tuple[RetainedSourceV1, ...]: ...
+        self, request: IssuerMarketPreparationRequestV1, snapshot: SourceSnapshotV1
+    ) -> IssuerClassificationSources: ...
 
 
 class IssuerMarketPreparationEvidenceV1(StrictModel):
@@ -156,7 +178,7 @@ class IssuerMarketPreparationEvidenceV1(StrictModel):
     snapshot_manifest_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     source_issue_codes: tuple[str, ...]
     admissions: tuple[SourceAdmissionV1, ...]
-    classification: IssuerClassificationEvidenceV1
+    classification: IssuerClassificationEvidence
     country_mapping: IssuerCountryCrosswalkEvidenceV1
     industry_mapping: IndustryCrosswalkEvidenceV1
     market: AutomaticMarketPolicyEvidenceV1
@@ -277,13 +299,13 @@ class IssuerMarketPreparation:
             request.model_dump_json()
         )
         snapshot = SourceSnapshotV1.model_validate_json(snapshot.model_dump_json())
-        if (
-            request.classification_provider_id
-            != self._classification_provider.provider_id
-        ):
+        if request.classification_provider_id not in {
+            self._classification_provider.provider_id,
+            ORIGINAL_CLASSIFICATION_PROVIDER,
+        }:
             raise ValueError("issuer market classification provider is not configured")
         source_issues: set[str] = set()
-        sources: tuple[RetainedSourceV1, ...] = ()
+        sources = IssuerClassificationSources(())
         if (
             snapshot.identity.issuer_id != request.classification_request.issuer_id
             or snapshot.valuation_timestamp
@@ -294,17 +316,26 @@ class IssuerMarketPreparation:
         else:
             try:
                 sources = self._classification_sources.retained_sources(
-                    request.classification_request, snapshot
+                    request, snapshot
                 )
             except SnapshotError as error:
                 if error.retryable:
                     raise
                 source_issues.add(error.code)
-        classification = reproduce_issuer_classification(
+        header = reproduce_issuer_classification(
             self._classification_provider,
             request=request.classification_request,
-            sources=sources,
+            sources=sources.submissions,
         )
+        classification: IssuerClassificationEvidence = header
+        if request.classification_provider_id == ORIGINAL_CLASSIFICATION_PROVIDER:
+            classification = classify_original_jurisdiction(
+                header=header,
+                source=sources.jurisdiction,
+                source_issue_codes=tuple(
+                    sorted(set(sources.issue_codes) | source_issues)
+                ),
+            )
         country = apply_country_crosswalk(
             classification,
             policy=request.country_policy,

@@ -6,9 +6,9 @@ import re
 from datetime import date, datetime
 from typing import Literal, Protocol
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import TypeAdapter, BaseModel, ConfigDict, Field, model_validator
 
-from .issuer_classification import IssuerClassificationEvidenceV1
+from .issuer_classification import IssuerClassificationEvidence
 from .serialization import sha256_digest
 from .snapshots import SnapshotError
 
@@ -138,14 +138,14 @@ class IndustryCrosswalkEvidenceV1(CrosswalkModel):
 
 
 def apply_industry_crosswalk(
-    classification: IssuerClassificationEvidenceV1,
+    classification: IssuerClassificationEvidence,
     *,
     policy: ClassificationCrosswalkPolicyV1,
     provider: ClassificationCrosswalkProviderPort,
     expected: IndustryCrosswalkEvidenceV1 | None = None,
 ) -> IndustryCrosswalkEvidenceV1:
     """Apply one pinned crosswalk and preserve source, mapping and refusal evidence."""
-    classification = IssuerClassificationEvidenceV1.model_validate_json(
+    classification = TypeAdapter(IssuerClassificationEvidence).validate_json(
         classification.model_dump_json()
     )
     policy = ClassificationCrosswalkPolicyV1.model_validate_json(
