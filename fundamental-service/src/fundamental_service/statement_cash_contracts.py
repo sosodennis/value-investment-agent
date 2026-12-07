@@ -356,7 +356,9 @@ def _validate_cash_proof_body(
         raise ValueError("STATEMENT_CASH_PROOF_NOT_AVAILABLE_AT_CUTOFF")
     if not 300 <= (source.period_end - source.period_start).days <= 380:
         raise ValueError("STATEMENT_CASH_PROOF_PERIOD_INVALID")
-    rows_by_id = {row.row_id: row for row in rows}
+    rows_by_id: dict[str, StatementCashRowDecisionV1] = {
+        row.row_id: row for row in rows
+    }
     for row in rows:
         values = set()
         meanings = set()
@@ -684,11 +686,11 @@ def _validate_cash_member_placements(proof: StatementCashProvedV2) -> None:
     selected_bindings: dict[Digest, list[StatementCashOccurrenceBindingV2]] = {}
     placement_members: list[str] = []
     for placement in proof.placements:
-        member = members.get(placement.member_digest)
-        if member is None:
+        placement_member = members.get(placement.member_digest)
+        if placement_member is None:
             raise ValueError("STATEMENT_CASH_PLACEMENT_MEMBER_MISSING")
         if (
-            placement.row_digest not in member.covered_row_digests
+            placement.row_digest not in placement_member.covered_row_digests
             or (placement.member_digest, placement.row_index, placement.row_path)
             in seen_rows
         ):
@@ -702,12 +704,12 @@ def _validate_cash_member_placements(proof: StatementCashProvedV2) -> None:
         for binding in placement.occurrence_bindings:
             if binding.structure_ordinal in seen_structure_ordinals:
                 raise ValueError("STATEMENT_CASH_OCCURRENCE_ORDINAL_DUPLICATE")
-            if binding.structure_ordinal not in member.occurrence_ordinals:
+            if binding.structure_ordinal not in placement_member.occurrence_ordinals:
                 raise ValueError("STATEMENT_CASH_OCCURRENCE_OUTSIDE_MEMBER")
             seen_structure_ordinals.add(binding.structure_ordinal)
             cell = binding.source_cell
             if (
-                binding.member_digest != member.member_digest
+                binding.member_digest != placement_member.member_digest
                 or (
                     cell.document_name,
                     cell.document_hash,
@@ -715,15 +717,15 @@ def _validate_cash_member_placements(proof: StatementCashProvedV2) -> None:
                     cell.row_path,
                 )
                 != (
-                    member.document_name,
-                    member.document_hash,
-                    member.table_path,
+                    placement_member.document_name,
+                    placement_member.document_hash,
+                    placement_member.table_path,
                     placement.row_path,
                 )
                 or binding.observation_digest is not None
-                and not member.amount_column
+                and not placement_member.amount_column
                 <= binding.source_column
-                < member.amount_column_end
+                < placement_member.amount_column_end
                 or binding.fact_digest != binding.observation_digest
                 and binding.observation_digest is not None
             ):

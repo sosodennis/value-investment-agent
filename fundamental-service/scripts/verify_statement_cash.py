@@ -271,11 +271,14 @@ def _table_key(source: dict) -> tuple[str, str, str | None]:
     return source["document_name"], source["document_hash"], source["table_path"]
 
 
-def _source_location(occurrence: dict) -> tuple[str | None, int | None, int | None]:
+SourceLocation = tuple[str | None, int | None, int | None]
+
+
+def _source_location(occurrence: dict) -> SourceLocation:
     return occurrence["element_id"], occurrence["table_index"], occurrence["row_index"]
 
 
-def _expected_locations(witness: dict) -> Counter:
+def _expected_locations(witness: dict) -> Counter[SourceLocation]:
     records = witness.get("source_occurrences", ())
     locations = Counter(
         (item["element_id"], item["table_index"], item["row_index"]) for item in records
@@ -288,7 +291,7 @@ def _expected_locations(witness: dict) -> Counter:
 
 
 def _compare_placement_paths(proof: dict, structure: dict) -> None:
-    children = defaultdict(dict)
+    children: dict[tuple[str, str], dict[Decimal, str]] = defaultdict(dict)
     edges = {}
     root = proof["source"]["taxonomy_namespace"], "us-gaap:StatementOfCashFlowsAbstract"
     for edge in structure["relationships"]:
@@ -312,9 +315,11 @@ def _compare_placement_paths(proof: dict, structure: dict) -> None:
         children[parent][order] = edge_digest
         edges[edge_digest] = edge
     seen_paths = defaultdict(set)
-    order_paths = []
+    order_paths: list[tuple[Decimal, ...]] = []
     for placement in proof["placements"]:
-        node, path, orders = root, (), []
+        node = root
+        path: tuple[str, ...] = ()
+        orders: list[Decimal] = []
         nodes = {node}
         for edge_digest in placement["presentation_edge_digests"]:
             edge = edges.get(edge_digest)
@@ -365,7 +370,8 @@ def compare_continuation_source(
     surface = structure.get("surface_evidence") if structure else None
     source = proof["source"]
     if (
-        surface is None
+        structure is None
+        or surface is None
         or report.statement_structure is None
         or report.statement_structure.surface_evidence is None
         or report.source_content_hash != expected["parser_input_hash"]
@@ -448,7 +454,7 @@ def compare_continuation_source(
             raise ValueError("cash continuation annual column differs from its header")
 
     rows = {(*_table_key(row), row["row_path"]): row for row in surface["rows"]}
-    selected_locations = defaultdict(Counter)
+    selected_locations: dict[str, Counter[SourceLocation]] = defaultdict(Counter)
     selected_observations = {}
     period_start = source["period_start"]
     period_end = source["period_end"]
@@ -602,7 +608,7 @@ def compare_continuation_source(
                 if not occurrence["hidden"]
                 and occurrence["fact_digest"] == observation_digest
             ]
-            locations = Counter()
+            locations: Counter[SourceLocation] = Counter()
             for witness in observation["source_cells"]:
                 cell = source_cell(witness)
                 matches = [
