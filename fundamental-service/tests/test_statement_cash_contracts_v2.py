@@ -222,7 +222,7 @@ def _v2_proof(tmp_path: Path) -> StatementCashProvedV2:
 
 
 def test_v1_cash_evidence_round_trips_and_rejects_v2_fields(tmp_path):
-    from shared.artifacts.statement_cash_contracts import (
+    from src.shared.artifacts.statement_cash_contracts import (
         StatementCashEvidence as CoreStatementCashEvidence,
         is_cash_proved as core_is_cash_proved,
     )
@@ -288,7 +288,7 @@ def test_v1_cash_evidence_round_trips_and_rejects_v2_fields(tmp_path):
 
 
 def test_v2_cash_evidence_round_trips_through_service_and_core(tmp_path):
-    from shared.artifacts.statement_cash_contracts import (
+    from src.shared.artifacts.statement_cash_contracts import (
         StatementCashEvidence as CoreStatementCashEvidence,
         is_cash_proved as core_is_cash_proved,
         statement_cash_member_digest as core_member_digest,
