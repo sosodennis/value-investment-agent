@@ -36,14 +36,14 @@ _CASH_ANCHORS = frozenset(
 _NON_PRIMARY_ROLE = re.compile(
     r"\b(parent|separate|standalone|unconsolidated)\b|"
     r"\b(company|registrant)[ -]only\b|"
-    r"\b(detail|parenthetical|schedule|note)\b",
+    r"\b(details?|parenthetical|schedules?|notes?|segments?)\b",
 )
 _CASH_TITLE = re.compile(
     r"\bconsolidated\s+statements?\s+of\s+cash\s+flows\b", re.IGNORECASE
 )
 _CASH_ROLE_QUALIFIER = re.compile(
     r"\b(parent|separate|standalone|unconsolidated|company\s+only|"
-    r"registrant\s+only|note|segment|schedule|supplemental|detail)\b",
+    r"registrant\s+only|notes?|segments?|schedules?|supplemental|details?)\b",
     re.IGNORECASE,
 )
 _UNIT = re.compile(r"\bin\s+(millions?|thousands?|billions?|dollars?)\b", re.IGNORECASE)

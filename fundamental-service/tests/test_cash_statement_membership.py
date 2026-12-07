@@ -599,19 +599,95 @@ def test_selector_counts_title_bearing_unmapped_current_monetary_table(tmp_path)
     )
 
 
-def test_selector_refuses_title_claim_qualified_as_segment_or_note(tmp_path):
+@pytest.mark.parametrize(
+    "qualifier", ("Segment Note", "Notes", "Segments", "Schedules", "Details")
+)
+def test_selector_refuses_title_claim_qualified_as_segment_or_note(tmp_path, qualifier):
     original = continued_cash_original(tmp_path, split_at=2)
     original = _change_member_header(
         original,
         table_path="/html/body/table[3]",
         old_text="CONSOLIDATED STATEMENTS OF CASH FLOWS",
-        new_text="Segment Note - CONSOLIDATED STATEMENTS OF CASH FLOWS",
+        new_text=qualifier + " - CONSOLIDATED STATEMENTS OF CASH FLOWS",
     )
 
     result = _selection(original)
 
     assert isinstance(result, CashContinuationRefusal)
     assert "STATEMENT_CASH_MEMBER_ROLE_QUALIFIER_CONFLICT" in result.issue_codes
+
+
+@pytest.mark.parametrize("qualifier", ("Notes", "Segments", "Parent company"))
+def test_primary_owner_refuses_qualifier_in_separate_member_header(tmp_path, qualifier):
+    from fundamental_service.primary_statement_scope import (
+        select_primary_statement_scope,
+    )
+
+    original = continued_cash_original(tmp_path, split_at=2)
+    original = _change_member_header(
+        original,
+        table_path="/html/body/table[3]",
+        old_text="Example Co",
+        new_text="Example Co " + qualifier,
+    )
+    selected = select_primary_statement_scope(
+        original, cash_relations=True, cash_policy="source-primary-cash-relations-v2"
+    )
+    assert selected.row("financing_cash_flow").category == "unsupported"
+    proof = selected.cash_evidence[0]
+    assert proof.status == "refused"
+    assert "STATEMENT_CASH_MEMBER_ROLE_QUALIFIER_CONFLICT" in proof.issue_codes
+
+
+@pytest.mark.parametrize(
+    "qualifier",
+    (
+        "Note",
+        "Notes",
+        "Detail",
+        "Details",
+        "Schedule",
+        "Schedules",
+        "Segment",
+        "Segments",
+    ),
+)
+@pytest.mark.parametrize("split_at", (2, 5))
+def test_primary_owner_cannot_fall_back_to_a_qualified_cash_role(
+    tmp_path, qualifier, split_at
+):
+    from fundamental_service.primary_statement_scope import (
+        select_primary_statement_scope,
+    )
+    from test_statement_cash import ROLE
+
+    original = continued_cash_original(tmp_path, split_at=split_at)
+    structure = original.report.statement_structure
+    assert structure is not None
+    roles = tuple(
+        role.model_copy(
+            update={
+                "definitions": (qualifier + " - Consolidated Statements of Cash Flows",)
+            }
+        )
+        if role.role_uri == ROLE
+        else role
+        for role in structure.roles
+    )
+    original = original.model_copy(
+        update={
+            "report": original.report.model_copy(
+                update={
+                    "statement_structure": structure.model_copy(update={"roles": roles})
+                }
+            )
+        }
+    )
+    selected = select_primary_statement_scope(
+        original, cash_relations=True, cash_policy="source-primary-cash-relations-v2"
+    )
+    assert all(selected.row(row_id).category == "unsupported" for row_id in CASH_ROWS)
+    assert selected.cash_evidence[0].status == "refused"
 
 
 def test_selector_censuses_title_claim_with_missing_local_occurrence(tmp_path):
