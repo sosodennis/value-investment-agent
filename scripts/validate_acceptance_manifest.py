@@ -24,6 +24,29 @@ ANNUAL_ADMISSION_PROFILE = "automatic-annual-admission-v1"
 EQUITY_RECONCILIATION_PROFILE = "statement-equity-reconciliation-v1"
 CASH_RECONCILIATION_PROFILE = "statement-cash-reconciliation-v1"
 DIRECT_REVENUE_PROFILE = "statement-direct-revenue-v1"
+ORIGINAL_JURISDICTION_PROFILE = "same-original-jurisdiction-v1"
+ORIGINAL_JURISDICTION_CHECKS = {
+    "original_refusal",
+    "source_oracle",
+    "installed_classification",
+    "header_and_non_gm_controls",
+    "scope_conflict_and_transform_refusals",
+    "source_tamper",
+    "consumer_contracts",
+    "deterministic_repeat",
+    "historical_replay",
+    "immutable_read",
+    "required_input_comparator",
+    "source_identity",
+    "architecture",
+    "ruff",
+    "format",
+    "types",
+    "diff",
+    "full_service_suite",
+    "service_acceptance",
+    "review",
+}
 DIRECT_REVENUE_CHECKS = {
     "original_revenue_refusal",
     "original_decimal_oracle",
@@ -474,7 +497,7 @@ def validate_manifest(
 ) -> list[str]:
     errors: list[str] = []
     service_only = manifest.get("schema_version") == 2
-    if manifest.get("issue") in (602, 612, 613, 622) and not service_only:
+    if manifest.get("issue") in (602, 612, 613, 621, 622) and not service_only:
         errors.append(
             f"issue {manifest.get('issue')} requires acceptance schema_version=2"
         )
@@ -489,6 +512,7 @@ def validate_manifest(
         612: CASH_RECONCILIATION_PROFILE,
         613: EQUITY_RECONCILIATION_PROFILE,
         622: DIRECT_REVENUE_PROFILE,
+        621: ORIGINAL_JURISDICTION_PROFILE,
     }.get(
         profile_issue if isinstance(profile_issue, int) else 0,
         VALUATION_FLOW_PROFILE,
@@ -501,9 +525,13 @@ def validate_manifest(
         errors.append(
             "cash source-producing acceptance requires sec_identity_required=true"
         )
-    if profile_issue == 622 and manifest.get("sec_identity_required") is not True:
+    if (
+        profile_issue in (621, 622)
+        and manifest.get("sec_identity_required") is not True
+    ):
         errors.append(
-            "direct revenue source-producing acceptance requires sec_identity_required=true"
+            ("same-original jurisdiction" if profile_issue == 621 else "direct revenue")
+            + " source-producing acceptance requires sec_identity_required=true"
         )
     if not service_only and "acceptance_scope" in manifest:
         errors.append("schema_version 1 retains the app and browser acceptance scope")
@@ -634,6 +662,10 @@ def validate_manifest(
             DIRECT_REVENUE_PROFILE: (
                 "statement direct revenue",
                 DIRECT_REVENUE_CHECKS,
+            ),
+            ORIGINAL_JURISDICTION_PROFILE: (
+                "same-original jurisdiction",
+                ORIGINAL_JURISDICTION_CHECKS,
             ),
             VALUATION_FLOW_PROFILE: (
                 "persistent valuation flow",
