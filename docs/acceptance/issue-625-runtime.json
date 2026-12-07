@@ -12,7 +12,7 @@
   "issue": 625,
   "status": "WIP",
   "branch": "codex/issue-625-provider-baseline",
-  "commit": "92043fee3c97cd72d3efd4a283044bc25c8a03c3",
+  "commit": "378326db84f7a5859fefa2ab6a2edc050db7670f",
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-625-provider-baseline/value-investment-agent",
     "fundamental": {
