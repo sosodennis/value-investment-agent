@@ -447,3 +447,83 @@ def test_actual_publication_comparator_controls(tmp_path):
                 tmp_path / "swapped-case-report.json",
                 allow_incomplete=True,
             )
+
+
+def test_actual_refusal_requires_the_reviewed_container_and_artifact_set(tmp_path):
+    selection_name = os.getenv("PROVIDER_BASELINE_REFUSAL_SELECTION")
+    review_name = os.getenv("PROVIDER_BASELINE_REVIEW_INDEX")
+    if selection_name is None or review_name is None:
+        pytest.skip("requires an independently reviewed actual refusal selection")
+    root = Path(__file__).parent / "fixtures/provider-baseline"
+    cohort_path, oracle_path = root / "issue625-cohort.json", root / "oracle/index.json"
+    source_selection = json.loads(Path(selection_name).read_bytes())
+    refusal = next(
+        item for item in source_selection["cases"] if "failure_audit" in item
+    )
+    original = {"cohort_sha256": source_selection["cohort_sha256"], "cases": [refusal]}
+    review = next(
+        item
+        for item in json.loads(Path(review_name).read_bytes())
+        if item["case_id"] == refusal["case_id"]
+    )
+    selected = tmp_path / "positive-selection.json"
+    selected.write_text(json.dumps(original))
+    review_path = tmp_path / "review.json"
+    review_path.write_text(json.dumps([review]))
+    assert (
+        verify(
+            cohort_path,
+            oracle_path,
+            selected,
+            tmp_path / "positive.json",
+            review_path=review_path,
+            allow_incomplete=True,
+        )
+        is False
+    )
+    for mutation in ("container", "empty", "omitted", "duplicate", "payload", "review"):
+        directory = tmp_path / mutation
+        directory.mkdir()
+        candidate = json.loads(json.dumps(original))
+        assigned = candidate["cases"][0]
+        execution_path = Path(assigned["failure_audit"])
+        copied = directory / execution_path.name
+        shutil.copytree(execution_path, copied)
+        shutil.copy2(execution_path.parent / "request.json", directory / "request.json")
+        assigned["failure_audit"] = str(copied)
+        receipt_path = copied / "receipt.json"
+        receipt = json.loads(receipt_path.read_bytes())
+        evidence = json.loads((copied / "stdout").read_bytes())
+        changed_review = dict(review)
+        if mutation == "container":
+            receipt["command"][receipt["command"].index("python") - 1] = (
+                "other-container"
+            )
+        elif mutation == "review":
+            changed_review["failure_audit_execution_id"] = "other-execution"
+        else:
+            if mutation == "empty":
+                evidence["artifacts"] = []
+            elif mutation == "omitted":
+                evidence["artifacts"].pop()
+            elif mutation == "duplicate":
+                evidence["artifacts"].append(evidence["artifacts"][0])
+            else:
+                evidence["artifacts"][0]["payload"] = {"changed": True}
+            (copied / "stdout").write_text(json.dumps(evidence))
+            receipt["stdout_sha256"] = digest((copied / "stdout").read_bytes())
+            changed_review["failure_audit_stdout_sha256"] = receipt["stdout_sha256"]
+        receipt_path.write_text(json.dumps(receipt))
+        target = directory / "selection.json"
+        target.write_text(json.dumps(candidate))
+        changed_review_path = directory / "review.json"
+        changed_review_path.write_text(json.dumps([changed_review]))
+        with pytest.raises(ValueError):
+            verify(
+                cohort_path,
+                oracle_path,
+                target,
+                directory / "report.json",
+                review_path=changed_review_path,
+                allow_incomplete=True,
+            )

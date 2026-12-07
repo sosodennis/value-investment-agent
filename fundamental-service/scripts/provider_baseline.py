@@ -176,6 +176,8 @@ class CaseReview(Record):
     evidence_path: Path
     evidence_sha256: str
     reason: str
+    failure_audit_execution_id: str | None = None
+    failure_audit_stdout_sha256: str | None = None
 
 
 def reviewed_outcome(
@@ -1442,11 +1444,41 @@ def verify(
                     or failed_audit.config_sha256 != receipt.config_sha256
                     or failed_audit.database != receipt.database
                     or failed_audit.data_root != receipt.data_root
+                    or failed_audit.command[: failed_audit.command.index("python")]
+                    != receipt.command[: receipt.command.index("python")]
                 ):
                     raise ValueError(
                         "failure audit differs from actual failed cold execution"
                     )
                 evidence = json.loads(failed_raw)
+                request_file = Path(entry["failure_audit"]).parent / "request.json"
+                request = json.loads(request_file.read_bytes())
+                if (
+                    evidence["case"] != request["case"]
+                    or Counter(item["artifact_id"] for item in evidence["artifacts"])
+                    != Counter(request["artifact_ids"])
+                    or not evidence["artifacts"]
+                    or any(
+                        digest(canonical(item["payload"]))
+                        != item["record"]["content_hash"]
+                        for item in evidence["artifacts"]
+                    )
+                ):
+                    raise ValueError(
+                        "failure audit lacks the exact requested retained artifact set"
+                    )
+                if (
+                    review is not None
+                    and review.outcome == "correct_refusal"
+                    and (
+                        review.failure_audit_execution_id != failed_audit.execution_id
+                        or review.failure_audit_stdout_sha256
+                        != failed_audit.stdout_sha256
+                    )
+                ):
+                    raise ValueError(
+                        "correct refusal review did not inspect this actual failure audit output"
+                    )
                 if (
                     evidence["case"]["case_id"] != case.case_id
                     or evidence["case"]["accession_number"] != case.accession_number
