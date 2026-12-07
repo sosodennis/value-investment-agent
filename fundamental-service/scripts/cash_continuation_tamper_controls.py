@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import hashlib
+import shutil
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -446,6 +447,11 @@ async def run(
 
 
 def main() -> None:
+    installed = shutil.which("fundamental-prepare-statements")
+    if installed is None:
+        raise ValueError("installed annual console script is absent")
+    sys.path[0] = str(Path(installed).parent)
+    sys.path.insert(0, "/app")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--publication", type=Path, required=True)
     parser.add_argument("--evidence-dir", type=Path, required=True)

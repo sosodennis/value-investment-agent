@@ -26,6 +26,7 @@ from provider_baseline import (
     invoke,
     publication,
     reviewed_outcome,
+    verify_failure_audit,
     verify_repeat_and_saved_read,
     write_json,
 )
@@ -45,6 +46,7 @@ class CaseSelection(Record):
     audit_execution: Path | None = None
     audit: Path | None = None
     audit_sha256: str | None = None
+    failure_audit: Path | None = None
 
     def phase_path(self, phase: ContinuationPhase) -> Path | None:
         if phase == "repeat":
@@ -398,12 +400,6 @@ def verify(
         }
         results.append(result)
         review = reviewed_outcome(cold, reviews)
-        if cold.exit_code:
-            result.update(
-                reason="installed_cold_command_failed", outcome="system_failure"
-            )
-            continue
-        response = publication(raw, cold, case, cohort)
         oracle_entry = next(
             item for item in index["cases"] if item["case_id"] == case.case_id
         )
@@ -412,6 +408,41 @@ def verify(
         if digest(oracle_raw) != oracle_entry["sha256"]:
             raise ValueError("independent source oracle bytes changed")
         oracle = json.loads(oracle_raw)
+        if (
+            oracle["case_id"] != case.case_id
+            or oracle["cik"] != case.cik
+            or oracle["accession_number"] != case.accession_number
+            or oracle["source"]["sha256"] != case.metadata_original_sha256
+        ):
+            raise ValueError("independent source oracle belongs to another original")
+        if cold.exit_code:
+            result.update(
+                reason="installed_cold_command_failed",
+                outcome="system_failure",
+                independent_source_oracle_sha256=oracle_entry["sha256"],
+                independent_source_comparison="not_run",
+                cash_membership="not_run",
+                relation_comparison="not_run",
+                repeat="not_run",
+                saved_read="not_run",
+            )
+            result.update(
+                verify_failure_audit(
+                    entry.model_dump(mode="json", exclude_none=True),
+                    cold,
+                    case=case,
+                    cohort_sha256=cohort_sha256,
+                    review=review,
+                )
+            )
+            if review is not None:
+                result.update(
+                    outcome=review.outcome,
+                    stage=review.stage,
+                    independent_review=review.model_dump(mode="json"),
+                )
+            continue
+        response = publication(raw, cold, case, cohort)
         rows = compare_rows(response, oracle, case, cohort)
         if entry.audit_execution is None or entry.audit is None:
             raise ValueError("published case is missing its source-owner audit")
@@ -498,7 +529,7 @@ def verify(
         Path(value).name
         for entry in selection.cases
         for key, value in entry.model_dump(mode="json", exclude_none=True).items()
-        if key in {"cold", "repeat", "saved_read", "audit_execution"}
+        if key in {"cold", "repeat", "saved_read", "audit_execution", "failure_audit"}
     }
     attempts = []
     retained_execution_ids: set[str] = set()

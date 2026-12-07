@@ -1413,6 +1413,90 @@ def compare_relations(
     }
 
 
+def verify_failure_audit(
+    entry: dict,
+    receipt: Receipt,
+    *,
+    case: Case,
+    cohort_sha256: str,
+    review: CaseReview | None,
+) -> dict:
+    """Verify retained owning-stage evidence for an actual failed cold process."""
+    if receipt.exit_code == 0:
+        raise ValueError("failure investigation requires a failed cold execution")
+    result: dict[str, object] = {}
+    if (
+        review is not None
+        and review.outcome == "correct_refusal"
+        and "failure_audit" not in entry
+    ):
+        raise ValueError(
+            "correct refusal requires an actual bound failure investigation"
+        )
+    if "failure_audit" in entry:
+        failed_audit, failed_raw, _ = checked_execution(
+            Path(entry["failure_audit"]),
+            case=case,
+            cohort_sha256=cohort_sha256,
+            phase="failure_audit",
+        )
+        if (
+            failed_audit.exit_code != 0
+            or failed_audit.parent_execution_id != receipt.execution_id
+            or failed_audit.commit != receipt.commit
+            or failed_audit.image_id != receipt.image_id
+            or failed_audit.config_sha256 != receipt.config_sha256
+            or failed_audit.input_sha256 != receipt.input_sha256
+            or failed_audit.observer_sha256 != receipt.observer_sha256
+            or failed_audit.database != receipt.database
+            or failed_audit.data_root != receipt.data_root
+            or failed_audit.command[: failed_audit.command.index("python")]
+            != receipt.command[: receipt.command.index("python")]
+        ):
+            raise ValueError("failure audit differs from actual failed cold execution")
+        evidence = json.loads(failed_raw)
+        request_file = Path(entry["failure_audit"]).parent / "request.json"
+        request = json.loads(request_file.read_bytes())
+        if (
+            evidence["case"] != request["case"]
+            or request["case"] != case.model_dump(mode="json")
+            or len(request["artifact_ids"]) != len(set(request["artifact_ids"]))
+            or Counter(item["artifact_id"] for item in evidence["artifacts"])
+            != Counter(request["artifact_ids"])
+            or not evidence["artifacts"]
+            or any(
+                digest(canonical(item["payload"])) != item["record"]["content_hash"]
+                for item in evidence["artifacts"]
+            )
+        ):
+            raise ValueError(
+                "failure audit lacks the exact requested retained artifact set"
+            )
+        if (
+            review is not None
+            and review.outcome == "correct_refusal"
+            and (
+                review.failure_audit_execution_id != failed_audit.execution_id
+                or review.failure_audit_stdout_sha256 != failed_audit.stdout_sha256
+            )
+        ):
+            raise ValueError(
+                "correct refusal review did not inspect this actual failure audit output"
+            )
+        if (
+            evidence["case"]["case_id"] != case.case_id
+            or evidence["case"]["accession_number"] != case.accession_number
+        ):
+            raise ValueError(
+                "failure evidence is assigned to another required original"
+            )
+        result["failure_audit"] = {
+            "receipt": failed_audit.model_dump(mode="json"),
+            "artifact_ids": [item["artifact_id"] for item in evidence["artifacts"]],
+        }
+    return result
+
+
 def verify_repeat_and_saved_read(
     entry: dict,
     receipt: Receipt,
@@ -1560,77 +1644,15 @@ def verify(
         }
         review = reviewed_outcome(receipt, reviews)
         if receipt.exit_code != 0:
-            if (
-                review is not None
-                and review.outcome == "correct_refusal"
-                and "failure_audit" not in entry
-            ):
-                raise ValueError(
-                    "correct refusal requires an actual bound failure investigation"
-                )
-            if "failure_audit" in entry:
-                failed_audit, failed_raw, _ = checked_execution(
-                    Path(entry["failure_audit"]),
+            result.update(
+                verify_failure_audit(
+                    entry,
+                    receipt,
                     case=case,
                     cohort_sha256=digest(cohort_raw),
-                    phase="failure_audit",
+                    review=review,
                 )
-                if (
-                    failed_audit.exit_code != 0
-                    or failed_audit.parent_execution_id != receipt.execution_id
-                    or failed_audit.commit != receipt.commit
-                    or failed_audit.image_id != receipt.image_id
-                    or failed_audit.config_sha256 != receipt.config_sha256
-                    or failed_audit.database != receipt.database
-                    or failed_audit.data_root != receipt.data_root
-                    or failed_audit.command[: failed_audit.command.index("python")]
-                    != receipt.command[: receipt.command.index("python")]
-                ):
-                    raise ValueError(
-                        "failure audit differs from actual failed cold execution"
-                    )
-                evidence = json.loads(failed_raw)
-                request_file = Path(entry["failure_audit"]).parent / "request.json"
-                request = json.loads(request_file.read_bytes())
-                if (
-                    evidence["case"] != request["case"]
-                    or Counter(item["artifact_id"] for item in evidence["artifacts"])
-                    != Counter(request["artifact_ids"])
-                    or not evidence["artifacts"]
-                    or any(
-                        digest(canonical(item["payload"]))
-                        != item["record"]["content_hash"]
-                        for item in evidence["artifacts"]
-                    )
-                ):
-                    raise ValueError(
-                        "failure audit lacks the exact requested retained artifact set"
-                    )
-                if (
-                    review is not None
-                    and review.outcome == "correct_refusal"
-                    and (
-                        review.failure_audit_execution_id != failed_audit.execution_id
-                        or review.failure_audit_stdout_sha256
-                        != failed_audit.stdout_sha256
-                    )
-                ):
-                    raise ValueError(
-                        "correct refusal review did not inspect this actual failure audit output"
-                    )
-                if (
-                    evidence["case"]["case_id"] != case.case_id
-                    or evidence["case"]["accession_number"] != case.accession_number
-                ):
-                    raise ValueError(
-                        "failure evidence is assigned to another required original"
-                    )
-                result["failure_audit"] = {
-                    "receipt": failed_audit.model_dump(mode="json"),
-                    "artifact_ids": [
-                        item["artifact_id"] for item in evidence["artifacts"]
-                    ],
-                }
+            )
             if raw.strip():
                 try:
                     failed_output = json.loads(raw)
