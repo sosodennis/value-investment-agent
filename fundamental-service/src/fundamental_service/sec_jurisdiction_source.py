@@ -7,6 +7,8 @@ from urllib.parse import urljoin
 
 from .contracts import SecCapturedSourceEvidenceV1, SourceRole
 from .ingestion_mapping import ValidatedOriginalV1
+from .data_releases import DataReleaseError
+from .issuer_release_evidence import verify_original_bytes, verify_original_integrity
 from .issuer_classification import (
     IssuerJurisdictionOccurrenceV1,
     IssuerJurisdictionSourceV1,
@@ -51,6 +53,35 @@ def original_jurisdiction_source(
             "SEC_CLASSIFICATION_DEI_ACTION_MISSING",
             "jurisdiction requires independently retained parser action evidence",
         )
+    byte_hashes = {
+        integrity.raw_content_hash,
+        integrity.archive_hash,
+        integrity.archive_index_hash,
+        integrity.normalized_content_hash,
+        *integrity.parser_content_hashes,
+        *integrity.submission_content_hashes,
+        *(item.raw_content_hash for item in integrity.inline_documents),
+    }
+    contents = {
+        digest: content.get(
+            digest,
+            media_type=(
+                "application/json"
+                if digest == integrity.archive_index_hash
+                or integrity.inline_documents
+                and digest == integrity.parser_input_hash
+                else "application/octet-stream"
+            ),
+        )
+        for digest in byte_hashes
+    }
+    try:
+        verify_original_integrity(
+            original, integrity, parser_version=report.parser_version
+        )
+        verify_original_bytes(integrity, contents)
+    except DataReleaseError as error:
+        raise SnapshotError(error.code, str(error)) from error
     captures = tuple(
         item
         for item in validated.captured_sources
