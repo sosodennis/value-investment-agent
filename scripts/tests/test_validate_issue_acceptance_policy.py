@@ -8,6 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 import validate_issue_acceptance_policy as policy
+from test_validate_acceptance_manifest import _manifest, service_manifest
 from validate_acceptance_manifest import (
     ANNUAL_ADMISSION_CHECKS,
     ANNUAL_ADMISSION_PROFILE,
@@ -15,8 +16,9 @@ from validate_acceptance_manifest import (
     EQUITY_RECONCILIATION_PROFILE,
     ORIGINAL_JURISDICTION_CHECKS,
     ORIGINAL_JURISDICTION_PROFILE,
+    PROVIDER_BASELINE_CHECKS,
+    PROVIDER_BASELINE_PROFILE,
 )
-from test_validate_acceptance_manifest import _manifest, service_manifest
 
 
 def install(monkeypatch, tmp_path, manifest, *, draft=True, body="", issue=602):
@@ -305,6 +307,36 @@ def test_jurisdiction_issue_requires_complete_profile_through_ci_entrypoint(
         broken = {**manifest, **changes}
         install(monkeypatch, tmp_path, broken, issue=621)
         assert policy.main() == 1
+
+
+def test_provider_baseline_cannot_skip_required_gates_through_ci_entrypoint(
+    monkeypatch, tmp_path, capsys
+):
+    install(monkeypatch, tmp_path, None, issue=625)
+    assert policy.main() == 1
+    assert "issue-625-runtime.json" in capsys.readouterr().err
+    manifest = annual_manifest()
+    manifest.update(issue=625, acceptance_profile=PROVIDER_BASELINE_PROFILE)
+    template = manifest["checks"][0]
+    manifest["checks"] = [
+        {**template, "name": name} for name in sorted(PROVIDER_BASELINE_CHECKS)
+    ]
+    install(monkeypatch, tmp_path, manifest, issue=625)
+    assert policy.main() == 0
+    for check in PROVIDER_BASELINE_CHECKS:
+        broken = json.loads(json.dumps(manifest))
+        broken["checks"] = [item for item in broken["checks"] if item["name"] != check]
+        install(monkeypatch, tmp_path, broken, issue=625)
+        assert policy.main() == 1
+    for changes in (
+        {"schema_version": 1},
+        {"acceptance_profile": "automatic-annual-admission-v1"},
+        {"sec_identity_required": False},
+    ):
+        install(monkeypatch, tmp_path, {**manifest, **changes}, issue=625)
+        assert policy.main() == 1
+    install(monkeypatch, tmp_path, manifest, issue=625, draft=False, body="Closes #625")
+    assert policy.main() == 1
 
 
 def test_direct_revenue_issue_requires_manifest_through_actual_ci_route(

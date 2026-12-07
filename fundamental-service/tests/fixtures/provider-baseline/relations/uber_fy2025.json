@@ -1,0 +1,359 @@
+{
+  "schema_version": "issue625.independent-specialized-expectations.v1",
+  "case_id": "uber_fy2025",
+  "cohort_sha256": "2d8a3aeba197efdfb78d9c0ca9e09501d02f869f99a2637b670c8109b19dec10",
+  "source_oracle_sha256": "34bab5f00949039faa80770b590d18b3aa7b2f21884f644c20c7d78ca2f840d5",
+  "cash_scope_template_sha256": null,
+  "financial_expectations_source": "independent_original_decimal_and_namespace_qualified_official_definitions",
+  "cash": {
+    "case_id": "uber_fy2025",
+    "issuer_id": "0001543151",
+    "accession_number": "0001543151-26-000015",
+    "cutoff_at": "2026-03-01T00:00:00Z",
+    "raw_content_hash": "6203efdb35a73e8fe1300a51a1692b61fb62e7fcadd7a5ce6117cde5d8932450",
+    "parser_input_hash": "584f3dbb349e1be9878d89311b624330d9645b961cb8f55f452a679d8eb1f1fe",
+    "original_sec_accepted_at": "2026-02-13T21:08:17.000Z",
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "fields": {
+      "operating_cash_flow": {
+        "status": "reported",
+        "concept_qname": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+        "concept_namespace": "http://fasb.org/us-gaap/2025",
+        "value_usd": "10099000000",
+        "decimals": "-6",
+        "context_id": "c-1",
+        "period_start": "2025-01-01",
+        "period_end": "2025-12-31",
+        "instant": null,
+        "dimensions": [],
+        "unit": "iso4217:USD",
+        "scope": {
+          "kind": "activity",
+          "activity": "operating",
+          "discontinued_operations": "including"
+        }
+      },
+      "investing_cash_flow": {
+        "status": "reported",
+        "concept_qname": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+        "concept_namespace": "http://fasb.org/us-gaap/2025",
+        "value_usd": "-3564000000",
+        "decimals": "-6",
+        "context_id": "c-1",
+        "period_start": "2025-01-01",
+        "period_end": "2025-12-31",
+        "instant": null,
+        "dimensions": [],
+        "unit": "iso4217:USD",
+        "scope": {
+          "kind": "activity",
+          "activity": "investing",
+          "discontinued_operations": "including"
+        }
+      },
+      "financing_cash_flow": {
+        "status": "reported",
+        "concept_qname": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+        "concept_namespace": "http://fasb.org/us-gaap/2025",
+        "value_usd": "-5713000000",
+        "decimals": "-6",
+        "context_id": "c-1",
+        "period_start": "2025-01-01",
+        "period_end": "2025-12-31",
+        "instant": null,
+        "dimensions": [],
+        "unit": "iso4217:USD",
+        "scope": {
+          "kind": "activity",
+          "activity": "financing",
+          "discontinued_operations": "including"
+        }
+      },
+      "effect_of_exchange_rates_on_cash": {
+        "status": "reported",
+        "concept_qname": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+        "concept_namespace": "http://fasb.org/us-gaap/2025",
+        "value_usd": "215000000",
+        "decimals": "-6",
+        "context_id": "c-1",
+        "period_start": "2025-01-01",
+        "period_end": "2025-12-31",
+        "instant": null,
+        "dimensions": [],
+        "unit": "iso4217:USD",
+        "scope": {
+          "kind": "cash_measure",
+          "measure": "exchange_effect",
+          "restricted_cash": "including",
+          "disposal_group": "not_specified",
+          "discontinued_operations": "excluding"
+        }
+      },
+      "net_change_in_cash": {
+        "status": "reported",
+        "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+        "concept_namespace": "http://fasb.org/us-gaap/2025",
+        "value_usd": "1037000000",
+        "decimals": "-6",
+        "context_id": "c-1",
+        "period_start": "2025-01-01",
+        "period_end": "2025-12-31",
+        "instant": null,
+        "dimensions": [],
+        "unit": "iso4217:USD",
+        "scope": {
+          "kind": "cash_measure",
+          "measure": "reported_change",
+          "restricted_cash": "including",
+          "disposal_group": "not_specified",
+          "discontinued_operations": "including"
+        }
+      },
+      "cash_flow_beginning_balance": {
+        "status": "missing",
+        "source_disclosure_status": "reported_numeric",
+        "source_disclosed": true,
+        "admission_status": "unavailable_in_selected_physical_primary_table",
+        "unadmitted_source_value_usd": "8610000000",
+        "unadmitted_source_fact_ids": [
+          "f-475",
+          "f-477"
+        ],
+        "unadmitted_source_table_indices": [
+          37
+        ],
+        "source_absence_claim": false
+      },
+      "cash_flow_ending_balance": {
+        "status": "missing",
+        "source_disclosure_status": "reported_numeric",
+        "source_disclosed": true,
+        "admission_status": "unavailable_in_selected_physical_primary_table",
+        "unadmitted_source_value_usd": "9647000000",
+        "unadmitted_source_fact_ids": [
+          "f-478"
+        ],
+        "unadmitted_source_table_indices": [
+          37
+        ],
+        "source_absence_claim": false
+      }
+    },
+    "checks": {
+      "cash_categories_to_reported_change": {
+        "status": "passed",
+        "kind": "activities_with_fx"
+      },
+      "reported_cash_change": {
+        "status": "unresolved"
+      },
+      "cash_rollforward_with_fx": {
+        "status": "unresolved"
+      },
+      "opening_cash_composition": {
+        "status": "unresolved"
+      },
+      "closing_cash_composition": {
+        "status": "unresolved"
+      }
+    }
+  },
+  "equity": {
+    "case_id": "uber_fy2025",
+    "issuer_id": "0001543151",
+    "accession_number": "0001543151-26-000015",
+    "cutoff_at": "2026-03-01T00:00:00Z",
+    "raw_content_hash": "6203efdb35a73e8fe1300a51a1692b61fb62e7fcadd7a5ce6117cde5d8932450",
+    "parser_input_hash": "584f3dbb349e1be9878d89311b624330d9645b961cb8f55f452a679d8eb1f1fe",
+    "instant": "2025-12-31",
+    "facts": {
+      "assets": {
+        "disclosure_status": "reported_numeric",
+        "concept_qname": "us-gaap:Assets",
+        "concept_namespace": "http://fasb.org/us-gaap/2025",
+        "instant": "2025-12-31",
+        "context_id": "c-5",
+        "unit_measure": "iso4217:USD",
+        "decimals": "-6",
+        "value_usd": "61802000000"
+      },
+      "liabilities": {
+        "disclosure_status": "reported_numeric",
+        "concept_qname": "us-gaap:Liabilities",
+        "concept_namespace": "http://fasb.org/us-gaap/2025",
+        "instant": "2025-12-31",
+        "context_id": "c-5",
+        "unit_measure": "iso4217:USD",
+        "decimals": "-6",
+        "value_usd": "33719000000"
+      },
+      "parent_equity": {
+        "disclosure_status": "reported_numeric",
+        "concept_qname": "us-gaap:StockholdersEquity",
+        "concept_namespace": "http://fasb.org/us-gaap/2025",
+        "instant": "2025-12-31",
+        "context_id": "c-5",
+        "unit_measure": "iso4217:USD",
+        "decimals": "-6",
+        "value_usd": "27041000000"
+      },
+      "permanent_nci": {
+        "disclosure_status": "reported_numeric",
+        "concept_qname": "us-gaap:NonredeemableNoncontrollingInterest",
+        "concept_namespace": "http://fasb.org/us-gaap/2025",
+        "instant": "2025-12-31",
+        "context_id": "c-5",
+        "unit_measure": "iso4217:USD",
+        "decimals": "-6",
+        "value_usd": "877000000"
+      },
+      "temporary_redeemable_nci": {
+        "disclosure_status": "reported_numeric",
+        "concept_qname": "us-gaap:RedeemableNoncontrollingInterestEquityCarryingAmount",
+        "concept_namespace": "http://fasb.org/us-gaap/2025",
+        "instant": "2025-12-31",
+        "context_id": "c-5",
+        "unit_measure": "iso4217:USD",
+        "decimals": "-6",
+        "value_usd": "165000000"
+      },
+      "consolidated_permanent_equity": {
+        "disclosure_status": "reported_numeric",
+        "concept_qname": "us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+        "concept_namespace": "http://fasb.org/us-gaap/2025",
+        "instant": "2025-12-31",
+        "context_id": "c-5",
+        "unit_measure": "iso4217:USD",
+        "decimals": "-6",
+        "value_usd": "27918000000"
+      },
+      "reported_total_liabilities_and_equity": {
+        "disclosure_status": "reported_numeric",
+        "concept_qname": "us-gaap:LiabilitiesAndStockholdersEquity",
+        "concept_namespace": "http://fasb.org/us-gaap/2025",
+        "instant": "2025-12-31",
+        "context_id": "c-5",
+        "unit_measure": "iso4217:USD",
+        "decimals": "-6",
+        "value_usd": "61802000000"
+      }
+    }
+  },
+  "additional_predicates": {
+    "cash_current_proof_status": "proved",
+    "cash_missing_required_rows": [
+      "cash_flow_beginning_balance",
+      "cash_flow_ending_balance"
+    ],
+    "cash_relation_states": {
+      "cash_categories_to_reported_change": {
+        "status": "passed",
+        "kind": "activities_with_fx"
+      },
+      "reported_cash_change": {
+        "status": "unresolved"
+      },
+      "cash_rollforward_with_fx": {
+        "status": "unresolved"
+      },
+      "opening_cash_composition": {
+        "status": "unresolved"
+      },
+      "closing_cash_composition": {
+        "status": "unresolved"
+      }
+    },
+    "source_disclosed_but_unadmitted_cash_rows": {
+      "cash_flow_beginning_balance": {
+        "source_disclosed": true,
+        "source_expected_decimal": "8610000000",
+        "source_fact_ids": [
+          "f-475",
+          "f-477"
+        ],
+        "source_table_indices": [
+          37
+        ],
+        "admitted_physical_primary_table_index": 36,
+        "published_status": "unavailable",
+        "published_missing_status": "missing",
+        "published_issue_codes": [
+          "MAPPING_STATEMENT_ROW_NOT_PRESENTED"
+        ],
+        "filing_wide_absence": false
+      },
+      "cash_flow_ending_balance": {
+        "source_disclosed": true,
+        "source_expected_decimal": "9647000000",
+        "source_fact_ids": [
+          "f-478"
+        ],
+        "source_table_indices": [
+          37
+        ],
+        "admitted_physical_primary_table_index": 36,
+        "published_status": "unavailable",
+        "published_missing_status": "missing",
+        "published_issue_codes": [
+          "MAPPING_STATEMENT_ROW_NOT_PRESENTED"
+        ],
+        "filing_wide_absence": false
+      }
+    },
+    "equity_proof_status": "proved",
+    "parent_equity_definition": "parent-excluding-nci-and-temporary-equity",
+    "equity_component_scope_multiset": [
+      [
+        "liabilities"
+      ],
+      [
+        "parent_permanent"
+      ],
+      [
+        "nci_permanent"
+      ],
+      [
+        "nci_temporary"
+      ]
+    ],
+    "equity_absent_reported_scopes": [
+      "parent_temporary"
+    ],
+    "equity_reported_zero_disclosure_count": 0,
+    "equity_excluded_nil_disclosure_count": 1,
+    "equity_corroboration_count": 2,
+    "current_quality_status": "provisional",
+    "activated": false,
+    "valuation_eligibility": "not_evaluated"
+  },
+  "cash_verifier_limit": "Verifier status=missing is bounded to selected physical primary table36; raw logical continuation table37 discloses both endpoints. This checks5numericinputs and2unavailableadmission outcomes, notabsenceoffilingdisclosure orfullcashqualification. No source amount rewritten.",
+  "identity_translation_policy": {
+    "allowed_only_after_integrity_owner_pass": [
+      "raw_content_hash",
+      "parser_input_hash",
+      "cutoff_at",
+      "case_id"
+    ],
+    "immutable_financial_and_source_keys": [
+      "issuer_id",
+      "accession_number",
+      "period_start",
+      "period_end",
+      "instant",
+      "original_sec_accepted_at",
+      "fields",
+      "checks",
+      "facts",
+      "additional_predicates"
+    ],
+    "new_raw_capture_requires_same_original_and_independent_original_witness_binding": true,
+    "changed_parser_member_requires_existing_integrity_owner_relation_and_exact_primary_occurrence_equivalence": true,
+    "changed_cutoff_requires_same_selected_original_and_available_at_before_cutoff": true
+  },
+  "unmeasured_or_unapproved": [
+    "cost",
+    "guard_controls",
+    "final_cohort_acceptance"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": "issue625.independent-specialized-oracle-index.v1",
+  "frozen_at": "2026-12-07T12:15:55.970313+00:00",
+  "export_script_sha256": "98537e3a663342e928a92a3ef1070ef4066703eac99287f2e257924670ae96cc",
+  "frozen_original400_row_oracle_index_sha256": "7c1ce762ac0560f001a4809634e33336029eb3be50f1f01b0d80bb593e1adabf",
+  "cases": [
+    {
+      "case_id": "apple_fy2023",
+      "file": "apple_fy2023.json",
+      "sha256": "ff3b39ed9227db335399e7e76a097a14e29e8f401ecbefd2d519648ca29c8f28",
+      "source_oracle_sha256": "5e48656128f4e5f43d664ad8844e9c44ba347ececed422fe1a1d0b85faf9012d",
+      "cash_supported": true,
+      "equity_supported": true
+    },
+    {
+      "case_id": "apple_fy2024",
+      "file": "apple_fy2024.json",
+      "sha256": "e67d460c886959ac13e2ec09fe72649729c2e763b4be3ca24fe5a4927c89dcb8",
+      "source_oracle_sha256": "2ed59efa67455616b61703c52c48036a7306c00f08778e9312fba3d387feeafc",
+      "cash_supported": true,
+      "equity_supported": true
+    },
+    {
+      "case_id": "microsoft_fy2023",
+      "file": "microsoft_fy2023.json",
+      "sha256": "f664d757e82ded72b48aceadb05f4dbab2bada359b9704efc68fbcdb376721c6",
+      "source_oracle_sha256": "ff8dbc7d642a4471b6dec16bbf5c4b8dcd343dfe1cdd3c0276c0bc2f548d0982",
+      "cash_supported": true,
+      "equity_supported": true
+    },
+    {
+      "case_id": "microsoft_fy2024",
+      "file": "microsoft_fy2024.json",
+      "sha256": "dfce5bd19048e2b7abe66becff04c49097020b5acd3c92581ca2c054a896a0cf",
+      "source_oracle_sha256": "1d18a6bff71d611eb46e2df7143575d9e14576a8181937debf22d95e2329c7e8",
+      "cash_supported": true,
+      "equity_supported": true
+    },
+    {
+      "case_id": "tesla_fy2023",
+      "file": "tesla_fy2023.json",
+      "sha256": "1cbb9524b685fdb7f201d15dcc7b4d994eac6f98ab26631aa6cb896dbf887cab",
+      "source_oracle_sha256": "002b0ee960c33d7b9ec56d53899601c56cef4d050dddedc24760be5628265df9",
+      "cash_supported": true,
+      "equity_supported": true
+    },
+    {
+      "case_id": "uber_fy2024",
+      "file": "uber_fy2024.json",
+      "sha256": "ce342b348b81901a8111b687ddc66bb731dbc218f9ab0ecbd4974cb38cc7937d",
+      "source_oracle_sha256": "5f69dd1066ffb4e6cf8089a9c4e86c47e0986fa59ec4f819922add75928a6827",
+      "cash_supported": false,
+      "equity_supported": true
+    },
+    {
+      "case_id": "uber_fy2025",
+      "file": "uber_fy2025.json",
+      "sha256": "ad9fbd5eeec0db87592192be72eb169e7ce39d87abf3e7840b93bba7eb417342",
+      "source_oracle_sha256": "34bab5f00949039faa80770b590d18b3aa7b2f21884f644c20c7d78ca2f840d5",
+      "cash_supported": true,
+      "equity_supported": true
+    }
+  ]
+}
