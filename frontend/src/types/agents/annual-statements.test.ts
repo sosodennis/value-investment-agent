@@ -85,6 +85,35 @@ it('preserves the v3 source scope, exact Decimal and fixed check inventory', () 
     expect(result.statements.valuation_eligibility).toBe('not_evaluated');
 });
 
+it.each([1, 2, 3, 4])('checks v2 cash policy against annual profile v%s', (version) => {
+    const result = loadCashStatementFixture();
+    const source = result.statements.cash_evidence?.[0]?.source;
+    if (!source) throw new Error('Expected cash source');
+    const policies = [
+        'reported-decimals-half-unit-sum-v1',
+        'source-equity-partition-reported-decimals-v2',
+        'source-cash-relations-reported-decimals-v3',
+        'source-cash-relations-reported-decimals-v4',
+    ];
+    Reflect.set(result.statements.profile, 'profile_id', `us-gaap-nonfinancial-annual-v${version}`);
+    Reflect.set(result.statements.profile, 'reconciliation_policy', policies[version - 1]);
+    Reflect.set(result.statements, 'cash_evidence', [{
+        status: 'refused',
+        policy_version: 'source-primary-cash-relations-v2',
+        source,
+        issue_codes: ['TEST_REFUSAL'],
+        witnesses: [],
+        candidate_diagnostics: [],
+    }]);
+    Reflect.set(result.statements, 'candidate_evidence', []);
+    Reflect.set(result.statements, 'tables', []);
+    Reflect.set(result.statements, 'reconciliations', []);
+    Reflect.set(result.statements, 'coverage', []);
+    Reflect.set(result.statements, 'comparability', []);
+    if (version === 4) expect(() => parseAnnualStatements(result)).not.toThrow();
+    else expect(() => parseAnnualStatements(result)).toThrow(/cannot use v2 cash evidence/);
+});
+
 it.each(['missing-scope', 'missing-proof', 'numeric-amount', 'unknown-scope', 'missing-decision', 'mismatched-policy', 'wrong-reference', 'wrong-proof-digest', 'wrong-check-digest'])(
     'rejects malformed v3 cash evidence: %s', (mutation) => {
         const result = loadCashStatementFixture();

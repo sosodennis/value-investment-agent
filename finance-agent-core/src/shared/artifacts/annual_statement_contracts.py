@@ -557,6 +557,11 @@ class AnnualStatementsV1(StatementTransportModel):
 
     @model_validator(mode="after")
     def cash_transport_membership_is_exact(self) -> AnnualStatementsV1:
+        if self.profile.profile_id != "us-gaap-nonfinancial-annual-v4" and any(
+            proof.policy_version == "source-primary-cash-relations-v2"
+            for proof in self.cash_evidence
+        ):
+            raise ValueError("STATEMENT_CASH_POLICY_PROFILE_MISMATCH")
         if self.profile.cash_policy is None:
             return self
         proofs = {
@@ -566,24 +571,15 @@ class AnnualStatementsV1(StatementTransportModel):
         if len(proofs) != len(self.cash_evidence):
             raise ValueError("STATEMENT_CASH_EVIDENCE_DUPLICATE")
         sources = {item.accession_number: item for item in self.source_outcomes}
-        for proof in self.cash_evidence:
-            source = sources.get(proof.source.accession_number)
+        for source_proof in self.cash_evidence:
+            source = sources.get(source_proof.source.accession_number)
             if not isinstance(source, StatementAvailableSourceV1) or (
-                proof.source.issuer_id != self.scope.issuer_id
-                or proof.source.cutoff_at != self.cutoff_at
-                or proof.source.available_at != source.available_at
-                or proof.source.period_end > source.report_period_end
+                source_proof.source.issuer_id != self.scope.issuer_id
+                or source_proof.source.cutoff_at != self.cutoff_at
+                or source_proof.source.available_at != source.available_at
+                or source_proof.source.period_end > source.report_period_end
             ):
                 raise ValueError("STATEMENT_CASH_SOURCE_IDENTITY_MISMATCH")
-            if (
-                proof.policy_version == "source-primary-cash-relations-v2"
-                and (self.profile.profile_id != "us-gaap-nonfinancial-annual-v4")
-                or (
-                    self.profile.profile_id == "us-gaap-nonfinancial-annual-v3"
-                    and proof.policy_version != "source-primary-cash-relations-v1"
-                )
-            ):
-                raise ValueError("STATEMENT_CASH_POLICY_PROFILE_MISMATCH")
         candidates = {item.fact.fact_id: item for item in self.candidate_evidence}
         for evidence in self.candidate_evidence:
             fact = evidence.fact
@@ -597,7 +593,8 @@ class AnnualStatementsV1(StatementTransportModel):
             reference = evidence.cash_proof_ref
             proof = proofs.get(reference.proof_digest) if reference else None
             if (
-                not is_cash_proved(proof)
+                proof is None
+                or not is_cash_proved(proof)
                 or self.profile.profile_id == "us-gaap-nonfinancial-annual-v3"
                 and isinstance(proof, StatementCashProvedV2)
                 or reference is None
@@ -611,14 +608,15 @@ class AnnualStatementsV1(StatementTransportModel):
                 ),
                 None,
             )
-            row = next(
+            cash_row = next(
                 (item for item in proof.rows if item.row_id == reference.row_id), None
             )
             if (
                 observation is None
-                or row is None
+                or cash_row is None
                 or (
-                    reference.observation_digest not in row.selected_observation_digests
+                    reference.observation_digest
+                    not in cash_row.selected_observation_digests
                     or reference.row_id != fact.normalized_field
                     or observation.scope != evidence.cash_scope
                     or proof.source.accession_number != fact.accession_number
@@ -650,16 +648,16 @@ class AnnualStatementsV1(StatementTransportModel):
                         or cell.row_id not in CASH_ROW_IDS
                     ):
                         continue
-                    evidence = candidates.get(cell.fact.fact_id)
-                    if evidence is None or (
-                        evidence.fact.model_dump(
+                    cell_evidence = candidates.get(cell.fact.fact_id)
+                    if cell_evidence is None or (
+                        cell_evidence.fact.model_dump(
                             exclude={"point_in_time_policy", "selection_reason"}
                         )
                         != cell.fact.model_dump(
                             exclude={"point_in_time_policy", "selection_reason"}
                         )
-                        or evidence.cash_scope != cell.cash_scope
-                        or evidence.cash_proof_ref != cell.cash_proof_ref
+                        or cell_evidence.cash_scope != cell.cash_scope
+                        or cell_evidence.cash_proof_ref != cell.cash_proof_ref
                     ):
                         raise ValueError("STATEMENT_CASH_CELL_PROOF_MISMATCH")
         if any(
@@ -744,9 +742,8 @@ class AnnualStatementsReadResponseV1(StatementTransportModel):
             statement.tables
         ):
             raise ValueError("STATEMENT_TABLE_DUPLICATE")
-        if any(
-            item.period_id not in all_periods
-            for item in (*statement.coverage, *statement.reconciliations)
+        if any(item.period_id not in all_periods for item in statement.coverage) or any(
+            item.period_id not in all_periods for item in statement.reconciliations
         ):
             raise ValueError("STATEMENT_PERIOD_REFERENCE_MISMATCH")
         return self

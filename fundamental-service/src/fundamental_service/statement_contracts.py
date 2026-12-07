@@ -422,7 +422,8 @@ class StatementProjectionInputV1(ReleaseModel):
                 else None
             )
             if (
-                not is_cash_proved(proof)
+                proof is None
+                or not is_cash_proved(proof)
                 or reference is None
                 or evidence.cash_scope is None
             ):
@@ -633,6 +634,11 @@ class AnnualStatementsV1(ReleaseModel):
 
     @model_validator(mode="after")
     def result_digest_matches(self) -> AnnualStatementsV1:
+        if self.profile.profile_id != "us-gaap-nonfinancial-annual-v4" and any(
+            proof.policy_version == "source-primary-cash-relations-v2"
+            for proof in self.cash_evidence
+        ):
+            raise ValueError("STATEMENT_CASH_POLICY_PROFILE_MISMATCH")
         if (
             sha256_digest(self.model_dump(exclude={"statement_id"}))
             != self.statement_id
