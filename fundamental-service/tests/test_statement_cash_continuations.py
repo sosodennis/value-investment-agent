@@ -1,11 +1,18 @@
 """A logical cash statement preserves every physical member's source identity."""
 
+import os
+import subprocess
+import sys
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 from fundamental_service.primary_statement_scope import select_primary_statement_scope
 from fundamental_service.serialization import sha256_digest
-from fundamental_service.statement_cash_contracts import StatementCashProvedV2
+from fundamental_service.statement_cash_contracts import (
+    StatementCashProvedV2,
+    StatementCashRefusedV2,
+)
 from fundamental_service.xbrl_statement_structure import (
     XbrlStatementCellV1,
     XbrlStatementRowV1,
@@ -305,3 +312,82 @@ def test_supplemental_detail_requires_network_and_visible_section(
     assert fx.category == ("selected" if visible_section else "unsupported")
     if not visible_section:
         assert fx.reason_codes == ("STATEMENT_CASH_UNCLASSIFIED_MONETARY_CELL",)
+
+
+def test_cash_proof_is_identical_across_python_process_hash_seeds(tmp_path):
+    script = """
+import hashlib
+import sys
+from pathlib import Path
+from fundamental_service.primary_statement_scope import select_primary_statement_scope
+from fundamental_service.serialization import canonical_bytes
+from test_statement_cash import BALANCE, INCLUSIVE
+from test_statement_cash_continuations import continued_cash_original
+from test_statement_cash_refusals import append_amount
+original = continued_cash_original(Path(sys.argv[1]), split_at=2)
+for index, concept in enumerate((BALANCE, INCLUSIVE, BALANCE, INCLUSIVE), start=4):
+    original = append_amount(original, concept=concept, value="1",
+        role="https://example.org/role/SeparateCashNote",
+        table=f"/html/body/table[{index}]")
+result = select_primary_statement_scope(original, cash_relations=True,
+    cash_policy="source-primary-cash-relations-v2")
+assert result.cash_evidence[0].status == "proved"
+assert len(result.cash_evidence[0].candidate_diagnostics) >= 4
+sys.stdout.buffer.write(canonical_bytes({
+    "report": hashlib.sha256(original.report.model_dump_json().encode()).hexdigest(),
+    "scope": result.model_dump(mode="json")}))
+"""
+    executions = [
+        subprocess.run(
+            [sys.executable, "-c", script, str(tmp_path)],
+            capture_output=True,
+            check=False,
+            env={
+                **os.environ,
+                "PYTHONPATH": os.pathsep.join(
+                    (
+                        str(Path(__file__).parents[1] / "src"),
+                        str(Path(__file__).parent),
+                        str(Path(__file__).parents[2] / "finance-agent-core"),
+                    )
+                ),
+                "PYTHONHASHSEED": str(seed),
+            },
+        )
+        for seed in (1, 2, 3)
+    ]
+    assert all(result.returncode == 0 for result in executions), [
+        result.stderr.decode() for result in executions
+    ]
+    outputs = [result.stdout for result in executions]
+    assert outputs[0] == outputs[1] == outputs[2]
+
+
+@pytest.mark.parametrize(
+    "changes",
+    (
+        {"unit": "iso4217:EUR"},
+        {"entity_identifier": "0000000002"},
+        {"dimensions": (("us-gaap:StatementBusinessSegmentsAxis", "issuer:Segment"),)},
+    ),
+)
+def test_invalid_current_activity_still_emits_source_backed_refusal(tmp_path, changes):
+    from test_cash_statement_membership import _replace_fact
+
+    original = continued_cash_original(tmp_path, split_at=2)
+    changed = _replace_fact(
+        original,
+        lambda fact: fact.concept
+        == "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+        **changes,
+    )
+    selected = select_primary_statement_scope(
+        changed, cash_relations=True, cash_policy="source-primary-cash-relations-v2"
+    )
+    assert len(selected.cash_evidence) == 1
+    proof = selected.cash_evidence[0]
+    assert isinstance(proof, StatementCashRefusedV2)
+    assert "STATEMENT_CASH_DISCLOSED_NOT_ADMITTED" in proof.issue_codes
+    assert "STATEMENT_CASH_MEMBER_SCOPE_UNRESOLVED" in proof.issue_codes
+    assert any(item.occurrences for item in proof.candidate_diagnostics)
+    assert all(selected.row(row_id).category == "unsupported" for row_id in CASH_ROWS)

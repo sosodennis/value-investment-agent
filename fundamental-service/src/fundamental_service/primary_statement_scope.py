@@ -883,6 +883,10 @@ def select_primary_statement_scope(
             digest: primary_monetary_fact_issue(fact, original, None)
             for digest, fact in facts.items()
         }
+        cash_periods = set.intersection(*activity_periods)
+        if cash_policy == "source-primary-cash-relations-v2":
+            assert current_period is not None
+            cash_periods.add(current_period)
         cash_evidence = tuple(
             prove_cash_period(
                 original,
@@ -894,7 +898,7 @@ def select_primary_statement_scope(
                 cutoff_at=original.decision_at,
                 cash_policy=cash_policy,
             )
-            for period in sorted(set.intersection(*activity_periods))
+            for period in sorted(cash_periods)
         )
     rows = []
     for definition in definitions:

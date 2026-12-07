@@ -1008,7 +1008,7 @@ def select_cash_continuation(
         _TableKey, tuple[tuple[int, XbrlFactOccurrenceV1], ...]
     ] = {}
 
-    for key in set(occurrences_by_table) | set(rows_by_table):
+    for key in sorted(occurrences_by_table.keys() | rows_by_table.keys()):
         table_occurrences = tuple(occurrences_by_table.get(key, ()))
         rows = rows_by_table.get(key, ())
         role_observations = tuple(
