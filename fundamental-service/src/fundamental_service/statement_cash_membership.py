@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
@@ -21,6 +21,7 @@ from .xbrl_statement_structure import (
     XbrlStatementRowV1,
     XbrlStatementStructureV1,
     statement_cell_columns,
+    statement_period_header,
 )
 
 _PRESENTATION = "http://www.xbrl.org/2003/arcrole/parent-child"
@@ -48,6 +49,9 @@ _CASH_ROLE_QUALIFIER = re.compile(
 _UNIT = re.compile(r"\bin\s+(millions?|thousands?|billions?|dollars?)\b", re.IGNORECASE)
 _YEAR = re.compile(r"(?<!\d)(?:19|20)\d{2}(?!\d)")
 _DECIMALS = re.compile(r"-?[0-9]+")
+_MONEY = re.compile(
+    r"(?<![A-Za-z0-9])(?:[$€£]?[\s(−-]*\d[\d,]*(?:\.\d+)?\)?)(?![A-Za-z0-9])"
+)
 _UNIT_SCALE = {
     "million": 6,
     "millions": 6,
@@ -521,9 +525,17 @@ def _candidate_diagnostic(
     header_witnesses = tuple(
         CashSourceCell(row=row, cell=cell, source_column=columns[cell.cell_path])
         for row in rows
-        if row.row_index < first_data_row
         for cell in row.cells
         if cell.text.strip()
+        and (
+            row.row_index < first_data_row
+            or any(
+                fact.is_numeric
+                for digest in cell.fact_digests
+                if (fact := facts.get(digest)) is not None
+            )
+            or any(_MONEY.search(text) for _, text in cell.unmapped_text)
+        )
     )
     try:
         table_index = _table_index(tuple(item for _, item in occurrences))
@@ -541,19 +553,42 @@ def _candidate_diagnostic(
     )
 
 
+def _is_period_header_row(row: XbrlStatementRowV1, period_ends: set[date]) -> bool:
+    visible_cells = tuple(
+        cell for cell in row.cells if not cell.hidden and cell.text.strip()
+    )
+    return bool(visible_cells) and all(
+        statement_period_header(cell, row, period_ends) for cell in visible_cells
+    )
+
+
+def _row_has_monetary_data(
+    row: XbrlStatementRowV1,
+    facts: dict[str, ParsedXbrlFactV1],
+    period_ends: set[date],
+) -> bool:
+    if any(
+        fact.is_numeric
+        for cell in row.cells
+        for digest in cell.fact_digests
+        if (fact := facts.get(digest)) is not None
+    ):
+        return True
+    return not _is_period_header_row(row, period_ends) and any(
+        _MONEY.search(text)
+        for cell in row.cells
+        if not cell.hidden
+        for _, text in cell.unmapped_text
+    )
+
+
 def _has_titled_header_claim(
     rows: tuple[XbrlStatementRowV1, ...],
     facts: dict[str, ParsedXbrlFactV1],
+    period_ends: set[date],
 ) -> bool:
     amount_rows = [
-        row.row_index
-        for row in rows
-        if any(
-            fact.is_numeric
-            for cell in row.cells
-            for digest in cell.fact_digests
-            if (fact := facts.get(digest)) is not None
-        )
+        row.row_index for row in rows if _row_has_monetary_data(row, facts, period_ends)
     ]
     if not amount_rows:
         return False
@@ -564,6 +599,14 @@ def _has_titled_header_claim(
         if row.row_index < first_amount_row
         for cell in row.cells
     )
+
+
+def _table_has_monetary_surface(
+    rows: tuple[XbrlStatementRowV1, ...],
+    facts: dict[str, ParsedXbrlFactV1],
+    period_ends: set[date],
+) -> bool:
+    return any(_row_has_monetary_data(row, facts, period_ends) for row in rows)
 
 
 def _placement_for_fact(
@@ -608,9 +651,15 @@ def _build_member(
     rows_by_key: dict[tuple[str, str, str, str], XbrlStatementRowV1],
     placements_by_concept: dict[tuple[str | None, str], tuple[CashGraphPlacement, ...]],
 ) -> CashContinuationMember:
+    member_rows = _member_rows(rows, key)
+    _verify_table_occurrence_surface(
+        member_rows,
+        table_occurrences,
+        facts=facts,
+        rows_by_key=rows_by_key,
+    )
     if not current_role_occurrences:
         raise _MembershipFailure("STATEMENT_CASH_MEMBER_ROLE_PLACEMENT_UNRESOLVED")
-    member_rows = _member_rows(rows, key)
     columns = statement_cell_columns(member_rows)
     header_witnesses, amount_column, amount_column_end = _candidate_header(
         member_rows,
@@ -731,6 +780,37 @@ def _position_for_observation(
         return _placement_for_fact(fact, placements_by_concept, period).logical_ordinal
     except _MembershipFailure:
         return None
+
+
+def _verify_table_occurrence_surface(
+    rows: tuple[XbrlStatementRowV1, ...],
+    occurrences: tuple[tuple[int, XbrlFactOccurrenceV1], ...],
+    *,
+    facts: dict[str, ParsedXbrlFactV1],
+    rows_by_key: dict[tuple[str, str, str, str], XbrlStatementRowV1],
+) -> None:
+    surface_counts: Counter[tuple[str, str]] = Counter(
+        (row.row_path, digest)
+        for row in rows
+        for cell in row.cells
+        for digest in (*cell.fact_digests, *cell.nil_fact_digests)
+    )
+    occurrence_counts: Counter[tuple[str, str]] = Counter(
+        (occurrence.row_path or "", occurrence.fact_digest)
+        for _, occurrence in occurrences
+    )
+    if surface_counts != occurrence_counts:
+        raise _MembershipFailure("STATEMENT_CASH_MEMBER_OCCURRENCE_CENSUS_UNRESOLVED")
+    columns = statement_cell_columns(rows)
+    for ordinal, occurrence in occurrences:
+        _bind_occurrence(
+            occurrence,
+            ordinal,
+            facts=facts,
+            rows_by_key=rows_by_key,
+            columns=columns,
+            allow_hidden=True,
+        )
 
 
 def _diagnostic_for_key(
@@ -889,6 +969,12 @@ def select_cash_continuation(
         for fact in facts.values()
         if fact.concept in _CASH_RELATED_CONCEPTS
     }
+    period_ends = {
+        fact.period_end
+        for fact in facts.values()
+        if (fact.namespace_uri, fact.concept) in graph_concepts
+        and fact.period_end is not None
+    }
     candidate_members: list[CashContinuationMember] = []
     candidate_keys: list[_TableKey] = []
     failed: list[tuple[_TableKey, str, CashCandidateDiagnostic]] = []
@@ -898,8 +984,8 @@ def select_cash_continuation(
         _TableKey, tuple[tuple[int, XbrlFactOccurrenceV1], ...]
     ] = {}
 
-    for key, table_occurrences_list in occurrences_by_table.items():
-        table_occurrences = tuple(table_occurrences_list)
+    for key in set(occurrences_by_table) | set(rows_by_table):
+        table_occurrences = tuple(occurrences_by_table.get(key, ()))
         rows = rows_by_table.get(key, ())
         role_observations = tuple(
             (ordinal, occurrence)
@@ -919,10 +1005,10 @@ def select_cash_continuation(
             if occurrence.fact_digest in facts
             and _current_monetary_fact(facts[occurrence.fact_digest], period)
         )
-        try:
-            title_claim = bool(rows) and _has_titled_header_claim(rows, facts)
-        except _MembershipFailure:
-            title_claim = False
+        title_claim = bool(rows) and _has_titled_header_claim(rows, facts, period_ends)
+        monetary_surface = bool(rows) and _table_has_monetary_surface(
+            rows, facts, period_ends
+        )
 
         relevant = any(
             occurrence.fact_digest in facts
@@ -936,7 +1022,7 @@ def select_cash_continuation(
         if not relevant and not title_claim:
             continue
 
-        if title_claim and monetary_observations:
+        if title_claim and (monetary_observations or monetary_surface):
             candidate_keys.append(key)
             try:
                 member = _build_member(
@@ -1073,7 +1159,7 @@ def select_cash_continuation(
             return None
         failed_candidate = _diagnostic_for_key(
             candidate_key,
-            all_occurrences=occurrences_by_table[candidate_key],
+            all_occurrences=tuple(occurrences_by_table.get(candidate_key, ())),
             relevant_concepts=relevant_concepts,
             reason="STATEMENT_CASH_CONTINUATION_COVERAGE_UNRESOLVED",
             disposition="conflict",

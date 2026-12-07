@@ -178,7 +178,7 @@ def test_selector_refuses_duplicate_selected_occurrence(tmp_path):
     result = _selection(original)
 
     assert isinstance(result, CashContinuationRefusal)
-    assert "STATEMENT_CASH_MEMBER_GRAPH_SLICE_UNRESOLVED" in result.issue_codes
+    assert "STATEMENT_CASH_MEMBER_OCCURRENCE_CENSUS_UNRESOLVED" in result.issue_codes
 
 
 def test_selector_refuses_graph_order_that_reverses_physical_table_order(tmp_path):
@@ -399,6 +399,93 @@ def test_selector_refuses_title_claim_qualified_as_segment_or_note(tmp_path):
 
     assert isinstance(result, CashContinuationRefusal)
     assert "STATEMENT_CASH_MEMBER_ROLE_QUALIFIER_CONFLICT" in result.issue_codes
+
+
+def test_selector_censuses_title_claim_with_missing_local_occurrence(tmp_path):
+    original = continued_cash_original(tmp_path, split_at=2)
+    fact = next(
+        item
+        for item in original.report.facts
+        if item.concept == "us-gaap:NetCashProvidedByUsedInOperatingActivities"
+    )
+    fact_digest = sha256_digest(fact)
+    table_path = "/html/body/table[4]"
+    document_name = "issuer.htm"
+    document_hash = original.source.parser_input_hash
+
+    def row(row_index, cells):
+        row_path = f"{table_path}/tr[{row_index + 1}]"
+        return XbrlStatementRowV1(
+            document_name=document_name,
+            document_hash=document_hash,
+            table_path=table_path,
+            row_path=row_path,
+            row_index=row_index,
+            cells=tuple(
+                XbrlStatementCellV1(
+                    cell_path=f"{row_path}/td[{column + 1}]",
+                    column_index=column,
+                    colspan=1,
+                    rowspan=1,
+                    text=text,
+                    unmapped_text=((f"{row_path}/td[{column + 1}]/text()", text),)
+                    if text
+                    else (),
+                    fact_digests=digest,
+                    nil_fact_digests=(),
+                    hidden=False,
+                    nested_table=False,
+                )
+                for column, (text, digest) in enumerate(cells)
+            ),
+        )
+
+    table_rows = (
+        row(0, (("Example Co", ()),)),
+        row(1, (("CONSOLIDATED STATEMENTS OF CASH FLOWS", ()),)),
+        row(2, (("(In dollars)", ()),)),
+        row(3, ((str(fact.period_end.year), ()),)),
+        row(
+            4,
+            (
+                ("Operating cash flow", ()),
+                (fact.value, (fact_digest,)),
+            ),
+        ),
+    )
+    structure = original.report.statement_structure
+    assert structure is not None and structure.surface_evidence is not None
+    original = original.model_copy(
+        update={
+            "report": original.report.model_copy(
+                update={
+                    "statement_structure": structure.model_copy(
+                        update={
+                            "surface_evidence": structure.surface_evidence.model_copy(
+                                update={
+                                    "rows": (
+                                        *structure.surface_evidence.rows,
+                                        *table_rows,
+                                    )
+                                }
+                            )
+                        }
+                    )
+                }
+            )
+        }
+    )
+
+    result = _selection(original)
+
+    assert isinstance(result, CashContinuationRefusal)
+    assert "STATEMENT_CASH_MEMBER_OCCURRENCE_CENSUS_UNRESOLVED" in result.issue_codes
+    diagnostic = next(
+        item for item in result.candidate_diagnostics if item.table_path == table_path
+    )
+    assert diagnostic.disposition == "conflict"
+    assert not diagnostic.occurrences
+    assert any(fact_digest in cell.cell.fact_digests for cell in diagnostic.witnesses)
 
 
 @pytest.mark.parametrize("make_cycle", (False, True), ids=("deep", "cycle"))
