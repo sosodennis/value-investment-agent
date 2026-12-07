@@ -213,9 +213,59 @@ def cold_controls() -> dict:
         sys.setprofile(None)
     if entered or observation.calls["parser"] != 3:
         raise AssertionError("cold parser control did not cover actual aliases")
+    from fundamental_service import (
+        annual_statements,
+        automatic_mapping,
+        primary_statement_scope,
+        retained_annual_mapping,
+        statement_cash,
+        statement_releases,
+    )
+    from fundamental_service.application.service import FundamentalApplication
+    from fundamental_service.automatic_data_release import AutomaticDataReleaseService
+    from fundamental_service.source_acquisition import SecAcquisitionUseCase
+
+    for name, target in (
+        ("primary_selection", primary_statement_scope.select_primary_statement_scope),
+        ("cash_proof", statement_cash.prove_cash_period),
+        ("mapping", automatic_mapping.evaluate_automatic_mapping),
+        ("projection", annual_statements.project_annual_statements),
+        ("release_membership", statement_releases.verify_statement_release_membership),
+        ("retained_mapping", retained_annual_mapping.retained_annual_mapping_policy),
+        ("admission", SecAcquisitionUseCase.execute),
+        ("release_verification", AutomaticDataReleaseService.verify_and_sign),
+        ("publication", FundamentalApplication.publish_data_release_candidate),
+    ):
+        expect(name, target)
+    aliases = []
+    for module_name, module in tuple(sys.modules.items()):
+        if module_name.startswith("fundamental_service") and module is not None:
+            for name, target in tuple(vars(module).items()):
+                if (
+                    callable(target)
+                    and getattr(target, "__closure__", None)
+                    and target
+                    in (
+                        primary_statement_scope.select_primary_statement_scope,
+                        statement_cash.prove_cash_period,
+                        automatic_mapping.evaluate_automatic_mapping,
+                        annual_statements.project_annual_statements,
+                        statement_releases.verify_statement_release_membership,
+                        retained_annual_mapping.retained_annual_mapping_policy,
+                    )
+                ):
+                    try:
+                        target()
+                    except AssertionError as error:
+                        if not str(error).startswith("baseline denied "):
+                            raise
+                        aliases.append(module_name + "." + name)
+                    else:
+                        raise AssertionError("serving imported alias escaped")
     return {
         "intercepted": intercepted,
         "original_parser_body_entries": entered,
+        "serving_aliases_exercised": sorted(aliases),
         "observation": observation.report("cold-controls"),
     }
 
@@ -226,12 +276,16 @@ async def saved_read(path: Path) -> bytes:
     from fundamental_service.statement_contracts import AnnualStatementsReadRequestV1
 
     expected = json.loads(path.read_bytes())["response"]
-    request = AnnualStatementsReadRequestV1.model_validate(
-        {
-            "contract_version": "fundamental.annual-statements.v1",
-            "data_release_manifest_digest": expected["data_release_manifest_digest"],
-            "cutoff_at": expected["statements"]["cutoff_at"],
-        }
+    request = AnnualStatementsReadRequestV1.model_validate_json(
+        json.dumps(
+            {
+                "contract_version": "fundamental.annual-statements.v1",
+                "data_release_manifest_digest": expected[
+                    "data_release_manifest_digest"
+                ],
+                "cutoff_at": expected["statements"]["cutoff_at"],
+            }
+        )
     )
     async with app.router.lifespan_context(app):
         actual = canonical_bytes(app.state.application.read_annual_statements(request))
@@ -240,9 +294,92 @@ async def saved_read(path: Path) -> bytes:
         return actual
 
 
+async def audit(path: Path) -> bytes:
+    from fundamental_service.app import app
+    from fundamental_service.ingestion_mapping import ValidatedOriginalV1
+    from fundamental_service.sec_jurisdiction_source import original_jurisdiction_source
+    from fundamental_service.serialization import canonical_bytes
+
+    prepared = json.loads(path.read_bytes())
+    statements = prepared["response"]["statements"]
+    async with app.router.lifespan_context(app):
+        application = app.state.application
+        originals = application.statement_originals
+        preparation = originals.read(prepared["original_preparation"]["artifact_id"])
+        validations = []
+        for outcome in statements["source_outcomes"]:
+            validated = originals.read_validation(outcome["outcome_ref"]["artifact_id"])
+            identity = next(
+                item.identity
+                for item in preparation.filings
+                if item.validation.artifact_id == outcome["outcome_ref"]["artifact_id"]
+            )
+            source = original_jurisdiction_source(
+                ValidatedOriginalV1(
+                    identity=identity,
+                    original=validated.original,
+                    integrity=validated.integrity,
+                    captured_sources=validated.captured_sources,
+                    primary_media_type="application/xhtml+xml",
+                ),
+                content=application.content_store,
+                artifacts=application.artifact_store,
+                source_revision=validated.request.runtime.declared_source_revision,
+            )
+            validations.append(
+                {
+                    "validation_ref": outcome["outcome_ref"],
+                    "original": validated.original,
+                    "integrity": validated.integrity,
+                    "captured_sources": validated.captured_sources,
+                    "integrity_and_complete_capture_owner_passed": True,
+                    "jurisdiction_source": source,
+                }
+            )
+        refs = {
+            ref["artifact_id"]: ref
+            for table in statements["tables"]
+            for row in table["rows"]
+            for cell in row["cells"]
+            for ref in cell.get("mapping_evidence_refs", [])
+            if ref["role"] == "primary-statement-scope-v1"
+        }
+        primary = []
+        for ref in refs.values():
+            raw = application.artifact_store.read(ref["artifact_id"])
+            if hashlib.sha256(raw).hexdigest() != ref["content_hash"]:
+                raise ValueError(
+                    "primary evidence bytes differ from publication reference"
+                )
+            primary.append({"reference": ref, "evidence": json.loads(raw)})
+        manifest = application.metadata_store.get_published_data_release_manifest(
+            prepared["response"]["data_release_manifest_digest"]
+        )
+        candidate_raw = application.artifact_store.read(
+            prepared["candidate"]["artifact_id"]
+        )
+        if (
+            hashlib.sha256(candidate_raw).hexdigest()
+            != prepared["candidate"]["content_hash"]
+        ):
+            raise ValueError("candidate bytes differ from actual publication reference")
+        candidate = json.loads(candidate_raw)
+        return canonical_bytes(
+            {
+                "validations": validations,
+                "primary_scopes": primary,
+                "manifest": manifest,
+                "candidate": candidate,
+                "preparation": preparation,
+            }
+        )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("prepare", "saved-read", "cold-controls"))
+    parser.add_argument(
+        "mode", choices=("prepare", "saved-read", "cold-controls", "audit")
+    )
     parser.add_argument("--metrics", type=Path)
     parser.add_argument("--execution-id", default="cold-controls")
     parser.add_argument("--input", type=Path)
@@ -251,8 +388,12 @@ def main() -> None:
     if installed is None:
         raise ValueError("installed annual console script is absent")
     sys.path[0] = str(Path(installed).parent)
+    sys.path.insert(0, "/app")
     if args.mode == "cold-controls":
         print(json.dumps(cold_controls()))
+        return
+    if args.mode == "audit":
+        sys.stdout.buffer.write(asyncio.run(audit(args.input)))
         return
     observation = Observation(deny=args.mode == "saved-read")
     observation.install(serving=True)

@@ -9,6 +9,7 @@ import subprocess
 import time
 from collections import Counter
 from datetime import UTC, date, datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import Literal
 from uuid import uuid4
@@ -110,13 +111,14 @@ class Runtime(Record):
     container_id: str
     compose_command: tuple[str, ...]
     config_sha256: str
+    config_files: tuple[Path, ...]
     cli_flags: tuple[str, ...]
 
 
 class Receipt(Record):
     execution_id: str
     case_id: str
-    phase: Literal["cold", "repeat", "saved_read", "cold_controls"]
+    phase: Literal["cold", "repeat", "saved_read", "cold_controls", "audit"]
     parent_execution_id: str | None
     cohort_sha256: str
     input_sha256: str
@@ -139,6 +141,7 @@ class Receipt(Record):
         "same_input",
         "published_read",
         "control",
+        "explicit_source_audit",
     ]
     external_cost: str | None = None
     manual_minutes: float | None = None
@@ -156,7 +159,7 @@ def complete_multiset(values: list[JsonValue]) -> Counter[bytes]:
 
 
 def checked_execution(
-    path: Path, *, case: Case, cohort_sha256: str
+    path: Path, *, case: Case, cohort_sha256: str, phase: str | None = None
 ) -> tuple[Receipt, bytes, dict]:
     receipt = Receipt.model_validate_json((path / "receipt.json").read_bytes())
     stdout, stderr = (path / "stdout").read_bytes(), (path / "stderr").read_bytes()
@@ -166,6 +169,7 @@ def checked_execution(
     metrics = json.loads(metrics_raw) if metrics_raw else {}
     if (
         receipt.case_id != case.case_id
+        or (phase is not None and receipt.phase != phase)
         or receipt.cohort_sha256 != cohort_sha256
         or path.name != receipt.execution_id
         or digest(stdout) != receipt.stdout_sha256
@@ -180,6 +184,8 @@ def checked_execution(
         )
     ):
         raise ValueError("case, execution or exact output bytes differ")
+    if receipt.phase != "audit" and not metrics:
+        raise ValueError("mandatory actual caller metrics are missing")
     if receipt.phase in {"cold", "repeat"}:
         command = receipt.command
         for flag, expected in (
@@ -259,6 +265,9 @@ def invoke(
     parent: Receipt | None,
     input_path: str | None = None,
 ) -> tuple[Receipt, Path]:
+    actual_config = digest(b"".join(path.read_bytes() for path in runtime.config_files))
+    if actual_config != runtime.config_sha256:
+        raise ValueError("runtime env, policy or public trust configuration changed")
     execution_id = str(uuid4())
     path = directory / execution_id
     path.mkdir(parents=True)
@@ -301,6 +310,17 @@ def invoke(
             }
         )
     )
+    if parent is not None:
+        if (
+            parent.case_id != case.case_id
+            or parent.commit != runtime.commit
+            or parent.image_id != runtime.image_id
+            or parent.config_sha256 != actual_config
+            or parent.database != database
+            or parent.data_root != data_root
+        ):
+            raise ValueError("phase product inputs differ from original cold execution")
+        identity = parent.input_sha256
     command = [
         "docker",
         "exec",
@@ -308,7 +328,11 @@ def invoke(
         runtime.container_id,
         "python",
         container_script,
-        "prepare" if phase in {"cold", "repeat"} else "saved-read",
+        "prepare"
+        if phase in {"cold", "repeat"}
+        else "audit"
+        if phase == "audit"
+        else "saved-read",
         "--metrics",
         metrics_path,
         "--execution-id",
@@ -370,6 +394,7 @@ def invoke(
             "cold": "new_financial_store_live_acquisition",
             "repeat": "same_input",
             "saved_read": "published_read",
+            "audit": "explicit_source_audit",
         }[phase],
     )
     temporary = path / "receipt.pending"
@@ -514,6 +539,23 @@ def run(
                 input_path=installed_input,
             )
             record.update(repeat=str(repeat_path), saved_read=str(saved_path))
+            audited, audit_path = invoke(
+                runtime,
+                case,
+                "audit",
+                cohort_sha256=digest(cohort_raw),
+                directory=case_dir,
+                database=database,
+                data_root=data_root,
+                parent=cold,
+                input_path=installed_input,
+            )
+            if audited.exit_code == 0:
+                record.update(
+                    audit=str(audit_path / "stdout"),
+                    audit_sha256=audited.stdout_sha256,
+                    audit_execution=str(audit_path),
+                )
         write_json(case_dir / "selection.json", record)
         index.append(record)
     write_json(
@@ -526,15 +568,545 @@ def run(
     )
 
 
+def resume(
+    cohort_path: Path, runtime_path: Path, selection_path: Path, output: Path
+) -> None:
+    cohort_raw = cohort_path.read_bytes()
+    cohort = Cohort.model_validate_json(cohort_raw)
+    runtime = Runtime.model_validate_json(runtime_path.read_bytes())
+    prior = json.loads(selection_path.read_bytes())
+    if prior["cohort_sha256"] != digest(cohort_raw):
+        raise ValueError("resume selection differs from frozen cohort")
+    directory = output / str(uuid4())
+    directory.mkdir(parents=True)
+    records = []
+    for selected in prior["cases"]:
+        record = dict(selected)
+        case = next(item for item in cohort.cases if item.case_id == record["case_id"])
+        cold, raw, _ = checked_execution(
+            Path(record["cold"]),
+            case=case,
+            cohort_sha256=digest(cohort_raw),
+            phase="cold",
+        )
+        if cold.exit_code != 0:
+            records.append(record)
+            continue
+        if (
+            runtime.commit != cold.commit
+            or runtime.image_id != cold.image_id
+            or runtime.config_sha256 != cold.config_sha256
+        ):
+            raise ValueError(
+                "resume requires the cold execution's exact product runtime"
+            )
+        publication(raw, cold, case, cohort)
+        installed_input = "/tmp/baseline-publication-" + cold.execution_id + ".json"
+        subprocess.run(
+            [
+                "docker",
+                "cp",
+                str(Path(record["cold"]) / "stdout"),
+                runtime.container_id + ":" + installed_input,
+            ],
+            check=True,
+            capture_output=True,
+        )
+        for phase in ("repeat", "saved_read", "audit"):
+            receipt_key = "audit_execution" if phase == "audit" else phase
+            existing = record.get(receipt_key)
+            if existing and (Path(existing) / "receipt.json").is_file():
+                receipt, _, _ = checked_execution(
+                    Path(existing),
+                    case=case,
+                    cohort_sha256=digest(cohort_raw),
+                    phase=phase,
+                )
+                if receipt.exit_code == 0:
+                    continue
+            receipt, path = invoke(
+                runtime,
+                case,
+                phase,
+                cohort_sha256=digest(cohort_raw),
+                directory=directory / case.case_id,
+                database=cold.database,
+                data_root=cold.data_root,
+                parent=cold,
+                input_path=installed_input,
+            )
+            record[receipt_key] = str(path)
+            if phase == "audit" and receipt.exit_code == 0:
+                record.update(
+                    audit=str(path / "stdout"), audit_sha256=receipt.stdout_sha256
+                )
+            write_json(path / "selection.json", record)
+        records.append(record)
+    write_json(
+        directory / "selection.json",
+        {
+            "cohort_sha256": digest(cohort_raw),
+            "resumed_from": str(selection_path),
+            "cases": records,
+        },
+    )
+    print(
+        json.dumps(
+            {
+                "selection": str(directory / "selection.json"),
+                "resumed_cases": len(records),
+            }
+        )
+    )
+
+
+def compare_rows(
+    response: dict, oracle: dict, case: Case, cohort: Cohort
+) -> list[dict]:
+    expected_rows = oracle["required_row_expectations"]
+    identities = [(item["statement"], item["row_id"]) for item in expected_rows]
+    required = [
+        (table, row) for table, rows in cohort.required_rows.items() for row in rows
+    ]
+    if identities != required or oracle["case_id"] != case.case_id:
+        raise ValueError("missing, duplicated or misassigned required oracle rows")
+    if (
+        oracle["cik"] != case.cik
+        or oracle["accession_number"] != case.accession_number
+        or oracle["source"]["sha256"] != case.metadata_original_sha256
+    ):
+        raise ValueError("oracle differs from the frozen original")
+    results = []
+    for table in response["statements"]["tables"]:
+        indices = [
+            i
+            for i, column in enumerate(table["columns"])
+            if (
+                column["period"].get("instant") == case.fiscal_end.isoformat()
+                if table["statement"] == "balance_sheet"
+                else (
+                    column["period"].get("period_start"),
+                    column["period"].get("period_end"),
+                )
+                == (case.fiscal_start.isoformat(), case.fiscal_end.isoformat())
+            )
+        ]
+        if len(indices) != 1:
+            raise ValueError("required current-year column missing or duplicate")
+        for row in table["rows"]:
+            row_id = row["definition"]["row_id"]
+            expected = next(
+                item
+                for item in expected_rows
+                if item["statement"] == table["statement"] and item["row_id"] == row_id
+            )
+            witness_ids = [
+                item["source_occurrence_index_zero_based"]
+                for item in expected["primary_witnesses"]
+            ]
+            if len(witness_ids) != len(set(witness_ids)):
+                raise ValueError(row_id + ": duplicate source witness occurrence")
+            cell = row["cells"][indices[0]]
+            record = {
+                "row_id": row_id,
+                "statement": table["statement"],
+                "actual_status": cell["status"],
+                "source_status": expected["source_disclosure_status"],
+            }
+            if cell["status"] == "reported":
+                fact = cell["fact"]
+                witnesses = [
+                    item
+                    for item in expected["primary_witnesses"]
+                    if (
+                        not item["nil"]
+                        and item["concept_qname"] == fact["concept"]
+                        and item["context_ref"] == fact["context"]["context_id"]
+                        and item["decimal_value"] is not None
+                        and Decimal(item["decimal_value"]) == Decimal(fact["value"])
+                    )
+                ]
+                if not witnesses:
+                    raise ValueError(row_id + ": no exact independent primary witness")
+                witness = witnesses[0]
+                context = witness["context"]
+                source = fact["source"]
+                period = context["period"]
+                expected_period = period.get("endDate", period.get("instant"))
+                decimals = (
+                    None if witness["decimals"] == "INF" else int(witness["decimals"])
+                )
+                if (
+                    fact["issuer_id"] != case.cik
+                    or fact["accession_number"] != case.accession_number
+                    or fact["period_start"] != period.get("startDate")
+                    or fact["period_end"] != expected_period
+                    or fact["instant"] != period.get("instant")
+                    or fact["unit"] != "iso4217:USD"
+                    or context["entity_scheme"] != "http://www.sec.gov/CIK"
+                    or witness["unit"]["measures"]
+                    != [
+                        {
+                            "qname": "iso4217:USD",
+                            "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD",
+                        }
+                    ]
+                    or fact["decimals"] != decimals
+                    or fact["context"]["dimensions"] != context["dimensions"]
+                    or fact["context"]["entity_scope"] != context["issuer_id"]
+                    or fact["context"]["consolidation_scope"] != "consolidated"
+                    or source["content_hash"] != case.metadata_original_sha256
+                    or source["source_url"] != case.source_url
+                    or source["accession_number"] != case.accession_number
+                    or datetime.fromisoformat(source["filed_at"]) != case.accepted_at
+                    or datetime.fromisoformat(source["available_at"]) > case.cutoff_at
+                ):
+                    raise ValueError(
+                        row_id + ": source identity, period, scope or precision differs"
+                    )
+                record.update(
+                    value=fact["value"],
+                    concept=fact["concept"],
+                    context_id=fact["context"]["context_id"],
+                    source_occurrences=[item["fact_id"] for item in witnesses],
+                    source_verified=True,
+                )
+            else:
+                if (
+                    cell["status"] != "unavailable"
+                    or cell["missing"] is None
+                    or not cell["issue_codes"]
+                ):
+                    raise ValueError(row_id + ": unexplained missing required output")
+                record.update(
+                    missing=cell["missing"],
+                    issue_codes=cell["issue_codes"],
+                    source_disclosed_but_not_admitted=expected[
+                        "source_disclosure_status"
+                    ]
+                    == "reported_numeric",
+                )
+            results.append(record)
+    if [(item["statement"], item["row_id"]) for item in results] != required:
+        raise ValueError("missing, duplicate or swapped output rows")
+    return results
+
+
+def compare_source_proofs(
+    response: dict, audit: dict, oracle: dict, case: Case
+) -> None:
+    validations = audit["validations"]
+    if (
+        len(validations) != 1
+        or not validations[0]["integrity_and_complete_capture_owner_passed"]
+    ):
+        raise ValueError("required integrity-owner verification missing or duplicated")
+    if (
+        validations[0]["validation_ref"]
+        != response["statements"]["source_outcomes"][0]["outcome_ref"]
+        or audit["manifest"]["manifest_digest"]
+        != response["data_release_manifest_digest"]
+        or audit["candidate"]["manifest"] != audit["manifest"]
+    ):
+        raise ValueError(
+            "audited original, candidate or manifest differs from publication"
+        )
+    original = validations[0]["original"]
+    source, report = original["source"], original["report"]
+    if (
+        source["cik"] != case.cik
+        or source["accession_number"] != case.accession_number
+        or source["content_hash"] != case.metadata_original_sha256
+        or report["source_content_hash"] != source["parser_input_hash"]
+        or original["report_period_end"] != case.fiscal_end.isoformat()
+    ):
+        raise ValueError("source audit differs from exact case original")
+    primaries = audit["primary_scopes"]
+    if len(primaries) != 1:
+        raise ValueError("required primary scope missing or duplicated")
+    primary = primaries[0]["evidence"]
+    declared_refs = [
+        ref
+        for table in response["statements"]["tables"]
+        for row in table["rows"]
+        for cell in row["cells"]
+        for ref in cell.get("mapping_evidence_refs", [])
+        if ref["role"] == "primary-statement-scope-v1"
+    ]
+    if not declared_refs or any(
+        ref != primaries[0]["reference"] for ref in declared_refs
+    ):
+        raise ValueError(
+            "audited primary scope differs from actual publication references"
+        )
+    if (
+        primary["raw_content_hash"] != source["content_hash"]
+        or primary["parser_input_hash"] != source["parser_input_hash"]
+        or complete_multiset(primary["cash_evidence"])
+        != complete_multiset(response["statements"]["cash_evidence"])
+    ):
+        raise ValueError("complete source cash proofs changed, missing or duplicated")
+    decisions = primary["rows"]
+    if len({item["row_id"] for item in decisions}) != len(decisions):
+        raise ValueError("duplicate primary row evidence")
+    for table in response["statements"]["tables"]:
+        index = next(
+            i
+            for i, column in enumerate(table["columns"])
+            if (
+                column["period"].get("instant") == case.fiscal_end.isoformat()
+                if table["statement"] == "balance_sheet"
+                else (
+                    column["period"].get("period_start"),
+                    column["period"].get("period_end"),
+                )
+                == (case.fiscal_start.isoformat(), case.fiscal_end.isoformat())
+            )
+        )
+        for row in table["rows"]:
+            cell = row["cells"][index]
+            if cell["status"] != "reported":
+                continue
+            fact = cell["fact"]
+            expected = next(
+                item
+                for item in oracle["required_row_expectations"]
+                if item["row_id"] == row["definition"]["row_id"]
+            )
+            decision = next(
+                item for item in decisions if item["row_id"] == expected["row_id"]
+            )
+            parsed = [
+                item
+                for item in report["facts"]
+                if item["concept"] == fact["concept"]
+                and item["context_id"] == fact["context"]["context_id"]
+                and item["value"] == fact["value"]
+                and item["unit"] == fact["unit"]
+            ]
+            if (
+                len({canonical(item) for item in parsed}) != 1
+                or decision["category"] != "selected"
+            ):
+                raise ValueError(
+                    "reported value lacks a unique selected parser witness"
+                )
+            parsed_fact = parsed[0]
+            parsed_digest = digest(canonical(parsed_fact))
+            occurrences = [
+                item
+                for item in report["statement_structure"]["occurrences"]
+                if item["fact_digest"] == parsed_digest
+            ]
+            witnesses = [
+                w
+                for w in expected["primary_witnesses"]
+                if w["concept_qname"] == fact["concept"]
+                and w["context_ref"] == fact["context"]["context_id"]
+                and w["decimal_value"] == fact["value"]
+            ]
+            if parsed_digest not in decision["selected_observation_digests"] or not any(
+                w["concept_expanded_qname"]
+                == "{"
+                + parsed_fact["namespace_uri"]
+                + "}"
+                + fact["concept"].split(":", 1)[1]
+                and w["table_index_zero_based"] == decision["table_index"]
+                and any(
+                    o["element_id"] == w["fact_id"]
+                    and o["table_index"] == w["table_index_zero_based"]
+                    and o["row_index"] == w["row_index_zero_based"]
+                    and not o["hidden"]
+                    and o["document_hash"] == source["parser_input_hash"]
+                    for o in occurrences
+                )
+                for w in witnesses
+            ):
+                raise ValueError(
+                    "namespace, selected occurrence or exact primary table differs"
+                )
+
+
+def verify(
+    cohort_path: Path, oracle_path: Path, selection_path: Path, report_path: Path
+) -> None:
+    cohort_raw = cohort_path.read_bytes()
+    cohort = Cohort.model_validate_json(cohort_raw)
+    index = json.loads(oracle_path.read_bytes())
+    selection = json.loads(selection_path.read_bytes())
+    if index["cohort_sha256"] != digest(cohort_raw) or selection[
+        "cohort_sha256"
+    ] != digest(cohort_raw):
+        raise ValueError("oracle or execution belongs to a different cohort freeze")
+    oracle_entries = index["cases"]
+    if Counter(item["case_id"] for item in oracle_entries) != Counter(
+        case.case_id for case in cohort.cases
+    ):
+        raise ValueError("oracle must retain exactly all16 case identities")
+    selected = selection["cases"]
+    if len({item["case_id"] for item in selected}) != len(selected) or not {
+        item["case_id"] for item in selected
+    } <= {case.case_id for case in cohort.cases}:
+        raise ValueError("duplicate or foreign execution assignments")
+    results = []
+    for case in cohort.cases:
+        entry = next(
+            (item for item in selected if item["case_id"] == case.case_id), None
+        )
+        if entry is None:
+            results.append(
+                {
+                    "case_id": case.case_id,
+                    "cik": case.cik,
+                    "outcome": "unverified",
+                    "reason": "not_executed",
+                }
+            )
+            continue
+        receipt, raw, metrics = checked_execution(
+            Path(entry["cold"]),
+            case=case,
+            cohort_sha256=digest(cohort_raw),
+            phase="cold",
+        )
+        result = {
+            "case_id": case.case_id,
+            "cik": case.cik,
+            "execution_id": receipt.execution_id,
+            "exit_code": receipt.exit_code,
+            "cold": receipt.model_dump(mode="json"),
+            "metrics": metrics,
+            "outcome": "unverified",
+        }
+        if receipt.exit_code != 0:
+            result["reason"] = (Path(entry["cold"]) / "stderr").read_text()
+            result["financial_rules"] = (
+                "not_verified; failure stage requires source/owner review"
+            )
+            results.append(result)
+            continue
+        response = publication(raw, receipt, case, cohort)
+        oracle_entry = next(
+            item for item in oracle_entries if item["case_id"] == case.case_id
+        )
+        oracle_raw = Path(oracle_entry["path"]).read_bytes()
+        if digest(oracle_raw) != oracle_entry["sha256"]:
+            raise ValueError("independent oracle bytes changed after freeze")
+        rows = compare_rows(response, json.loads(oracle_raw), case, cohort)
+        if "audit" not in entry:
+            raise ValueError("source-owner audit is missing from published case")
+        audit_raw = Path(entry["audit"]).read_bytes()
+        audited, actual_audit, _ = checked_execution(
+            Path(entry["audit_execution"]),
+            case=case,
+            cohort_sha256=digest(cohort_raw),
+            phase="audit",
+        )
+        if (
+            audited.exit_code != 0
+            or audited.parent_execution_id != receipt.execution_id
+            or actual_audit != audit_raw
+            or audited.commit != receipt.commit
+            or audited.image_id != receipt.image_id
+            or audited.config_sha256 != receipt.config_sha256
+            or audited.database != receipt.database
+            or audited.data_root != receipt.data_root
+        ):
+            raise ValueError(
+                "source-owner audit is not bound to actual successful execution"
+            )
+        if digest(audit_raw) != entry["audit_sha256"]:
+            raise ValueError("source-owner audit bytes changed")
+        compare_source_proofs(
+            response, json.loads(audit_raw), json.loads(oracle_raw), case
+        )
+        result.update(
+            rows=rows,
+            manifest_digest=response["data_release_manifest_digest"],
+            statement_id=response["statements"]["statement_id"],
+            quality=response["statements"]["quality_status"],
+            valuation_eligibility=response["statements"]["valuation_eligibility"],
+            activated=json.loads(raw)["activated"],
+            outcome="unverified",
+            reason="all25 numeric source checks complete; source proof/limitation review pending",
+        )
+        for phase in ("repeat", "saved_read"):
+            if phase not in entry:
+                raise ValueError("published control is missing " + phase)
+            phase_receipt, phase_raw, phase_metrics = checked_execution(
+                Path(entry[phase]),
+                case=case,
+                cohort_sha256=digest(cohort_raw),
+                phase=phase,
+            )
+            if (
+                phase_receipt.exit_code != 0
+                or phase_receipt.parent_execution_id != receipt.execution_id
+                or phase_receipt.input_sha256 != receipt.input_sha256
+                or phase_receipt.commit != receipt.commit
+                or phase_receipt.image_id != receipt.image_id
+                or phase_receipt.config_sha256 != receipt.config_sha256
+                or phase_receipt.database != receipt.database
+                or phase_receipt.data_root != receipt.data_root
+                or not phase_metrics
+                or any(
+                    phase_metrics["calls"].get(name) != 0
+                    for name in ("provider", "http_attempt", "parser")
+                )
+            ):
+                raise ValueError(
+                    phase + " identity, exit or no-recomputation proof failed"
+                )
+            if phase == "saved_read" and (
+                phase_metrics.get("denied") is not True
+                or any(phase_metrics["calls"].values())
+            ):
+                raise ValueError(
+                    "ordinary read reached forbidden preparation or verification work"
+                )
+            expected = raw if phase == "repeat" else canonical(response)
+            if phase_raw != expected:
+                raise ValueError(phase + " complete output bytes differ")
+            result[phase] = {
+                "receipt": phase_receipt.model_dump(mode="json"),
+                "metrics": phase_metrics,
+            }
+        results.append(result)
+    report = {
+        "cohort_sha256": digest(cohort_raw),
+        "oracle_index_sha256": digest(oracle_path.read_bytes()),
+        "issuer_count": 8,
+        "issuer_year_count": 16,
+        "results": results,
+        "outcome_counts": dict(Counter(item["outcome"] for item in results)),
+        "complete": False,
+        "limits": "Financial source/limitation review and real success gates remain explicit; unknown is never zero errors.",
+    }
+    write_json(report_path, report)
+    print(
+        json.dumps(
+            {"report": str(report_path), "results": len(results), "complete": False}
+        )
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("run",))
+    parser.add_argument("command", choices=("run", "verify", "resume"))
     parser.add_argument("--cohort", type=Path, required=True)
-    parser.add_argument("--runtime", type=Path, required=True)
+    parser.add_argument("--runtime", type=Path)
+    parser.add_argument("--oracle", type=Path)
+    parser.add_argument("--selection", type=Path)
+    parser.add_argument("--report", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--case")
     args = parser.parse_args()
-    run(args.cohort, args.runtime, args.output, args.case)
+    if args.command == "run":
+        run(args.cohort, args.runtime, args.output, args.case)
+    elif args.command == "resume":
+        resume(args.cohort, args.runtime, args.selection, args.output)
+    else:
+        verify(args.cohort, args.oracle, args.selection, args.report)
 
 
 if __name__ == "__main__":
