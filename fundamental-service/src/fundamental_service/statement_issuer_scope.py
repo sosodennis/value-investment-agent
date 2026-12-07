@@ -5,17 +5,21 @@ import re
 from .contracts import SecCapturedSourceEvidenceV1, SourceRole
 from .data_releases import DataReleaseError
 from .issuer_classification import (
-    IssuerClassificationEvidenceV1,
+    IssuerClassificationEvidence,
     IssuerClassificationRequestV1,
     reproduce_issuer_classification,
+    classify_original_jurisdiction,
 )
+from .ingestion_mapping import ValidatedOriginalV1
+from .mapping_input_storage import MappingInputReader
+from .sec_jurisdiction_source import original_jurisdiction_source
 from .sec_classification_source import (
     SEC_CLASSIFICATION_PROFILE,
     SEC_CLASSIFICATION_SOURCE,
     SecSubmissionClassificationProvider,
 )
 from .sec_source import SEC_TERMS
-from .snapshots import ContentAddressedStore
+from .snapshots import ContentAddressedStore, SnapshotError
 from .source_evidence import RetainedSourceV1
 
 
@@ -24,7 +28,10 @@ def reproduce_statement_issuer_classification(
     request: IssuerClassificationRequestV1,
     captured_sources: tuple[SecCapturedSourceEvidenceV1, ...],
     content: ContentAddressedStore,
-) -> IssuerClassificationEvidenceV1:
+    validated: ValidatedOriginalV1 | None = None,
+    artifacts: MappingInputReader | None = None,
+    source_revision: str | None = None,
+) -> IssuerClassificationEvidence:
     sources = tuple(
         RetainedSourceV1(
             source_id=SEC_CLASSIFICATION_SOURCE,
@@ -42,13 +49,37 @@ def reproduce_statement_issuer_classification(
         and source.http_status == 200
         and source.available_at <= request.valuation_at
     )
-    return reproduce_issuer_classification(
+    header = reproduce_issuer_classification(
         SecSubmissionClassificationProvider(), request=request, sources=sources
     )
+    if validated is None:
+        return header
+    if artifacts is None or source_revision is None:
+        raise ValueError("original classification requires the parser evidence reader")
+    try:
+        source = original_jurisdiction_source(
+            validated,
+            content=content,
+            artifacts=artifacts,
+            source_revision=source_revision,
+        )
+    except (SnapshotError, ValueError) as error:
+        if isinstance(error, SnapshotError) and error.retryable:
+            raise
+        return classify_original_jurisdiction(
+            header=header,
+            source=None,
+            source_issue_codes=(
+                error.code
+                if isinstance(error, SnapshotError)
+                else "SEC_CLASSIFICATION_DEI_EVIDENCE_INVALID",
+            ),
+        )
+    return classify_original_jurisdiction(header=header, source=source)
 
 
 def require_statement_issuer_scope(
-    classification: IssuerClassificationEvidenceV1,
+    classification: IssuerClassificationEvidence,
 ) -> None:
     if classification.status != "matched" or classification.observation is None:
         raise DataReleaseError(

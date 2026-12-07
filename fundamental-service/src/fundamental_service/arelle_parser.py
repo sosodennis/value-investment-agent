@@ -23,7 +23,7 @@ from datetime import date, datetime, timedelta, timezone
 from importlib.metadata import PackageNotFoundError, version
 from multiprocessing.connection import Connection, wait as wait_for_process
 from pathlib import Path
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_serializer, model_validator
 
@@ -61,6 +61,10 @@ from .xbrl_statement_structure import (
     XbrlStatementStructureV1,
     extract_statement_structure,
 )
+
+if TYPE_CHECKING:
+    from arelle.ModelXbrl import ModelXbrl
+
 
 _NON_BLOCKING_ARELLE_CODES = frozenset(
     {
@@ -465,6 +469,29 @@ class ArelleValidationFailureV1(BaseModel):
         return sha256_digest(payload)
 
 
+class ParsedJurisdictionOccurrenceV1(BaseModel):
+    """Arelle's lexical and validation evidence, outside economic fact identity."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    concept_namespace: str
+    concept_local_name: Literal["EntityIncorporationStateCountryCode"]
+    fact_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    context_id: str | None
+    document_name: str
+    document_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    element_path: str
+    element_id: str | None
+    raw_lexical: str
+    normalized_lexical: str
+    format_lexical: str | None
+    format_namespace: str | None
+    format_local_name: str | None
+    is_nil: bool
+    is_valid: bool
+    has_non_dimensional_content: bool
+
+
 class ArelleParseReportV1(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -494,6 +521,9 @@ class ArelleParseReportV1(BaseModel):
     )
     statement_structure: XbrlStatementStructureV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
+    )
+    jurisdiction_occurrences: tuple[ParsedJurisdictionOccurrenceV1, ...] | None = Field(
+        default=None, exclude_if=lambda value: value is None, max_length=4096
     )
 
     @field_serializer("parsed_at", when_used="json")
@@ -538,6 +568,49 @@ class ArelleParseReportV1(BaseModel):
             raise ValueError(
                 "statement structure must bind the exact parser input and every observation"
             )
+        return self
+
+    @model_validator(mode="after")
+    def jurisdiction_occurrences_match_source(self) -> ArelleParseReportV1:
+        occurrences = self.jurisdiction_occurrences
+        if occurrences is None:
+            return self
+        keys = [(x.document_name, x.element_path) for x in occurrences]
+        if keys != sorted(set(keys)):
+            raise ValueError(
+                "jurisdiction occurrences require distinct ordered locations"
+            )
+        facts = {sha256_digest(fact): fact for fact in self.facts}
+        locations = (
+            {
+                (x.document_name, x.element_path): x
+                for x in self.statement_structure.occurrences
+            }
+            if self.statement_structure is not None
+            else {}
+        )
+        for item in occurrences:
+            if item.fact_digest is None:
+                if item.is_valid:
+                    raise ValueError(
+                        "valid jurisdiction occurrence lacks its parsed fact"
+                    )
+                continue
+            fact = facts.get(item.fact_digest)
+            location = locations.get((item.document_name, item.element_path))
+            if (
+                fact is None
+                or location is None
+                or location.fact_digest != item.fact_digest
+                or location.document_hash != item.document_sha256
+                or fact.namespace_uri != item.concept_namespace
+                or fact.concept.rsplit(":", 1)[-1] != item.concept_local_name
+                or fact.context_id != item.context_id
+                or fact.value != item.normalized_lexical
+            ):
+                raise ValueError(
+                    "jurisdiction occurrence differs from its parsed source"
+                )
         return self
 
     def finding_applicability(
@@ -596,6 +669,11 @@ class ArelleParseReportV1(BaseModel):
                         if self.statement_structure is not None
                         else {}
                     ),
+                    **(
+                        {"jurisdiction_occurrences": self.jurisdiction_occurrences}
+                        if self.jurisdiction_occurrences is not None
+                        else {}
+                    ),
                 },
                 {
                     "facts": canonical_array_parts(_sorted_report_items(self.facts)),
@@ -624,6 +702,60 @@ def fact_semantic_digest(report: ArelleParseReportV1) -> str:
             {"facts": canonical_array_parts(_sorted_report_items(report.facts))},
         )
     )
+
+
+def _jurisdiction_occurrences(
+    model: ModelXbrl, fact_digests: dict[int, str]
+) -> tuple[ParsedJurisdictionOccurrenceV1, ...]:
+    from arelle import XmlUtil
+    from arelle.ModelInstanceObject import ModelInlineFact
+    from arelle.XmlValidateConst import VALID
+
+    occurrences: list[ParsedJurisdictionOccurrenceV1] = []
+    document_hashes: dict[str, str] = {}
+    for fact in model.facts:
+        name = fact.qname
+        if name is None or name.localName != "EntityIncorporationStateCountryCode":
+            continue
+        if len(occurrences) == 4096:
+            raise ArelleParserError(
+                "JURISDICTION_OCCURRENCE_LIMIT", "too many jurisdiction occurrences"
+            )
+        filename = fact.modelDocument.filepath
+        if filename not in document_hashes:
+            document_hashes[filename] = hashlib.sha256(
+                Path(filename).read_bytes()
+            ).hexdigest()
+        inline = isinstance(fact, ModelInlineFact)
+        transform = fact.format if inline else None
+        context = fact.context
+        occurrences.append(
+            ParsedJurisdictionOccurrenceV1(
+                concept_namespace=name.namespaceURI,
+                concept_local_name="EntityIncorporationStateCountryCode",
+                fact_digest=fact_digests.get(fact.objectIndex),
+                context_id=fact.contextID,
+                document_name=Path(filename).name,
+                document_sha256=document_hashes[filename],
+                element_path=fact.getroottree().getpath(fact),
+                element_id=fact.get("id"),
+                raw_lexical=XmlUtil.innerText(
+                    fact, ixExclude="html", ixContinuation=inline, strip=False
+                ),
+                normalized_lexical=fact.value,
+                format_lexical=fact.get("format") if inline else None,
+                format_namespace=transform.namespaceURI if transform else None,
+                format_local_name=transform.localName if transform else None,
+                is_nil=fact.isNil,
+                is_valid=getattr(fact, "xValid", 0) >= VALID,
+                has_non_dimensional_content=bool(
+                    context is None
+                    or context.nonDimValues("segment")
+                    or context.nonDimValues("scenario")
+                ),
+            )
+        )
+    return tuple(sorted(occurrences, key=lambda x: (x.document_name, x.element_path)))
 
 
 def _directory_hash(root: Path) -> str:
@@ -1482,6 +1614,7 @@ def _parse_in_process(
         statement_structure = extract_statement_structure(
             model, parser_input_hash=actual_source_hash, fact_digests=fact_digests
         )
+        jurisdiction_occurrences = _jurisdiction_occurrences(model, fact_digests)
         model_manager, manager = manager, None
         _close_parser_models(controller, model_manager)
         return ArelleParseReportV1(
@@ -1492,6 +1625,7 @@ def _parse_in_process(
             validation_profile_digest=profile.digest(),
             facts=tuple(facts),
             statement_structure=statement_structure,
+            jurisdiction_occurrences=jurisdiction_occurrences,
             findings=findings,
             finding_codes=tuple(sorted({item.code for item in findings})),
             validation_engines=validation_engines,

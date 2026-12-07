@@ -9,6 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from fundamental_service.classification_crosswalk import ClassificationCrosswalkPolicyV1
+from fundamental_service.issuer_classification import IssuerClassificationSources
 from fundamental_service.contracts import SourceRecordV1, SourceRole
 from fundamental_service.automatic_market_policy_evidence import (
     AUTOMATIC_MARKET_POLICY_REF_PREFIX,
@@ -372,7 +373,9 @@ def test_alternate_classification_format_is_injected_without_changing_assembly(
     f.preparation = IssuerMarketPreparation(
         classification_provider=provider,
         classification_sources=SimpleNamespace(
-            retained_sources=lambda request, snapshot: (original,)
+            retained_sources=lambda request, snapshot: IssuerClassificationSources(
+                (original,)
+            )
         ),
         country_provider=SecStateCountryCrosswalk(),
         industry_provider=SecSicDamodaranIndustryCrosswalk(),
@@ -586,7 +589,9 @@ def test_prepared_market_proposal_cannot_bypass_exact_release_binding(
     stage = IssuerMarketPreparation(
         classification_provider=SecSubmissionClassificationProvider(),
         classification_sources=SimpleNamespace(
-            retained_sources=lambda request, snapshot: (original,)
+            retained_sources=lambda request, snapshot: IssuerClassificationSources(
+                (original,)
+            )
         ),
         country_provider=SecStateCountryCrosswalk(),
         industry_provider=SecSicDamodaranIndustryCrosswalk(),
@@ -692,7 +697,9 @@ def test_automatic_release_reuse_requires_the_exact_prepared_market_request(
     stage = IssuerMarketPreparation(
         classification_provider=SecSubmissionClassificationProvider(),
         classification_sources=SimpleNamespace(
-            retained_sources=lambda request, snapshot: (original,)
+            retained_sources=lambda request, snapshot: IssuerClassificationSources(
+                (original,)
+            )
         ),
         country_provider=SecStateCountryCrosswalk(),
         industry_provider=SecSicDamodaranIndustryCrosswalk(),
