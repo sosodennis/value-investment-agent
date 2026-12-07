@@ -28,7 +28,7 @@
       "service": "fundamental-service",
       "url": "http://127.0.0.1:26621",
       "container_port": 8080,
-      "published_host": "127.0.0.1",
+      "published_host": "0.0.0.0",
       "published_port": 26621,
       "image_id": "sha256:391a17438d49bd2719e2c8f33c57dc69d56a4d3a806fafbb464fdfa4d94dd07d",
       "source": {
@@ -45,7 +45,7 @@
       "dependencies": [
         {
           "service": "fundamental-postgres",
-          "published_host": "127.0.0.1",
+          "published_host": "0.0.0.0",
           "published_port": 26622,
           "container_port": 5432
         },
