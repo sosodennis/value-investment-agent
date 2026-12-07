@@ -431,6 +431,19 @@ def verify(
                 "source-owner audit differs from its publication execution"
             )
         audit = json.loads(audit_raw)
+        reproduction = audit["release_reproduction"]
+        manifest_snapshots = {
+            snapshot["snapshot_id"] for snapshot in audit["manifest"]["snapshot_refs"]
+        }
+        if (
+            reproduction["source_revision"] != cold.commit
+            or set(reproduction["checks"]["snapshot_ids"]) != manifest_snapshots
+            or not reproduction["checks"]["fact_digests"]
+            or not reproduction["checks"]["regulatory_evidence_digests"]
+        ):
+            raise ValueError(
+                "explicit release reproduction lacks the exact publication inputs"
+            )
         compare_source_proofs(response, audit, oracle, case)
         relations = compare_relations(
             raw,

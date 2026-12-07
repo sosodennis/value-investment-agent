@@ -340,6 +340,10 @@ async def audit(path: Path) -> bytes:
     from fundamental_service.ingestion_mapping import ValidatedOriginalV1
     from fundamental_service.sec_jurisdiction_source import original_jurisdiction_source
     from fundamental_service.serialization import canonical_bytes
+    from fundamental_service.statement_releases import (
+        read_statement_release,
+        verify_statement_release_membership,
+    )
 
     prepared = json.loads(path.read_bytes())
     statements = prepared["response"]["statements"]
@@ -348,8 +352,10 @@ async def audit(path: Path) -> bytes:
         originals = application.statement_originals
         preparation = originals.read(prepared["original_preparation"]["artifact_id"])
         validations = []
+        revisions = set()
         for outcome in statements["source_outcomes"]:
             validated = originals.read_validation(outcome["outcome_ref"]["artifact_id"])
+            revisions.add(validated.request.runtime.declared_source_revision)
             identity = next(
                 item.identity
                 for item in preparation.filings
@@ -405,6 +411,26 @@ async def audit(path: Path) -> bytes:
         ):
             raise ValueError("candidate bytes differ from actual publication reference")
         candidate = json.loads(candidate_raw)
+        envelope = read_statement_release(
+            manifest, artifacts=application.artifact_store
+        )
+        if envelope is None or canonical_bytes(envelope.statements) != canonical_bytes(
+            statements
+        ):
+            raise ValueError("published statements differ from their source envelope")
+        if len(revisions) != 1:
+            raise ValueError("source audit requires one exact installed revision")
+        checks = verify_statement_release_membership(
+            manifest,
+            envelope,
+            originals=originals,
+            content=application.content_store,
+            snapshots=application.snapshot_repository,
+            facts=application.fact_repository,
+            mappings=application.metadata_store,
+            artifacts=application.artifact_store,
+            source_revision=next(iter(revisions)),
+        )
         return canonical_bytes(
             {
                 "validations": validations,
@@ -412,6 +438,10 @@ async def audit(path: Path) -> bytes:
                 "manifest": manifest,
                 "candidate": candidate,
                 "preparation": preparation,
+                "release_reproduction": {
+                    "source_revision": next(iter(revisions)),
+                    "checks": checks,
+                },
             }
         )
 
