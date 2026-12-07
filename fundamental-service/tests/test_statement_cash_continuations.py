@@ -3,9 +3,9 @@
 from decimal import Decimal
 
 import pytest
-
 from fundamental_service.primary_statement_scope import select_primary_statement_scope
-from fundamental_service.statement_cash_contracts import StatementCashProvedV1
+from fundamental_service.serialization import sha256_digest
+from fundamental_service.statement_cash_contracts import StatementCashProvedV2
 from fundamental_service.xbrl_statement_structure import (
     XbrlStatementCellV1,
     XbrlStatementRowV1,
@@ -167,15 +167,141 @@ def test_source_proved_cash_continuation_admits_all_seven_rows(
     original = continued_cash_original(
         tmp_path, split_at=split_at, shifted_column=shifted_column
     )
-    selected = select_primary_statement_scope(original, cash_relations=True)
+    selected = select_primary_statement_scope(
+        original,
+        cash_relations=True,
+        cash_policy="source-primary-cash-relations-v2",
+    )
     outcomes = {row_id: selected.row(row_id).category for row_id in CASH_ROWS}
     assert outcomes == dict.fromkeys(CASH_ROWS, "selected"), outcomes
     assert selected.cash_evidence
     proof = selected.cash_evidence[0]
-    assert isinstance(proof, StatementCashProvedV1)
+    assert isinstance(proof, StatementCashProvedV2)
+    assert len(proof.members) == 2
+    assert tuple(item.logical_ordinal for item in proof.placements) == tuple(
+        range(len(proof.placements))
+    )
     assert {
         cell.table_path for item in proof.observations for cell in item.source_cells
     } == {
         "/html/body/table[2]",
         "/html/body/table[3]",
     }
+
+
+@pytest.mark.parametrize("visible_section", (True, False))
+def test_supplemental_detail_requires_network_and_visible_section(
+    tmp_path, visible_section
+):
+    original = continued_cash_original(tmp_path, split_at=2)
+    structure = original.report.statement_structure
+    assert structure is not None and structure.surface_evidence is not None
+    template = next(
+        fact
+        for fact in original.report.facts
+        if fact.concept == "us-gaap:NetCashProvidedByUsedInOperatingActivities"
+    )
+    fact = template.model_copy(
+        update={"concept": "us-gaap:InterestPaidNet", "value": "2"}
+    )
+    digest = sha256_digest(fact)
+    last_row = structure.surface_evidence.rows[-1]
+
+    def row(index, text, amount=False):
+        path = f"{last_row.table_path}/tr[{index + 1}]"
+        return last_row.model_copy(
+            update={
+                "row_path": path,
+                "row_index": index,
+                "cells": tuple(
+                    cell.model_copy(
+                        update={
+                            "cell_path": f"{path}/td[{number + 1}]",
+                            "text": "2"
+                            if number and amount
+                            else text
+                            if not number
+                            else "",
+                            "fact_digests": (digest,) if number and amount else (),
+                            "unmapped_text": (),
+                        }
+                    )
+                    for number, cell in enumerate(last_row.cells)
+                ),
+            }
+        )
+
+    heading = row(
+        last_row.row_index + 1,
+        "Supplemental disclosures of cash flow information"
+        if visible_section
+        else "Details",
+    )
+    detail = row(last_row.row_index + 2, "Interest paid", amount=True)
+    occurrence = next(
+        item for item in structure.occurrences if item.row_path == last_row.row_path
+    ).model_copy(
+        update={
+            "fact_digest": digest,
+            "concept": fact.concept,
+            "context_id": fact.context_id,
+            "row_path": detail.row_path,
+            "row_index": detail.row_index,
+            "element_id": "supplemental-interest",
+            "element_path": detail.cells[-1].cell_path + "/ix:nonFraction",
+        }
+    )
+    edge = next(
+        edge
+        for edge in structure.relationships
+        if edge.arcrole == PRESENTATION and edge.role_uri == ROLE
+    )
+    supplemental = "us-gaap:SupplementalCashFlowInformationAbstract"
+    structure = structure.model_copy(
+        update={
+            "occurrences": (*structure.occurrences, occurrence),
+            "relationships": (
+                *structure.relationships,
+                edge.model_copy(
+                    update={
+                        "from_concept": "us-gaap:StatementOfCashFlowsAbstract",
+                        "to_concept": supplemental,
+                        "order": Decimal(100),
+                        "preferred_label": None,
+                    }
+                ),
+                edge.model_copy(
+                    update={
+                        "from_concept": supplemental,
+                        "to_concept": fact.concept,
+                        "order": Decimal(1),
+                        "preferred_label": None,
+                    }
+                ),
+            ),
+            "surface_evidence": structure.surface_evidence.model_copy(
+                update={"rows": (*structure.surface_evidence.rows, heading, detail)}
+            ),
+        }
+    )
+    original = original.model_copy(
+        update={
+            "report": original.report.model_copy(
+                update={
+                    "facts": (*original.report.facts, fact),
+                    "statement_structure": structure,
+                }
+            )
+        }
+    )
+    selected = select_primary_statement_scope(
+        original, cash_relations=True, cash_policy="source-primary-cash-relations-v2"
+    )
+    proof = selected.cash_evidence[0]
+    assert isinstance(proof, StatementCashProvedV2), getattr(proof, "issue_codes", ())
+    fx = next(
+        row for row in proof.rows if row.row_id == "effect_of_exchange_rates_on_cash"
+    )
+    assert fx.category == ("selected" if visible_section else "unsupported")
+    if not visible_section:
+        assert fx.reason_codes == ("STATEMENT_CASH_UNCLASSIFIED_MONETARY_CELL",)

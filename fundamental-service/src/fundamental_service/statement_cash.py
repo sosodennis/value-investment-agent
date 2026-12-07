@@ -18,22 +18,30 @@ from .statement_cash_contracts import (
     CashActivitiesOnlyOperandsV1,
     CashActivitiesWithFxOperandsV1,
     CashCheckId,
-    CashInclusion,
-    CashMeasure,
-    CashRowCategory,
     CashCompositionOperandsV1,
     CashEndpointOperandsV1,
+    CashInclusion,
+    CashMeasure,
     CashRollforwardOperandsV1,
+    CashRowCategory,
     CashRowId,
     StatementCashActivityScopeV1,
+    StatementCashCandidateDiagnosticV2,
     StatementCashCellWitnessV1,
     StatementCashComponentScopeV1,
-    StatementCashEvidenceV1,
+    StatementCashEvidence,
     StatementCashMeasureScopeV1,
+    StatementCashMemberHeaderWitnessesV2,
+    StatementCashMemberV2,
     StatementCashObservationV1,
-    StatementCashProvedV1,
+    StatementCashOccurrenceBindingV2,
+    StatementCashOccurrenceDiagnosticV2,
+    StatementCashPlacementV2,
     StatementCashProofRefV1,
+    StatementCashProvedV1,
+    StatementCashProvedV2,
     StatementCashRefusedV1,
+    StatementCashRefusedV2,
     StatementCashRejectedWitnessV1,
     StatementCashRelationV1,
     StatementCashRowDecisionV1,
@@ -41,11 +49,19 @@ from .statement_cash_contracts import (
     StatementCashSourceV1,
     StatementCashSupportedRelationV1,
     StatementCashUnresolvedRelationV1,
+    is_cash_proved,
+    statement_cash_member_digest,
+)
+from .statement_cash_membership import (
+    CashCandidateDiagnostic,
+    CashContinuationRefusal,
+    LogicalCashStatement,
+    select_cash_continuation,
 )
 from .xbrl_statement_structure import (
     XbrlFactOccurrenceV1,
-    XbrlStatementRelationshipV1,
     XbrlStatementCellV1,
+    XbrlStatementRelationshipV1,
     XbrlStatementRowV1,
     statement_cell_columns,
     statement_period_header,
@@ -97,11 +113,11 @@ def cash_concepts(row_id: str) -> tuple[str, ...]:
 
 
 def bind_cash_fact(
-    evidence: tuple[StatementCashEvidenceV1, ...], fact: CanonicalFactV1
+    evidence: tuple[StatementCashEvidence, ...], fact: CanonicalFactV1
 ) -> tuple[StatementCashScopeV1, StatementCashProofRefV1] | None:
     matches = []
     for proof in evidence:
-        if not isinstance(proof, StatementCashProvedV1) or (
+        if not is_cash_proved(proof) or (
             proof.source.issuer_id != fact.issuer_id
             or proof.source.accession_number != fact.accession_number
             or proof.source.raw_content_hash != fact.source.content_hash
@@ -245,6 +261,7 @@ def _cash_composition(
     check_id: Literal["opening_cash_composition", "closing_cash_composition"],
     observation_issues: dict[str, str | None],
     primary_table: str,
+    primary_members: frozenset[tuple[str, str]] = frozenset(),
 ) -> tuple[StatementCashRelationV1, tuple[StatementCashObservationV1, ...]]:
     structure = original.report.statement_structure
     assert structure is not None and structure.surface_evidence is not None
@@ -262,6 +279,7 @@ def _cash_composition(
         if (
             occurrence.hidden
             or occurrence.table_path in {None, primary_table}
+            or (occurrence.document_name, occurrence.table_path) in primary_members
             or fact.concept != boundary.concept
             or fact.instant != boundary.instant
             or observation_issues[occurrence.fact_digest] is not None
@@ -478,6 +496,24 @@ class _Unproved(ValueError):
 
 
 @dataclass(frozen=True)
+class _CashGeometry:
+    row_positions: dict[tuple[str, str], int]
+    amount_spans: dict[tuple[str, str], tuple[int, int]]
+    first_numeric_rows: dict[tuple[str, str], int]
+
+    def position(self, row: XbrlStatementRowV1) -> int:
+        return self.row_positions[row.document_name, row.row_path]
+
+    def span(self, row: XbrlStatementRowV1) -> tuple[int, int]:
+        return self.amount_spans[row.document_name, row.table_path]
+
+    def before_first_numeric(self, row: XbrlStatementRowV1) -> bool:
+        return (
+            row.row_index < self.first_numeric_rows[row.document_name, row.table_path]
+        )
+
+
+@dataclass(frozen=True)
 class _CashColumn:
     original: OriginalIssuerEvidenceV1
     period: tuple[date, date]
@@ -491,10 +527,22 @@ class _CashColumn:
     rows: tuple[XbrlStatementRowV1, ...]
     columns: dict[str, int]
     cells: dict[tuple[str, str | None], tuple[XbrlStatementRowV1, XbrlStatementCellV1]]
-    amount_column: int
-    amount_end: int
+    geometry: _CashGeometry
     presentation: tuple[XbrlStatementRelationshipV1, ...]
     calculation: tuple[XbrlStatementRelationshipV1, ...]
+    primary_members: frozenset[tuple[str, str]] = frozenset()
+    occurrence_policy: Literal["fact-v1", "cell-v2"] = "fact-v1"
+    header_cells: frozenset[str] = frozenset()
+
+    def in_amount(self, row: XbrlStatementRowV1, cell: XbrlStatementCellV1) -> bool:
+        lower, upper = self.geometry.span(row)
+        return (
+            self.columns[cell.cell_path] < upper
+            and self.columns[cell.cell_path] + cell.colspan > lower
+        )
+
+    def before_amount(self, row: XbrlStatementRowV1, cell: XbrlStatementCellV1) -> bool:
+        return self.columns[cell.cell_path] + cell.colspan <= self.geometry.span(row)[0]
 
 
 def _cash_section_members(
@@ -539,9 +587,9 @@ def _cash_column_unclassified(
             if witness.observation_digest is not None
         }
     )
-    rows = sorted(column.rows, key=lambda row: row.row_index)
+    rows = sorted(column.rows, key=column.geometry.position)
     headers = {
-        row.row_index: " ".join(
+        column.geometry.position(row): " ".join(
             " ".join(cell.text for cell in row.cells).lower().split()
         ).rstrip(":")
         for row in rows
@@ -562,13 +610,12 @@ def _cash_column_unclassified(
             )
         )
         totals = {
-            row.row_index
+            column.geometry.position(row)
             for (digest, _), (row, cell) in column.cells.items()
             if column.facts[digest].concept == concept
             and (column.facts[digest].period_start, column.facts[digest].period_end)
             == column.period
-            and column.columns[cell.cell_path] < column.amount_end
-            and column.columns[cell.cell_path] + cell.colspan > column.amount_column
+            and column.in_amount(row, cell)
         }
         heading_pattern = rf"(?:cash flows? from )?{word}(?: activities)?"
         if word == "operating":
@@ -585,11 +632,10 @@ def _cash_column_unclassified(
                 groups.append((preceding[0], total, terms & presented))
     closing = next(row for row in decisions if row.row_id == "cash_flow_ending_balance")
     closing_rows = {
-        row.row_index
+        column.geometry.position(row)
         for (digest, _), (row, cell) in column.cells.items()
         if digest in closing.selected_observation_digests
-        and column.columns[cell.cell_path] < column.amount_end
-        and column.columns[cell.cell_path] + cell.colspan > column.amount_column
+        and column.in_amount(row, cell)
     }
     supplemental: list[tuple[int, int, set[tuple[str, str]]]] = []
     if len(closing_rows) == 1:
@@ -597,7 +643,12 @@ def _cash_column_unclassified(
         for root, pattern in (
             (
                 "us-gaap:SupplementalCashFlowInformationAbstract",
-                r"supplemental (?:cash flow (?:information|disclosures?)|disclosures?)",
+                r"supplemental (?:cash flow (?:information|disclosures?)|disclosures?)"
+                + (
+                    r"|supplemental disclosures? of cash flow information"
+                    if column.occurrence_policy == "cell-v2"
+                    else ""
+                ),
             ),
             (
                 "us-gaap:NoncashInvestingAndFinancingItemsAbstract",
@@ -622,7 +673,10 @@ def _cash_column_unclassified(
                             index,
                             min(
                                 following,
-                                default=max(row.row_index for row in rows) + 1,
+                                default=max(
+                                    column.geometry.position(row) for row in rows
+                                )
+                                + 1,
                             ),
                             members,
                         )
@@ -633,11 +687,6 @@ def _cash_column_unclassified(
         if edge.from_concept in cash_concepts("net_change_in_cash")
     }
     rejected = []
-    first_numeric_row = min(
-        row.row_index
-        for (digest, _), (row, _) in column.cells.items()
-        if column.facts[digest].is_numeric
-    )
     period_ends = {
         fact.period_end
         for fact in column.facts.values()
@@ -647,17 +696,17 @@ def _cash_column_unclassified(
         for cell in row.cells:
             if (
                 cell.hidden
-                or column.columns[cell.cell_path] >= column.amount_end
-                or column.columns[cell.cell_path] + cell.colspan <= column.amount_column
+                or cell.cell_path in column.header_cells
+                or not column.in_amount(row, cell)
             ):
                 continue
             unknown = bool(cell.nil_fact_digests) or (
                 not cell.fact_digests
                 and bool(cell.text.strip())
-                and column.columns[cell.cell_path] >= column.amount_column
+                and column.columns[cell.cell_path] >= column.geometry.span(row)[0]
                 and cell.text.strip() not in {"$", "(", ")"}
                 and not (
-                    row.row_index < first_numeric_row
+                    column.geometry.before_first_numeric(row)
                     and statement_period_header(cell, row, period_ends)
                 )
             )
@@ -671,7 +720,7 @@ def _cash_column_unclassified(
                     continue
                 key = (fact.namespace_uri or "", fact.concept)
                 memberships = sum(
-                    lower < row.row_index < upper and key in members
+                    lower < column.geometry.position(row) < upper and key in members
                     for lower, upper, members in (*groups, *supplemental)
                 )
                 issue = column.detail_observation_issues[digest]
@@ -722,10 +771,7 @@ def _select_cash_rows(
                 and fact.instant is None
             )
             row, cell = column.cells[occurrence.fact_digest, occurrence.row_path]
-            in_column = (
-                column.columns[cell.cell_path] < column.amount_end
-                and column.columns[cell.cell_path] + cell.colspan > column.amount_column
-            )
+            in_column = column.in_amount(row, cell)
             if not matches:
                 if in_column and not (opening or ending):
                     relevant_rejected.append(
@@ -736,31 +782,23 @@ def _select_cash_rows(
                         )
                     )
                 continue
+            if column.occurrence_policy == "cell-v2" and not in_column:
+                continue
             issue = column.observation_issues[occurrence.fact_digest]
             if issue is None and (
-                fact.concept not in column.presented
-                or column.columns[cell.cell_path] >= column.amount_end
-                or column.columns[cell.cell_path] + cell.colspan <= column.amount_column
+                fact.concept not in column.presented or not in_column
             ):
                 issue = "STATEMENT_CASH_PRIMARY_MEMBERSHIP_UNRESOLVED"
             if issue is None and (opening or ending):
                 label = "periodStartLabel" if opening else "periodEndLabel"
                 if not any(
-                    (
-                        edge.to_concept == fact.concept
-                        and edge.preferred_label
-                        == "http://www.xbrl.org/2003/role/" + label
-                        for edge in column.presentation
-                    )
+                    edge.to_concept == fact.concept
+                    and edge.preferred_label == "http://www.xbrl.org/2003/role/" + label
+                    for edge in column.presentation
                 ):
                     issue = "STATEMENT_CASH_BOUNDARY_ROLE_UNRESOLVED"
                 caption = " ".join(
-                    (
-                        part.text
-                        for part in row.cells
-                        if column.columns[part.cell_path] + part.colspan
-                        <= column.amount_column
-                    )
+                    part.text for part in row.cells if column.before_amount(row, part)
                 )
                 if not _boundary_caption(caption, opening=opening):
                     issue = "STATEMENT_CASH_BOUNDARY_ROLE_UNRESOLVED"
@@ -782,8 +820,10 @@ def _select_cash_rows(
                 continue
             assert scope is not None
             assert fact.decimals is not None
-            all_occurrences = tuple(
-                (
+            all_occurrences = (
+                (occurrence,)
+                if column.occurrence_policy == "cell-v2"
+                else tuple(
                     item
                     for item in column.occurrences
                     if item.fact_digest == occurrence.fact_digest
@@ -807,6 +847,7 @@ def _select_cash_rows(
                 source_cells=(_cell_witness(row, cell),),
             )
             candidates.append(occurrence.fact_digest)
+        physical_candidate_count = len(candidates)
         candidates = sorted(set(candidates))
         category: CashRowCategory = (
             "selected" if candidates else "invalid" if rejected else "missing"
@@ -819,6 +860,11 @@ def _select_cash_rows(
         elif not candidates:
             reasons = tuple(sorted({item.reason_code for item in rejected})) or (
                 "MAPPING_STATEMENT_ROW_NOT_PRESENTED",
+            )
+        elif column.occurrence_policy == "cell-v2" and physical_candidate_count > 1:
+            category, reasons = (
+                "semantic_conflict",
+                ("STATEMENT_CASH_OCCURRENCE_CONFLICT",),
             )
         elif (
             len(
@@ -885,7 +931,7 @@ def _primary_cash_relations(
         for check_id in CASH_CHECK_IDS
     }
     edge_digests = tuple(sorted({sha256_digest(edge) for edge in column.presentation}))
-    row_digests = tuple(sorted((sha256_digest(row) for row in column.rows)))
+    row_digests = tuple(sorted(sha256_digest(row) for row in column.rows))
     required = {
         "operating_cash_flow",
         "investing_cash_flow",
@@ -895,7 +941,7 @@ def _primary_cash_relations(
     if required <= chosen.keys():
         change = observed[chosen["net_change_in_cash"]]
         children = tuple(
-            (edge for edge in column.calculation if edge.from_concept == change.concept)
+            edge for edge in column.calculation if edge.from_concept == change.concept
         )
         expected = {_ACTIVITIES[row] for row in _ACTIVITIES}
         has_fx = "effect_of_exchange_rates_on_cash" in chosen
@@ -907,14 +953,12 @@ def _primary_cash_relations(
             isinstance(change_scope, StatementCashMeasureScopeV1)
             and change_scope.discontinued_operations == "excluding"
             and any(
-                (
-                    isinstance(
-                        activity_scope := observed[chosen[row]].scope,
-                        StatementCashActivityScopeV1,
-                    )
-                    and activity_scope.discontinued_operations == "including"
-                    for row in _ACTIVITIES
+                isinstance(
+                    activity_scope := observed[chosen[row]].scope,
+                    StatementCashActivityScopeV1,
                 )
+                and activity_scope.discontinued_operations == "including"
+                for row in _ACTIVITIES
             )
         )
         pairs = {(edge.to_namespace, edge.to_concept, edge.weight) for edge in children}
@@ -950,7 +994,7 @@ def _primary_cash_relations(
                     operands=operands,
                     presentation_edge_digests=edge_digests,
                     calculation_edge_digests=tuple(
-                        sorted((sha256_digest(edge) for edge in children))
+                        sorted(sha256_digest(edge) for edge in children)
                     ),
                     covered_row_digests=row_digests,
                 )
@@ -1004,11 +1048,9 @@ def _primary_cash_relations(
             relations["cash_categories_to_reported_change"],
             StatementCashSupportedRelationV1,
         ) and any(
-            (
-                edge.to_concept == change.concept
-                and edge.preferred_label == "http://www.xbrl.org/2003/role/totalLabel"
-                for edge in column.presentation
-            )
+            edge.to_concept == change.concept
+            and edge.preferred_label == "http://www.xbrl.org/2003/role/totalLabel"
+            for edge in column.presentation
         ):
             relations["reported_cash_change"] = StatementCashSupportedRelationV1(
                 check_id="reported_cash_change",
@@ -1060,6 +1102,7 @@ def _primary_cash_relations(
                 check_id=check_id,
                 observation_issues=column.observation_issues,
                 primary_table=column.table,
+                primary_members=column.primary_members,
             )
             relations[check_id] = relation
             for component in components:
@@ -1067,20 +1110,16 @@ def _primary_cash_relations(
     return relations
 
 
-def prove_cash_period(
+def _cash_source(
     original: OriginalIssuerEvidenceV1,
     *,
-    primary_table: tuple[str, str, str, set[str]],
     period: tuple[date, date],
     namespace: str,
-    observation_issues: dict[str, str | None],
-    detail_observation_issues: dict[str, str | None],
     cutoff_at: datetime,
-) -> StatementCashEvidenceV1:
-    """Consume a selected source table and the primary boundary's fact validation."""
+) -> StatementCashSourceV1:
     structure = original.report.statement_structure
     surface = structure.surface_evidence if structure is not None else None
-    source = StatementCashSourceV1(
+    return StatementCashSourceV1(
         issuer_id=original.source.cik,
         accession_number=original.source.accession_number,
         source_url=original.source.uri,
@@ -1106,6 +1145,252 @@ def prove_cash_period(
         cutoff_at=cutoff_at,
         available_at=original.source.available_at,
     )
+
+
+def _cash_candidate_diagnostics(
+    diagnostics: tuple[CashCandidateDiagnostic, ...],
+) -> tuple[StatementCashCandidateDiagnosticV2, ...]:
+    return tuple(
+        StatementCashCandidateDiagnosticV2(
+            document_name=item.document_name,
+            document_hash=item.document_hash,
+            table_path=item.table_path,
+            table_index=item.table_index,
+            disposition=item.disposition,
+            reason_codes=item.reason_codes,
+            occurrences=tuple(
+                StatementCashOccurrenceDiagnosticV2(
+                    structure_ordinal=occurrence.structure_ordinal,
+                    occurrence_digest=occurrence.occurrence_digest,
+                    fact_digest=occurrence.fact_digest,
+                    source_cell=(
+                        _cell_witness(
+                            occurrence.source_cell.row, occurrence.source_cell.cell
+                        )
+                        if occurrence.source_cell is not None
+                        else None
+                    ),
+                )
+                for occurrence in item.occurrences
+            ),
+            witnesses=tuple(
+                StatementCashRejectedWitnessV1(
+                    reason_code=item.reason_codes[0],
+                    source_cell=_cell_witness(witness.row, witness.cell),
+                )
+                for witness in item.witnesses
+            ),
+        )
+        for item in diagnostics
+    )
+
+
+def _prove_cash_continuation(
+    original: OriginalIssuerEvidenceV1,
+    logical: LogicalCashStatement,
+    source: StatementCashSourceV1,
+    *,
+    facts: dict[str, ParsedXbrlFactV1],
+    observation_issues: dict[str, str | None],
+    detail_observation_issues: dict[str, str | None],
+) -> StatementCashProvedV2:
+    structure = original.report.statement_structure
+    assert structure is not None
+    rows = tuple(row for member in logical.members for row in member.rows)
+    columns = {
+        path: index
+        for member in logical.members
+        for path, index in statement_cell_columns(member.rows).items()
+    }
+    cells = {
+        (digest, row.row_path): (row, cell)
+        for row in rows
+        for cell in row.cells
+        if not cell.hidden
+        for digest in cell.fact_digests
+    }
+    occurrences = tuple(
+        occurrence
+        for member in logical.members
+        for _, occurrence in member.occurrences
+        if not occurrence.hidden
+    )
+    if any((item.fact_digest, item.row_path) not in cells for item in occurrences):
+        raise _Unproved("STATEMENT_CASH_PARSER_OMISSION")
+    headers = tuple(member.header_witnesses for member in logical.members)
+    edges = tuple(
+        edge for edge in structure.relationships if edge.role_uri == logical.role_uri
+    )
+    column = _CashColumn(
+        original=original,
+        period=logical.period,
+        namespace=logical.namespace,
+        table=logical.members[0].table_path,
+        presented={
+            edge.to_concept
+            for edge in edges
+            if edge.arcrole == _PRESENTATION and edge.to_namespace == logical.namespace
+        },
+        facts=facts,
+        observation_issues=observation_issues,
+        detail_observation_issues=detail_observation_issues,
+        occurrences=occurrences,
+        rows=rows,
+        columns=columns,
+        cells=cells,
+        geometry=_CashGeometry(
+            row_positions={
+                (row.document_name, row.row_path): index
+                for index, row in enumerate(rows)
+            },
+            amount_spans={
+                (member.document_name, member.table_path): (
+                    member.amount_column,
+                    member.amount_column_end,
+                )
+                for member in logical.members
+            },
+            first_numeric_rows={
+                (member.document_name, member.table_path): min(
+                    row.row_index
+                    for row in member.rows
+                    for cell in row.cells
+                    for digest in cell.fact_digests
+                    if facts[digest].is_numeric
+                )
+                for member in logical.members
+            },
+        ),
+        presentation=tuple(edge for edge in edges if edge.arcrole == _PRESENTATION),
+        calculation=tuple(edge for edge in edges if edge.arcrole in _CALCULATION),
+        primary_members=frozenset(
+            (member.document_name, member.table_path) for member in logical.members
+        ),
+        occurrence_policy="cell-v2",
+        header_cells=frozenset(
+            witness.cell.cell_path
+            for header in headers
+            for witness in (
+                *header.issuer_cells,
+                *header.title_cells,
+                *header.unit_cells,
+                *header.annual_period_cells,
+            )
+        ),
+    )
+    observed, decisions = _select_cash_rows(column)
+    relations = _primary_cash_relations(column, observed, decisions)
+    selected_rows = {
+        digest: row.row_id
+        for row in decisions
+        for digest in row.selected_observation_digests
+    }
+    members = []
+    placements = []
+    for member in logical.members:
+        member_digest = statement_cash_member_digest(
+            member.document_name, member.document_hash, member.table_path
+        )
+        header = member.header_witnesses
+        members.append(
+            StatementCashMemberV2(
+                member_digest=member_digest,
+                document_name=member.document_name,
+                document_hash=member.document_hash,
+                table_path=member.table_path,
+                table_index=member.table_index,
+                amount_column=member.amount_column,
+                amount_column_end=member.amount_column_end,
+                header_witnesses=StatementCashMemberHeaderWitnessesV2(
+                    issuer_cells=tuple(
+                        _cell_witness(item.row, item.cell)
+                        for item in header.issuer_cells
+                    ),
+                    title_cells=tuple(
+                        _cell_witness(item.row, item.cell)
+                        for item in header.title_cells
+                    ),
+                    unit_cells=tuple(
+                        _cell_witness(item.row, item.cell) for item in header.unit_cells
+                    ),
+                    annual_period_cells=tuple(
+                        _cell_witness(item.row, item.cell)
+                        for item in header.annual_period_cells
+                    ),
+                ),
+                covered_row_digests=tuple(
+                    sorted(sha256_digest(row) for row in member.rows)
+                ),
+                occurrence_ordinals=tuple(ordinal for ordinal, _ in member.occurrences),
+            )
+        )
+        for placement in member.placements:
+            fact_digest = placement.occurrence.fact_digest
+            row_id = selected_rows.get(fact_digest)
+            placements.append(
+                StatementCashPlacementV2(
+                    member_digest=member_digest,
+                    logical_ordinal=placement.graph.logical_ordinal,
+                    row_index=placement.row.row_index,
+                    row_path=placement.row.row_path,
+                    row_digest=sha256_digest(placement.row),
+                    cash_row_id=row_id,
+                    concept=placement.graph.concept,
+                    namespace=placement.graph.namespace,
+                    preferred_label=placement.graph.preferred_label,
+                    presentation_edge_digests=tuple(
+                        sha256_digest(edge) for edge in placement.graph.edge_path
+                    ),
+                    occurrence_bindings=(
+                        StatementCashOccurrenceBindingV2(
+                            structure_ordinal=placement.occurrence_ordinal,
+                            occurrence_digest=sha256_digest(placement.occurrence),
+                            fact_digest=fact_digest,
+                            member_digest=member_digest,
+                            source_cell=_cell_witness(placement.row, placement.cell),
+                            source_column=placement.source_column,
+                            observation_digest=fact_digest
+                            if row_id is not None
+                            else None,
+                        ),
+                    ),
+                )
+            )
+    return StatementCashProvedV2(
+        source=source,
+        role_uri=logical.role_uri,
+        members=tuple(members),
+        placements=tuple(placements),
+        observations=tuple(observed[key] for key in sorted(observed)),
+        rows=decisions,
+        relations=tuple(relations[key] for key in CASH_CHECK_IDS),
+        covered_row_digests=tuple(sorted(sha256_digest(row) for row in rows)),
+        candidate_diagnostics=_cash_candidate_diagnostics(
+            logical.candidate_diagnostics
+        ),
+    )
+
+
+def prove_cash_period(
+    original: OriginalIssuerEvidenceV1,
+    *,
+    primary_table: tuple[str, str, str, set[str]] | None,
+    period: tuple[date, date],
+    namespace: str,
+    observation_issues: dict[str, str | None],
+    detail_observation_issues: dict[str, str | None],
+    cutoff_at: datetime,
+    cash_policy: Literal[
+        "source-primary-cash-relations-v1", "source-primary-cash-relations-v2"
+    ] = "source-primary-cash-relations-v1",
+) -> StatementCashEvidence:
+    """Consume a selected source table and the primary boundary's fact validation."""
+    structure = original.report.statement_structure
+    surface = structure.surface_evidence if structure is not None else None
+    source = _cash_source(
+        original, period=period, namespace=namespace, cutoff_at=cutoff_at
+    )
+    continuation: LogicalCashStatement | CashContinuationRefusal | None = None
     try:
         if (
             original.status != "matched"
@@ -1135,6 +1420,39 @@ def prove_cash_period(
             or {item.fact_digest for item in structure.occurrences} != facts.keys()
         ):
             raise _Unproved("STATEMENT_CASH_PARSER_OMISSION")
+        if cash_policy == "source-primary-cash-relations-v2":
+            continuation = select_cash_continuation(
+                original, namespace=namespace, period=period
+            )
+            if isinstance(continuation, CashContinuationRefusal):
+                return StatementCashRefusedV2(
+                    source=source,
+                    issue_codes=(
+                        *(
+                            ("STATEMENT_CASH_DISCLOSED_NOT_ADMITTED",)
+                            if any(
+                                item.disposition != "excluded" and item.occurrences
+                                for item in continuation.candidate_diagnostics
+                            )
+                            else ()
+                        ),
+                        *continuation.issue_codes,
+                    ),
+                    candidate_diagnostics=_cash_candidate_diagnostics(
+                        continuation.candidate_diagnostics
+                    ),
+                )
+            if isinstance(continuation, LogicalCashStatement):
+                return _prove_cash_continuation(
+                    original,
+                    continuation,
+                    source,
+                    facts=facts,
+                    observation_issues=observation_issues,
+                    detail_observation_issues=detail_observation_issues,
+                )
+        if primary_table is None:
+            raise _Unproved("MAPPING_PRIMARY_STATEMENT_UNPROVEN")
         role, document, table, presented = primary_table
         occurrences = tuple(
             item
@@ -1237,8 +1555,19 @@ def prove_cash_period(
             rows=rows,
             columns=columns,
             cells=cells,
-            amount_column=amount_column,
-            amount_end=amount_end,
+            geometry=_CashGeometry(
+                row_positions={
+                    (row.document_name, row.row_path): row.row_index for row in rows
+                },
+                amount_spans={(document, table): (amount_column, amount_end)},
+                first_numeric_rows={
+                    (document, table): min(
+                        row.row_index
+                        for (digest, _), (row, _) in cells.items()
+                        if facts[digest].is_numeric
+                    )
+                },
+            ),
             presentation=presentation,
             calculation=calculation,
         )
@@ -1257,6 +1586,17 @@ def prove_cash_period(
             covered_row_digests=row_digests,
         )
     except _Unproved as error:
+        if cash_policy == "source-primary-cash-relations-v2":
+            return StatementCashRefusedV2(
+                source=source,
+                issue_codes=(error.code,),
+                witnesses=error.witnesses,
+                candidate_diagnostics=_cash_candidate_diagnostics(
+                    continuation.candidate_diagnostics
+                    if continuation is not None
+                    else ()
+                ),
+            )
         return StatementCashRefusedV1(
             source=source, issue_codes=(error.code,), witnesses=error.witnesses
         )
