@@ -12,7 +12,7 @@
   "issue": 625,
   "status": "WIP",
   "branch": "codex/issue-625-provider-baseline",
-  "commit": "17cd69c81ce067945d61e9fdb0978923a17ed910",
+  "commit": "92043fee3c97cd72d3efd4a283044bc25c8a03c3",
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-625-provider-baseline/value-investment-agent",
     "fundamental": {
@@ -40,8 +40,8 @@
       "source": {
         "repository_path": "fundamental-service/src/fundamental_service",
         "container_path": "/app/src/fundamental_service",
-        "sha256": "45013c052ec034829a5d18c8e16cb8d9a5e80c69442a97e70cab145e5e4ccab5",
-        "file_count": 276
+        "sha256": "855e6489f20fa863601a8a7e5a77a04f86d53f5b244487c426df3c82f05d8699",
+        "file_count": 330
       },
       "runtime_pins": {
         "python": "3.12.16",
