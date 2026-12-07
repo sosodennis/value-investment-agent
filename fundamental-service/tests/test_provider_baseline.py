@@ -48,7 +48,9 @@ def execution(tmp_path, cohort):
     case = cohort.cases[0]
     (path / "stdout").write_bytes(b'{"not_a_publication":true}')
     (path / "stderr").write_bytes(b"")
-    metrics = {"execution_id": path.name, "observer_sha256": "4" * 64}
+    (path / "observer.py").write_bytes(b"fixture observer")
+    observer_sha = digest((path / "observer.py").read_bytes())
+    metrics = {"execution_id": path.name, "observer_sha256": observer_sha}
     (path / "metrics.json").write_text(json.dumps(metrics))
     receipt = Receipt(
         execution_id=path.name,
@@ -60,9 +62,16 @@ def execution(tmp_path, cohort):
         commit="3" * 40,
         image_id="sha256:" + "5" * 64,
         config_sha256="6" * 64,
-        observer_sha256="4" * 64,
+        observer_sha256=observer_sha,
         command=(
-            "installed",
+            "python",
+            "/tmp/provider-baseline-observer-" + observer_sha + ".py",
+            "prepare",
+            "--metrics",
+            "/tmp/baseline-metrics-" + path.name + ".json",
+            "--execution-id",
+            path.name,
+            "--",
             "--cik",
             case.cik,
             "--source-revision",

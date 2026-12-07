@@ -1,0 +1,120 @@
+{
+  "schema_version": "provider-baseline-oracle-index-v1",
+  "cohort_sha256": "2d8a3aeba197efdfb78d9c0ca9e09501d02f869f99a2637b670c8109b19dec10",
+  "original_frozen_index_sha256": "7c1ce762ac0560f001a4809634e33336029eb3be50f1f01b0d80bb593e1adabf",
+  "purpose": "Public factual observations and independent Decimal expectations. Issuer filing prose/raw bytes omitted; full source census and original freeze remain in private evidence.",
+  "cases": [
+    {
+      "case_id": "apple_fy2023",
+      "path": "apple_fy2023.json",
+      "sha256": "20b17376f1791e5cb48d34371907d1467254acb949dc73fbd356f7378920d196",
+      "independent_original_oracle_sha256": "5e48656128f4e5f43d664ad8844e9c44ba347ececed422fe1a1d0b85faf9012d",
+      "source_sha256": "9ff9c28c0f49b7e2fb5d759287ac31b484b30591f74a969ea3076de4ed49baff"
+    },
+    {
+      "case_id": "apple_fy2024",
+      "path": "apple_fy2024.json",
+      "sha256": "41b50e186e14e925c43c2f5405875850d97a59454bbb0e497fb9e2a7cdd690ff",
+      "independent_original_oracle_sha256": "2ed59efa67455616b61703c52c48036a7306c00f08778e9312fba3d387feeafc",
+      "source_sha256": "cc2aafa88657467f10da37e62b603270199176ac19e44a33535384abba23a7b2"
+    },
+    {
+      "case_id": "microsoft_fy2023",
+      "path": "microsoft_fy2023.json",
+      "sha256": "ce624a6cf2ea6e95e11aeae1db5dcb5255ec17e6f194db4a191bf61314477b88",
+      "independent_original_oracle_sha256": "ff8dbc7d642a4471b6dec16bbf5c4b8dcd343dfe1cdd3c0276c0bc2f548d0982",
+      "source_sha256": "ce6f605ba4f65d3aab7ee67f768c14b2f4cd3f43aedd1646e40f2113e0f146a9"
+    },
+    {
+      "case_id": "microsoft_fy2024",
+      "path": "microsoft_fy2024.json",
+      "sha256": "0b302bf39477a25ae02c9a230c3433a74db1a15e8d075888865ac7c66240414e",
+      "independent_original_oracle_sha256": "1d18a6bff71d611eb46e2df7143575d9e14576a8181937debf22d95e2329c7e8",
+      "source_sha256": "aef7c75940e36b54aa625631dc97f0c9e003811f4e81becb0da2cf0a479c1dc8"
+    },
+    {
+      "case_id": "tesla_fy2023",
+      "path": "tesla_fy2023.json",
+      "sha256": "88c037eec06673f33b923184440b6baed8242e081c8313aaedf082d12bfdf9d4",
+      "independent_original_oracle_sha256": "002b0ee960c33d7b9ec56d53899601c56cef4d050dddedc24760be5628265df9",
+      "source_sha256": "44669c793cbd649e0f55fc3e395d5b5a2a2beaa162eb135f807470c12d86ce39"
+    },
+    {
+      "case_id": "tesla_fy2024",
+      "path": "tesla_fy2024.json",
+      "sha256": "df6797018c99ae9b10d991ff5ded74dce13e12b7740cc1addc38d74cd96b9814",
+      "independent_original_oracle_sha256": "e39f87fdb964fa624e6f8bddc053eaa07b6255011b73322269bb10d98d5c5cac",
+      "source_sha256": "df3c259007a10ee4ac06da4c61ecf2c6740631d5322573ee0d34ff70db068e70"
+    },
+    {
+      "case_id": "gm_fy2023",
+      "path": "gm_fy2023.json",
+      "sha256": "392936f3a74e4bb21822f07d2702e931b4d1b54795d87768e05f997fe4b46677",
+      "independent_original_oracle_sha256": "277f6f4846fae1f0e7c845544fd8e51d7015b7d26fa6b75557edd0d74064befa",
+      "source_sha256": "37424893e4668fe61a95efe3fbb849ea2d13055edbee3289ccc66c332addb15b"
+    },
+    {
+      "case_id": "gm_fy2024",
+      "path": "gm_fy2024.json",
+      "sha256": "399762db923dc077e0c0f3738fd91298fce79e0b59aecedfc984ed4702d38380",
+      "independent_original_oracle_sha256": "80f510be149f7772966779fd1e8ddd4d9dd94a708910d4a2e90891558b365767",
+      "source_sha256": "7a5eaaa9b711b6164b37b93ca758e4f6a7e3b2b901d5a24355e0a4e3ca34c481"
+    },
+    {
+      "case_id": "uber_fy2024",
+      "path": "uber_fy2024.json",
+      "sha256": "80040264ea4a00000c2b292160d34ca37a280f131b239fb7c98d5f33abfcb286",
+      "independent_original_oracle_sha256": "5f69dd1066ffb4e6cf8089a9c4e86c47e0986fa59ec4f819922add75928a6827",
+      "source_sha256": "61e74c65bc61402769be2b45c61563b741d2e2fd316448b2c2b40e66a0de7864"
+    },
+    {
+      "case_id": "uber_fy2025",
+      "path": "uber_fy2025.json",
+      "sha256": "b9f1f17444044a21c0fe3c4a996f60cd128a899ca4732ee1f8caf2e8b2cad1f5",
+      "independent_original_oracle_sha256": "34bab5f00949039faa80770b590d18b3aa7b2f21884f644c20c7d78ca2f840d5",
+      "source_sha256": "6203efdb35a73e8fe1300a51a1692b61fb62e7fcadd7a5ce6117cde5d8932450"
+    },
+    {
+      "case_id": "netflix_fy2023",
+      "path": "netflix_fy2023.json",
+      "sha256": "31f93ba3cff11954a49d5a6f9e233f68714a91a8d064574de2b770350d6a8811",
+      "independent_original_oracle_sha256": "0a7ac460c3d53650aec14333779998bc2469fd23485751d94376e51218fa53b2",
+      "source_sha256": "1e390104f7a6a74181faba3b42ec83022acb1d87a76be7a0c39c0d673c243846"
+    },
+    {
+      "case_id": "netflix_fy2024",
+      "path": "netflix_fy2024.json",
+      "sha256": "880a60327c01490c1f4d6ffc0a30f9bf1b2817d846dff752cfb5419fc7e9d530",
+      "independent_original_oracle_sha256": "1d71baec1822e32801edee587eebe1655055631ecf5e3a09ea40c75c9c20b657",
+      "source_sha256": "caee09cdaff2ca031ef2f5a1b90d7e3de94ac9829decf9c0a88759902a7ae809"
+    },
+    {
+      "case_id": "walmart_fy2023",
+      "path": "walmart_fy2023.json",
+      "sha256": "c6929a839b0339f28e10cc782ddfddb0bbfd932d175ac2fb19c3f4c8ceb21b96",
+      "independent_original_oracle_sha256": "2b1dc8e536548e4ce8e128302d66ab3dcef11362c13ed0212d4079b1f1bfe37e",
+      "source_sha256": "a463573521f18c7d0a60c3539ebcc25023bed4ca0e6235e0e8733d2c270ade7d"
+    },
+    {
+      "case_id": "walmart_fy2024",
+      "path": "walmart_fy2024.json",
+      "sha256": "a10f7ec7e6aaf94ee0f588d55df5e3b8181812cc691594e722c4cb11bc742c0a",
+      "independent_original_oracle_sha256": "6d9d4bf9c2d061d087e64284d8110d0234b2009549d3dedc73a2531a59f22d9e",
+      "source_sha256": "cf6b1429ac7c1704de32e0ccd01286d7ac0913757839270e58db50366089b433"
+    },
+    {
+      "case_id": "costco_fy2023",
+      "path": "costco_fy2023.json",
+      "sha256": "decbddebb245f434e9666620afc7ea1718b63d85a8cd693cf185315778a85bc6",
+      "independent_original_oracle_sha256": "528498ccfbe4777d67c3e07575c89c9bb063df813f780bba5d5672537ec02e37",
+      "source_sha256": "b4c55522b039be41570db90896cd7e31c97a2a700e73f120e3e4ea277b148062"
+    },
+    {
+      "case_id": "costco_fy2024",
+      "path": "costco_fy2024.json",
+      "sha256": "02e0132a88af01b2239e1cd140e52c5ffb913d9c96c14b6fa7d2359f25fc3dd9",
+      "independent_original_oracle_sha256": "6f129b227309a3755015e06718131d80b4247defbab5bad03c51f2f4a3c071e9",
+      "source_sha256": "c5f516a82a25fb0f709a58526fa7b0de8ff9bf9a1d53414a4d9da30ce1c94248"
+    }
+  ]
+}

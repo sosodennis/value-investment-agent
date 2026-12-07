@@ -16,7 +16,27 @@ import time
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from types import SimpleNamespace
+from types import FrameType, SimpleNamespace
+
+REQUIRED_CALLS = frozenset(
+    {
+        "provider",
+        "http_transport",
+        "https_transport",
+        "urlopen",
+        "http_attempt",
+        "parser",
+        "primary_selection",
+        "cash_proof",
+        "mapping",
+        "projection",
+        "release_membership",
+        "retained_mapping",
+        "admission",
+        "release_verification",
+        "publication",
+    }
+)
 
 
 class Observation:
@@ -100,12 +120,11 @@ class Observation:
                     retained_annual_mapping.retained_annual_mapping_policy,
                 ),
             ]
-            http.client.HTTPConnection.request = self.wrap(
-                "http_transport", http.client.HTTPConnection.request
-            )
-            http.client.HTTPSConnection.request = self.wrap(
-                "https_transport", http.client.HTTPSConnection.request
-            )
+            for transport, method, label in (
+                (http.client.HTTPConnection, "request", "http_transport"),
+                (http.client.HTTPSConnection, "request", "https_transport"),
+            ):
+                setattr(transport, method, self.wrap(label, getattr(transport, method)))
             urllib.request.urlopen = self.wrap("urlopen", urllib.request.urlopen)
         for label, target in targets:
             self.aliases_for(target, self.wrap(label, target))
@@ -146,7 +165,7 @@ def cold_controls() -> dict:
     original_request = sec_source.SecEdgarSourceAdapter._request
     entered = 0
 
-    def trap(frame: object, event: str, arg: object) -> None:
+    def trap(frame: FrameType, event: str, arg: object) -> None:
         nonlocal entered
         if event == "call" and frame.f_code is original.__code__:
             entered += 1

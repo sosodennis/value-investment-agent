@@ -23,6 +23,15 @@ from pydantic import (
     model_validator,
 )
 
+Phase = Literal["cold", "repeat", "saved_read", "cold_controls", "audit"]
+SourceMode = Literal[
+    "new_financial_store_live_acquisition",
+    "same_input",
+    "published_read",
+    "control",
+    "explicit_source_audit",
+]
+
 
 def digest(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
@@ -118,7 +127,7 @@ class Runtime(Record):
 class Receipt(Record):
     execution_id: str
     case_id: str
-    phase: Literal["cold", "repeat", "saved_read", "cold_controls", "audit"]
+    phase: Phase
     parent_execution_id: str | None
     cohort_sha256: str
     input_sha256: str
@@ -136,13 +145,7 @@ class Receipt(Record):
     metrics_sha256: str | None
     database: str
     data_root: str
-    source_mode: Literal[
-        "new_financial_store_live_acquisition",
-        "same_input",
-        "published_read",
-        "control",
-        "explicit_source_audit",
-    ]
+    source_mode: SourceMode
     external_cost: str | None = None
     manual_minutes: float | None = None
     active_engineering_minutes: float | None = None
@@ -156,6 +159,14 @@ def write_json(path: Path, value: object) -> None:
 
 def complete_multiset(values: list[JsonValue]) -> Counter[bytes]:
     return Counter(canonical(value) for value in values)
+
+
+def preparation_arguments(receipt: Receipt) -> tuple[str, ...]:
+    if receipt.command.count("--") != 1:
+        raise ValueError(
+            "preparation receipt lacks its exact console argument boundary"
+        )
+    return receipt.command[receipt.command.index("--") + 1 :]
 
 
 def checked_execution(
@@ -186,7 +197,41 @@ def checked_execution(
         raise ValueError("case, execution or exact output bytes differ")
     if receipt.phase != "audit" and not metrics:
         raise ValueError("mandatory actual caller metrics are missing")
+    helper = path / "observer.py"
+    if not helper.is_file() or digest(helper.read_bytes()) != receipt.observer_sha256:
+        raise ValueError("exact executed observer bytes are missing or changed")
+    command = receipt.command
+    script = "/tmp/provider-baseline-observer-" + receipt.observer_sha256 + ".py"
+    mode = (
+        "prepare"
+        if receipt.phase in {"cold", "repeat"}
+        else "audit"
+        if receipt.phase == "audit"
+        else "saved-read"
+    )
+    if command.count(script) != 1:
+        raise ValueError("receipt command does not execute its retained observer")
+    suffix = command[command.index(script) - 1 :]
+    expected_prefix = (
+        "python",
+        script,
+        mode,
+        "--metrics",
+        "/tmp/baseline-metrics-" + receipt.execution_id + ".json",
+        "--execution-id",
+        receipt.execution_id,
+    )
+    if suffix[: len(expected_prefix)] != expected_prefix:
+        raise ValueError("command mode, execution or actual metrics binding differs")
+    if receipt.phase in {"saved_read", "audit"} and suffix[len(expected_prefix) :] != (
+        "--input",
+        "/tmp/baseline-publication-" + str(receipt.parent_execution_id) + ".json",
+    ):
+        raise ValueError(
+            "read or audit command input differs from its cold publication"
+        )
     if receipt.phase in {"cold", "repeat"}:
+        preparation_arguments(receipt)
         command = receipt.command
         for flag, expected in (
             ("--cik", case.cik),
@@ -256,7 +301,7 @@ def publication(raw: bytes, receipt: Receipt, case: Case, cohort: Cohort) -> dic
 def invoke(
     runtime: Runtime,
     case: Case,
-    phase: str,
+    phase: Phase,
     *,
     cohort_sha256: str,
     directory: Path,
@@ -273,6 +318,7 @@ def invoke(
     path.mkdir(parents=True)
     observer = Path(__file__).with_name("provider_baseline_observer.py")
     observer_sha = digest(observer.read_bytes())
+    (path / "observer.py").write_bytes(observer.read_bytes())
     container_script = "/tmp/provider-baseline-observer-" + observer_sha + ".py"
     subprocess.run(
         ["docker", "cp", str(observer), runtime.container_id + ":" + container_script],
@@ -318,6 +364,7 @@ def invoke(
             or parent.config_sha256 != actual_config
             or parent.database != database
             or parent.data_root != data_root
+            or (phase == "repeat" and preparation_arguments(parent) != tuple(cli))
         ):
             raise ValueError("phase product inputs differ from original cold execution")
         identity = parent.input_sha256
@@ -341,6 +388,10 @@ def invoke(
     if phase in {"cold", "repeat"}:
         command += ["--", *cli]
     else:
+        if input_path is None:
+            raise ValueError(
+                "saved read and source audit require the actual preparation output"
+            )
         command += ["--input", input_path]
     start = datetime.now(UTC)
     write_json(
@@ -367,6 +418,12 @@ def invoke(
         capture_output=True,
         check=False,
     )
+    source_modes: dict[str, SourceMode] = {
+        "cold": "new_financial_store_live_acquisition",
+        "repeat": "same_input",
+        "saved_read": "published_read",
+        "audit": "explicit_source_audit",
+    }
     receipt = Receipt(
         execution_id=execution_id,
         case_id=case.case_id,
@@ -390,12 +447,7 @@ def invoke(
         else None,
         database=database,
         data_root=data_root,
-        source_mode={
-            "cold": "new_financial_store_live_acquisition",
-            "repeat": "same_input",
-            "saved_read": "published_read",
-            "audit": "explicit_source_audit",
-        }[phase],
+        source_mode=source_modes[phase],
     )
     temporary = path / "receipt.pending"
     write_json(temporary, receipt.model_dump(mode="json"))
@@ -676,7 +728,7 @@ def compare_rows(
         or oracle["source"]["sha256"] != case.metadata_original_sha256
     ):
         raise ValueError("oracle differs from the frozen original")
-    results = []
+    results: list[dict[str, object]] = []
     for table in response["statements"]["tables"]:
         indices = [
             i
@@ -706,6 +758,18 @@ def compare_rows(
             ]
             if len(witness_ids) != len(set(witness_ids)):
                 raise ValueError(row_id + ": duplicate source witness occurrence")
+            physical_ids = [
+                (
+                    item["fact_id"],
+                    item.get("locator"),
+                    item["context_ref"],
+                    item.get("table_index_zero_based"),
+                    item.get("row_index_zero_based"),
+                )
+                for item in expected["primary_witnesses"]
+            ]
+            if len(physical_ids) != len(set(physical_ids)):
+                raise ValueError(row_id + ": duplicate physical source witness")
             cell = row["cells"][indices[0]]
             record = {
                 "row_id": row_id,
@@ -948,7 +1012,7 @@ def verify(
         item["case_id"] for item in selected
     } <= {case.case_id for case in cohort.cases}:
         raise ValueError("duplicate or foreign execution assignments")
-    results = []
+    results: list[dict[str, object]] = []
     for case in cohort.cases:
         entry = next(
             (item for item in selected if item["case_id"] == case.case_id), None
@@ -989,7 +1053,10 @@ def verify(
         oracle_entry = next(
             item for item in oracle_entries if item["case_id"] == case.case_id
         )
-        oracle_raw = Path(oracle_entry["path"]).read_bytes()
+        oracle_file = Path(oracle_entry["path"])
+        if not oracle_file.is_absolute():
+            oracle_file = oracle_path.parent / oracle_file
+        oracle_raw = oracle_file.read_bytes()
         if digest(oracle_raw) != oracle_entry["sha256"]:
             raise ValueError("independent oracle bytes changed after freeze")
         rows = compare_rows(response, json.loads(oracle_raw), case, cohort)
@@ -1064,7 +1131,20 @@ def verify(
                 raise ValueError(
                     "ordinary read reached forbidden preparation or verification work"
                 )
+            if phase == "saved_read":
+                from provider_baseline_observer import REQUIRED_CALLS
+
+                if set(phase_metrics["calls"]) != REQUIRED_CALLS:
+                    raise ValueError(
+                        "saved read lacks complete forbidden-call instrumentation"
+                    )
             expected = raw if phase == "repeat" else canonical(response)
+            if phase == "repeat" and preparation_arguments(
+                phase_receipt
+            ) != preparation_arguments(receipt):
+                raise ValueError(
+                    "repeat command inputs differ from exact cold console arguments"
+                )
             if phase_raw != expected:
                 raise ValueError(phase + " complete output bytes differ")
             result[phase] = {
