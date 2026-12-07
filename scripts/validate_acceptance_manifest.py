@@ -26,6 +26,35 @@ CASH_RECONCILIATION_PROFILE = "statement-cash-reconciliation-v1"
 DIRECT_REVENUE_PROFILE = "statement-direct-revenue-v1"
 ORIGINAL_JURISDICTION_PROFILE = "same-original-jurisdiction-v1"
 PROVIDER_BASELINE_PROFILE = "annual-provider-baseline-v1"
+CASH_CONTINUATIONS_PROFILE = "statement-cash-continuations-v1"
+CASH_CONTINUATIONS_CHECKS = {
+    "retained_before_results",
+    "independent_source_freeze",
+    "original_decimal_oracle",
+    "logical_membership_and_refusals",
+    "source_integrity_and_balanced_tamper",
+    "installed_publications",
+    "retained_cash_equity_controls",
+    "required_input_comparator",
+    "mapping_and_release_reproduction",
+    "deterministic_repeat",
+    "immutable_read",
+    "guard_controls",
+    "historical_replay",
+    "old_publication_read",
+    "restart_restore",
+    "downstream_contract",
+    "source_identity",
+    "cost_and_uncertainty",
+    "architecture",
+    "ruff",
+    "format",
+    "types",
+    "diff",
+    "service_acceptance",
+    "full_service_suite",
+    "review",
+}
 PROVIDER_BASELINE_CHECKS = {
     "cohort_freeze",
     "all_sixteen_results",
@@ -520,7 +549,10 @@ def validate_manifest(
 ) -> list[str]:
     errors: list[str] = []
     service_only = manifest.get("schema_version") == 2
-    if manifest.get("issue") in (602, 612, 613, 621, 622, 625) and not service_only:
+    if (
+        manifest.get("issue") in (602, 612, 613, 621, 622, 625, 639)
+        and not service_only
+    ):
         errors.append(
             f"issue {manifest.get('issue')} requires acceptance schema_version=2"
         )
@@ -537,6 +569,7 @@ def validate_manifest(
         622: DIRECT_REVENUE_PROFILE,
         621: ORIGINAL_JURISDICTION_PROFILE,
         625: PROVIDER_BASELINE_PROFILE,
+        639: CASH_CONTINUATIONS_PROFILE,
     }.get(
         profile_issue if isinstance(profile_issue, int) else 0,
         VALUATION_FLOW_PROFILE,
@@ -550,7 +583,7 @@ def validate_manifest(
             "cash source-producing acceptance requires sec_identity_required=true"
         )
     if (
-        profile_issue in (621, 622, 625)
+        profile_issue in (621, 622, 625, 639)
         and manifest.get("sec_identity_required") is not True
     ):
         errors.append(
@@ -558,6 +591,7 @@ def validate_manifest(
                 621: "same-original jurisdiction",
                 622: "direct revenue",
                 625: "provider baseline",
+                639: "cash continuation",
             }[profile_issue]
             + " source-producing acceptance requires sec_identity_required=true"
         )
@@ -698,6 +732,10 @@ def validate_manifest(
             PROVIDER_BASELINE_PROFILE: (
                 "annual provider baseline",
                 PROVIDER_BASELINE_CHECKS,
+            ),
+            CASH_CONTINUATIONS_PROFILE: (
+                "statement cash continuations",
+                CASH_CONTINUATIONS_CHECKS,
             ),
             VALUATION_FLOW_PROFILE: (
                 "persistent valuation flow",

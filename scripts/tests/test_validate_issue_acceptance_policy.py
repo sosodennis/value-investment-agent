@@ -18,7 +18,89 @@ from validate_acceptance_manifest import (
     ORIGINAL_JURISDICTION_PROFILE,
     PROVIDER_BASELINE_CHECKS,
     PROVIDER_BASELINE_PROFILE,
+    CASH_CONTINUATIONS_CHECKS,
+    CASH_CONTINUATIONS_PROFILE,
 )
+
+
+def continuation_manifest(*, verified=False):
+    manifest = annual_manifest(verified=verified)
+    manifest.update(issue=639, acceptance_profile=CASH_CONTINUATIONS_PROFILE)
+    template = manifest["checks"][0]
+    manifest["checks"] = [
+        {**template, "name": name} for name in sorted(CASH_CONTINUATIONS_CHECKS)
+    ]
+    return manifest
+
+
+def test_continuation_issue_requires_manifest_through_actual_ci_route(
+    monkeypatch, tmp_path, capsys
+):
+    install(monkeypatch, tmp_path, None, issue=639)
+    assert policy.main() == 1
+    assert "missing docs/acceptance/issue-639-runtime.json" in capsys.readouterr().err
+
+
+def test_continuation_issue_requires_all_evidence_through_actual_ci_route(
+    monkeypatch, tmp_path
+):
+    manifest = continuation_manifest(verified=True)
+    monkeypatch.setattr(policy, "_verified_commit_errors", lambda *args: [])
+    install(monkeypatch, tmp_path, manifest, issue=639, draft=False, body="Closes #639")
+    assert policy.main() == 0
+    for name in CASH_CONTINUATIONS_CHECKS:
+        incomplete = json.loads(json.dumps(manifest))
+        incomplete["checks"] = [
+            check for check in incomplete["checks"] if check["name"] != name
+        ]
+        install(
+            monkeypatch,
+            tmp_path,
+            incomplete,
+            issue=639,
+            draft=False,
+            body="Closes #639",
+        )
+        assert policy.main() == 1, name
+
+
+@pytest.mark.parametrize("draft,body", [(False, ""), (True, "Closes #639")])
+def test_incomplete_continuation_issue_cannot_be_ready_or_closing(
+    monkeypatch, tmp_path, draft, body
+):
+    install(
+        monkeypatch,
+        tmp_path,
+        continuation_manifest(),
+        issue=639,
+        draft=draft,
+        body=body,
+    )
+    assert policy.main() == 1
+
+
+def test_continuation_issue_cannot_use_legacy_schema_or_another_profile(
+    monkeypatch, tmp_path
+):
+    monkeypatch.setattr(policy, "_verified_commit_errors", lambda *args: [])
+    legacy = _manifest()
+    legacy.update(issue=639, status="VERIFIED", blockers=[])
+    install(monkeypatch, tmp_path, legacy, issue=639, draft=False, body="Closes #639")
+    assert policy.main() == 1
+    for profile in (PROVIDER_BASELINE_PROFILE, "statement-cash-reconciliation-v1"):
+        manifest = continuation_manifest(verified=True)
+        manifest["acceptance_profile"] = profile
+        install(
+            monkeypatch, tmp_path, manifest, issue=639, draft=False, body="Closes #639"
+        )
+        assert policy.main() == 1
+
+
+def test_continuation_issue_requires_configured_sec_identity(monkeypatch, tmp_path):
+    manifest = continuation_manifest()
+    manifest["sec_identity_required"] = False
+    install(monkeypatch, tmp_path, manifest, issue=639)
+    assert policy.main() == 1
 
 
 def install(monkeypatch, tmp_path, manifest, *, draft=True, body="", issue=602):
