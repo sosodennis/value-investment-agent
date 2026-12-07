@@ -35,6 +35,9 @@ _DIRECT_REVENUE_QUALIFICATION_SHA256 = (
 _ORIGINAL_JURISDICTION_QUALIFICATION_SHA256 = (
     "2e4b19c71d6f5b46ef5dbcdb80ff3f34fbb69cf94702e95188f549eb48da2685"
 )
+_CASH_CONTINUATION_QUALIFICATION_SHA256 = (
+    "2b6e257428a2d4f3a00a1f84590584845fec13d152096878e47e4111683defe7"
+)
 _APPROVED = object()
 
 
@@ -64,6 +67,7 @@ class RetainedAnnualExecutionQualificationV1(BaseModel):
         "issue612-original31b-execution-v1",
         "issue622-original31b-execution-v1",
         "issue621-original31b-execution-v1",
+        "issue639-original31b-execution-v1",
     ]
     original_certificate_sha256: str
     executing_sources: dict[str, str]
@@ -254,10 +258,30 @@ def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
         != jurisdiction.executing_closure_digest
     ):
         raise _unavailable()
+    continuation_raw = path.with_name(
+        "retained-annual-mapping-31b-execution-639.json"
+    ).read_bytes()
+    if (
+        hashlib.sha256(continuation_raw).hexdigest()
+        != _CASH_CONTINUATION_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    continuation = RetainedAnnualExecutionQualificationV1.model_validate_json(
+        continuation_raw
+    )
+    if (
+        continuation.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or continuation.qualification_id != "issue639-original31b-execution-v1"
+        or not set(jurisdiction.executing_sources)
+        <= set(continuation.executing_sources)
+        or sha256_digest(continuation.executing_sources)
+        != continuation.executing_closure_digest
+    ):
+        raise _unavailable()
     policy = RetainedAnnualMappingPolicy(
         certificate,
         approval=_APPROVED,
-        executing_sources=jurisdiction.executing_sources,
+        executing_sources=continuation.executing_sources,
     )
     policy._require_current()
     return policy
