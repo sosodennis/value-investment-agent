@@ -40,8 +40,8 @@
       "source": {
         "repository_path": "fundamental-service/src/fundamental_service",
         "container_path": "/app/src/fundamental_service",
-        "sha256": "86c9de32b4b1253df9cb14468170172ed570444bb3612347dc53842b962dc72e",
-        "file_count": 330
+        "sha256": "45013c052ec034829a5d18c8e16cb8d9a5e80c69442a97e70cab145e5e4ccab5",
+        "file_count": 276
       },
       "runtime_pins": {
         "python": "3.12.16",
