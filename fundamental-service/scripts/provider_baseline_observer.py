@@ -416,10 +416,76 @@ async def audit(path: Path) -> bytes:
         )
 
 
+async def failure_audit(path: Path) -> bytes:
+    from fundamental_service.app import app
+    from fundamental_service.ingestion_mapping import ValidatedOriginalV1
+    from fundamental_service.operations import ServiceError
+    from fundamental_service.sec_jurisdiction_source import original_jurisdiction_source
+    from fundamental_service.serialization import canonical_bytes
+    from fundamental_service.snapshots import SnapshotError
+
+    inputs = json.loads(path.read_bytes())
+    exported = []
+    async with app.router.lifespan_context(app):
+        application = app.state.application
+        for identity in inputs["artifact_ids"]:
+            record = application.artifact_store.get(identity)
+            raw = application.artifact_store.read(identity)
+            if hashlib.sha256(raw).hexdigest() != record.content_hash:
+                raise ValueError("failure evidence differs from its metadata owner")
+            item = {
+                "artifact_id": identity,
+                "record": record,
+                "payload": json.loads(raw),
+            }
+            if identity.startswith("original-validation:"):
+                validated = application.statement_originals.read_validation(identity)
+                if validated.original is not None:
+                    source = validated.original.source
+                    if (
+                        source.cik != inputs["case"]["cik"]
+                        or source.accession_number != inputs["case"]["accession_number"]
+                    ):
+                        raise ValueError(
+                            "failure evidence belongs to another required original"
+                        )
+                    try:
+                        checked_source = original_jurisdiction_source(
+                            ValidatedOriginalV1(
+                                identity=validated.original.identity,
+                                original=validated.original,
+                                integrity=validated.integrity,
+                                captured_sources=validated.captured_sources,
+                                primary_media_type=validated.primary_media_type,
+                            ),
+                            content=application.content_store,
+                            artifacts=application.artifact_store,
+                            source_revision=validated.request.runtime.declared_source_revision,
+                        )
+                        item["integrity_owner"] = {
+                            "status": "passed",
+                            "source": checked_source,
+                        }
+                    except (ServiceError, SnapshotError) as error:
+                        item["integrity_owner"] = {
+                            "status": "refused",
+                            "issue_code": error.code,
+                        }
+            exported.append(item)
+    return canonical_bytes(
+        {
+            "case": inputs["case"],
+            "artifacts": exported,
+            "purpose": "Explicit failure investigation; no financial admission or publication performed.",
+        }
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("prepare", "saved-read", "cold-controls", "audit")
+        "mode",
+        choices=("prepare", "saved-read", "cold-controls", "audit", "failure-audit"),
     )
     parser.add_argument("--metrics", type=Path)
     parser.add_argument("--execution-id", default="cold-controls")
@@ -435,6 +501,9 @@ def main() -> None:
         return
     if args.mode == "audit":
         sys.stdout.buffer.write(asyncio.run(audit(args.input)))
+        return
+    if args.mode == "failure-audit":
+        sys.stdout.buffer.write(asyncio.run(failure_audit(args.input)))
         return
     observation = Observation(deny=args.mode == "saved-read")
     observation.install(serving=True)

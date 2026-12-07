@@ -69,6 +69,18 @@ The verifier defaults to `relations/index.json` beside the cohort manifest. Use 
 
 Inspect the actual receipt and terminal output first. Confirm the case, phase, command, exit and byte hashes before investigating the owning refusal. Follow source validation and primary-scope references through the explicit audit. Preserve missing, nil, numeric zero, unsupported, conflict, unexecuted, fault and unknown states. A source-disclosed continuation endpoint outside the admitted physical table remains disclosed but unadmitted.
 
+Export a failed case's retained classification, original validation and primary-scope evidence through their existing owners:
+
+```sh
+python fundamental-service/scripts/provider_baseline.py inspect-failure \
+  --cohort fundamental-service/tests/fixtures/provider-baseline/issue625-cohort.json \
+  --runtime /private/runtime/caller.json \
+  --receipt /private/evidence/runs/<batch>/<case>/<execution>/receipt.json \
+  --output /private/evidence/failure-investigations
+```
+
+The inspection runs against the failed command's store, preserves the actual request, helper, exit and output bytes, and performs no admission or publication. Add its `failure_audit` execution path to the selected case record. A reviewed correct refusal requires that bound investigation. A source acquisition or parser failure can stop before an original exists; retain that stage and its evidence instead of supplying an accounting verdict.
+
 ## Measurement limits
 
 Each selected path records one observation. Earlier attempts remain separate. `wall_seconds` covers the docker-exec observer command, including Python and app lifecycle. It excludes database setup, helper and input copy, metrics retrieval, image build and stack startup. Saved-read command time is not steady HTTP latency. The observer separately records setup, the actual read method, payload serialization and app close. Startup verifies configured parser resources. An independent code-object probe confirms ordinary reading and returned-payload serialization make no resource or build-verification calls. Stage spans overlap and must not be added. HTTP and HTTPS transport counters can observe the same request. The SEC opener counter is reported separately.

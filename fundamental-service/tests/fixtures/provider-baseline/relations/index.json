@@ -1,7 +1,7 @@
 {
   "schema_version": "issue625.independent-specialized-oracle-index.v1",
-  "frozen_at": "2026-12-07T11:49:48.580640+00:00",
-  "export_script_sha256": "8e69498866bfbcd8d59fa7aabe63e52d33f45d99a9910856991fcc244b633fcd",
+  "frozen_at": "2026-12-07T12:15:55.970313+00:00",
+  "export_script_sha256": "98537e3a663342e928a92a3ef1070ef4066703eac99287f2e257924670ae96cc",
   "frozen_original400_row_oracle_index_sha256": "7c1ce762ac0560f001a4809634e33336029eb3be50f1f01b0d80bb593e1adabf",
   "cases": [
     {
@@ -33,6 +33,14 @@
       "file": "microsoft_fy2024.json",
       "sha256": "dfce5bd19048e2b7abe66becff04c49097020b5acd3c92581ca2c054a896a0cf",
       "source_oracle_sha256": "1d18a6bff71d611eb46e2df7143575d9e14576a8181937debf22d95e2329c7e8",
+      "cash_supported": true,
+      "equity_supported": true
+    },
+    {
+      "case_id": "tesla_fy2023",
+      "file": "tesla_fy2023.json",
+      "sha256": "1cbb9524b685fdb7f201d15dcc7b4d994eac6f98ab26631aa6cb896dbf887cab",
+      "source_oracle_sha256": "002b0ee960c33d7b9ec56d53899601c56cef4d050dddedc24760be5628265df9",
       "cash_supported": true,
       "equity_supported": true
     }

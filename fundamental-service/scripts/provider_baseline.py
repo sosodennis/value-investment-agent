@@ -23,7 +23,9 @@ from pydantic import (
     model_validator,
 )
 
-Phase = Literal["cold", "repeat", "saved_read", "cold_controls", "audit"]
+Phase = Literal[
+    "cold", "repeat", "saved_read", "cold_controls", "audit", "failure_audit"
+]
 SourceMode = Literal[
     "new_financial_store_live_acquisition",
     "same_input",
@@ -255,7 +257,7 @@ def checked_execution(
         )
     ):
         raise ValueError("case, execution or exact output bytes differ")
-    if receipt.phase != "audit" and not metrics:
+    if receipt.phase not in {"audit", "failure_audit"} and not metrics:
         raise ValueError("mandatory actual caller metrics are missing")
     helper = path / "observer.py"
     if not helper.is_file() or digest(helper.read_bytes()) != receipt.observer_sha256:
@@ -267,6 +269,8 @@ def checked_execution(
         if receipt.phase in {"cold", "repeat"}
         else "audit"
         if receipt.phase == "audit"
+        else "failure-audit"
+        if receipt.phase == "failure_audit"
         else "saved-read"
     )
     if command.count(script) != 1:
@@ -303,9 +307,17 @@ def checked_execution(
     )
     if suffix[: len(expected_prefix)] != expected_prefix:
         raise ValueError("command mode, execution or actual metrics binding differs")
-    if receipt.phase in {"saved_read", "audit"} and suffix[len(expected_prefix) :] != (
+    if receipt.phase in {"saved_read", "audit", "failure_audit"} and suffix[
+        len(expected_prefix) :
+    ] != (
         "--input",
-        "/tmp/baseline-publication-" + str(receipt.parent_execution_id) + ".json",
+        (
+            "/tmp/baseline-failure-"
+            if receipt.phase == "failure_audit"
+            else "/tmp/baseline-publication-"
+        )
+        + str(receipt.parent_execution_id)
+        + ".json",
     ):
         raise ValueError(
             "read or audit command input differs from its cold publication"
@@ -466,6 +478,8 @@ def invoke(
         if phase in {"cold", "repeat"}
         else "audit"
         if phase == "audit"
+        else "failure-audit"
+        if phase == "failure_audit"
         else "saved-read",
         "--metrics",
         metrics_path,
@@ -510,6 +524,7 @@ def invoke(
         "repeat": "same_input",
         "saved_read": "published_read",
         "audit": "explicit_source_audit",
+        "failure_audit": "explicit_source_audit",
     }
     receipt = Receipt(
         execution_id=execution_id,
@@ -797,6 +812,79 @@ def resume(
             }
         )
     )
+
+
+def inspect_failure(
+    cohort_path: Path, runtime_path: Path, receipt_path: Path, output: Path
+) -> None:
+    cohort_raw = cohort_path.read_bytes()
+    cohort = Cohort.model_validate_json(cohort_raw)
+    runtime = Runtime.model_validate_json(runtime_path.read_bytes())
+    cold = Receipt.model_validate_json(receipt_path.read_bytes())
+    case = next(item for item in cohort.cases if item.case_id == cold.case_id)
+    checked_execution(
+        receipt_path.parent, case=case, cohort_sha256=digest(cohort_raw), phase="cold"
+    )
+    if cold.exit_code == 0:
+        raise ValueError("failure inspection requires a retained failed cold command")
+    query = "SELECT artifact_id FROM fundamental.artifact_references WHERE artifact_id LIKE 'original-validation:%' OR artifact_id LIKE 'annual-statement-issuer-classification-%' OR artifact_id LIKE 'primary-statement-scope-v1:%' ORDER BY artifact_id"
+    names = subprocess.check_output(
+        [
+            *runtime.compose_command,
+            "exec",
+            "-T",
+            "fundamental-postgres",
+            "psql",
+            "-U",
+            "fundamental",
+            "-d",
+            cold.database,
+            "-At",
+            "-c",
+            query,
+        ],
+        text=True,
+    ).splitlines()
+    request_dir = output / str(uuid4())
+    request_dir.mkdir(parents=True)
+    request_path = request_dir / "request.json"
+    write_json(
+        request_path, {"case": case.model_dump(mode="json"), "artifact_ids": names}
+    )
+    installed_input = "/tmp/baseline-failure-" + cold.execution_id + ".json"
+    subprocess.run(
+        [
+            "docker",
+            "cp",
+            str(request_path),
+            runtime.container_id + ":" + installed_input,
+        ],
+        check=True,
+        capture_output=True,
+    )
+    receipt, path = invoke(
+        runtime,
+        case,
+        "failure_audit",
+        cohort_sha256=digest(cohort_raw),
+        directory=request_dir,
+        database=cold.database,
+        data_root=cold.data_root,
+        parent=cold,
+        input_path=installed_input,
+    )
+    write_json(
+        request_dir / "selection.json",
+        {
+            "case_id": case.case_id,
+            "cold": str(receipt_path.parent),
+            "failure_audit": str(path),
+            "request_sha256": digest(request_path.read_bytes()),
+            "query": query,
+        },
+    )
+    if receipt.exit_code != 0:
+        raise SystemExit(receipt.exit_code)
 
 
 def compare_rows(
@@ -1297,6 +1385,47 @@ def verify(
         }
         review = reviewed_outcome(receipt, reviews)
         if receipt.exit_code != 0:
+            if (
+                review is not None
+                and review.outcome == "correct_refusal"
+                and "failure_audit" not in entry
+            ):
+                raise ValueError(
+                    "correct refusal requires an actual bound failure investigation"
+                )
+            if "failure_audit" in entry:
+                failed_audit, failed_raw, _ = checked_execution(
+                    Path(entry["failure_audit"]),
+                    case=case,
+                    cohort_sha256=digest(cohort_raw),
+                    phase="failure_audit",
+                )
+                if (
+                    failed_audit.exit_code != 0
+                    or failed_audit.parent_execution_id != receipt.execution_id
+                    or failed_audit.commit != receipt.commit
+                    or failed_audit.image_id != receipt.image_id
+                    or failed_audit.config_sha256 != receipt.config_sha256
+                    or failed_audit.database != receipt.database
+                    or failed_audit.data_root != receipt.data_root
+                ):
+                    raise ValueError(
+                        "failure audit differs from actual failed cold execution"
+                    )
+                evidence = json.loads(failed_raw)
+                if (
+                    evidence["case"]["case_id"] != case.case_id
+                    or evidence["case"]["accession_number"] != case.accession_number
+                ):
+                    raise ValueError(
+                        "failure evidence is assigned to another required original"
+                    )
+                result["failure_audit"] = {
+                    "receipt": failed_audit.model_dump(mode="json"),
+                    "artifact_ids": [
+                        item["artifact_id"] for item in evidence["artifacts"]
+                    ],
+                }
             if raw.strip():
                 try:
                     failed_output = json.loads(raw)
@@ -1561,11 +1690,14 @@ def verify(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("run", "verify", "resume"))
+    parser.add_argument(
+        "command", choices=("run", "verify", "resume", "inspect-failure")
+    )
     parser.add_argument("--cohort", type=Path, required=True)
     parser.add_argument("--runtime", type=Path)
     parser.add_argument("--oracle", type=Path)
     parser.add_argument("--selection", type=Path)
+    parser.add_argument("--receipt", type=Path)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--review-index", type=Path)
     parser.add_argument("--relations", type=Path)
@@ -1577,6 +1709,8 @@ def main() -> None:
         run(args.cohort, args.runtime, args.output, args.case)
     elif args.command == "resume":
         resume(args.cohort, args.runtime, args.selection, args.output)
+    elif args.command == "inspect-failure":
+        inspect_failure(args.cohort, args.runtime, args.receipt, args.output)
     else:
         complete = verify(
             args.cohort,
