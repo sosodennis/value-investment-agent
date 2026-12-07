@@ -1085,8 +1085,8 @@ def compare_source_proofs(
     if (
         primary["raw_content_hash"] != source["content_hash"]
         or primary["parser_input_hash"] != source["parser_input_hash"]
-        or complete_multiset(primary["cash_evidence"])
-        != complete_multiset(response["statements"]["cash_evidence"])
+        or complete_multiset(primary.get("cash_evidence", []))
+        != complete_multiset(response["statements"].get("cash_evidence", []))
     ):
         raise ValueError("complete source cash proofs changed, missing or duplicated")
     decisions = primary["rows"]
@@ -1266,11 +1266,45 @@ def compare_relations(
         raise ValueError("publication quality, activation or valuation state differs")
     current_cash = [
         item
-        for item in statements["cash_evidence"]
+        for item in statements.get("cash_evidence", [])
         if item["source"]["period_start"] == case.fiscal_start.isoformat()
         and item["source"]["period_end"] == case.fiscal_end.isoformat()
     ]
-    if (
+    if expected["cash"] is None and predicates["cash_current_proof_status"] == "absent":
+        if current_cash:
+            raise ValueError("an unexpected current cash proof was published")
+        table = next(
+            item for item in statements["tables"] if item["statement"] == "cash_flow"
+        )
+        current_index = next(
+            i
+            for i, column in enumerate(table["columns"])
+            if column["period"].get("period_start") == case.fiscal_start.isoformat()
+            and column["period"].get("period_end") == case.fiscal_end.isoformat()
+        )
+        for row in table["rows"]:
+            row_id = row["definition"]["row_id"]
+            cell = row["cells"][current_index]
+            expectation = predicates["cash_unavailable_cells"][row_id]
+            if (
+                cell["status"] != expectation["status"]
+                or cell["missing"]["status"] != expectation["missing_status"]
+                or Counter(cell["issue_codes"]) != Counter(expectation["issue_codes"])
+            ):
+                raise ValueError("source-disclosed unadmitted cash outcome differs")
+        for check_id, expectation in predicates["cash_relation_states"].items():
+            checks = [
+                item
+                for item in statements["reconciliations"]
+                if item["check_id"] == check_id
+            ]
+            if len(checks) != 1 or any(
+                checks[0][key] != value for key, value in expectation.items()
+            ):
+                raise ValueError(
+                    "unexecuted cash relation cannot become a financial pass"
+                )
+    elif (
         len(current_cash) != 1
         or current_cash[0]["status"] != predicates["cash_current_proof_status"]
     ):
