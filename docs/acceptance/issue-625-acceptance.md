@@ -1,6 +1,6 @@
 # Issue 625 annual provider baseline
 
-Status: all sixteen installed outcomes, independent source reviews and measurement reviews pass. Final commit checks, [PR #647](https://github.com/sosodennis/value-investment-agent/pull/647) delivery and retirement remain pending. [Issue #646](https://github.com/sosodennis/value-investment-agent/issues/646) records the corrected acceptance-tool findings and stays open until delivery.
+Status: VERIFIED against implementation `1c6d8531b5d84ba7f4e3de639e5a2c0b1e84543b`. All sixteen installed outcomes, twenty manifest gates, independent reviews and required implementation checks pass. [PR #647](https://github.com/sosodennis/value-investment-agent/pull/647) must pass its final head checks before normal merge. [Issue #646](https://github.com/sosodennis/value-investment-agent/issues/646) records the corrected acceptance-tool findings and stays open until delivery.
 
 The baseline measures eight SEC US-GAAP nonfinancial issuers across sixteen fixed annual originals. It records usable publications, limitations, refusals, faults and uncertainty. It does not estimate market success or promise complete valuation coverage.
 
@@ -110,6 +110,8 @@ No company-specific production code, manually supplied financial value, direct f
 
 Each selected phase has one observation. HTTP below is the SEC opener count; parser counts include the observed parser bindings. The seven repeats and reads each perform zero HTTP/parser work. Repeats still execute other expensive preparation/reproduction work; output idempotence does not imply a fast repeat.
 
+In these repeats the inclusive release-verification span ranges from 93.651 to 1,055.511 seconds and contains substantial primary-selection/proof work. Those nested spans explain why avoiding HTTP/parser work still leaves a long repeat. They overlap and are not an exclusive CPU breakdown or an optimization estimate.
+
 | Case | Cold exit | Cold command s | HTTP/parser | Repeat command s | Saved-read command s | Reader method ms |
 | --- | ---: | ---: | --- | ---: | ---: | ---: |
 | Apple FY2023 | 0 | 543.364 | 7/2 | 351.686 | 4.798 | 68.065 |
@@ -156,6 +158,7 @@ Independent reviewer evidence, retained privately under `issue-evidence/625/revi
 - `final-source-review-v1.md`, SHA-256 `92d1401fb488e929451d2dd1f6680f077cf038f863b130d4ca73a2a3251afad8`: original/Decimal, scope and all sixteen classifications.
 - `tools-final16-acceptance.md`, SHA-256 `7f8f23ba5e2e742a01d0af078caa27626ba58a54a3a88d230b87523d61aee919`: full comparator/receipt/review-index consistency and #646 corrections.
 - `measurement-final-v2.md`, SHA-256 `718ab850cd5e36d0c9aeba66e9879c1edb58c0dd00df8d832e543a36b87d13dd`: exact phase bytes, all sixteen cost slots, helper controls and unknown costs.
+- `recovery-independent-review.md`, SHA-256 `3240e8c26bff2cdad5cfbf029a7aeef7b20da5b76bcbca836f449578262e3001`: twenty database restores, both volume archives, seven exact readbacks and removal of temporary restore resources within the stated same-cluster scope.
 
 Production source, SQL, contracts and locks remain byte-identical to `ea3608aeebf96a40b7da7067437130a176766459`. Actual financial commands keep revision `4fd62cc71f15845c1d655a5a412ebc395f70d773` and their original helper/image/config identities. Later offline-tool checks revalidate actual retained bytes. The 334-file installed inventory proves the broader installed tree; canonical preflight checks its declared 276 Python files. This avoids relabeling old runs as new executions.
 
@@ -167,4 +170,4 @@ The private recovery record `recovery/fac6c9bb-3b01-4128-8588-62e9e13c3a4d/repor
 
 Preserved recovery setup failures include a read-only destination, copied-file ownership and an interrupted Docker connection. The corrected recovery uses a dedicated temporary content subtree and temporary databases; it never replaces original case stores. All temporary restore databases and the content subtree are removed after verification. Actual mount ownership and the original bystander inventory are retained. Only the dedicated two-container project, its three volumes/network, owned image tag, branch and worktree may be retired after main delivery. Shared #612 parser resources and other projects remain retained.
 
-Main merge, issue closure and resource retirement will be recorded after required final checks. They are not implied by the completed offline report.
+Main merge, issue closure and resource retirement are recorded in [#625](https://github.com/sosodennis/value-investment-agent/issues/625) and [PR #647](https://github.com/sosodennis/value-investment-agent/pull/647) after they occur. This record establishes implementation acceptance; the final head checks remain a merge gate.
