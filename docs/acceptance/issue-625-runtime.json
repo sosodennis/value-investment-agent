@@ -1,0 +1,182 @@
+{
+  "schema_version": 2,
+  "acceptance_scope": "fundamental-service",
+  "sec_identity_required": true,
+  "readiness": {
+    "status": "ready",
+    "capabilities": {
+      "identity_resolution_configured": true
+    }
+  },
+  "acceptance_profile": "annual-provider-baseline-v1",
+  "issue": 625,
+  "status": "WIP",
+  "branch": "codex/issue-625-provider-baseline",
+  "commit": "17cd69c81ce067945d61e9fdb0978923a17ed910",
+  "runtime": {
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-625-provider-baseline/value-investment-agent",
+    "fundamental": {
+      "compose_project": "value-investment-agent-625-provider-baseline",
+      "compose_files": [
+        "/Users/denniswong/.codex/worktrees/issue-625-provider-baseline/value-investment-agent/compose/verification/docker-compose.issue280-operations.yml",
+        "/Users/denniswong/.codex/worktrees/issue-625-provider-baseline/value-investment-agent/compose/verification/docker-compose.issue312-sec-ingestion.yml",
+        "/Users/denniswong/.codex/worktrees/issue-625-provider-baseline/value-investment-agent/compose/verification/docker-compose.parser-actions.yml",
+        "/Users/denniswong/.codex/issue-evidence/625/runtime/overlay.json"
+      ],
+      "env_file": "/Users/denniswong/.codex/issue-evidence/625/runtime/compose.env",
+      "env_file_sha256": "4c4dc62d77e1d13005ac4ffb9eccd26f63fdc15892939b137071bdd657001032",
+      "env_files": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/625/runtime/compose.env",
+          "sha256": "4c4dc62d77e1d13005ac4ffb9eccd26f63fdc15892939b137071bdd657001032"
+        }
+      ],
+      "service": "fundamental-service",
+      "url": "http://127.0.0.1:26625",
+      "container_port": 8080,
+      "published_host": "0.0.0.0",
+      "published_port": 26625,
+      "image_id": "sha256:fd306fc70defe7cf0fbe469722327fb991a29acfb51d723ff2e7d47cb4fa75c1",
+      "source": {
+        "repository_path": "fundamental-service/src/fundamental_service",
+        "container_path": "/app/src/fundamental_service",
+        "sha256": "45013c052ec034829a5d18c8e16cb8d9a5e80c69442a97e70cab145e5e4ccab5",
+        "file_count": 276
+      },
+      "runtime_pins": {
+        "python": "3.12.16",
+        "arelle-release": "2.47.4",
+        "pydantic": "2.14.2"
+      },
+      "dependencies": [
+        {
+          "service": "fundamental-postgres",
+          "published_host": "0.0.0.0",
+          "published_port": 26626,
+          "container_port": 5432
+        }
+      ],
+      "networks": [
+        "value-investment-agent-625-provider-baseline_default"
+      ],
+      "volumes": [
+        "value-investment-agent-625-provider-baseline_fundamental-parser-scratch",
+        "value-investment-agent-625-provider-baseline_fundamental-postgres-data",
+        "value-investment-agent-625-provider-baseline_fundamental-service-data"
+      ],
+      "resource_ownership": {
+        "networks": {},
+        "volumes": {}
+      },
+      "financial_store_binding": {
+        "database": "per-case unique issue625 database",
+        "data_root": "/var/lib/fundamental/issue625/",
+        "purpose": "Fresh per-case financial stores; read-only shared pinned parser resources."
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "all_sixteen_results",
+      "status": "not_run",
+      "command": "Pending #625 all_sixteen_results"
+    },
+    {
+      "name": "architecture",
+      "status": "not_run",
+      "command": "Pending #625 architecture"
+    },
+    {
+      "name": "cohort_freeze",
+      "status": "not_run",
+      "command": "Pending #625 cohort_freeze"
+    },
+    {
+      "name": "comparator_controls",
+      "status": "not_run",
+      "command": "Pending #625 comparator_controls"
+    },
+    {
+      "name": "cost_and_uncertainty",
+      "status": "not_run",
+      "command": "Pending #625 cost_and_uncertainty"
+    },
+    {
+      "name": "deterministic_repeat",
+      "status": "not_run",
+      "command": "Pending #625 deterministic_repeat"
+    },
+    {
+      "name": "diff",
+      "status": "not_run",
+      "command": "Pending #625 diff"
+    },
+    {
+      "name": "followup_priority",
+      "status": "not_run",
+      "command": "Pending #625 followup_priority"
+    },
+    {
+      "name": "format",
+      "status": "not_run",
+      "command": "Pending #625 format"
+    },
+    {
+      "name": "guard_controls",
+      "status": "not_run",
+      "command": "Pending #625 guard_controls"
+    },
+    {
+      "name": "immutable_read",
+      "status": "not_run",
+      "command": "Pending #625 immutable_read"
+    },
+    {
+      "name": "installed_publications",
+      "status": "not_run",
+      "command": "Pending #625 installed_publications"
+    },
+    {
+      "name": "owner_consumer_replay",
+      "status": "not_run",
+      "command": "Pending #625 owner_consumer_replay"
+    },
+    {
+      "name": "review",
+      "status": "not_run",
+      "command": "Pending #625 review"
+    },
+    {
+      "name": "ruff",
+      "status": "not_run",
+      "command": "Pending #625 ruff"
+    },
+    {
+      "name": "service_acceptance",
+      "status": "not_run",
+      "command": "Pending #625 service_acceptance"
+    },
+    {
+      "name": "source_identity",
+      "status": "not_run",
+      "command": "Pending #625 source_identity"
+    },
+    {
+      "name": "source_oracle",
+      "status": "not_run",
+      "command": "Pending #625 source_oracle"
+    },
+    {
+      "name": "tool_tests",
+      "status": "not_run",
+      "command": "Pending #625 tool_tests"
+    },
+    {
+      "name": "types",
+      "status": "not_run",
+      "command": "Pending #625 types"
+    }
+  ],
+  "blockers": [],
+  "next_step": "Complete tools and exact installed cohort acceptance; remain WIP until independently reviewed."
+}
