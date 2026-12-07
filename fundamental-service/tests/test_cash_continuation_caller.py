@@ -11,10 +11,12 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 
 import cash_continuations
 from cash_continuations import (
+    BatchSelection,
     CaseSelection,
     ContinuationCohort,
     continue_case,
     require_phase_parent,
+    verify,
 )
 from provider_baseline import Cohort, Runtime
 from test_provider_baseline import execution
@@ -143,3 +145,41 @@ def test_resume_keeps_completed_repeat_after_interruption(tmp_path, monkeypatch)
     assert completed[-1].repeat == saved.repeat
     assert completed[-1].audit_execution == directory / "audit"
     assert not list(directory.glob("*.pending"))
+
+
+@pytest.mark.parametrize("missing_oracle", (False, True))
+def test_verifier_preserves_the_six_case_denominator_before_execution(
+    tmp_path, missing_oracle
+):
+    cohort_path = (
+        Path(__file__).parent / "fixtures/cash-continuations/issue639-cohort.json"
+    )
+    cohort = continuation_cohort()
+    cohort_sha256 = cash_continuations.digest(cohort_path.read_bytes())
+    index = {
+        "cohort_sha256": cohort_sha256,
+        "cases": [{"case_id": case.case_id} for case in cohort.cases],
+    }
+    if missing_oracle:
+        index["cases"].pop()
+    oracle = tmp_path / "oracle.json"
+    oracle.write_text(json.dumps(index))
+    relations = tmp_path / "relations.json"
+    relations.write_text("{}")
+    selected = tmp_path / "selection.json"
+    selected.write_text(
+        BatchSelection(cohort_sha256=cohort_sha256, cases=()).model_dump_json()
+    )
+    report = tmp_path / "report.json"
+    if missing_oracle:
+        with pytest.raises(ValueError, match="frozen six cases"):
+            verify(cohort_path, oracle, relations, selected, report)
+        assert not report.exists()
+    else:
+        assert verify(cohort_path, oracle, relations, selected, report) is False
+        output = json.loads(report.read_bytes())
+        assert output["denominators"] == {"issuer_count": 4, "issuer_year_count": 6}
+        assert [item["case_id"] for item in output["cases"]] == [
+            case.case_id for case in cohort.cases
+        ]
+        assert all(item["outcome"] == "unverified" for item in output["cases"])

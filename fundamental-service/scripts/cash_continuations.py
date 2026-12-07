@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+from collections import Counter
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Literal
@@ -12,14 +13,20 @@ from uuid import uuid4
 
 from provider_baseline import (
     Case,
+    CaseReview,
     Receipt,
     Record,
     Runtime,
     checked_execution,
+    compare_relations,
+    compare_rows,
+    compare_source_proofs,
     digest,
     fresh_case_store,
     invoke,
     publication,
+    reviewed_outcome,
+    verify_repeat_and_saved_read,
     write_json,
 )
 from pydantic import AwareDatetime, Field, model_validator
@@ -169,9 +176,7 @@ def continue_case(
         or runtime.config_sha256 != cold.config_sha256
     ):
         raise ValueError("resume requires the cold execution's exact product inputs")
-    installed_input = (
-        "/tmp/cash-continuation-publication-" + cold.execution_id + ".json"
-    )
+    installed_input = "/tmp/baseline-publication-" + cold.execution_id + ".json"
     subprocess.run(
         [
             "docker",
@@ -330,6 +335,201 @@ def resume(
     print(json.dumps({"selection": str(batch / "selection.json")}))
 
 
+def verify(
+    cohort_path: Path,
+    oracle_path: Path,
+    relation_path: Path,
+    selection_path: Path,
+    report_path: Path,
+    *,
+    review_path: Path | None = None,
+    attempt_root: Path | None = None,
+) -> bool:
+    cohort_raw = cohort_path.read_bytes()
+    cohort_sha256 = digest(cohort_raw)
+    cohort = ContinuationCohort.model_validate_json(cohort_raw)
+    index = json.loads(oracle_path.read_bytes())
+    selection = BatchSelection.model_validate_json(selection_path.read_bytes())
+    case_ids = tuple(case.case_id for case in cohort.cases)
+    if (
+        index["cohort_sha256"] != cohort_sha256
+        or selection.cohort_sha256 != cohort_sha256
+        or Counter(item["case_id"] for item in index["cases"]) != Counter(case_ids)
+        or len({item.case_id for item in selection.cases}) != len(selection.cases)
+        or not {item.case_id for item in selection.cases} <= set(case_ids)
+    ):
+        raise ValueError(
+            "source or execution inventory differs from the frozen six cases"
+        )
+    reviews = (
+        ()
+        if review_path is None
+        else tuple(
+            CaseReview.model_validate_json(json.dumps(item))
+            for item in json.loads(review_path.read_bytes())
+        )
+    )
+    if len({item.case_id for item in reviews}) != len(reviews) or not {
+        item.case_id for item in reviews
+    } <= set(case_ids):
+        raise ValueError("independent review inventory is duplicated or foreign")
+    results = []
+    for case in cohort.cases:
+        entry = next(
+            (item for item in selection.cases if item.case_id == case.case_id), None
+        )
+        if entry is None:
+            results.append(
+                {
+                    "case_id": case.case_id,
+                    "outcome": "unverified",
+                    "reason": "not_executed",
+                }
+            )
+            continue
+        cold, raw, metrics = checked_execution(
+            entry.cold, case=case, cohort_sha256=cohort_sha256, phase="cold"
+        )
+        result = {
+            "case_id": case.case_id,
+            "cold": cold.model_dump(mode="json"),
+            "metrics": metrics,
+            "outcome": "unverified",
+        }
+        results.append(result)
+        review = reviewed_outcome(cold, reviews)
+        if cold.exit_code:
+            result.update(
+                reason="installed_cold_command_failed", outcome="system_failure"
+            )
+            continue
+        response = publication(raw, cold, case, cohort)
+        oracle_entry = next(
+            item for item in index["cases"] if item["case_id"] == case.case_id
+        )
+        oracle_file = oracle_path.parent / oracle_entry["path"]
+        oracle_raw = oracle_file.read_bytes()
+        if digest(oracle_raw) != oracle_entry["sha256"]:
+            raise ValueError("independent source oracle bytes changed")
+        oracle = json.loads(oracle_raw)
+        rows = compare_rows(response, oracle, case, cohort)
+        if entry.audit_execution is None or entry.audit is None:
+            raise ValueError("published case is missing its source-owner audit")
+        audited, audit_raw, _ = checked_execution(
+            entry.audit_execution, case=case, cohort_sha256=cohort_sha256, phase="audit"
+        )
+        require_phase_parent(audited, cold)
+        if (
+            audited.exit_code
+            or audited.stdout_sha256 != entry.audit_sha256
+            or audit_raw != entry.audit.read_bytes()
+            or audited.observer_sha256 != cold.observer_sha256
+            or audited.command[: audited.command.index("python")]
+            != cold.command[: cold.command.index("python")]
+        ):
+            raise ValueError(
+                "source-owner audit differs from its publication execution"
+            )
+        audit = json.loads(audit_raw)
+        compare_source_proofs(response, audit, oracle, case)
+        relations = compare_relations(
+            raw,
+            case,
+            cohort_sha256,
+            oracle_entry.get(
+                "independent_original_oracle_sha256", oracle_entry["sha256"]
+            ),
+            relation_path,
+            audit=audit,
+        )
+        repeated = verify_repeat_and_saved_read(
+            entry.model_dump(mode="json", exclude_none=True),
+            cold,
+            raw,
+            response,
+            case=case,
+            cohort_sha256=cohort_sha256,
+        )
+        statements = response["statements"]
+        if (
+            review is not None
+            and review.outcome == "correct_complete"
+            and (
+                any(row["actual_status"] != "reported" for row in rows)
+                or statements["quality_status"] != "verified"
+                or any(
+                    check["status"] != "passed"
+                    for check in statements["reconciliations"]
+                )
+            )
+        ):
+            raise ValueError(
+                "partial statements cannot be reviewed as complete coverage"
+            )
+        result.update(
+            rows=rows,
+            independent_relations=relations,
+            statement_id=statements["statement_id"],
+            manifest_digest=response["data_release_manifest_digest"],
+            quality_status=statements["quality_status"],
+            valuation_eligibility=statements["valuation_eligibility"],
+            activated=json.loads(raw)["activated"],
+            **repeated,
+        )
+        if review is not None:
+            result.update(
+                outcome=review.outcome,
+                independent_review=review.model_dump(mode="json"),
+            )
+    selected_execution_ids = {
+        Path(value).name
+        for entry in selection.cases
+        for key, value in entry.model_dump(mode="json", exclude_none=True).items()
+        if key in {"cold", "repeat", "saved_read", "audit_execution"}
+    }
+    attempts = []
+    if attempt_root is not None:
+        for path in sorted(attempt_root.rglob("receipt.json")):
+            receipt = Receipt.model_validate_json(path.read_bytes())
+            if receipt.cohort_sha256 != cohort_sha256:
+                raise ValueError("attempt ledger contains another cohort")
+            attempts.append(
+                {
+                    "path": str(path),
+                    "sha256": digest(path.read_bytes()),
+                    "selected": receipt.execution_id in selected_execution_ids,
+                    "receipt": receipt.model_dump(mode="json"),
+                }
+            )
+    complete = (
+        len(selection.cases) == 6
+        and len(reviews) == 6
+        and all(
+            result["outcome"] in {"correct_complete", "correct_partial"}
+            for result in results
+        )
+    )
+    write_json(
+        report_path,
+        {
+            "protocol": "cash-continuation-verification-v1",
+            "cohort_sha256": cohort_sha256,
+            "selection_sha256": digest(selection_path.read_bytes()),
+            "oracle_index_sha256": digest(oracle_path.read_bytes()),
+            "relation_index_sha256": digest(relation_path.read_bytes()),
+            "review_index_sha256": digest(review_path.read_bytes())
+            if review_path
+            else None,
+            "denominators": cohort.denominators,
+            "complete": complete,
+            "cases": results,
+            "attempts": attempts,
+            "limits": cohort.scope_limits,
+        },
+    )
+    return complete
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -342,8 +542,27 @@ def main() -> None:
             child.add_argument("--case")
         else:
             child.add_argument("--selection", type=Path, required=True)
+    verification = commands.add_parser("verify")
+    for flag in ("cohort", "oracle", "relations", "selection", "report"):
+        verification.add_argument("--" + flag, type=Path, required=True)
+    verification.add_argument("--reviews", type=Path)
+    verification.add_argument("--attempt-root", type=Path)
     args = parser.parse_args()
-    if args.command == "run":
+    if args.command == "verify":
+        raise SystemExit(
+            0
+            if verify(
+                args.cohort,
+                args.oracle,
+                args.relations,
+                args.selection,
+                args.report,
+                review_path=args.reviews,
+                attempt_root=args.attempt_root,
+            )
+            else 1
+        )
+    elif args.command == "run":
         run(args.cohort, args.runtime, args.output, args.case)
     else:
         resume(args.cohort, args.runtime, args.selection, args.output)

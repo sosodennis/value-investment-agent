@@ -906,7 +906,7 @@ def inspect_failure(
 
 
 def compare_rows(
-    response: dict, oracle: dict, case: Case, cohort: Cohort
+    response: dict, oracle: dict, case: Case, cohort: RequiredStatementRows
 ) -> list[dict]:
     expected_rows = oracle["required_row_expectations"]
     identities = [(item["statement"], item["row_id"]) for item in expected_rows]
@@ -1413,6 +1413,73 @@ def compare_relations(
     }
 
 
+def verify_repeat_and_saved_read(
+    entry: dict,
+    receipt: Receipt,
+    raw: bytes,
+    response: dict,
+    *,
+    case: Case,
+    cohort_sha256: str,
+) -> dict:
+    verified = {}
+    for phase in ("repeat", "saved_read"):
+        if phase not in entry:
+            raise ValueError("published control is missing " + phase)
+        phase_receipt, phase_raw, phase_metrics = checked_execution(
+            Path(entry[phase]),
+            case=case,
+            cohort_sha256=cohort_sha256,
+            phase=phase,
+        )
+        if (
+            phase_receipt.exit_code != 0
+            or phase_receipt.parent_execution_id != receipt.execution_id
+            or phase_receipt.input_sha256 != receipt.input_sha256
+            or phase_receipt.commit != receipt.commit
+            or phase_receipt.image_id != receipt.image_id
+            or phase_receipt.config_sha256 != receipt.config_sha256
+            or phase_receipt.database != receipt.database
+            or phase_receipt.data_root != receipt.data_root
+            or phase_receipt.command[: phase_receipt.command.index("python")]
+            != receipt.command[: receipt.command.index("python")]
+            or not phase_metrics
+            or any(
+                phase_metrics["calls"].get(name) != 0
+                for name in ("provider", "http_attempt", "parser")
+            )
+        ):
+            raise ValueError(phase + " identity, exit or no-recomputation proof failed")
+        if phase == "saved_read" and (
+            phase_metrics.get("denied") is not True
+            or any(phase_metrics["calls"].values())
+        ):
+            raise ValueError(
+                "ordinary read reached forbidden preparation or verification work"
+            )
+        if phase == "saved_read":
+            from provider_baseline_observer import REQUIRED_CALLS
+
+            if set(phase_metrics["calls"]) != REQUIRED_CALLS:
+                raise ValueError(
+                    "saved read lacks complete forbidden-call instrumentation"
+                )
+        expected = raw if phase == "repeat" else canonical(response)
+        if phase == "repeat" and preparation_arguments(
+            phase_receipt
+        ) != preparation_arguments(receipt):
+            raise ValueError(
+                "repeat command inputs differ from exact cold console arguments"
+            )
+        if phase_raw != expected:
+            raise ValueError(phase + " complete output bytes differ")
+        verified[phase] = {
+            "receipt": phase_receipt.model_dump(mode="json"),
+            "metrics": phase_metrics,
+        }
+    return verified
+
+
 def verify(
     cohort_path: Path,
     oracle_path: Path,
@@ -1665,62 +1732,16 @@ def verify(
             independent_relations=relations,
             reason="all25 numeric source checks complete; source proof/limitation review pending",
         )
-        for phase in ("repeat", "saved_read"):
-            if phase not in entry:
-                raise ValueError("published control is missing " + phase)
-            phase_receipt, phase_raw, phase_metrics = checked_execution(
-                Path(entry[phase]),
+        result.update(
+            verify_repeat_and_saved_read(
+                entry,
+                receipt,
+                raw,
+                response,
                 case=case,
                 cohort_sha256=digest(cohort_raw),
-                phase=phase,
             )
-            if (
-                phase_receipt.exit_code != 0
-                or phase_receipt.parent_execution_id != receipt.execution_id
-                or phase_receipt.input_sha256 != receipt.input_sha256
-                or phase_receipt.commit != receipt.commit
-                or phase_receipt.image_id != receipt.image_id
-                or phase_receipt.config_sha256 != receipt.config_sha256
-                or phase_receipt.database != receipt.database
-                or phase_receipt.data_root != receipt.data_root
-                or phase_receipt.command[: phase_receipt.command.index("python")]
-                != receipt.command[: receipt.command.index("python")]
-                or not phase_metrics
-                or any(
-                    phase_metrics["calls"].get(name) != 0
-                    for name in ("provider", "http_attempt", "parser")
-                )
-            ):
-                raise ValueError(
-                    phase + " identity, exit or no-recomputation proof failed"
-                )
-            if phase == "saved_read" and (
-                phase_metrics.get("denied") is not True
-                or any(phase_metrics["calls"].values())
-            ):
-                raise ValueError(
-                    "ordinary read reached forbidden preparation or verification work"
-                )
-            if phase == "saved_read":
-                from provider_baseline_observer import REQUIRED_CALLS
-
-                if set(phase_metrics["calls"]) != REQUIRED_CALLS:
-                    raise ValueError(
-                        "saved read lacks complete forbidden-call instrumentation"
-                    )
-            expected = raw if phase == "repeat" else canonical(response)
-            if phase == "repeat" and preparation_arguments(
-                phase_receipt
-            ) != preparation_arguments(receipt):
-                raise ValueError(
-                    "repeat command inputs differ from exact cold console arguments"
-                )
-            if phase_raw != expected:
-                raise ValueError(phase + " complete output bytes differ")
-            result[phase] = {
-                "receipt": phase_receipt.model_dump(mode="json"),
-                "metrics": phase_metrics,
-            }
+        )
         results.append(result)
         if review is not None:
             result.update(
