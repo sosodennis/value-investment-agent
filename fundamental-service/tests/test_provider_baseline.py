@@ -186,6 +186,7 @@ def row_control(cohort):
                 "instant": instant,
                 "unit": "iso4217:USD",
                 "decimals": 0,
+                "scale": 0,
                 "source": {
                     "content_hash": case.metadata_original_sha256,
                     "source_url": case.source_url,

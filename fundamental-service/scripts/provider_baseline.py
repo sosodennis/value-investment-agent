@@ -895,6 +895,7 @@ def compare_rows(
                         }
                     ]
                     or fact["decimals"] != decimals
+                    or fact["scale"] != int(witness.get("scale") or 0)
                     or fact["context"]["dimensions"] != context["dimensions"]
                     or fact["context"]["entity_scope"] != context["issuer_id"]
                     or fact["context"]["consolidation_scope"] != "consolidated"
