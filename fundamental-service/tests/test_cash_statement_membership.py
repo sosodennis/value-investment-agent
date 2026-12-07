@@ -100,13 +100,77 @@ def _selection(original):
     activity = next(
         fact
         for fact in original.report.facts
-        if fact.concept == "us-gaap:NetCashProvidedByUsedInOperatingActivities"
+        if fact.concept == "us-gaap:NetCashProvidedByUsedInInvestingActivities"
     )
     assert activity.period_start is not None and activity.period_end is not None
     return select_cash_continuation(
         original,
         namespace=activity.namespace_uri,
         period=(activity.period_start, activity.period_end),
+    )
+
+
+def _replace_fact(original, predicate, **updates):
+    report = original.report
+    structure = report.statement_structure
+    assert structure is not None and structure.surface_evidence is not None
+    facts = list(report.facts)
+    target_index = next(index for index, fact in enumerate(facts) if predicate(fact))
+    old_fact = facts[target_index]
+    new_fact = old_fact.model_copy(update=updates)
+    old_digest = sha256_digest(old_fact)
+    new_digest = sha256_digest(new_fact)
+    facts[target_index] = new_fact
+    occurrences = tuple(
+        occurrence.model_copy(
+            update={
+                "fact_digest": new_digest,
+                "concept": new_fact.concept,
+                "context_id": new_fact.context_id,
+            }
+        )
+        if occurrence.fact_digest == old_digest
+        else occurrence
+        for occurrence in structure.occurrences
+    )
+    rows = tuple(
+        row.model_copy(
+            update={
+                "cells": tuple(
+                    cell.model_copy(
+                        update={
+                            "fact_digests": tuple(
+                                new_digest if digest == old_digest else digest
+                                for digest in cell.fact_digests
+                            ),
+                            "nil_fact_digests": tuple(
+                                new_digest if digest == old_digest else digest
+                                for digest in cell.nil_fact_digests
+                            ),
+                        }
+                    )
+                    for cell in row.cells
+                )
+            }
+        )
+        for row in structure.surface_evidence.rows
+    )
+    return original.model_copy(
+        update={
+            "report": report.model_copy(
+                update={
+                    "facts": tuple(facts),
+                    "statement_structure": structure.model_copy(
+                        update={
+                            "occurrences": occurrences,
+                            "surface_evidence": structure.surface_evidence.model_copy(
+                                update={"rows": rows}
+                            ),
+                        }
+                    ),
+                }
+            )
+        }
     )
 
 
@@ -213,6 +277,155 @@ def test_selector_refuses_graph_order_that_reverses_physical_table_order(tmp_pat
 
     assert isinstance(result, CashContinuationRefusal)
     assert "STATEMENT_CASH_MEMBER_SOURCE_ORDER_CONFLICT" in result.issue_codes
+
+
+@pytest.mark.parametrize(
+    ("updates", "expected"),
+    (
+        ({"entity_identifier": "9999999999"}, "STATEMENT_CASH_MEMBER_SCOPE_UNRESOLVED"),
+        ({"unit": "iso4217:EUR"}, "STATEMENT_CASH_MEMBER_SCOPE_UNRESOLVED"),
+        (
+            {"dimensions": (("example:Axis", "example:Member"),)},
+            "STATEMENT_CASH_MEMBER_SCOPE_UNRESOLVED",
+        ),
+        (
+            {"namespace_uri": "http://example.org/other"},
+            "STATEMENT_CASH_MEMBER_SCOPE_UNRESOLVED",
+        ),
+        ({"context_id": "wrong-context"}, "STATEMENT_CASH_PARSER_OMISSION"),
+    ),
+)
+def test_selector_refuses_fact_scope_or_identity_mismatch(tmp_path, updates, expected):
+    original = continued_cash_original(tmp_path, split_at=2)
+    original = _replace_fact(
+        original,
+        lambda fact: (
+            fact.concept == "us-gaap:NetCashProvidedByUsedInOperatingActivities"
+        ),
+        **updates,
+    )
+    if "context_id" in updates:
+        structure = original.report.statement_structure
+        assert structure is not None
+        occurrences = tuple(
+            occurrence.model_copy(update={"context_id": "cash-context-0"})
+            if occurrence.concept
+            == "us-gaap:NetCashProvidedByUsedInOperatingActivities"
+            else occurrence
+            for occurrence in structure.occurrences
+        )
+        original = original.model_copy(
+            update={
+                "report": original.report.model_copy(
+                    update={
+                        "statement_structure": structure.model_copy(
+                            update={"occurrences": occurrences}
+                        )
+                    }
+                )
+            }
+        )
+
+    result = _selection(original)
+
+    assert isinstance(result, CashContinuationRefusal)
+    assert expected in result.issue_codes
+
+
+def test_selector_refuses_wrong_member_annual_header_year(tmp_path):
+    original = continued_cash_original(tmp_path, split_at=2)
+    original = _change_member_header(
+        original,
+        table_path="/html/body/table[3]",
+        old_text="2025",
+        new_text="2024",
+    )
+
+    result = _selection(original)
+
+    assert isinstance(result, CashContinuationRefusal)
+    assert "STATEMENT_CASH_MEMBER_PERIOD_UNRESOLVED" in result.issue_codes
+
+
+def test_selector_refuses_missing_member_occurrence(tmp_path):
+    original = continued_cash_original(tmp_path, split_at=2)
+    structure = original.report.statement_structure
+    assert structure is not None and structure.surface_evidence is not None
+    removed = next(
+        occurrence
+        for occurrence in structure.occurrences
+        if occurrence.table_path == "/html/body/table[2]"
+        and occurrence.concept == "us-gaap:NetCashProvidedByUsedInInvestingActivities"
+    )
+    rows = tuple(
+        row.model_copy(
+            update={
+                "cells": tuple(
+                    cell.model_copy(
+                        update={
+                            "fact_digests": tuple(
+                                digest
+                                for digest in cell.fact_digests
+                                if digest != removed.fact_digest
+                            )
+                        }
+                    )
+                    for cell in row.cells
+                )
+            }
+        )
+        for row in structure.surface_evidence.rows
+    )
+    original = original.model_copy(
+        update={
+            "report": original.report.model_copy(
+                update={
+                    "statement_structure": structure.model_copy(
+                        update={
+                            "surface_evidence": structure.surface_evidence.model_copy(
+                                update={"rows": rows}
+                            )
+                        }
+                    )
+                }
+            )
+        }
+    )
+
+    result = _selection(original)
+
+    assert isinstance(result, CashContinuationRefusal)
+    assert "STATEMENT_CASH_MEMBER_OCCURRENCE_CENSUS_UNRESOLVED" in result.issue_codes
+
+
+def test_selector_refuses_incomplete_graph_partition(tmp_path):
+    original = continued_cash_original(tmp_path, split_at=2)
+    structure = original.report.statement_structure
+    assert structure is not None
+    edges = tuple(
+        edge
+        for edge in structure.relationships
+        if not (
+            edge.role_uri == "https://example.org/role/ConsolidatedCashFlows"
+            and edge.to_concept == "us-gaap:NetCashProvidedByUsedInFinancingActivities"
+        )
+    )
+    original = original.model_copy(
+        update={
+            "report": original.report.model_copy(
+                update={
+                    "statement_structure": structure.model_copy(
+                        update={"relationships": edges}
+                    )
+                }
+            )
+        }
+    )
+
+    result = _selection(original)
+
+    assert isinstance(result, CashContinuationRefusal)
+    assert "STATEMENT_CASH_PRIMARY_ROLE_INCOMPLETE" in result.issue_codes
 
 
 def test_selector_counts_title_bearing_unmapped_current_monetary_table(tmp_path):
@@ -378,7 +591,7 @@ def test_selector_counts_title_bearing_unmapped_current_monetary_table(tmp_path)
     result = _selection(original)
 
     assert isinstance(result, CashContinuationRefusal)
-    assert "STATEMENT_CASH_MEMBER_ROLE_PLACEMENT_UNRESOLVED" in result.issue_codes
+    assert "STATEMENT_CASH_MEMBER_SCOPE_UNRESOLVED" in result.issue_codes
     assert any(
         diagnostic.table_path == table_path
         and any(item.fact_digest == fact_digest for item in diagnostic.occurrences)

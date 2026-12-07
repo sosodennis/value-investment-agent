@@ -306,11 +306,15 @@ def _cash_statement_role(
             for placement in graph
             for edge in placement.edge_path
         )
-        if _CASH_ANCHORS <= {
-            concept
-            for graph_namespace, concept in graph_concepts
-            if graph_namespace == namespace
-        }:
+        if (
+            _CASH_ANCHORS
+            <= {
+                concept
+                for graph_namespace, concept in graph_concepts
+                if graph_namespace == namespace
+            }
+            or graph
+        ):
             candidates.append((role.role_uri, graph))
     if len(candidates) > 1:
         raise _MembershipFailure("STATEMENT_CASH_PRIMARY_ROLE_AMBIGUOUS")
@@ -421,7 +425,7 @@ def _candidate_header(
     )
     if not any(not item.cell.hidden for item in title_cells):
         raise _MembershipFailure("STATEMENT_CASH_MEMBER_TITLE_HIDDEN")
-    if any(_CASH_ROLE_QUALIFIER.search(witness.cell.text) for witness in title_cells):
+    if any(_CASH_ROLE_QUALIFIER.search(witness.cell.text) for witness in header_cells):
         raise _MembershipFailure("STATEMENT_CASH_MEMBER_ROLE_QUALIFIER_CONFLICT")
     normalized_registrant = _normalize(registrant)
     issuer_cells = tuple(
@@ -890,8 +894,28 @@ def select_cash_continuation(
             issue_codes=(error.code,), candidate_diagnostics=()
         )
     if selected_role is None:
+        if any(
+            "statement" in " ".join(role.definitions).lower()
+            and any(
+                edge.role_uri == role.role_uri
+                and edge.arcrole == _PRESENTATION
+                and edge.from_namespace == namespace
+                and edge.from_concept == _CASH_ROOT
+                for edge in structure.relationships
+            )
+            for role in structure.roles
+        ):
+            return CashContinuationRefusal(
+                issue_codes=("STATEMENT_CASH_PRIMARY_ROLE_INCOMPLETE",),
+                candidate_diagnostics=(),
+            )
         return None
     role_uri, graph = selected_role
+    if not _CASH_ANCHORS <= {item.concept for item in graph}:
+        return CashContinuationRefusal(
+            issue_codes=("STATEMENT_CASH_PRIMARY_ROLE_INCOMPLETE",),
+            candidate_diagnostics=(),
+        )
     graph_concepts = {(item.namespace, item.concept) for item in graph}
     placements_by_concept: dict[
         tuple[str | None, str], tuple[CashGraphPlacement, ...]
@@ -1005,6 +1029,18 @@ def select_cash_continuation(
             if occurrence.fact_digest in facts
             and _current_monetary_fact(facts[occurrence.fact_digest], period)
         )
+        malformed_monetary_observations = tuple(
+            (ordinal, occurrence)
+            for ordinal, occurrence in monetary_observations
+            if (
+                facts[occurrence.fact_digest].namespace_uri,
+                facts[occurrence.fact_digest].concept,
+            )
+            not in graph_concepts
+            or facts[occurrence.fact_digest].unit != "iso4217:USD"
+            or facts[occurrence.fact_digest].dimensions
+            or facts[occurrence.fact_digest].consolidation_scope != "consolidated"
+        )
         title_claim = bool(rows) and _has_titled_header_claim(rows, facts, period_ends)
         monetary_surface = bool(rows) and _table_has_monetary_surface(
             rows, facts, period_ends
@@ -1024,6 +1060,25 @@ def select_cash_continuation(
 
         if title_claim and (monetary_observations or monetary_surface):
             candidate_keys.append(key)
+            if malformed_monetary_observations:
+                failed.append(
+                    (
+                        key,
+                        "STATEMENT_CASH_MEMBER_SCOPE_UNRESOLVED",
+                        _diagnostic_for_key(
+                            key,
+                            all_occurrences=table_occurrences,
+                            relevant_concepts=relevant_concepts,
+                            reason="STATEMENT_CASH_MEMBER_SCOPE_UNRESOLVED",
+                            disposition="conflict",
+                            rows=rows,
+                            facts=facts,
+                            rows_by_key=rows_by_key,
+                            include_all_occurrences=True,
+                        ),
+                    )
+                )
+                continue
             try:
                 member = _build_member(
                     original,
@@ -1129,8 +1184,6 @@ def select_cash_continuation(
                 )
                 is not None
             }
-            if not outside_positions:
-                return None
             return CashContinuationRefusal(
                 issue_codes=(issue_code,),
                 candidate_diagnostics=(*[diag for _, _, diag in failed], *excluded),
