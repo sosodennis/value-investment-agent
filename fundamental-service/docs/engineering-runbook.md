@@ -16,6 +16,16 @@ When a change affects a qualified historical replay, identify its approved scope
 
 Test historical replay availability separately from ordinary saved reads and new admission. A safe replay refusal preserves a protection, but does not satisfy a promise that the qualified replay remains available. Neither a saved-read pass nor a historical replay qualification authorizes a new filing.
 
+## Verify retained originals before adopting parser evidence
+
+**When:** A new preparation or admission consumer uses observations from retained original-validation evidence.
+
+**Decide and act:** Trace the observation through its parser action and document members to the captured original. At the source adapter, reuse `verify_original_integrity` and `verify_original_bytes` from the [existing integrity owner](../src/fundamental_service/issuer_release_evidence.py). Check the complete capture set required by the owning contract, including record multiplicity, URI, accession and content hash, before deduplicating or projecting observations. The [original jurisdiction adapter](../src/fundamental_service/sec_jurisdiction_source.py) demonstrates this path without adding a normalization policy.
+
+**Boundary:** A fetched primary document and its embedded submission member can legitimately have different bytes. Matching each stored file to its claimed hash does not establish the relationship between those files. Use the existing byte policy to verify that relationship. This check belongs to preparation or explicit audit; ordinary saved reads follow the [published statement contract](fundamental-enterprise-grade-target-state.md#serve-published-statements-without-rerunning-release-verification).
+
+**Verify:** Exercise the affected caller with an unchanged source that uses the supported normalization and substituted source or parser evidence after recomputing outer digests. Confirm that the caller accepts the control and refuses substitutions. Test missing, duplicate, wrong-URI and wrong-hash capture records separately. A refusal caused only by a stale outer hash does not establish that the original-to-parser relationship is checked.
+
 ## Check periods and values with an independent oracle
 
 **When:** Financial values or their required disclosure identities disagree, a mapping appears to fit several contexts, or a new interpretation needs taxonomy-edition review.
