@@ -39,7 +39,11 @@ def digest(value: bytes) -> str:
 
 def canonical(value: object) -> bytes:
     return json.dumps(
-        value, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        value,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
     ).encode()
 
 
@@ -1046,6 +1050,59 @@ def compare_source_proofs(
                 and w["context_ref"] == fact["context"]["context_id"]
                 and w["decimal_value"] == fact["value"]
             ]
+            for witness in expected["primary_witnesses"]:
+                original_facts = [
+                    item
+                    for item in report["facts"]
+                    if item["concept"] == witness["concept_qname"]
+                    and item["context_id"] == witness["context_ref"]
+                    and witness["decimal_value"] is not None
+                    and Decimal(item["value"]) == Decimal(witness["decimal_value"])
+                    and "{"
+                    + item["namespace_uri"]
+                    + "}"
+                    + item["concept"].split(":", 1)[1]
+                    == witness["concept_expanded_qname"]
+                    and item["entity_identifier"].lstrip("0")
+                    == witness["context"]["issuer_id"].lstrip("0")
+                    and item["entity_scheme"]
+                    == witness["context"]["entity_scheme"]
+                    == "http://www.sec.gov/CIK"
+                    and item["unit"] == "iso4217:USD"
+                    and witness["unit"]["measures"]
+                    == [
+                        {
+                            "qname": "iso4217:USD",
+                            "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD",
+                        }
+                    ]
+                    and item["decimals"] == witness["decimals"]
+                    and item["dimensions"] == witness["context"]["dimensions"]
+                    and item["period_start"]
+                    == witness["context"]["period"].get("startDate")
+                    and item["period_end"]
+                    == witness["context"]["period"].get("endDate")
+                    and item["instant"] == witness["context"]["period"].get("instant")
+                ]
+                if not original_facts:
+                    raise ValueError(
+                        "required source witness has no retained parser fact"
+                    )
+                original_digests = {digest(canonical(item)) for item in original_facts}
+                exact_occurrences = [
+                    item
+                    for item in report["statement_structure"]["occurrences"]
+                    if item["fact_digest"] in original_digests
+                    and item["element_id"] == witness["fact_id"]
+                    and item["table_index"] == witness["table_index_zero_based"]
+                    and item["row_index"] == witness["row_index_zero_based"]
+                    and item["document_hash"] == source["parser_input_hash"]
+                    and not item["hidden"]
+                ]
+                if len(exact_occurrences) != 1:
+                    raise ValueError(
+                        "required source witness is missing, duplicated or a phantom occurrence"
+                    )
             if parsed_digest not in decision["selected_observation_digests"] or not any(
                 w["concept_expanded_qname"]
                 == "{"

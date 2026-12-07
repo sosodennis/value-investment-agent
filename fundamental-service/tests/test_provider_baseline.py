@@ -16,6 +16,7 @@ from provider_baseline import (
     Receipt,
     checked_execution,
     compare_rows,
+    compare_source_proofs,
     complete_multiset,
     digest,
     publication,
@@ -308,6 +309,23 @@ def test_actual_publication_comparator_controls(tmp_path):
         item for item in source_selection["cases"] if "audit_execution" in item
     )
     original = {"cohort_sha256": source_selection["cohort_sha256"], "cases": [success]}
+    cohort = Cohort.model_validate_json(cohort_path.read_bytes())
+    case = next(item for item in cohort.cases if item.case_id == success["case_id"])
+    literal = json.loads((root / "oracle" / (case.case_id + ".json")).read_bytes())
+    actual = json.loads((Path(success["cold"]) / "stdout").read_bytes())["response"]
+    audit = json.loads(Path(success["audit"]).read_bytes())
+    compare_source_proofs(actual, audit, literal, case)
+    phantom = json.loads(json.dumps(literal))
+    witnesses = phantom["required_row_expectations"][0]["primary_witnesses"]
+    extra = {
+        **witnesses[0],
+        "source_occurrence_index_zero_based": 100000,
+        "locator": "phantom",
+        "row_index_zero_based": 100000,
+    }
+    witnesses.append(extra)
+    with pytest.raises(ValueError, match="phantom occurrence"):
+        compare_source_proofs(actual, audit, phantom, case)
     selected = tmp_path / "positive-selection.json"
     selected.write_text(json.dumps(original))
     assert (
