@@ -829,7 +829,7 @@ def inspect_failure(
     )
     if cold.exit_code == 0:
         raise ValueError("failure inspection requires a retained failed cold command")
-    query = "SELECT artifact_id FROM fundamental.artifact_references WHERE artifact_id LIKE 'statement-runtime-selection-v1:%' OR artifact_id LIKE 'original-validation:%' OR artifact_id LIKE 'annual-statement-issuer-classification-%' OR artifact_id LIKE 'primary-statement-scope-v1:%' ORDER BY artifact_id"
+    query = "SELECT artifact_id FROM fundamental.artifact_references WHERE artifact_id LIKE 'statement-runtime-selection-v1:%' OR artifact_id LIKE 'original-preparation%' OR artifact_id LIKE 'original-validation:%' OR artifact_id LIKE 'annual-statement-issuer-classification-%' OR artifact_id LIKE 'primary-statement-scope-v1:%' ORDER BY artifact_id"
     names = subprocess.check_output(
         [
             *runtime.compose_command,
