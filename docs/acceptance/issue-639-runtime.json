@@ -12,7 +12,7 @@
   "issue": 639,
   "status": "WIP",
   "branch": "codex/issue-639-cash-continuations",
-  "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7",
+  "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac",
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-639-cash-continuations/value-investment-agent",
     "fundamental": {
@@ -80,163 +80,164 @@
       "name": "architecture",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "cost_and_uncertainty",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "deterministic_repeat",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "diff",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "downstream_contract",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "format",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "full_service_suite",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "guard_controls",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "historical_replay",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "immutable_read",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "independent_source_freeze",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "installed_publications",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "logical_membership_and_refusals",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "mapping_and_release_reproduction",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "old_publication_read",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "original_decimal_oracle",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "required_input_comparator",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "restart_restore",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "retained_before_results",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "retained_cash_equity_controls",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "review",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "ruff",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "service_acceptance",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "source_identity",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "source_integrity_and_balanced_tamper",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     },
     {
       "name": "types",
       "status": "not_run",
       "command": "pending exact installed implementation checks",
-      "commit": "500e70a1f2cf9998cc5bf99c70bdd28e29bfdfa7"
+      "commit": "cf3158032f9a7edb6dad557bc29cdcef68fb1aac"
     }
   ],
   "blockers": [
     "#651 deterministic proof identity: installed verification pending",
     "#652 primary note/segment exclusion: installed verification pending",
-    "#653 legacy consumer profile prohibition: verification pending"
+    "#653 legacy consumer profile prohibition: verification pending",
+    "#655 owning source-validation refusal classification: independent review pending"
   ],
   "next_step": "Retain failed independent source validations, obtain independent installed cash continuation evidence without changing or replacing the original six cases, finish installed audits/tamper/recovery and final review before normal merge."
 }
