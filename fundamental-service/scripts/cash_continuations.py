@@ -514,9 +514,13 @@ def verify(
                     "receipt": receipt.model_dump(mode="json"),
                 }
             )
+        retained_execution_ids = {item["receipt"]["execution_id"] for item in attempts}
+        if not selected_execution_ids <= retained_execution_ids:
+            raise ValueError("attempt ledger omits a selected execution")
     complete = (
         len(selection.cases) == 6
         and len(reviews) == 6
+        and attempt_root is not None
         and all(
             result["outcome"] in {"correct_complete", "correct_partial"}
             for result in results
@@ -559,7 +563,7 @@ def main() -> None:
     for flag in ("cohort", "oracle", "relations", "selection", "report"):
         verification.add_argument("--" + flag, type=Path, required=True)
     verification.add_argument("--reviews", type=Path)
-    verification.add_argument("--attempt-root", type=Path)
+    verification.add_argument("--attempt-root", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "verify":
         raise SystemExit(
