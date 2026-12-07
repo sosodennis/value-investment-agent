@@ -95,8 +95,18 @@ def original_jurisdiction_source(
     )
     submissions = tuple(x for x in captures if x.source_id == "sec-filing-submission")
     primaries = tuple(x for x in captures if x.source_id == "sec-filing")
+    expected_sources = {
+        "sec-filing": (source.uri, source.content_hash),
+        "sec-filing-index": (integrity.archive_index_uri, integrity.archive_index_hash),
+        "sec-filing-archive": (integrity.archive_uri, integrity.archive_hash),
+        "sec-filing-submission": (
+            source.uri.rsplit("/", 1)[0] + "/" + source.accession_number + ".txt",
+            submissions[0].content_hash if len(submissions) == 1 else "",
+        ),
+    }
     if (
-        len(submissions) != 1
+        sorted(x.source_id for x in captures) != sorted(expected_sources)
+        or len(submissions) != 1
         or len(primaries) != 1
         or primaries[0].content_hash != source.content_hash
         or primaries[0].uri != source.uri
@@ -111,7 +121,8 @@ def original_jurisdiction_source(
         )
     for capture in captures:
         if (
-            capture.accession_number != source.accession_number
+            (capture.uri, capture.content_hash) != expected_sources[capture.source_id]
+            or capture.accession_number != source.accession_number
             or capture.form != source.form
             or capture.role
             is not (
