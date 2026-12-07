@@ -1,0 +1,192 @@
+{
+  "schema_version": 2,
+  "acceptance_scope": "fundamental-service",
+  "acceptance_profile": "same-original-jurisdiction-v1",
+  "issue": 621,
+  "status": "WIP",
+  "branch": "codex/issue-621-original-jurisdiction",
+  "commit": "17453aeae69edd42122bce5cb54d03b4bfb37bec",
+  "sec_identity_required": true,
+  "runtime": {
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-621-original-jurisdiction/value-investment-agent",
+    "fundamental": {
+      "compose_project": "value-investment-agent-621-jurisdiction",
+      "compose_files": [
+        "/Users/denniswong/.codex/worktrees/issue-621-original-jurisdiction/value-investment-agent/compose/verification/docker-compose.issue280-operations.yml",
+        "/Users/denniswong/.codex/worktrees/issue-621-original-jurisdiction/value-investment-agent/compose/verification/docker-compose.issue312-sec-ingestion.yml",
+        "/Users/denniswong/.codex/worktrees/issue-621-original-jurisdiction/value-investment-agent/compose/verification/docker-compose.parser-actions.yml",
+        "/Users/denniswong/.codex/issue-evidence/621/runtime/17453aea/overlay.json"
+      ],
+      "env_file": "/Users/denniswong/.codex/issue-evidence/621/runtime/compose.env",
+      "env_file_sha256": "01c344a5043f79db766cb8b0a693c478d42ec242ea7114f68c30d9a74ea4a8ee",
+      "env_files": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/621/runtime/compose.env",
+          "sha256": "01c344a5043f79db766cb8b0a693c478d42ec242ea7114f68c30d9a74ea4a8ee"
+        }
+      ],
+      "service": "fundamental-service",
+      "url": "http://127.0.0.1:26621",
+      "container_port": 8080,
+      "published_host": "127.0.0.1",
+      "published_port": 26621,
+      "image_id": "sha256:391a17438d49bd2719e2c8f33c57dc69d56a4d3a806fafbb464fdfa4d94dd07d",
+      "source": {
+        "repository_path": "fundamental-service/src/fundamental_service",
+        "container_path": "/app/src/fundamental_service",
+        "sha256": "45013c052ec034829a5d18c8e16cb8d9a5e80c69442a97e70cab145e5e4ccab5",
+        "file_count": 276
+      },
+      "runtime_pins": {
+        "python": "3.12.16",
+        "arelle-release": "2.47.4",
+        "pydantic": "2.14.2"
+      },
+      "dependencies": [
+        {
+          "service": "fundamental-postgres",
+          "published_host": "127.0.0.1",
+          "published_port": 26622,
+          "container_port": 5432
+        },
+        {
+          "service": "fundamental-postgres-without-tracking",
+          "published_host": "127.0.0.1",
+          "published_port": 26623,
+          "container_port": 5432
+        }
+      ],
+      "networks": [
+        "value-investment-agent-621-jurisdiction_default"
+      ],
+      "volumes": [
+        "value-investment-agent-621-jurisdiction_fundamental-parser-scratch",
+        "value-investment-agent-621-jurisdiction_fundamental-postgres-data",
+        "value-investment-agent-621-jurisdiction_fundamental-service-data",
+        "value-investment-agent-621-jurisdiction_fundamental-test-without-tracking"
+      ],
+      "resource_ownership": {
+        "networks": {},
+        "volumes": {}
+      },
+      "financial_store_binding": {
+        "database": "issue621_final_17453aea",
+        "data_root": "/var/lib/fundamental/final-17453aea",
+        "purpose": "Dedicated final installed classification acceptance; prior source captures and publications preserved."
+      }
+    },
+    "financial_execution_sha": "17453aeae69edd42122bce5cb54d03b4bfb37bec"
+  },
+  "readiness": {
+    "status": "ready",
+    "capabilities": {
+      "identity_resolution_configured": true
+    }
+  },
+  "checks": [
+    {
+      "name": "architecture",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "consumer_contracts",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "deterministic_repeat",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "diff",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "format",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "full_service_suite",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "header_and_non_gm_controls",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "historical_replay",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "immutable_read",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "installed_classification",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "original_refusal",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "required_input_comparator",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "review",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "ruff",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "scope_conflict_and_transform_refusals",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "service_acceptance",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "source_identity",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "source_oracle",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "source_tamper",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    },
+    {
+      "name": "types",
+      "status": "not_run",
+      "command": "Pending final installed evidence and exact-source engineering checks"
+    }
+  ],
+  "blockers": [
+    "#642 final installed source-integrity and complete capture counterexamples pending"
+  ],
+  "next_step": "Run final installed preparation/replay and source counterexamples, finish exact-source checks and independent review."
+}
