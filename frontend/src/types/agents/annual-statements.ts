@@ -37,11 +37,11 @@ const parseStatementRowDefinitionV1 = object<Contracts['StatementRowDefinitionV1
 });
 
 const parseStatementProfileV1 = object<Contracts['StatementProfileV1']>({
-    profile_id: literal("us-gaap-nonfinancial-annual-v1", "us-gaap-nonfinancial-annual-v2", "us-gaap-nonfinancial-annual-v3"),
+    profile_id: literal("us-gaap-nonfinancial-annual-v1", "us-gaap-nonfinancial-annual-v2", "us-gaap-nonfinancial-annual-v3", "us-gaap-nonfinancial-annual-v4"),
     contract_version: constant("fundamental.annual-statements.v1"),
     rows: array(parseStatementRowDefinitionV1),
     selection_policy: constant("canonical-pit-exact-row-key-v1"),
-    reconciliation_policy: literal("reported-decimals-half-unit-sum-v1", "source-equity-partition-reported-decimals-v2", "source-cash-relations-reported-decimals-v3"),
+    reconciliation_policy: literal("reported-decimals-half-unit-sum-v1", "source-equity-partition-reported-decimals-v2", "source-cash-relations-reported-decimals-v3", "source-cash-relations-reported-decimals-v4"),
     comparability_policy: constant("actual-annual-periods-no-annualization-v1"),
     executable_digest: digest,
     history_coverage_target: constant(5),
@@ -248,7 +248,7 @@ const parseStatementReconciliationV1 = object<Contracts['StatementReconciliation
     difference: union(decimal, nullValue),
     tolerance: union(decimal, nullValue),
     issue_codes: array(text),
-    policy_version: literal("reported-decimals-half-unit-sum-v1", "source-equity-partition-reported-decimals-v2", "source-cash-relations-reported-decimals-v3"),
+    policy_version: literal("reported-decimals-half-unit-sum-v1", "source-equity-partition-reported-decimals-v2", "source-cash-relations-reported-decimals-v3", "source-cash-relations-reported-decimals-v4"),
     equity_evidence: optional(union(parseStatementEquityEvidence, nullValue)),
     cash_evidence_digest: optional(union(digest, nullValue)),
 });
@@ -284,6 +284,7 @@ export function parseAnnualStatements(value: unknown, context = 'annual statemen
         'us-gaap-nonfinancial-annual-v1': 'reported-decimals-half-unit-sum-v1',
         'us-gaap-nonfinancial-annual-v2': 'source-equity-partition-reported-decimals-v2',
         'us-gaap-nonfinancial-annual-v3': 'source-cash-relations-reported-decimals-v3',
+        'us-gaap-nonfinancial-annual-v4': 'source-cash-relations-reported-decimals-v4',
     }[profile.profile_id];
     if (profile.reconciliation_policy !== expectedPolicy) throw new TypeError(`${context} has a mismatched statement profile policy.`);
     validateStatementCashMembership(statement, context);

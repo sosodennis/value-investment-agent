@@ -95,19 +95,18 @@
         },
         "cash_evidence": {
           "items": {
-            "discriminator": {
-              "mapping": {
-                "proved": "#/$defs/StatementCashProvedV1",
-                "refused": "#/$defs/StatementCashRefusedV1"
-              },
-              "propertyName": "status"
-            },
             "oneOf": [
               {
                 "$ref": "#/$defs/StatementCashProvedV1"
               },
               {
                 "$ref": "#/$defs/StatementCashRefusedV1"
+              },
+              {
+                "$ref": "#/$defs/StatementCashProvedV2"
+              },
+              {
+                "$ref": "#/$defs/StatementCashRefusedV2"
               }
             ]
           },
@@ -7024,6 +7023,82 @@
       "title": "StatementCashActivityScopeV1",
       "type": "object"
     },
+    "StatementCashCandidateDiagnosticV2": {
+      "additionalProperties": false,
+      "properties": {
+        "disposition": {
+          "enum": [
+            "excluded",
+            "conflict",
+            "unclassified"
+          ],
+          "title": "Disposition",
+          "type": "string"
+        },
+        "document_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Document Hash",
+          "type": "string"
+        },
+        "document_name": {
+          "title": "Document Name",
+          "type": "string"
+        },
+        "occurrences": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StatementCashOccurrenceDiagnosticV2"
+          },
+          "title": "Occurrences",
+          "type": "array"
+        },
+        "reason_codes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "table_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Table Index"
+        },
+        "table_path": {
+          "title": "Table Path",
+          "type": "string"
+        },
+        "witnesses": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StatementCashRejectedWitnessV1"
+          },
+          "title": "Witnesses",
+          "type": "array"
+        }
+      },
+      "required": [
+        "document_name",
+        "document_hash",
+        "table_path",
+        "table_index",
+        "disposition",
+        "reason_codes",
+        "occurrences",
+        "witnesses"
+      ],
+      "title": "StatementCashCandidateDiagnosticV2",
+      "type": "object"
+    },
     "StatementCashCellWitnessV1": {
       "additionalProperties": false,
       "properties": {
@@ -7144,6 +7219,124 @@
         "discontinued_operations"
       ],
       "title": "StatementCashMeasureScopeV1",
+      "type": "object"
+    },
+    "StatementCashMemberHeaderWitnessesV2": {
+      "additionalProperties": false,
+      "properties": {
+        "annual_period_cells": {
+          "items": {
+            "$ref": "#/$defs/StatementCashCellWitnessV1"
+          },
+          "minItems": 1,
+          "title": "Annual Period Cells",
+          "type": "array"
+        },
+        "issuer_cells": {
+          "items": {
+            "$ref": "#/$defs/StatementCashCellWitnessV1"
+          },
+          "minItems": 1,
+          "title": "Issuer Cells",
+          "type": "array"
+        },
+        "title_cells": {
+          "items": {
+            "$ref": "#/$defs/StatementCashCellWitnessV1"
+          },
+          "minItems": 1,
+          "title": "Title Cells",
+          "type": "array"
+        },
+        "unit_cells": {
+          "items": {
+            "$ref": "#/$defs/StatementCashCellWitnessV1"
+          },
+          "minItems": 1,
+          "title": "Unit Cells",
+          "type": "array"
+        }
+      },
+      "required": [
+        "issuer_cells",
+        "title_cells",
+        "unit_cells",
+        "annual_period_cells"
+      ],
+      "title": "StatementCashMemberHeaderWitnessesV2",
+      "type": "object"
+    },
+    "StatementCashMemberV2": {
+      "additionalProperties": false,
+      "properties": {
+        "amount_column": {
+          "minimum": 0,
+          "title": "Amount Column",
+          "type": "integer"
+        },
+        "amount_column_end": {
+          "exclusiveMinimum": 0,
+          "title": "Amount Column End",
+          "type": "integer"
+        },
+        "covered_row_digests": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Covered Row Digests",
+          "type": "array"
+        },
+        "document_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Document Hash",
+          "type": "string"
+        },
+        "document_name": {
+          "title": "Document Name",
+          "type": "string"
+        },
+        "header_witnesses": {
+          "$ref": "#/$defs/StatementCashMemberHeaderWitnessesV2"
+        },
+        "member_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Member Digest",
+          "type": "string"
+        },
+        "occurrence_ordinals": {
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "minItems": 1,
+          "title": "Occurrence Ordinals",
+          "type": "array"
+        },
+        "table_index": {
+          "minimum": 0,
+          "title": "Table Index",
+          "type": "integer"
+        },
+        "table_path": {
+          "title": "Table Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "member_digest",
+        "document_name",
+        "document_hash",
+        "table_path",
+        "table_index",
+        "amount_column",
+        "amount_column_end",
+        "header_witnesses",
+        "covered_row_digests",
+        "occurrence_ordinals"
+      ],
+      "title": "StatementCashMemberV2",
       "type": "object"
     },
     "StatementCashObservationV1": {
@@ -7273,6 +7466,200 @@
         "source_cells"
       ],
       "title": "StatementCashObservationV1",
+      "type": "object"
+    },
+    "StatementCashOccurrenceBindingV2": {
+      "additionalProperties": false,
+      "properties": {
+        "fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Fact Digest",
+          "type": "string"
+        },
+        "member_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Member Digest",
+          "type": "string"
+        },
+        "observation_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observation Digest"
+        },
+        "occurrence_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Occurrence Digest",
+          "type": "string"
+        },
+        "source_cell": {
+          "$ref": "#/$defs/StatementCashCellWitnessV1"
+        },
+        "source_column": {
+          "minimum": 0,
+          "title": "Source Column",
+          "type": "integer"
+        },
+        "structure_ordinal": {
+          "minimum": 0,
+          "title": "Structure Ordinal",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "structure_ordinal",
+        "occurrence_digest",
+        "fact_digest",
+        "member_digest",
+        "source_cell",
+        "source_column"
+      ],
+      "title": "StatementCashOccurrenceBindingV2",
+      "type": "object"
+    },
+    "StatementCashOccurrenceDiagnosticV2": {
+      "additionalProperties": false,
+      "properties": {
+        "fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Fact Digest",
+          "type": "string"
+        },
+        "occurrence_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Occurrence Digest",
+          "type": "string"
+        },
+        "source_cell": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StatementCashCellWitnessV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "structure_ordinal": {
+          "minimum": 0,
+          "title": "Structure Ordinal",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "structure_ordinal",
+        "occurrence_digest",
+        "fact_digest"
+      ],
+      "title": "StatementCashOccurrenceDiagnosticV2",
+      "type": "object"
+    },
+    "StatementCashPlacementV2": {
+      "additionalProperties": false,
+      "properties": {
+        "cash_row_id": {
+          "anyOf": [
+            {
+              "enum": [
+                "operating_cash_flow",
+                "investing_cash_flow",
+                "financing_cash_flow",
+                "cash_flow_beginning_balance",
+                "cash_flow_ending_balance",
+                "net_change_in_cash",
+                "effect_of_exchange_rates_on_cash"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cash Row Id"
+        },
+        "concept": {
+          "title": "Concept",
+          "type": "string"
+        },
+        "logical_ordinal": {
+          "minimum": 0,
+          "title": "Logical Ordinal",
+          "type": "integer"
+        },
+        "member_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Member Digest",
+          "type": "string"
+        },
+        "namespace": {
+          "title": "Namespace",
+          "type": "string"
+        },
+        "occurrence_bindings": {
+          "items": {
+            "$ref": "#/$defs/StatementCashOccurrenceBindingV2"
+          },
+          "minItems": 1,
+          "title": "Occurrence Bindings",
+          "type": "array"
+        },
+        "preferred_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Preferred Label"
+        },
+        "presentation_edge_digests": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Presentation Edge Digests",
+          "type": "array"
+        },
+        "row_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Row Digest",
+          "type": "string"
+        },
+        "row_index": {
+          "minimum": 0,
+          "title": "Row Index",
+          "type": "integer"
+        },
+        "row_path": {
+          "title": "Row Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "member_digest",
+        "logical_ordinal",
+        "row_index",
+        "row_path",
+        "row_digest",
+        "concept",
+        "namespace",
+        "preferred_label",
+        "presentation_edge_digests",
+        "occurrence_bindings"
+      ],
+      "title": "StatementCashPlacementV2",
       "type": "object"
     },
     "StatementCashProofRefV1": {
@@ -7405,6 +7792,112 @@
       "title": "StatementCashProvedV1",
       "type": "object"
     },
+    "StatementCashProvedV2": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_diagnostics": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StatementCashCandidateDiagnosticV2"
+          },
+          "title": "Candidate Diagnostics",
+          "type": "array"
+        },
+        "covered_row_digests": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Covered Row Digests",
+          "type": "array"
+        },
+        "members": {
+          "items": {
+            "$ref": "#/$defs/StatementCashMemberV2"
+          },
+          "minItems": 2,
+          "title": "Members",
+          "type": "array"
+        },
+        "observations": {
+          "items": {
+            "$ref": "#/$defs/StatementCashObservationV1"
+          },
+          "title": "Observations",
+          "type": "array"
+        },
+        "placements": {
+          "items": {
+            "$ref": "#/$defs/StatementCashPlacementV2"
+          },
+          "minItems": 1,
+          "title": "Placements",
+          "type": "array"
+        },
+        "policy_version": {
+          "const": "source-primary-cash-relations-v2",
+          "default": "source-primary-cash-relations-v2",
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "relations": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "supported": "#/$defs/StatementCashSupportedRelationV1",
+                "unresolved": "#/$defs/StatementCashUnresolvedRelationV1"
+              },
+              "propertyName": "status"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/StatementCashSupportedRelationV1"
+              },
+              {
+                "$ref": "#/$defs/StatementCashUnresolvedRelationV1"
+              }
+            ]
+          },
+          "title": "Relations",
+          "type": "array"
+        },
+        "role_uri": {
+          "title": "Role Uri",
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/StatementCashRowDecisionV1"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "source": {
+          "$ref": "#/$defs/StatementCashSourceV1"
+        },
+        "status": {
+          "const": "proved",
+          "default": "proved",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "policy_version",
+        "source",
+        "role_uri",
+        "members",
+        "placements",
+        "observations",
+        "rows",
+        "relations",
+        "covered_row_digests",
+        "candidate_diagnostics"
+      ],
+      "title": "StatementCashProvedV2",
+      "type": "object"
+    },
     "StatementCashRefusedV1": {
       "additionalProperties": false,
       "properties": {
@@ -7448,6 +7941,60 @@
         "witnesses"
       ],
       "title": "StatementCashRefusedV1",
+      "type": "object"
+    },
+    "StatementCashRefusedV2": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_diagnostics": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StatementCashCandidateDiagnosticV2"
+          },
+          "title": "Candidate Diagnostics",
+          "type": "array"
+        },
+        "issue_codes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Issue Codes",
+          "type": "array"
+        },
+        "policy_version": {
+          "const": "source-primary-cash-relations-v2",
+          "default": "source-primary-cash-relations-v2",
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/StatementCashSourceV1"
+        },
+        "status": {
+          "const": "refused",
+          "default": "refused",
+          "title": "Status",
+          "type": "string"
+        },
+        "witnesses": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StatementCashRejectedWitnessV1"
+          },
+          "title": "Witnesses",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "policy_version",
+        "source",
+        "issue_codes",
+        "witnesses",
+        "candidate_diagnostics"
+      ],
+      "title": "StatementCashRefusedV2",
       "type": "object"
     },
     "StatementCashRejectedWitnessV1": {
@@ -9203,7 +9750,8 @@
           "enum": [
             "us-gaap-nonfinancial-annual-v1",
             "us-gaap-nonfinancial-annual-v2",
-            "us-gaap-nonfinancial-annual-v3"
+            "us-gaap-nonfinancial-annual-v3",
+            "us-gaap-nonfinancial-annual-v4"
           ],
           "title": "Profile Id",
           "type": "string"
@@ -9212,7 +9760,8 @@
           "enum": [
             "reported-decimals-half-unit-sum-v1",
             "source-equity-partition-reported-decimals-v2",
-            "source-cash-relations-reported-decimals-v3"
+            "source-cash-relations-reported-decimals-v3",
+            "source-cash-relations-reported-decimals-v4"
           ],
           "title": "Reconciliation Policy",
           "type": "string"
@@ -9334,7 +9883,8 @@
           "enum": [
             "reported-decimals-half-unit-sum-v1",
             "source-equity-partition-reported-decimals-v2",
-            "source-cash-relations-reported-decimals-v3"
+            "source-cash-relations-reported-decimals-v3",
+            "source-cash-relations-reported-decimals-v4"
           ],
           "title": "Policy Version",
           "type": "string"

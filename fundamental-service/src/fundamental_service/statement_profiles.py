@@ -209,7 +209,7 @@ _ROWS = (
 
 def statement_executable_digest() -> str:
     root = Path(__file__).parent
-    names = (
+    names = [
         "statement_profiles.py",
         "statement_contracts.py",
         "annual_statements.py",
@@ -220,8 +220,9 @@ def statement_executable_digest() -> str:
         "statement_equity_contracts.py",
         "statement_cash.py",
         "statement_cash_contracts.py",
+        "statement_cash_membership.py",
         "xbrl_statement_structure.py",
-    )
+    ]
     return sha256_digest(
         {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
     )
@@ -234,7 +235,8 @@ def annual_statement_profile(
         "us-gaap-nonfinancial-annual-v1",
         "us-gaap-nonfinancial-annual-v2",
         "us-gaap-nonfinancial-annual-v3",
-    ] = "us-gaap-nonfinancial-annual-v3",
+        "us-gaap-nonfinancial-annual-v4",
+    ] = "us-gaap-nonfinancial-annual-v4",
 ) -> StatementProfileV1:
     return StatementProfileV1(
         profile_id=profile_id,
@@ -247,6 +249,8 @@ def annual_statement_profile(
             else "source-equity-partition-reported-decimals-v2"
             if profile_id.endswith("-v2")
             else "source-cash-relations-reported-decimals-v3"
+            if profile_id.endswith("-v3")
+            else "source-cash-relations-reported-decimals-v4"
         ),
         comparability_policy="actual-annual-periods-no-annualization-v1",
         executable_digest=executable_digest,
@@ -256,7 +260,10 @@ def annual_statement_profile(
 def statement_row_definitions(
     *, profile_id: str = "us-gaap-nonfinancial-annual-v2"
 ) -> tuple[StatementRowDefinitionV1, ...]:
-    if profile_id != "us-gaap-nonfinancial-annual-v3":
+    if profile_id not in {
+        "us-gaap-nonfinancial-annual-v3",
+        "us-gaap-nonfinancial-annual-v4",
+    }:
         return _ROWS
     return tuple(
         row.model_copy(update={"concepts": cash_concepts(row.row_id)})

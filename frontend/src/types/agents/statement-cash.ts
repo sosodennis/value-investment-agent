@@ -8,7 +8,11 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 import type { JsonValue } from './fundamental-parser-primitives';
 
 type Contracts = components['schemas'];
-type CashEvidence = Contracts['StatementCashProvedV1'] | Contracts['StatementCashRefusedV1'];
+type CashEvidence =
+    | Contracts['StatementCashProvedV1']
+    | Contracts['StatementCashRefusedV1']
+    | Contracts['StatementCashProvedV2']
+    | Contracts['StatementCashRefusedV2'];
 
 function canonicalCashValue(value: JsonValue): JsonValue {
     if (Array.isArray(value)) return value.map(canonicalCashValue);
@@ -50,8 +54,8 @@ export const parseStatementCashScope = cashParser<
     Contracts['StatementCashMeasureScopeV1'] | Contracts['StatementCashActivityScopeV1'] | Contracts['StatementCashComponentScopeV1']
 >('StatementCashMeasureScopeV1', 'StatementCashActivityScopeV1', 'StatementCashComponentScopeV1');
 export const parseStatementCashProofRef = cashParser<Contracts['StatementCashProofRefV1']>('StatementCashProofRefV1');
-export const parseStatementCashEvidence = cashParser<Contracts['StatementCashProvedV1'] | Contracts['StatementCashRefusedV1']>(
-    'StatementCashProvedV1', 'StatementCashRefusedV1',
+export const parseStatementCashEvidence = cashParser<CashEvidence>(
+    'StatementCashProvedV1', 'StatementCashRefusedV1', 'StatementCashProvedV2', 'StatementCashRefusedV2',
 );
 
 type CashScope = NonNullable<Contracts['ReportedStatementCellV1']['cash_scope']>;
@@ -65,7 +69,8 @@ function scopeKey(scope: CashScope | null | undefined): string {
 }
 
 export function validateStatementCashMembership(statement: Contracts['AnnualStatementsV1'], context: string): void {
-    if (statement.profile.profile_id !== 'us-gaap-nonfinancial-annual-v3') return;
+    if (statement.profile.profile_id !== 'us-gaap-nonfinancial-annual-v3'
+        && statement.profile.profile_id !== 'us-gaap-nonfinancial-annual-v4') return;
     const roles = new Set(['operating_cash_flow', 'investing_cash_flow', 'financing_cash_flow', 'effect_of_exchange_rates_on_cash', 'net_change_in_cash', 'cash_flow_beginning_balance', 'cash_flow_ending_balance']);
     const checks = new Set(['cash_categories_to_reported_change', 'reported_cash_change', 'cash_rollforward_with_fx', 'opening_cash_composition', 'closing_cash_composition']);
     const proofs = new Map((statement.cash_evidence ?? []).map((proof) => [statementCashProofDigest(proof), proof]));
@@ -75,6 +80,14 @@ export function validateStatementCashMembership(statement: Contracts['AnnualStat
         if (!source || source.kind !== 'available' || proof.source.issuer_id !== statement.scope.issuer_id
             || Date.parse(proof.source.cutoff_at) !== Date.parse(statement.cutoff_at)
             || Date.parse(proof.source.available_at) !== Date.parse(source.available_at)) throw new TypeError(`${context} has inconsistent cash source identity.`);
+        if (proof.policy_version === 'source-primary-cash-relations-v2'
+            && statement.profile.profile_id !== 'us-gaap-nonfinancial-annual-v4') {
+            throw new TypeError(`${context} cannot use v2 cash evidence under an older profile.`);
+        }
+        if (statement.profile.profile_id === 'us-gaap-nonfinancial-annual-v3'
+            && proof.policy_version !== 'source-primary-cash-relations-v1') {
+            throw new TypeError(`${context} v3 profile requires v1 cash evidence.`);
+        }
         if (proof.status === 'proved' && (proof.rows.length !== roles.size || new Set(proof.rows.map((row) => row.row_id)).size !== roles.size
             || proof.rows.some((row) => !roles.has(row.row_id)) || proof.relations.length !== checks.size
             || new Set(proof.relations.map((check) => check.check_id)).size !== checks.size

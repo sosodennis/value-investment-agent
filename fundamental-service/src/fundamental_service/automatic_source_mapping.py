@@ -340,8 +340,9 @@ class _AutomaticSourceMappingResolver:
             else:
                 scope = select_primary_statement_scope(
                     original,
-                    cash_relations=request.statement_profile.profile_id
-                    == "us-gaap-nonfinancial-annual-v3",
+                    cash_relations=request.statement_profile.cash_policy is not None,
+                    cash_policy=request.statement_profile.cash_policy
+                    or "source-primary-cash-relations-v1",
                 )
                 publication = authority.artifacts.put_with_receipt(
                     "primary-statement-scope-v1:" + sha256_digest(scope),

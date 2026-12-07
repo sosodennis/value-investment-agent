@@ -24,10 +24,11 @@ from .fundamental_contracts import (
 )
 from .statement_cash_contracts import (
     CASH_ROW_IDS,
-    StatementCashEvidenceV1,
+    StatementCashEvidence,
     StatementCashProofRefV1,
-    StatementCashProvedV1,
+    StatementCashProvedV2,
     StatementCashScopeV1,
+    is_cash_proved,
 )
 
 
@@ -221,6 +222,7 @@ class StatementProfileV1(StatementTransportModel):
         "us-gaap-nonfinancial-annual-v1",
         "us-gaap-nonfinancial-annual-v2",
         "us-gaap-nonfinancial-annual-v3",
+        "us-gaap-nonfinancial-annual-v4",
     ]
     contract_version: Literal["fundamental.annual-statements.v1"]
     rows: tuple[StatementRowDefinitionV1, ...]
@@ -229,11 +231,40 @@ class StatementProfileV1(StatementTransportModel):
         "reported-decimals-half-unit-sum-v1",
         "source-equity-partition-reported-decimals-v2",
         "source-cash-relations-reported-decimals-v3",
+        "source-cash-relations-reported-decimals-v4",
     ]
     comparability_policy: Literal["actual-annual-periods-no-annualization-v1"]
     executable_digest: Digest
     history_coverage_target: Literal[5] = 5
     supported_history_threshold: None = None
+
+    @model_validator(mode="after")
+    def profile_reconciliation_policy_is_exact(self) -> StatementProfileV1:
+        expected = {
+            "us-gaap-nonfinancial-annual-v1": "reported-decimals-half-unit-sum-v1",
+            "us-gaap-nonfinancial-annual-v2": "source-equity-partition-reported-decimals-v2",
+            "us-gaap-nonfinancial-annual-v3": "source-cash-relations-reported-decimals-v3",
+            "us-gaap-nonfinancial-annual-v4": "source-cash-relations-reported-decimals-v4",
+        }[self.profile_id]
+        if self.reconciliation_policy != expected:
+            raise ValueError("STATEMENT_PROFILE_RECONCILIATION_POLICY_MISMATCH")
+        return self
+
+    @property
+    def cash_policy(
+        self,
+    ) -> (
+        Literal[
+            "source-primary-cash-relations-v1",
+            "source-primary-cash-relations-v2",
+        ]
+        | None
+    ):
+        if self.profile_id == "us-gaap-nonfinancial-annual-v3":
+            return "source-primary-cash-relations-v1"
+        if self.profile_id == "us-gaap-nonfinancial-annual-v4":
+            return "source-primary-cash-relations-v2"
+        return None
 
 
 class StatementFactEvidenceV1(StatementTransportModel):
@@ -486,6 +517,7 @@ class StatementReconciliationV1(StatementTransportModel):
         "reported-decimals-half-unit-sum-v1",
         "source-equity-partition-reported-decimals-v2",
         "source-cash-relations-reported-decimals-v3",
+        "source-cash-relations-reported-decimals-v4",
     ]
     equity_evidence: StatementEquityEvidenceV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -517,7 +549,7 @@ class AnnualStatementsV1(StatementTransportModel):
     coverage: tuple[StatementCoverageV1, ...]
     comparability: tuple[StatementComparabilityV1, ...]
     reconciliations: tuple[StatementReconciliationV1, ...]
-    cash_evidence: tuple[StatementCashEvidenceV1, ...] = Field(
+    cash_evidence: tuple[StatementCashEvidence, ...] = Field(
         default_factory=tuple, exclude_if=lambda value: not value
     )
     quality_status: FundamentalQualityStatus
@@ -525,7 +557,7 @@ class AnnualStatementsV1(StatementTransportModel):
 
     @model_validator(mode="after")
     def cash_transport_membership_is_exact(self) -> AnnualStatementsV1:
-        if self.profile.profile_id != "us-gaap-nonfinancial-annual-v3":
+        if self.profile.cash_policy is None:
             return self
         proofs = {
             _statement_digest(item.model_dump(mode="python")): item
@@ -543,6 +575,15 @@ class AnnualStatementsV1(StatementTransportModel):
                 or proof.source.period_end > source.report_period_end
             ):
                 raise ValueError("STATEMENT_CASH_SOURCE_IDENTITY_MISMATCH")
+            if (
+                proof.policy_version == "source-primary-cash-relations-v2"
+                and (self.profile.profile_id != "us-gaap-nonfinancial-annual-v4")
+                or (
+                    self.profile.profile_id == "us-gaap-nonfinancial-annual-v3"
+                    and proof.policy_version != "source-primary-cash-relations-v1"
+                )
+            ):
+                raise ValueError("STATEMENT_CASH_POLICY_PROFILE_MISMATCH")
         candidates = {item.fact.fact_id: item for item in self.candidate_evidence}
         for evidence in self.candidate_evidence:
             fact = evidence.fact
@@ -555,7 +596,12 @@ class AnnualStatementsV1(StatementTransportModel):
                 continue
             reference = evidence.cash_proof_ref
             proof = proofs.get(reference.proof_digest) if reference else None
-            if not isinstance(proof, StatementCashProvedV1) or reference is None:
+            if (
+                not is_cash_proved(proof)
+                or self.profile.profile_id == "us-gaap-nonfinancial-annual-v3"
+                and isinstance(proof, StatementCashProvedV2)
+                or reference is None
+            ):
                 raise ValueError("STATEMENT_CASH_FACT_PROOF_REQUIRED")
             observation = next(
                 (
