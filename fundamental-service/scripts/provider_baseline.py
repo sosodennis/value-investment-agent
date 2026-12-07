@@ -1104,7 +1104,7 @@ def verify(
         if review_path is None
         else tuple(
             CaseReview.model_validate(item)
-            for item in json.loads(review_path.read_bytes())["cases"]
+            for item in json.loads(review_path.read_bytes())
         )
     )
     if len({item.case_id for item in reviews}) != len(reviews):

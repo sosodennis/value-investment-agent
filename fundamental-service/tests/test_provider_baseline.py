@@ -412,3 +412,19 @@ def test_actual_publication_comparator_controls(tmp_path):
             )
     with pytest.raises(ValueError, match="case executions are missing"):
         verify(cohort_path, oracle_path, selected, tmp_path / "missing-case.json")
+    if len(source_selection["cases"]) >= 2:
+        swapped = json.loads(json.dumps(source_selection))
+        swapped["cases"][0]["case_id"], swapped["cases"][1]["case_id"] = (
+            swapped["cases"][1]["case_id"],
+            swapped["cases"][0]["case_id"],
+        )
+        swapped_path = tmp_path / "equal-count-swapped-selection.json"
+        swapped_path.write_text(json.dumps(swapped))
+        with pytest.raises(ValueError, match="case, execution"):
+            verify(
+                cohort_path,
+                oracle_path,
+                swapped_path,
+                tmp_path / "swapped-case-report.json",
+                allow_incomplete=True,
+            )
