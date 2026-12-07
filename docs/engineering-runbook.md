@@ -68,13 +68,17 @@ Before trusting zero calls, exercise a bounded cold-path control that must reach
 
 ## Measure the complete path before increasing a limit
 
-**When:** A timeout, payload cap, or resource limit blocks an otherwise valid operation.
+**When:** A timeout, payload cap, or resource limit blocks an otherwise valid operation, or a timing result mixes startup with request work.
 
 **Decide and act:** Measure stage time, queueing, serialization, storage, and the final response. Inspect nested deadlines and the total request graph, including aggregate payload and stored-artifact growth. First determine whether the slow work belongs on this user action. Then compare a bounded limit increase with removing repeated work or changing the owning operation.
+
+When a measured command constructs the application, record command wall time separately from setup, the operation, returned-payload serialization, and shutdown. Identify where resource or build checks run before attributing their cost to a request. For a claim about work excluded from an ordinary read, activate the relevant guards after setup and keep them active through serialization. Prove those guards with the [bounded controls](#recover-partial-success-before-retrying). Keep the startup and serving checks required by the owning contract.
 
 **Boundary:** A larger request timeout does not fix expensive work placed on every UI read. A limit protects a resource or contract; changing it requires capacity evidence and explicit scope. Keep mutable numerical budgets in their operational or acceptance owner, not in this guide.
 
 **Verify:** Compare the same representative workload before and after the change. Record data size, environment, warm or cold state, stage durations, end-to-end outcome, and remaining limit. Exercise the aggregate path rather than only one item below the cap.
+
+Check the returned result as well as the timed spans. Label inclusive spans that overlap. Do not add them into an exclusive cost breakdown. A command that starts a new process does not establish reader method or steady-state endpoint latency. Retain the command duration when reporting the narrower operation cost.
 
 ## Finish a verifiable slice before broadening work
 
