@@ -347,8 +347,8 @@ The accounting layer must reconcile at least these relationships where the filin
 - diluted shares reconcile to basic shares, options, restricted units, convertibles, and other dilutive instruments;
 - segment totals reconcile to consolidated totals when the filing reports a complete segment set.
 
-Annual statement profiles `us-gaap-nonfinancial-annual-v2` and
-`us-gaap-nonfinancial-annual-v3` preserve `total_equity`
+Annual statement profiles `us-gaap-nonfinancial-annual-v2`,
+`us-gaap-nonfinancial-annual-v3`, and `us-gaap-nonfinancial-annual-v4` preserve `total_equity`
 as parent shareholders' equity. Their `source-equity-partition-v1` evidence establishes
 the complete, disjoint reported balance-sheet relation, including permanent
 noncontrolling interests and temporary equity where the original reports them.
@@ -375,6 +375,29 @@ instants, visible cells, currency, precision, and complete reported subtotal
 children. It does not infer a scope bridge or absent FX from balanced amounts.
 Reported values remain visible when an endpoint or full-FX relation is unresolved.
 Publication reproduces the proof; saved reads consume the published result.
+
+The v4 annual profile adds `source-primary-cash-relations-v2` evidence for a
+logical cash statement across physical tables. The primary and cash owners
+inventory all data-bearing statement claimants, including failed or hidden
+headers. Each admitted member binds its own issuer, title, unit, annual amount
+column, complete rows, and parser occurrence ordinals. An ordered exact cover
+of the complete presentation leaf paths proves the member chain. Adjacency,
+matching QNames, and balanced values cannot establish membership.
+
+Physical row paths and indexes remain unchanged. Separate logical ordinals
+record graph order, including repeated boundary QNames with distinct preferred
+labels. The policy supports members in the same source document. Cross-document
+chains, competing claimants, omitted occurrences, and incomplete coverage refuse.
+Composition requires separate source evidence and excludes every primary member.
+The v4 profile retains strict V1 singleton evidence when no continuation claim
+requires V2. The v3 profile retains its original single-table admission policy.
+
+Source integrity still belongs to the existing complete-capture and
+raw-to-parser-member verifier. Mapping and release publication reproduce the
+logical proof from that verified original. Ordinary saved reads validate the
+bounded published payload without source acquisition, parsing, or full release
+reproduction. A changed execution closure needs a separate historical execution
+qualification. Existing certificates, scope, and publication bytes remain fixed.
 
 An unreconciled relationship is not automatically a failure. The artifact must state whether the difference is a known presentation issue, an extension mapping issue, a unit mismatch, a rounding tolerance, or an unresolved block.
 

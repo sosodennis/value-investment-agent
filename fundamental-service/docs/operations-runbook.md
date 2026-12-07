@@ -1102,7 +1102,8 @@ Microsoft FY2020 的 HTML block LF 表示差異只由 `sec_html_representation_r
 
 重跑相同 retained inputs 與版本會重用 publication；新原文 hash、parser input、profile、mapping 或 executable pin 需形成新輸入。主表證據不足、金融 SIC、錯 namespace、缺 validation、cutoff 不符及資料毀損均具名拒絕。收入須同時具備唯一合併主表、完整競爭行項及適用總額計算關係；名稱、相同金額、空 dimensions 或單一加總不能授權。五年度為 coverage 目標，`supported_history_threshold` 維持 null。正式成功仍須核對服務數字、每格來源、partial 結果與 workspace 行為。
 
-新 preparation 預設使用 `us-gaap-nonfinancial-annual-v3` 及 mapping policy v48。
+新 preparation 預設使用 `us-gaap-nonfinancial-annual-v4`、
+`source-cash-relations-reported-decimals-v4` 及 mapping policy v52。
 現金流的七項 observation 各自保存 `cash_scope` 和 `cash_proof_ref`，年度結果
 以 `cash_evidence` 保存每個原件及確切年度的七項決定和五項關係。Cash scope
 分開表達 restricted cash、disposal group 和 discontinued operations 的
@@ -1119,6 +1120,25 @@ including、excluding 或 not_specified。概念定義綁定確切 taxonomy name
 原文 bridge 時，即使差額為零也保持 unresolved。現金流口徑不改寫資產負債表
 cash 或估值 cash 的定義。舊 v1、v2 profile 和 publication 保留原 bytes；
 明確歷史重播使用另行釘選的 #612 execution qualification。
+
+V4 的跨表 proof 使用 `source-primary-cash-relations-v2`。`members` 保存每張
+實體表格的原始身分、年度欄、header witnesses、完整 row digests 及 occurrence
+ordinals。`placements` 另外保存邏輯順序、完整 presentation path 和精確來源
+cell，不改寫原始 row index。只有完整 graph partition 且所有候選均已判定時才
+準入。同文件以外的延續、不完整鏈或競爭候選維持 refusal。Composition 必須
+另有來源關係，不能將 primary members 當作補充 composition 表。
+
+檢查拒絕時，先讀 `candidate_diagnostics`、row decisions 和 retained original。
+`STATEMENT_CASH_DISCLOSED_NOT_ADMITTED` 表示來源中有可定位披露，但尚未
+成立準入證據。它不是 filing-wide nondisclosure。沒有延續 claimant 的單表
+來源仍可使用嚴格 V1 proof。明確 V3 profile 保留原本單表政策。
+
+驗收工具 `scripts/cash_continuations.py` 使用固定六案例 cohort。`run` 保存每個
+cold、repeat、saved read 及 audit 的 command、exit、input/output digests 和
+observer bytes。中斷後以 `resume` 和原 `selection.json` 續跑，保留已完成階段
+及全部失敗，不重建已成功 cold 的 store。`verify` 重用來源、cash/equity、
+repeat 和 bounded saved-read comparators。獨立 oracle、relations 和 review
+index 必須綁定同一 cohort；工具不寫入 facts、mapping 或 publication。
 
 新 preparation 的 mapping policy v49 同時支援既有 GrossProfit bridge 與
 `OperatingIncomeLoss = Revenues - CostsAndExpenses`。兩種表示共用完整主表
@@ -1139,7 +1159,7 @@ namespace、年度、精度、同一可見主表、完整 operating graph，以�
 
 收入與營業利益可供既有 operating margin 使用，但不是完整三表 VERIFIED 的證明。所有 25 行與三表均保留，缺失、unsupported 及 reconciliation 失敗仍影響原有整體品質；不得將 `abstain` 或 provisional 改標為完整成功。歷史四份 release 的原始 certificate 不變；其明確重播 capability 使用另行釘選的 execution qualification，執行 source drift 仍拒絕。普通保存結果讀取不走完整重播。
 
-年度 profile v2 及 v3 的 balance reconciliation 保存 `equity_evidence`。其中
+年度 profile v2、v3 及 v4 的 balance reconciliation 保存 `equity_evidence`。其中
 `total_equity` 仍是母公司股東權益；永久 NCI、temporary equity、包含關係、
 原文定位及未披露 scope 由獨立的 statement accounting evidence 表示。
 讀取 publication 的 reconciliation 可查到完整組成或具名拒絕，無須重跑 parser。
