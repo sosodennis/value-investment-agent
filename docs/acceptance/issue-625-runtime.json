@@ -12,7 +12,7 @@
   "issue": 625,
   "status": "WIP",
   "branch": "codex/issue-625-provider-baseline",
-  "commit": "4fd62cc71f15845c1d655a5a412ebc395f70d773",
+  "commit": "99fef7f2e9be6d3cd93241945881cbb4035cdfbf",
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-625-provider-baseline/value-investment-agent",
     "fundamental": {
@@ -73,7 +73,10 @@
         "data_root": "/var/lib/fundamental/issue625/",
         "purpose": "Fresh per-case financial stores; read-only shared pinned parser resources."
       }
-    }
+    },
+    "financial_execution_sha": "4fd62cc71f15845c1d655a5a412ebc395f70d773",
+    "production_source_base": "ea3608aeebf96a40b7da7067437130a176766459",
+    "tooling_validation_sha": "99fef7f2e9be6d3cd93241945881cbb4035cdfbf"
   },
   "checks": [
     {
@@ -178,5 +181,5 @@
     }
   ],
   "blockers": [],
-  "next_step": "Complete tools and exact installed cohort acceptance; remain WIP until independently reviewed."
+  "next_step": "Continue fixed16-case financial executions under4fd62cc7; verify saved evidence using current tools. Final independent source/guard/cost review and all required checks remain pending."
 }
