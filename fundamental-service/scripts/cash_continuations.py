@@ -503,7 +503,33 @@ def verify(
     attempts = []
     retained_execution_ids: set[str] = set()
     if attempt_root is not None:
-        for path in sorted(attempt_root.rglob("receipt.json")):
+        directories = {
+            path.parent
+            for name in ("started.json", "receipt.json")
+            for path in attempt_root.rglob(name)
+        }
+        for directory in sorted(directories):
+            path = directory / "receipt.json"
+            started_path = directory / "started.json"
+            if not path.is_file():
+                started_raw = started_path.read_bytes()
+                started = json.loads(started_raw)
+                if (
+                    started["case_id"] not in case_ids
+                    or started["execution_id"] != directory.name
+                ):
+                    raise ValueError(
+                        "interrupted attempt belongs to another case or execution"
+                    )
+                attempts.append(
+                    {
+                        "path": str(directory),
+                        "state": "interrupted_or_running",
+                        "started_sha256": digest(started_raw),
+                        "started": started,
+                    }
+                )
+                continue
             receipt = Receipt.model_validate_json(path.read_bytes())
             if receipt.cohort_sha256 != cohort_sha256:
                 raise ValueError("attempt ledger contains another cohort")
@@ -511,6 +537,7 @@ def verify(
             attempts.append(
                 {
                     "path": str(path),
+                    "state": "finished",
                     "sha256": digest(path.read_bytes()),
                     "selected": receipt.execution_id in selected_execution_ids,
                     "receipt": receipt.model_dump(mode="json"),

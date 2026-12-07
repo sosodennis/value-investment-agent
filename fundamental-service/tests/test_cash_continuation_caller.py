@@ -176,10 +176,32 @@ def test_verifier_preserves_the_six_case_denominator_before_execution(
             verify(cohort_path, oracle, relations, selected, report)
         assert not report.exists()
     else:
-        assert verify(cohort_path, oracle, relations, selected, report) is False
+        attempt_root = tmp_path / "attempts"
+        interrupted = attempt_root / "interrupted"
+        interrupted.mkdir(parents=True)
+        started = {
+            "case_id": cohort.cases[0].case_id,
+            "execution_id": interrupted.name,
+            "phase": "cold",
+        }
+        (interrupted / "started.json").write_text(json.dumps(started))
+        assert (
+            verify(
+                cohort_path,
+                oracle,
+                relations,
+                selected,
+                report,
+                attempt_root=attempt_root,
+            )
+            is False
+        )
         output = json.loads(report.read_bytes())
         assert output["denominators"] == {"issuer_count": 4, "issuer_year_count": 6}
         assert [item["case_id"] for item in output["cases"]] == [
             case.case_id for case in cohort.cases
         ]
         assert all(item["outcome"] == "unverified" for item in output["cases"])
+        assert len(output["attempts"]) == 1
+        assert output["attempts"][0]["state"] == "interrupted_or_running"
+        assert output["attempts"][0]["started"] == started

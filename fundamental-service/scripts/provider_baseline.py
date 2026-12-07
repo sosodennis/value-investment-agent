@@ -1439,6 +1439,7 @@ def verify_repeat_and_saved_read(
             or phase_receipt.commit != receipt.commit
             or phase_receipt.image_id != receipt.image_id
             or phase_receipt.config_sha256 != receipt.config_sha256
+            or phase_receipt.observer_sha256 != receipt.observer_sha256
             or phase_receipt.database != receipt.database
             or phase_receipt.data_root != receipt.data_root
             or phase_receipt.command[: phase_receipt.command.index("python")]
