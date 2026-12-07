@@ -11,7 +11,7 @@ from collections import Counter
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Protocol
 from uuid import uuid4
 
 from pydantic import (
@@ -51,6 +51,11 @@ def canonical(value: object) -> bytes:
 
 class Record(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class RequiredStatementRows(Protocol):
+    @property
+    def required_rows(self) -> dict[str, tuple[str, ...]]: ...
 
 
 class Case(Record):
@@ -342,7 +347,9 @@ def checked_execution(
     return receipt, stdout, metrics
 
 
-def publication(raw: bytes, receipt: Receipt, case: Case, cohort: Cohort) -> dict:
+def publication(
+    raw: bytes, receipt: Receipt, case: Case, cohort: RequiredStatementRows
+) -> dict:
     from fundamental_service.statement_preparation import (
         AnnualStatementPreparationResultV1,
     )
@@ -570,6 +577,67 @@ def invoke(
     return receipt, path
 
 
+def fresh_case_store(
+    runtime: Runtime, case: Case, *, namespace: Literal["issue625", "issue639"]
+) -> tuple[str, str]:
+    database = namespace + "_" + case.case_id + "_" + uuid4().hex[:8]
+    if len(database) > 63:
+        raise ValueError("case identity exceeds the PostgreSQL identifier boundary")
+    data_root = "/var/lib/fundamental/" + namespace + "/" + database
+    subprocess.run(
+        [
+            *runtime.compose_command,
+            "exec",
+            "-T",
+            "fundamental-postgres",
+            "psql",
+            "-U",
+            "fundamental",
+            "-d",
+            "fundamental",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-c",
+            "CREATE DATABASE " + database,
+        ],
+        check=True,
+        capture_output=True,
+    )
+    emptiness = subprocess.check_output(
+        [
+            *runtime.compose_command,
+            "exec",
+            "-T",
+            "fundamental-postgres",
+            "psql",
+            "-U",
+            "fundamental",
+            "-d",
+            database,
+            "-At",
+            "-c",
+            "SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog','information_schema')",
+        ],
+        text=True,
+    ).strip()
+    subprocess.run(
+        [
+            "docker",
+            "exec",
+            runtime.container_id,
+            "python",
+            "-c",
+            "from pathlib import Path; import sys; assert not Path(sys.argv[1]).exists()",
+            data_root,
+        ],
+        check=True,
+        capture_output=True,
+    )
+    if emptiness != "0":
+        raise ValueError("cold case store is not empty")
+    return database, data_root
+
+
 def run(
     cohort_path: Path, runtime_path: Path, output: Path, selected: str | None
 ) -> None:
@@ -590,59 +658,7 @@ def run(
         raise ValueError("case is outside the frozen cohort")
     index = []
     for case in cases:
-        database = "issue625_" + case.case_id + "_" + uuid4().hex[:8]
-        data_root = "/var/lib/fundamental/issue625/" + database
-        subprocess.run(
-            [
-                *runtime.compose_command,
-                "exec",
-                "-T",
-                "fundamental-postgres",
-                "psql",
-                "-U",
-                "fundamental",
-                "-d",
-                "fundamental",
-                "-v",
-                "ON_ERROR_STOP=1",
-                "-c",
-                "CREATE DATABASE " + database,
-            ],
-            check=True,
-            capture_output=True,
-        )
-        emptiness = subprocess.check_output(
-            [
-                *runtime.compose_command,
-                "exec",
-                "-T",
-                "fundamental-postgres",
-                "psql",
-                "-U",
-                "fundamental",
-                "-d",
-                database,
-                "-At",
-                "-c",
-                "SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog','information_schema')",
-            ],
-            text=True,
-        ).strip()
-        subprocess.run(
-            [
-                "docker",
-                "exec",
-                runtime.container_id,
-                "python",
-                "-c",
-                "from pathlib import Path; import sys; assert not Path(sys.argv[1]).exists()",
-                data_root,
-            ],
-            check=True,
-            capture_output=True,
-        )
-        if emptiness != "0":
-            raise ValueError("cold case store is not empty")
+        database, data_root = fresh_case_store(runtime, case, namespace="issue625")
         case_dir = batch / case.case_id
         cold, path = invoke(
             runtime,
@@ -1257,7 +1273,11 @@ def compare_relations(
     actual = json.loads(raw)
     checked = {}
     if expected["cash"] is not None:
-        checked["cash"] = verify_cash(actual, expected["cash"])
+        checked["cash"] = verify_cash(
+            actual,
+            expected["cash"],
+            source_report=audit["validations"][0]["original"]["report"],
+        )
     if expected["equity"] is not None:
         checked["equity"] = verify_equity(actual, expected["equity"])
     predicates = expected["additional_predicates"]
