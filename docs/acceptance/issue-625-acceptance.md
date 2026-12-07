@@ -65,7 +65,7 @@ Inspect the actual receipt and terminal output first. Confirm the case, phase, c
 
 ## Measurement limits
 
-Each path records one observation. `wall_seconds` covers the docker-exec observer command, including Python and app lifecycle. It excludes database setup, helper and input copy, metrics retrieval, image build and stack startup. Saved-read command time is not steady HTTP latency. Stage spans overlap and must not be added. HTTP and HTTPS transport counters can observe the same request. The SEC opener counter is reported separately.
+Each selected path records one observation. Earlier attempts remain separate. `wall_seconds` covers the docker-exec observer command, including Python and app lifecycle. It excludes database setup, helper and input copy, metrics retrieval, image build and stack startup. Saved-read command time is not steady HTTP latency. The observer separately records setup, the actual read method, payload serialization and app close. Startup verifies configured parser resources. An independent code-object probe confirms ordinary reading and returned-payload serialization make no resource or build-verification calls. Stage spans overlap and must not be added. HTTP and HTTPS transport counters can observe the same request. The SEC opener counter is reported separately.
 
 Linux CPU measures the observer and waited children. Separate process and child maximum RSS values are not a simultaneous total or necessarily parser memory. Retries, external cost, manual minutes, active engineering time and CI or external waiting remain unknown where unmeasured. Shared pinned taxonomy and plugins are warm read-only resources; new financial stores perform actual source acquisition. Retained-source replay is identified separately when used.
 

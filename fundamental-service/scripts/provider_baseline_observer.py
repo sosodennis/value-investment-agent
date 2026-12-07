@@ -45,6 +45,7 @@ class Observation:
         self.calls: dict[str, int] = {}
         self.seconds: dict[str, float] = {}
         self.aliases: list[str] = []
+        self.read_measurements: dict[str, float] = {}
 
     def wrap(self, name: str, target: Callable) -> Callable:
         self.calls.setdefault(name, 0)
@@ -155,6 +156,7 @@ class Observation:
             "process_max_rss_kib": usage.ru_maxrss,
             "child_max_rss_kib": children.ru_maxrss,
             "denied": self.deny,
+            "read_measurements": self.read_measurements,
         }
 
 
@@ -298,7 +300,8 @@ def cold_controls() -> dict:
     }
 
 
-async def saved_read(path: Path) -> bytes:
+async def saved_read(path: Path, measurements: dict[str, float]) -> bytes:
+    setup_started = time.monotonic()
     from fundamental_service.app import app
     from fundamental_service.serialization import canonical_bytes
     from fundamental_service.statement_contracts import AnnualStatementsReadRequestV1
@@ -316,10 +319,20 @@ async def saved_read(path: Path) -> bytes:
         )
     )
     async with app.router.lifespan_context(app):
-        actual = canonical_bytes(app.state.application.read_annual_statements(request))
+        measurements["pre_read_setup_seconds"] = time.monotonic() - setup_started
+        method_started = time.monotonic()
+        result = app.state.application.read_annual_statements(request)
+        measurements["read_method_seconds"] = time.monotonic() - method_started
+        serialization_started = time.monotonic()
+        actual = canonical_bytes(result)
+        measurements["payload_serialization_seconds"] = (
+            time.monotonic() - serialization_started
+        )
         if actual != canonical_bytes(expected):
             raise ValueError("ordinary read changed the exact published response")
-        return actual
+        close_started = time.monotonic()
+    measurements["post_read_close_seconds"] = time.monotonic() - close_started
+    return actual
 
 
 async def audit(path: Path) -> bytes:
@@ -431,7 +444,9 @@ def main() -> None:
             sys.argv = [installed, *cli_args]
             runpy.run_path(installed, run_name="__main__")
         else:
-            sys.stdout.buffer.write(asyncio.run(saved_read(args.input)))
+            sys.stdout.buffer.write(
+                asyncio.run(saved_read(args.input, observation.read_measurements))
+            )
     finally:
         args.metrics.write_text(
             json.dumps(observation.report(args.execution_id), indent=2) + "\n"
