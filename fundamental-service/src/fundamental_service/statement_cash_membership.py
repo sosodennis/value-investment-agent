@@ -219,13 +219,15 @@ def _ordered_graph(
     ordered_children: dict[
         tuple[str, str], tuple[XbrlStatementRelationshipV1, ...]
     ] = {}
-    for concept, edges in children.items():
-        orders = [edge.order for edge in edges]
+    for concept, child_edges in children.items():
+        orders = [edge.order for edge in child_edges]
         if any(not order.is_finite() for order in orders) or len(set(orders)) != len(
             orders
         ):
             raise _MembershipFailure("STATEMENT_CASH_NETWORK_ORDER_AMBIGUOUS")
-        ordered_children[concept] = tuple(sorted(edges, key=lambda item: item.order))
+        ordered_children[concept] = tuple(
+            sorted(child_edges, key=lambda item: item.order)
+        )
 
     root = (namespace, _CASH_ROOT)
     if not ordered_children.get(root):
@@ -921,8 +923,11 @@ def select_cash_continuation(
         tuple[str | None, str], tuple[CashGraphPlacement, ...]
     ] = {}
     for placement in graph:
-        key = (placement.namespace, placement.concept)
-        placements_by_concept[key] = (*placements_by_concept.get(key, ()), placement)
+        placement_key = (placement.namespace, placement.concept)
+        placements_by_concept[placement_key] = (
+            *placements_by_concept.get(placement_key, ()),
+            placement,
+        )
 
     registrants = {
         fact.value
@@ -975,18 +980,18 @@ def select_cash_continuation(
     for ordinal, occurrence in enumerate(structure.occurrences):
         if occurrence.table_path is None:
             continue
-        key = (
+        table_key = (
             occurrence.document_name,
             occurrence.document_hash,
             occurrence.table_path,
         )
-        occurrences_by_table[key].append((ordinal, occurrence))
+        occurrences_by_table[table_key].append((ordinal, occurrence))
 
     rows_by_table: dict[_TableKey, tuple[XbrlStatementRowV1, ...]] = {}
     for row in all_rows:
-        key = (row.document_name, row.document_hash, row.table_path)
-        rows_by_table.setdefault(key, ())
-        rows_by_table[key] += (row,)
+        table_key = (row.document_name, row.document_hash, row.table_path)
+        rows_by_table.setdefault(table_key, ())
+        rows_by_table[table_key] += (row,)
 
     relevant_concepts = graph_concepts | {
         (fact.namespace_uri, fact.concept)
@@ -1168,7 +1173,7 @@ def select_cash_continuation(
             None,
         )
         if candidate is None:
-            issue_code = next(code for key, code, _ in failed if key == candidate_key)
+            failure_code = next(code for key, code, _ in failed if key == candidate_key)
             outside_positions = {
                 position
                 for key, observations in role_observations_by_table.items()
@@ -1185,7 +1190,7 @@ def select_cash_continuation(
                 is not None
             }
             return CashContinuationRefusal(
-                issue_codes=(issue_code,),
+                issue_codes=(failure_code,),
                 candidate_diagnostics=(*[diag for _, _, diag in failed], *excluded),
             )
 
@@ -1233,13 +1238,15 @@ def select_cash_continuation(
                 *[
                     _diagnostic_for_key(
                         (member.document_name, member.document_hash, member.table_path),
-                        all_occurrences=occurrences_by_table[
-                            (
-                                member.document_name,
-                                member.document_hash,
-                                member.table_path,
-                            )
-                        ],
+                        all_occurrences=tuple(
+                            occurrences_by_table[
+                                (
+                                    member.document_name,
+                                    member.document_hash,
+                                    member.table_path,
+                                )
+                            ]
+                        ),
                         relevant_concepts=relevant_concepts,
                         reason="STATEMENT_CASH_CONTINUATION_MEMBER_UNRESOLVED",
                         disposition="conflict",
@@ -1261,6 +1268,7 @@ def select_cash_continuation(
         )
 
     candidate_members.sort(key=lambda item: item.placements[0].graph.logical_ordinal)
+    issue_code: str | None
     if (
         len({(item.document_name, item.document_hash) for item in candidate_members})
         != 1
@@ -1272,21 +1280,21 @@ def select_cash_continuation(
     ):
         issue_code = "STATEMENT_CASH_MEMBER_SOURCE_ORDER_CONFLICT"
     else:
-        covered = tuple(
+        covered_ordinals = tuple(
             placement.graph.logical_ordinal
             for member in candidate_members
             for placement in member.placements
         )
         issue_code = (
             None
-            if covered == tuple(range(len(graph)))
+            if covered_ordinals == tuple(range(len(graph)))
             else "STATEMENT_CASH_CONTINUATION_COVERAGE_UNRESOLVED"
         )
     if issue_code is not None:
         conflicted = tuple(
             _diagnostic_for_key(
                 key,
-                all_occurrences=occurrences_by_table[key],
+                all_occurrences=tuple(occurrences_by_table[key]),
                 relevant_concepts=relevant_concepts,
                 reason=issue_code,
                 disposition="conflict",
