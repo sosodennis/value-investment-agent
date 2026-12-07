@@ -267,6 +267,26 @@ def checked_execution(
     )
     if command.count(script) != 1:
         raise ValueError("receipt command does not execute its retained observer")
+    prefix = command[: command.index(script) - 1]
+    expected_env = (
+        "docker",
+        "exec",
+        "-e",
+        "FUNDAMENTAL_SERVICE_DATABASE_URL=postgresql+asyncpg://fundamental:fundamental@fundamental-postgres:5432/"
+        + receipt.database,
+        "-e",
+        "FUNDAMENTAL_SERVICE_DATA_ROOT=" + receipt.data_root,
+        "-e",
+        "FUNDAMENTAL_SERVICE_AUTO_MIGRATE=1",
+    )
+    if (
+        len(prefix) != len(expected_env) + 1
+        or prefix[:-1] != expected_env
+        or not prefix[-1]
+    ):
+        raise ValueError(
+            "actual docker caller or storage environment differs from receipt"
+        )
     suffix = command[command.index(script) - 1 :]
     expected_prefix = (
         "python",
@@ -817,7 +837,6 @@ def compare_rows(
             physical_ids = [
                 (
                     item["fact_id"],
-                    item.get("locator"),
                     item["context_ref"],
                     item.get("table_index_zero_based"),
                     item.get("row_index_zero_based"),
@@ -1196,6 +1215,8 @@ def verify(
             or audited.config_sha256 != receipt.config_sha256
             or audited.database != receipt.database
             or audited.data_root != receipt.data_root
+            or audited.command[: audited.command.index("python")]
+            != receipt.command[: receipt.command.index("python")]
         ):
             raise ValueError(
                 "source-owner audit is not bound to actual successful execution"
@@ -1233,6 +1254,8 @@ def verify(
                 or phase_receipt.config_sha256 != receipt.config_sha256
                 or phase_receipt.database != receipt.database
                 or phase_receipt.data_root != receipt.data_root
+                or phase_receipt.command[: phase_receipt.command.index("python")]
+                != receipt.command[: receipt.command.index("python")]
                 or not phase_metrics
                 or any(
                     phase_metrics["calls"].get(name) != 0
@@ -1299,6 +1322,32 @@ def verify(
         "issuer_year_count": 16,
         "results": results,
         "outcome_counts": dict(Counter(item["outcome"] for item in results)),
+        "issuer_outcomes": {
+            cik: dict(
+                Counter(str(item["outcome"]) for item in results if item["cik"] == cik)
+            )
+            for cik in sorted({case.cik for case in cohort.cases})
+        },
+        "sampling": {
+            "rationale": cohort.selection_rationale,
+            "history_limits": cohort.history_limits,
+            "limits": cohort.scope_limits,
+            "market_success_rate": None,
+        },
+        "measurement_scope": {
+            "observations_per_path": 1,
+            "wall": "Actual docker-exec observer command, including Python/app lifecycle and migrations. Excludes DB/data setup, helper/input/metrics copy, build and stack startup.",
+            "stages": "Inclusive nested spans; never additive.",
+            "http_attempt": "Actual SEC opener calls. HTTP/HTTPS transport binding counters overlap and must not be summed.",
+            "retries": None,
+            "cpu": "Linux observer process plus waited children; excludes database, background server and Docker daemon.",
+            "rss": "Separate Linux getrusage process and largest waited-child KiB peaks, not simultaneous total or necessarily parser peak.",
+            "external_cost": None,
+            "manual_minutes": None,
+            "active_engineering_minutes": None,
+            "ci_external_wait_minutes": None,
+            "stable_latency_or_speedup_claim": False,
+        },
         "complete": complete,
         "limits": "Financial source/limitation review and real success gates remain explicit; unknown is never zero errors.",
     }

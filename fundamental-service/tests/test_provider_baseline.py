@@ -67,6 +67,15 @@ def execution(tmp_path, cohort):
         config_sha256="6" * 64,
         observer_sha256=observer_sha,
         command=(
+            "docker",
+            "exec",
+            "-e",
+            "FUNDAMENTAL_SERVICE_DATABASE_URL=postgresql+asyncpg://fundamental:fundamental@fundamental-postgres:5432/case_db",
+            "-e",
+            "FUNDAMENTAL_SERVICE_DATA_ROOT=/isolated",
+            "-e",
+            "FUNDAMENTAL_SERVICE_AUTO_MIGRATE=1",
+            "actual-container",
             "python",
             "/tmp/provider-baseline-observer-" + observer_sha + ".py",
             "prepare",
@@ -322,6 +331,8 @@ def test_actual_publication_comparator_controls(tmp_path):
         "repeat_arguments",
         "audit_command",
         "missing_counters",
+        "storage_override",
+        "container_override",
     ):
         directory = tmp_path / mutation
         directory.mkdir()
@@ -333,7 +344,8 @@ def test_actual_publication_comparator_controls(tmp_path):
             else "repeat"
             if mutation == "repeat_arguments"
             else "saved_read"
-            if mutation == "missing_counters"
+            if mutation
+            in {"missing_counters", "storage_override", "container_override"}
             else "cold"
         )
         execution_path = Path(assigned[phase])
@@ -369,6 +381,16 @@ def test_actual_publication_comparator_controls(tmp_path):
             receipt["command"][receipt["command"].index("--timeout-seconds") + 1] = "1"
         elif mutation == "audit_command":
             receipt["command"] = ["python", "unrelated.py"]
+        elif mutation == "storage_override":
+            receipt["command"] = [
+                value.replace(
+                    "FUNDAMENTAL_SERVICE_DATA_ROOT=",
+                    "FUNDAMENTAL_SERVICE_DATA_ROOT=/wrong",
+                )
+                for value in receipt["command"]
+            ]
+        elif mutation == "container_override":
+            receipt["command"][8] = "different-container"
         else:
             metrics_path = copied / "metrics.json"
             metrics = json.loads(metrics_path.read_bytes())
