@@ -1,0 +1,1811 @@
+{
+  "schema_version": "issue625.independent-source-decimal-oracle.v1",
+  "case_id": "uber_fy2025",
+  "cik": "0001543151",
+  "accession_number": "0001543151-26-000015",
+  "form": "10-K",
+  "fiscal_start": "2025-01-01",
+  "fiscal_end": "2025-12-31",
+  "cutoff_at": "2026-03-01T00:00:00Z",
+  "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+  "source": {
+    "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000015/uber-20251231.htm",
+    "sha256": "6203efdb35a73e8fe1300a51a1692b61fb62e7fcadd7a5ce6117cde5d8932450",
+    "bytes": 3177235
+  },
+  "independent_primary_tables": {
+    "income_statement": [
+      {
+        "table_index_zero_based": 31,
+        "preceding_source_text": [
+          "(In millions, except share amounts which are reflected in thousands, and per share amounts)",
+          "  UBER TECHNOLOGIES, INC. CONSOLIDATED STATEMENTS OF OPERATIONS",
+          "uber-20251231"
+        ],
+        "textblock_ancestors": []
+      }
+    ],
+    "balance_sheet": [
+      {
+        "table_index_zero_based": 30,
+        "preceding_source_text": [
+          "(In millions, except share amounts which are reflected in thousands, and per share amounts)",
+          "  UBER TECHNOLOGIES, INC. CONSOLIDATED BALANCE SHEETS",
+          "uber-20251231"
+        ],
+        "textblock_ancestors": []
+      }
+    ],
+    "cash_flow": [
+      {
+        "table_index_zero_based": 36,
+        "preceding_source_text": [
+          "",
+          "77   ",
+          "uber-20251231"
+        ],
+        "textblock_ancestors": []
+      },
+      {
+        "table_index_zero_based": 37,
+        "preceding_source_text": [
+          "",
+          "ble equity securities(52)(289)(676)Purchases of marketable securities(8,774)(12,765)(21,447)Proceeds from maturities and sales of marketable securities5,069 10,204 20,046 Proceeds from sale of equity method investments721 17 — Acquisition of businesses, net of cash acquired— — (815)Other investing activities33 (102)(336)Net cash used in investing activities(3,226)(3,177)(3,564)Cash flows from financing activitiesIssuance of term loan and notes, net of issuance costs2,824 3,972 3,359 Principal repayment on term loan and notes(2,675)(3,986)(2,350)Principal payments on finance leases(171)(172)(157)Proceeds from the issuance of common stock under the Employee Stock Purchase Plan130 156 183 Repurchases of common stock— (1,252)(6,523)Redemption of non-controlling interests— (851)(109)Other financing activities(203)46 (116)Net cash used in financing activities(95)(2,087)(5,713)Effect of exchange rate changes on cash and cash equivalents, and restricted cash and cash equivalents63 (267)215 Net increase in cash and cash equivalents, and restricted cash and cash equivalents327 1,606 1,037 78  ",
+          "uber-20251231"
+        ],
+        "textblock_ancestors": []
+      }
+    ]
+  },
+  "required_row_count": 25,
+  "required_row_expectations": [
+    {
+      "row_id": "revenue",
+      "statement": "income_statement",
+      "expected_period": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "52017000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 91,
+          "fact_id": "f-140",
+          "locator": "//*[@id='f-140']",
+          "concept_qname": "us-gaap:Revenues",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}Revenues",
+          "context_ref": "c-1",
+          "context": {
+            "context_id": "c-1",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "startDate": "2025-01-01",
+              "endDate": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "6b108938971b97884eb61bb4f2a345363adb1468d9b7680303b0d2a19b64a3a1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "52017000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 31,
+          "row_index_zero_based": 3,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "5703acb5f6ac9758f602e6b76f7c891b2eff65a5930ec11bde8014336e46b9a3"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        91,
+        1574,
+        1575,
+        1576,
+        1577,
+        1605,
+        1608,
+        1611,
+        1614,
+        1617,
+        1620,
+        1623,
+        1626,
+        1629
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "cost_of_revenue",
+      "statement": "income_statement",
+      "expected_period": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-12-31"
+      },
+      "source_disclosure_status": "no_separately_reported_supported_primary_concept_observed",
+      "expected_decimal": null,
+      "primary_witnesses": [],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "gross_profit",
+      "statement": "income_statement",
+      "expected_period": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-12-31"
+      },
+      "source_disclosure_status": "no_separately_reported_supported_primary_concept_observed",
+      "expected_decimal": null,
+      "primary_witnesses": [],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "operating_income",
+      "statement": "income_statement",
+      "expected_period": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "5565000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 115,
+          "fact_id": "f-164",
+          "locator": "//*[@id='f-164']",
+          "concept_qname": "us-gaap:OperatingIncomeLoss",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}OperatingIncomeLoss",
+          "context_ref": "c-1",
+          "context": {
+            "context_id": "c-1",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "startDate": "2025-01-01",
+              "endDate": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "6b108938971b97884eb61bb4f2a345363adb1468d9b7680303b0d2a19b64a3a1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "5565000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 31,
+          "row_index_zero_based": 12,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "461692229a4ab22cd6a71bf0aee1dd03f58b5349d19b95054159c498e56595e6"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        115,
+        1598
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "income_before_tax",
+      "statement": "income_statement",
+      "expected_period": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "5800000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 127,
+          "fact_id": "f-176",
+          "locator": "//*[@id='f-176']",
+          "concept_qname": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments",
+          "context_ref": "c-1",
+          "context": {
+            "context_id": "c-1",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "startDate": "2025-01-01",
+              "endDate": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "6b108938971b97884eb61bb4f2a345363adb1468d9b7680303b0d2a19b64a3a1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "5800000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 31,
+          "row_index_zero_based": 16,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "ca8a44fb0069c591b452e453db532aecf30d04472e67b931f37310c7ec33e665"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        127,
+        1261,
+        1264,
+        1267,
+        1602
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "income_tax_expense",
+      "statement": "income_statement",
+      "expected_period": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "-4346000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 130,
+          "fact_id": "f-179",
+          "locator": "//*[@id='f-179']",
+          "concept_qname": "us-gaap:IncomeTaxExpenseBenefit",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}IncomeTaxExpenseBenefit",
+          "context_ref": "c-1",
+          "context": {
+            "context_id": "c-1",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "startDate": "2025-01-01",
+              "endDate": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "6b108938971b97884eb61bb4f2a345363adb1468d9b7680303b0d2a19b64a3a1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "-4346000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": "-",
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 31,
+          "row_index_zero_based": 17,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "4fbe74f2c65e99f3d7d1afa74ef9e60eaceecf709bd39254146606685f239c28"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        130,
+        1294,
+        1374,
+        1417
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "net_income",
+      "statement": "income_statement",
+      "expected_period": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "10053000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 142,
+          "fact_id": "f-191",
+          "locator": "//*[@id='f-191']",
+          "concept_qname": "us-gaap:NetIncomeLoss",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}NetIncomeLoss",
+          "context_ref": "c-1",
+          "context": {
+            "context_id": "c-1",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "startDate": "2025-01-01",
+              "endDate": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "6b108938971b97884eb61bb4f2a345363adb1468d9b7680303b0d2a19b64a3a1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "10053000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 31,
+          "row_index_zero_based": 21,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "3beb3a393dafc8d500f0bd581d3d4340627a73075a44aba6b06bcf336a4568be"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        136,
+        142,
+        157,
+        324,
+        1459
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "NetIncomeLoss is parent-attributable income. ProfitLoss is retained separately and is not substituted."
+    },
+    {
+      "row_id": "cash_and_equivalents",
+      "statement": "balance_sheet",
+      "expected_period": {
+        "instant": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "7105000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 6,
+          "fact_id": "f-55",
+          "locator": "//*[@id='f-55']",
+          "concept_qname": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}CashAndCashEquivalentsAtCarryingValue",
+          "context_ref": "c-5",
+          "context": {
+            "context_id": "c-5",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "instant": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "450b7b500599c7a54232a72146df2d7b4301406737d47c1cc74a18ae28c591f1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "7105000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 30,
+          "row_index_zero_based": 3,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "5b14dd030dd2326cc473a062bc29ea1c7ffaecc88ef5946556832c4634d9b7f1"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        6,
+        444
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "operating_current_receivables",
+      "statement": "balance_sheet",
+      "expected_period": {
+        "instant": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "3827000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 14,
+          "fact_id": "f-63",
+          "locator": "//*[@id='f-63']",
+          "concept_qname": "us-gaap:AccountsReceivableNetCurrent",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}AccountsReceivableNetCurrent",
+          "context_ref": "c-5",
+          "context": {
+            "context_id": "c-5",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "instant": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "450b7b500599c7a54232a72146df2d7b4301406737d47c1cc74a18ae28c591f1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "3827000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 30,
+          "row_index_zero_based": 6,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "33f3981a9d95acf0af6c11a153b83cf80b554867e2900e62d11780cb2790b799"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        14
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "inventory",
+      "statement": "balance_sheet",
+      "expected_period": {
+        "instant": "2025-12-31"
+      },
+      "source_disclosure_status": "no_separately_reported_supported_primary_concept_observed",
+      "expected_decimal": null,
+      "primary_witnesses": [],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "current_assets",
+      "statement": "balance_sheet",
+      "expected_period": {
+        "instant": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "13993000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 18,
+          "fact_id": "f-67",
+          "locator": "//*[@id='f-67']",
+          "concept_qname": "us-gaap:AssetsCurrent",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}AssetsCurrent",
+          "context_ref": "c-5",
+          "context": {
+            "context_id": "c-5",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "instant": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "450b7b500599c7a54232a72146df2d7b4301406737d47c1cc74a18ae28c591f1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "13993000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 30,
+          "row_index_zero_based": 9,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "681d56c15d228674237585920588680c7b9b24f3457af806346ff77b97fa0304"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        18
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "property_plant_and_equipment",
+      "statement": "balance_sheet",
+      "expected_period": {
+        "instant": "2025-12-31"
+      },
+      "source_disclosure_status": "no_separately_reported_supported_primary_concept_observed",
+      "expected_decimal": null,
+      "primary_witnesses": [],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "total_assets",
+      "statement": "balance_sheet",
+      "expected_period": {
+        "instant": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "61802000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 40,
+          "fact_id": "f-89",
+          "locator": "//*[@id='f-89']",
+          "concept_qname": "us-gaap:Assets",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}Assets",
+          "context_ref": "c-5",
+          "context": {
+            "context_id": "c-5",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "instant": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "450b7b500599c7a54232a72146df2d7b4301406737d47c1cc74a18ae28c591f1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "61802000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 30,
+          "row_index_zero_based": 21,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "9f0c660f7643f6b762c905550caec442148d48c18754fdfac3d1cca883b440da"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        40,
+        1643,
+        1647
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "operating_current_payables",
+      "statement": "balance_sheet",
+      "expected_period": {
+        "instant": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "1013000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 42,
+          "fact_id": "f-91",
+          "locator": "//*[@id='f-91']",
+          "concept_qname": "us-gaap:AccountsPayableCurrent",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}AccountsPayableCurrent",
+          "context_ref": "c-5",
+          "context": {
+            "context_id": "c-5",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "instant": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "450b7b500599c7a54232a72146df2d7b4301406737d47c1cc74a18ae28c591f1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "1013000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 30,
+          "row_index_zero_based": 23,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "ac25b75fbf9578f27eec52423d5e00d21a4ffba63e215c32107e4c7654179574"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        42
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "current_liabilities",
+      "statement": "balance_sheet",
+      "expected_period": {
+        "instant": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "12320000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 50,
+          "fact_id": "f-99",
+          "locator": "//*[@id='f-99']",
+          "concept_qname": "us-gaap:LiabilitiesCurrent",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}LiabilitiesCurrent",
+          "context_ref": "c-5",
+          "context": {
+            "context_id": "c-5",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "instant": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "450b7b500599c7a54232a72146df2d7b4301406737d47c1cc74a18ae28c591f1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "12320000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 30,
+          "row_index_zero_based": 28,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "27272d72fb0ab5507dc5f6ed4f707399003c675191cf3850d8810e5faedbb97f"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        50
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "total_liabilities",
+      "statement": "balance_sheet",
+      "expected_period": {
+        "instant": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "33719000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 60,
+          "fact_id": "f-109",
+          "locator": "//*[@id='f-109']",
+          "concept_qname": "us-gaap:Liabilities",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}Liabilities",
+          "context_ref": "c-5",
+          "context": {
+            "context_id": "c-5",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "instant": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "450b7b500599c7a54232a72146df2d7b4301406737d47c1cc74a18ae28c591f1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "33719000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 30,
+          "row_index_zero_based": 33,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "c69bc293c23e28743aeb99815c3fff95b92db00e1a8f85e444995f27d880f9e3"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        60,
+        1645,
+        1653
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "total_equity",
+      "statement": "balance_sheet",
+      "expected_period": {
+        "instant": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "27041000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 82,
+          "fact_id": "f-131",
+          "locator": "//*[@id='f-131']",
+          "concept_qname": "us-gaap:StockholdersEquity",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}StockholdersEquity",
+          "context_ref": "c-5",
+          "context": {
+            "context_id": "c-5",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "instant": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "450b7b500599c7a54232a72146df2d7b4301406737d47c1cc74a18ae28c591f1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "27041000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 30,
+          "row_index_zero_based": 41,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "adf2fa883ded9fe65fd4487a8130f68c2064e36e624bb73a243d96ea9d0dea2b"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        82
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "liabilities_and_equity",
+      "statement": "balance_sheet",
+      "expected_period": {
+        "instant": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "61802000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 88,
+          "fact_id": "f-137",
+          "locator": "//*[@id='f-137']",
+          "concept_qname": "us-gaap:LiabilitiesAndStockholdersEquity",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}LiabilitiesAndStockholdersEquity",
+          "context_ref": "c-5",
+          "context": {
+            "context_id": "c-5",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "instant": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "450b7b500599c7a54232a72146df2d7b4301406737d47c1cc74a18ae28c591f1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "61802000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 30,
+          "row_index_zero_based": 44,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "49b40a16bece3b06dc219700782e9588d9e1b7a4507d86dca876280adf0f0782"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        88
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "operating_cash_flow",
+      "statement": "cash_flow",
+      "expected_period": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "10099000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 369,
+          "fact_id": "f-418",
+          "locator": "//*[@id='f-418']",
+          "concept_qname": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}NetCashProvidedByUsedInOperatingActivities",
+          "context_ref": "c-1",
+          "context": {
+            "context_id": "c-1",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "startDate": "2025-01-01",
+              "endDate": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "6b108938971b97884eb61bb4f2a345363adb1468d9b7680303b0d2a19b64a3a1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "10099000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 36,
+          "row_index_zero_based": 33,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "5eeb17a31186f60e248ac0be0a274e7a0232267fd2c58144f1834e2001ebca91"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        369
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "investing_cash_flow",
+      "statement": "cash_flow",
+      "expected_period": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "-3564000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 393,
+          "fact_id": "f-442",
+          "locator": "//*[@id='f-442']",
+          "concept_qname": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}NetCashProvidedByUsedInInvestingActivities",
+          "context_ref": "c-1",
+          "context": {
+            "context_id": "c-1",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "startDate": "2025-01-01",
+              "endDate": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "6b108938971b97884eb61bb4f2a345363adb1468d9b7680303b0d2a19b64a3a1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "-3564000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": "-",
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 36,
+          "row_index_zero_based": 44,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "f4f3e54d8678eac5b45249628b55c4d02a41e916987dca0fa438142e0032f425"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        393
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "financing_cash_flow",
+      "statement": "cash_flow",
+      "expected_period": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "-5713000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 417,
+          "fact_id": "f-466",
+          "locator": "//*[@id='f-466']",
+          "concept_qname": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}NetCashProvidedByUsedInFinancingActivities",
+          "context_ref": "c-1",
+          "context": {
+            "context_id": "c-1",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "startDate": "2025-01-01",
+              "endDate": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "6b108938971b97884eb61bb4f2a345363adb1468d9b7680303b0d2a19b64a3a1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "-5713000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": "-",
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 36,
+          "row_index_zero_based": 55,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "1067a95f4581f340fa49b356d307305e28cbd3f77afb3317c291a388a280b04d"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        417
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "effect_of_exchange_rates_on_cash",
+      "statement": "cash_flow",
+      "expected_period": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "215000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 420,
+          "fact_id": "f-469",
+          "locator": "//*[@id='f-469']",
+          "concept_qname": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "context_ref": "c-1",
+          "context": {
+            "context_id": "c-1",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "startDate": "2025-01-01",
+              "endDate": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "6b108938971b97884eb61bb4f2a345363adb1468d9b7680303b0d2a19b64a3a1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "215000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": null,
+          "format_expanded_qname": null,
+          "table_index_zero_based": 36,
+          "row_index_zero_based": 56,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "64a75b0fa0c16ef58cc7aef7f6782281b394fda4d9661b745bcae77e18bf5374"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        420
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [
+        {
+          "fact_id": "f-469",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "taxonomy_year": 2025,
+          "bounded_definition_claims": {
+            "disposal_group_treatment": "not_specified",
+            "discontinued_operations_treatment": "attributable_to_continuing_operation",
+            "population_phrase": "continuing_operation",
+            "definition_explicitly_mentions_disposal_group": false,
+            "definition_explicitly_mentions_discontinued_operation": false,
+            "interpretation_limit": "Not a scope-compatibility rule. In particular, a 2025 continuing-operation definition does not independently state the older exclusion of all disposal groups; never fill an unstated boundary from an older year or from the QName spelling."
+          },
+          "taxonomy_source_commits": [
+            {
+              "kind": "schema",
+              "sha256": "4639263ec38aaa5d531cb7d0afb33f9582c2d602fb4623d4921e47e365b6ac9f",
+              "bytes": 5002637,
+              "official_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-2025.xsd",
+              "resolved_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-2025.xsd",
+              "capture_http_status": 200,
+              "captured_at": "2026-12-04T13:00:31.639788+00:00",
+              "expected_content_length": "5002637",
+              "entire_file_hash_and_size_match_frozen_inventory": true,
+              "entire_xml_document_parsed": true
+            },
+            {
+              "kind": "documentation",
+              "sha256": "27f1d4ba06b0dcb0c91225db2ac746d5adefc167518fa3948abbdfb944dab019",
+              "bytes": 13776290,
+              "official_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-doc-2025.xml",
+              "resolved_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-doc-2025.xml",
+              "capture_http_status": 200,
+              "captured_at": "2026-12-04T13:00:33.344648+00:00",
+              "expected_content_length": "13776290",
+              "entire_file_hash_and_size_match_frozen_inventory": true,
+              "entire_xml_document_parsed": true
+            }
+          ],
+          "scope_relation_verdict": "not_inferred_from_amount_equality"
+        }
+      ],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "net_change_in_cash",
+      "statement": "cash_flow",
+      "expected_period": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "1037000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 423,
+          "fact_id": "f-472",
+          "locator": "//*[@id='f-472']",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "context_ref": "c-1",
+          "context": {
+            "context_id": "c-1",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "startDate": "2025-01-01",
+              "endDate": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "6b108938971b97884eb61bb4f2a345363adb1468d9b7680303b0d2a19b64a3a1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "1037000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 36,
+          "row_index_zero_based": 57,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "d738c5ce2d737bb5187e768ed87640876395fea783b95ffb8f6dd89315c2b815"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        423
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [
+        {
+          "fact_id": "f-472",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "taxonomy_year": 2025,
+          "bounded_definition_claims": {
+            "disposal_group_treatment": "not_specified",
+            "discontinued_operations_treatment": "explicitly_including",
+            "population_phrase": "including_discontinued_operation",
+            "definition_explicitly_mentions_disposal_group": false,
+            "definition_explicitly_mentions_discontinued_operation": true,
+            "interpretation_limit": "Not a scope-compatibility rule. In particular, a 2025 continuing-operation definition does not independently state the older exclusion of all disposal groups; never fill an unstated boundary from an older year or from the QName spelling."
+          },
+          "taxonomy_source_commits": [
+            {
+              "kind": "schema",
+              "sha256": "4639263ec38aaa5d531cb7d0afb33f9582c2d602fb4623d4921e47e365b6ac9f",
+              "bytes": 5002637,
+              "official_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-2025.xsd",
+              "resolved_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-2025.xsd",
+              "capture_http_status": 200,
+              "captured_at": "2026-12-04T13:00:31.639788+00:00",
+              "expected_content_length": "5002637",
+              "entire_file_hash_and_size_match_frozen_inventory": true,
+              "entire_xml_document_parsed": true
+            },
+            {
+              "kind": "documentation",
+              "sha256": "27f1d4ba06b0dcb0c91225db2ac746d5adefc167518fa3948abbdfb944dab019",
+              "bytes": 13776290,
+              "official_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-doc-2025.xml",
+              "resolved_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-doc-2025.xml",
+              "capture_http_status": 200,
+              "captured_at": "2026-12-04T13:00:33.344648+00:00",
+              "expected_content_length": "13776290",
+              "entire_file_hash_and_size_match_frozen_inventory": true,
+              "entire_xml_document_parsed": true
+            }
+          ],
+          "scope_relation_verdict": "not_inferred_from_amount_equality"
+        }
+      ],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "cash_flow_beginning_balance",
+      "statement": "cash_flow",
+      "expected_period": {
+        "instant": "2024-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "8610000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 426,
+          "fact_id": "f-475",
+          "locator": "//*[@id='f-475']",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "context_ref": "c-4",
+          "context": {
+            "context_id": "c-4",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "instant": "2024-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "9f867a6bd40c9f760274209380a3d965b30b07198e0aa22a26938a0932d8f897"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "8610000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 37,
+          "row_index_zero_based": 8,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "52258fcaaf532ebf3c30cc2f7daa87eb0cc878cf5d64f8f613ec62a9087b445d"
+        },
+        {
+          "source_occurrence_index_zero_based": 428,
+          "fact_id": "f-477",
+          "locator": "//*[@id='f-477']",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "context_ref": "c-4",
+          "context": {
+            "context_id": "c-4",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "instant": "2024-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "9f867a6bd40c9f760274209380a3d965b30b07198e0aa22a26938a0932d8f897"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "8610000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 37,
+          "row_index_zero_based": 10,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "d3ec5b3d21735fe7b40edc9951bf8634faf2069600252fc4a5783d89be6d02dd"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        5,
+        426,
+        428,
+        443,
+        452
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [
+        {
+          "fact_id": "f-475",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "taxonomy_year": 2025,
+          "bounded_definition_claims": {
+            "disposal_group_treatment": "not_specified",
+            "discontinued_operations_treatment": "attributable_to_continuing_operation",
+            "population_phrase": "continuing_operation",
+            "definition_explicitly_mentions_disposal_group": false,
+            "definition_explicitly_mentions_discontinued_operation": false,
+            "interpretation_limit": "Not a scope-compatibility rule. In particular, a 2025 continuing-operation definition does not independently state the older exclusion of all disposal groups; never fill an unstated boundary from an older year or from the QName spelling."
+          },
+          "taxonomy_source_commits": [
+            {
+              "kind": "schema",
+              "sha256": "4639263ec38aaa5d531cb7d0afb33f9582c2d602fb4623d4921e47e365b6ac9f",
+              "bytes": 5002637,
+              "official_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-2025.xsd",
+              "resolved_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-2025.xsd",
+              "capture_http_status": 200,
+              "captured_at": "2026-12-04T13:00:31.639788+00:00",
+              "expected_content_length": "5002637",
+              "entire_file_hash_and_size_match_frozen_inventory": true,
+              "entire_xml_document_parsed": true
+            },
+            {
+              "kind": "documentation",
+              "sha256": "27f1d4ba06b0dcb0c91225db2ac746d5adefc167518fa3948abbdfb944dab019",
+              "bytes": 13776290,
+              "official_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-doc-2025.xml",
+              "resolved_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-doc-2025.xml",
+              "capture_http_status": 200,
+              "captured_at": "2026-12-04T13:00:33.344648+00:00",
+              "expected_content_length": "13776290",
+              "entire_file_hash_and_size_match_frozen_inventory": true,
+              "entire_xml_document_parsed": true
+            }
+          ],
+          "scope_relation_verdict": "not_inferred_from_amount_equality"
+        },
+        {
+          "fact_id": "f-477",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "taxonomy_year": 2025,
+          "bounded_definition_claims": {
+            "disposal_group_treatment": "not_specified",
+            "discontinued_operations_treatment": "attributable_to_continuing_operation",
+            "population_phrase": "continuing_operation",
+            "definition_explicitly_mentions_disposal_group": false,
+            "definition_explicitly_mentions_discontinued_operation": false,
+            "interpretation_limit": "Not a scope-compatibility rule. In particular, a 2025 continuing-operation definition does not independently state the older exclusion of all disposal groups; never fill an unstated boundary from an older year or from the QName spelling."
+          },
+          "taxonomy_source_commits": [
+            {
+              "kind": "schema",
+              "sha256": "4639263ec38aaa5d531cb7d0afb33f9582c2d602fb4623d4921e47e365b6ac9f",
+              "bytes": 5002637,
+              "official_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-2025.xsd",
+              "resolved_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-2025.xsd",
+              "capture_http_status": 200,
+              "captured_at": "2026-12-04T13:00:31.639788+00:00",
+              "expected_content_length": "5002637",
+              "entire_file_hash_and_size_match_frozen_inventory": true,
+              "entire_xml_document_parsed": true
+            },
+            {
+              "kind": "documentation",
+              "sha256": "27f1d4ba06b0dcb0c91225db2ac746d5adefc167518fa3948abbdfb944dab019",
+              "bytes": 13776290,
+              "official_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-doc-2025.xml",
+              "resolved_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-doc-2025.xml",
+              "capture_http_status": 200,
+              "captured_at": "2026-12-04T13:00:33.344648+00:00",
+              "expected_content_length": "13776290",
+              "entire_file_hash_and_size_match_frozen_inventory": true,
+              "entire_xml_document_parsed": true
+            }
+          ],
+          "scope_relation_verdict": "not_inferred_from_amount_equality"
+        }
+      ],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    },
+    {
+      "row_id": "cash_flow_ending_balance",
+      "statement": "cash_flow",
+      "expected_period": {
+        "instant": "2025-12-31"
+      },
+      "source_disclosure_status": "reported_numeric",
+      "expected_decimal": "9647000000",
+      "primary_witnesses": [
+        {
+          "source_occurrence_index_zero_based": 429,
+          "fact_id": "f-478",
+          "locator": "//*[@id='f-478']",
+          "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "context_ref": "c-5",
+          "context": {
+            "context_id": "c-5",
+            "issuer_id": "0001543151",
+            "entity_scheme": "http://www.sec.gov/CIK",
+            "period": {
+              "instant": "2025-12-31"
+            },
+            "dimensions": [],
+            "context_xml_sha256": "450b7b500599c7a54232a72146df2d7b4301406737d47c1cc74a18ae28c591f1"
+          },
+          "unit_ref": "usd",
+          "unit": {
+            "unit_id": "usd",
+            "measures": [
+              {
+                "qname": "iso4217:USD",
+                "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+              }
+            ],
+            "unit_xml_sha256": "4f7b8f4e95d9301d68dc385ed741140b6d51d140eff49a4cefe1d0ee96ca2a79"
+          },
+          "nil": false,
+          "decimal_value": "9647000000",
+          "decimal_observation_error": null,
+          "decimals": "-6",
+          "precision": null,
+          "scale": "6",
+          "sign": null,
+          "format_qname": "ixt:num-dot-decimal",
+          "format_expanded_qname": "{http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal",
+          "table_index_zero_based": 37,
+          "row_index_zero_based": 10,
+          "hidden": false,
+          "textblock_ancestors": [],
+          "fact_xml_sha256": "97f1870c74ea58d78e92f31a464a9983ba32ee085683d63745a67946ad9b782e"
+        }
+      ],
+      "excluded_distinct_scope_or_component_witnesses": [],
+      "all_exact_period_candidate_occurrences": [
+        6,
+        429,
+        444,
+        453
+      ],
+      "production_admission_status": "not_observed",
+      "cash_intrinsic_scope_by_witness": [
+        {
+          "fact_id": "f-478",
+          "concept_expanded_qname": "{http://fasb.org/us-gaap/2025}CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "taxonomy_year": 2025,
+          "bounded_definition_claims": {
+            "disposal_group_treatment": "not_specified",
+            "discontinued_operations_treatment": "attributable_to_continuing_operation",
+            "population_phrase": "continuing_operation",
+            "definition_explicitly_mentions_disposal_group": false,
+            "definition_explicitly_mentions_discontinued_operation": false,
+            "interpretation_limit": "Not a scope-compatibility rule. In particular, a 2025 continuing-operation definition does not independently state the older exclusion of all disposal groups; never fill an unstated boundary from an older year or from the QName spelling."
+          },
+          "taxonomy_source_commits": [
+            {
+              "kind": "schema",
+              "sha256": "4639263ec38aaa5d531cb7d0afb33f9582c2d602fb4623d4921e47e365b6ac9f",
+              "bytes": 5002637,
+              "official_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-2025.xsd",
+              "resolved_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-2025.xsd",
+              "capture_http_status": 200,
+              "captured_at": "2026-12-04T13:00:31.639788+00:00",
+              "expected_content_length": "5002637",
+              "entire_file_hash_and_size_match_frozen_inventory": true,
+              "entire_xml_document_parsed": true
+            },
+            {
+              "kind": "documentation",
+              "sha256": "27f1d4ba06b0dcb0c91225db2ac746d5adefc167518fa3948abbdfb944dab019",
+              "bytes": 13776290,
+              "official_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-doc-2025.xml",
+              "resolved_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-doc-2025.xml",
+              "capture_http_status": 200,
+              "captured_at": "2026-12-04T13:00:33.344648+00:00",
+              "expected_content_length": "13776290",
+              "entire_file_hash_and_size_match_frozen_inventory": true,
+              "entire_xml_document_parsed": true
+            }
+          ],
+          "scope_relation_verdict": "not_inferred_from_amount_equality"
+        }
+      ],
+      "meaning_note": "No inference from equality, residual, missing, or nil. Numeric source availability does not grant admission."
+    }
+  ],
+  "decimal_arithmetic_observations": [
+    {
+      "observation": "reported_grand_total_minus_assets",
+      "operands": [
+        "liabilities_and_equity",
+        "total_assets"
+      ],
+      "weights": [
+        1,
+        -1
+      ],
+      "decimal_residual": "0",
+      "status": "arithmetic_observation_only",
+      "scope_relation_verdict": "not_inferred",
+      "note": "Amount equality does not establish common scope or a release result."
+    },
+    {
+      "observation": "assets_minus_liabilities_minus_parent_equity",
+      "operands": [
+        "total_assets",
+        "total_liabilities",
+        "total_equity"
+      ],
+      "weights": [
+        1,
+        -1,
+        -1
+      ],
+      "decimal_residual": "1042000000",
+      "status": "arithmetic_observation_only",
+      "scope_relation_verdict": "not_inferred",
+      "note": "A nonzero parent-only equity residual may be explained by separately reported NCI or temporary equity; it is not itself an error."
+    },
+    {
+      "observation": "revenue_minus_cost_minus_gross",
+      "operands": [
+        "revenue",
+        "cost_of_revenue",
+        "gross_profit"
+      ],
+      "weights": [
+        1,
+        -1,
+        -1
+      ],
+      "decimal_residual": null,
+      "status": "missing_source_operands",
+      "scope_relation_verdict": "not_inferred",
+      "note": "Amount equality does not establish common scope or a release result."
+    },
+    {
+      "observation": "cash_activities_plus_fx_minus_change",
+      "operands": [
+        "operating_cash_flow",
+        "investing_cash_flow",
+        "financing_cash_flow",
+        "effect_of_exchange_rates_on_cash",
+        "net_change_in_cash"
+      ],
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        -1
+      ],
+      "decimal_residual": "0",
+      "status": "arithmetic_observation_only",
+      "scope_relation_verdict": "not_inferred",
+      "note": "Amount equality does not establish common scope or a release result."
+    },
+    {
+      "observation": "cash_beginning_plus_change_minus_ending",
+      "operands": [
+        "cash_flow_beginning_balance",
+        "net_change_in_cash",
+        "cash_flow_ending_balance"
+      ],
+      "weights": [
+        1,
+        1,
+        -1
+      ],
+      "decimal_residual": "0",
+      "status": "arithmetic_observation_only",
+      "scope_relation_verdict": "not_inferred",
+      "note": "Amount equality does not establish common scope or a release result."
+    }
+  ],
+  "independent_operating_margin_precision50": "0.10698425514735567218409366168752523213564796124344",
+  "no_production_financial_helpers": true,
+  "no_production_output_read": true,
+  "sample_role": "seen_regression",
+  "limits": [
+    "Unreported supported concepts are not assumed absent from the filing; extensions and other source representations remain in complete source observations.",
+    "Logical cash source continuations can disclose endpoints beyond one physical table. Source availability is distinct from actual production admission.",
+    "Ordinary saved-read bytes and actual production capture/parser identity have not yet been reviewed.",
+    "This source oracle does not claim the production contract must accept these sources or resolve every scope relation.",
+    "Comparatives are retained in source observations but outside current-year numeric claim."
+  ],
+  "independent_original_oracle_sha256": "34bab5f00949039faa80770b590d18b3aa7b2f21884f644c20c7d78ca2f840d5"
+}

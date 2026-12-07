@@ -1,0 +1,56 @@
+{
+  "schema_version": "cash-continuation-source-index-v1",
+  "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+  "retained_625_index_sha256": "99f40fb44062727bfee5fbf10d4bd082550ce6e0b29cd1011e70adddf69f0d15",
+  "cases": [
+    {
+      "case_id": "uber_fy2024",
+      "path": "uber_fy2024.json",
+      "sha256": "e7be3930e0c33ed22132df2a40c85053cc02430d50c7a22515e0a35598668edf",
+      "independent_original_oracle_sha256": "5f69dd1066ffb4e6cf8089a9c4e86c47e0986fa59ec4f819922add75928a6827",
+      "source_sha256": "61e74c65bc61402769be2b45c61563b741d2e2fd316448b2c2b40e66a0de7864",
+      "retained_625_export_sha256": "80040264ea4a00000c2b292160d34ca37a280f131b239fb7c98d5f33abfcb286"
+    },
+    {
+      "case_id": "uber_fy2025",
+      "path": "uber_fy2025.json",
+      "sha256": "5a278bcad021e11c2dec16f51671eda7c5b7018660ed61dc4cfda14dd7476068",
+      "independent_original_oracle_sha256": "34bab5f00949039faa80770b590d18b3aa7b2f21884f644c20c7d78ca2f840d5",
+      "source_sha256": "6203efdb35a73e8fe1300a51a1692b61fb62e7fcadd7a5ce6117cde5d8932450",
+      "retained_625_export_sha256": "b9f1f17444044a21c0fe3c4a996f60cd128a899ca4732ee1f8caf2e8b2cad1f5"
+    },
+    {
+      "case_id": "uber_fy2023",
+      "path": "uber_fy2023.json",
+      "sha256": "e3211f9a1186300b0686e12350852927a027886ea814610c48c0a3e582784149",
+      "independent_original_oracle_sha256": "6fc2bd9a82fd1271a52b38666cb9e331bd7c9161c44b822a10c5487b351a4216",
+      "source_sha256": "c2ef95e376c6f9cfe4550f8d1be4c957e6764c5ad5c8d2cd4507a57fd9cfd0a2"
+    },
+    {
+      "case_id": "apple_fy2024",
+      "path": "apple_fy2024.json",
+      "sha256": "9481314f34b0dd0682ee093870c2ad031926a5bc3d70ee7b887555c13416de3f",
+      "independent_original_oracle_sha256": "2ed59efa67455616b61703c52c48036a7306c00f08778e9312fba3d387feeafc",
+      "source_sha256": "cc2aafa88657467f10da37e62b603270199176ac19e44a33535384abba23a7b2",
+      "retained_625_export_sha256": "41b50e186e14e925c43c2f5405875850d97a59454bbb0e497fb9e2a7cdd690ff"
+    },
+    {
+      "case_id": "microsoft_fy2024",
+      "path": "microsoft_fy2024.json",
+      "sha256": "5955ea3b4b27d66103e6d6893ac93ca17251bbf03a24c48ba93e66b8e3a8d8a8",
+      "independent_original_oracle_sha256": "1d18a6bff71d611eb46e2df7143575d9e14576a8181937debf22d95e2329c7e8",
+      "source_sha256": "aef7c75940e36b54aa625631dc97f0c9e003811f4e81becb0da2cf0a479c1dc8",
+      "retained_625_export_sha256": "0b302bf39477a25ae02c9a230c3433a74db1a15e8d075888865ac7c66240414e"
+    },
+    {
+      "case_id": "tesla_fy2023",
+      "path": "tesla_fy2023.json",
+      "sha256": "4322e5316457ff4899c729e9856889d3a984e863f95f3118de56bbea64f5170e",
+      "independent_original_oracle_sha256": "002b0ee960c33d7b9ec56d53899601c56cef4d050dddedc24760be5628265df9",
+      "source_sha256": "44669c793cbd649e0f55fc3e395d5b5a2a2beaa162eb135f807470c12d86ce39",
+      "retained_625_export_sha256": "88c037eec06673f33b923184440b6baed8242e081c8313aaedf082d12bfdf9d4"
+    }
+  ],
+  "independent_source_freeze_sha256": "80b61d5a17b205b40ba3c7539b2d9120ca3dfe3bb34dffaaedbb2db6a6d4824c",
+  "prior_five_case_index_sha256": "f40ddbf8e9ab673746180c7caca781fd4e20b50ffe1f322ca67cc82323c50750"
+}
