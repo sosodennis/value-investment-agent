@@ -93,7 +93,10 @@ def test_v4_accepts_v2_cash_proof_with_exact_profile_policy(tmp_path):
 
 
 @pytest.mark.parametrize("version", (1, 2, 3, 4))
-def test_service_and_core_result_guard_v2_cash_policy_after_rehash(tmp_path, version):
+@pytest.mark.parametrize("status", ("proved", "refused"))
+def test_service_and_core_result_guard_v2_cash_policy_after_rehash(
+    tmp_path, version, status
+):
     from src.shared.artifacts.annual_statement_contracts import (
         AnnualStatementsV1 as CoreAnnualStatementsV1,
     )
@@ -112,11 +115,14 @@ def test_service_and_core_result_guard_v2_cash_policy_after_rehash(tmp_path, ver
         executable_digest=request.profile.executable_digest,
         profile_id=f"us-gaap-nonfinancial-annual-v{version}",
     ).model_dump(mode="json")
-    payload["cash_evidence"] = [
-        StatementCashRefusedV2(
+    v2_evidence = (
+        _v2_proof(tmp_path)
+        if status == "proved"
+        else StatementCashRefusedV2(
             source=v1_proof.source, issue_codes=("TEST_REFUSAL",)
-        ).model_dump(mode="json")
-    ]
+        )
+    )
+    payload["cash_evidence"] = [v2_evidence.model_dump(mode="json")]
     payload["candidate_evidence"] = []
     payload["tables"] = []
     payload["reconciliations"] = []
