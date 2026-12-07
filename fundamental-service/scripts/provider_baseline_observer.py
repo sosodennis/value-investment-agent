@@ -247,6 +247,10 @@ def main() -> None:
     parser.add_argument("--execution-id", default="cold-controls")
     parser.add_argument("--input", type=Path)
     args, remaining = parser.parse_known_args()
+    installed = shutil.which("fundamental-prepare-statements")
+    if installed is None:
+        raise ValueError("installed annual console script is absent")
+    sys.path[0] = str(Path(installed).parent)
     if args.mode == "cold-controls":
         print(json.dumps(cold_controls()))
         return
@@ -254,9 +258,6 @@ def main() -> None:
     observation.install(serving=True)
     try:
         if args.mode == "prepare":
-            installed = shutil.which("fundamental-prepare-statements")
-            if installed is None:
-                raise ValueError("installed annual console script is absent")
             cli_args = remaining[1:] if remaining[:1] == ["--"] else remaining
             sys.argv = [installed, *cli_args]
             runpy.run_path(installed, run_name="__main__")
