@@ -397,11 +397,18 @@ def invoke(
     path = directory / execution_id
     path.mkdir(parents=True)
     observer = Path(__file__).with_name("provider_baseline_observer.py")
-    observer_sha = digest(observer.read_bytes())
-    (path / "observer.py").write_bytes(observer.read_bytes())
+    observer_raw = observer.read_bytes()
+    observer_sha = digest(observer_raw)
+    retained_observer = path / "observer.py"
+    retained_observer.write_bytes(observer_raw)
     container_script = "/tmp/provider-baseline-observer-" + observer_sha + ".py"
     subprocess.run(
-        ["docker", "cp", str(observer), runtime.container_id + ":" + container_script],
+        [
+            "docker",
+            "cp",
+            str(retained_observer),
+            runtime.container_id + ":" + container_script,
+        ],
         check=True,
         capture_output=True,
     )
@@ -925,10 +932,12 @@ def compare_rows(
                 record.update(
                     missing=cell["missing"],
                     issue_codes=cell["issue_codes"],
-                    source_disclosed_but_not_admitted=expected[
-                        "source_disclosure_status"
-                    ]
-                    == "reported_numeric",
+                    source_disclosed_but_not_admitted=(
+                        True
+                        if expected["source_disclosure_status"] == "reported_numeric"
+                        else None
+                    ),
+                    source_lookup_limit="A missing supported primary concept does not establish filing-wide nondisclosure; alternate representations and nil remain in independent source evidence.",
                 )
             results.append(record)
     if [(item["statement"], item["row_id"]) for item in results] != required:
@@ -1134,6 +1143,7 @@ def verify(
     *,
     review_path: Path | None = None,
     allow_incomplete: bool = False,
+    attempt_root: Path | None = None,
 ) -> bool:
     cohort_raw = cohort_path.read_bytes()
     cohort = Cohort.model_validate_json(cohort_raw)
@@ -1373,12 +1383,41 @@ def verify(
             item["outcome"] in {"wrong_acceptance", "wrong_refusal"} for item in results
         )
     )
+    attempts = []
+    if attempt_root is not None:
+        selected_executions = {
+            Path(str(value)).name
+            for item in selected
+            for key, value in item.items()
+            if key in {"cold", "repeat", "saved_read", "audit_execution"}
+        }
+        for started_path in sorted(attempt_root.rglob("started.json")):
+            receipt_path = started_path.parent / "receipt.json"
+            if not receipt_path.is_file():
+                attempts.append(
+                    {
+                        "path": str(started_path.parent),
+                        "state": "interrupted_or_running",
+                        "started": json.loads(started_path.read_bytes()),
+                    }
+                )
+                continue
+            attempted = Receipt.model_validate_json(receipt_path.read_bytes())
+            attempts.append(
+                {
+                    "path": str(started_path.parent),
+                    "state": "finished",
+                    "selected": attempted.execution_id in selected_executions,
+                    "receipt": attempted.model_dump(mode="json"),
+                }
+            )
     report = {
         "cohort_sha256": digest(cohort_raw),
         "oracle_index_sha256": digest(oracle_path.read_bytes()),
         "issuer_count": 8,
         "issuer_year_count": 16,
         "results": results,
+        "attempts": attempts,
         "outcome_counts": dict(Counter(item["outcome"] for item in results)),
         "issuer_outcomes": {
             cik: dict(
@@ -1443,6 +1482,7 @@ def main() -> None:
             args.report,
             review_path=args.review_index,
             allow_incomplete=args.allow_incomplete,
+            attempt_root=args.output,
         )
         if not complete and not args.allow_incomplete:
             raise SystemExit(2)

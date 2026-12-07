@@ -12,6 +12,8 @@ The [literal oracle index](../../fundamental-service/tests/fixtures/provider-bas
 
 Known controls and failures remain seen data. Apple and Microsoft FY2023 already occurred in fixtures. Uber FY2025 is seen after #622. GM and Netflix FY2024 are prior development or refused attempts. Walmart and Costco are unseen only within the checked acceptance, fixture and evidence history. No claim places this cohort freeze before the #621 or #622 rules. No target was replaced after execution.
 
+The manifest's `financial_values_screened=false` and `production_results_screened=false` describe this metadata selection pass. They do not erase prior exposure to the named regression and development cases.
+
 Independent source review checked all16 cases and400 row slots. The source-only census has368 numeric rows and32 bounded lookup gaps. These are source observations, not product publication counts. Supplemental fixed-zero and namespace-year scope evidence remains separate from the original oracle freeze.
 
 ## Responsibility and execution boundaries
