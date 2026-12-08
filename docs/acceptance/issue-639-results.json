@@ -2989,13 +2989,18 @@
       "image_archive_loaded": true,
       "exact_image_id_verified": true,
       "private_runtime_backup_retained": true
+    },
+    "final_nonauthor_installed_review": {
+      "sha256": "4bf3fb39a7b254f5bd7e6b9de4e12ea824eea70d07dc896c62db83ddefd87ec7",
+      "status": "completed",
+      "reviewed_financial_implementation": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "observations": "Five fixed publications and additive eBay actual receipts/source results, first FY2023 failure audit, both installed Uber tamper runs. Independent positive cash coverage remains false."
     }
   },
   "known_gaps": [
     "The pre-implementation frozen FY2023 case was rejected upstream by a completed applicable DQC rule. Cash membership and its frozen positive source expectations were not compared.",
     "The additive eBay case published a correct bounded partial but admitted zero cash rows; current table-local primary/header evidence remains unproved. Its independent seven-value source oracle is retained unchanged.",
     "Additional prospective cases were frozen after financial-rule implementation and cannot erase the original pre-freeze acceptance requirement.",
-    "Nonauthor final review of all new installed cases remains incomplete; reviewer workers ended with provider quota errors.",
     "No VERIFIED or merge/closure claim."
   ],
   "measurement_boundary": "Single observed wall times include docker-exec observer process/app lifecycle, exclude setup/copy/build/startup. Inclusive stage spans overlap and are not added. Saved method/serialization/close are distinct. HTTP and HTTPS may count the same request. Shared host/concurrent task loads limit interpretation; no stable latency/speedup claim.",
