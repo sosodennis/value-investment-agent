@@ -12,7 +12,7 @@
   "issue": 639,
   "status": "WIP",
   "branch": "codex/issue-639-cash-continuations",
-  "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f",
+  "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972",
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-639-cash-continuations/value-investment-agent",
     "fundamental": {
@@ -80,157 +80,157 @@
       "name": "architecture",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "cost_and_uncertainty",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "deterministic_repeat",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "diff",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "downstream_contract",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "format",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "full_service_suite",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "guard_controls",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "historical_replay",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "immutable_read",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "independent_source_freeze",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "installed_publications",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "logical_membership_and_refusals",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "mapping_and_release_reproduction",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "old_publication_read",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "original_decimal_oracle",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "required_input_comparator",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "restart_restore",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "retained_before_results",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "retained_cash_equity_controls",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "review",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "ruff",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "service_acceptance",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "source_identity",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "source_integrity_and_balanced_tamper",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     },
     {
       "name": "types",
       "status": "not_run",
       "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "691df6344c7767e1cf0659d9b25ef437d6cec27f"
+      "commit": "4b24ede3d64c5a9bb4f39901172c82f93782a972"
     }
   ],
   "blockers": [
