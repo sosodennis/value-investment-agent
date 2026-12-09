@@ -1,7 +1,7 @@
 {
   "schema": "issue639-acceptance-results-v1",
-  "status": "WIP_ACCEPTANCE_GAP",
-  "observed_at": "2026-12-09T07:00:18.283042+00:00",
+  "status": "WIP_FINAL_CI",
+  "observed_at": "2026-12-09T07:31:36.826690+00:00",
   "implementation_commit": "9a6a13c61c18bf6db9b8b99c243021f601742ea0",
   "financial_implementation_commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
   "original_fixed_denominator": {
@@ -3009,13 +3009,35 @@
       "require": "verified-outcomes",
       "financial_rules_unchanged": true,
       "nonauthor_premise_review_sha256": "524d43961c7a7553aacfded4449f22f5c3337382189e25b9e7354579593f03fc"
-    }
+    },
+    "final_reporting_nonauthor_review": {
+      "sha256": "8016acc47d5115855524ab8c2563f97c0ca35f0ee8a3da2c859b1c25baba8f70",
+      "provenance_sha256": "77e8a6fec2b2493b9f5315ccd36fbe6137491119ab9d499b06d259e07c618d52",
+      "status": "completed_no_blocking_findings",
+      "reviewed_commit": "87dd7c27071a89d066c31a61104cfca6df1bf8d7",
+      "scope": "Reporting CLI, actual six-case outcomes, missing review controls, actual source refusal mutations and additive Lyft source/receipt/graph proof. Complements earlier nonauthor installed, source-owner, consumer and historical reviews."
+    },
+    "recovery_delivery": {
+      "report_sha256": "4f2399e04255473e12452ea6bbd81b32edf7b87566e8c3de71ef9e2f13bbcf70",
+      "databases_dumped": 13,
+      "published_clones_restored": 7,
+      "exact_saved_reads": 7,
+      "all_15_forbidden_calls_zero": true,
+      "source_stores_unchanged": true,
+      "retained_failed_backup_attempts": 3,
+      "scope": "Dedicated same-cluster offline logical recovery, retained roles, exact content archives; no fresh-origin canonical history migration."
+    },
+    "runtime_preflight": {
+      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2",
+      "status": "pass",
+      "report_sha256": "cdca23e00a87abc1810cf4ecdfc6b6cfd7007e1d0b3e583b095623a273fe437d"
+    },
+    "requirement_audit_sha256": "1be83db79b18855c54c5a79bf5a6928419b79eef4d03157997a643878d2e6885"
   },
   "known_gaps": [
     "The pre-implementation frozen FY2023 case was rejected upstream by a completed applicable DQC rule. Cash membership and its frozen positive source expectations were not compared.",
     "The additive eBay case published a correct bounded partial but admitted zero cash rows; current table-local primary/header evidence remains unproved. Its independent seven-value source oracle is retained unchanged.",
-    "Frozen FY2023 is formally validated as a completed source refusal; its positive cash membership, amounts, relations and publication remain unrun. Additional cases never replace it.",
-    "Current reporting change final independent review, fresh backup completion, current preflight/CI, normal merge/main verification and task-only retirement remain pending."
+    "Frozen FY2023 is formally validated as a completed source refusal; its positive cash membership, amounts, relations and publication remain unrun. Additional cases never replace it."
   ],
   "measurement_boundary": "Single observed wall times include docker-exec observer process/app lifecycle, exclude setup/copy/build/startup. Inclusive stage spans overlap and are not added. Saved method/serialization/close are distinct. HTTP and HTTPS may count the same request. Shared host/concurrent task loads limit interpretation; no stable latency/speedup claim.",
   "unknown_costs": [
@@ -4566,7 +4588,22 @@
         "tolerance": null
       }
     ],
-    "nonauthor_review": "pending",
+    "nonauthor_review": {
+      "status": "passed",
+      "review_sha256": "8016acc47d5115855524ab8c2563f97c0ca35f0ee8a3da2c859b1c25baba8f70",
+      "reported_rows_source_exact": 21,
+      "unavailable_rows": 4,
+      "frozen_files_rehashed": 39,
+      "cash_graph_edges_matched": 66,
+      "positive_multimember_cash_coverage": false
+    },
     "replaces_original_cases": false
-  }
+  },
+  "delivery_pending": [
+    "current_required_CI",
+    "VERIFIED_manifest_binding",
+    "normal_PR_merge",
+    "actual_main_tree_and_issue_closure",
+    "task_only_retirement"
+  ]
 }
