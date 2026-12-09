@@ -10,9 +10,9 @@
   },
   "acceptance_profile": "statement-cash-continuations-v1",
   "issue": 639,
-  "status": "WIP",
+  "status": "VERIFIED",
   "branch": "codex/issue-639-cash-continuations",
-  "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2",
+  "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
   "runtime": {
     "worktree": "/Users/denniswong/.codex/worktrees/issue-639-cash-continuations/value-investment-agent",
     "fundamental": {
@@ -78,164 +78,625 @@
   "checks": [
     {
       "name": "architecture",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "python3 scripts/architecture_guard.py --exceptions-dir scripts/architecture_guard_exceptions",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "6d0e49ff579816119efc21a49d694d4ffb1b9531e414cb3204249e64d2f00350",
+      "output_digest": "a90f174a012a89654329fda097089caa277bb47b08c2b87d4e0336c23644da01",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/static-87dd7c27/architecture.receipt.json",
+          "sha256": "8689b4205b30db9e27c5f0a9306b432441af792b7a262c090e706bce2b2935a3"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/static-87dd7c27/architecture.stdout",
+          "sha256": "6c8e024ff94859e9781de1f4a3201c70e338bc90774702d8ac83afc8a9a15ab9"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "cost_and_uncertainty",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Read exact per-case phase receipts/metrics in fixed and additive selections; independently checked measurement limits and unknown costs; no stable latency claim",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "f33f26e4c793ecb58bc8a45c9f7bdf2a18c90e9f1be1601bdfe7f5e893f9558f",
+      "output_digest": "cc3c77207ca621b947671a0cf9aaa56a241936e13eb0b6fb78ce60854b2e05c8",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/current-individual-costs-500e70a1.json",
+          "sha256": "315730eadf70ef9bede76e8d0177493d42257fbcd2aa035b6177f6eb277948cc"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/final-requirement-audit-v1.json",
+          "sha256": "1be83db79b18855c54c5a79bf5a6928419b79eef4d03157997a643878d2e6885"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/final-delivery-cli-review.txt",
+          "sha256": "8016acc47d5115855524ab8c2563f97c0ca35f0ee8a3da2c859b1c25baba8f70"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "deterministic_repeat",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Exact six-case CLI verify --require verified-outcomes command retained in checks/delivery-reporting-1796798648/receipts.json / five published outcomes compared/reproduced plus exact applicable strict source refusal; complete=false and positive independent cash=false",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "6e83fe2d189aa15dfe032bc24bd44736f6df0b11f5d9fbf632747fa12f315344",
+      "output_digest": "8884e6647b40efc48d9f943ac37a0ae77826ddac2e2a6f4872ccd89f0131d0b5",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/delivery-reporting-1796798648/report.json",
+          "sha256": "21bef3e671a9f3f5e05d74408acfd25bbb175f5c6e6d50f372244f84ba22c898"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/owner/final-nonauthor-installed-review-v1.json",
+          "sha256": "4bf3fb39a7b254f5bd7e6b9de4e12ea824eea70d07dc896c62db83ddefd87ec7"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "diff",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "git diff --check origin/main...HEAD",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "9e127df40c5d6dce4e7cd14a5984c17bc9d377b0d80e347757b5037aeac68b97",
+      "output_digest": "4b6806bce700fdb0b4eef41eb2c827fe10556f5212e30b3f149ad4a42eee8873",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/static-87dd7c27/diff.receipt.json",
+          "sha256": "f2859a87439033cebc50d1084fb55fa26a9ed909957bed934a67c0474b89cb67"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/final-requirement-audit-v1.json",
+          "sha256": "1be83db79b18855c54c5a79bf5a6928419b79eef4d03157997a643878d2e6885"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "downstream_contract",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Exact Service/Core/frontend/type commands in checks/consumer-653/commands.txt, all recorded exits0; current backend/frontend/codegen CI success",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "8f8077ffdc522cb6624472cc060a2a672cedd900b0f8a849782b9383e16ccbb2",
+      "output_digest": "3e1294e6572d71620101da9123ee21ff9057080934a7a5e982493c50481da159",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/consumer-653/commands.txt",
+          "sha256": "b93c05b48f69477474b73fe998f4711d8c2d52ce74c49091f5ce3d61000d5cb2"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/consumer-653/service.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/consumer-653/core.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/consumer-653/frontend.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/consumer-653/typecheck.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/ci-70fe-complete.json",
+          "sha256": "3832ef4a6e30e7f5cadb7c1ab150835296ca8862ead6d1d4a303ae6f2aacbbd9"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "format",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Exact changed-path ruff format command retained in checks/static-87dd7c27/format.receipt.json; current CI formatting step passed",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "e22cacbcaf20fe3128978aeb20e2bdccb77c4a6637116ef49ce7b1998a9a07b6",
+      "output_digest": "2876d6f59dbd317a04f3989167d04588228f4f6ebcb27339e996032945e36408",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/static-87dd7c27/format.receipt.json",
+          "sha256": "ead078489f8539be63494dbd2e6dee1a25fb363a7c47c2bdbdaf8710a263ce9d"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/ci-70fe-fundamental.log",
+          "sha256": "0a01c7916531e7d845996a81c9b384dc91dca10c18bbe07239a9fe4191dde6c4"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "full_service_suite",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests -ra; CI run48248310856 success, 7230 passed / 872 skipped; separate original2079 full-suite receipt retained",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "fe4b77b7ede8cece0169962634fde75f9ec68705265f1a8323a10a3de6d9739b",
+      "output_digest": "4f325bf40626b05ce0dcbcd855499bb77f58a9c7248acf227e72ff83a79f8e42",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/full-service-2079d799.receipt.json",
+          "sha256": "a6811af757694ce3d93313d2a6be36ce8bf61b4fba16d97d4fffb5dd6cfde95d"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/ci-70fe-fundamental.log",
+          "sha256": "0a01c7916531e7d845996a81c9b384dc91dca10c18bbe07239a9fe4191dde6c4"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/ci-70fe-run.json",
+          "sha256": "7cc40f353b0d20f52b0a8fc04fe1813561f915170fd8a6fa31e4495b520116f8"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "guard_controls",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Retained current/prior observer control scripts and outputs in historical/; actual phase observer bytes bound to cold/repeat/saved/audit receipts",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "6a732d196c5d7cfbf1b9bc228ca7cbfddf55b3a9c32d99a85e90a3e1e80b51a9",
+      "output_digest": "e05fb446d1416f1e010e5ded71bb64c04ff90679bde16fa43ce0d699a660b719",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/historical/observer-control.receipt.json",
+          "sha256": "056a11d31e3e888effa2d3f1a14fa861c24ed3553d3b98d37e226b609cea19c6"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/historical/observer-control.stdout.json",
+          "sha256": "8c64eee6f0e6135210a1a33c124274d598626fe1fdb16200a7cf5fc7d0f8fedf"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/historical/prior-observer-control.receipt.json",
+          "sha256": "aa90e2a8bbb9a53d5037dc12e7b5b860368b89927b9a3d16f6fdc87c52c84298"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/tools-consumer.md",
+          "sha256": "77881d74e85ea81207d8c8a17405b9bbe41aa260dce805a8d8a71d3f8b33b4c3"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "historical_replay",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Official retained candidate-replay.py --official and candidate-historical.py --official commands in qualification/4531e029 receipts, independently rechecked in reviews/independent-official-verification.json",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "be6d449963b15ac8ffa195868bf47b8017e330b1eb8edbcb7edbfefc3f8e75e5",
+      "output_digest": "9e470b8968ddf4ccbcb2f7577c492107debfdb8fa7a4ecf667d432a357f656cb",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/qualification/4531e029/official-replay-v2.receipt.json",
+          "sha256": "da77f86ea4c210ca2e4e16e6832234d13ac2e20e5f8dde15c6153799aed8d3a0"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/qualification/4531e029/official-historical-v2.receipt.json",
+          "sha256": "19959bc0755b0e564544a79b53b908bc85ac32dae22fc2fa07e1055373615371"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/independent-official-verification.json",
+          "sha256": "6be158d85acc64ea73317b4654abce7fa263dec2410cafe0fe11e9a562e23e5e"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "immutable_read",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Exact six-case CLI verify --require verified-outcomes command retained in checks/delivery-reporting-1796798648/receipts.json / five published outcomes compared/reproduced plus exact applicable strict source refusal; complete=false and positive independent cash=false",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "06dac16b438aeb314fb5612f5d45c7ea2028516a908b014a9f987c3472bcf9a8",
+      "output_digest": "0be3228098b229b2ce4bff68814a4c182bce8d4734f11126c98cdac4a60705c6",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/delivery-reporting-1796798648/report.json",
+          "sha256": "21bef3e671a9f3f5e05d74408acfd25bbb175f5c6e6d50f372244f84ba22c898"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/recovery/verified-335bd6e1ed094bc78409c63b6b36d818/report.json",
+          "sha256": "4f2399e04255473e12452ea6bbd81b32edf7b87566e8c3de71ef9e2f13bbcf70"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "independent_source_freeze",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Independent source capture/Decimal oracle freeze-manifest verification and first-implementation-freeze-v2 inventory; frozen before financial answers unsealed",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "1e4b0bd8a982d6f6b6d9c3d38d6286551ce716ebe6fdb3109a97d8746efa437b",
+      "output_digest": "676196fe780cab4d79e08815d49c5804a23be36cc56331045a9100692a51b25c",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/independent-freeze/freeze-manifest.json",
+          "sha256": "80b61d5a17b205b40ba3c7539b2d9120ca3dfe3bb34dffaaedbb2db6a6d4824c"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/design/first-implementation-freeze-v2.json",
+          "sha256": "5d99bb7c694864777e6bb55b0d45ddadd25ba12bc1866675abac2a85d7a4b49c"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/oracles/independent-unseal-receipt.json",
+          "sha256": "d55b18c233854d5f38e2be4d6820ccfb8eb1e7ce2741eee375930d2c2c1f37f6"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "installed_publications",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Exact six-case CLI verify --require verified-outcomes command retained in checks/delivery-reporting-1796798648/receipts.json / five published outcomes compared/reproduced plus exact applicable strict source refusal; complete=false and positive independent cash=false",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "f7a2b1fcb8fc2e109658c74153e1dd669ef19ecd24b8d044ffde3f98f991f9e8",
+      "output_digest": "8884e6647b40efc48d9f943ac37a0ae77826ddac2e2a6f4872ccd89f0131d0b5",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/delivery-reporting-1796798648/report.json",
+          "sha256": "21bef3e671a9f3f5e05d74408acfd25bbb175f5c6e6d50f372244f84ba22c898"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/owner/final-nonauthor-installed-review-v1.json",
+          "sha256": "4bf3fb39a7b254f5bd7e6b9de4e12ea824eea70d07dc896c62db83ddefd87ec7"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "logical_membership_and_refusals",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Exact six-case CLI verify --require verified-outcomes command retained in checks/delivery-reporting-1796798648/receipts.json / five published outcomes compared/reproduced plus exact applicable strict source refusal; complete=false and positive independent cash=false",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "109fe74ccc41062b857beaaf7a4fc3aa2c914d63b9194f622e03b3ba82508dc9",
+      "output_digest": "838c797b1b9355441bf4390d6f32644d358511a0dd0c6390d96fac6b0c531019",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/ci-70fe-fundamental.log",
+          "sha256": "0a01c7916531e7d845996a81c9b384dc91dca10c18bbe07239a9fe4191dde6c4"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/owner/review.md",
+          "sha256": "43367b4f6a2cdadeb47d99a6d9485be5d7a0952a7e44f84205dafc42a0e34ae4"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/tools-consumer.md",
+          "sha256": "77881d74e85ea81207d8c8a17405b9bbe41aa260dce805a8d8a71d3f8b33b4c3"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "mapping_and_release_reproduction",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Exact six-case CLI verify --require verified-outcomes command retained in checks/delivery-reporting-1796798648/receipts.json / five published outcomes compared/reproduced plus exact applicable strict source refusal; complete=false and positive independent cash=false",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "6a8c31afa77c907e9f8aea2d2ad33c71cc17bf8b4d0ab9b042e7d467d73620df",
+      "output_digest": "8147e2b242b8282fd5c66503e417d0a3f80c1728ec9bc01d6f5788442f5cceae",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/delivery-reporting-1796798648/report.json",
+          "sha256": "21bef3e671a9f3f5e05d74408acfd25bbb175f5c6e6d50f372244f84ba22c898"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/qualification/4531e029/official-replay-v2.receipt.json",
+          "sha256": "da77f86ea4c210ca2e4e16e6832234d13ac2e20e5f8dde15c6153799aed8d3a0"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/independent-official-verification.json",
+          "sha256": "6be158d85acc64ea73317b4654abce7fa263dec2410cafe0fe11e9a562e23e5e"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "old_publication_read",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "/tmp/issue639-final-service-venv/bin/python /Users/denniswong/.codex/issue-evidence/639/historical/read_retained625.py; preserved helper alias controls separately retained",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "a0f72cd4cda6baab36b987a4023b7a0a560110f1c6b21b4aa25f15c79638b1cc",
+      "output_digest": "0821ee3d8c00ec542928e5eba667575fd0fa11871a9c43ffcdd0ff269e397e79",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/historical/retained625-read-results.json",
+          "sha256": "c665b27dfc66d38c8ce73dd48f5f41565ecabd56ec9414fb9e70cbc36a1f2bee"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/historical/prior-observer-control.receipt.json",
+          "sha256": "aa90e2a8bbb9a53d5037dc12e7b5b860368b89927b9a3d16f6fdc87c52c84298"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/tools-consumer.md",
+          "sha256": "77881d74e85ea81207d8c8a17405b9bbe41aa260dce805a8d8a71d3f8b33b4c3"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "original_decimal_oracle",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Exact six-case CLI verify --require verified-outcomes command retained in checks/delivery-reporting-1796798648/receipts.json / five published outcomes compared/reproduced plus exact applicable strict source refusal; complete=false and positive independent cash=false",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "ff81a480f7a15e943399fe805ae659b61ae02bd74b7b3ad60ae6cc253e857f37",
+      "output_digest": "8884e6647b40efc48d9f943ac37a0ae77826ddac2e2a6f4872ccd89f0131d0b5",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/delivery-reporting-1796798648/report.json",
+          "sha256": "21bef3e671a9f3f5e05d74408acfd25bbb175f5c6e6d50f372244f84ba22c898"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/owner/final-nonauthor-installed-review-v1.json",
+          "sha256": "4bf3fb39a7b254f5bd7e6b9de4e12ea824eea70d07dc896c62db83ddefd87ec7"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "required_input_comparator",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Exact six-case CLI verify --require verified-outcomes command retained in checks/delivery-reporting-1796798648/receipts.json / five published outcomes compared/reproduced plus exact applicable strict source refusal; complete=false and positive independent cash=false",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "bcce69852309a3d85a1dd829a629b143b5a4ccdced46756806c463115b552833",
+      "output_digest": "c2083fabed4368b23f09b3d91c3d0695ad9aed25c733b7abbb224afcca7881cf",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/ci-70fe-fundamental.log",
+          "sha256": "0a01c7916531e7d845996a81c9b384dc91dca10c18bbe07239a9fe4191dde6c4"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/tools-consumer.md",
+          "sha256": "77881d74e85ea81207d8c8a17405b9bbe41aa260dce805a8d8a71d3f8b33b4c3"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "restart_restore",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "/tmp/issue639-final-service-venv/bin/python /Users/denniswong/.codex/issue-evidence/639/bootstrap/backup_restore_delivery_transport.py",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "4661813af760248c8cd2982f0b107aabf6298339e702ad39ddbf9e39234e0d26",
+      "output_digest": "2a3d0c7adba0db936d2e99e1261f1c327f2b706b5f6b5838ee0d059a819d92bb",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/recovery/verified-335bd6e1ed094bc78409c63b6b36d818/report.json",
+          "sha256": "4f2399e04255473e12452ea6bbd81b32edf7b87566e8c3de71ef9e2f13bbcf70"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/recovery/deployment-final/report.json",
+          "sha256": "5d9e86816c8f250e03a622956f0c0d35716246e008ac1598f72eecf66a7e882b"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "retained_before_results",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Pinned original provider_baseline.py verify command in grounding/retained-625-baseline-verification.receipt.json; legacy-scope-reproduction.json exact retained comparison",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "3cb9e803203885506139ea8ef6676b6427244dd3d33383e70b6a5eca2a6cb03b",
+      "output_digest": "606fc19c6fb990bcabcfcb12695aed8f5b814e5d0bcbf2ca6cf86e1ed0a68742",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/grounding/retained-625-baseline-verification.receipt.json",
+          "sha256": "39d8a07113dc0916412c8c91f190e605264cdfaa69fc8d5ca4520a2473929721"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/grounding/retained-625-baseline-verification.json",
+          "sha256": "26a3a3a339e88a687cd99be44ae236c697e04643ea79c1e975b4e9e916bcdcfe"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/grounding/legacy-scope-reproduction.json",
+          "sha256": "e76e2d3ddc219bf64fca3a959c4cf125c96e5726d3cbc7a902dd929b7a18f1c2"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "retained_cash_equity_controls",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Exact six-case CLI verify --require verified-outcomes command retained in checks/delivery-reporting-1796798648/receipts.json / five published outcomes compared/reproduced plus exact applicable strict source refusal; complete=false and positive independent cash=false",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "fd0d4dc94e04cb4fa35358034c5de393ddc07cc9f9c7cadc351188f5ea5d7724",
+      "output_digest": "8884e6647b40efc48d9f943ac37a0ae77826ddac2e2a6f4872ccd89f0131d0b5",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/delivery-reporting-1796798648/report.json",
+          "sha256": "21bef3e671a9f3f5e05d74408acfd25bbb175f5c6e6d50f372244f84ba22c898"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/owner/final-nonauthor-installed-review-v1.json",
+          "sha256": "4bf3fb39a7b254f5bd7e6b9de4e12ea824eea70d07dc896c62db83ddefd87ec7"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "review",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Read independently authored source-owner, consumer, qualification, installed, requirement-premise and final reporting verdicts; final read-only Codex CLI session63921 exit0",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "20799b105d773f4ea368bb0d1846f4b34d0c2a32384e2ede72228598ad805131",
+      "output_digest": "5c5d6f774cbc8fafc1379fb3ca8933eabb9c80cfd7995db59fdf0472adb66994",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/owner/review.md",
+          "sha256": "43367b4f6a2cdadeb47d99a6d9485be5d7a0952a7e44f84205dafc42a0e34ae4"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/tools-consumer.md",
+          "sha256": "77881d74e85ea81207d8c8a17405b9bbe41aa260dce805a8d8a71d3f8b33b4c3"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/independent-official-verification.json",
+          "sha256": "6be158d85acc64ea73317b4654abce7fa263dec2410cafe0fe11e9a562e23e5e"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/owner/final-nonauthor-installed-review-v1.json",
+          "sha256": "4bf3fb39a7b254f5bd7e6b9de4e12ea824eea70d07dc896c62db83ddefd87ec7"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/acceptance-premise-audit-v2.md",
+          "sha256": "524d43961c7a7553aacfded4449f22f5c3337382189e25b9e7354579593f03fc"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/final-delivery-cli-review.txt",
+          "sha256": "8016acc47d5115855524ab8c2563f97c0ca35f0ee8a3da2c859b1c25baba8f70"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/final-delivery-review-provenance.json",
+          "sha256": "77e8a6fec2b2493b9f5315ccd36fbe6137491119ab9d499b06d259e07c618d52"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "ruff",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "uvx --from ruff==0.14.10 ruff check fundamental-service",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "ee27d383b879afb5242b0fbb1ac4759e466a2b2ecbae44d65d2cd929ffd4d9f0",
+      "output_digest": "b98a7a4ac4f506b284f774c70b8101048c5f8ce076e739833f1ba6cc6eb8fb10",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/static-87dd7c27/lint.receipt.json",
+          "sha256": "42040955c40dfcf08b9d43ee00030b0caca87246ad21833eebd92ad182b92fd8"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/ci-70fe-fundamental.log",
+          "sha256": "0a01c7916531e7d845996a81c9b384dc91dca10c18bbe07239a9fe4191dde6c4"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "service_acceptance",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Exact six-case CLI verify --require verified-outcomes command retained in checks/delivery-reporting-1796798648/receipts.json / five published outcomes compared/reproduced plus exact applicable strict source refusal; complete=false and positive independent cash=false",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "3977aecd0c6f9ef24727797c32b764711b7e254cfa45ba1c196f92db3d8de176",
+      "output_digest": "e111a5b67d5ec25fea4531c74aeb14544784f9125870d7a8f3fea50fe1dd4e5d",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/delivery-reporting-1796798648/report.json",
+          "sha256": "21bef3e671a9f3f5e05d74408acfd25bbb175f5c6e6d50f372244f84ba22c898"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/runtime/preflight-7030d424.stdout",
+          "sha256": "d96f96515b13b466362e7e030e533b63233865c6ed46d584e353d3d8a24dd929"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/owner/final-nonauthor-installed-review-v1.json",
+          "sha256": "4bf3fb39a7b254f5bd7e6b9de4e12ea824eea70d07dc896c62db83ddefd87ec7"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/reviews/final-delivery-cli-review.txt",
+          "sha256": "8016acc47d5115855524ab8c2563f97c0ca35f0ee8a3da2c859b1c25baba8f70"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/final-requirement-audit-v1.json",
+          "sha256": "1be83db79b18855c54c5a79bf5a6928419b79eef4d03157997a643878d2e6885"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "source_identity",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "ACCEPTANCE_MANIFEST=/Users/denniswong/.codex/issue-evidence/639/runtime/delivery-candidate-manifest.json REQUIRE_SEC_IDENTITY_RESOLUTION=1 scripts/acceptance_preflight.sh --report-directory /Users/denniswong/.codex/issue-evidence/639/runtime/preflight-7030d424",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "7ae6f19833d583df620a6e73385331f72b7cce6950f27b5181adc98ce4c5c690",
+      "output_digest": "37030b86af2822adaeb90761373acfbb4d271c5a310f16cbc26d3e39b4f99ddc",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/runtime/preflight-7030d424.stdout",
+          "sha256": "d96f96515b13b466362e7e030e533b63233865c6ed46d584e353d3d8a24dd929"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/runtime/preflight-7030d424/d89d80e4a667e4063002177f5a5ed802d678d9959863a6fc10ce6abb093ea5c1.json",
+          "sha256": "d89d80e4a667e4063002177f5a5ed802d678d9959863a6fc10ce6abb093ea5c1"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "source_integrity_and_balanced_tamper",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Exact installed docker-exec genuine-and-tamper command in each case receipt, both exit0 and three owning STATEMENT_CASH_FACT_PROOF_MISMATCH refusals; current original-integrity tests pass",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "bc73b6b9d93381f37c658f9cc01bdc2d11815eaf7363f6ecc7a504e851ba99c8",
+      "output_digest": "c9a4f6992f2e8763df8408aed65447548bd27dbaa38772578a3ff6de41c145d6",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/tamper/uber_fy2024/e3bdde54-7c4a-4e52-bb72-8f5c7f409e3d/receipt.json",
+          "sha256": "6e4aab72c969a3488b0f11d082a4cd9586665d9b34223af66802bf2b9bf408cd"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/tamper/uber_fy2024/e3bdde54-7c4a-4e52-bb72-8f5c7f409e3d/stdout",
+          "sha256": "8186f66f61a361b57f943a55327c1ea3ac774dbeaba82ae4d090435dfa73a9d1"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/tamper/uber_fy2025/695caa1e-5a8e-48c9-9d36-82c7ec86f9cd/receipt.json",
+          "sha256": "2bffa1a0b9807834bd8a726a2840bd713a2aabdd4c6f36d80f98e4188a743914"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/tamper/uber_fy2025/695caa1e-5a8e-48c9-9d36-82c7ec86f9cd/stdout",
+          "sha256": "92f6d585fc30a331cadc8e5722513e1efbf8ddb8ac3cd6599c6720c7656ca96a"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/ci-70fe-fundamental.log",
+          "sha256": "0a01c7916531e7d845996a81c9b384dc91dca10c18bbe07239a9fe4191dde6c4"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     },
     {
       "name": "types",
-      "status": "not_run",
-      "command": "See issue-639-acceptance.md and issue-639-results.json for exact retained executions; complete acceptance is pending the independent cash condition and final review.",
-      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2"
+      "status": "pass",
+      "command": "Exact changed-path mypy command retained in checks/static-87dd7c27/changed_types.receipt.json; current CI checked 21 source files",
+      "commit": "7030d424816d63f01bab7491ba8f705a2dee516f",
+      "input_digest": "aeee4ea12fe70e0aeb851027a0946a049fb259e18e22ca2b5baf816bb6de6f1e",
+      "output_digest": "ce4ae49eff49fa7f0bd2076918ca4331d122d960bac68d3223aa566e6c36d04c",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/static-87dd7c27/changed_types.receipt.json",
+          "sha256": "659651dcbd810161cce6dcbe44c1ab6b325b3d3c886e6ecf400a5cce53b6012a"
+        },
+        {
+          "path": "/Users/denniswong/.codex/issue-evidence/639/checks/ci-70fe-fundamental.log",
+          "sha256": "0a01c7916531e7d845996a81c9b384dc91dca10c18bbe07239a9fe4191dde6c4"
+        }
+      ],
+      "applicability": "Financial/runtime/consumer bytes unchanged from their retained executions; latest7030 differs from CI70fe only in issue acceptance metadata. Explicit source-refusal branches have downstream stages not_run; correct refusal never proves positive cash coverage."
     }
   ],
-  "blockers": [
-    "New reporting decision review is in progress; preserve independent positive cash coverage=false.",
-    "Updated recovery proof, current runtime preflight and CI, normal main delivery and cleanup remain pending."
-  ],
-  "next_step": "Complete current reporting and additive Lyft review, verify updated backup and runtime, bind applicable check evidence, then perform normal PR merge/main verification and task-only retirement."
+  "blockers": [],
+  "next_step": "Normal PR merge after final head checks, verify actual main tree and issue closure, create final Git bundle and retire only task-owned runtime/worktrees/branches."
 }
