@@ -23,6 +23,34 @@ remain an optional supported evidence path. Both paths must establish the full
 role's meaning, currency, period, scope, completeness and lack of overlap;
 structural source membership alone cannot approve a mapping.
 
+## Logical cash statement evidence
+
+Annual profile v4 uses automatic policy `source-bound-us-gaap-v52` and permits
+`source-primary-cash-relations-v2` evidence. The primary and cash owners prove
+physical members with a complete ordered presentation-leaf partition. Every
+member retains its own header witnesses, annual amount column, rows, and exact
+parser occurrence inventory. Physical row indexes remain independent of logical
+placement ordinals. Repeated opening and closing QNames require distinct
+preferred-label paths and the correct boundary instants.
+
+An activity value, reported change, FX value, or boundary balance keeps its exact
+taxonomy definition and source precision. Logical membership does not equate
+different cash scopes or turn an absent FX disclosure into zero. Composition
+uses separate evidence and excludes all primary members. An unresolved relation
+does not remove an otherwise admitted observation.
+
+V1 singleton evidence remains strict. Profile v3 retains the original single-table
+policy. Profile v4 can use V1 only when the source has no continuation claimant
+requiring V2. Failed or conflicting claimants cannot fall back to a convenient
+subset. Source-backed disclosed-but-unadmitted evidence is distinct from absence
+within the declared search scope.
+
+The release owner reproduces cash evidence from the integrity-verified original.
+The existing integrity owner still verifies the complete capture set and exact
+raw-to-parser-member relationship. DTO validation checks internal consistency.
+Ordinary saved reads consume the bounded published payload and do not repeat
+source or release verification.
+
 Automatic policy `source-bound-us-gaap-v15` changes the identity used by the
 five registered selectors (D&A, capex, investment assets, liability residuals
 and noncontrolling equity). They require the registered CIK/accession,

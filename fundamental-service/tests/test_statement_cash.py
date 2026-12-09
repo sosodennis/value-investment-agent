@@ -735,7 +735,10 @@ def test_current_mapping_authority_admits_exact_cash_observations(tmp_path, row_
         },
     )
     original = request.original
-    profile = annual_statement_profile(executable_digest=statement_executable_digest())
+    profile = annual_statement_profile(
+        executable_digest=statement_executable_digest(),
+        profile_id="us-gaap-nonfinancial-annual-v3",
+    )
     proposal = automatic_mapping_proposal(
         row_id,
         mapping_version=request.proposal.mapping_version,
@@ -857,7 +860,10 @@ def test_distinct_annual_cash_definitions_use_disjoint_concept_bound_proposals(
             "statement_structure": combined.report.statement_structure,
         },
     )
-    profile = annual_statement_profile(executable_digest=statement_executable_digest())
+    profile = annual_statement_profile(
+        executable_digest=statement_executable_digest(),
+        profile_id="us-gaap-nonfinancial-annual-v3",
+    )
     proposals = automatic_mapping_proposals(
         "cash_flow_ending_balance",
         mapping_version=request.proposal.mapping_version,

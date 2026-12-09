@@ -1,0 +1,62 @@
+{
+  "schema_version": "cash-continuation-relation-index-v1",
+  "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+  "retained_625_index_sha256": "5f2a9fea00f784ff82f74e8af883fc07862d1259b575878d1fe5048f546fbfd7",
+  "cases": [
+    {
+      "case_id": "uber_fy2024",
+      "file": "uber_fy2024.json",
+      "sha256": "35ee845e08efa65713bfa9903df87edb4fe9b112166b4fbecb56a411a5a58014",
+      "source_oracle_sha256": "5f69dd1066ffb4e6cf8089a9c4e86c47e0986fa59ec4f819922add75928a6827",
+      "retained_625_relation_sha256": "ce342b348b81901a8111b687ddc66bb731dbc218f9ab0ecbd4974cb38cc7937d",
+      "cash_supported": true,
+      "equity_supported": true
+    },
+    {
+      "case_id": "uber_fy2025",
+      "file": "uber_fy2025.json",
+      "sha256": "fc516b9f154afa04299f9bb579f3d925ad6e40dca246aed74b4cc5832d6c08a8",
+      "source_oracle_sha256": "34bab5f00949039faa80770b590d18b3aa7b2f21884f644c20c7d78ca2f840d5",
+      "retained_625_relation_sha256": "ad9fbd5eeec0db87592192be72eb169e7ce39d87abf3e7840b93bba7eb417342",
+      "cash_supported": true,
+      "equity_supported": true
+    },
+    {
+      "case_id": "uber_fy2023",
+      "file": "uber_fy2023.json",
+      "sha256": "7b88f0860f4ed707080b95f78f54bab08a290ed98c14c93322c9f7f9819a6db0",
+      "source_oracle_sha256": "6fc2bd9a82fd1271a52b38666cb9e331bd7c9161c44b822a10c5487b351a4216",
+      "cash_supported": true,
+      "equity_supported": true
+    },
+    {
+      "case_id": "apple_fy2024",
+      "file": "apple_fy2024.json",
+      "sha256": "d1d235d59a4c4b63fe8eb4c0695da62fe1e1134fb21905e73dcb7c2417acb79e",
+      "source_oracle_sha256": "2ed59efa67455616b61703c52c48036a7306c00f08778e9312fba3d387feeafc",
+      "retained_625_relation_sha256": "e67d460c886959ac13e2ec09fe72649729c2e763b4be3ca24fe5a4927c89dcb8",
+      "cash_supported": true,
+      "equity_supported": true
+    },
+    {
+      "case_id": "microsoft_fy2024",
+      "file": "microsoft_fy2024.json",
+      "sha256": "0066e0bd7ffed54c272a38d55814023b65b082b947e6113147f60fa57784dd6d",
+      "source_oracle_sha256": "1d18a6bff71d611eb46e2df7143575d9e14576a8181937debf22d95e2329c7e8",
+      "retained_625_relation_sha256": "dfce5bd19048e2b7abe66becff04c49097020b5acd3c92581ca2c054a896a0cf",
+      "cash_supported": true,
+      "equity_supported": true
+    },
+    {
+      "case_id": "tesla_fy2023",
+      "file": "tesla_fy2023.json",
+      "sha256": "e6386d39852d8556e4c982546866ac641106f63a9236aab74a4426305afdbc5f",
+      "source_oracle_sha256": "002b0ee960c33d7b9ec56d53899601c56cef4d050dddedc24760be5628265df9",
+      "retained_625_relation_sha256": "1cbb9524b685fdb7f201d15dcc7b4d994eac6f98ab26631aa6cb896dbf887cab",
+      "cash_supported": true,
+      "equity_supported": true
+    }
+  ],
+  "independent_source_freeze_sha256": "80b61d5a17b205b40ba3c7539b2d9120ca3dfe3bb34dffaaedbb2db6a6d4824c",
+  "prior_five_case_index_sha256": "ce867369f58cc324de77cd97384db2c41a7f361e810843de3e1f62ea130f40ba"
+}

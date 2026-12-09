@@ -1,0 +1,4615 @@
+{
+  "schema": "issue639-acceptance-results-v1",
+  "status": "ACCEPTANCE_VERIFIED_DELIVERY_PENDING",
+  "observed_at": "2026-12-09T07:31:36.826690+00:00",
+  "implementation_commit": "9a6a13c61c18bf6db9b8b99c243021f601742ea0",
+  "financial_implementation_commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+  "original_fixed_denominator": {
+    "issuer_count": 4,
+    "issuer_year_count": 6
+  },
+  "original_fixed_publications": 5,
+  "original_fixed_source_validation_refusals": 1,
+  "independent_cash_condition_satisfied": false,
+  "additional_screening": {
+    "preregistered_candidates": 4,
+    "eligible_executed": 2,
+    "ineligible_retained": [
+      "doordash_fy2024",
+      "airbnb_fy2024"
+    ],
+    "source_freeze_sha256": "55487b4202ea48a248802d36250bbcc6726e298c17c4f3cb0c6955df78d4a925",
+    "replaces_original_cases": false
+  },
+  "supplemental_fy2022": {
+    "cold_execution_id": "924d5830-03d0-43ae-86d6-2f94b173b87b",
+    "status": "validation_unavailable",
+    "cause": "XULE MemoryError, DQC incomplete; no cash owner reached",
+    "financial_answers": "remain sealed"
+  },
+  "cases": [
+    {
+      "case_id": "uber_fy2024",
+      "sample_group": "fixed",
+      "cold_execution_id": "f4650228-dd40-45b4-9013-8e943e6e8948",
+      "cold_exit_code": 0,
+      "financial_implementation_commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "source_mode": "new_financial_store_live_acquisition",
+      "phases": [
+        {
+          "phase": "cold",
+          "execution_id": "f4650228-dd40-45b4-9013-8e943e6e8948",
+          "exit_code": 0,
+          "stdout_sha256": "fcae441abd025af114120baadd517908fb0208342fc1d9096f52128cb3401ea7",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "bdbadf2f01e01bccf5dbf2050c9172498d126d48749d4c6d68f8b334f8f4dfc4",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 1341.7183604165912,
+          "calls": {
+            "provider": 7,
+            "http_transport": 7,
+            "https_transport": 7,
+            "urlopen": 0,
+            "http_attempt": 7,
+            "parser": 2,
+            "primary_selection": 387,
+            "cash_proof": 1152,
+            "mapping": 117,
+            "projection": 5,
+            "release_membership": 2,
+            "retained_mapping": 0,
+            "admission": 1,
+            "release_verification": 1,
+            "publication": 1
+          },
+          "read_measurements": {},
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 5.795517544960603,
+            "http_transport": 1.372052876104135,
+            "https_transport": 1.372082460031379,
+            "urlopen": 0.0,
+            "http_attempt": 2.6380132509511895,
+            "parser": 137.5539993949933,
+            "primary_selection": 1016.2406500823563,
+            "cash_proof": 922.601593959902,
+            "mapping": 946.2810442665941,
+            "projection": 0.8423048339900561,
+            "release_membership": 474.3114161300473,
+            "retained_mapping": 0.0,
+            "admission": 286.3367912970134,
+            "release_verification": 848.2673506339779,
+            "publication": 0.0443229170050472
+          }
+        },
+        {
+          "phase": "repeat",
+          "execution_id": "6c7332eb-d70b-41ca-9977-9d085aaaafe1",
+          "exit_code": 0,
+          "stdout_sha256": "fcae441abd025af114120baadd517908fb0208342fc1d9096f52128cb3401ea7",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "9918648643fb40678f291f69091c6a903ea12fc1e6830736e56c286a9ca9e559",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 843.5414398740977,
+          "calls": {
+            "provider": 0,
+            "http_transport": 0,
+            "https_transport": 0,
+            "urlopen": 0,
+            "http_attempt": 0,
+            "parser": 0,
+            "primary_selection": 302,
+            "cash_proof": 900,
+            "mapping": 92,
+            "projection": 5,
+            "release_membership": 2,
+            "retained_mapping": 0,
+            "admission": 1,
+            "release_verification": 1,
+            "publication": 1
+          },
+          "read_measurements": {},
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 0.0,
+            "http_transport": 0.0,
+            "https_transport": 0.0,
+            "urlopen": 0.0,
+            "http_attempt": 0.0,
+            "parser": 0.0,
+            "primary_selection": 743.1621163891396,
+            "cash_proof": 666.6406733564218,
+            "mapping": 700.62154090486,
+            "projection": 0.6078705419786274,
+            "release_membership": 437.06312740797875,
+            "retained_mapping": 0.0,
+            "admission": 7.204407628043555,
+            "release_verification": 793.7264395289822,
+            "publication": 0.04183445899980143
+          }
+        },
+        {
+          "phase": "saved_read",
+          "execution_id": "fbd27807-5414-449b-80d3-4f990250e819",
+          "exit_code": 0,
+          "stdout_sha256": "f61014f008e4027998ad81a8fc5af6e165d74e6a99973c40e5c1b12014d85499",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "11f4d270dfe37c9c42bbc44d8a5aa5b6ff9a2610e338e78aa4be4a9d61116b1e",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 5.867886209860444,
+          "calls": {
+            "provider": 0,
+            "http_transport": 0,
+            "https_transport": 0,
+            "urlopen": 0,
+            "http_attempt": 0,
+            "parser": 0,
+            "primary_selection": 0,
+            "cash_proof": 0,
+            "mapping": 0,
+            "projection": 0,
+            "release_membership": 0,
+            "retained_mapping": 0,
+            "admission": 0,
+            "release_verification": 0,
+            "publication": 0
+          },
+          "read_measurements": {
+            "pre_read_setup_seconds": 2.3156561679788865,
+            "read_method_seconds": 0.21794404200045392,
+            "payload_serialization_seconds": 0.023934958968311548,
+            "post_read_close_seconds": 0.003167791001033038
+          },
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 0.0,
+            "http_transport": 0.0,
+            "https_transport": 0.0,
+            "urlopen": 0.0,
+            "http_attempt": 0.0,
+            "parser": 0.0,
+            "primary_selection": 0.0,
+            "cash_proof": 0.0,
+            "mapping": 0.0,
+            "projection": 0.0,
+            "release_membership": 0.0,
+            "retained_mapping": 0.0,
+            "admission": 0.0,
+            "release_verification": 0.0,
+            "publication": 0.0
+          }
+        },
+        {
+          "phase": "audit",
+          "execution_id": "10ff67f2-f39d-4575-b94f-aebef27fca2d",
+          "exit_code": 0,
+          "stdout_sha256": "3dc29f1e727226b1da9d1aa6c79a343046af9238b40745c2e0564a5cacad3645",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "6ccb1345d9401916e1a8d59e81ef1c6f2cdd888b16ed42cc012a2890697c0c16",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 236.10462483391166,
+          "calls": null,
+          "read_measurements": null,
+          "stage_seconds_inclusive_not_additive": null
+        }
+      ],
+      "statement_id": "d503ae6f69dd894600db9c7c9907282106aa457bfb6ea1d475b60c1042d708a0",
+      "manifest_digest": "0d5245218a197817d7b672db148799d08e6ed1b82cd5af77258b25a28f54b434",
+      "quality_status": "provisional",
+      "valuation_eligibility": "not_evaluated",
+      "rows": [
+        {
+          "row_id": "revenue",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "43978000000",
+          "concept": "us-gaap:Revenues",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cost_of_revenue",
+          "statement": "income_statement",
+          "status": "unavailable",
+          "value_usd": null,
+          "concept": null,
+          "context_id": null,
+          "issue_codes": [
+            "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+            "MAPPING_STATEMENT_ROW_NOT_PRESENTED"
+          ]
+        },
+        {
+          "row_id": "gross_profit",
+          "statement": "income_statement",
+          "status": "unavailable",
+          "value_usd": null,
+          "concept": null,
+          "context_id": null,
+          "issue_codes": [
+            "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+            "MAPPING_STATEMENT_ROW_NOT_PRESENTED"
+          ]
+        },
+        {
+          "row_id": "operating_income",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "2799000000",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "income_before_tax",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "4125000000",
+          "concept": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "income_tax_expense",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "-5758000000",
+          "concept": "us-gaap:IncomeTaxExpenseBenefit",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "net_income",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "9856000000",
+          "concept": "us-gaap:NetIncomeLoss",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cash_and_equivalents",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "5893000000",
+          "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_current_receivables",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "3333000000",
+          "concept": "us-gaap:AccountsReceivableNetCurrent",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "inventory",
+          "statement": "balance_sheet",
+          "status": "unavailable",
+          "value_usd": null,
+          "concept": null,
+          "context_id": null,
+          "issue_codes": [
+            "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+            "MAPPING_STATEMENT_ROW_NOT_PRESENTED"
+          ]
+        },
+        {
+          "row_id": "current_assets",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "12245000000",
+          "concept": "us-gaap:AssetsCurrent",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "property_plant_and_equipment",
+          "statement": "balance_sheet",
+          "status": "unavailable",
+          "value_usd": null,
+          "concept": null,
+          "context_id": null,
+          "issue_codes": [
+            "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+            "MAPPING_STATEMENT_ROW_NOT_PRESENTED"
+          ]
+        },
+        {
+          "row_id": "total_assets",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "51244000000",
+          "concept": "us-gaap:Assets",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_current_payables",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "858000000",
+          "concept": "us-gaap:AccountsPayableCurrent",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "current_liabilities",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "11476000000",
+          "concept": "us-gaap:LiabilitiesCurrent",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "total_liabilities",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "28768000000",
+          "concept": "us-gaap:Liabilities",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "total_equity",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "21558000000",
+          "concept": "us-gaap:StockholdersEquity",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "liabilities_and_equity",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "51244000000",
+          "concept": "us-gaap:LiabilitiesAndStockholdersEquity",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_cash_flow",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "7137000000",
+          "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "investing_cash_flow",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "-3177000000",
+          "concept": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "financing_cash_flow",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "-2087000000",
+          "concept": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "effect_of_exchange_rates_on_cash",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "-267000000",
+          "concept": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "net_change_in_cash",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "1606000000",
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cash_flow_beginning_balance",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "7004000000",
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "context_id": "c-4",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cash_flow_ending_balance",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "8610000000",
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "context_id": "c-5",
+          "issue_codes": []
+        }
+      ],
+      "reconciliations": [
+        {
+          "check_id": "assets_liabilities_equity",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "permanent_equity_inclusion_0",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "reported_equity_subtotal_1",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "assets_reported_liabilities_and_equity",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "cash_categories_to_reported_change",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "reported_cash_change",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "cash_rollforward_with_fx",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "opening_cash_composition",
+          "status": "unresolved",
+          "difference": null,
+          "issue_codes": [
+            "STATEMENT_CASH_COMPOSITION_UNRESOLVED"
+          ]
+        },
+        {
+          "check_id": "closing_cash_composition",
+          "status": "unresolved",
+          "difference": null,
+          "issue_codes": [
+            "STATEMENT_CASH_COMPOSITION_UNRESOLVED"
+          ]
+        }
+      ],
+      "current_cash_proof": [
+        {
+          "policy_version": "source-primary-cash-relations-v2",
+          "status": "proved",
+          "issue_codes": [],
+          "physical_members": [
+            35,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "uber_fy2025",
+      "sample_group": "fixed",
+      "cold_execution_id": "95ae2a1f-c059-4938-af94-05f31bebd32f",
+      "cold_exit_code": 0,
+      "financial_implementation_commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "source_mode": "new_financial_store_live_acquisition",
+      "phases": [
+        {
+          "phase": "cold",
+          "execution_id": "95ae2a1f-c059-4938-af94-05f31bebd32f",
+          "exit_code": 0,
+          "stdout_sha256": "90034cc01c6a424e4d08169275e5569074197e7d8c30fe36fd2e26c360413751",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "217067dc1ffb3f43f2648e0981a0929e85e6cc4da752d438e24aa2c0edbd667c",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 1368.8693053741008,
+          "calls": {
+            "provider": 7,
+            "http_transport": 7,
+            "https_transport": 7,
+            "urlopen": 0,
+            "http_attempt": 7,
+            "parser": 2,
+            "primary_selection": 387,
+            "cash_proof": 1152,
+            "mapping": 117,
+            "projection": 5,
+            "release_membership": 2,
+            "retained_mapping": 0,
+            "admission": 1,
+            "release_verification": 1,
+            "publication": 1
+          },
+          "read_measurements": {},
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 5.9576441700337455,
+            "http_transport": 1.3179216270218603,
+            "https_transport": 1.317953918070998,
+            "urlopen": 0.0,
+            "http_attempt": 3.2019375420641154,
+            "parser": 125.73838847398292,
+            "primary_selection": 1069.1215104461298,
+            "cash_proof": 957.324088131194,
+            "mapping": 990.9453395742457,
+            "projection": 0.6464951259549707,
+            "release_membership": 510.16669206600636,
+            "retained_mapping": 0.0,
+            "admission": 266.0052183290245,
+            "release_verification": 918.743319627014,
+            "publication": 0.03723245899891481
+          }
+        },
+        {
+          "phase": "repeat",
+          "execution_id": "b7f12a6a-2a3b-4e9d-8567-f8a23d707e25",
+          "exit_code": 0,
+          "stdout_sha256": "90034cc01c6a424e4d08169275e5569074197e7d8c30fe36fd2e26c360413751",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "57ab2a4f2f12fa01e1babf2059770a7c0d6b3e7c5e9d9fd47eeb29d1f98f8f7a",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 853.3213438745588,
+          "calls": {
+            "provider": 0,
+            "http_transport": 0,
+            "https_transport": 0,
+            "urlopen": 0,
+            "http_attempt": 0,
+            "parser": 0,
+            "primary_selection": 302,
+            "cash_proof": 900,
+            "mapping": 92,
+            "projection": 5,
+            "release_membership": 2,
+            "retained_mapping": 0,
+            "admission": 1,
+            "release_verification": 1,
+            "publication": 1
+          },
+          "read_measurements": {},
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 0.0,
+            "http_transport": 0.0,
+            "https_transport": 0.0,
+            "urlopen": 0.0,
+            "http_attempt": 0.0,
+            "parser": 0.0,
+            "primary_selection": 760.0351087592426,
+            "cash_proof": 684.8564226427698,
+            "mapping": 713.3407565836678,
+            "projection": 0.48983012401731685,
+            "release_membership": 470.97911717300303,
+            "retained_mapping": 0.0,
+            "admission": 6.704600544995628,
+            "release_verification": 811.9993112029624,
+            "publication": 0.03581679204944521
+          }
+        },
+        {
+          "phase": "saved_read",
+          "execution_id": "4f6f40f8-9418-40b9-a2c1-8d98a447133d",
+          "exit_code": 0,
+          "stdout_sha256": "6aa6ce59920b3b455865568c981e9538a66f9d556f191b0a8c0857489754f055",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "c11310b4c60abc88e3fece1bcc86e6c9754ce301188ef3cdba5881e64398fbc6",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 5.881805207580328,
+          "calls": {
+            "provider": 0,
+            "http_transport": 0,
+            "https_transport": 0,
+            "urlopen": 0,
+            "http_attempt": 0,
+            "parser": 0,
+            "primary_selection": 0,
+            "cash_proof": 0,
+            "mapping": 0,
+            "projection": 0,
+            "release_membership": 0,
+            "retained_mapping": 0,
+            "admission": 0,
+            "release_verification": 0,
+            "publication": 0
+          },
+          "read_measurements": {
+            "pre_read_setup_seconds": 2.2800119589664973,
+            "read_method_seconds": 0.15864941600011662,
+            "payload_serialization_seconds": 0.022157291998155415,
+            "post_read_close_seconds": 0.0032663330202922225
+          },
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 0.0,
+            "http_transport": 0.0,
+            "https_transport": 0.0,
+            "urlopen": 0.0,
+            "http_attempt": 0.0,
+            "parser": 0.0,
+            "primary_selection": 0.0,
+            "cash_proof": 0.0,
+            "mapping": 0.0,
+            "projection": 0.0,
+            "release_membership": 0.0,
+            "retained_mapping": 0.0,
+            "admission": 0.0,
+            "release_verification": 0.0,
+            "publication": 0.0
+          }
+        },
+        {
+          "phase": "audit",
+          "execution_id": "8d5697d5-a46d-40cf-bea2-9d7833c190bc",
+          "exit_code": 0,
+          "stdout_sha256": "be047a19a89d7f51bc53b5cd58d991396884cf8afd7777c87356d48577a73b44",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "a7c83836388abe3ed054f5b21142c1d7b0cf95b4facff88733152ac0220cf78f",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 276.698724957183,
+          "calls": null,
+          "read_measurements": null,
+          "stage_seconds_inclusive_not_additive": null
+        }
+      ],
+      "statement_id": "a3fec4fd8879b1f22cdb0c3f53b29dc617fb429dcf68467fe5aa071188f74ac6",
+      "manifest_digest": "2a1c26461e2da233285d0ee7ee726931e9c1dc4feb77932eb267cd9d2712f63e",
+      "quality_status": "provisional",
+      "valuation_eligibility": "not_evaluated",
+      "rows": [
+        {
+          "row_id": "revenue",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "52017000000",
+          "concept": "us-gaap:Revenues",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cost_of_revenue",
+          "statement": "income_statement",
+          "status": "unavailable",
+          "value_usd": null,
+          "concept": null,
+          "context_id": null,
+          "issue_codes": [
+            "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+            "MAPPING_STATEMENT_ROW_NOT_PRESENTED"
+          ]
+        },
+        {
+          "row_id": "gross_profit",
+          "statement": "income_statement",
+          "status": "unavailable",
+          "value_usd": null,
+          "concept": null,
+          "context_id": null,
+          "issue_codes": [
+            "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+            "MAPPING_STATEMENT_ROW_NOT_PRESENTED"
+          ]
+        },
+        {
+          "row_id": "operating_income",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "5565000000",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "income_before_tax",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "5800000000",
+          "concept": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "income_tax_expense",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "-4346000000",
+          "concept": "us-gaap:IncomeTaxExpenseBenefit",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "net_income",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "10053000000",
+          "concept": "us-gaap:NetIncomeLoss",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cash_and_equivalents",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "7105000000",
+          "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_current_receivables",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "3827000000",
+          "concept": "us-gaap:AccountsReceivableNetCurrent",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "inventory",
+          "statement": "balance_sheet",
+          "status": "unavailable",
+          "value_usd": null,
+          "concept": null,
+          "context_id": null,
+          "issue_codes": [
+            "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+            "MAPPING_STATEMENT_ROW_NOT_PRESENTED"
+          ]
+        },
+        {
+          "row_id": "current_assets",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "13993000000",
+          "concept": "us-gaap:AssetsCurrent",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "property_plant_and_equipment",
+          "statement": "balance_sheet",
+          "status": "unavailable",
+          "value_usd": null,
+          "concept": null,
+          "context_id": null,
+          "issue_codes": [
+            "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+            "MAPPING_STATEMENT_ROW_NOT_PRESENTED"
+          ]
+        },
+        {
+          "row_id": "total_assets",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "61802000000",
+          "concept": "us-gaap:Assets",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_current_payables",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "1013000000",
+          "concept": "us-gaap:AccountsPayableCurrent",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "current_liabilities",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "12320000000",
+          "concept": "us-gaap:LiabilitiesCurrent",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "total_liabilities",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "33719000000",
+          "concept": "us-gaap:Liabilities",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "total_equity",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "27041000000",
+          "concept": "us-gaap:StockholdersEquity",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "liabilities_and_equity",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "61802000000",
+          "concept": "us-gaap:LiabilitiesAndStockholdersEquity",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_cash_flow",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "10099000000",
+          "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "investing_cash_flow",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "-3564000000",
+          "concept": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "financing_cash_flow",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "-5713000000",
+          "concept": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "effect_of_exchange_rates_on_cash",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "215000000",
+          "concept": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "net_change_in_cash",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "1037000000",
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cash_flow_beginning_balance",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "8610000000",
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "context_id": "c-4",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cash_flow_ending_balance",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "9647000000",
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "context_id": "c-5",
+          "issue_codes": []
+        }
+      ],
+      "reconciliations": [
+        {
+          "check_id": "assets_liabilities_equity",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "permanent_equity_inclusion_0",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "reported_equity_subtotal_1",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "assets_reported_liabilities_and_equity",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "cash_categories_to_reported_change",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "reported_cash_change",
+          "status": "unresolved",
+          "difference": null,
+          "issue_codes": [
+            "STATEMENT_CASH_DISPOSAL_SCOPE_CONFLICT"
+          ]
+        },
+        {
+          "check_id": "cash_rollforward_with_fx",
+          "status": "unresolved",
+          "difference": null,
+          "issue_codes": [
+            "STATEMENT_CASH_RELATION_INPUT_UNAVAILABLE"
+          ]
+        },
+        {
+          "check_id": "opening_cash_composition",
+          "status": "unresolved",
+          "difference": null,
+          "issue_codes": [
+            "STATEMENT_CASH_COMPOSITION_UNRESOLVED"
+          ]
+        },
+        {
+          "check_id": "closing_cash_composition",
+          "status": "unresolved",
+          "difference": null,
+          "issue_codes": [
+            "STATEMENT_CASH_COMPOSITION_UNRESOLVED"
+          ]
+        }
+      ],
+      "current_cash_proof": [
+        {
+          "policy_version": "source-primary-cash-relations-v2",
+          "status": "proved",
+          "issue_codes": [],
+          "physical_members": [
+            36,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "uber_fy2023",
+      "sample_group": "fixed",
+      "cold_execution_id": "d750a130-50ee-42e8-a5d3-ede4024e39a1",
+      "cold_exit_code": 2,
+      "financial_implementation_commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "source_mode": "new_financial_store_live_acquisition",
+      "phases": [
+        {
+          "phase": "cold",
+          "execution_id": "d750a130-50ee-42e8-a5d3-ede4024e39a1",
+          "exit_code": 2,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "cde38c9c6cab61fa190550bbff56033abec8cc5e25a94c092929a62e4d83a326",
+          "receipt_sha256": "537aa4cfb5ae5c29695680c565ff8641e8f1bf168d4ac8839775a4229edbdece",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 122.66910050064325,
+          "calls": {
+            "provider": 6,
+            "http_transport": 6,
+            "https_transport": 6,
+            "urlopen": 0,
+            "http_attempt": 6,
+            "parser": 2,
+            "primary_selection": 0,
+            "cash_proof": 0,
+            "mapping": 0,
+            "projection": 0,
+            "release_membership": 0,
+            "retained_mapping": 0,
+            "admission": 0,
+            "release_verification": 0,
+            "publication": 0
+          },
+          "read_measurements": {},
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 5.144801379879937,
+            "http_transport": 1.1782276259618811,
+            "https_transport": 1.178240708017256,
+            "urlopen": 0.0,
+            "http_attempt": 2.722996751021128,
+            "parser": 90.52508050005417,
+            "primary_selection": 0.0,
+            "cash_proof": 0.0,
+            "mapping": 0.0,
+            "projection": 0.0,
+            "release_membership": 0.0,
+            "retained_mapping": 0.0,
+            "admission": 0.0,
+            "release_verification": 0.0,
+            "publication": 0.0
+          }
+        }
+      ],
+      "cash_membership": "not_run",
+      "independent_amount_comparison": "not_run",
+      "source_stage_reason": "PARSER_VALIDATION_BLOCKED / applicable DQC.US.0099.9533",
+      "publication": "not_run"
+    },
+    {
+      "case_id": "apple_fy2024",
+      "sample_group": "fixed",
+      "cold_execution_id": "06ece9e7-5ddd-4f6e-9c81-735fce70ec8d",
+      "cold_exit_code": 0,
+      "financial_implementation_commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "source_mode": "new_financial_store_live_acquisition",
+      "phases": [
+        {
+          "phase": "cold",
+          "execution_id": "06ece9e7-5ddd-4f6e-9c81-735fce70ec8d",
+          "exit_code": 0,
+          "stdout_sha256": "cd899117efa6fde7df45a7ed9b4edc34547853a8a33311d260c240b35314e329",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "f55e9cbc26538eaad47e1ac8374468953794fd539fa3735eb80c1044ac227cd3",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 969.8717270419002,
+          "calls": {
+            "provider": 7,
+            "http_transport": 7,
+            "https_transport": 7,
+            "urlopen": 0,
+            "http_attempt": 7,
+            "parser": 2,
+            "primary_selection": 405,
+            "cash_proof": 1206,
+            "mapping": 123,
+            "projection": 5,
+            "release_membership": 2,
+            "retained_mapping": 0,
+            "admission": 1,
+            "release_verification": 1,
+            "publication": 1
+          },
+          "read_measurements": {},
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 5.099000420013908,
+            "http_transport": 1.4204200419480912,
+            "https_transport": 1.4204450019751675,
+            "urlopen": 0.0,
+            "http_attempt": 2.7325711679877713,
+            "parser": 132.91838243603706,
+            "primary_selection": 688.7618025533156,
+            "cash_proof": 623.5354602371226,
+            "mapping": 648.8836910436512,
+            "projection": 0.4378869589418173,
+            "release_membership": 317.08968818798894,
+            "retained_mapping": 0.0,
+            "admission": 197.8099557129899,
+            "release_verification": 582.1614127240027,
+            "publication": 0.07206791697535664
+          }
+        },
+        {
+          "phase": "repeat",
+          "execution_id": "d7ef289f-050d-4c15-a7be-f9c063a31cf1",
+          "exit_code": 0,
+          "stdout_sha256": "cd899117efa6fde7df45a7ed9b4edc34547853a8a33311d260c240b35314e329",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "d0d6174020c800d508beb1d7495562b098dfa3455731ce87f345445de3aae1bf",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 522.2266641668975,
+          "calls": {
+            "provider": 0,
+            "http_transport": 0,
+            "https_transport": 0,
+            "urlopen": 0,
+            "http_attempt": 0,
+            "parser": 0,
+            "primary_selection": 320,
+            "cash_proof": 954,
+            "mapping": 98,
+            "projection": 5,
+            "release_membership": 2,
+            "retained_mapping": 0,
+            "admission": 1,
+            "release_verification": 1,
+            "publication": 1
+          },
+          "read_measurements": {},
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 0.0,
+            "http_transport": 0.0,
+            "https_transport": 0.0,
+            "urlopen": 0.0,
+            "http_attempt": 0.0,
+            "parser": 0.0,
+            "primary_selection": 446.78302191745024,
+            "cash_proof": 402.98288624174893,
+            "mapping": 422.9648916090373,
+            "projection": 0.3739713749382645,
+            "release_membership": 255.29370495100738,
+            "retained_mapping": 0.0,
+            "admission": 5.307904919027351,
+            "release_verification": 482.7327140959678,
+            "publication": 0.033571292005945
+          }
+        },
+        {
+          "phase": "saved_read",
+          "execution_id": "053e72ff-2468-4b4e-bf7b-5af02f83b279",
+          "exit_code": 0,
+          "stdout_sha256": "c62e93f499f42f5512e2fc6315f5d0271d12952ad7ad3f844e6ebd0241d0a779",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "307f2f93b233eb79b99f5aff0f061575dc13372d1adcfc7711d00b9022621fa9",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 4.888412874191999,
+          "calls": {
+            "provider": 0,
+            "http_transport": 0,
+            "https_transport": 0,
+            "urlopen": 0,
+            "http_attempt": 0,
+            "parser": 0,
+            "primary_selection": 0,
+            "cash_proof": 0,
+            "mapping": 0,
+            "projection": 0,
+            "release_membership": 0,
+            "retained_mapping": 0,
+            "admission": 0,
+            "release_verification": 0,
+            "publication": 0
+          },
+          "read_measurements": {
+            "pre_read_setup_seconds": 1.9363572919974104,
+            "read_method_seconds": 0.07316083298064768,
+            "payload_serialization_seconds": 0.012519415991846472,
+            "post_read_close_seconds": 0.002539624983910471
+          },
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 0.0,
+            "http_transport": 0.0,
+            "https_transport": 0.0,
+            "urlopen": 0.0,
+            "http_attempt": 0.0,
+            "parser": 0.0,
+            "primary_selection": 0.0,
+            "cash_proof": 0.0,
+            "mapping": 0.0,
+            "projection": 0.0,
+            "release_membership": 0.0,
+            "retained_mapping": 0.0,
+            "admission": 0.0,
+            "release_verification": 0.0,
+            "publication": 0.0
+          }
+        },
+        {
+          "phase": "audit",
+          "execution_id": "e0b58625-5c10-4010-97dc-b19c4b11a15a",
+          "exit_code": 0,
+          "stdout_sha256": "cface61ed0567c4fb65d4e1acc7fda3472db5e5ea3ed081748f691a55e8da6cd",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "2aa0ebe9e23ab6dd62b7a33ec8b9be62268de0c83477cdb44a8b1fd55742f96f",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 110.13431112468243,
+          "calls": null,
+          "read_measurements": null,
+          "stage_seconds_inclusive_not_additive": null
+        }
+      ],
+      "statement_id": "175c9b12b8c5fc4b09b523b1093c0570cd654e71d7ea8c9ab4871c614ed36a51",
+      "manifest_digest": "347ecfb000633eaf4d6d462d5bc1ce8b401db52ed328dca025ef7f01779d6766",
+      "quality_status": "provisional",
+      "valuation_eligibility": "not_evaluated",
+      "rows": [
+        {
+          "row_id": "revenue",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "391035000000",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cost_of_revenue",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "210352000000",
+          "concept": "us-gaap:CostOfGoodsAndServicesSold",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "gross_profit",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "180683000000",
+          "concept": "us-gaap:GrossProfit",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_income",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "123216000000",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "income_before_tax",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "123485000000",
+          "concept": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "income_tax_expense",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "29749000000",
+          "concept": "us-gaap:IncomeTaxExpenseBenefit",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "net_income",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "93736000000",
+          "concept": "us-gaap:NetIncomeLoss",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cash_and_equivalents",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "29943000000",
+          "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "c-21",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_current_receivables",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "33410000000",
+          "concept": "us-gaap:AccountsReceivableNetCurrent",
+          "context_id": "c-21",
+          "issue_codes": []
+        },
+        {
+          "row_id": "inventory",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "7286000000",
+          "concept": "us-gaap:InventoryNet",
+          "context_id": "c-21",
+          "issue_codes": []
+        },
+        {
+          "row_id": "current_assets",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "152987000000",
+          "concept": "us-gaap:AssetsCurrent",
+          "context_id": "c-21",
+          "issue_codes": []
+        },
+        {
+          "row_id": "property_plant_and_equipment",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "45680000000",
+          "concept": "us-gaap:PropertyPlantAndEquipmentNet",
+          "context_id": "c-21",
+          "issue_codes": []
+        },
+        {
+          "row_id": "total_assets",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "364980000000",
+          "concept": "us-gaap:Assets",
+          "context_id": "c-21",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_current_payables",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "68960000000",
+          "concept": "us-gaap:AccountsPayableCurrent",
+          "context_id": "c-21",
+          "issue_codes": []
+        },
+        {
+          "row_id": "current_liabilities",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "176392000000",
+          "concept": "us-gaap:LiabilitiesCurrent",
+          "context_id": "c-21",
+          "issue_codes": []
+        },
+        {
+          "row_id": "total_liabilities",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "308030000000",
+          "concept": "us-gaap:Liabilities",
+          "context_id": "c-21",
+          "issue_codes": []
+        },
+        {
+          "row_id": "total_equity",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "56950000000",
+          "concept": "us-gaap:StockholdersEquity",
+          "context_id": "c-21",
+          "issue_codes": []
+        },
+        {
+          "row_id": "liabilities_and_equity",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "364980000000",
+          "concept": "us-gaap:LiabilitiesAndStockholdersEquity",
+          "context_id": "c-21",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_cash_flow",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "118254000000",
+          "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "investing_cash_flow",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "2935000000",
+          "concept": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "financing_cash_flow",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "-121983000000",
+          "concept": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "effect_of_exchange_rates_on_cash",
+          "statement": "cash_flow",
+          "status": "unavailable",
+          "value_usd": null,
+          "concept": null,
+          "context_id": null,
+          "issue_codes": [
+            "MAPPING_STATEMENT_ROW_NOT_PRESENTED"
+          ]
+        },
+        {
+          "row_id": "net_change_in_cash",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "-794000000",
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cash_flow_beginning_balance",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "30737000000",
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "context_id": "c-22",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cash_flow_ending_balance",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "29943000000",
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "context_id": "c-21",
+          "issue_codes": []
+        }
+      ],
+      "reconciliations": [
+        {
+          "check_id": "assets_liabilities_equity",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "assets_reported_liabilities_and_equity",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "cash_categories_to_reported_change",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "reported_cash_change",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "cash_rollforward_with_fx",
+          "status": "unresolved",
+          "difference": null,
+          "issue_codes": [
+            "STATEMENT_CASH_RELATION_INPUT_UNAVAILABLE"
+          ]
+        },
+        {
+          "check_id": "opening_cash_composition",
+          "status": "unresolved",
+          "difference": null,
+          "issue_codes": [
+            "STATEMENT_CASH_COMPOSITION_UNRESOLVED"
+          ]
+        },
+        {
+          "check_id": "closing_cash_composition",
+          "status": "unresolved",
+          "difference": null,
+          "issue_codes": [
+            "STATEMENT_CASH_COMPOSITION_UNRESOLVED"
+          ]
+        }
+      ],
+      "current_cash_proof": [
+        {
+          "policy_version": "source-primary-cash-relations-v1",
+          "status": "proved",
+          "issue_codes": [],
+          "physical_members": []
+        }
+      ]
+    },
+    {
+      "case_id": "microsoft_fy2024",
+      "sample_group": "fixed",
+      "cold_execution_id": "020b6c50-38e9-4b94-ab15-f971646a7528",
+      "cold_exit_code": 0,
+      "financial_implementation_commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "source_mode": "new_financial_store_live_acquisition",
+      "phases": [
+        {
+          "phase": "cold",
+          "execution_id": "020b6c50-38e9-4b94-ab15-f971646a7528",
+          "exit_code": 0,
+          "stdout_sha256": "6794b07ad9a87716b71ba2ba2326adc8b64655988594127dd98893839eb30e09",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "815db7f9ea4714d4af96c2cfafaa7e12f6e490547c9e72bd69f5bd020f1a570a",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 1528.873924832791,
+          "calls": {
+            "provider": 7,
+            "http_transport": 7,
+            "https_transport": 7,
+            "urlopen": 0,
+            "http_attempt": 7,
+            "parser": 2,
+            "primary_selection": 411,
+            "cash_proof": 1224,
+            "mapping": 125,
+            "projection": 5,
+            "release_membership": 2,
+            "retained_mapping": 0,
+            "admission": 1,
+            "release_verification": 1,
+            "publication": 1
+          },
+          "read_measurements": {},
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 7.256629460083786,
+            "http_transport": 1.4704297519638203,
+            "https_transport": 1.4705003350391053,
+            "urlopen": 0.0,
+            "http_attempt": 3.642593208933249,
+            "parser": 80.27397582697449,
+            "primary_selection": 1266.563595725689,
+            "cash_proof": 1150.991027935699,
+            "mapping": 1182.531101780769,
+            "projection": 0.2927197919925675,
+            "release_membership": 582.7938306399737,
+            "retained_mapping": 0.0,
+            "admission": 305.80483834905317,
+            "release_verification": 1076.1116754069808,
+            "publication": 0.043679374968633056
+          }
+        },
+        {
+          "phase": "repeat",
+          "execution_id": "6d7ffb06-f84a-41b5-9fcc-24a36c68f97e",
+          "exit_code": 0,
+          "stdout_sha256": "6794b07ad9a87716b71ba2ba2326adc8b64655988594127dd98893839eb30e09",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "ad45207184462479848248aa7f9c236ae746534a8c8c3da6f89b2f09b70e121d",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 1130.5209360010922,
+          "calls": {
+            "provider": 0,
+            "http_transport": 0,
+            "https_transport": 0,
+            "urlopen": 0,
+            "http_attempt": 0,
+            "parser": 0,
+            "primary_selection": 326,
+            "cash_proof": 972,
+            "mapping": 100,
+            "projection": 5,
+            "release_membership": 2,
+            "retained_mapping": 0,
+            "admission": 1,
+            "release_verification": 1,
+            "publication": 1
+          },
+          "read_measurements": {},
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 0.0,
+            "http_transport": 0.0,
+            "https_transport": 0.0,
+            "urlopen": 0.0,
+            "http_attempt": 0.0,
+            "parser": 0.0,
+            "primary_selection": 1013.1238860394806,
+            "cash_proof": 921.057863636699,
+            "mapping": 953.3280098100659,
+            "projection": 0.22245029208716005,
+            "release_membership": 575.4038778469549,
+            "retained_mapping": 0.0,
+            "admission": 9.19413712900132,
+            "release_verification": 1077.5792018270004,
+            "publication": 0.03529033297672868
+          }
+        },
+        {
+          "phase": "saved_read",
+          "execution_id": "efe09298-08eb-4957-8f82-a169a9e2d558",
+          "exit_code": 0,
+          "stdout_sha256": "da7c662caba71f15bb85bf6a003be8c3ae802cd2120887fce1bcecc21eda3bb5",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "6426a3d0d3c350c0ea25280a71368dd40cae46f1ae9ddaa2904390ffb4d69417",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 5.733848875388503,
+          "calls": {
+            "provider": 0,
+            "http_transport": 0,
+            "https_transport": 0,
+            "urlopen": 0,
+            "http_attempt": 0,
+            "parser": 0,
+            "primary_selection": 0,
+            "cash_proof": 0,
+            "mapping": 0,
+            "projection": 0,
+            "release_membership": 0,
+            "retained_mapping": 0,
+            "admission": 0,
+            "release_verification": 0,
+            "publication": 0
+          },
+          "read_measurements": {
+            "pre_read_setup_seconds": 2.58824304305017,
+            "read_method_seconds": 0.0862586249713786,
+            "payload_serialization_seconds": 0.013212916033808142,
+            "post_read_close_seconds": 0.0035982500412501395
+          },
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 0.0,
+            "http_transport": 0.0,
+            "https_transport": 0.0,
+            "urlopen": 0.0,
+            "http_attempt": 0.0,
+            "parser": 0.0,
+            "primary_selection": 0.0,
+            "cash_proof": 0.0,
+            "mapping": 0.0,
+            "projection": 0.0,
+            "release_membership": 0.0,
+            "retained_mapping": 0.0,
+            "admission": 0.0,
+            "release_verification": 0.0,
+            "publication": 0.0
+          }
+        },
+        {
+          "phase": "audit",
+          "execution_id": "4ea65b31-ffda-4c96-960d-f9bdd8dbd2ad",
+          "exit_code": 0,
+          "stdout_sha256": "a2f2628da9e71cbb5678def97e63342c45a305d67545e4164fe029c52aba0b24",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "09a126686ea06723d73f12ac1a1eec989c3da2bc313ebca5989dbff738f291ee",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 309.08443120867014,
+          "calls": null,
+          "read_measurements": null,
+          "stage_seconds_inclusive_not_additive": null
+        }
+      ],
+      "statement_id": "5f6c6905270a6c3145f22d34a3d7ec9240af04c545246c65646afa17e6b275d4",
+      "manifest_digest": "7b2adcf1c91d9ad65c01eba7f167615da3d98e44711d2ef4f8b6d7c7e0453ffb",
+      "quality_status": "provisional",
+      "valuation_eligibility": "not_evaluated",
+      "rows": [
+        {
+          "row_id": "revenue",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "245122000000",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cost_of_revenue",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "74114000000",
+          "concept": "us-gaap:CostOfGoodsAndServicesSold",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "issue_codes": []
+        },
+        {
+          "row_id": "gross_profit",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "171008000000",
+          "concept": "us-gaap:GrossProfit",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_income",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "109433000000",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "issue_codes": []
+        },
+        {
+          "row_id": "income_before_tax",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "107787000000",
+          "concept": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "issue_codes": []
+        },
+        {
+          "row_id": "income_tax_expense",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "19651000000",
+          "concept": "us-gaap:IncomeTaxExpenseBenefit",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "issue_codes": []
+        },
+        {
+          "row_id": "net_income",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "88136000000",
+          "concept": "us-gaap:NetIncomeLoss",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cash_and_equivalents",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "18315000000",
+          "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_current_receivables",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "56924000000",
+          "concept": "us-gaap:AccountsReceivableNetCurrent",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "issue_codes": []
+        },
+        {
+          "row_id": "inventory",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "1246000000",
+          "concept": "us-gaap:InventoryNet",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "issue_codes": []
+        },
+        {
+          "row_id": "current_assets",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "159734000000",
+          "concept": "us-gaap:AssetsCurrent",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "issue_codes": []
+        },
+        {
+          "row_id": "property_plant_and_equipment",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "135591000000",
+          "concept": "us-gaap:PropertyPlantAndEquipmentNet",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "issue_codes": []
+        },
+        {
+          "row_id": "total_assets",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "512163000000",
+          "concept": "us-gaap:Assets",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_current_payables",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "21996000000",
+          "concept": "us-gaap:AccountsPayableCurrent",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "issue_codes": []
+        },
+        {
+          "row_id": "current_liabilities",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "125286000000",
+          "concept": "us-gaap:LiabilitiesCurrent",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "issue_codes": []
+        },
+        {
+          "row_id": "total_liabilities",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "243686000000",
+          "concept": "us-gaap:Liabilities",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "issue_codes": []
+        },
+        {
+          "row_id": "total_equity",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "268477000000",
+          "concept": "us-gaap:StockholdersEquity",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "issue_codes": []
+        },
+        {
+          "row_id": "liabilities_and_equity",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "512163000000",
+          "concept": "us-gaap:LiabilitiesAndStockholdersEquity",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_cash_flow",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "118548000000",
+          "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "issue_codes": []
+        },
+        {
+          "row_id": "investing_cash_flow",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "-96970000000",
+          "concept": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "issue_codes": []
+        },
+        {
+          "row_id": "financing_cash_flow",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "-37757000000",
+          "concept": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "issue_codes": []
+        },
+        {
+          "row_id": "effect_of_exchange_rates_on_cash",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "-210000000",
+          "concept": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "issue_codes": []
+        },
+        {
+          "row_id": "net_change_in_cash",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "-16389000000",
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cash_flow_beginning_balance",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "34704000000",
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cash_flow_ending_balance",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "18315000000",
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+          "issue_codes": []
+        }
+      ],
+      "reconciliations": [
+        {
+          "check_id": "assets_liabilities_equity",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "assets_reported_liabilities_and_equity",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "cash_categories_to_reported_change",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "reported_cash_change",
+          "status": "unresolved",
+          "difference": null,
+          "issue_codes": [
+            "STATEMENT_CASH_DISPOSAL_SCOPE_CONFLICT"
+          ]
+        },
+        {
+          "check_id": "cash_rollforward_with_fx",
+          "status": "unresolved",
+          "difference": null,
+          "issue_codes": [
+            "STATEMENT_CASH_RELATION_INPUT_UNAVAILABLE"
+          ]
+        },
+        {
+          "check_id": "opening_cash_composition",
+          "status": "unresolved",
+          "difference": null,
+          "issue_codes": [
+            "STATEMENT_CASH_COMPOSITION_UNRESOLVED"
+          ]
+        },
+        {
+          "check_id": "closing_cash_composition",
+          "status": "unresolved",
+          "difference": null,
+          "issue_codes": [
+            "STATEMENT_CASH_COMPOSITION_UNRESOLVED"
+          ]
+        }
+      ],
+      "current_cash_proof": [
+        {
+          "policy_version": "source-primary-cash-relations-v1",
+          "status": "proved",
+          "issue_codes": [],
+          "physical_members": []
+        }
+      ]
+    },
+    {
+      "case_id": "tesla_fy2023",
+      "sample_group": "fixed",
+      "cold_execution_id": "42ce91ca-f174-4b6c-ad86-6a4b734cc026",
+      "cold_exit_code": 0,
+      "financial_implementation_commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "source_mode": "new_financial_store_live_acquisition",
+      "phases": [
+        {
+          "phase": "cold",
+          "execution_id": "42ce91ca-f174-4b6c-ad86-6a4b734cc026",
+          "exit_code": 0,
+          "stdout_sha256": "ec191a0bbcc1982de1a5e04bb4ae6f476980317d1066d7bba48ea6583f7562db",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "04ba4d4f5f908f9d80ee28a24dac946c4fad5aca77aba4d09eada3ec78cc5542",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 854.3051327504218,
+          "calls": {
+            "provider": 7,
+            "http_transport": 7,
+            "https_transport": 7,
+            "urlopen": 0,
+            "http_attempt": 7,
+            "parser": 2,
+            "primary_selection": 411,
+            "cash_proof": 1224,
+            "mapping": 125,
+            "projection": 5,
+            "release_membership": 2,
+            "retained_mapping": 0,
+            "admission": 1,
+            "release_verification": 1,
+            "publication": 1
+          },
+          "read_measurements": {},
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 4.440504000987858,
+            "http_transport": 1.239292626909446,
+            "https_transport": 1.2393229160807095,
+            "urlopen": 0.0,
+            "http_attempt": 2.4363192120799795,
+            "parser": 81.07470999605721,
+            "primary_selection": 657.6767004124122,
+            "cash_proof": 593.0359148964635,
+            "mapping": 616.0070506172488,
+            "projection": 0.2883374580414966,
+            "release_membership": 299.1313720920007,
+            "retained_mapping": 0.0,
+            "admission": 169.83637853700202,
+            "release_verification": 558.4450648369966,
+            "publication": 0.054647708020638674
+          }
+        },
+        {
+          "phase": "repeat",
+          "execution_id": "65f4b340-7207-4a3e-bd1f-156f19ad8ce4",
+          "exit_code": 0,
+          "stdout_sha256": "ec191a0bbcc1982de1a5e04bb4ae6f476980317d1066d7bba48ea6583f7562db",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "e1f8f0f1814ba2473295b9758b8fca4bb8415c122857db06ab710a330a7bef34",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 586.3447252493352,
+          "calls": {
+            "provider": 0,
+            "http_transport": 0,
+            "https_transport": 0,
+            "urlopen": 0,
+            "http_attempt": 0,
+            "parser": 0,
+            "primary_selection": 326,
+            "cash_proof": 972,
+            "mapping": 100,
+            "projection": 5,
+            "release_membership": 2,
+            "retained_mapping": 0,
+            "admission": 1,
+            "release_verification": 1,
+            "publication": 1
+          },
+          "read_measurements": {},
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 0.0,
+            "http_transport": 0.0,
+            "https_transport": 0.0,
+            "urlopen": 0.0,
+            "http_attempt": 0.0,
+            "parser": 0.0,
+            "primary_selection": 520.5330322408699,
+            "cash_proof": 471.64851079299115,
+            "mapping": 490.2942282270524,
+            "projection": 0.2766865009907633,
+            "release_membership": 297.871290843992,
+            "retained_mapping": 0.0,
+            "admission": 4.503771169052925,
+            "release_verification": 555.9493819609634,
+            "publication": 0.043493666977155954
+          }
+        },
+        {
+          "phase": "saved_read",
+          "execution_id": "5f43a41a-0165-4dc7-87c8-618da22c33b6",
+          "exit_code": 0,
+          "stdout_sha256": "4a0112d91937a106ef288c42c87b6d5bf6cec9ab7a9fc5ef025eaf83390ba9b1",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "6e1ba195588fed39dc2d1b16748e6abba2873bac4acfa8a1569e933d9f17ea7d",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 5.357807708904147,
+          "calls": {
+            "provider": 0,
+            "http_transport": 0,
+            "https_transport": 0,
+            "urlopen": 0,
+            "http_attempt": 0,
+            "parser": 0,
+            "primary_selection": 0,
+            "cash_proof": 0,
+            "mapping": 0,
+            "projection": 0,
+            "release_membership": 0,
+            "retained_mapping": 0,
+            "admission": 0,
+            "release_verification": 0,
+            "publication": 0
+          },
+          "read_measurements": {
+            "pre_read_setup_seconds": 2.1510292509919964,
+            "read_method_seconds": 0.08859370899153873,
+            "payload_serialization_seconds": 0.015156875015236437,
+            "post_read_close_seconds": 0.0033720830106176436
+          },
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 0.0,
+            "http_transport": 0.0,
+            "https_transport": 0.0,
+            "urlopen": 0.0,
+            "http_attempt": 0.0,
+            "parser": 0.0,
+            "primary_selection": 0.0,
+            "cash_proof": 0.0,
+            "mapping": 0.0,
+            "projection": 0.0,
+            "release_membership": 0.0,
+            "retained_mapping": 0.0,
+            "admission": 0.0,
+            "release_verification": 0.0,
+            "publication": 0.0
+          }
+        },
+        {
+          "phase": "audit",
+          "execution_id": "ec006549-9685-4aea-acc6-27112371b645",
+          "exit_code": 0,
+          "stdout_sha256": "77f796fee881595797138b91f75df0076d42bfa9e639eee8565f9a84d374a291",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "5e64b9db76778902900f90ade1061264215ec8357844ae5bb567deb8085898a3",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 165.23093816637993,
+          "calls": null,
+          "read_measurements": null,
+          "stage_seconds_inclusive_not_additive": null
+        }
+      ],
+      "statement_id": "6097ede1c62046a9728a294abfb5a5e686d8ce6717f6f3d3aee75c234560c17f",
+      "manifest_digest": "d059f25dd320189dc9abf14beb69247fcc900230171339c733ac685daefee041",
+      "quality_status": "verified",
+      "valuation_eligibility": "not_evaluated",
+      "rows": [
+        {
+          "row_id": "revenue",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "96773000000",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cost_of_revenue",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "79113000000",
+          "concept": "us-gaap:CostOfRevenue",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "gross_profit",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "17660000000",
+          "concept": "us-gaap:GrossProfit",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_income",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "8891000000",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "income_before_tax",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "9973000000",
+          "concept": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "income_tax_expense",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "-5001000000",
+          "concept": "us-gaap:IncomeTaxExpenseBenefit",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "net_income",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "14997000000",
+          "concept": "us-gaap:NetIncomeLoss",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cash_and_equivalents",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "16398000000",
+          "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_current_receivables",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "3508000000",
+          "concept": "us-gaap:AccountsReceivableNetCurrent",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "inventory",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "13626000000",
+          "concept": "us-gaap:InventoryNet",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "current_assets",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "49616000000",
+          "concept": "us-gaap:AssetsCurrent",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "property_plant_and_equipment",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "29725000000",
+          "concept": "us-gaap:PropertyPlantAndEquipmentNet",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "total_assets",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "106618000000",
+          "concept": "us-gaap:Assets",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_current_payables",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "14431000000",
+          "concept": "us-gaap:AccountsPayableCurrent",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "current_liabilities",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "28748000000",
+          "concept": "us-gaap:LiabilitiesCurrent",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "total_liabilities",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "43009000000",
+          "concept": "us-gaap:Liabilities",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "total_equity",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "62634000000",
+          "concept": "us-gaap:StockholdersEquity",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "liabilities_and_equity",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "106618000000",
+          "concept": "us-gaap:LiabilitiesAndStockholdersEquity",
+          "context_id": "c-5",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_cash_flow",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "13256000000",
+          "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "investing_cash_flow",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "-15584000000",
+          "concept": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "financing_cash_flow",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "2589000000",
+          "concept": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "effect_of_exchange_rates_on_cash",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "4000000",
+          "concept": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "net_change_in_cash",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "265000000",
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cash_flow_beginning_balance",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "16924000000",
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "context_id": "c-6",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cash_flow_ending_balance",
+          "statement": "cash_flow",
+          "status": "reported",
+          "value_usd": "17189000000",
+          "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "context_id": "c-5",
+          "issue_codes": []
+        }
+      ],
+      "reconciliations": [
+        {
+          "check_id": "assets_liabilities_equity",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "reported_equity_subtotal_0",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "reported_equity_subtotal_1",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "assets_reported_liabilities_and_equity",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "cash_categories_to_reported_change",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "reported_cash_change",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "cash_rollforward_with_fx",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "opening_cash_composition",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "closing_cash_composition",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        }
+      ],
+      "current_cash_proof": [
+        {
+          "policy_version": "source-primary-cash-relations-v1",
+          "status": "proved",
+          "issue_codes": [],
+          "physical_members": []
+        }
+      ]
+    },
+    {
+      "case_id": "lyft_fy2024",
+      "sample_group": "additional",
+      "cold_execution_id": "e6b25562-5dfa-4fbe-90b3-07b45aadda8d",
+      "cold_exit_code": 2,
+      "financial_implementation_commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "source_mode": "new_financial_store_live_acquisition",
+      "phases": [
+        {
+          "phase": "cold",
+          "execution_id": "e6b25562-5dfa-4fbe-90b3-07b45aadda8d",
+          "exit_code": 2,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "cde38c9c6cab61fa190550bbff56033abec8cc5e25a94c092929a62e4d83a326",
+          "receipt_sha256": "bd302b4f24c37dd84a801daff6cde46e25df4dcfd792ab91d5cf444d1c349bc3",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 157.55526637472212,
+          "calls": {
+            "provider": 5,
+            "http_transport": 6,
+            "https_transport": 6,
+            "urlopen": 0,
+            "http_attempt": 6,
+            "parser": 2,
+            "primary_selection": 0,
+            "cash_proof": 0,
+            "mapping": 0,
+            "projection": 0,
+            "release_membership": 0,
+            "retained_mapping": 0,
+            "admission": 0,
+            "release_verification": 0,
+            "publication": 0
+          },
+          "read_measurements": {},
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 15.942791049019434,
+            "http_transport": 1.2749678750988096,
+            "https_transport": 1.2750216660788283,
+            "urlopen": 0.0,
+            "http_attempt": 12.818426587968133,
+            "parser": 105.41679054795532,
+            "primary_selection": 0.0,
+            "cash_proof": 0.0,
+            "mapping": 0.0,
+            "projection": 0.0,
+            "release_membership": 0.0,
+            "retained_mapping": 0.0,
+            "admission": 0.0,
+            "release_verification": 0.0,
+            "publication": 0.0
+          }
+        }
+      ],
+      "cash_membership": "not_run",
+      "independent_amount_comparison": "not_run",
+      "source_stage_reason": "HISTORICAL_SECURITY_SELECTION_REQUIRED",
+      "publication": "not_run"
+    },
+    {
+      "case_id": "ebay_fy2024",
+      "sample_group": "additional",
+      "cold_execution_id": "2dea9e75-0524-49ab-9cea-854a41fb640b",
+      "cold_exit_code": 0,
+      "financial_implementation_commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "source_mode": "new_financial_store_live_acquisition",
+      "phases": [
+        {
+          "phase": "cold",
+          "execution_id": "2dea9e75-0524-49ab-9cea-854a41fb640b",
+          "exit_code": 0,
+          "stdout_sha256": "76298caf12494e326ac648aee9730178010df04d5856424810e42f8c62498cd6",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "bb44214a9116ea851a1681a99b0e2a4f0d8706b69555b70e15084a50854f5713",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 1065.684843460098,
+          "calls": {
+            "provider": 7,
+            "http_transport": 7,
+            "https_transport": 7,
+            "urlopen": 0,
+            "http_attempt": 7,
+            "parser": 2,
+            "primary_selection": 393,
+            "cash_proof": 1170,
+            "mapping": 119,
+            "projection": 5,
+            "release_membership": 2,
+            "retained_mapping": 0,
+            "admission": 1,
+            "release_verification": 1,
+            "publication": 1
+          },
+          "read_measurements": {},
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 7.216346877976321,
+            "http_transport": 1.5651847509434447,
+            "https_transport": 1.5652024580049329,
+            "urlopen": 0.0,
+            "http_attempt": 3.7529045860283077,
+            "parser": 116.03110584401293,
+            "primary_selection": 799.8492024430889,
+            "cash_proof": 711.1571035353118,
+            "mapping": 750.2623058063909,
+            "projection": 0.15447575005237013,
+            "release_membership": 473.78056121699046,
+            "retained_mapping": 0.0,
+            "admission": 225.37374810304027,
+            "release_verification": 665.8270937210182,
+            "publication": 0.07573758304351941
+          }
+        },
+        {
+          "phase": "repeat",
+          "execution_id": "7f871108-086f-46bc-8356-4b3d4396770b",
+          "exit_code": 0,
+          "stdout_sha256": "76298caf12494e326ac648aee9730178010df04d5856424810e42f8c62498cd6",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "71df1862c8106b2aac4f66bc2667bed79d62827409a5a153e819756315633598",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 900.2658624183387,
+          "calls": {
+            "provider": 0,
+            "http_transport": 0,
+            "https_transport": 0,
+            "urlopen": 0,
+            "http_attempt": 0,
+            "parser": 0,
+            "primary_selection": 296,
+            "cash_proof": 882,
+            "mapping": 90,
+            "projection": 5,
+            "release_membership": 2,
+            "retained_mapping": 0,
+            "admission": 1,
+            "release_verification": 1,
+            "publication": 1
+          },
+          "read_measurements": {},
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 0.0,
+            "http_transport": 0.0,
+            "https_transport": 0.0,
+            "urlopen": 0.0,
+            "http_attempt": 0.0,
+            "parser": 0.0,
+            "primary_selection": 770.6058026404353,
+            "cash_proof": 686.5582846953766,
+            "mapping": 723.6694764528074,
+            "projection": 0.2690065419883467,
+            "release_membership": 552.13874446298,
+            "retained_mapping": 0.0,
+            "admission": 9.416985087969806,
+            "release_verification": 831.4324297129642,
+            "publication": 0.05681787501089275
+          }
+        },
+        {
+          "phase": "saved_read",
+          "execution_id": "8be4d936-00f5-4ed8-b500-76e363bffe23",
+          "exit_code": 0,
+          "stdout_sha256": "c9013b60eee532274bbaeb0d5853a0496756d2f04a0ac5bb8b9b4310830de365",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "226f9b02de9247720b446ef08bb7c183e42f45ba789c346c27f032bab200af4c",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 7.924451915547252,
+          "calls": {
+            "provider": 0,
+            "http_transport": 0,
+            "https_transport": 0,
+            "urlopen": 0,
+            "http_attempt": 0,
+            "parser": 0,
+            "primary_selection": 0,
+            "cash_proof": 0,
+            "mapping": 0,
+            "projection": 0,
+            "release_membership": 0,
+            "retained_mapping": 0,
+            "admission": 0,
+            "release_verification": 0,
+            "publication": 0
+          },
+          "read_measurements": {
+            "pre_read_setup_seconds": 2.5670257930178195,
+            "read_method_seconds": 0.07082612498197705,
+            "payload_serialization_seconds": 0.009836958954110742,
+            "post_read_close_seconds": 0.0029799159965477884
+          },
+          "stage_seconds_inclusive_not_additive": {
+            "provider": 0.0,
+            "http_transport": 0.0,
+            "https_transport": 0.0,
+            "urlopen": 0.0,
+            "http_attempt": 0.0,
+            "parser": 0.0,
+            "primary_selection": 0.0,
+            "cash_proof": 0.0,
+            "mapping": 0.0,
+            "projection": 0.0,
+            "release_membership": 0.0,
+            "retained_mapping": 0.0,
+            "admission": 0.0,
+            "release_verification": 0.0,
+            "publication": 0.0
+          }
+        },
+        {
+          "phase": "audit",
+          "execution_id": "5a2cd7cc-4f68-407f-aaa6-b8e6d221c569",
+          "exit_code": 0,
+          "stdout_sha256": "287a3dd7db6348885cb31d230c161132c911e597bd21a072ec7e124e6ea01bc3",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipt_sha256": "23eedd1f1ab7f893307e39957c39a6eada8eaeaa72a644dd30a82fd6ec889eb3",
+          "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+          "wall_seconds_single_observation": 251.10056599974632,
+          "calls": null,
+          "read_measurements": null,
+          "stage_seconds_inclusive_not_additive": null
+        }
+      ],
+      "statement_id": "1ec7a991529a0c37c25da8a92fefa7ca8523dc79a905f9a4971836d28cc25d64",
+      "manifest_digest": "9ce0bacd1b08fa79d0f0ddef8004872e4b735bddc8abc2a417b86d8d7f80137e",
+      "quality_status": "provisional",
+      "valuation_eligibility": "not_evaluated",
+      "rows": [
+        {
+          "row_id": "revenue",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "10283000000",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cost_of_revenue",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "2880000000",
+          "concept": "us-gaap:CostOfRevenue",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "gross_profit",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "7403000000",
+          "concept": "us-gaap:GrossProfit",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_income",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "2318000000",
+          "concept": "us-gaap:OperatingIncomeLoss",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "income_before_tax",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "2278000000",
+          "concept": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "income_tax_expense",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "297000000",
+          "concept": "us-gaap:IncomeTaxExpenseBenefit",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "net_income",
+          "statement": "income_statement",
+          "status": "reported",
+          "value_usd": "1975000000",
+          "concept": "us-gaap:NetIncomeLoss",
+          "context_id": "c-1",
+          "issue_codes": []
+        },
+        {
+          "row_id": "cash_and_equivalents",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "2433000000",
+          "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "context_id": "c-11",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_current_receivables",
+          "statement": "balance_sheet",
+          "status": "unavailable",
+          "value_usd": null,
+          "concept": null,
+          "context_id": null,
+          "issue_codes": [
+            "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+            "MAPPING_STATEMENT_ROW_NOT_PRESENTED"
+          ]
+        },
+        {
+          "row_id": "inventory",
+          "statement": "balance_sheet",
+          "status": "unavailable",
+          "value_usd": null,
+          "concept": null,
+          "context_id": null,
+          "issue_codes": [
+            "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+            "MAPPING_STATEMENT_ROW_NOT_PRESENTED"
+          ]
+        },
+        {
+          "row_id": "current_assets",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "7567000000",
+          "concept": "us-gaap:AssetsCurrent",
+          "context_id": "c-11",
+          "issue_codes": []
+        },
+        {
+          "row_id": "property_plant_and_equipment",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "1263000000",
+          "concept": "us-gaap:PropertyPlantAndEquipmentNet",
+          "context_id": "c-11",
+          "issue_codes": []
+        },
+        {
+          "row_id": "total_assets",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "19365000000",
+          "concept": "us-gaap:Assets",
+          "context_id": "c-11",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_current_payables",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "257000000",
+          "concept": "us-gaap:AccountsPayableCurrent",
+          "context_id": "c-11",
+          "issue_codes": []
+        },
+        {
+          "row_id": "current_liabilities",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "6098000000",
+          "concept": "us-gaap:LiabilitiesCurrent",
+          "context_id": "c-11",
+          "issue_codes": []
+        },
+        {
+          "row_id": "total_liabilities",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "14207000000",
+          "concept": "us-gaap:Liabilities",
+          "context_id": "c-11",
+          "issue_codes": []
+        },
+        {
+          "row_id": "total_equity",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "5158000000",
+          "concept": "us-gaap:StockholdersEquity",
+          "context_id": "c-11",
+          "issue_codes": []
+        },
+        {
+          "row_id": "liabilities_and_equity",
+          "statement": "balance_sheet",
+          "status": "reported",
+          "value_usd": "19365000000",
+          "concept": "us-gaap:LiabilitiesAndStockholdersEquity",
+          "context_id": "c-11",
+          "issue_codes": []
+        },
+        {
+          "row_id": "operating_cash_flow",
+          "statement": "cash_flow",
+          "status": "unavailable",
+          "value_usd": null,
+          "concept": null,
+          "context_id": null,
+          "issue_codes": [
+            "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+            "MAPPING_PRIMARY_STATEMENT_UNPROVEN"
+          ]
+        },
+        {
+          "row_id": "investing_cash_flow",
+          "statement": "cash_flow",
+          "status": "unavailable",
+          "value_usd": null,
+          "concept": null,
+          "context_id": null,
+          "issue_codes": [
+            "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+            "MAPPING_PRIMARY_STATEMENT_UNPROVEN"
+          ]
+        },
+        {
+          "row_id": "financing_cash_flow",
+          "statement": "cash_flow",
+          "status": "unavailable",
+          "value_usd": null,
+          "concept": null,
+          "context_id": null,
+          "issue_codes": [
+            "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+            "MAPPING_PRIMARY_STATEMENT_UNPROVEN"
+          ]
+        },
+        {
+          "row_id": "effect_of_exchange_rates_on_cash",
+          "statement": "cash_flow",
+          "status": "unavailable",
+          "value_usd": null,
+          "concept": null,
+          "context_id": null,
+          "issue_codes": [
+            "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+            "MAPPING_PRIMARY_STATEMENT_UNPROVEN"
+          ]
+        },
+        {
+          "row_id": "net_change_in_cash",
+          "statement": "cash_flow",
+          "status": "unavailable",
+          "value_usd": null,
+          "concept": null,
+          "context_id": null,
+          "issue_codes": [
+            "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+            "MAPPING_PRIMARY_STATEMENT_UNPROVEN"
+          ]
+        },
+        {
+          "row_id": "cash_flow_beginning_balance",
+          "statement": "cash_flow",
+          "status": "unavailable",
+          "value_usd": null,
+          "concept": null,
+          "context_id": null,
+          "issue_codes": [
+            "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+            "MAPPING_PRIMARY_STATEMENT_UNPROVEN"
+          ]
+        },
+        {
+          "row_id": "cash_flow_ending_balance",
+          "statement": "cash_flow",
+          "status": "unavailable",
+          "value_usd": null,
+          "concept": null,
+          "context_id": null,
+          "issue_codes": [
+            "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+            "MAPPING_PRIMARY_STATEMENT_UNPROVEN"
+          ]
+        }
+      ],
+      "reconciliations": [
+        {
+          "check_id": "assets_liabilities_equity",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "assets_reported_liabilities_and_equity",
+          "status": "passed",
+          "difference": "0",
+          "issue_codes": []
+        },
+        {
+          "check_id": "cash_categories_to_reported_change",
+          "status": "unresolved",
+          "difference": null,
+          "issue_codes": [
+            "STATEMENT_CASH_EVIDENCE_UNAVAILABLE"
+          ]
+        },
+        {
+          "check_id": "reported_cash_change",
+          "status": "unresolved",
+          "difference": null,
+          "issue_codes": [
+            "STATEMENT_CASH_EVIDENCE_UNAVAILABLE"
+          ]
+        },
+        {
+          "check_id": "cash_rollforward_with_fx",
+          "status": "unresolved",
+          "difference": null,
+          "issue_codes": [
+            "STATEMENT_CASH_EVIDENCE_UNAVAILABLE"
+          ]
+        },
+        {
+          "check_id": "opening_cash_composition",
+          "status": "unresolved",
+          "difference": null,
+          "issue_codes": [
+            "STATEMENT_CASH_EVIDENCE_UNAVAILABLE"
+          ]
+        },
+        {
+          "check_id": "closing_cash_composition",
+          "status": "unresolved",
+          "difference": null,
+          "issue_codes": [
+            "STATEMENT_CASH_EVIDENCE_UNAVAILABLE"
+          ]
+        }
+      ],
+      "current_cash_proof": [
+        {
+          "policy_version": "source-primary-cash-relations-v2",
+          "status": "refused",
+          "issue_codes": [
+            "MAPPING_PRIMARY_STATEMENT_UNPROVEN"
+          ],
+          "physical_members": []
+        }
+      ]
+    }
+  ],
+  "proof_evidence": {
+    "root_final_comparison_sha256": "d26c8253ff124970bc6db65a07d076e97bb4bb347d3765f108049d6c78515978",
+    "source_unseal_receipt_sha256": "a88c387b469bb86038ef73ba87ed65d8345af47f9b320087ba2dd52762eedd8d",
+    "full_service_suite": {
+      "passed": 7213,
+      "skipped": 873,
+      "warnings": 6,
+      "exit_code": 0,
+      "receipt_sha256": "a6811af757694ce3d93313d2a6be36ce8bf61b4fba16d97d4fffb5dd6cfde95d"
+    },
+    "historical_requalification_review_sha256": "6be158d85acc64ea73317b4654abce7fa263dec2410cafe0fe11e9a562e23e5e",
+    "recovery": {
+      "report_sha256": "f8d27ededd43685ccbb4b8e886526745b11dedc3d594a30c760df47fdea38d2e",
+      "databases_dumped": 12,
+      "published_clones_restored": 6,
+      "exact_saved_reads": 6,
+      "all_15_forbidden_calls_zero": true,
+      "source_stores_unchanged": true,
+      "scope": "Same dedicated cluster and roles; offline logical pg_dump/pg_restore with copied content, not a new-origin canonical history migration."
+    },
+    "deployment_backup": {
+      "report_sha256": "5d9e86816c8f250e03a622956f0c0d35716246e008ac1598f72eecf66a7e882b",
+      "image_archive_loaded": true,
+      "exact_image_id_verified": true,
+      "private_runtime_backup_retained": true
+    },
+    "final_nonauthor_installed_review": {
+      "sha256": "4bf3fb39a7b254f5bd7e6b9de4e12ea824eea70d07dc896c62db83ddefd87ec7",
+      "status": "completed",
+      "reviewed_financial_implementation": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "observations": "Five fixed publications and additive eBay actual receipts/source results, first FY2023 failure audit, both installed Uber tamper runs. Independent positive cash coverage remains false."
+    },
+    "additional_ebay_member_header_inspection": {
+      "sha256": "0d9674e7d065d519e87aa44131f4b995908af321e6bc26fafd684717050f7df0",
+      "actual_source_limitation": "Both physical cash tables contain annual/unit headers, but the consolidated title is outside those member tables. Current positive member-local title evidence is unproved. No admission rule changed."
+    },
+    "formal_outcome_verification": {
+      "report_sha256": "21bef3e671a9f3f5e05d74408acfd25bbb175f5c6e6d50f372244f84ba22c898",
+      "receipt_index_sha256": "37535d27776341996487649f8ef96a27b6829dd1b4d240274b27cb572b6e1580",
+      "all_outcomes_verified": true,
+      "complete": false,
+      "independent_positive_cash_coverage": false,
+      "require": "verified-outcomes",
+      "financial_rules_unchanged": true,
+      "nonauthor_premise_review_sha256": "524d43961c7a7553aacfded4449f22f5c3337382189e25b9e7354579593f03fc"
+    },
+    "final_reporting_nonauthor_review": {
+      "sha256": "8016acc47d5115855524ab8c2563f97c0ca35f0ee8a3da2c859b1c25baba8f70",
+      "provenance_sha256": "77e8a6fec2b2493b9f5315ccd36fbe6137491119ab9d499b06d259e07c618d52",
+      "status": "completed_no_blocking_findings",
+      "reviewed_commit": "87dd7c27071a89d066c31a61104cfca6df1bf8d7",
+      "scope": "Reporting CLI, actual six-case outcomes, missing review controls, actual source refusal mutations and additive Lyft source/receipt/graph proof. Complements earlier nonauthor installed, source-owner, consumer and historical reviews."
+    },
+    "recovery_delivery": {
+      "report_sha256": "4f2399e04255473e12452ea6bbd81b32edf7b87566e8c3de71ef9e2f13bbcf70",
+      "databases_dumped": 13,
+      "published_clones_restored": 7,
+      "exact_saved_reads": 7,
+      "all_15_forbidden_calls_zero": true,
+      "source_stores_unchanged": true,
+      "retained_failed_backup_attempts": 3,
+      "scope": "Dedicated same-cluster offline logical recovery, retained roles, exact content archives; no fresh-origin canonical history migration."
+    },
+    "runtime_preflight": {
+      "commit": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2",
+      "status": "pass",
+      "report_sha256": "cdca23e00a87abc1810cf4ecdfc6b6cfd7007e1d0b3e583b095623a273fe437d"
+    },
+    "requirement_audit_sha256": "1be83db79b18855c54c5a79bf5a6928419b79eef4d03157997a643878d2e6885",
+    "current_ci": {
+      "tested_head": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2",
+      "run_id": 48248310856,
+      "status": "success",
+      "complete_Service_PostgreSQL_boundary_lint_format_types": true,
+      "scope": "Latest reporting code and financial/consumer tree; subsequent changes only issue acceptance metadata, separately checked for applicability."
+    }
+  },
+  "known_gaps": [
+    "The pre-implementation frozen FY2023 case was rejected upstream by a completed applicable DQC rule. Cash membership and its frozen positive source expectations were not compared.",
+    "The additive eBay case published a correct bounded partial but admitted zero cash rows; current table-local primary/header evidence remains unproved. Its independent seven-value source oracle is retained unchanged.",
+    "Frozen FY2023 is formally validated as a completed source refusal; its positive cash membership, amounts, relations and publication remain unrun. Additional cases never replace it."
+  ],
+  "measurement_boundary": "Single observed wall times include docker-exec observer process/app lifecycle, exclude setup/copy/build/startup. Inclusive stage spans overlap and are not added. Saved method/serialization/close are distinct. HTTP and HTTPS may count the same request. Shared host/concurrent task loads limit interpretation; no stable latency/speedup claim.",
+  "unknown_costs": [
+    "active_engineering_minutes",
+    "manual_minutes",
+    "unmeasured_retry_time",
+    "paid_external_cost",
+    "CI_and_external_waiting"
+  ],
+  "historical_protocol": "Original #625 acceptance uses its pinned original verifier/helper controls. New current verifier refuses historical helper identity differences; this failure is preserved. Current production saved reads and new 500/4/20 replay are distinct evidence.",
+  "retained_attempts": [
+    {
+      "case_id": "apple_fy2024",
+      "phase": "saved_read",
+      "execution_id": "053e72ff-2468-4b4e-bf7b-5af02f83b279",
+      "parent_execution_id": "06ece9e7-5ddd-4f6e-9c81-735fce70ec8d",
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "f589dad4c0acabd9d3d639ab48c773a232a22c13722d0f97c2814598766b03a3",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "c62e93f499f42f5512e2fc6315f5d0271d12952ad7ad3f844e6ebd0241d0a779",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "651fb3dcfeb7650b23a71d2b001acb93e69d561c17b95ca1a184e15582b439bd",
+      "source_mode": "published_read",
+      "wall_seconds": 4.888412874191999,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "307f2f93b233eb79b99f5aff0f061575dc13372d1adcfc7711d00b9022621fa9",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "apple_fy2024",
+      "phase": "cold",
+      "execution_id": "06ece9e7-5ddd-4f6e-9c81-735fce70ec8d",
+      "parent_execution_id": null,
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "f589dad4c0acabd9d3d639ab48c773a232a22c13722d0f97c2814598766b03a3",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "cd899117efa6fde7df45a7ed9b4edc34547853a8a33311d260c240b35314e329",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "b716c16b608f0a87ccb8ea37ac4274597ff029bae2f6f0675cbcdb4c1b44e43a",
+      "source_mode": "new_financial_store_live_acquisition",
+      "wall_seconds": 969.8717270419002,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "f55e9cbc26538eaad47e1ac8374468953794fd539fa3735eb80c1044ac227cd3",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "apple_fy2024",
+      "phase": "repeat",
+      "execution_id": "d7ef289f-050d-4c15-a7be-f9c063a31cf1",
+      "parent_execution_id": "06ece9e7-5ddd-4f6e-9c81-735fce70ec8d",
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "f589dad4c0acabd9d3d639ab48c773a232a22c13722d0f97c2814598766b03a3",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "cd899117efa6fde7df45a7ed9b4edc34547853a8a33311d260c240b35314e329",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "9365599df25d47c67fde5206d42221ce4de07edcd0ecbced70b6ff1ca6a65265",
+      "source_mode": "same_input",
+      "wall_seconds": 522.2266641668975,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "d0d6174020c800d508beb1d7495562b098dfa3455731ce87f345445de3aae1bf",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "apple_fy2024",
+      "phase": "audit",
+      "execution_id": "e0b58625-5c10-4010-97dc-b19c4b11a15a",
+      "parent_execution_id": "06ece9e7-5ddd-4f6e-9c81-735fce70ec8d",
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "f589dad4c0acabd9d3d639ab48c773a232a22c13722d0f97c2814598766b03a3",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "cface61ed0567c4fb65d4e1acc7fda3472db5e5ea3ed081748f691a55e8da6cd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": null,
+      "source_mode": "explicit_source_audit",
+      "wall_seconds": 110.13431112468243,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "2aa0ebe9e23ab6dd62b7a33ec8b9be62268de0c83477cdb44a8b1fd55742f96f",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "microsoft_fy2024",
+      "phase": "cold",
+      "execution_id": "020b6c50-38e9-4b94-ab15-f971646a7528",
+      "parent_execution_id": null,
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "00cfb93f3bd05e84927d9544ced18f7509f0bf5aabc9ef704aeb0e6f80fc3b0f",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "6794b07ad9a87716b71ba2ba2326adc8b64655988594127dd98893839eb30e09",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "d33417902cac05812ddf991809f4462d4597db58ce1fbd4ae11854c01e9b812d",
+      "source_mode": "new_financial_store_live_acquisition",
+      "wall_seconds": 1528.873924832791,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "815db7f9ea4714d4af96c2cfafaa7e12f6e490547c9e72bd69f5bd020f1a570a",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "microsoft_fy2024",
+      "phase": "audit",
+      "execution_id": "4ea65b31-ffda-4c96-960d-f9bdd8dbd2ad",
+      "parent_execution_id": "020b6c50-38e9-4b94-ab15-f971646a7528",
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "00cfb93f3bd05e84927d9544ced18f7509f0bf5aabc9ef704aeb0e6f80fc3b0f",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "a2f2628da9e71cbb5678def97e63342c45a305d67545e4164fe029c52aba0b24",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": null,
+      "source_mode": "explicit_source_audit",
+      "wall_seconds": 309.08443120867014,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "09a126686ea06723d73f12ac1a1eec989c3da2bc313ebca5989dbff738f291ee",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "microsoft_fy2024",
+      "phase": "repeat",
+      "execution_id": "6d7ffb06-f84a-41b5-9fcc-24a36c68f97e",
+      "parent_execution_id": "020b6c50-38e9-4b94-ab15-f971646a7528",
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "00cfb93f3bd05e84927d9544ced18f7509f0bf5aabc9ef704aeb0e6f80fc3b0f",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "6794b07ad9a87716b71ba2ba2326adc8b64655988594127dd98893839eb30e09",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "afab334f35636e3f5a9c47e891ebee50cf057ed6416e6e9ffddd2ca1eb2bc9de",
+      "source_mode": "same_input",
+      "wall_seconds": 1130.5209360010922,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "ad45207184462479848248aa7f9c236ae746534a8c8c3da6f89b2f09b70e121d",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "microsoft_fy2024",
+      "phase": "saved_read",
+      "execution_id": "efe09298-08eb-4957-8f82-a169a9e2d558",
+      "parent_execution_id": "020b6c50-38e9-4b94-ab15-f971646a7528",
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "00cfb93f3bd05e84927d9544ced18f7509f0bf5aabc9ef704aeb0e6f80fc3b0f",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "da7c662caba71f15bb85bf6a003be8c3ae802cd2120887fce1bcecc21eda3bb5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "8f60a41a02d12f32e5f3467e3e2dc4ae077996bd2f91fa87f2602a42d9f078a9",
+      "source_mode": "published_read",
+      "wall_seconds": 5.733848875388503,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "6426a3d0d3c350c0ea25280a71368dd40cae46f1ae9ddaa2904390ffb4d69417",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "tesla_fy2023",
+      "phase": "cold",
+      "execution_id": "42ce91ca-f174-4b6c-ad86-6a4b734cc026",
+      "parent_execution_id": null,
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "d7286ba6b0a7e3a1f849c1b392ae879b0624737a1b94344aabc0dbb00f075510",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "ec191a0bbcc1982de1a5e04bb4ae6f476980317d1066d7bba48ea6583f7562db",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "bec5bf96c02ed897c41f1a781c3af8fc4e89b53249d4d6bacb2ef821e6509ce2",
+      "source_mode": "new_financial_store_live_acquisition",
+      "wall_seconds": 854.3051327504218,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "04ba4d4f5f908f9d80ee28a24dac946c4fad5aca77aba4d09eada3ec78cc5542",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "tesla_fy2023",
+      "phase": "saved_read",
+      "execution_id": "5f43a41a-0165-4dc7-87c8-618da22c33b6",
+      "parent_execution_id": "42ce91ca-f174-4b6c-ad86-6a4b734cc026",
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "d7286ba6b0a7e3a1f849c1b392ae879b0624737a1b94344aabc0dbb00f075510",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "4a0112d91937a106ef288c42c87b6d5bf6cec9ab7a9fc5ef025eaf83390ba9b1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "803905e5ac5385bccea6c9ed46e6a76b7ee629af1569dd64415e8536b344da54",
+      "source_mode": "published_read",
+      "wall_seconds": 5.357807708904147,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "6e1ba195588fed39dc2d1b16748e6abba2873bac4acfa8a1569e933d9f17ea7d",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "tesla_fy2023",
+      "phase": "repeat",
+      "execution_id": "65f4b340-7207-4a3e-bd1f-156f19ad8ce4",
+      "parent_execution_id": "42ce91ca-f174-4b6c-ad86-6a4b734cc026",
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "d7286ba6b0a7e3a1f849c1b392ae879b0624737a1b94344aabc0dbb00f075510",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "ec191a0bbcc1982de1a5e04bb4ae6f476980317d1066d7bba48ea6583f7562db",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "565fe25b29b6f53bcb3627658b046f609ad612c2048dbbfd7ddb62b13e490d8b",
+      "source_mode": "same_input",
+      "wall_seconds": 586.3447252493352,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "e1f8f0f1814ba2473295b9758b8fca4bb8415c122857db06ab710a330a7bef34",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "tesla_fy2023",
+      "phase": "audit",
+      "execution_id": "ec006549-9685-4aea-acc6-27112371b645",
+      "parent_execution_id": "42ce91ca-f174-4b6c-ad86-6a4b734cc026",
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "d7286ba6b0a7e3a1f849c1b392ae879b0624737a1b94344aabc0dbb00f075510",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "77f796fee881595797138b91f75df0076d42bfa9e639eee8565f9a84d374a291",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": null,
+      "source_mode": "explicit_source_audit",
+      "wall_seconds": 165.23093816637993,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "5e64b9db76778902900f90ade1061264215ec8357844ae5bb567deb8085898a3",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "uber_fy2023",
+      "phase": "cold",
+      "execution_id": "d750a130-50ee-42e8-a5d3-ede4024e39a1",
+      "parent_execution_id": null,
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "a8a61acf37885982a7978349b74d8145fc967e57c1fb654d4a5444f6a46f42e9",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 2,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "cde38c9c6cab61fa190550bbff56033abec8cc5e25a94c092929a62e4d83a326",
+      "metrics_sha256": "319aa883e3b29937cee51f5f2d0d4c1293a1242be672cab07a540e3d0f0b70ac",
+      "source_mode": "new_financial_store_live_acquisition",
+      "wall_seconds": 122.66910050064325,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "537aa4cfb5ae5c29695680c565ff8641e8f1bf168d4ac8839775a4229edbdece",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "uber_fy2024",
+      "phase": "audit",
+      "execution_id": "10ff67f2-f39d-4575-b94f-aebef27fca2d",
+      "parent_execution_id": "f4650228-dd40-45b4-9013-8e943e6e8948",
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "c59ac2a163f4f65e0ddb1d64e42013f1ff3f0c9d6abffbeeae91390cc158a669",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "3dc29f1e727226b1da9d1aa6c79a343046af9238b40745c2e0564a5cacad3645",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": null,
+      "source_mode": "explicit_source_audit",
+      "wall_seconds": 236.10462483391166,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "6ccb1345d9401916e1a8d59e81ef1c6f2cdd888b16ed42cc012a2890697c0c16",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "uber_fy2024",
+      "phase": "repeat",
+      "execution_id": "6c7332eb-d70b-41ca-9977-9d085aaaafe1",
+      "parent_execution_id": "f4650228-dd40-45b4-9013-8e943e6e8948",
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "c59ac2a163f4f65e0ddb1d64e42013f1ff3f0c9d6abffbeeae91390cc158a669",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "fcae441abd025af114120baadd517908fb0208342fc1d9096f52128cb3401ea7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "fedb256edafcab21f3ff0747b783daa860502ace30597d550d4861955651df3a",
+      "source_mode": "same_input",
+      "wall_seconds": 843.5414398740977,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "9918648643fb40678f291f69091c6a903ea12fc1e6830736e56c286a9ca9e559",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "uber_fy2024",
+      "phase": "cold",
+      "execution_id": "f4650228-dd40-45b4-9013-8e943e6e8948",
+      "parent_execution_id": null,
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "c59ac2a163f4f65e0ddb1d64e42013f1ff3f0c9d6abffbeeae91390cc158a669",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "fcae441abd025af114120baadd517908fb0208342fc1d9096f52128cb3401ea7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "d60da028bc8483d1b146466eeba93e4f0a1d6f95b32d0a9d87f973875669ccfb",
+      "source_mode": "new_financial_store_live_acquisition",
+      "wall_seconds": 1341.7183604165912,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "bdbadf2f01e01bccf5dbf2050c9172498d126d48749d4c6d68f8b334f8f4dfc4",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "uber_fy2024",
+      "phase": "saved_read",
+      "execution_id": "fbd27807-5414-449b-80d3-4f990250e819",
+      "parent_execution_id": "f4650228-dd40-45b4-9013-8e943e6e8948",
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "c59ac2a163f4f65e0ddb1d64e42013f1ff3f0c9d6abffbeeae91390cc158a669",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "f61014f008e4027998ad81a8fc5af6e165d74e6a99973c40e5c1b12014d85499",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "fafadcf5ccb6fdd8c255026d77eb0b604b0ccd5d3617c1b08c7fb9ed58287a86",
+      "source_mode": "published_read",
+      "wall_seconds": 5.867886209860444,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "11f4d270dfe37c9c42bbc44d8a5aa5b6ff9a2610e338e78aa4be4a9d61116b1e",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "uber_fy2025",
+      "phase": "saved_read",
+      "execution_id": "4f6f40f8-9418-40b9-a2c1-8d98a447133d",
+      "parent_execution_id": "95ae2a1f-c059-4938-af94-05f31bebd32f",
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "839f2ae985ab3d9c335cf80e091508c0a1302bfcd217c638d976596d305a6b25",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "6aa6ce59920b3b455865568c981e9538a66f9d556f191b0a8c0857489754f055",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "590595ba3528daee5d06edaf550b53399b27e048e3f65db20d8510d9f6ff1fa3",
+      "source_mode": "published_read",
+      "wall_seconds": 5.881805207580328,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "c11310b4c60abc88e3fece1bcc86e6c9754ce301188ef3cdba5881e64398fbc6",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "uber_fy2025",
+      "phase": "audit",
+      "execution_id": "8d5697d5-a46d-40cf-bea2-9d7833c190bc",
+      "parent_execution_id": "95ae2a1f-c059-4938-af94-05f31bebd32f",
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "839f2ae985ab3d9c335cf80e091508c0a1302bfcd217c638d976596d305a6b25",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "be047a19a89d7f51bc53b5cd58d991396884cf8afd7777c87356d48577a73b44",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": null,
+      "source_mode": "explicit_source_audit",
+      "wall_seconds": 276.698724957183,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "a7c83836388abe3ed054f5b21142c1d7b0cf95b4facff88733152ac0220cf78f",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "uber_fy2025",
+      "phase": "cold",
+      "execution_id": "95ae2a1f-c059-4938-af94-05f31bebd32f",
+      "parent_execution_id": null,
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "839f2ae985ab3d9c335cf80e091508c0a1302bfcd217c638d976596d305a6b25",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "90034cc01c6a424e4d08169275e5569074197e7d8c30fe36fd2e26c360413751",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "831c3079947fe9f55721930480a67198718cf34cbcc2ee52a3194793da1793d7",
+      "source_mode": "new_financial_store_live_acquisition",
+      "wall_seconds": 1368.8693053741008,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "217067dc1ffb3f43f2648e0981a0929e85e6cc4da752d438e24aa2c0edbd667c",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "uber_fy2025",
+      "phase": "repeat",
+      "execution_id": "b7f12a6a-2a3b-4e9d-8567-f8a23d707e25",
+      "parent_execution_id": "95ae2a1f-c059-4938-af94-05f31bebd32f",
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "839f2ae985ab3d9c335cf80e091508c0a1302bfcd217c638d976596d305a6b25",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "90034cc01c6a424e4d08169275e5569074197e7d8c30fe36fd2e26c360413751",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "e095aa32b2546d33338782dabfc00a1410557ecb9e5a87ba7734a851c6126ab6",
+      "source_mode": "same_input",
+      "wall_seconds": 853.3213438745588,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "57ab2a4f2f12fa01e1babf2059770a7c0d6b3e7c5e9d9fd47eeb29d1f98f8f7a",
+      "selected_in_original_fixed_cohort": true
+    },
+    {
+      "case_id": "uber_fy2023",
+      "phase": "cold",
+      "execution_id": "699dc1fa-8722-4a86-9fcd-e65108403323",
+      "parent_execution_id": null,
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "bbbf97ff31f3ef755682144952f0d2702cf836152143cbc94d92ed74b0e5c1b9",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 2,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "cde38c9c6cab61fa190550bbff56033abec8cc5e25a94c092929a62e4d83a326",
+      "metrics_sha256": "626ce760485af0af8763f699a60d438434ae445b4f4b60831be68c9ac51ca3ed",
+      "source_mode": "new_financial_store_live_acquisition",
+      "wall_seconds": 174.8915932495147,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "c1cf6aadf6ff07e95449c6cdb8ce72b843106d3bc84cd4d880c11165e499e7d6",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "uber_fy2022",
+      "phase": "cold",
+      "execution_id": "924d5830-03d0-43ae-86d6-2f94b173b87b",
+      "parent_execution_id": null,
+      "cohort_sha256": "cc04516c64919b646c3a71252fad213efa7be22f76688189777d78a0b759e2b0",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "dab6423b61a4e65066983c923ce6d0f41defc49dd0de4e0230f27347b6d123ca",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 255,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "cde38c9c6cab61fa190550bbff56033abec8cc5e25a94c092929a62e4d83a326",
+      "metrics_sha256": "44229ba101959931c820ff0ae28fbc2bac73203472d4bf19198822d5912c6615",
+      "source_mode": "new_financial_store_live_acquisition",
+      "wall_seconds": 94.40915866754949,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "4a90b10befaf240bff1ae61f41e66ac8dd8e016452840083aabc7ff700c837e1",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "ebay_fy2024",
+      "phase": "cold",
+      "execution_id": "2dea9e75-0524-49ab-9cea-854a41fb640b",
+      "parent_execution_id": null,
+      "cohort_sha256": "f0f835ccd943af74f5879e083e5cfb1416ee330c16584c79959c54bd17d52b92",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "32d4c7403d9db6b2c5cceb61c76e26941d522e6dd6ca4647bc592061a4d5d981",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "76298caf12494e326ac648aee9730178010df04d5856424810e42f8c62498cd6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "8bf0d99ffe9f780cfa551d1875d5148dd8cecc254ae97042516f9fb85df7945b",
+      "source_mode": "new_financial_store_live_acquisition",
+      "wall_seconds": 1065.684843460098,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "bb44214a9116ea851a1681a99b0e2a4f0d8706b69555b70e15084a50854f5713",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "ebay_fy2024",
+      "phase": "audit",
+      "execution_id": "5a2cd7cc-4f68-407f-aaa6-b8e6d221c569",
+      "parent_execution_id": "2dea9e75-0524-49ab-9cea-854a41fb640b",
+      "cohort_sha256": "f0f835ccd943af74f5879e083e5cfb1416ee330c16584c79959c54bd17d52b92",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "32d4c7403d9db6b2c5cceb61c76e26941d522e6dd6ca4647bc592061a4d5d981",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "287a3dd7db6348885cb31d230c161132c911e597bd21a072ec7e124e6ea01bc3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": null,
+      "source_mode": "explicit_source_audit",
+      "wall_seconds": 251.10056599974632,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "23eedd1f1ab7f893307e39957c39a6eada8eaeaa72a644dd30a82fd6ec889eb3",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "ebay_fy2024",
+      "phase": "repeat",
+      "execution_id": "7f871108-086f-46bc-8356-4b3d4396770b",
+      "parent_execution_id": "2dea9e75-0524-49ab-9cea-854a41fb640b",
+      "cohort_sha256": "f0f835ccd943af74f5879e083e5cfb1416ee330c16584c79959c54bd17d52b92",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "32d4c7403d9db6b2c5cceb61c76e26941d522e6dd6ca4647bc592061a4d5d981",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "76298caf12494e326ac648aee9730178010df04d5856424810e42f8c62498cd6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "aaea2054519285f31b54d78637e178900fc9d2726c73e862184e4ce15a2b9fef",
+      "source_mode": "same_input",
+      "wall_seconds": 900.2658624183387,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "71df1862c8106b2aac4f66bc2667bed79d62827409a5a153e819756315633598",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "ebay_fy2024",
+      "phase": "saved_read",
+      "execution_id": "8be4d936-00f5-4ed8-b500-76e363bffe23",
+      "parent_execution_id": "2dea9e75-0524-49ab-9cea-854a41fb640b",
+      "cohort_sha256": "f0f835ccd943af74f5879e083e5cfb1416ee330c16584c79959c54bd17d52b92",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "32d4c7403d9db6b2c5cceb61c76e26941d522e6dd6ca4647bc592061a4d5d981",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "c9013b60eee532274bbaeb0d5853a0496756d2f04a0ac5bb8b9b4310830de365",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "11cc051b1510d674cf5f1fa7ab2e8b239112aad1378894dd12397613adbccf3c",
+      "source_mode": "published_read",
+      "wall_seconds": 7.924451915547252,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "226f9b02de9247720b446ef08bb7c183e42f45ba789c346c27f032bab200af4c",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "lyft_fy2024",
+      "phase": "cold",
+      "execution_id": "e6b25562-5dfa-4fbe-90b3-07b45aadda8d",
+      "parent_execution_id": null,
+      "cohort_sha256": "f0f835ccd943af74f5879e083e5cfb1416ee330c16584c79959c54bd17d52b92",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "ccae8ce92fd4e6fbe171e86607a466b99ad8e0b3b654c07cb14a4ce42d1401cd",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 2,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "cde38c9c6cab61fa190550bbff56033abec8cc5e25a94c092929a62e4d83a326",
+      "metrics_sha256": "6fa2347b48b21402ef49e5054f9d850efef52523068677a2e60abc731427879f",
+      "source_mode": "new_financial_store_live_acquisition",
+      "wall_seconds": 157.55526637472212,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "bd302b4f24c37dd84a801daff6cde46e25df4dcfd792ab91d5cf444d1c349bc3",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "uber_fy2022",
+      "phase": "failure_audit",
+      "execution_id": "42b743a2-42e0-4f4a-9862-97afb9f67f0f",
+      "parent_execution_id": "924d5830-03d0-43ae-86d6-2f94b173b87b",
+      "cohort_sha256": "cc04516c64919b646c3a71252fad213efa7be22f76688189777d78a0b759e2b0",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "dab6423b61a4e65066983c923ce6d0f41defc49dd0de4e0230f27347b6d123ca",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "0b85698b5de19544b49df38c4e40575fc4f4fe346031d9080e78c9304612ada4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": null,
+      "source_mode": "explicit_source_audit",
+      "wall_seconds": 8.598606333136559,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "e41d06aea9f55b7cf10caf498b422ce1722ca025e805651e8b840551de48d52e",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "uber_fy2023",
+      "phase": "failure_audit",
+      "execution_id": "a8a3e2ca-db68-4a99-a9ed-8587387203c9",
+      "parent_execution_id": "699dc1fa-8722-4a86-9fcd-e65108403323",
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "bbbf97ff31f3ef755682144952f0d2702cf836152143cbc94d92ed74b0e5c1b9",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "4c88461041470dec3150a1d0937928cd0604a98efb0de931ffe43ab9608236d3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": null,
+      "source_mode": "explicit_source_audit",
+      "wall_seconds": 8.769331375136971,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "c8ff79ed68fba9b8209c2e7d2815295e776ca3ceb0ccb4ad7aff344f6cfed41d",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "uber_fy2022",
+      "phase": "failure_audit",
+      "execution_id": "8c7dfc69-43b1-4806-9bbf-9fbae9ebe659",
+      "parent_execution_id": "924d5830-03d0-43ae-86d6-2f94b173b87b",
+      "cohort_sha256": "cc04516c64919b646c3a71252fad213efa7be22f76688189777d78a0b759e2b0",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "dab6423b61a4e65066983c923ce6d0f41defc49dd0de4e0230f27347b6d123ca",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "dd41a81f1fc9befe83cd938e357f5de400aa8f5cc7454005d50ff52fed08a316",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": null,
+      "source_mode": "explicit_source_audit",
+      "wall_seconds": 10.633846709504724,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "c0adca6e0f41e9eebd7e429303d2e6e0e6a947914d2363f4451bad204ddb1007",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "uber_fy2023",
+      "phase": "failure_audit",
+      "execution_id": "dd70b70f-6849-406d-adb0-0d723f071e28",
+      "parent_execution_id": "699dc1fa-8722-4a86-9fcd-e65108403323",
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "bbbf97ff31f3ef755682144952f0d2702cf836152143cbc94d92ed74b0e5c1b9",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "effaad7eaf66e79b36f7c702a1b2d8741d7e61e4a5bda71c5b7ab9cc90a55cd6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": null,
+      "source_mode": "explicit_source_audit",
+      "wall_seconds": 7.32151466794312,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "5f330fced493c23c4fb33942750d06f102522363d6c753a120c0887f329c0f06",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "uber_fy2023",
+      "phase": "failure_audit",
+      "execution_id": "3392c84e-3d94-4a2d-857c-8d5885a3b312",
+      "parent_execution_id": "699dc1fa-8722-4a86-9fcd-e65108403323",
+      "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "bbbf97ff31f3ef755682144952f0d2702cf836152143cbc94d92ed74b0e5c1b9",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "f1e2f25bcf629c5c4a26a62bc0b4a16053d2ab1926b528595c99f2eacacc62e9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": null,
+      "source_mode": "explicit_source_audit",
+      "wall_seconds": 6.44971620850265,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "d33e80beed4cbe5ad257a919cdb70287d6039adfff36b4aae30f7735e8d812c1",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "lyft_fy2024",
+      "phase": "failure_audit",
+      "execution_id": "ab09b04b-9675-4aa9-9555-9fa913c4db9f",
+      "parent_execution_id": "e6b25562-5dfa-4fbe-90b3-07b45aadda8d",
+      "cohort_sha256": "f0f835ccd943af74f5879e083e5cfb1416ee330c16584c79959c54bd17d52b92",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "ccae8ce92fd4e6fbe171e86607a466b99ad8e0b3b654c07cb14a4ce42d1401cd",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "b526b5287698c0bdcd12ad7c86b6930bcbe7a1e1eb178fa050a27cf15b666122",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": null,
+      "source_mode": "explicit_source_audit",
+      "wall_seconds": 39.15480354055762,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "8d111cd2049ffb972f98a0df625927b50f20119859b9bae840f0fe3f170d0a43",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "lyft_fy2024",
+      "phase": "saved_read",
+      "execution_id": "5349f2cc-2866-48e3-8504-6c77aaa5a43b",
+      "parent_execution_id": "ffe4e9e3-03de-4ad1-bb57-9ec42ae68af9",
+      "cohort_sha256": "0238b2efe0bc99cad0f617b2b4eed59b48315a4346e7af488d5a2ce9883554b1",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "e65c96cdc6824dc008ca1339b93ec705159b897f22af6e41f5180f5a3bc82251",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "5066964e9a500ab4a5aebf1b64f4929dcc5ad238155c6bc3ce07ab0210292699",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "154f7a36c4eb195e59041a14180735ec178e1370a487f4640a37eca77829ab10",
+      "source_mode": "published_read",
+      "wall_seconds": 6.409073792397976,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "9e78215cf32516e8ac689077c0d66b2d6ffd168dc51d995c5c2f2bcf231dc427",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "lyft_fy2024",
+      "phase": "cold",
+      "execution_id": "ffe4e9e3-03de-4ad1-bb57-9ec42ae68af9",
+      "parent_execution_id": null,
+      "cohort_sha256": "0238b2efe0bc99cad0f617b2b4eed59b48315a4346e7af488d5a2ce9883554b1",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "e65c96cdc6824dc008ca1339b93ec705159b897f22af6e41f5180f5a3bc82251",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "858d67cd56497dfd35f16d3e88c91c8c7c09cb39fcd27a71f132b51e36041724",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "5cad580777ba79d3a76eae6a0f555080843364a0432141c24bb61fcef881e0aa",
+      "source_mode": "new_financial_store_live_acquisition",
+      "wall_seconds": 981.4986222516745,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "97a9d56d0b1157d91feec4b54c3cc4cbeeaea98af81ee1394129d71f1d1e561f",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "lyft_fy2024",
+      "phase": "repeat",
+      "execution_id": "553d4b21-dc60-489a-bc88-356961f7f9a0",
+      "parent_execution_id": "ffe4e9e3-03de-4ad1-bb57-9ec42ae68af9",
+      "cohort_sha256": "0238b2efe0bc99cad0f617b2b4eed59b48315a4346e7af488d5a2ce9883554b1",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "e65c96cdc6824dc008ca1339b93ec705159b897f22af6e41f5180f5a3bc82251",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "858d67cd56497dfd35f16d3e88c91c8c7c09cb39fcd27a71f132b51e36041724",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "b54b0ca348fa96b02b61c7bb3c7b6ca189a9a96bb498591e5697fd11a37ec332",
+      "source_mode": "same_input",
+      "wall_seconds": 574.6672810409218,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "a4c0c5e49099214c77fccacd310c8758f4db906a34e0e6d0143035b632546d9e",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "lyft_fy2024",
+      "phase": "audit",
+      "execution_id": "cdd431cd-e588-4eb1-ac61-29f82f429eb5",
+      "parent_execution_id": "ffe4e9e3-03de-4ad1-bb57-9ec42ae68af9",
+      "cohort_sha256": "0238b2efe0bc99cad0f617b2b4eed59b48315a4346e7af488d5a2ce9883554b1",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "e65c96cdc6824dc008ca1339b93ec705159b897f22af6e41f5180f5a3bc82251",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "d6f9f1dcca3955472330592e827874aa9fc9e7fc9fc048e3f32970bbbcc5d050",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": null,
+      "source_mode": "explicit_source_audit",
+      "wall_seconds": 171.60686262510717,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "64ae11474b5ae55d56dc87949be4ee145172b855f606fbcf6c4dcb781ba1cacf",
+      "selected_in_original_fixed_cohort": false
+    }
+  ],
+  "retained_attempt_count": 38,
+  "original_six_case_outcomes_verified": true,
+  "frozen_independent_case_formally_validated": true,
+  "frozen_independent_positive_cash_coverage": false,
+  "original_six_legacy_complete": false,
+  "additional_lyft_explicit_selection": {
+    "case_id": "lyft_fy2024",
+    "context_sha256": "0238b2efe0bc99cad0f617b2b4eed59b48315a4346e7af488d5a2ce9883554b1",
+    "selection_sha256": "080bb356142784613ad406f09c52841f85c4b585a34e81f636b2e7154fe59897",
+    "financial_implementation_commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+    "prior_identity_refusal_retained": true,
+    "selection_basis": "Existing CLI parameters selected from the exact original DEI paired title/symbol. No fact, mapping, publication or financial rule override.",
+    "phases": [
+      {
+        "phase": "cold",
+        "execution_id": "ffe4e9e3-03de-4ad1-bb57-9ec42ae68af9",
+        "exit_code": 0,
+        "stdout_sha256": "858d67cd56497dfd35f16d3e88c91c8c7c09cb39fcd27a71f132b51e36041724",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "receipt_sha256": "97a9d56d0b1157d91feec4b54c3cc4cbeeaea98af81ee1394129d71f1d1e561f",
+        "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+        "wall_seconds_single_observation": 981.4986222516745,
+        "calls": {
+          "provider": 6,
+          "http_transport": 6,
+          "https_transport": 6,
+          "urlopen": 0,
+          "http_attempt": 6,
+          "parser": 2,
+          "primary_selection": 396,
+          "cash_proof": 1179,
+          "mapping": 120,
+          "projection": 5,
+          "release_membership": 2,
+          "retained_mapping": 0,
+          "admission": 1,
+          "release_verification": 1,
+          "publication": 1
+        },
+        "read_measurements": {},
+        "stage_seconds_inclusive_not_additive": {
+          "provider": 10.642939047946129,
+          "http_transport": 1.3800193339702673,
+          "https_transport": 1.3800659169792198,
+          "urlopen": 0.0,
+          "http_attempt": 3.837414254085161,
+          "parser": 104.44226388103561,
+          "primary_selection": 734.0471549124923,
+          "cash_proof": 660.8723463837523,
+          "mapping": 685.7533272290602,
+          "projection": 0.36198733298806474,
+          "release_membership": 358.59170278901,
+          "retained_mapping": 0.0,
+          "admission": 202.47495059203357,
+          "release_verification": 617.526508239971,
+          "publication": 0.03994804201647639
+        }
+      },
+      {
+        "phase": "repeat",
+        "execution_id": "553d4b21-dc60-489a-bc88-356961f7f9a0",
+        "exit_code": 0,
+        "stdout_sha256": "858d67cd56497dfd35f16d3e88c91c8c7c09cb39fcd27a71f132b51e36041724",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "receipt_sha256": "a4c0c5e49099214c77fccacd310c8758f4db906a34e0e6d0143035b632546d9e",
+        "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+        "wall_seconds_single_observation": 574.6672810409218,
+        "calls": {
+          "provider": 0,
+          "http_transport": 0,
+          "https_transport": 0,
+          "urlopen": 0,
+          "http_attempt": 0,
+          "parser": 0,
+          "primary_selection": 308,
+          "cash_proof": 918,
+          "mapping": 94,
+          "projection": 5,
+          "release_membership": 2,
+          "retained_mapping": 0,
+          "admission": 1,
+          "release_verification": 1,
+          "publication": 1
+        },
+        "read_measurements": {},
+        "stage_seconds_inclusive_not_additive": {
+          "provider": 0.0,
+          "http_transport": 0.0,
+          "https_transport": 0.0,
+          "urlopen": 0.0,
+          "http_attempt": 0.0,
+          "parser": 0.0,
+          "primary_selection": 504.8867107001133,
+          "cash_proof": 455.6046135648503,
+          "mapping": 474.8901047120453,
+          "projection": 0.22785062494222075,
+          "release_membership": 312.7949770599371,
+          "retained_mapping": 0.0,
+          "admission": 5.796210337022785,
+          "release_verification": 539.9221650779946,
+          "publication": 0.03226904198527336
+        }
+      },
+      {
+        "phase": "saved_read",
+        "execution_id": "5349f2cc-2866-48e3-8504-6c77aaa5a43b",
+        "exit_code": 0,
+        "stdout_sha256": "5066964e9a500ab4a5aebf1b64f4929dcc5ad238155c6bc3ce07ab0210292699",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "receipt_sha256": "9e78215cf32516e8ac689077c0d66b2d6ffd168dc51d995c5c2f2bcf231dc427",
+        "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+        "wall_seconds_single_observation": 6.409073792397976,
+        "calls": {
+          "provider": 0,
+          "http_transport": 0,
+          "https_transport": 0,
+          "urlopen": 0,
+          "http_attempt": 0,
+          "parser": 0,
+          "primary_selection": 0,
+          "cash_proof": 0,
+          "mapping": 0,
+          "projection": 0,
+          "release_membership": 0,
+          "retained_mapping": 0,
+          "admission": 0,
+          "release_verification": 0,
+          "publication": 0
+        },
+        "read_measurements": {
+          "pre_read_setup_seconds": 3.438305918010883,
+          "read_method_seconds": 0.0731344580417499,
+          "payload_serialization_seconds": 0.011932624969631433,
+          "post_read_close_seconds": 0.0026920830132439733
+        },
+        "stage_seconds_inclusive_not_additive": {
+          "provider": 0.0,
+          "http_transport": 0.0,
+          "https_transport": 0.0,
+          "urlopen": 0.0,
+          "http_attempt": 0.0,
+          "parser": 0.0,
+          "primary_selection": 0.0,
+          "cash_proof": 0.0,
+          "mapping": 0.0,
+          "projection": 0.0,
+          "release_membership": 0.0,
+          "retained_mapping": 0.0,
+          "admission": 0.0,
+          "release_verification": 0.0,
+          "publication": 0.0
+        }
+      },
+      {
+        "phase": "audit_execution",
+        "execution_id": "cdd431cd-e588-4eb1-ac61-29f82f429eb5",
+        "exit_code": 0,
+        "stdout_sha256": "d6f9f1dcca3955472330592e827874aa9fc9e7fc9fc048e3f32970bbbcc5d050",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "receipt_sha256": "64ae11474b5ae55d56dc87949be4ee145172b855f606fbcf6c4dcb781ba1cacf",
+        "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+        "wall_seconds_single_observation": 171.60686262510717,
+        "calls": null,
+        "read_measurements": null,
+        "stage_seconds_inclusive_not_additive": null
+      }
+    ],
+    "statement_id": "4cf44e2fd15bb01c61378040aeea93a53e4e36abed94bb3902c372f66b0d9715",
+    "quality_status": "provisional",
+    "valuation_eligibility": "not_evaluated",
+    "cash_proof_policy": "source-primary-cash-relations-v1",
+    "positive_multimember_cash_coverage": false,
+    "reconciliations": [
+      {
+        "check_id": "assets_liabilities_equity",
+        "difference": "0",
+        "equity_evidence": {
+          "absent_reported_scopes": [
+            "nci_permanent",
+            "nci_temporary",
+            "parent_temporary"
+          ],
+          "amount_column": 4,
+          "component_census_digest": "a7277fc160f925ba91fca4abec424cad577a5fe73cdb8f8595a24acb7427a4dc",
+          "components": [
+            {
+              "observation_digest": "5ef34e97144bc390be47acfbb1cdae7a9c8d733cb17529c1c3063325d3d27eaf",
+              "scopes": [
+                "parent_permanent"
+              ]
+            },
+            {
+              "observation_digest": "8e5ef16b210ac0d63a1b6bd83296971e0fb2a1bb27fc3c13b9a640eb8e7e4d5a",
+              "scopes": [
+                "liabilities"
+              ]
+            }
+          ],
+          "corroborations": [],
+          "covered_row_digests": [
+            "3d9758e2c0589d5163fc82fcfdfae210c35020d01de22929e9612d8acc8f3b19",
+            "51fdf9c90ec3d3c7198dce5ee6a9ee54d3e4a5561c643b3e88dbbcc5d16f6e1b",
+            "6adb77cd76faaf810ad99fdff4c0df29e19828f995b8c019d9cd50c52b59003d",
+            "b914f896aeae22d03ffee158326d8a72d22ec848a3ef54b7d1b8c6d3c73c7ac4",
+            "1a944993521ecef86034c771d0582e983df0d459ad4204d9a224b44d69f66208",
+            "7edf488e6f08b64309c907cb4e034c12a17ee2a40b471295fe3ad4162fdd8673",
+            "08561ce8c29fac764abf54cd37e613f12461db2ef9c3823af7c19857ff21cc04",
+            "d190b44a0493bdb47b629effab93710867282630d3b0cfcf6290d57ae308e97d",
+            "b7a092b95353631001f43a45f4095e3ab9b70aea2e015c9a9e150d1c3c691c31",
+            "3f15e8f0ab170925615ff1a627b26fcb0f954de8148974e86f70d25bccfa910e",
+            "588400617422fbaea2e25f8b4841f290d6c0573ca37ddbff8f6c5218a853d57b",
+            "59747a2d7d95de5a7cde7c6f11ab9b449eb9d2a180212ac2f8706c85f249e6a3",
+            "d6f96d3558bdf89f65b215aee0277faf0ad15660af942845d4d30845ccc5d1b9",
+            "795c500394fda00c58102a644c2ca23954b4ad933b49b18f88ea9fcb472ad2e0",
+            "05a689b4a8cd23508478e77c180a4ea68a7a3e39c79bd3a9961d7db0765748d2",
+            "31030ab696df11d6820b00ea79fd3b99805d845cde91e0ae1ea82d569f38bd17",
+            "9d64d5e18874d5449836d003b8c7096acfbe912bf03d67a83cf7e9c9ce12b8d7",
+            "7e3fc022952a646a000e63c3167c0a6bca210c5e72f3458ba7dfb30074922a20",
+            "7dd58def515c8c3276303fbdb421bdd42a075c58e14356a50b21679aaa6c1a33",
+            "4f97a7fdd1eaa2b4a4fc151b1390b150bc5b08f62180f2b15b06c418e8893f2a",
+            "d045e040e4f13d40007533715c394b5df42ba4f43f8177763e36e8ffea797795"
+          ],
+          "document_name": "lyft-20241231.htm",
+          "excluded_nil_disclosures": [
+            "44d56e96ac1b7445d1751d804782c227db1aade222181c3d8df72ed51c3af8a3"
+          ],
+          "observations": [
+            {
+              "concept": "us-gaap:Assets",
+              "context_id": "c-5",
+              "decimals": "-3",
+              "document_hashes": [
+                "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5"
+              ],
+              "element_paths": [
+                "/*/*[2]/*[1154]/*[2]/*[18]/*[3]/*/ix:nonFraction"
+              ],
+              "instant": "2024-12-31",
+              "namespace": "http://fasb.org/us-gaap/2024",
+              "observation_digest": "22a01768dce0fe1584747e0fd567fc60cddf47e36e3d90bb2e9ce8eb3eb546af",
+              "unit": "iso4217:USD",
+              "value": "5435069000"
+            },
+            {
+              "concept": "us-gaap:StockholdersEquity",
+              "context_id": "c-5",
+              "decimals": "-3",
+              "document_hashes": [
+                "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5"
+              ],
+              "element_paths": [
+                "/*/*[2]/*[1154]/*[2]/*[38]/*[2]/*/ix:nonFraction",
+                "/*/*[2]/*[1181]/*[2]/*[34]/*[22]/*/ix:nonFraction"
+              ],
+              "instant": "2024-12-31",
+              "namespace": "http://fasb.org/us-gaap/2024",
+              "observation_digest": "5ef34e97144bc390be47acfbb1cdae7a9c8d733cb17529c1c3063325d3d27eaf",
+              "unit": "iso4217:USD",
+              "value": "767016000"
+            },
+            {
+              "concept": "us-gaap:Liabilities",
+              "context_id": "c-5",
+              "decimals": "-3",
+              "document_hashes": [
+                "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5"
+              ],
+              "element_paths": [
+                "/*/*[2]/*[1154]/*[2]/*[30]/*[2]/*/ix:nonFraction"
+              ],
+              "instant": "2024-12-31",
+              "namespace": "http://fasb.org/us-gaap/2024",
+              "observation_digest": "8e5ef16b210ac0d63a1b6bd83296971e0fb2a1bb27fc3c13b9a640eb8e7e4d5a",
+              "unit": "iso4217:USD",
+              "value": "4668053000"
+            },
+            {
+              "concept": "us-gaap:LiabilitiesAndStockholdersEquity",
+              "context_id": "c-5",
+              "decimals": "-3",
+              "document_hashes": [
+                "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5"
+              ],
+              "element_paths": [
+                "/*/*[2]/*[1154]/*[2]/*[39]/*[3]/*/ix:nonFraction"
+              ],
+              "instant": "2024-12-31",
+              "namespace": "http://fasb.org/us-gaap/2024",
+              "observation_digest": "f6f195b3754ad02c982fc3c2eea95cb2233c39991f73a3b4c6e3f3a7efa22cd4",
+              "unit": "iso4217:USD",
+              "value": "5435069000"
+            }
+          ],
+          "parent_equity_definition": "parent-excluding-nci-and-temporary-equity",
+          "policy_version": "source-equity-partition-v1",
+          "relationship_digests": [
+            "075633105d10ebb8ab55106d5b90838cc57d81481a81c615fff836d80e202e7c",
+            "0c523dbf4a99172aa363886f70d27075c630f39b89e3df24e92004d2514123cf",
+            "0e4eba92604bf5d769aacbcf95bf92c1ac1241c478401bbcfcda00f8d3bfaa8b",
+            "11f0d899c5192ab99b945d5a52604abfeb5eeb51b230815efed7a8b9aae2284e",
+            "1767709685cff456355b0e1169be44dda10b9a8775e939a801794167d089577a",
+            "1aa7ec98c9137feedf32efc5f7af56fd4b78e9264552fc0409de4facf7df7509",
+            "208a66ac798bb366354f567d3bdcb879668a83c3d61fdc5eab6b9087d1df9829",
+            "20c8b48c18b7a9bc7980405a4e978bbbae20bd6d7de35fa4e5e25beb613264a8",
+            "279de8c6b4c1d9bde1a8184f7efd8cee0bb3a7221377f78b7ef7e6cd0bf9b6c9",
+            "2aa45a8ad064228a90c27863c98d662e4656b27bc915e448bc48d36810198dc3",
+            "2be332e3351599bc0c78e9bab64ad9e0f2cc55d3921fe2a902beb5fb9f7aced5",
+            "305a431d00b4ab6bdd2ee851971949bcc4cb94b209e1f17783cd8dc57d6800b0",
+            "33e6bf499ff29355c8b7db07b0a48aaca6372748c4cb33d638a399e719fc8619",
+            "3478c35e73b3370f01ab8ac6375a198bf851361d16a320cbf375897c0c5f7312",
+            "34b269a5e81ae96114ac62cc9df3d4a6abc1d11164a8418afe4802f434e14a78",
+            "369943adc470a643390324594afa2a051fde0ed0de486b894242e7692fb5bb47",
+            "3f8b04f28f1bf9b49a27bf3e2f948caf2a7af455db6ae7070658d3bd333214af",
+            "4733c6b1d9e562dc9426d2abb3e0a778cecf2f0fccbd46ef56a8bb11ecd084a9",
+            "4c2403d62287a88b665b93ecd0e3aaa634ecaf6c315acb726aaaccb49c869e77",
+            "5c5d881b43f77ffd35451e89524a3a77543c500b23b1ac3b2c3ccbd6942d0195",
+            "5da55429470a40220aaf63f8b35f30bdef842b69f4cbc172938cc9dc70383f3a",
+            "626ab7c72a9f05d902ad01a193720ab5426de9c3576ed86d636bc5bd3524946e",
+            "6851bd8970e79ade8b5a7773e920ab865b644c8bb328d82992f9df5d329abc93",
+            "6ad5299811dab659341ec366f31bc63dab222a93d9ae33a84920a3f4ac2fc49e",
+            "6e9ecac16991f6a5792e175c324076f5d91b6c3356ead2804ae3d94707f3742c",
+            "6f08e9cff1ad7bbb7b010e4b0bbf0500916768f8dae37101841cf0d2271f7ea3",
+            "7079ffb3a924cab853082ae813db448a07201213b86c71fc9b1442f604c83d6e",
+            "72d8c72ea5771438bd2e9e000cd0e409b6bb76804ada0b799485bb1a666ee3fc",
+            "7678259b313348e53af2f301a83a71a37fa5d314bc294da8b4de7b8c44572675",
+            "777033346486a48ff82db6148e62a8ed9dc41f9021c6b51fd432f0020d99dd70",
+            "7874e002b833399890055f934aea2125431cb4721bbeb89005c354ba7a5f99f6",
+            "7c5ea294fddf0623072d679ab94e8ad06bfe559c5ee1eee3e3f067266186365f",
+            "7d4d5b1e1a3b85a27b6e3d7981e971374e76da745f3802817b5639dac60b082f",
+            "805e153c174edd7da999fdc4b36eb74ea3699d5e9ed3f7df7b1af647322a1e16",
+            "834ee89dbfef9592a8836e19b3991fb9fd215e60faf3cbcab569a44c77871843",
+            "870d4c90b4c7f2ebfe0c214936b9e5afdb66fd7f6449914b4b727673b510bdda",
+            "8de2dbbcf9aa9b4d2f84701f646b358340e0520c391b56973fcfaa88a837c63b",
+            "94d1293a64fdffa9d8bb53f6a17ae4aa3331333f3f669aa2e2e3e25bc4b68eb1",
+            "99d521b77876047982edca69d4ffdc068125581e6b42c6edb6b0eb9d97b3a54b",
+            "a23520a806af454541efd97c6f99770d55178e59185a6eb1be04cc63e4538662",
+            "a5201b88ba2a162e26980d327b66cb32c9a751bfabffe04d2561a1b4e23cd61c",
+            "a98135ff06fa6288b6268b5b0c5ce92c731077683c7fc7c47e53c7c25f79d70a",
+            "b7a73c6718d24f66a6824e12ce2a2a7664a99638fa04cd3d80ea01de134fae07",
+            "b8224488137f71b0f0dc178ed8bb5a5bfd95fa1762f723af31850d7c2e1a5dad",
+            "b83735d78ab0449a0a424ff8d963adba8c52950da162ec4a8cbc016bffaafc8e",
+            "b89de5522a9d62e955c82e16bc88cd1ab6909a35955fc9473091adcde5d5a1f7",
+            "bb363cbf648ea0a1e67e7e1028c92952d52e51bc28ad5c0013c0474fb2ace1fe",
+            "bce282d94f1d5bc799e7476f7b4d34a8c7a86c70d031fea1d5267faa2d6c23d5",
+            "c1090dc63c02bed7575ccfd05b6577bc5cb1c53314f9daf731c91121074d1c95",
+            "c43ca54eed97e4096e89e65cfe31b462609513702d99c834d1ae82e6d94aebbb",
+            "c8080ca6c75d717d7b71fb755dad6af68163c1564b29e205e63f944597e026a7",
+            "cb92a682fa1c40e2211f4fc8f44ea386998a2685eecfd03b8e95961c87a72d4f",
+            "d5523ea7beeb052a32a5ef34bca9db73ace17e739dbf3e00b128010c1db978ac",
+            "d959915376ef1458299594cb9dc83f9a35d929a705635beba14df138622c5395",
+            "dbc5aab59ebd121da011358f1a85777789dc9da53d08f8dfffa95c38238b30a0",
+            "e03ac3c17026084690353166f88dcfb962cfd016d263a33d67c9b723bc743983",
+            "e6305801c1ab49b18a2c773b52194bbb333fbd436e4513047db03f5e71cf4ea7",
+            "e6595bcceeb5e4f9d54644175c392005cbe28232ffc0fe872acfc36e705a3ad4",
+            "ea8c6e0b4bfa1002d95dab6a4c1da9e9202bb6dcf9e2a67450942b5e0777021c",
+            "ed4da4b7c703a265bb0a27e5f38185d3b5b2fa4fb18b4755947c4de275ac7ec6",
+            "ee28a5ef39f253847119c159d851280e63b6f1e931a15785c70df4d426db57bf",
+            "f76a4a10852489f9b36e01dde038a52d3895db34bd9671f8b0637cc0e3e9561f",
+            "fa29362a946a1f83e77b4ce260c5d4d43aa63ba921598a3b18903ce12ef45a70",
+            "fe47b36cb7ab66f9a7dc5358291faf6286c8f190d66911fbba94cd3c36c2d290",
+            "ffa3395f36354b1f2847a651f82ae52eb8e5e03f66090f874259db69eaf10ac5"
+          ],
+          "role_uri": "http://www.lyft.com/role/ConsolidatedBalanceSheets",
+          "source": {
+            "accession_number": "0001759509-25-000025",
+            "available_at": "2025-02-14T21:07:37Z",
+            "cutoff_at": "2025-03-01T00:00:00Z",
+            "instant": "2024-12-31",
+            "issuer_id": "0001759509",
+            "parser_input_hash": "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5",
+            "parser_report_digest": "89e377348e3437648da4dca852f538267679a5e6ec6613cdd06fee1cc5942991",
+            "raw_content_hash": "a6181bbf41f894eccd874e554ef450a55dea6025fd1451b706e6d5993ee4d795",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1759509/000175950925000025/lyft-20241231.htm",
+            "structure_digest": "21496d6a2ab6bac491856ef87a2ab7cef08e01f0bbb4d29d2bcb68ac4091c03a",
+            "surface_digest": "cf5851aa882cac2a02f020d83f4960a5c3c6e0860fb038af0c4855fa3b77e9e6"
+          },
+          "status": "proved",
+          "table_path": "/*/*[2]/*[1154]/*[2]"
+        },
+        "expression": "total_assets - total_liabilities - total_equity",
+        "input_fact_ids": [
+          "sec-fact-a2fba6cf3bf82780d1400f73",
+          "sec-fact-67522d10849f90fe4d45146f",
+          "sec-fact-afe0c8941b47a88138a418a4"
+        ],
+        "issue_codes": [],
+        "period_id": "3d234481c36656a1e705265457a014eb9f6544f563caeaa92a5f8d6a4fa1d1a9",
+        "policy_version": "source-equity-partition-reported-decimals-v2",
+        "severity": "info",
+        "statement": "balance_sheet",
+        "status": "passed",
+        "tolerance": "1500"
+      },
+      {
+        "check_id": "assets_reported_liabilities_and_equity",
+        "difference": "0",
+        "equity_evidence": {
+          "absent_reported_scopes": [
+            "nci_permanent",
+            "nci_temporary",
+            "parent_temporary"
+          ],
+          "amount_column": 4,
+          "component_census_digest": "a7277fc160f925ba91fca4abec424cad577a5fe73cdb8f8595a24acb7427a4dc",
+          "components": [
+            {
+              "observation_digest": "5ef34e97144bc390be47acfbb1cdae7a9c8d733cb17529c1c3063325d3d27eaf",
+              "scopes": [
+                "parent_permanent"
+              ]
+            },
+            {
+              "observation_digest": "8e5ef16b210ac0d63a1b6bd83296971e0fb2a1bb27fc3c13b9a640eb8e7e4d5a",
+              "scopes": [
+                "liabilities"
+              ]
+            }
+          ],
+          "corroborations": [],
+          "covered_row_digests": [
+            "3d9758e2c0589d5163fc82fcfdfae210c35020d01de22929e9612d8acc8f3b19",
+            "51fdf9c90ec3d3c7198dce5ee6a9ee54d3e4a5561c643b3e88dbbcc5d16f6e1b",
+            "6adb77cd76faaf810ad99fdff4c0df29e19828f995b8c019d9cd50c52b59003d",
+            "b914f896aeae22d03ffee158326d8a72d22ec848a3ef54b7d1b8c6d3c73c7ac4",
+            "1a944993521ecef86034c771d0582e983df0d459ad4204d9a224b44d69f66208",
+            "7edf488e6f08b64309c907cb4e034c12a17ee2a40b471295fe3ad4162fdd8673",
+            "08561ce8c29fac764abf54cd37e613f12461db2ef9c3823af7c19857ff21cc04",
+            "d190b44a0493bdb47b629effab93710867282630d3b0cfcf6290d57ae308e97d",
+            "b7a092b95353631001f43a45f4095e3ab9b70aea2e015c9a9e150d1c3c691c31",
+            "3f15e8f0ab170925615ff1a627b26fcb0f954de8148974e86f70d25bccfa910e",
+            "588400617422fbaea2e25f8b4841f290d6c0573ca37ddbff8f6c5218a853d57b",
+            "59747a2d7d95de5a7cde7c6f11ab9b449eb9d2a180212ac2f8706c85f249e6a3",
+            "d6f96d3558bdf89f65b215aee0277faf0ad15660af942845d4d30845ccc5d1b9",
+            "795c500394fda00c58102a644c2ca23954b4ad933b49b18f88ea9fcb472ad2e0",
+            "05a689b4a8cd23508478e77c180a4ea68a7a3e39c79bd3a9961d7db0765748d2",
+            "31030ab696df11d6820b00ea79fd3b99805d845cde91e0ae1ea82d569f38bd17",
+            "9d64d5e18874d5449836d003b8c7096acfbe912bf03d67a83cf7e9c9ce12b8d7",
+            "7e3fc022952a646a000e63c3167c0a6bca210c5e72f3458ba7dfb30074922a20",
+            "7dd58def515c8c3276303fbdb421bdd42a075c58e14356a50b21679aaa6c1a33",
+            "4f97a7fdd1eaa2b4a4fc151b1390b150bc5b08f62180f2b15b06c418e8893f2a",
+            "d045e040e4f13d40007533715c394b5df42ba4f43f8177763e36e8ffea797795"
+          ],
+          "document_name": "lyft-20241231.htm",
+          "excluded_nil_disclosures": [
+            "44d56e96ac1b7445d1751d804782c227db1aade222181c3d8df72ed51c3af8a3"
+          ],
+          "observations": [
+            {
+              "concept": "us-gaap:Assets",
+              "context_id": "c-5",
+              "decimals": "-3",
+              "document_hashes": [
+                "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5"
+              ],
+              "element_paths": [
+                "/*/*[2]/*[1154]/*[2]/*[18]/*[3]/*/ix:nonFraction"
+              ],
+              "instant": "2024-12-31",
+              "namespace": "http://fasb.org/us-gaap/2024",
+              "observation_digest": "22a01768dce0fe1584747e0fd567fc60cddf47e36e3d90bb2e9ce8eb3eb546af",
+              "unit": "iso4217:USD",
+              "value": "5435069000"
+            },
+            {
+              "concept": "us-gaap:StockholdersEquity",
+              "context_id": "c-5",
+              "decimals": "-3",
+              "document_hashes": [
+                "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5"
+              ],
+              "element_paths": [
+                "/*/*[2]/*[1154]/*[2]/*[38]/*[2]/*/ix:nonFraction",
+                "/*/*[2]/*[1181]/*[2]/*[34]/*[22]/*/ix:nonFraction"
+              ],
+              "instant": "2024-12-31",
+              "namespace": "http://fasb.org/us-gaap/2024",
+              "observation_digest": "5ef34e97144bc390be47acfbb1cdae7a9c8d733cb17529c1c3063325d3d27eaf",
+              "unit": "iso4217:USD",
+              "value": "767016000"
+            },
+            {
+              "concept": "us-gaap:Liabilities",
+              "context_id": "c-5",
+              "decimals": "-3",
+              "document_hashes": [
+                "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5"
+              ],
+              "element_paths": [
+                "/*/*[2]/*[1154]/*[2]/*[30]/*[2]/*/ix:nonFraction"
+              ],
+              "instant": "2024-12-31",
+              "namespace": "http://fasb.org/us-gaap/2024",
+              "observation_digest": "8e5ef16b210ac0d63a1b6bd83296971e0fb2a1bb27fc3c13b9a640eb8e7e4d5a",
+              "unit": "iso4217:USD",
+              "value": "4668053000"
+            },
+            {
+              "concept": "us-gaap:LiabilitiesAndStockholdersEquity",
+              "context_id": "c-5",
+              "decimals": "-3",
+              "document_hashes": [
+                "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5"
+              ],
+              "element_paths": [
+                "/*/*[2]/*[1154]/*[2]/*[39]/*[3]/*/ix:nonFraction"
+              ],
+              "instant": "2024-12-31",
+              "namespace": "http://fasb.org/us-gaap/2024",
+              "observation_digest": "f6f195b3754ad02c982fc3c2eea95cb2233c39991f73a3b4c6e3f3a7efa22cd4",
+              "unit": "iso4217:USD",
+              "value": "5435069000"
+            }
+          ],
+          "parent_equity_definition": "parent-excluding-nci-and-temporary-equity",
+          "policy_version": "source-equity-partition-v1",
+          "relationship_digests": [
+            "075633105d10ebb8ab55106d5b90838cc57d81481a81c615fff836d80e202e7c",
+            "0c523dbf4a99172aa363886f70d27075c630f39b89e3df24e92004d2514123cf",
+            "0e4eba92604bf5d769aacbcf95bf92c1ac1241c478401bbcfcda00f8d3bfaa8b",
+            "11f0d899c5192ab99b945d5a52604abfeb5eeb51b230815efed7a8b9aae2284e",
+            "1767709685cff456355b0e1169be44dda10b9a8775e939a801794167d089577a",
+            "1aa7ec98c9137feedf32efc5f7af56fd4b78e9264552fc0409de4facf7df7509",
+            "208a66ac798bb366354f567d3bdcb879668a83c3d61fdc5eab6b9087d1df9829",
+            "20c8b48c18b7a9bc7980405a4e978bbbae20bd6d7de35fa4e5e25beb613264a8",
+            "279de8c6b4c1d9bde1a8184f7efd8cee0bb3a7221377f78b7ef7e6cd0bf9b6c9",
+            "2aa45a8ad064228a90c27863c98d662e4656b27bc915e448bc48d36810198dc3",
+            "2be332e3351599bc0c78e9bab64ad9e0f2cc55d3921fe2a902beb5fb9f7aced5",
+            "305a431d00b4ab6bdd2ee851971949bcc4cb94b209e1f17783cd8dc57d6800b0",
+            "33e6bf499ff29355c8b7db07b0a48aaca6372748c4cb33d638a399e719fc8619",
+            "3478c35e73b3370f01ab8ac6375a198bf851361d16a320cbf375897c0c5f7312",
+            "34b269a5e81ae96114ac62cc9df3d4a6abc1d11164a8418afe4802f434e14a78",
+            "369943adc470a643390324594afa2a051fde0ed0de486b894242e7692fb5bb47",
+            "3f8b04f28f1bf9b49a27bf3e2f948caf2a7af455db6ae7070658d3bd333214af",
+            "4733c6b1d9e562dc9426d2abb3e0a778cecf2f0fccbd46ef56a8bb11ecd084a9",
+            "4c2403d62287a88b665b93ecd0e3aaa634ecaf6c315acb726aaaccb49c869e77",
+            "5c5d881b43f77ffd35451e89524a3a77543c500b23b1ac3b2c3ccbd6942d0195",
+            "5da55429470a40220aaf63f8b35f30bdef842b69f4cbc172938cc9dc70383f3a",
+            "626ab7c72a9f05d902ad01a193720ab5426de9c3576ed86d636bc5bd3524946e",
+            "6851bd8970e79ade8b5a7773e920ab865b644c8bb328d82992f9df5d329abc93",
+            "6ad5299811dab659341ec366f31bc63dab222a93d9ae33a84920a3f4ac2fc49e",
+            "6e9ecac16991f6a5792e175c324076f5d91b6c3356ead2804ae3d94707f3742c",
+            "6f08e9cff1ad7bbb7b010e4b0bbf0500916768f8dae37101841cf0d2271f7ea3",
+            "7079ffb3a924cab853082ae813db448a07201213b86c71fc9b1442f604c83d6e",
+            "72d8c72ea5771438bd2e9e000cd0e409b6bb76804ada0b799485bb1a666ee3fc",
+            "7678259b313348e53af2f301a83a71a37fa5d314bc294da8b4de7b8c44572675",
+            "777033346486a48ff82db6148e62a8ed9dc41f9021c6b51fd432f0020d99dd70",
+            "7874e002b833399890055f934aea2125431cb4721bbeb89005c354ba7a5f99f6",
+            "7c5ea294fddf0623072d679ab94e8ad06bfe559c5ee1eee3e3f067266186365f",
+            "7d4d5b1e1a3b85a27b6e3d7981e971374e76da745f3802817b5639dac60b082f",
+            "805e153c174edd7da999fdc4b36eb74ea3699d5e9ed3f7df7b1af647322a1e16",
+            "834ee89dbfef9592a8836e19b3991fb9fd215e60faf3cbcab569a44c77871843",
+            "870d4c90b4c7f2ebfe0c214936b9e5afdb66fd7f6449914b4b727673b510bdda",
+            "8de2dbbcf9aa9b4d2f84701f646b358340e0520c391b56973fcfaa88a837c63b",
+            "94d1293a64fdffa9d8bb53f6a17ae4aa3331333f3f669aa2e2e3e25bc4b68eb1",
+            "99d521b77876047982edca69d4ffdc068125581e6b42c6edb6b0eb9d97b3a54b",
+            "a23520a806af454541efd97c6f99770d55178e59185a6eb1be04cc63e4538662",
+            "a5201b88ba2a162e26980d327b66cb32c9a751bfabffe04d2561a1b4e23cd61c",
+            "a98135ff06fa6288b6268b5b0c5ce92c731077683c7fc7c47e53c7c25f79d70a",
+            "b7a73c6718d24f66a6824e12ce2a2a7664a99638fa04cd3d80ea01de134fae07",
+            "b8224488137f71b0f0dc178ed8bb5a5bfd95fa1762f723af31850d7c2e1a5dad",
+            "b83735d78ab0449a0a424ff8d963adba8c52950da162ec4a8cbc016bffaafc8e",
+            "b89de5522a9d62e955c82e16bc88cd1ab6909a35955fc9473091adcde5d5a1f7",
+            "bb363cbf648ea0a1e67e7e1028c92952d52e51bc28ad5c0013c0474fb2ace1fe",
+            "bce282d94f1d5bc799e7476f7b4d34a8c7a86c70d031fea1d5267faa2d6c23d5",
+            "c1090dc63c02bed7575ccfd05b6577bc5cb1c53314f9daf731c91121074d1c95",
+            "c43ca54eed97e4096e89e65cfe31b462609513702d99c834d1ae82e6d94aebbb",
+            "c8080ca6c75d717d7b71fb755dad6af68163c1564b29e205e63f944597e026a7",
+            "cb92a682fa1c40e2211f4fc8f44ea386998a2685eecfd03b8e95961c87a72d4f",
+            "d5523ea7beeb052a32a5ef34bca9db73ace17e739dbf3e00b128010c1db978ac",
+            "d959915376ef1458299594cb9dc83f9a35d929a705635beba14df138622c5395",
+            "dbc5aab59ebd121da011358f1a85777789dc9da53d08f8dfffa95c38238b30a0",
+            "e03ac3c17026084690353166f88dcfb962cfd016d263a33d67c9b723bc743983",
+            "e6305801c1ab49b18a2c773b52194bbb333fbd436e4513047db03f5e71cf4ea7",
+            "e6595bcceeb5e4f9d54644175c392005cbe28232ffc0fe872acfc36e705a3ad4",
+            "ea8c6e0b4bfa1002d95dab6a4c1da9e9202bb6dcf9e2a67450942b5e0777021c",
+            "ed4da4b7c703a265bb0a27e5f38185d3b5b2fa4fb18b4755947c4de275ac7ec6",
+            "ee28a5ef39f253847119c159d851280e63b6f1e931a15785c70df4d426db57bf",
+            "f76a4a10852489f9b36e01dde038a52d3895db34bd9671f8b0637cc0e3e9561f",
+            "fa29362a946a1f83e77b4ce260c5d4d43aa63ba921598a3b18903ce12ef45a70",
+            "fe47b36cb7ab66f9a7dc5358291faf6286c8f190d66911fbba94cd3c36c2d290",
+            "ffa3395f36354b1f2847a651f82ae52eb8e5e03f66090f874259db69eaf10ac5"
+          ],
+          "role_uri": "http://www.lyft.com/role/ConsolidatedBalanceSheets",
+          "source": {
+            "accession_number": "0001759509-25-000025",
+            "available_at": "2025-02-14T21:07:37Z",
+            "cutoff_at": "2025-03-01T00:00:00Z",
+            "instant": "2024-12-31",
+            "issuer_id": "0001759509",
+            "parser_input_hash": "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5",
+            "parser_report_digest": "89e377348e3437648da4dca852f538267679a5e6ec6613cdd06fee1cc5942991",
+            "raw_content_hash": "a6181bbf41f894eccd874e554ef450a55dea6025fd1451b706e6d5993ee4d795",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1759509/000175950925000025/lyft-20241231.htm",
+            "structure_digest": "21496d6a2ab6bac491856ef87a2ab7cef08e01f0bbb4d29d2bcb68ac4091c03a",
+            "surface_digest": "cf5851aa882cac2a02f020d83f4960a5c3c6e0860fb038af0c4855fa3b77e9e6"
+          },
+          "status": "proved",
+          "table_path": "/*/*[2]/*[1154]/*[2]"
+        },
+        "expression": "total_assets - liabilities_and_equity",
+        "input_fact_ids": [
+          "sec-fact-a2fba6cf3bf82780d1400f73",
+          "sec-fact-769945c60263e4abf691f4e8"
+        ],
+        "issue_codes": [],
+        "period_id": "3d234481c36656a1e705265457a014eb9f6544f563caeaa92a5f8d6a4fa1d1a9",
+        "policy_version": "source-equity-partition-reported-decimals-v2",
+        "severity": "info",
+        "statement": "balance_sheet",
+        "status": "passed",
+        "tolerance": "1000"
+      },
+      {
+        "cash_evidence_digest": "b713fa66075ce3d63d55d089fd39ce5c57f8a7ac141d165cffd2b36f2fc9a109",
+        "check_id": "cash_categories_to_reported_change",
+        "difference": "0",
+        "expression": "1 * operating_cash_flow + 1 * investing_cash_flow + 1 * financing_cash_flow + 1 * effect_of_exchange_rates_on_cash + -1 * net_change_in_cash",
+        "input_fact_ids": [
+          "sec-fact-9fe8c86351802fab0b52730c",
+          "sec-fact-6e511f239c25aae683290f69",
+          "sec-fact-03bfef7f3d4c50216957fd87",
+          "sec-fact-8d4722fea8d17abc7315c119",
+          "sec-fact-81c79ce808aab677d5f639dd"
+        ],
+        "issue_codes": [],
+        "period_id": "9732130510c1230d5d40b688f719598976c87f4a0e285f56546846e9c0a8f384",
+        "policy_version": "source-cash-relations-reported-decimals-v4",
+        "severity": "info",
+        "statement": "cash_flow",
+        "status": "passed",
+        "tolerance": "2500"
+      },
+      {
+        "cash_evidence_digest": "b713fa66075ce3d63d55d089fd39ce5c57f8a7ac141d165cffd2b36f2fc9a109",
+        "check_id": "reported_cash_change",
+        "difference": "0",
+        "expression": "1 * cash_flow_beginning_balance + 1 * net_change_in_cash + -1 * cash_flow_ending_balance",
+        "input_fact_ids": [
+          "sec-fact-69eeec395169d2defcb78c70",
+          "sec-fact-81c79ce808aab677d5f639dd",
+          "sec-fact-92574ca04c7b3c009226eff2"
+        ],
+        "issue_codes": [],
+        "period_id": "9732130510c1230d5d40b688f719598976c87f4a0e285f56546846e9c0a8f384",
+        "policy_version": "source-cash-relations-reported-decimals-v4",
+        "severity": "info",
+        "statement": "cash_flow",
+        "status": "passed",
+        "tolerance": "1500"
+      },
+      {
+        "cash_evidence_digest": "b713fa66075ce3d63d55d089fd39ce5c57f8a7ac141d165cffd2b36f2fc9a109",
+        "check_id": "cash_rollforward_with_fx",
+        "difference": "0",
+        "expression": "1 * cash_flow_beginning_balance + 1 * operating_cash_flow + 1 * investing_cash_flow + 1 * financing_cash_flow + 1 * effect_of_exchange_rates_on_cash + -1 * cash_flow_ending_balance",
+        "input_fact_ids": [
+          "sec-fact-69eeec395169d2defcb78c70",
+          "sec-fact-9fe8c86351802fab0b52730c",
+          "sec-fact-6e511f239c25aae683290f69",
+          "sec-fact-03bfef7f3d4c50216957fd87",
+          "sec-fact-8d4722fea8d17abc7315c119",
+          "sec-fact-92574ca04c7b3c009226eff2"
+        ],
+        "issue_codes": [],
+        "period_id": "9732130510c1230d5d40b688f719598976c87f4a0e285f56546846e9c0a8f384",
+        "policy_version": "source-cash-relations-reported-decimals-v4",
+        "severity": "info",
+        "statement": "cash_flow",
+        "status": "passed",
+        "tolerance": "3000"
+      },
+      {
+        "check_id": "opening_cash_composition",
+        "difference": null,
+        "expression": "opening_cash_composition",
+        "input_fact_ids": [],
+        "issue_codes": [
+          "STATEMENT_CASH_COMPOSITION_UNRESOLVED"
+        ],
+        "period_id": "9732130510c1230d5d40b688f719598976c87f4a0e285f56546846e9c0a8f384",
+        "policy_version": "source-cash-relations-reported-decimals-v4",
+        "severity": "warning",
+        "statement": "cash_flow",
+        "status": "unresolved",
+        "tolerance": null
+      },
+      {
+        "check_id": "closing_cash_composition",
+        "difference": null,
+        "expression": "closing_cash_composition",
+        "input_fact_ids": [],
+        "issue_codes": [
+          "STATEMENT_CASH_COMPOSITION_UNRESOLVED"
+        ],
+        "period_id": "9732130510c1230d5d40b688f719598976c87f4a0e285f56546846e9c0a8f384",
+        "policy_version": "source-cash-relations-reported-decimals-v4",
+        "severity": "warning",
+        "statement": "cash_flow",
+        "status": "unresolved",
+        "tolerance": null
+      }
+    ],
+    "nonauthor_review": {
+      "status": "passed",
+      "review_sha256": "8016acc47d5115855524ab8c2563f97c0ca35f0ee8a3da2c859b1c25baba8f70",
+      "reported_rows_source_exact": 21,
+      "unavailable_rows": 4,
+      "frozen_files_rehashed": 39,
+      "cash_graph_edges_matched": 66,
+      "positive_multimember_cash_coverage": false
+    },
+    "replaces_original_cases": false
+  },
+  "delivery_pending": [
+    "VERIFIED_manifest_binding",
+    "normal_PR_merge",
+    "actual_main_tree_and_issue_closure",
+    "task_only_retirement"
+  ]
+}

@@ -1,0 +1,295 @@
+{
+  "schema_version": "issue625.independent-specialized-expectations.v1",
+  "case_id": "microsoft_fy2024",
+  "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+  "source_oracle_sha256": "1d18a6bff71d611eb46e2df7143575d9e14576a8181937debf22d95e2329c7e8",
+  "cash_scope_template_sha256": "87165a0855f79a23493546ede36b6a4ea49f62cece5a7a8076633bb16f600d5f",
+  "financial_expectations_source": "independent_original_decimal_and_namespace_qualified_official_definitions",
+  "cash": {
+    "case_id": "microsoft_fy2024",
+    "issuer_id": "0000789019",
+    "accession_number": "0000950170-24-087843",
+    "cutoff_at": "2024-08-15T00:00:00Z",
+    "raw_content_hash": "aef7c75940e36b54aa625631dc97f0c9e003811f4e81becb0da2cf0a479c1dc8",
+    "parser_input_hash": "01cc7750e904e14a2065ba0ddb639138f2e5b0591c8071a513ac1234a735602e",
+    "original_sec_accepted_at": "2024-07-30T20:06:22.000Z",
+    "period_start": "2023-07-01",
+    "period_end": "2024-06-30",
+    "fields": {
+      "operating_cash_flow": {
+        "status": "reported",
+        "concept_qname": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+        "concept_namespace": "http://fasb.org/us-gaap/2023",
+        "value_usd": "118548000000",
+        "decimals": "-6",
+        "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+        "period_start": "2023-07-01",
+        "period_end": "2024-06-30",
+        "instant": null,
+        "dimensions": [],
+        "unit": "iso4217:USD",
+        "scope": {
+          "kind": "activity",
+          "activity": "operating",
+          "discontinued_operations": "including"
+        }
+      },
+      "investing_cash_flow": {
+        "status": "reported",
+        "concept_qname": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+        "concept_namespace": "http://fasb.org/us-gaap/2023",
+        "value_usd": "-96970000000",
+        "decimals": "-6",
+        "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+        "period_start": "2023-07-01",
+        "period_end": "2024-06-30",
+        "instant": null,
+        "dimensions": [],
+        "unit": "iso4217:USD",
+        "scope": {
+          "kind": "activity",
+          "activity": "investing",
+          "discontinued_operations": "including"
+        }
+      },
+      "financing_cash_flow": {
+        "status": "reported",
+        "concept_qname": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+        "concept_namespace": "http://fasb.org/us-gaap/2023",
+        "value_usd": "-37757000000",
+        "decimals": "-6",
+        "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+        "period_start": "2023-07-01",
+        "period_end": "2024-06-30",
+        "instant": null,
+        "dimensions": [],
+        "unit": "iso4217:USD",
+        "scope": {
+          "kind": "activity",
+          "activity": "financing",
+          "discontinued_operations": "including"
+        }
+      },
+      "effect_of_exchange_rates_on_cash": {
+        "status": "reported",
+        "concept_qname": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+        "concept_namespace": "http://fasb.org/us-gaap/2023",
+        "value_usd": "-210000000",
+        "decimals": "-6",
+        "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+        "period_start": "2023-07-01",
+        "period_end": "2024-06-30",
+        "instant": null,
+        "dimensions": [],
+        "unit": "iso4217:USD",
+        "scope": {
+          "kind": "cash_measure",
+          "measure": "exchange_effect",
+          "restricted_cash": "including",
+          "disposal_group": "including",
+          "discontinued_operations": "including"
+        }
+      },
+      "net_change_in_cash": {
+        "status": "reported",
+        "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+        "concept_namespace": "http://fasb.org/us-gaap/2023",
+        "value_usd": "-16389000000",
+        "decimals": "-6",
+        "context_id": "C_6dbdb3a2-9baf-41b4-922d-f59879124337",
+        "period_start": "2023-07-01",
+        "period_end": "2024-06-30",
+        "instant": null,
+        "dimensions": [],
+        "unit": "iso4217:USD",
+        "scope": {
+          "kind": "cash_measure",
+          "measure": "reported_change",
+          "restricted_cash": "including",
+          "disposal_group": "not_specified",
+          "discontinued_operations": "not_specified"
+        }
+      },
+      "cash_flow_beginning_balance": {
+        "status": "reported",
+        "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+        "concept_namespace": "http://fasb.org/us-gaap/2023",
+        "value_usd": "34704000000",
+        "decimals": "-6",
+        "context_id": "C_005805a9-264e-4b1d-93ea-497c67cc9a68",
+        "period_start": null,
+        "period_end": null,
+        "instant": "2023-06-30",
+        "dimensions": [],
+        "unit": "iso4217:USD",
+        "scope": {
+          "kind": "cash_measure",
+          "measure": "balance",
+          "restricted_cash": "including",
+          "disposal_group": "excluding",
+          "discontinued_operations": "excluding"
+        }
+      },
+      "cash_flow_ending_balance": {
+        "status": "reported",
+        "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+        "concept_namespace": "http://fasb.org/us-gaap/2023",
+        "value_usd": "18315000000",
+        "decimals": "-6",
+        "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+        "period_start": null,
+        "period_end": null,
+        "instant": "2024-06-30",
+        "dimensions": [],
+        "unit": "iso4217:USD",
+        "scope": {
+          "kind": "cash_measure",
+          "measure": "balance",
+          "restricted_cash": "including",
+          "disposal_group": "excluding",
+          "discontinued_operations": "excluding"
+        }
+      }
+    },
+    "checks": {
+      "cash_categories_to_reported_change": {
+        "status": "passed",
+        "kind": "activities_with_fx"
+      },
+      "reported_cash_change": {
+        "status": "unresolved"
+      },
+      "cash_rollforward_with_fx": {
+        "status": "unresolved"
+      },
+      "opening_cash_composition": {
+        "status": "unresolved"
+      },
+      "closing_cash_composition": {
+        "status": "unresolved"
+      }
+    }
+  },
+  "equity": {
+    "case_id": "microsoft_fy2024",
+    "issuer_id": "0000789019",
+    "accession_number": "0000950170-24-087843",
+    "cutoff_at": "2024-08-15T00:00:00Z",
+    "raw_content_hash": "aef7c75940e36b54aa625631dc97f0c9e003811f4e81becb0da2cf0a479c1dc8",
+    "parser_input_hash": "01cc7750e904e14a2065ba0ddb639138f2e5b0591c8071a513ac1234a735602e",
+    "instant": "2024-06-30",
+    "facts": {
+      "assets": {
+        "disclosure_status": "reported_numeric",
+        "concept_qname": "us-gaap:Assets",
+        "concept_namespace": "http://fasb.org/us-gaap/2023",
+        "instant": "2024-06-30",
+        "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+        "unit_measure": "iso4217:USD",
+        "decimals": "-6",
+        "value_usd": "512163000000"
+      },
+      "liabilities": {
+        "disclosure_status": "reported_numeric",
+        "concept_qname": "us-gaap:Liabilities",
+        "concept_namespace": "http://fasb.org/us-gaap/2023",
+        "instant": "2024-06-30",
+        "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+        "unit_measure": "iso4217:USD",
+        "decimals": "-6",
+        "value_usd": "243686000000"
+      },
+      "parent_equity": {
+        "disclosure_status": "reported_numeric",
+        "concept_qname": "us-gaap:StockholdersEquity",
+        "concept_namespace": "http://fasb.org/us-gaap/2023",
+        "instant": "2024-06-30",
+        "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+        "unit_measure": "iso4217:USD",
+        "decimals": "-6",
+        "value_usd": "268477000000"
+      },
+      "grand_total": {
+        "disclosure_status": "reported_numeric",
+        "concept_qname": "us-gaap:LiabilitiesAndStockholdersEquity",
+        "concept_namespace": "http://fasb.org/us-gaap/2023",
+        "instant": "2024-06-30",
+        "context_id": "C_910b395a-5d62-4894-aa42-1da4086261cc",
+        "unit_measure": "iso4217:USD",
+        "decimals": "-6",
+        "value_usd": "512163000000"
+      }
+    }
+  },
+  "additional_predicates": {
+    "cash_current_proof_status": "proved",
+    "cash_missing_required_rows": [],
+    "cash_relation_states": {
+      "cash_categories_to_reported_change": {
+        "status": "passed",
+        "kind": "activities_with_fx"
+      },
+      "reported_cash_change": {
+        "status": "unresolved"
+      },
+      "cash_rollforward_with_fx": {
+        "status": "unresolved"
+      },
+      "opening_cash_composition": {
+        "status": "unresolved"
+      },
+      "closing_cash_composition": {
+        "status": "unresolved"
+      }
+    },
+    "equity_proof_status": "proved",
+    "parent_equity_definition": "parent-excluding-nci-and-temporary-equity",
+    "equity_component_scope_multiset": [
+      [
+        "liabilities"
+      ],
+      [
+        "parent_permanent"
+      ]
+    ],
+    "equity_absent_reported_scopes": [
+      "nci_permanent",
+      "nci_temporary",
+      "parent_temporary"
+    ],
+    "equity_reported_zero_disclosure_count": 0,
+    "equity_excluded_nil_disclosure_count": 1,
+    "equity_corroboration_count": 0,
+    "current_quality_status": "provisional",
+    "activated": false,
+    "valuation_eligibility": "not_evaluated"
+  },
+  "identity_translation_policy": {
+    "allowed_only_after_integrity_owner_pass": [
+      "raw_content_hash",
+      "parser_input_hash",
+      "cutoff_at",
+      "case_id"
+    ],
+    "immutable_financial_and_source_keys": [
+      "issuer_id",
+      "accession_number",
+      "period_start",
+      "period_end",
+      "instant",
+      "original_sec_accepted_at",
+      "fields",
+      "checks",
+      "facts",
+      "additional_predicates"
+    ],
+    "new_raw_capture_requires_same_original_and_independent_original_witness_binding": true,
+    "changed_parser_member_requires_existing_integrity_owner_relation_and_exact_primary_occurrence_equivalence": true,
+    "changed_cutoff_requires_same_selected_original_and_available_at_before_cutoff": true
+  },
+  "unmeasured_or_unapproved": [
+    "cost",
+    "guard_controls",
+    "final_cohort_acceptance"
+  ]
+}

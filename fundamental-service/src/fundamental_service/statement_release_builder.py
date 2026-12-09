@@ -57,7 +57,7 @@ from .statement_equity import prove_balance_sheet_equity
 from .statement_equity_contracts import StatementEquityEvidenceV1
 from .primary_statement_scope import select_primary_statement_scope
 from .statement_cash import bind_cash_fact
-from .statement_cash_contracts import CASH_ROW_IDS, StatementCashEvidenceV1
+from .statement_cash_contracts import CASH_ROW_IDS, StatementCashEvidence
 
 
 class StatementBuilderSnapshots(Protocol):
@@ -132,7 +132,7 @@ def build_statement_release(
     captured = []
     missing_evidence: list[StatementMissingEvidenceV1] = []
     equity_evidence: list[StatementEquityEvidenceV1] = []
-    cash_evidence: list[StatementCashEvidenceV1] = []
+    cash_evidence: list[StatementCashEvidence] = []
     seen = set()
     for item, validation in zip(prepared.filings, validations, strict=True):
         request = validation.request
@@ -244,9 +244,11 @@ def build_statement_release(
                     local_reviews[approval.mapping_id] = approval
         local_cash = (
             select_primary_statement_scope(
-                validation.original, cash_relations=True
+                validation.original,
+                cash_relations=profile.cash_policy is not None,
+                cash_policy=profile.cash_policy or "source-primary-cash-relations-v1",
             ).cash_evidence
-            if profile.profile_id == "us-gaap-nonfinancial-annual-v3"
+            if profile.cash_policy is not None
             else ()
         )
         cash_evidence.extend(local_cash)
@@ -282,7 +284,7 @@ def build_statement_release(
                 )
             cash_binding = bind_cash_fact(local_cash, fact) if local_cash else None
             if (
-                profile.profile_id == "us-gaap-nonfinancial-annual-v3"
+                profile.cash_policy is not None
                 and fact.normalized_field in CASH_ROW_IDS
                 and cash_binding is None
             ):
@@ -348,7 +350,8 @@ def build_statement_release(
             validation.original,
             "revenue",
             structural=structural_selection,
-            cash_relations=profile.profile_id == "us-gaap-nonfinancial-annual-v3",
+            cash_relations=profile.cash_policy is not None,
+            cash_policy=profile.cash_policy or "source-primary-cash-relations-v1",
         )
         if (
             primary_scope is not None

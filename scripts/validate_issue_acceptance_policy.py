@@ -19,7 +19,7 @@ from validate_acceptance_manifest import (
 )
 
 ISSUE_BRANCH_RE = re.compile(r"^codex/issue-(\d+)-")
-GATED_ISSUES = {351, 352, 353, 354, 355, 361, 496, 602, 612, 613, 621, 622, 625}
+GATED_ISSUES = {351, 352, 353, 354, 355, 361, 496, 602, 612, 613, 621, 622, 625, 639}
 CLOSING_RE_TEMPLATE = r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#{}\b"
 
 
@@ -121,9 +121,9 @@ def main() -> int:
     errors = validate_manifest(
         manifest,
         expected_issue=issue,
-        require_sec_identity=issue in {355, 361, 602, 612, 613, 621, 622, 625},
+        require_sec_identity=issue in {355, 361, 602, 612, 613, 621, 622, 625, 639},
     )
-    expected_schema = 2 if issue in {361, 496, 602, 612, 613, 621, 622, 625} else 1
+    expected_schema = 2 if issue in {361, 496, 602, 612, 613, 621, 622, 625, 639} else 1
     if manifest.get("schema_version") != expected_schema:
         errors.append(
             f"issue {issue} requires acceptance schema_version={expected_schema}"

@@ -17,6 +17,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import FrameType, SimpleNamespace
+from typing import cast
 
 REQUIRED_CALLS = frozenset(
     {
@@ -86,8 +87,8 @@ class Observation:
         from fundamental_service.source_acquisition import SecAcquisitionUseCase
 
         request = self.wrap("provider", sec_source.SecEdgarSourceAdapter._request)
-        sec_source.SecEdgarSourceAdapter._request = request
-        targets = [
+        setattr(sec_source.SecEdgarSourceAdapter, "_request", request)
+        targets: list[tuple[str, Callable]] = [
             ("http_attempt", sec_source._open_sec),
             ("parser", arelle_parser.parse_filing_offline),
         ]
@@ -162,6 +163,7 @@ class Observation:
 
 def cold_controls() -> dict:
     from fundamental_service import arelle_parser, ingestion, parser_actions, sec_source
+    from fundamental_service.command_artifacts import EvidenceArtifactStore
 
     original = arelle_parser.parse_filing_offline
     original_request = sec_source.SecEdgarSourceAdapter._request
@@ -197,7 +199,7 @@ def cold_controls() -> dict:
         ),
     )
     counted_request = sec_source.SecEdgarSourceAdapter._request
-    sec_source.SecEdgarSourceAdapter._request = original_request
+    setattr(sec_source.SecEdgarSourceAdapter, "_request", original_request)
     try:
         expect(
             "http_attempt",
@@ -206,11 +208,12 @@ def cold_controls() -> dict:
             ),
         )
     finally:
-        sec_source.SecEdgarSourceAdapter._request = counted_request
+        setattr(sec_source.SecEdgarSourceAdapter, "_request", counted_request)
     sys.setprofile(trap)
     try:
         owner = parser_actions.ParserActions(
-            index=SimpleNamespace(parser_action_reuse_configured=False), artifacts=None
+            index=SimpleNamespace(parser_action_reuse_configured=False),
+            artifacts=cast("EvidenceArtifactStore", None),
         )
         expect(
             "parser",
@@ -219,16 +222,28 @@ def cold_controls() -> dict:
                 representation="normalized",
                 delivery_revision="0" * 40,
                 normalization_inputs=(),
-                profile=None,
+                profile=cast(arelle_parser.ArelleValidationProfileV1, None),
                 taxonomy_version="control",
                 taxonomy_cache_dir=Path("/never-read"),
                 source_content_hash="0" * 64,
                 deadline_at=datetime.now(UTC) + timedelta(seconds=5),
             ),
         )
-        expect("parser", lambda: ingestion.parse_filing_offline(Path("/never-read")))
         expect(
-            "parser", lambda: arelle_parser.parse_filing_offline(Path("/never-read"))
+            "parser",
+            lambda: ingestion.parse_filing_offline(
+                Path("/never-read"),
+                profile=cast(arelle_parser.ArelleValidationProfileV1, None),
+                taxonomy_version="control",
+            ),
+        )
+        expect(
+            "parser",
+            lambda: arelle_parser.parse_filing_offline(
+                Path("/never-read"),
+                profile=cast(arelle_parser.ArelleValidationProfileV1, None),
+                taxonomy_version="control",
+            ),
         )
     finally:
         sys.setprofile(None)
@@ -246,7 +261,7 @@ def cold_controls() -> dict:
     from fundamental_service.automatic_data_release import AutomaticDataReleaseService
     from fundamental_service.source_acquisition import SecAcquisitionUseCase
 
-    for name, target in (
+    serving_targets: tuple[tuple[str, Callable], ...] = (
         ("primary_selection", primary_statement_scope.select_primary_statement_scope),
         ("cash_proof", statement_cash.prove_cash_period),
         ("mapping", automatic_mapping.evaluate_automatic_mapping),
@@ -256,16 +271,18 @@ def cold_controls() -> dict:
         ("admission", SecAcquisitionUseCase.execute),
         ("release_verification", AutomaticDataReleaseService.verify_and_sign),
         ("publication", FundamentalApplication.publish_data_release_candidate),
-    ):
+    )
+    for name, target in serving_targets:
         expect(name, target)
     import http.client
     import urllib.request
 
-    for name, target in (
+    transport_targets: tuple[tuple[str, Callable], ...] = (
         ("http_transport", http.client.HTTPConnection.request),
         ("https_transport", http.client.HTTPSConnection.request),
         ("urlopen", urllib.request.urlopen),
-    ):
+    )
+    for name, target in transport_targets:
         expect(name, target)
     aliases = []
     for module_name, module in tuple(sys.modules.items()):
@@ -340,6 +357,10 @@ async def audit(path: Path) -> bytes:
     from fundamental_service.ingestion_mapping import ValidatedOriginalV1
     from fundamental_service.sec_jurisdiction_source import original_jurisdiction_source
     from fundamental_service.serialization import canonical_bytes
+    from fundamental_service.statement_releases import (
+        read_statement_release,
+        verify_statement_release_membership,
+    )
 
     prepared = json.loads(path.read_bytes())
     statements = prepared["response"]["statements"]
@@ -348,8 +369,10 @@ async def audit(path: Path) -> bytes:
         originals = application.statement_originals
         preparation = originals.read(prepared["original_preparation"]["artifact_id"])
         validations = []
+        revisions = set()
         for outcome in statements["source_outcomes"]:
             validated = originals.read_validation(outcome["outcome_ref"]["artifact_id"])
+            revisions.add(validated.request.runtime.declared_source_revision)
             identity = next(
                 item.identity
                 for item in preparation.filings
@@ -405,6 +428,26 @@ async def audit(path: Path) -> bytes:
         ):
             raise ValueError("candidate bytes differ from actual publication reference")
         candidate = json.loads(candidate_raw)
+        envelope = read_statement_release(
+            manifest, artifacts=application.artifact_store
+        )
+        if envelope is None or canonical_bytes(envelope.statements) != canonical_bytes(
+            statements
+        ):
+            raise ValueError("published statements differ from their source envelope")
+        if len(revisions) != 1:
+            raise ValueError("source audit requires one exact installed revision")
+        checks = verify_statement_release_membership(
+            manifest,
+            envelope,
+            originals=originals,
+            content=application.content_store,
+            snapshots=application.snapshot_repository,
+            facts=application.fact_repository,
+            mappings=application.metadata_store,
+            artifacts=application.artifact_store,
+            source_revision=next(iter(revisions)),
+        )
         return canonical_bytes(
             {
                 "validations": validations,
@@ -412,6 +455,10 @@ async def audit(path: Path) -> bytes:
                 "manifest": manifest,
                 "candidate": candidate,
                 "preparation": preparation,
+                "release_reproduction": {
+                    "source_revision": next(iter(revisions)),
+                    "checks": checks,
+                },
             }
         )
 

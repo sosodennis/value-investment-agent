@@ -27,6 +27,26 @@ fixture and must not be used as a production trust root.
 
 The service will own its source snapshots, point-in-time facts, model definitions, deterministic calculations, calibration artifacts, replay, and cache. The existing agent will call the service through a versioned API after the service passes the release gate for its declared coverage profile. The service must not import the existing agent's private implementation or share its valuation database.
 
+## Annual statement preparation
+
+`fundamental-prepare-statements` prepares annual statements from a CIK and
+cutoff. New requests use `us-gaap-nonfinancial-annual-v4` and automatic mapping
+policy `source-bound-us-gaap-v52`. Read `--print-runtime-pins` from the installed
+image before configuring its mapping evaluator and release verifier.
+The [annual statement operations guide](docs/operations-runbook.md#主要年度三表)
+lists the command and deployment inputs.
+
+The v4 cash policy can prove one logical cash statement across physical tables
+from retained parser graph, row, cell, and occurrence evidence. The result keeps
+each physical member and its original positions. Failed or competing chains
+retain source-backed refusals. Cash composition and each reconciliation have
+their own applicability checks. Admitted cash values do not establish complete
+statements or valuation eligibility.
+
+Saved publication reads return the immutable published payload. Explicit source
+audit and release reproduction are separate operations. Historical profiles
+retain their original admission rules and bytes.
+
 ## Frozen annual discovery
 
 The service can freeze an original annual filing catalog from a CIK and valuation

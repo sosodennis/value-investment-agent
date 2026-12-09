@@ -94,8 +94,9 @@ AutomaticMappingPolicyVersion = Literal[
     "source-bound-us-gaap-v49",
     "source-bound-us-gaap-v50",
     "source-bound-us-gaap-v51",
+    "source-bound-us-gaap-v52",
 ]
-AUTOMATIC_MAPPING_POLICY: AutomaticMappingPolicyVersion = "source-bound-us-gaap-v51"
+AUTOMATIC_MAPPING_POLICY: AutomaticMappingPolicyVersion = "source-bound-us-gaap-v52"
 _GAAP_NAMESPACE = re.compile(
     r"http://(?:fasb\.org|xbrl\.us)/us-gaap/\d{4}(?:-\d{2}-\d{2})?"
 )
@@ -244,7 +245,7 @@ for _row in statement_row_definitions():
 def _mapping_rule(
     normalized_field: str, profile: StatementProfileV1 | None
 ) -> DirectMappingRule | None:
-    if profile is not None and profile.profile_id == "us-gaap-nonfinancial-annual-v3":
+    if profile is not None and profile.cash_policy is not None:
         row = next(
             (row for row in profile.rows if row.row_id == normalized_field),
             None,
@@ -261,72 +262,74 @@ def _mapping_rule(
 def automatic_mapping_policy_digest() -> str:
     """Pin executable policy dependencies as well as the explicit rule table."""
     root = Path(__file__).parent
+    source_names = (
+        "automatic_mapping.py",
+        "automatic_mapping_evidence.py",
+        "automatic_mapping_batch.py",
+        "automatic_mapping_runner.py",
+        "mapping_input_storage.py",
+        "mapping_input_identity.py",
+        "automatic_source_mapping.py",
+        "preparation_runner.py",
+        "source_plan_contracts.py",
+        "automatic_mapping_disclosures.py",
+        "registered_depreciation.py",
+        "registered_capital_expenditure.py",
+        "registered_revenue.py",
+        "registered_statement_rows.py",
+        "registered_statement_row_registry.py",
+        "primary_statement_scope.py",
+        "statement_cash.py",
+        "statement_cash_contracts.py",
+        "statement_cash_membership.py",
+        "xbrl_statement_structure.py",
+        "statement_profiles.py",
+        "statement_contracts.py",
+        "annual_statements.py",
+        "statement_equity.py",
+        "statement_equity_contracts.py",
+        "statement_issuer_scope.py",
+        "issuer_classification.py",
+        "sec_classification_source.py",
+        "sec_jurisdiction_source.py",
+        "registered_investment_assets.py",
+        "registered_noncontrolling_equity.py",
+        "registered_liability_residuals.py",
+        "lease_liability_mapping.py",
+        "accounting_roles.py",
+        "arelle_parser.py",
+        "parser_action_contracts.py",
+        "parser_action_identity.py",
+        "parser_native_closure.py",
+        "parser_computation.py",
+        "mapping_computation.py",
+        "parser_action_evidence.py",
+        "parser_actions.py",
+        "inline_xbrl.py",
+        "facts.py",
+        "xbrl_precision.py",
+        "current_debt_mapping.py",
+        "common_stock_mapping.py",
+        "award_disclosures.py",
+        "award_disclosure_mapping.py",
+        "standard_accounting_representations.py",
+        "sec_rebuild.py",
+        "issuer_release_evidence.py",
+        "issuer_identity.py",
+        "original_issuer.py",
+        "regulatory_validation.py",
+        "sec_integrity.py",
+        "sec_html_representation_registry.py",
+        "serialization.py",
+        "taxonomy_evidence.py",
+    )
     return sha256_digest(
         {
             "policy_version": AUTOMATIC_MAPPING_POLICY,
             "rules": {key: asdict(rule) for key, rule in sorted(_RULES.items())},
             "sources": {
                 name: hashlib.sha256((root / name).read_bytes()).hexdigest()
-                for name in (
-                    "automatic_mapping.py",
-                    "automatic_mapping_evidence.py",
-                    "automatic_mapping_batch.py",
-                    "automatic_mapping_runner.py",
-                    "mapping_input_storage.py",
-                    "mapping_input_identity.py",
-                    "automatic_source_mapping.py",
-                    "preparation_runner.py",
-                    "source_plan_contracts.py",
-                    "automatic_mapping_disclosures.py",
-                    "registered_depreciation.py",
-                    "registered_capital_expenditure.py",
-                    "registered_revenue.py",
-                    "registered_statement_rows.py",
-                    "registered_statement_row_registry.py",
-                    "primary_statement_scope.py",
-                    "statement_cash.py",
-                    "statement_cash_contracts.py",
-                    "xbrl_statement_structure.py",
-                    "statement_profiles.py",
-                    "statement_contracts.py",
-                    "annual_statements.py",
-                    "statement_equity.py",
-                    "statement_equity_contracts.py",
-                    "statement_issuer_scope.py",
-                    "issuer_classification.py",
-                    "sec_classification_source.py",
-                    "sec_jurisdiction_source.py",
-                    "registered_investment_assets.py",
-                    "registered_noncontrolling_equity.py",
-                    "registered_liability_residuals.py",
-                    "lease_liability_mapping.py",
-                    "accounting_roles.py",
-                    "arelle_parser.py",
-                    "parser_action_contracts.py",
-                    "parser_action_identity.py",
-                    "parser_native_closure.py",
-                    "parser_computation.py",
-                    "mapping_computation.py",
-                    "parser_action_evidence.py",
-                    "parser_actions.py",
-                    "inline_xbrl.py",
-                    "facts.py",
-                    "xbrl_precision.py",
-                    "current_debt_mapping.py",
-                    "common_stock_mapping.py",
-                    "award_disclosures.py",
-                    "award_disclosure_mapping.py",
-                    "standard_accounting_representations.py",
-                    "sec_rebuild.py",
-                    "issuer_release_evidence.py",
-                    "issuer_identity.py",
-                    "original_issuer.py",
-                    "regulatory_validation.py",
-                    "sec_integrity.py",
-                    "sec_html_representation_registry.py",
-                    "serialization.py",
-                    "taxonomy_evidence.py",
-                )
+                for name in source_names
             },
         }
     )
@@ -473,7 +476,13 @@ def automatic_mapping_proposal(
                 normalized_field,
                 structural=statement_profile is not None,
                 cash_relations=statement_profile is not None
-                and statement_profile.profile_id == "us-gaap-nonfinancial-annual-v3",
+                and statement_profile.cash_policy is not None,
+                cash_policy=(
+                    statement_profile.cash_policy
+                    if statement_profile is not None
+                    and statement_profile.cash_policy is not None
+                    else "source-primary-cash-relations-v1"
+                ),
             )
             or concept
         )
@@ -521,7 +530,13 @@ def automatic_mapping_proposals(
             normalized_field,
             structural=statement_profile is not None,
             cash_relations=statement_profile is not None
-            and statement_profile.profile_id == "us-gaap-nonfinancial-annual-v3",
+            and statement_profile.cash_policy is not None,
+            cash_policy=(
+                statement_profile.cash_policy
+                if statement_profile is not None
+                and statement_profile.cash_policy is not None
+                else "source-primary-cash-relations-v1"
+            ),
         )
         is not None
     ):
@@ -866,13 +881,20 @@ def _evaluate_automatic_mapping(
     if structured_statement:
         cash_relations = (
             request.statement_profile is not None
-            and request.statement_profile.profile_id == "us-gaap-nonfinancial-annual-v3"
+            and request.statement_profile.cash_policy is not None
+        )
+        cash_policy = (
+            request.statement_profile.cash_policy
+            if request.statement_profile is not None
+            and request.statement_profile.cash_policy is not None
+            else "source-primary-cash-relations-v1"
         )
         primary = select_primary_statement_observations(
             original,
             proposal.normalized_field,
             structural=True,
             cash_relations=cash_relations,
+            cash_policy=cash_policy,
         )
         reasons.update(primary.reason_codes)
         expected_concept = registered_primary_concept(
@@ -880,6 +902,7 @@ def _evaluate_automatic_mapping(
             proposal.normalized_field,
             structural=True,
             cash_relations=cash_relations,
+            cash_policy=cash_policy,
         )
         if expected_concept is not None and expected_concept != proposal.source_concept:
             reasons.add("MAPPING_STATEMENT_ROW_CONCEPT_MISMATCH")
@@ -1254,8 +1277,13 @@ def _evaluate_automatic_mapping(
             proposal.normalized_field,
             structural=request.statement_profile is not None,
             cash_relations=request.statement_profile is not None
-            and request.statement_profile.profile_id
-            == "us-gaap-nonfinancial-annual-v3",
+            and request.statement_profile.cash_policy is not None,
+            cash_policy=(
+                request.statement_profile.cash_policy
+                if request.statement_profile is not None
+                and request.statement_profile.cash_policy is not None
+                else "source-primary-cash-relations-v1"
+            ),
         ),
     )
 

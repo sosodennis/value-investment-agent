@@ -1,0 +1,11 @@
+{
+  "unsealed_at": "2026-12-07T19:52:51.121105+00:00",
+  "authorization": "Parent explicit unseal for exact frozen candidate 4531e029",
+  "implementation_commit": "4531e029ce3008a238d5d1bf2cb4db36125820a0",
+  "implementation_freeze_sha256": "5d99bb7c694864777e6bb55b0d45ddadd25ba12bc1866675abac2a85d7a4b49c",
+  "verified_implementation_file_count": 403,
+  "independent_source_freeze_sha256": "80b61d5a17b205b40ba3c7539b2d9120ca3dfe3bb34dffaaedbb2db6a6d4824c",
+  "verified_source_freeze_file_count": 29,
+  "financial_oracle_and_original_first_read_by_exporter": true,
+  "prior_exposure": "Later-year comparative disclosures had been observed while the original and oracle were sealed."
+}

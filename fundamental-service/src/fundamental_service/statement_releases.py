@@ -71,7 +71,7 @@ from .statement_equity import prove_balance_sheet_equity
 from .statement_equity_contracts import StatementEquityEvidenceV1
 from .primary_statement_scope import select_primary_statement_scope
 from .statement_cash import bind_cash_fact
-from .statement_cash_contracts import StatementCashEvidenceV1
+from .statement_cash_contracts import StatementCashEvidence
 
 STATEMENT_RELEASE_ROLE: Final = "annual-statement-release-input-v1"
 
@@ -345,7 +345,7 @@ def _verify_statement_release_membership(
     regulatory: list[str] = []
     expected_missing: list[StatementMissingEvidenceV1] = []
     expected_equity: list[StatementEquityEvidenceV1] = []
-    expected_cash: list[StatementCashEvidenceV1] = []
+    expected_cash: list[StatementCashEvidence] = []
     for outcome in projection.source_outcomes:
         validation = by_accession[outcome.accession_number]
         prepared_item = prepared_items[outcome.accession_number]
@@ -409,12 +409,13 @@ def _verify_statement_release_membership(
         structural_selection = uses_structural_statement_selection(
             prepared.request, request.filing.accession_number
         )
-        cash_relations = (
-            projection.profile.profile_id == "us-gaap-nonfinancial-annual-v3"
-        )
+        cash_relations = projection.profile.cash_policy is not None
         local_cash = (
             select_primary_statement_scope(
-                validation.original, cash_relations=True
+                validation.original,
+                cash_relations=True,
+                cash_policy=projection.profile.cash_policy
+                or "source-primary-cash-relations-v1",
             ).cash_evidence
             if cash_relations
             else ()
@@ -423,6 +424,7 @@ def _verify_statement_release_membership(
         if projection.profile.profile_id in {
             "us-gaap-nonfinancial-annual-v2",
             "us-gaap-nonfinancial-annual-v3",
+            "us-gaap-nonfinancial-annual-v4",
         }:
             instants = {
                 item.fact.instant
@@ -441,6 +443,8 @@ def _verify_statement_release_membership(
             validation.original,
             structural=structural_selection,
             cash_relations=cash_relations,
+            cash_policy=projection.profile.cash_policy
+            or "source-primary-cash-relations-v1",
         )
         retained_classifications = []
         for classification_ref in manifest.artifact_refs:
@@ -558,6 +562,8 @@ def _verify_statement_release_membership(
             "revenue",
             structural=structural_selection,
             cash_relations=cash_relations,
+            cash_policy=projection.profile.cash_policy
+            or "source-primary-cash-relations-v1",
         )
         assert scope is not None
         period = tuple(

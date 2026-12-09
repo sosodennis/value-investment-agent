@@ -51,9 +51,11 @@ from .statement_cash_contracts import (
     CASH_CHECK_IDS,
     CashActivitiesOnlyOperandsV1,
     StatementCashProvedV1,
+    StatementCashProvedV2,
     StatementCashMeasureScopeV1,
     StatementCashSupportedRelationV1,
     cash_operand_members,
+    is_cash_proved,
     is_cash_row,
 )
 
@@ -540,7 +542,11 @@ def _check(
     cash_basis: bool = False,
     additional_numbers: tuple[tuple[Decimal, str, int], ...] = (),
     equity_evidence: StatementEquityEvidenceV1 | None = None,
-    cash_evidence: StatementCashProvedV1 | None = None,
+    cash_evidence: StatementCashProvedV1 | StatementCashProvedV2 | None = None,
+    cash_reconciliation_policy: Literal[
+        "source-cash-relations-reported-decimals-v3",
+        "source-cash-relations-reported-decimals-v4",
+    ] = "source-cash-relations-reported-decimals-v3",
 ) -> StatementReconciliationV1:
     by_row = {
         row.definition.row_id: next(
@@ -667,7 +673,7 @@ def _check(
         difference=difference,
         tolerance=tolerance,
         issue_codes=codes,
-        policy_version="source-cash-relations-reported-decimals-v3"
+        policy_version=cash_reconciliation_policy
         if cash_evidence is not None
         else (
             "reported-decimals-half-unit-sum-v1"
@@ -844,7 +850,7 @@ def _cash_checks(
     proofs = tuple(
         item
         for item in request.cash_evidence
-        if isinstance(item, StatementCashProvedV1)
+        if is_cash_proved(item)
         and isinstance(column.period, DurationStatementPeriodV1)
         and (item.source.period_start, item.source.period_end)
         == (column.period.period_start, column.period.period_end)
@@ -892,7 +898,12 @@ def _cash_checks(
                     tolerance=None,
                     issue_codes=tuple(sorted(codes))
                     or ("STATEMENT_CASH_EVIDENCE_UNAVAILABLE",),
-                    policy_version="source-cash-relations-reported-decimals-v3",
+                    policy_version=(
+                        "source-cash-relations-reported-decimals-v4"
+                        if request.profile.profile_id
+                        == "us-gaap-nonfinancial-annual-v4"
+                        else "source-cash-relations-reported-decimals-v3"
+                    ),
                 )
             )
             continue
@@ -922,6 +933,11 @@ def _cash_checks(
                 expression,
                 additional_numbers=additional,
                 cash_evidence=proof,
+                cash_reconciliation_policy=(
+                    "source-cash-relations-reported-decimals-v4"
+                    if request.profile.profile_id == "us-gaap-nonfinancial-annual-v4"
+                    else "source-cash-relations-reported-decimals-v3"
+                ),
             )
         )
     return tuple(checks)
@@ -936,6 +952,7 @@ def _reconcile(
             if request.profile.profile_id in {
                 "us-gaap-nonfinancial-annual-v2",
                 "us-gaap-nonfinancial-annual-v3",
+                "us-gaap-nonfinancial-annual-v4",
             }:
                 checks.extend(_equity_checks(request, table, column))
                 continue
@@ -953,7 +970,7 @@ def _reconcile(
                 )
             )
         elif table.statement == "cash_flow":
-            if request.profile.profile_id == "us-gaap-nonfinancial-annual-v3":
+            if request.profile.cash_policy is not None:
                 checks.extend(_cash_checks(request, table, column))
                 continue
             fx = next(

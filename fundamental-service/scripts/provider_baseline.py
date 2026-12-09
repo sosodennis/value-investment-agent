@@ -11,7 +11,7 @@ from collections import Counter
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Protocol
 from uuid import uuid4
 
 from pydantic import (
@@ -51,6 +51,11 @@ def canonical(value: object) -> bytes:
 
 class Record(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class RequiredStatementRows(Protocol):
+    @property
+    def required_rows(self) -> dict[str, tuple[str, ...]]: ...
 
 
 class Case(Record):
@@ -342,7 +347,9 @@ def checked_execution(
     return receipt, stdout, metrics
 
 
-def publication(raw: bytes, receipt: Receipt, case: Case, cohort: Cohort) -> dict:
+def publication(
+    raw: bytes, receipt: Receipt, case: Case, cohort: RequiredStatementRows
+) -> dict:
     from fundamental_service.statement_preparation import (
         AnnualStatementPreparationResultV1,
     )
@@ -570,6 +577,67 @@ def invoke(
     return receipt, path
 
 
+def fresh_case_store(
+    runtime: Runtime, case: Case, *, namespace: Literal["issue625", "issue639"]
+) -> tuple[str, str]:
+    database = namespace + "_" + case.case_id + "_" + uuid4().hex[:8]
+    if len(database) > 63:
+        raise ValueError("case identity exceeds the PostgreSQL identifier boundary")
+    data_root = "/var/lib/fundamental/" + namespace + "/" + database
+    subprocess.run(
+        [
+            *runtime.compose_command,
+            "exec",
+            "-T",
+            "fundamental-postgres",
+            "psql",
+            "-U",
+            "fundamental",
+            "-d",
+            "fundamental",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-c",
+            "CREATE DATABASE " + database,
+        ],
+        check=True,
+        capture_output=True,
+    )
+    emptiness = subprocess.check_output(
+        [
+            *runtime.compose_command,
+            "exec",
+            "-T",
+            "fundamental-postgres",
+            "psql",
+            "-U",
+            "fundamental",
+            "-d",
+            database,
+            "-At",
+            "-c",
+            "SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog','information_schema')",
+        ],
+        text=True,
+    ).strip()
+    subprocess.run(
+        [
+            "docker",
+            "exec",
+            runtime.container_id,
+            "python",
+            "-c",
+            "from pathlib import Path; import sys; assert not Path(sys.argv[1]).exists()",
+            data_root,
+        ],
+        check=True,
+        capture_output=True,
+    )
+    if emptiness != "0":
+        raise ValueError("cold case store is not empty")
+    return database, data_root
+
+
 def run(
     cohort_path: Path, runtime_path: Path, output: Path, selected: str | None
 ) -> None:
@@ -590,59 +658,7 @@ def run(
         raise ValueError("case is outside the frozen cohort")
     index = []
     for case in cases:
-        database = "issue625_" + case.case_id + "_" + uuid4().hex[:8]
-        data_root = "/var/lib/fundamental/issue625/" + database
-        subprocess.run(
-            [
-                *runtime.compose_command,
-                "exec",
-                "-T",
-                "fundamental-postgres",
-                "psql",
-                "-U",
-                "fundamental",
-                "-d",
-                "fundamental",
-                "-v",
-                "ON_ERROR_STOP=1",
-                "-c",
-                "CREATE DATABASE " + database,
-            ],
-            check=True,
-            capture_output=True,
-        )
-        emptiness = subprocess.check_output(
-            [
-                *runtime.compose_command,
-                "exec",
-                "-T",
-                "fundamental-postgres",
-                "psql",
-                "-U",
-                "fundamental",
-                "-d",
-                database,
-                "-At",
-                "-c",
-                "SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog','information_schema')",
-            ],
-            text=True,
-        ).strip()
-        subprocess.run(
-            [
-                "docker",
-                "exec",
-                runtime.container_id,
-                "python",
-                "-c",
-                "from pathlib import Path; import sys; assert not Path(sys.argv[1]).exists()",
-                data_root,
-            ],
-            check=True,
-            capture_output=True,
-        )
-        if emptiness != "0":
-            raise ValueError("cold case store is not empty")
+        database, data_root = fresh_case_store(runtime, case, namespace="issue625")
         case_dir = batch / case.case_id
         cold, path = invoke(
             runtime,
@@ -890,7 +906,7 @@ def inspect_failure(
 
 
 def compare_rows(
-    response: dict, oracle: dict, case: Case, cohort: Cohort
+    response: dict, oracle: dict, case: Case, cohort: RequiredStatementRows
 ) -> list[dict]:
     expected_rows = oracle["required_row_expectations"]
     identities = [(item["statement"], item["row_id"]) for item in expected_rows]
@@ -1257,7 +1273,11 @@ def compare_relations(
     actual = json.loads(raw)
     checked = {}
     if expected["cash"] is not None:
-        checked["cash"] = verify_cash(actual, expected["cash"])
+        checked["cash"] = verify_cash(
+            actual,
+            expected["cash"],
+            source_report=audit["validations"][0]["original"]["report"],
+        )
     if expected["equity"] is not None:
         checked["equity"] = verify_equity(actual, expected["equity"])
     predicates = expected["additional_predicates"]
@@ -1393,6 +1413,310 @@ def compare_relations(
     }
 
 
+def verify_failure_audit(
+    entry: dict,
+    receipt: Receipt,
+    *,
+    case: Case,
+    cohort_sha256: str,
+    review: CaseReview | None,
+) -> dict:
+    """Verify retained owning-stage evidence for an actual failed cold process."""
+    if receipt.exit_code == 0:
+        raise ValueError("failure investigation requires a failed cold execution")
+    result: dict[str, object] = {}
+    if (
+        review is not None
+        and review.outcome == "correct_refusal"
+        and "failure_audit" not in entry
+    ):
+        raise ValueError(
+            "correct refusal requires an actual bound failure investigation"
+        )
+    if "failure_audit" in entry:
+        failed_audit, failed_raw, _ = checked_execution(
+            Path(entry["failure_audit"]),
+            case=case,
+            cohort_sha256=cohort_sha256,
+            phase="failure_audit",
+        )
+        if (
+            failed_audit.exit_code != 0
+            or failed_audit.parent_execution_id != receipt.execution_id
+            or failed_audit.commit != receipt.commit
+            or failed_audit.image_id != receipt.image_id
+            or failed_audit.config_sha256 != receipt.config_sha256
+            or failed_audit.input_sha256 != receipt.input_sha256
+            or failed_audit.observer_sha256 != receipt.observer_sha256
+            or failed_audit.database != receipt.database
+            or failed_audit.data_root != receipt.data_root
+            or failed_audit.command[: failed_audit.command.index("python")]
+            != receipt.command[: receipt.command.index("python")]
+        ):
+            raise ValueError("failure audit differs from actual failed cold execution")
+        evidence = json.loads(failed_raw)
+        request_file = Path(entry["failure_audit"]).parent / "request.json"
+        request = json.loads(request_file.read_bytes())
+        if (
+            evidence["case"] != request["case"]
+            or request["case"] != case.model_dump(mode="json")
+            or len(request["artifact_ids"]) != len(set(request["artifact_ids"]))
+            or Counter(item["artifact_id"] for item in evidence["artifacts"])
+            != Counter(request["artifact_ids"])
+            or not evidence["artifacts"]
+            or any(
+                digest(canonical(item["payload"])) != item["record"]["content_hash"]
+                for item in evidence["artifacts"]
+            )
+        ):
+            raise ValueError(
+                "failure audit lacks the exact requested retained artifact set"
+            )
+        if (
+            review is not None
+            and review.outcome == "correct_refusal"
+            and (
+                review.failure_audit_execution_id != failed_audit.execution_id
+                or review.failure_audit_stdout_sha256 != failed_audit.stdout_sha256
+            )
+        ):
+            raise ValueError(
+                "correct refusal review did not inspect this actual failure audit output"
+            )
+        if (
+            evidence["case"]["case_id"] != case.case_id
+            or evidence["case"]["accession_number"] != case.accession_number
+        ):
+            raise ValueError(
+                "failure evidence is assigned to another required original"
+            )
+        result["failure_audit"] = {
+            "receipt": failed_audit.model_dump(mode="json"),
+            "artifact_ids": [item["artifact_id"] for item in evidence["artifacts"]],
+        }
+    return result
+
+
+def verify_source_validation_refusal(
+    entry: dict, receipt: Receipt, *, case: Case
+) -> dict:
+    """Recheck a completed parser rejection with the existing validation owners."""
+    from fundamental_service.arelle_parser import ArelleParseReportV1
+    from fundamental_service.contracts import (
+        ArelleFindingEvidenceV1,
+        SecIngestionRejectionEvidenceV1,
+    )
+    from fundamental_service.original_preparation import OriginalValidationEvidenceV1
+    from fundamental_service.regulatory_validation import bind_dqc_filing_context
+
+    evidence = json.loads((Path(entry["failure_audit"]) / "stdout").read_bytes())
+    artifacts = {item["artifact_id"]: item for item in evidence["artifacts"]}
+    validations = [
+        OriginalValidationEvidenceV1.model_validate_json(canonical(item["payload"]))
+        for identity, item in artifacts.items()
+        if identity.startswith("original-validation:")
+    ]
+    if len(validations) != 1:
+        raise ValueError("source refusal requires one exact original validation")
+    (validation,) = validations
+    request = validation.request
+    if (
+        request.cik != case.cik
+        or request.filing.accession_number != case.accession_number
+        or request.filing.accepted_at != case.accepted_at
+        or request.filing.filing_date != case.filing_date
+        or request.filing.report_period_end != case.fiscal_end
+        or request.valuation_timestamp != case.cutoff_at
+        or request.runtime.declared_source_revision != receipt.commit
+        or validation.original is not None
+        or validation.integrity is not None
+        or validation.retryable
+        or validation.issue_codes != ("PARSER_VALIDATION_BLOCKED",)
+        or validation.failure_evidence is None
+    ):
+        raise ValueError("source refusal differs from the failed original or stage")
+    reference = validation.failure_evidence
+    rejection_item = artifacts.get(reference.artifact_id)
+    if (
+        rejection_item is None
+        or rejection_item["record"]["content_hash"] != reference.content_hash
+        or rejection_item["record"]["media_type"] != reference.media_type
+    ):
+        raise ValueError("source refusal omits its owning rejection")
+    rejection = SecIngestionRejectionEvidenceV1.model_validate_json(
+        canonical(rejection_item["payload"])
+    )
+    integrity = rejection.integrity_evidence
+    context = integrity.dqc_filing_context
+    if (
+        integrity.accession_number != case.accession_number
+        or integrity.raw_content_hash != case.metadata_original_sha256
+        or integrity.primary_document_uri != case.source_url
+        or integrity.validation_profile_digest
+        != request.runtime.validation_profile_digest
+        or context is None
+        or context.filing_date != case.filing_date
+    ):
+        raise ValueError("source refusal source, profile or filing context differs")
+    reports: list[tuple[str, ArelleParseReportV1]] = []
+    required_hashes: list[str] = []
+    for marker in integrity.validation_evidence:
+        if not marker.startswith("sec-parser-action-v2:"):
+            continue
+        _, phase, action_key, result_hash, delivery_hash = marker.split(":")
+        delivery = artifacts.get("sec-parser-action-delivery-v2:" + delivery_hash)
+        result = artifacts.get(
+            "sec-parser-action-result-v2:" + action_key + ":" + result_hash
+        )
+        if delivery is None or result is None:
+            raise ValueError("source refusal omits parser action dependencies")
+        delivery_payload, result_payload = delivery["payload"], result["payload"]
+        report_hash = delivery_payload["report_content_hash"]
+        report_item = artifacts.get("sec-parser-action-report-v1:" + report_hash)
+        if (
+            report_item is None
+            or result_payload["report_content_hash"] != report_hash
+            or delivery_payload["action_key"] != action_key
+            or delivery_payload["result_artifact_id"] != result["artifact_id"]
+            or delivery_payload["delivery_revision"] != receipt.commit
+        ):
+            raise ValueError("source refusal parser action bindings differ")
+        report = ArelleParseReportV1.model_validate_json(
+            canonical(report_item["payload"])
+        )
+        report = report.model_copy(
+            update={"validation_evidence": (*report.validation_evidence, marker)}
+        )
+        report = bind_dqc_filing_context(report, context)
+        if phase == "normalized":
+            report = report.model_copy(
+                update={
+                    "validation_evidence": (
+                        *report.validation_evidence,
+                        *(
+                            item
+                            for item in integrity.validation_evidence
+                            if item.startswith("sec-parser-action-v2:archive:")
+                        ),
+                    )
+                }
+            )
+        expected_hash = (
+            integrity.parser_input_hash
+            if phase == "normalized"
+            else integrity.archive_member_hash
+        )
+        if phase not in {"normalized", "archive"} or (
+            report.source_content_hash != expected_hash
+            or report.validation_profile_digest != integrity.validation_profile_digest
+            or not report.blocking_finding_codes()
+        ):
+            raise ValueError(
+                "source refusal report differs or has no applicable blocker"
+            )
+        if phase == "normalized":
+            findings = tuple(
+                ArelleFindingEvidenceV1.model_validate(
+                    {
+                        "code": finding.code,
+                        "severity": finding.severity,
+                        "blocks": finding.code in report.blocking_finding_codes(),
+                        "rule_severity": finding.rule_severity,
+                        "rule_effective_date": finding.rule_effective_date,
+                        "rule_applicability": report.finding_applicability(finding),
+                    }
+                )
+                for finding in report.findings
+            )
+            if findings != integrity.findings:
+                raise ValueError(
+                    "source refusal rule applicability differs from its owner"
+                )
+        reports.append((phase, report))
+        required_hashes.extend((delivery_hash, result_hash, report_hash))
+    if Counter(phase for phase, _ in reports) != Counter(("normalized", "archive")) or {
+        report.replay_digest() for _, report in reports
+    } != set(rejection.parser_replay_digests):
+        raise ValueError("source refusal lacks the complete parser replay set")
+    return {
+        "rejection_artifact_id": reference.artifact_id,
+        "rejection_content_hash": reference.content_hash,
+        "parser_dependency_hashes": sorted(required_hashes),
+        "applicable_blocking_codes": sorted(
+            {code for _, report in reports for code in report.blocking_finding_codes()}
+        ),
+        "financial_stages": "not_run",
+    }
+
+
+def verify_repeat_and_saved_read(
+    entry: dict,
+    receipt: Receipt,
+    raw: bytes,
+    response: dict,
+    *,
+    case: Case,
+    cohort_sha256: str,
+) -> dict:
+    verified = {}
+    for phase in ("repeat", "saved_read"):
+        if phase not in entry:
+            raise ValueError("published control is missing " + phase)
+        phase_receipt, phase_raw, phase_metrics = checked_execution(
+            Path(entry[phase]),
+            case=case,
+            cohort_sha256=cohort_sha256,
+            phase=phase,
+        )
+        if (
+            phase_receipt.exit_code != 0
+            or phase_receipt.parent_execution_id != receipt.execution_id
+            or phase_receipt.input_sha256 != receipt.input_sha256
+            or phase_receipt.commit != receipt.commit
+            or phase_receipt.image_id != receipt.image_id
+            or phase_receipt.config_sha256 != receipt.config_sha256
+            or phase_receipt.observer_sha256 != receipt.observer_sha256
+            or phase_receipt.database != receipt.database
+            or phase_receipt.data_root != receipt.data_root
+            or phase_receipt.command[: phase_receipt.command.index("python")]
+            != receipt.command[: receipt.command.index("python")]
+            or not phase_metrics
+            or any(
+                phase_metrics["calls"].get(name) != 0
+                for name in ("provider", "http_attempt", "parser")
+            )
+        ):
+            raise ValueError(phase + " identity, exit or no-recomputation proof failed")
+        if phase == "saved_read" and (
+            phase_metrics.get("denied") is not True
+            or any(phase_metrics["calls"].values())
+        ):
+            raise ValueError(
+                "ordinary read reached forbidden preparation or verification work"
+            )
+        if phase == "saved_read":
+            from provider_baseline_observer import REQUIRED_CALLS
+
+            if set(phase_metrics["calls"]) != REQUIRED_CALLS:
+                raise ValueError(
+                    "saved read lacks complete forbidden-call instrumentation"
+                )
+        expected = raw if phase == "repeat" else canonical(response)
+        if phase == "repeat" and preparation_arguments(
+            phase_receipt
+        ) != preparation_arguments(receipt):
+            raise ValueError(
+                "repeat command inputs differ from exact cold console arguments"
+            )
+        if phase_raw != expected:
+            raise ValueError(phase + " complete output bytes differ")
+        verified[phase] = {
+            "receipt": phase_receipt.model_dump(mode="json"),
+            "metrics": phase_metrics,
+        }
+    return verified
+
+
 def verify(
     cohort_path: Path,
     oracle_path: Path,
@@ -1472,77 +1796,15 @@ def verify(
         }
         review = reviewed_outcome(receipt, reviews)
         if receipt.exit_code != 0:
-            if (
-                review is not None
-                and review.outcome == "correct_refusal"
-                and "failure_audit" not in entry
-            ):
-                raise ValueError(
-                    "correct refusal requires an actual bound failure investigation"
-                )
-            if "failure_audit" in entry:
-                failed_audit, failed_raw, _ = checked_execution(
-                    Path(entry["failure_audit"]),
+            result.update(
+                verify_failure_audit(
+                    entry,
+                    receipt,
                     case=case,
                     cohort_sha256=digest(cohort_raw),
-                    phase="failure_audit",
+                    review=review,
                 )
-                if (
-                    failed_audit.exit_code != 0
-                    or failed_audit.parent_execution_id != receipt.execution_id
-                    or failed_audit.commit != receipt.commit
-                    or failed_audit.image_id != receipt.image_id
-                    or failed_audit.config_sha256 != receipt.config_sha256
-                    or failed_audit.database != receipt.database
-                    or failed_audit.data_root != receipt.data_root
-                    or failed_audit.command[: failed_audit.command.index("python")]
-                    != receipt.command[: receipt.command.index("python")]
-                ):
-                    raise ValueError(
-                        "failure audit differs from actual failed cold execution"
-                    )
-                evidence = json.loads(failed_raw)
-                request_file = Path(entry["failure_audit"]).parent / "request.json"
-                request = json.loads(request_file.read_bytes())
-                if (
-                    evidence["case"] != request["case"]
-                    or Counter(item["artifact_id"] for item in evidence["artifacts"])
-                    != Counter(request["artifact_ids"])
-                    or not evidence["artifacts"]
-                    or any(
-                        digest(canonical(item["payload"]))
-                        != item["record"]["content_hash"]
-                        for item in evidence["artifacts"]
-                    )
-                ):
-                    raise ValueError(
-                        "failure audit lacks the exact requested retained artifact set"
-                    )
-                if (
-                    review is not None
-                    and review.outcome == "correct_refusal"
-                    and (
-                        review.failure_audit_execution_id != failed_audit.execution_id
-                        or review.failure_audit_stdout_sha256
-                        != failed_audit.stdout_sha256
-                    )
-                ):
-                    raise ValueError(
-                        "correct refusal review did not inspect this actual failure audit output"
-                    )
-                if (
-                    evidence["case"]["case_id"] != case.case_id
-                    or evidence["case"]["accession_number"] != case.accession_number
-                ):
-                    raise ValueError(
-                        "failure evidence is assigned to another required original"
-                    )
-                result["failure_audit"] = {
-                    "receipt": failed_audit.model_dump(mode="json"),
-                    "artifact_ids": [
-                        item["artifact_id"] for item in evidence["artifacts"]
-                    ],
-                }
+            )
             if raw.strip():
                 try:
                     failed_output = json.loads(raw)
@@ -1645,62 +1907,16 @@ def verify(
             independent_relations=relations,
             reason="all25 numeric source checks complete; source proof/limitation review pending",
         )
-        for phase in ("repeat", "saved_read"):
-            if phase not in entry:
-                raise ValueError("published control is missing " + phase)
-            phase_receipt, phase_raw, phase_metrics = checked_execution(
-                Path(entry[phase]),
+        result.update(
+            verify_repeat_and_saved_read(
+                entry,
+                receipt,
+                raw,
+                response,
                 case=case,
                 cohort_sha256=digest(cohort_raw),
-                phase=phase,
             )
-            if (
-                phase_receipt.exit_code != 0
-                or phase_receipt.parent_execution_id != receipt.execution_id
-                or phase_receipt.input_sha256 != receipt.input_sha256
-                or phase_receipt.commit != receipt.commit
-                or phase_receipt.image_id != receipt.image_id
-                or phase_receipt.config_sha256 != receipt.config_sha256
-                or phase_receipt.database != receipt.database
-                or phase_receipt.data_root != receipt.data_root
-                or phase_receipt.command[: phase_receipt.command.index("python")]
-                != receipt.command[: receipt.command.index("python")]
-                or not phase_metrics
-                or any(
-                    phase_metrics["calls"].get(name) != 0
-                    for name in ("provider", "http_attempt", "parser")
-                )
-            ):
-                raise ValueError(
-                    phase + " identity, exit or no-recomputation proof failed"
-                )
-            if phase == "saved_read" and (
-                phase_metrics.get("denied") is not True
-                or any(phase_metrics["calls"].values())
-            ):
-                raise ValueError(
-                    "ordinary read reached forbidden preparation or verification work"
-                )
-            if phase == "saved_read":
-                from provider_baseline_observer import REQUIRED_CALLS
-
-                if set(phase_metrics["calls"]) != REQUIRED_CALLS:
-                    raise ValueError(
-                        "saved read lacks complete forbidden-call instrumentation"
-                    )
-            expected = raw if phase == "repeat" else canonical(response)
-            if phase == "repeat" and preparation_arguments(
-                phase_receipt
-            ) != preparation_arguments(receipt):
-                raise ValueError(
-                    "repeat command inputs differ from exact cold console arguments"
-                )
-            if phase_raw != expected:
-                raise ValueError(phase + " complete output bytes differ")
-            result[phase] = {
-                "receipt": phase_receipt.model_dump(mode="json"),
-                "metrics": phase_metrics,
-            }
+        )
         results.append(result)
         if review is not None:
             result.update(

@@ -186,6 +186,17 @@ costs and uncertainty, complete service suite, architecture, lint/format/types, 
 and independent review. SEC identity and assets remain mandatory for this source-producing
 profile. It makes no forecast, calculation, quarterly or application coverage claim
 and cannot replace another issue's acceptance profile.
+
+Issue #639 uses `statement-cash-continuations-v1`. It requires retained before
+results, a source case frozen independently before implementation, exact Decimal
+and occurrence answers, logical membership and refusal controls, and source
+integrity checks after balanced or rehashed substitutions. The fixed cohort
+retains both seen Uber years, the independently frozen new year, and the
+Apple/Microsoft/Tesla cash and equity controls. Installed publication, full
+source/mapping/release reproduction, repeat, bounded saved reads, historical
+replay, recovery, consumer contracts, costs, and independent review are required.
+The complete Service gates and SEC identity preflight remain mandatory. Cash
+admission does not establish complete three-statement or valuation eligibility.
 The existing schema version 1 and the #351–#355 app/browser contracts remain
 required for those issues. #361 is gated by the service scope in the same
 required `contract-policy` job.

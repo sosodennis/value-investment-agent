@@ -1,0 +1,158 @@
+{
+  "freeze_manifest_sha256": "80b61d5a17b205b40ba3c7539b2d9120ca3dfe3bb34dffaaedbb2db6a6d4824c",
+  "verified_file_count": 29,
+  "base_commit": "5b2d021b32d1f7c4003fa425710ccb6d5fa5c6fe",
+  "case_id": "uber_fy2023",
+  "frozen_at": "2026-12-07T15:59:59.074295+00:00",
+  "protocol": "issue639-independent-source-freeze-v1",
+  "files": [
+    {
+      "path": "all-numeric-source-occurrences.json",
+      "sha256": "bab8f81d848d7de4d5fdeaf6084b245393b7c34ed160c7cf09b3c9e19d0554e3",
+      "bytes": 4976568
+    },
+    {
+      "path": "archive-index.json",
+      "sha256": "7d10deb0f21769bf54d003fbae54d42b7373a1c905f945dff1baa41be54cd44f",
+      "bytes": 13115
+    },
+    {
+      "path": "archive-index.json.receipt.json",
+      "sha256": "c3433d7f76a393da21f4d9a6917e77da64da32b6fcd801ccbf702a170a2b534a",
+      "bytes": 1546
+    },
+    {
+      "path": "build_oracle.py",
+      "sha256": "5ca80525225ee0492b509f5f9b32deca0167b1d0cca981f4c0131ff5f45dd3b1",
+      "bytes": 13877
+    },
+    {
+      "path": "capture-receipt.json",
+      "sha256": "4af129aae834e041c2ccdf9b2b709f1bcb3a7f6f09fca0e67ef1569cc37ee7f4",
+      "bytes": 1973
+    },
+    {
+      "path": "capture_source.py",
+      "sha256": "c380819acf1e8034e29bb686663225e7bce0039ed65473a4ad321cbdd5abd271",
+      "bytes": 3357
+    },
+    {
+      "path": "draft-v0/build_oracle.py",
+      "sha256": "e5818e04186e5dd528928fa11c6af7d7be3cf2aff22c5940230f2652c3a4b1b3",
+      "bytes": 13902
+    },
+    {
+      "path": "draft-v0/source-decimal-oracle.json",
+      "sha256": "03644cefd79f90ba3f26315a6efb8ff454b81d9b16c318ae5a2aae906ac24b9a",
+      "bytes": 826684
+    },
+    {
+      "path": "draft-v0/validation-failure.json",
+      "sha256": "c97cbf946a00736753bec64203cc5009ef3038afbbfe753abe674728194ccd73",
+      "bytes": 534
+    },
+    {
+      "path": "independent-checks.json",
+      "sha256": "de1ae490b9ab862eda5c9e103ceef91583f9dac716182f747221773dc4262283",
+      "bytes": 962
+    },
+    {
+      "path": "screening-plan.json",
+      "sha256": "f0542e6978137d4f04e5b4b4e818e6c31ca53623ca33eb6eb1fe064a5018680e",
+      "bytes": 1630
+    },
+    {
+      "path": "screening-plan.sha256",
+      "sha256": "683fc658a2b8d3ecab7d217c34d58d13979bf4d609ed33f03c5c535cd703ee56",
+      "bytes": 86
+    },
+    {
+      "path": "screening-results.json",
+      "sha256": "863f52d2d59114daa1cf0456f7ea9b84d9bfc24a90b6a9d6a809d2f8a3b137db",
+      "bytes": 2398
+    },
+    {
+      "path": "screening.tsv",
+      "sha256": "8d531bb0482b5e71a993e401501669f107f2d0fff9f75ee34a88828c380ae049",
+      "bytes": 338
+    },
+    {
+      "path": "source-decimal-oracle.json",
+      "sha256": "6fc2bd9a82fd1271a52b38666cb9e331bd7c9161c44b822a10c5487b351a4216",
+      "bytes": 830128
+    },
+    {
+      "path": "supporting-capture-index.json",
+      "sha256": "42b989901c449496c53a3d290a9b37bd07d1721bf9da59a26c04fe4913e998ef",
+      "bytes": 11523
+    },
+    {
+      "path": "uber-20231231.xsd",
+      "sha256": "1e6e597c7e3329c276f4f10dc8d906f98f826c8ad5b4cd0b3bfca95ab64432c2",
+      "bytes": 124007
+    },
+    {
+      "path": "uber-20231231.xsd.receipt.json",
+      "sha256": "7cd4bb7731dd73b6721d3aa02d35fb2779158a15354c1dfa47f221b63944518b",
+      "bytes": 1913
+    },
+    {
+      "path": "uber-20231231_cal.xml",
+      "sha256": "bfa88d79e19c6110b50b8bbf3bbedb3d7083107cbbe927ba4dc47ced4c9c26a1",
+      "bytes": 178833
+    },
+    {
+      "path": "uber-20231231_cal.xml.receipt.json",
+      "sha256": "6f3766439a477db9e1b537d8b8c2f80be0921e55968f15631c5e0be3b603da5e",
+      "bytes": 1925
+    },
+    {
+      "path": "uber-20231231_def.xml",
+      "sha256": "5fa05c8d8be29c85c5ed5a722e5d96cb066a678ee7c75f228190e5c020b10b61",
+      "bytes": 665578
+    },
+    {
+      "path": "uber-20231231_def.xml.receipt.json",
+      "sha256": "95730fedc9fd866a491767e03d884d22eedc17aacf92967cdfc429fd2709aba2",
+      "bytes": 1925
+    },
+    {
+      "path": "uber-20231231_lab.xml",
+      "sha256": "8815ed05a24d6f9c501e5da9b55c7b607d8b2b8879928c29848f4b8d3d521618",
+      "bytes": 1436094
+    },
+    {
+      "path": "uber-20231231_lab.xml.receipt.json",
+      "sha256": "244f55e7ed5aa41d83a3af6269ce19f10e531d3d370adc6b0bc435a3bd868890",
+      "bytes": 1946
+    },
+    {
+      "path": "uber-20231231_pre.xml",
+      "sha256": "f44db097af84e27fe9ca98bc89ab4adbf3c1dc48851554484817cc7da6d2811e",
+      "bytes": 998985
+    },
+    {
+      "path": "uber-20231231_pre.xml.receipt.json",
+      "sha256": "7e1c8e6a869a27582d752ac060e90e1407c7b9bc7c8f8f5cda1f66222b8b2b82",
+      "bytes": 1925
+    },
+    {
+      "path": "uber_fy2023-original.htm",
+      "sha256": "c2ef95e376c6f9cfe4550f8d1be4c957e6764c5ad5c8d2cd4507a57fd9cfd0a2",
+      "bytes": 3307827
+    },
+    {
+      "path": "us-gaap-2023.xsd",
+      "sha256": "5b23edf9ea3f1a6e35a50214e72d8a21acc2c262c6490d606a72cee0c3fb342e",
+      "bytes": 4858012
+    },
+    {
+      "path": "us-gaap-doc-2023.xml",
+      "sha256": "288ed00809b3f84f62ee82c93db6f063d4db09bdc4ee6d1654207a1865ded5e7",
+      "bytes": 13628526
+    }
+  ],
+  "production_code_or_helpers_used": false,
+  "production_output_read": false,
+  "production_rules_tuned": false
+}

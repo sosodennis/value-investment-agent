@@ -1,0 +1,928 @@
+{
+  "schema_version": "cash-continuation-six-case-source-review-v1",
+  "cohort_sha256": "24ab0e12412a81c7fd2e3f8305d3474a8600154fae924cb7c82f2e3e7b1b196a",
+  "taxonomy_review_sha256": "e87406de4676cd996c042c3c8cbee01eef1fadacc06798d5988e2b2cb87a56b2",
+  "independent_case_exported": true,
+  "cases": {
+    "uber_fy2024": {
+      "source_sha256": "61e74c65bc61402769be2b45c61563b741d2e2fd316448b2c2b40e66a0de7864",
+      "archive_sha256": "c238d20510e0d6dae783c79a9bac2ce74e6a9ecf6ea1aae2dcb17050666f2bed",
+      "parser_input_hash": "8d3e1284fcc545c5003c477a0ea813bf05dffbe6bc5ece84706bdeed2170603f",
+      "presentation_linkbase_sha256": "15232f34c813deae0def7923d541319f80a061d77445b954ec8f02a821d8eec1",
+      "calculation_linkbase_sha256": "b7075e7883a88426ceadc3d5221afc9e28c00b7d95833cd20e27ae4862ca6595",
+      "source_occurrence_reviews": {
+        "operating_cash_flow": [
+          {
+            "element_id": "f-422",
+            "table_index": 35,
+            "row_index": 33,
+            "source_cell_span": [
+              18,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ],
+        "investing_cash_flow": [
+          {
+            "element_id": "f-449",
+            "table_index": 35,
+            "row_index": 44,
+            "source_cell_span": [
+              18,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ],
+        "financing_cash_flow": [
+          {
+            "element_id": "f-482",
+            "table_index": 36,
+            "row_index": 11,
+            "source_cell_span": [
+              18,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ],
+        "effect_of_exchange_rates_on_cash": [
+          {
+            "element_id": "f-485",
+            "table_index": 36,
+            "row_index": 12,
+            "source_cell_span": [
+              18,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ],
+        "net_change_in_cash": [
+          {
+            "element_id": "f-488",
+            "table_index": 36,
+            "row_index": 13,
+            "source_cell_span": [
+              18,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ],
+        "cash_flow_beginning_balance": [
+          {
+            "element_id": "f-491",
+            "table_index": 36,
+            "row_index": 15,
+            "source_cell_span": [
+              18,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          },
+          {
+            "element_id": "f-493",
+            "table_index": 36,
+            "row_index": 17,
+            "source_cell_span": [
+              13,
+              14
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": false
+          }
+        ],
+        "cash_flow_ending_balance": [
+          {
+            "element_id": "f-494",
+            "table_index": 36,
+            "row_index": 17,
+            "source_cell_span": [
+              19,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ]
+      },
+      "relation_states": {
+        "cash_categories_to_reported_change": {
+          "status": "passed",
+          "kind": "activities_with_fx"
+        },
+        "reported_cash_change": {
+          "status": "passed",
+          "kind": "reported_cash_change"
+        },
+        "cash_rollforward_with_fx": {
+          "status": "passed",
+          "kind": "cash_rollforward_with_fx"
+        },
+        "opening_cash_composition": {
+          "status": "unresolved"
+        },
+        "closing_cash_composition": {
+          "status": "unresolved"
+        }
+      },
+      "composition_evidence": "Independent primary-table membership supplies no composition scope bridge.",
+      "scope_evidence": "2024 endpoints and FX explicitly exclude disposal groups and discontinued operations. The reported change does not state those categories. The same role links three activity amounts plus FX to that change and labels both endpoints."
+    },
+    "uber_fy2025": {
+      "source_sha256": "6203efdb35a73e8fe1300a51a1692b61fb62e7fcadd7a5ce6117cde5d8932450",
+      "archive_sha256": "3fde34c67add04d3b9c50f4a5abca18d61d66395ed6020a0709565430ab7fe28",
+      "parser_input_hash": "584f3dbb349e1be9878d89311b624330d9645b961cb8f55f452a679d8eb1f1fe",
+      "presentation_linkbase_sha256": "76fe27a72ad0ff6a4d0ca4b60c67dade7cece4b60b87ff52e86b08a4f8a48aed",
+      "calculation_linkbase_sha256": "617ec067b0f831a2b0e2ed23ed8143e8e070d38b4e3e088c0907935fc399162b",
+      "source_occurrence_reviews": {
+        "operating_cash_flow": [
+          {
+            "element_id": "f-418",
+            "table_index": 36,
+            "row_index": 33,
+            "source_cell_span": [
+              18,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ],
+        "investing_cash_flow": [
+          {
+            "element_id": "f-442",
+            "table_index": 36,
+            "row_index": 44,
+            "source_cell_span": [
+              18,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ],
+        "financing_cash_flow": [
+          {
+            "element_id": "f-466",
+            "table_index": 36,
+            "row_index": 55,
+            "source_cell_span": [
+              18,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ],
+        "effect_of_exchange_rates_on_cash": [
+          {
+            "element_id": "f-469",
+            "table_index": 36,
+            "row_index": 56,
+            "source_cell_span": [
+              18,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ],
+        "net_change_in_cash": [
+          {
+            "element_id": "f-472",
+            "table_index": 36,
+            "row_index": 57,
+            "source_cell_span": [
+              18,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ],
+        "cash_flow_beginning_balance": [
+          {
+            "element_id": "f-475",
+            "table_index": 37,
+            "row_index": 8,
+            "source_cell_span": [
+              18,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          },
+          {
+            "element_id": "f-477",
+            "table_index": 37,
+            "row_index": 10,
+            "source_cell_span": [
+              13,
+              14
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": false
+          }
+        ],
+        "cash_flow_ending_balance": [
+          {
+            "element_id": "f-478",
+            "table_index": 37,
+            "row_index": 10,
+            "source_cell_span": [
+              19,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ]
+      },
+      "relation_states": {
+        "cash_categories_to_reported_change": {
+          "status": "passed",
+          "kind": "activities_with_fx"
+        },
+        "reported_cash_change": {
+          "status": "unresolved"
+        },
+        "cash_rollforward_with_fx": {
+          "status": "unresolved"
+        },
+        "opening_cash_composition": {
+          "status": "unresolved"
+        },
+        "closing_cash_composition": {
+          "status": "unresolved"
+        }
+      },
+      "composition_evidence": "Independent primary-table membership supplies no composition scope bridge.",
+      "scope_evidence": "2025 endpoints and FX describe continuing operations. Reported change includes discontinued operations. Arithmetic agreement does not bridge those populations."
+    },
+    "uber_fy2023": {
+      "source_sha256": "c2ef95e376c6f9cfe4550f8d1be4c957e6764c5ad5c8d2cd4507a57fd9cfd0a2",
+      "archive_sha256": "0e75f96a7df052713f7b8b7aa4be10b64f6466e0ddf9dba30605ae4507d7c067",
+      "parser_input_hash": "c675bda8e834e2ba657ec403aca66db35ee26f454c912040f0cfeb1584c4799d",
+      "presentation_linkbase_sha256": "f44db097af84e27fe9ca98bc89ab4adbf3c1dc48851554484817cc7da6d2811e",
+      "calculation_linkbase_sha256": "bfa88d79e19c6110b50b8bbf3bbedb3d7083107cbbe927ba4dc47ced4c9c26a1",
+      "source_occurrence_reviews": {
+        "operating_cash_flow": [
+          {
+            "element_id": "f-422",
+            "table_index": 34,
+            "row_index": 33,
+            "source_cell_span": [
+              18,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ],
+        "investing_cash_flow": [
+          {
+            "element_id": "f-455",
+            "table_index": 34,
+            "row_index": 46,
+            "source_cell_span": [
+              18,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ],
+        "financing_cash_flow": [
+          {
+            "element_id": "f-482",
+            "table_index": 35,
+            "row_index": 11,
+            "source_cell_span": [
+              18,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ],
+        "effect_of_exchange_rates_on_cash": [
+          {
+            "element_id": "f-485",
+            "table_index": 35,
+            "row_index": 12,
+            "source_cell_span": [
+              18,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ],
+        "net_change_in_cash": [
+          {
+            "element_id": "f-488",
+            "table_index": 35,
+            "row_index": 13,
+            "source_cell_span": [
+              18,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ],
+        "cash_flow_beginning_balance": [
+          {
+            "element_id": "f-491",
+            "table_index": 35,
+            "row_index": 15,
+            "source_cell_span": [
+              18,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ],
+        "cash_flow_ending_balance": [
+          {
+            "element_id": "f-497",
+            "table_index": 35,
+            "row_index": 17,
+            "source_cell_span": [
+              19,
+              20
+            ],
+            "annual_header_row": 6,
+            "annual_column_span": [
+              18,
+              21
+            ],
+            "in_annual_column": true
+          }
+        ]
+      },
+      "frozen_cash_graph_anchor_placements": {
+        "net_change_in_cash": {
+          "parent": "us-gaap:StatementOfCashFlowsAbstract",
+          "preferred_label": "http://www.xbrl.org/2003/role/totalLabel"
+        },
+        "cash_flow_beginning_balance": {
+          "parent": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffectAbstract",
+          "preferred_label": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "cash_flow_ending_balance": {
+          "parent": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffectAbstract",
+          "preferred_label": "http://www.xbrl.org/2003/role/terseLabel"
+        }
+      },
+      "relation_states": {
+        "cash_categories_to_reported_change": {
+          "status": "passed",
+          "kind": "activities_with_fx"
+        },
+        "reported_cash_change": {
+          "status": "unresolved"
+        },
+        "cash_rollforward_with_fx": {
+          "status": "unresolved"
+        },
+        "opening_cash_composition": {
+          "status": "unresolved"
+        },
+        "closing_cash_composition": {
+          "status": "unresolved"
+        }
+      },
+      "independent_scope_review": {
+        "logical_continuation": "Two source tables are consecutive pages of audited consolidated cash-flow statement, same issuer, annual columns, USD million scale and source role. The financing section begins in the first member and completes in the second; exact presentation/calculation role locators and every member occurrence retained.",
+        "composition": "A separate reconciliation table follows supplemental cash-flow disclosures; it has no consolidated cash-flow title. Its source disclosure and graph context remain separate evidence, never automatically a primary member.",
+        "endpoint_scope": "Opening concept explicitly includes disposal group/discontinued; ending concept explicitly excludes them. The statement separately reports an explicit zero reclassification for current FY2023. That observation is retained and does not authorize generic residual/scope inference.",
+        "required_product_result": "Generic logical primary selection must support the split operating/investing/financing anchors. Source-proved supported rows must admit/publish at exact witness amounts. Endpoint/composition/reconciliation decisions must retain their distinct intrinsic scopes and refuse or remain unresolved where existing semantic support is insufficient.",
+        "valuation": "No full three-statement or valuation eligibility claim."
+      },
+      "composition_table_index": 36,
+      "composition_source_occurrences": {
+        "2022-12-31": {
+          "CashAndCashEquivalentsAtCarryingValue": {
+            "row_id": "CashAndCashEquivalentsAtCarryingValue",
+            "statement": "cash_flow",
+            "expected_period": {
+              "instant": "2022-12-31"
+            },
+            "source_disclosure_status": "reported_numeric",
+            "expected_decimal": "4208000000",
+            "primary_witnesses": [
+              {
+                "source_occurrence_index_zero_based": 483,
+                "fact_id": "f-528",
+                "concept_qname": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+                "concept_expanded_qname": "{http://fasb.org/us-gaap/2023}CashAndCashEquivalentsAtCarryingValue",
+                "context_ref": "c-4",
+                "context": {
+                  "context_id": "c-4",
+                  "entity_id": "0001543151",
+                  "entity_scheme": "http://www.sec.gov/CIK",
+                  "period": {
+                    "instant": "2022-12-31"
+                  },
+                  "dimensions": [],
+                  "raw_xml": "<ns0:context xmlns:ns0=\"http://www.xbrl.org/2003/instance\" id=\"c-4\"><ns0:entity><ns0:identifier scheme=\"http://www.sec.gov/CIK\">0001543151</ns0:identifier></ns0:entity><ns0:period><ns0:instant>2022-12-31</ns0:instant></ns0:period></ns0:context>",
+                  "issuer_id": "0001543151"
+                },
+                "unit": {
+                  "unit_id": "usd",
+                  "measures": [
+                    {
+                      "qname": "iso4217:USD",
+                      "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+                    }
+                  ]
+                },
+                "nil": false,
+                "decimal_value": "4208000000",
+                "decimals": "-6",
+                "scale": "6",
+                "table_index_zero_based": 36,
+                "row_index_zero_based": 3,
+                "hidden": false,
+                "textblock_ancestors": [],
+                "fact_xml_sha256": "c68b1798616cf9a8be77efb85c7b326cb940d83d9cb03c7e91c4b60e3f19f47c"
+              }
+            ],
+            "all_exact_period_candidate_occurrences": [
+              5,
+              483
+            ],
+            "production_admission_status": "not_observed"
+          },
+          "RestrictedCashAndCashEquivalentsAtCarryingValue": {
+            "row_id": "RestrictedCashAndCashEquivalentsAtCarryingValue",
+            "statement": "cash_flow",
+            "expected_period": {
+              "instant": "2022-12-31"
+            },
+            "source_disclosure_status": "reported_numeric",
+            "expected_decimal": "680000000",
+            "primary_witnesses": [
+              {
+                "source_occurrence_index_zero_based": 486,
+                "fact_id": "f-531",
+                "concept_qname": "us-gaap:RestrictedCashAndCashEquivalentsAtCarryingValue",
+                "concept_expanded_qname": "{http://fasb.org/us-gaap/2023}RestrictedCashAndCashEquivalentsAtCarryingValue",
+                "context_ref": "c-4",
+                "context": {
+                  "context_id": "c-4",
+                  "entity_id": "0001543151",
+                  "entity_scheme": "http://www.sec.gov/CIK",
+                  "period": {
+                    "instant": "2022-12-31"
+                  },
+                  "dimensions": [],
+                  "raw_xml": "<ns0:context xmlns:ns0=\"http://www.xbrl.org/2003/instance\" id=\"c-4\"><ns0:entity><ns0:identifier scheme=\"http://www.sec.gov/CIK\">0001543151</ns0:identifier></ns0:entity><ns0:period><ns0:instant>2022-12-31</ns0:instant></ns0:period></ns0:context>",
+                  "issuer_id": "0001543151"
+                },
+                "unit": {
+                  "unit_id": "usd",
+                  "measures": [
+                    {
+                      "qname": "iso4217:USD",
+                      "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+                    }
+                  ]
+                },
+                "nil": false,
+                "decimal_value": "680000000",
+                "decimals": "-6",
+                "scale": "6",
+                "table_index_zero_based": 36,
+                "row_index_zero_based": 4,
+                "hidden": false,
+                "textblock_ancestors": [],
+                "fact_xml_sha256": "b9230a7acf9d47cb20f45899987591ff37ae44436cbaa57be580ad5fe10f9dfa"
+              }
+            ],
+            "all_exact_period_candidate_occurrences": [
+              9,
+              486
+            ],
+            "production_admission_status": "not_observed"
+          },
+          "RestrictedCashAndCashEquivalentsNoncurrent": {
+            "row_id": "RestrictedCashAndCashEquivalentsNoncurrent",
+            "statement": "cash_flow",
+            "expected_period": {
+              "instant": "2022-12-31"
+            },
+            "source_disclosure_status": "reported_numeric",
+            "expected_decimal": "1789000000",
+            "primary_witnesses": [
+              {
+                "source_occurrence_index_zero_based": 489,
+                "fact_id": "f-534",
+                "concept_qname": "us-gaap:RestrictedCashAndCashEquivalentsNoncurrent",
+                "concept_expanded_qname": "{http://fasb.org/us-gaap/2023}RestrictedCashAndCashEquivalentsNoncurrent",
+                "context_ref": "c-4",
+                "context": {
+                  "context_id": "c-4",
+                  "entity_id": "0001543151",
+                  "entity_scheme": "http://www.sec.gov/CIK",
+                  "period": {
+                    "instant": "2022-12-31"
+                  },
+                  "dimensions": [],
+                  "raw_xml": "<ns0:context xmlns:ns0=\"http://www.xbrl.org/2003/instance\" id=\"c-4\"><ns0:entity><ns0:identifier scheme=\"http://www.sec.gov/CIK\">0001543151</ns0:identifier></ns0:entity><ns0:period><ns0:instant>2022-12-31</ns0:instant></ns0:period></ns0:context>",
+                  "issuer_id": "0001543151"
+                },
+                "unit": {
+                  "unit_id": "usd",
+                  "measures": [
+                    {
+                      "qname": "iso4217:USD",
+                      "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+                    }
+                  ]
+                },
+                "nil": false,
+                "decimal_value": "1789000000",
+                "decimals": "-6",
+                "scale": "6",
+                "table_index_zero_based": 36,
+                "row_index_zero_based": 5,
+                "hidden": false,
+                "textblock_ancestors": [],
+                "fact_xml_sha256": "fc9a4009dc32b1c95f4534532715c0ecd8383119af698af7120eb41f8831f771"
+              }
+            ],
+            "all_exact_period_candidate_occurrences": [
+              19,
+              489
+            ],
+            "production_admission_status": "not_observed"
+          },
+          "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": {
+            "row_id": "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+            "statement": "cash_flow",
+            "expected_period": {
+              "instant": "2022-12-31"
+            },
+            "source_disclosure_status": "reported_numeric",
+            "expected_decimal": "6677000000",
+            "primary_witnesses": [
+              {
+                "source_occurrence_index_zero_based": 492,
+                "fact_id": "f-537",
+                "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+                "concept_expanded_qname": "{http://fasb.org/us-gaap/2023}CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+                "context_ref": "c-4",
+                "context": {
+                  "context_id": "c-4",
+                  "entity_id": "0001543151",
+                  "entity_scheme": "http://www.sec.gov/CIK",
+                  "period": {
+                    "instant": "2022-12-31"
+                  },
+                  "dimensions": [],
+                  "raw_xml": "<ns0:context xmlns:ns0=\"http://www.xbrl.org/2003/instance\" id=\"c-4\"><ns0:entity><ns0:identifier scheme=\"http://www.sec.gov/CIK\">0001543151</ns0:identifier></ns0:entity><ns0:period><ns0:instant>2022-12-31</ns0:instant></ns0:period></ns0:context>",
+                  "issuer_id": "0001543151"
+                },
+                "unit": {
+                  "unit_id": "usd",
+                  "measures": [
+                    {
+                      "qname": "iso4217:USD",
+                      "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+                    }
+                  ]
+                },
+                "nil": false,
+                "decimal_value": "6677000000",
+                "decimals": "-6",
+                "scale": "6",
+                "table_index_zero_based": 36,
+                "row_index_zero_based": 6,
+                "hidden": false,
+                "textblock_ancestors": [],
+                "fact_xml_sha256": "7b5e5c008a491453ccb537d0aa6a8ecb87d0888c637c70dc9e607fa14ec5de02"
+              }
+            ],
+            "all_exact_period_candidate_occurrences": [
+              459,
+              492
+            ],
+            "production_admission_status": "not_observed"
+          }
+        },
+        "2023-12-31": {
+          "CashAndCashEquivalentsAtCarryingValue": {
+            "row_id": "CashAndCashEquivalentsAtCarryingValue",
+            "statement": "cash_flow",
+            "expected_period": {
+              "instant": "2023-12-31"
+            },
+            "source_disclosure_status": "reported_numeric",
+            "expected_decimal": "4680000000",
+            "primary_witnesses": [
+              {
+                "source_occurrence_index_zero_based": 484,
+                "fact_id": "f-529",
+                "concept_qname": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+                "concept_expanded_qname": "{http://fasb.org/us-gaap/2023}CashAndCashEquivalentsAtCarryingValue",
+                "context_ref": "c-5",
+                "context": {
+                  "context_id": "c-5",
+                  "entity_id": "0001543151",
+                  "entity_scheme": "http://www.sec.gov/CIK",
+                  "period": {
+                    "instant": "2023-12-31"
+                  },
+                  "dimensions": [],
+                  "raw_xml": "<ns0:context xmlns:ns0=\"http://www.xbrl.org/2003/instance\" id=\"c-5\"><ns0:entity><ns0:identifier scheme=\"http://www.sec.gov/CIK\">0001543151</ns0:identifier></ns0:entity><ns0:period><ns0:instant>2023-12-31</ns0:instant></ns0:period></ns0:context>",
+                  "issuer_id": "0001543151"
+                },
+                "unit": {
+                  "unit_id": "usd",
+                  "measures": [
+                    {
+                      "qname": "iso4217:USD",
+                      "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+                    }
+                  ]
+                },
+                "nil": false,
+                "decimal_value": "4680000000",
+                "decimals": "-6",
+                "scale": "6",
+                "table_index_zero_based": 36,
+                "row_index_zero_based": 3,
+                "hidden": false,
+                "textblock_ancestors": [],
+                "fact_xml_sha256": "3f91b92643e5e9b0dccf9097b949bf234cf30c885819b942d55fd1a23c19deb1"
+              }
+            ],
+            "all_exact_period_candidate_occurrences": [
+              6,
+              484
+            ],
+            "production_admission_status": "not_observed"
+          },
+          "RestrictedCashAndCashEquivalentsAtCarryingValue": {
+            "row_id": "RestrictedCashAndCashEquivalentsAtCarryingValue",
+            "statement": "cash_flow",
+            "expected_period": {
+              "instant": "2023-12-31"
+            },
+            "source_disclosure_status": "reported_numeric",
+            "expected_decimal": "805000000",
+            "primary_witnesses": [
+              {
+                "source_occurrence_index_zero_based": 487,
+                "fact_id": "f-532",
+                "concept_qname": "us-gaap:RestrictedCashAndCashEquivalentsAtCarryingValue",
+                "concept_expanded_qname": "{http://fasb.org/us-gaap/2023}RestrictedCashAndCashEquivalentsAtCarryingValue",
+                "context_ref": "c-5",
+                "context": {
+                  "context_id": "c-5",
+                  "entity_id": "0001543151",
+                  "entity_scheme": "http://www.sec.gov/CIK",
+                  "period": {
+                    "instant": "2023-12-31"
+                  },
+                  "dimensions": [],
+                  "raw_xml": "<ns0:context xmlns:ns0=\"http://www.xbrl.org/2003/instance\" id=\"c-5\"><ns0:entity><ns0:identifier scheme=\"http://www.sec.gov/CIK\">0001543151</ns0:identifier></ns0:entity><ns0:period><ns0:instant>2023-12-31</ns0:instant></ns0:period></ns0:context>",
+                  "issuer_id": "0001543151"
+                },
+                "unit": {
+                  "unit_id": "usd",
+                  "measures": [
+                    {
+                      "qname": "iso4217:USD",
+                      "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+                    }
+                  ]
+                },
+                "nil": false,
+                "decimal_value": "805000000",
+                "decimals": "-6",
+                "scale": "6",
+                "table_index_zero_based": 36,
+                "row_index_zero_based": 4,
+                "hidden": false,
+                "textblock_ancestors": [],
+                "fact_xml_sha256": "6b959dbc2fa49ce0299510290436d0f96906ae6b50b82d2d3f759d3e4199ccbe"
+              }
+            ],
+            "all_exact_period_candidate_occurrences": [
+              10,
+              487
+            ],
+            "production_admission_status": "not_observed"
+          },
+          "RestrictedCashAndCashEquivalentsNoncurrent": {
+            "row_id": "RestrictedCashAndCashEquivalentsNoncurrent",
+            "statement": "cash_flow",
+            "expected_period": {
+              "instant": "2023-12-31"
+            },
+            "source_disclosure_status": "reported_numeric",
+            "expected_decimal": "1519000000",
+            "primary_witnesses": [
+              {
+                "source_occurrence_index_zero_based": 490,
+                "fact_id": "f-535",
+                "concept_qname": "us-gaap:RestrictedCashAndCashEquivalentsNoncurrent",
+                "concept_expanded_qname": "{http://fasb.org/us-gaap/2023}RestrictedCashAndCashEquivalentsNoncurrent",
+                "context_ref": "c-5",
+                "context": {
+                  "context_id": "c-5",
+                  "entity_id": "0001543151",
+                  "entity_scheme": "http://www.sec.gov/CIK",
+                  "period": {
+                    "instant": "2023-12-31"
+                  },
+                  "dimensions": [],
+                  "raw_xml": "<ns0:context xmlns:ns0=\"http://www.xbrl.org/2003/instance\" id=\"c-5\"><ns0:entity><ns0:identifier scheme=\"http://www.sec.gov/CIK\">0001543151</ns0:identifier></ns0:entity><ns0:period><ns0:instant>2023-12-31</ns0:instant></ns0:period></ns0:context>",
+                  "issuer_id": "0001543151"
+                },
+                "unit": {
+                  "unit_id": "usd",
+                  "measures": [
+                    {
+                      "qname": "iso4217:USD",
+                      "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+                    }
+                  ]
+                },
+                "nil": false,
+                "decimal_value": "1519000000",
+                "decimals": "-6",
+                "scale": "6",
+                "table_index_zero_based": 36,
+                "row_index_zero_based": 5,
+                "hidden": false,
+                "textblock_ancestors": [],
+                "fact_xml_sha256": "f7a704e748dbd40a67bb15076b88c1eecbdf6a7a13ea5c15fd318ba1ad3b670c"
+              }
+            ],
+            "all_exact_period_candidate_occurrences": [
+              20,
+              490
+            ],
+            "production_admission_status": "not_observed"
+          },
+          "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": {
+            "row_id": "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+            "statement": "cash_flow",
+            "expected_period": {
+              "instant": "2023-12-31"
+            },
+            "source_disclosure_status": "reported_numeric",
+            "expected_decimal": "7004000000",
+            "primary_witnesses": [
+              {
+                "source_occurrence_index_zero_based": 493,
+                "fact_id": "f-538",
+                "concept_qname": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+                "concept_expanded_qname": "{http://fasb.org/us-gaap/2023}CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+                "context_ref": "c-5",
+                "context": {
+                  "context_id": "c-5",
+                  "entity_id": "0001543151",
+                  "entity_scheme": "http://www.sec.gov/CIK",
+                  "period": {
+                    "instant": "2023-12-31"
+                  },
+                  "dimensions": [],
+                  "raw_xml": "<ns0:context xmlns:ns0=\"http://www.xbrl.org/2003/instance\" id=\"c-5\"><ns0:entity><ns0:identifier scheme=\"http://www.sec.gov/CIK\">0001543151</ns0:identifier></ns0:entity><ns0:period><ns0:instant>2023-12-31</ns0:instant></ns0:period></ns0:context>",
+                  "issuer_id": "0001543151"
+                },
+                "unit": {
+                  "unit_id": "usd",
+                  "measures": [
+                    {
+                      "qname": "iso4217:USD",
+                      "expanded_qname": "{http://www.xbrl.org/2003/iso4217}USD"
+                    }
+                  ]
+                },
+                "nil": false,
+                "decimal_value": "7004000000",
+                "decimals": "-6",
+                "scale": "6",
+                "table_index_zero_based": 36,
+                "row_index_zero_based": 6,
+                "hidden": false,
+                "textblock_ancestors": [],
+                "fact_xml_sha256": "5c9d0406d96a17dbe63ea0fa2026b5b5aeb73433e5174d039115d7886d34f12e"
+              }
+            ],
+            "all_exact_period_candidate_occurrences": [
+              460,
+              493
+            ],
+            "production_admission_status": "not_observed"
+          }
+        }
+      },
+      "composition_review": "The separate note role proves its own total. The opening note total excludes disposal and discontinued cash while the primary opening includes both. The closing note reports the same excluded-population total. It uses RestrictedCashAndCashEquivalentsAtCarryingValue and RestrictedCashAndCashEquivalentsNoncurrent at the component rows. The bounded composition check requires independently supported component identities.",
+      "independent_source_oracle_sha256": "6fc2bd9a82fd1271a52b38666cb9e331bd7c9161c44b822a10c5487b351a4216"
+    }
+  }
+}

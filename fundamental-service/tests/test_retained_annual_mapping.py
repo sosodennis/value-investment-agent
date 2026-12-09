@@ -127,6 +127,8 @@ def test_execution_qualification_preserves_original_certificate_and_refuses_new_
         "retained-annual-mapping-31b-execution-613.json",
         "retained-annual-mapping-31b-execution-612.json",
         "retained-annual-mapping-31b-execution-622.json",
+        "retained-annual-mapping-31b-execution-621.json",
+        "retained-annual-mapping-31b-execution-639.json",
     ],
 )
 def test_execution_qualification_cannot_be_changed_by_untrusted_resource_bytes(

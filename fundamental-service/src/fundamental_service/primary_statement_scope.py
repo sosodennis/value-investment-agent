@@ -16,22 +16,25 @@ from .arelle_parser import ParsedXbrlFactV1
 from .data_releases import ReleaseModel
 from .original_issuer import OriginalIssuerEvidenceV1
 from .serialization import sha256_digest
-from .statement_profiles import statement_row_definitions
-from .xbrl_statement_structure import (
-    XbrlFactOccurrenceV1,
-    XbrlStatementStructureV1,
-    XbrlStatementRelationshipV1,
-    XbrlStatementRowV1,
-    XbrlStatementCellV1,
-    statement_cell_columns,
-    statement_period_header,
-)
-from .xbrl_precision import numeric_duplicate_issue, reported_sum_issue
 from .statement_cash import prove_cash_period
 from .statement_cash_contracts import (
     CASH_ROW_IDS,
-    StatementCashEvidenceV1,
-    StatementCashProvedV1,
+    StatementCashEvidence,
+    StatementCashProvedV2,
+    StatementCashRefusedV1,
+    StatementCashRefusedV2,
+    is_cash_proved,
+)
+from .statement_profiles import statement_row_definitions
+from .xbrl_precision import numeric_duplicate_issue, reported_sum_issue
+from .xbrl_statement_structure import (
+    XbrlFactOccurrenceV1,
+    XbrlStatementCellV1,
+    XbrlStatementRelationshipV1,
+    XbrlStatementRowV1,
+    XbrlStatementStructureV1,
+    statement_cell_columns,
+    statement_period_header,
 )
 
 _PRESENTATION = "http://www.xbrl.org/2003/arcrole/parent-child"
@@ -97,7 +100,7 @@ class PrimaryStatementScopeDecisionV1(ReleaseModel):
     annual_periods: tuple[tuple[date, date], ...]
     us_gaap_namespace: str | None
     rows: tuple[PrimaryRowDecisionV1, ...]
-    cash_evidence: tuple[StatementCashEvidenceV1, ...] = Field(
+    cash_evidence: tuple[StatementCashEvidence, ...] = Field(
         default=(), exclude_if=lambda value: not value
     )
 
@@ -697,10 +700,109 @@ def _prove_primary_revenue(
         _check_revenue_period(source, concept, (start, end), networks)
 
 
+def _cash_primary_row(
+    row_id: str,
+    cash_evidence: tuple[StatementCashEvidence, ...],
+    facts: dict[str, ParsedXbrlFactV1],
+    structure: XbrlStatementStructureV1,
+    choice: tuple[str, str, str, set[str]] | None,
+) -> PrimaryRowDecisionV1:
+    roles = {proof.role_uri for proof in cash_evidence if is_cash_proved(proof)}
+    role = (
+        choice[0]
+        if choice is not None
+        else next(iter(roles))
+        if len(roles) == 1
+        else None
+    )
+    selected_ordinals = {
+        binding.structure_ordinal
+        for proof in cash_evidence
+        if isinstance(proof, StatementCashProvedV2)
+        for placement in proof.placements
+        if placement.cash_row_id == row_id
+        for binding in placement.occurrence_bindings
+        if binding.observation_digest is not None
+    }
+    occurrences = tuple(
+        item
+        for ordinal, item in enumerate(structure.occurrences)
+        if ordinal in selected_ordinals
+        or (
+            not selected_ordinals
+            and choice is not None
+            and not item.hidden
+            and item.document_name == choice[1]
+            and item.table_path == choice[2]
+        )
+    )
+    decisions = [proof for proof in cash_evidence if is_cash_proved(proof)]
+    selected = {
+        digest
+        for proof in decisions
+        for row in proof.rows
+        if row.row_id == row_id
+        for digest in row.selected_observation_digests
+    }
+    dispositions = [
+        row for proof in decisions for row in proof.rows if row.row_id == row_id
+    ]
+    reasons = tuple(
+        sorted(
+            {
+                code
+                for proof in cash_evidence
+                if isinstance(proof, (StatementCashRefusedV1, StatementCashRefusedV2))
+                for code in proof.issue_codes
+            }
+            | {code for row in dispositions for code in row.reason_codes}
+        )
+    )
+    concepts = {facts[digest].concept for digest in selected}
+    cash_category: Literal[
+        "selected", "missing", "unsupported", "semantic_conflict", "invalid"
+    ] = (
+        "selected"
+        if selected
+        else (
+            "missing"
+            if dispositions and all(row.category == "missing" for row in dispositions)
+            else "unsupported"
+        )
+    )
+    locations = [item for item in occurrences if item.fact_digest in selected]
+    return PrimaryRowDecisionV1(
+        row_id=row_id,
+        category=cash_category,
+        reason_codes=()
+        if selected
+        else reasons or ("MAPPING_PRIMARY_CASH_SCOPE_UNRESOLVED",),
+        source_concept=next(iter(concepts)) if len(concepts) == 1 else None,
+        role_uri=role,
+        table_index=locations[0].table_index if locations else None,
+        row_index=locations[0].row_index if locations else None,
+        selected_observation_digests=tuple(sorted(selected)),
+        rejected_observations=tuple(
+            sorted(
+                {
+                    (item.observation_digest, item.reason_code)
+                    for row in dispositions
+                    for item in row.rejected
+                    if item.observation_digest is not None
+                }
+            )
+        ),
+        context_ids=tuple(sorted({facts[digest].context_id for digest in selected})),
+    )
+
+
 def select_primary_statement_scope(
     original: OriginalIssuerEvidenceV1,
     *,
     cash_relations: bool = False,
+    cash_policy: Literal[
+        "source-primary-cash-relations-v1", "source-primary-cash-relations-v2"
+    ] = "source-primary-cash-relations-v1",
 ) -> PrimaryStatementScopeDecisionV1:
     structure = original.report.statement_structure
     definitions = statement_row_definitions()
@@ -753,9 +855,16 @@ def select_primary_statement_scope(
             )
             for statement in _STATEMENTS
         }
-    cash_evidence: tuple[StatementCashEvidenceV1, ...] = ()
+    cash_evidence: tuple[StatementCashEvidence, ...] = ()
     cash_choice = table_choices.get("cash_flow")
-    if cash_relations and cash_choice is not None and namespace is not None:
+    if (
+        cash_relations
+        and not invalid
+        and namespace is not None
+        and (
+            cash_choice is not None or cash_policy == "source-primary-cash-relations-v2"
+        )
+    ):
         activity_periods = [
             {
                 (fact.period_start, fact.period_end)
@@ -776,6 +885,10 @@ def select_primary_statement_scope(
             digest: primary_monetary_fact_issue(fact, original, None)
             for digest, fact in facts.items()
         }
+        cash_periods = set.intersection(*activity_periods)
+        if cash_policy == "source-primary-cash-relations-v2":
+            assert current_period is not None
+            cash_periods.add(current_period)
         cash_evidence = tuple(
             prove_cash_period(
                 original,
@@ -785,12 +898,25 @@ def select_primary_statement_scope(
                 observation_issues=issues,
                 detail_observation_issues=detail_issues,
                 cutoff_at=original.decision_at,
+                cash_policy=cash_policy,
             )
-            for period in sorted(set.intersection(*activity_periods))
+            for period in sorted(cash_periods)
         )
     rows = []
     for definition in definitions:
         choice = table_choices.get(definition.statement)
+        if (
+            cash_relations
+            and definition.row_id in CASH_ROW_IDS
+            and (cash_evidence or choice is not None)
+        ):
+            assert structure is not None
+            rows.append(
+                _cash_primary_row(
+                    definition.row_id, cash_evidence, facts, structure, choice
+                )
+            )
+            continue
         if choice is None:
             rows.append(
                 PrimaryRowDecisionV1(
@@ -813,78 +939,6 @@ def select_primary_statement_scope(
             and item.document_name == document
             and item.table_path == table
         )
-        if cash_relations and definition.row_id in CASH_ROW_IDS:
-            decisions = [
-                proof
-                for proof in cash_evidence
-                if isinstance(proof, StatementCashProvedV1)
-            ]
-            selected = {
-                digest
-                for proof in decisions
-                for row in proof.rows
-                if row.row_id == definition.row_id
-                for digest in row.selected_observation_digests
-            }
-            dispositions = [
-                row
-                for proof in decisions
-                for row in proof.rows
-                if row.row_id == definition.row_id
-            ]
-            reasons = tuple(
-                sorted(
-                    {
-                        code
-                        for proof in cash_evidence
-                        if not isinstance(proof, StatementCashProvedV1)
-                        for code in proof.issue_codes
-                    }
-                    | {code for row in dispositions for code in row.reason_codes}
-                )
-            )
-            concepts = {facts[digest].concept for digest in selected}
-            cash_category: Literal[
-                "selected", "missing", "unsupported", "semantic_conflict", "invalid"
-            ] = (
-                "selected"
-                if selected
-                else (
-                    "missing"
-                    if dispositions
-                    and all(row.category == "missing" for row in dispositions)
-                    else "unsupported"
-                )
-            )
-            locations = [item for item in occurrences if item.fact_digest in selected]
-            rows.append(
-                PrimaryRowDecisionV1(
-                    row_id=definition.row_id,
-                    category=cash_category,
-                    reason_codes=()
-                    if selected
-                    else reasons or ("MAPPING_PRIMARY_CASH_SCOPE_UNRESOLVED",),
-                    source_concept=next(iter(concepts)) if len(concepts) == 1 else None,
-                    role_uri=role,
-                    table_index=locations[0].table_index if locations else None,
-                    row_index=locations[0].row_index if locations else None,
-                    selected_observation_digests=tuple(sorted(selected)),
-                    rejected_observations=tuple(
-                        sorted(
-                            {
-                                (item.observation_digest, item.reason_code)
-                                for row in dispositions
-                                for item in row.rejected
-                                if item.observation_digest is not None
-                            }
-                        )
-                    ),
-                    context_ids=tuple(
-                        sorted({facts[digest].context_id for digest in selected})
-                    ),
-                )
-            )
-            continue
         if definition.row_id in _CASH_BOUNDARIES:
             rows.append(
                 PrimaryRowDecisionV1(

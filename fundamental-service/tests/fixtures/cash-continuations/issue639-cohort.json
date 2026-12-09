@@ -1,0 +1,201 @@
+{
+  "protocol": "cash-continuation-cohort-v1",
+  "cohort_id": "issue639-cash-continuations",
+  "frozen_at": "2026-12-07T17:10:26.926441+00:00",
+  "baseline_commit": "5b2d021b32d1f7c4003fa425710ccb6d5fa5c6fe",
+  "cases": [
+    {
+      "case_id": "uber_fy2024",
+      "issuer": "uber",
+      "cik": "0001543151",
+      "fiscal_year": 2024,
+      "accession_number": "0001543151-25-000008",
+      "form": "10-K",
+      "fiscal_start": "2024-01-01",
+      "fiscal_end": "2024-12-31",
+      "cutoff_at": "2025-03-01T00:00:00Z",
+      "accepted_at": "2025-02-14T21:06:34.000Z",
+      "filing_date": "2025-02-14",
+      "primary_document": "uber-20241231.htm",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315125000008/uber-20241231.htm",
+      "metadata_original_sha256": "61e74c65bc61402769be2b45c61563b741d2e2fd316448b2c2b40e66a0de7864",
+      "metadata_original_bytes": 3158507,
+      "sample_role": "seen_development",
+      "official_namespaces": [
+        "http://fasb.org/srt/2024",
+        "http://fasb.org/us-gaap/2024",
+        "http://xbrl.sec.gov/country/2024",
+        "http://xbrl.sec.gov/cyd/2024",
+        "http://xbrl.sec.gov/dei/2024",
+        "http://xbrl.sec.gov/ecd/2024"
+      ],
+      "financial_values_screened": false,
+      "production_results_screened": false
+    },
+    {
+      "case_id": "uber_fy2025",
+      "issuer": "uber",
+      "cik": "0001543151",
+      "fiscal_year": 2025,
+      "accession_number": "0001543151-26-000015",
+      "form": "10-K",
+      "fiscal_start": "2025-01-01",
+      "fiscal_end": "2025-12-31",
+      "cutoff_at": "2026-03-01T00:00:00Z",
+      "accepted_at": "2026-02-13T21:08:17.000Z",
+      "filing_date": "2026-02-13",
+      "primary_document": "uber-20251231.htm",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000015/uber-20251231.htm",
+      "metadata_original_sha256": "6203efdb35a73e8fe1300a51a1692b61fb62e7fcadd7a5ce6117cde5d8932450",
+      "metadata_original_bytes": 3177235,
+      "sample_role": "seen_regression",
+      "official_namespaces": [
+        "http://fasb.org/srt/2025",
+        "http://fasb.org/us-gaap/2025",
+        "http://xbrl.sec.gov/country/2025",
+        "http://xbrl.sec.gov/cyd/2025",
+        "http://xbrl.sec.gov/dei/2025",
+        "http://xbrl.sec.gov/ecd/2025"
+      ],
+      "financial_values_screened": false,
+      "production_results_screened": false
+    },
+    {
+      "case_id": "uber_fy2023",
+      "issuer": "uber",
+      "cik": "0001543151",
+      "fiscal_year": 2023,
+      "accession_number": "0001543151-24-000012",
+      "form": "10-K",
+      "fiscal_start": "2023-01-01",
+      "fiscal_end": "2023-12-31",
+      "cutoff_at": "2024-03-01T00:00:00Z",
+      "accepted_at": "2024-02-15T21:30:29.000Z",
+      "filing_date": "2024-02-15",
+      "primary_document": "uber-20231231.htm",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315124000012/uber-20231231.htm",
+      "metadata_original_sha256": "c2ef95e376c6f9cfe4550f8d1be4c957e6764c5ad5c8d2cd4507a57fd9cfd0a2",
+      "metadata_original_bytes": 3307827,
+      "sample_role": "independently_frozen_new_annual_original_same_issuer",
+      "official_namespaces": [
+        "http://fasb.org/srt/2023",
+        "http://fasb.org/us-gaap/2023",
+        "http://xbrl.sec.gov/country/2023",
+        "http://xbrl.sec.gov/dei/2023"
+      ],
+      "financial_values_screened": false,
+      "production_results_screened": false
+    },
+    {
+      "case_id": "apple_fy2024",
+      "issuer": "apple",
+      "cik": "0000320193",
+      "fiscal_year": 2024,
+      "accession_number": "0000320193-24-000123",
+      "form": "10-K",
+      "fiscal_start": "2023-10-01",
+      "fiscal_end": "2024-09-28",
+      "cutoff_at": "2024-12-01T00:00:00Z",
+      "accepted_at": "2024-11-01T10:01:36.000Z",
+      "filing_date": "2024-11-01",
+      "primary_document": "aapl-20240928.htm",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+      "metadata_original_sha256": "cc2aafa88657467f10da37e62b603270199176ac19e44a33535384abba23a7b2",
+      "metadata_original_bytes": 1503889,
+      "sample_role": "seen_regression",
+      "official_namespaces": [
+        "http://fasb.org/srt/2024",
+        "http://fasb.org/us-gaap/2024",
+        "http://xbrl.sec.gov/country/2024",
+        "http://xbrl.sec.gov/dei/2024",
+        "http://xbrl.sec.gov/ecd/2024"
+      ],
+      "financial_values_screened": false,
+      "production_results_screened": false
+    },
+    {
+      "case_id": "microsoft_fy2024",
+      "issuer": "microsoft",
+      "cik": "0000789019",
+      "fiscal_year": 2024,
+      "accession_number": "0000950170-24-087843",
+      "form": "10-K",
+      "fiscal_start": "2023-07-01",
+      "fiscal_end": "2024-06-30",
+      "cutoff_at": "2024-08-15T00:00:00Z",
+      "accepted_at": "2024-07-30T20:06:22.000Z",
+      "filing_date": "2024-07-30",
+      "primary_document": "msft-20240630.htm",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/msft-20240630.htm",
+      "metadata_original_sha256": "aef7c75940e36b54aa625631dc97f0c9e003811f4e81becb0da2cf0a479c1dc8",
+      "metadata_original_bytes": 6861020,
+      "sample_role": "seen_regression",
+      "official_namespaces": [
+        "http://fasb.org/srt/2023",
+        "http://fasb.org/us-gaap/2023",
+        "http://xbrl.sec.gov/country/2023",
+        "http://xbrl.sec.gov/dei/2023",
+        "http://xbrl.sec.gov/ecd-sub/2023",
+        "http://xbrl.sec.gov/ecd/2023"
+      ],
+      "financial_values_screened": false,
+      "production_results_screened": false
+    },
+    {
+      "case_id": "tesla_fy2023",
+      "issuer": "tesla",
+      "cik": "0001318605",
+      "fiscal_year": 2023,
+      "accession_number": "0001628280-24-002390",
+      "form": "10-K",
+      "fiscal_start": "2023-01-01",
+      "fiscal_end": "2023-12-31",
+      "cutoff_at": "2024-03-01T00:00:00Z",
+      "accepted_at": "2024-01-27T02:00:20.000Z",
+      "filing_date": "2024-01-29",
+      "primary_document": "tsla-20231231.htm",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm",
+      "metadata_original_sha256": "44669c793cbd649e0f55fc3e395d5b5a2a2beaa162eb135f807470c12d86ce39",
+      "metadata_original_bytes": 2672855,
+      "sample_role": "seen_regression",
+      "official_namespaces": [
+        "http://fasb.org/srt/2023",
+        "http://fasb.org/us-gaap/2023",
+        "http://xbrl.sec.gov/country/2023",
+        "http://xbrl.sec.gov/dei/2023",
+        "http://xbrl.sec.gov/ecd/2023",
+        "http://xbrl.sec.gov/exch/2023"
+      ],
+      "financial_values_screened": false,
+      "production_results_screened": false
+    }
+  ],
+  "development_case_ids": [
+    "uber_fy2024",
+    "uber_fy2025"
+  ],
+  "independent_case_ids": [
+    "uber_fy2023"
+  ],
+  "control_case_ids": [
+    "apple_fy2024",
+    "microsoft_fy2024",
+    "tesla_fy2023"
+  ],
+  "denominators": {
+    "issuer_count": 4,
+    "issuer_year_count": 6
+  },
+  "independent_freeze_sha256": "80b61d5a17b205b40ba3c7539b2d9120ca3dfe3bb34dffaaedbb2db6a6d4824c",
+  "retained_baseline_cohort_sha256": "2d8a3aeba197efdfb78d9c0ca9e09501d02f869f99a2637b670c8109b19dec10",
+  "selection_basis": "Both requested seen Uber regressions, one preregistered independent new annual original, and the existing Apple/Microsoft/Tesla cash/equity controls. No replacement after product results.",
+  "metadata_flags_scope": "Per-case financial_values_screened/production_results_screened describe original metadata selection only, not absence of documented prior issuer/comparative/control exposure.",
+  "independent_exposure": "Issuer and FY2023 financial comparatives seen in FY2024/FY2025. FY2023 metadata listed in prior submission captures. Exact FY2023 original source body and continuation behavior not found in bounded repo/evidence history search. New annual original, not an independent issuer.",
+  "scope_limits": [
+    "Uber FY2024/FY2025 are seen development/regression cases.",
+    "Uber FY2023 is one new annual original in the same issuer cluster; prior comparative values were exposed.",
+    "Controls are seen source cases. This is not random sampling or a market success rate.",
+    "All screening and failed attempts remain under their original identities; no post-result replacement.",
+    "The original fixed16/8 #625 cohort and its oracle remain unchanged."
+  ]
+}

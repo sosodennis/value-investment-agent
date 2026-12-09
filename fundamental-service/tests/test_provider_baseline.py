@@ -15,6 +15,7 @@ from provider_baseline import (
     Cohort,
     Receipt,
     checked_execution,
+    canonical,
     compare_relations,
     compare_rows,
     compare_source_proofs,
@@ -22,7 +23,78 @@ from provider_baseline import (
     digest,
     publication,
     verify,
+    verify_repeat_and_saved_read,
 )
+
+
+@pytest.mark.parametrize("changed_phase", (None, "repeat", "saved_read"))
+def test_phase_observer_must_match_its_cold_control(tmp_path, cohort, changed_phase):
+    from provider_baseline_observer import REQUIRED_CALLS
+
+    case, cold_path, cold = execution(tmp_path, cohort)
+    response = {"retained": True}
+    raw = b"cold publication"
+    entry = {}
+    for phase in ("repeat", "saved_read"):
+        path = tmp_path / phase
+        path.mkdir()
+        helper = (
+            b"foreign observer"
+            if phase == changed_phase
+            else (cold_path / "observer.py").read_bytes()
+        )
+        helper_sha256 = digest(helper)
+        (path / "observer.py").write_bytes(helper)
+        output = raw if phase == "repeat" else canonical(response)
+        (path / "stdout").write_bytes(output)
+        (path / "stderr").write_bytes(b"")
+        metrics = {
+            "execution_id": phase,
+            "observer_sha256": helper_sha256,
+            "calls": dict.fromkeys(REQUIRED_CALLS, 0),
+            "denied": phase == "saved_read",
+        }
+        (path / "metrics.json").write_text(json.dumps(metrics))
+        script = "/tmp/provider-baseline-observer-" + helper_sha256 + ".py"
+        command = (
+            *cold.command[: cold.command.index("python")],
+            "python",
+            script,
+            "prepare" if phase == "repeat" else "saved-read",
+            "--metrics",
+            "/tmp/baseline-metrics-" + phase + ".json",
+            "--execution-id",
+            phase,
+        )
+        command += (
+            cold.command[cold.command.index("--") :]
+            if phase == "repeat"
+            else ("--input", "/tmp/baseline-publication-" + cold.execution_id + ".json")
+        )
+        receipt = cold.model_copy(
+            update={
+                "execution_id": phase,
+                "phase": phase,
+                "parent_execution_id": cold.execution_id,
+                "observer_sha256": helper_sha256,
+                "command": command,
+                "stdout_sha256": digest(output),
+                "metrics_sha256": digest((path / "metrics.json").read_bytes()),
+            }
+        )
+        (path / "receipt.json").write_text(receipt.model_dump_json())
+        entry[phase] = str(path)
+    if changed_phase is not None:
+        with pytest.raises(ValueError, match="identity, exit or no-recomputation"):
+            verify_repeat_and_saved_read(
+                entry, cold, raw, response, case=case, cohort_sha256=cold.cohort_sha256
+            )
+    else:
+        assert set(
+            verify_repeat_and_saved_read(
+                entry, cold, raw, response, case=case, cohort_sha256=cold.cohort_sha256
+            )
+        ) == {"repeat", "saved_read"}
 
 
 @pytest.fixture

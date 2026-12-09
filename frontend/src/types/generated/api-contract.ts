@@ -1304,7 +1304,7 @@ export interface components {
             /** Candidate Evidence */
             candidate_evidence: components["schemas"]["StatementFactEvidenceV1"][];
             /** Cash Evidence */
-            cash_evidence?: (components["schemas"]["StatementCashProvedV1"] | components["schemas"]["StatementCashRefusedV1"])[];
+            cash_evidence?: (components["schemas"]["StatementCashProvedV1"] | components["schemas"]["StatementCashRefusedV1"] | components["schemas"]["StatementCashProvedV2"] | components["schemas"]["StatementCashRefusedV2"])[];
             /** Comparability */
             comparability: components["schemas"]["StatementComparabilityV1"][];
             /**
@@ -7030,6 +7030,34 @@ export interface components {
              */
             kind: "activity";
         };
+        /** StatementCashCandidateDiagnosticV2 */
+        StatementCashCandidateDiagnosticV2: {
+            /**
+             * Disposition
+             * @enum {string}
+             */
+            disposition: "excluded" | "conflict" | "unclassified";
+            /** Document Hash */
+            document_hash: string;
+            /** Document Name */
+            document_name: string;
+            /**
+             * Occurrences
+             * @default []
+             */
+            occurrences: components["schemas"]["StatementCashOccurrenceDiagnosticV2"][];
+            /** Reason Codes */
+            reason_codes: string[];
+            /** Table Index */
+            table_index?: number | null;
+            /** Table Path */
+            table_path: string;
+            /**
+             * Witnesses
+             * @default []
+             */
+            witnesses: components["schemas"]["StatementCashRejectedWitnessV1"][];
+        };
         /** StatementCashCellWitnessV1 */
         StatementCashCellWitnessV1: {
             /** Cell Digest */
@@ -7086,6 +7114,39 @@ export interface components {
              */
             restricted_cash: "including" | "excluding" | "not_specified";
         };
+        /** StatementCashMemberHeaderWitnessesV2 */
+        StatementCashMemberHeaderWitnessesV2: {
+            /** Annual Period Cells */
+            annual_period_cells: components["schemas"]["StatementCashCellWitnessV1"][];
+            /** Issuer Cells */
+            issuer_cells: components["schemas"]["StatementCashCellWitnessV1"][];
+            /** Title Cells */
+            title_cells: components["schemas"]["StatementCashCellWitnessV1"][];
+            /** Unit Cells */
+            unit_cells: components["schemas"]["StatementCashCellWitnessV1"][];
+        };
+        /** StatementCashMemberV2 */
+        StatementCashMemberV2: {
+            /** Amount Column */
+            amount_column: number;
+            /** Amount Column End */
+            amount_column_end: number;
+            /** Covered Row Digests */
+            covered_row_digests: string[];
+            /** Document Hash */
+            document_hash: string;
+            /** Document Name */
+            document_name: string;
+            header_witnesses: components["schemas"]["StatementCashMemberHeaderWitnessesV2"];
+            /** Member Digest */
+            member_digest: string;
+            /** Occurrence Ordinals */
+            occurrence_ordinals: number[];
+            /** Table Index */
+            table_index: number;
+            /** Table Path */
+            table_path: string;
+        };
         /** StatementCashObservationV1 */
         StatementCashObservationV1: {
             /** Concept */
@@ -7117,6 +7178,57 @@ export interface components {
             unit: "iso4217:USD";
             /** Value */
             value: string;
+        };
+        /** StatementCashOccurrenceBindingV2 */
+        StatementCashOccurrenceBindingV2: {
+            /** Fact Digest */
+            fact_digest: string;
+            /** Member Digest */
+            member_digest: string;
+            /** Observation Digest */
+            observation_digest?: string | null;
+            /** Occurrence Digest */
+            occurrence_digest: string;
+            source_cell: components["schemas"]["StatementCashCellWitnessV1"];
+            /** Source Column */
+            source_column: number;
+            /** Structure Ordinal */
+            structure_ordinal: number;
+        };
+        /** StatementCashOccurrenceDiagnosticV2 */
+        StatementCashOccurrenceDiagnosticV2: {
+            /** Fact Digest */
+            fact_digest: string;
+            /** Occurrence Digest */
+            occurrence_digest: string;
+            source_cell?: components["schemas"]["StatementCashCellWitnessV1"] | null;
+            /** Structure Ordinal */
+            structure_ordinal: number;
+        };
+        /** StatementCashPlacementV2 */
+        StatementCashPlacementV2: {
+            /** Cash Row Id */
+            cash_row_id?: ("operating_cash_flow" | "investing_cash_flow" | "financing_cash_flow" | "cash_flow_beginning_balance" | "cash_flow_ending_balance" | "net_change_in_cash" | "effect_of_exchange_rates_on_cash") | null;
+            /** Concept */
+            concept: string;
+            /** Logical Ordinal */
+            logical_ordinal: number;
+            /** Member Digest */
+            member_digest: string;
+            /** Namespace */
+            namespace: string;
+            /** Occurrence Bindings */
+            occurrence_bindings: components["schemas"]["StatementCashOccurrenceBindingV2"][];
+            /** Preferred Label */
+            preferred_label: string | null;
+            /** Presentation Edge Digests */
+            presentation_edge_digests: string[];
+            /** Row Digest */
+            row_digest: string;
+            /** Row Index */
+            row_index: number;
+            /** Row Path */
+            row_path: string;
         };
         /** StatementCashProofRefV1 */
         StatementCashProofRefV1: {
@@ -7154,12 +7266,48 @@ export interface components {
             rows: components["schemas"]["StatementCashRowDecisionV1"][];
             source: components["schemas"]["StatementCashSourceV1"];
             /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
+             * Status
+             * @default proved
+             * @constant
              */
             status: "proved";
             /** Table Path */
             table_path: string;
+        };
+        /** StatementCashProvedV2 */
+        StatementCashProvedV2: {
+            /**
+             * Candidate Diagnostics
+             * @default []
+             */
+            candidate_diagnostics: components["schemas"]["StatementCashCandidateDiagnosticV2"][];
+            /** Covered Row Digests */
+            covered_row_digests: string[];
+            /** Members */
+            members: components["schemas"]["StatementCashMemberV2"][];
+            /** Observations */
+            observations: components["schemas"]["StatementCashObservationV1"][];
+            /** Placements */
+            placements: components["schemas"]["StatementCashPlacementV2"][];
+            /**
+             * Policy Version
+             * @default source-primary-cash-relations-v2
+             * @constant
+             */
+            policy_version: "source-primary-cash-relations-v2";
+            /** Relations */
+            relations: (components["schemas"]["StatementCashSupportedRelationV1"] | components["schemas"]["StatementCashUnresolvedRelationV1"])[];
+            /** Role Uri */
+            role_uri: string;
+            /** Rows */
+            rows: components["schemas"]["StatementCashRowDecisionV1"][];
+            source: components["schemas"]["StatementCashSourceV1"];
+            /**
+             * Status
+             * @default proved
+             * @constant
+             */
+            status: "proved";
         };
         /** StatementCashRefusedV1 */
         StatementCashRefusedV1: {
@@ -7173,8 +7321,37 @@ export interface components {
             policy_version: "source-primary-cash-relations-v1";
             source: components["schemas"]["StatementCashSourceV1"];
             /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
+             * Status
+             * @default refused
+             * @constant
+             */
+            status: "refused";
+            /**
+             * Witnesses
+             * @default []
+             */
+            witnesses: components["schemas"]["StatementCashRejectedWitnessV1"][];
+        };
+        /** StatementCashRefusedV2 */
+        StatementCashRefusedV2: {
+            /**
+             * Candidate Diagnostics
+             * @default []
+             */
+            candidate_diagnostics: components["schemas"]["StatementCashCandidateDiagnosticV2"][];
+            /** Issue Codes */
+            issue_codes: string[];
+            /**
+             * Policy Version
+             * @default source-primary-cash-relations-v2
+             * @constant
+             */
+            policy_version: "source-primary-cash-relations-v2";
+            source: components["schemas"]["StatementCashSourceV1"];
+            /**
+             * Status
+             * @default refused
+             * @constant
              */
             status: "refused";
             /**
@@ -7802,12 +7979,12 @@ export interface components {
              * Profile Id
              * @enum {string}
              */
-            profile_id: "us-gaap-nonfinancial-annual-v1" | "us-gaap-nonfinancial-annual-v2" | "us-gaap-nonfinancial-annual-v3";
+            profile_id: "us-gaap-nonfinancial-annual-v1" | "us-gaap-nonfinancial-annual-v2" | "us-gaap-nonfinancial-annual-v3" | "us-gaap-nonfinancial-annual-v4";
             /**
              * Reconciliation Policy
              * @enum {string}
              */
-            reconciliation_policy: "reported-decimals-half-unit-sum-v1" | "source-equity-partition-reported-decimals-v2" | "source-cash-relations-reported-decimals-v3";
+            reconciliation_policy: "reported-decimals-half-unit-sum-v1" | "source-equity-partition-reported-decimals-v2" | "source-cash-relations-reported-decimals-v3" | "source-cash-relations-reported-decimals-v4";
             /** Rows */
             rows: components["schemas"]["StatementRowDefinitionV1"][];
             /**
@@ -7865,7 +8042,7 @@ export interface components {
              * Policy Version
              * @enum {string}
              */
-            policy_version: "reported-decimals-half-unit-sum-v1" | "source-equity-partition-reported-decimals-v2" | "source-cash-relations-reported-decimals-v3";
+            policy_version: "reported-decimals-half-unit-sum-v1" | "source-equity-partition-reported-decimals-v2" | "source-cash-relations-reported-decimals-v3" | "source-cash-relations-reported-decimals-v4";
             /**
              * Severity
              * @enum {string}

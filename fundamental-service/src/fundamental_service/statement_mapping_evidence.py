@@ -22,7 +22,7 @@ from .retained_annual_mapping import RetainedAnnualMappingPolicy
 from .mapping_input_storage import read_mapping_batch_input
 from .original_issuer import OriginalIssuerEvidenceV1
 from .serialization import canonical_bytes
-from .statement_cash_contracts import StatementCashEvidenceV1, StatementCashProvedV1
+from .statement_cash_contracts import StatementCashEvidence, is_cash_proved
 from .statement_contracts import (
     StatementProfileV1,
     StatementScopeV1,
@@ -176,7 +176,7 @@ def statement_missing_evidence(
     column: StatementAnnualColumnV1,
     observed_fields: set[str],
     *,
-    cash_evidence: tuple[StatementCashEvidenceV1, ...] = (),
+    cash_evidence: tuple[StatementCashEvidence, ...] = (),
 ) -> tuple[StatementMissingEvidenceV1, ...]:
     missing = []
     definitions: dict[str, StatementRowDefinitionV1] = {
@@ -187,7 +187,7 @@ def statement_missing_evidence(
             (
                 row
                 for proof in cash_evidence
-                if isinstance(proof, StatementCashProvedV1)
+                if is_cash_proved(proof)
                 and isinstance(column.period, DurationStatementPeriodV1)
                 and (proof.source.period_start, proof.source.period_end)
                 == (column.period.period_start, column.period.period_end)
@@ -216,6 +216,12 @@ def statement_missing_evidence(
         if "MAPPING_STATEMENT_ROW_NOT_PRESENTED" in codes:
             status = "missing"
             reason = "Not separately presented in the reviewed primary statement."
+        elif (
+            batch.statement_profile.profile_id == "us-gaap-nonfinancial-annual-v4"
+            and "STATEMENT_CASH_DISCLOSED_NOT_ADMITTED" in codes
+        ):
+            status = "unsupported"
+            reason = "A disclosed source cash candidate was retained but not admitted to the logical statement."
         elif "MAPPING_AUTOMATIC_RULE_UNSUPPORTED" in codes or any(
             code.endswith("SCOPE_UNREVIEWED") for code in codes
         ):

@@ -22,6 +22,10 @@ CASH_STATEMENT_ROLES = frozenset(
         "effect_of_exchange_rates_on_cash",
     }
 )
+CashPolicy = Literal[
+    "source-primary-cash-relations-v1",
+    "source-primary-cash-relations-v2",
+]
 
 
 def registered_primary_concept(
@@ -30,10 +34,11 @@ def registered_primary_concept(
     *,
     structural: bool = False,
     cash_relations: bool = False,
+    cash_policy: CashPolicy = "source-primary-cash-relations-v1",
 ) -> str | None:
     if structural:
         row = select_primary_statement_scope(
-            original, cash_relations=cash_relations
+            original, cash_relations=cash_relations, cash_policy=cash_policy
         ).row(row_id)
         return row.source_concept if row.category == "selected" else None
     scope = PRIMARY_STATEMENTS.get(
@@ -58,10 +63,11 @@ def require_registered_primary_statement_scope(
     *,
     structural: bool = False,
     cash_relations: bool = False,
+    cash_policy: CashPolicy = "source-primary-cash-relations-v1",
 ) -> None:
     if structural:
         selected = select_primary_statement_scope(
-            original, cash_relations=cash_relations
+            original, cash_relations=cash_relations, cash_policy=cash_policy
         )
         required = (selected.row("revenue"), selected.row("operating_income"))
         codes = tuple(sorted({code for row in required for code in row.reason_codes}))
@@ -189,12 +195,13 @@ def primary_statement_scope_evidence(
     *,
     structural: bool = False,
     cash_relations: bool = False,
+    cash_policy: CashPolicy = "source-primary-cash-relations-v1",
 ) -> PrimaryStatementScopeEvidenceV1 | None:
     if structural:
         if row_id not in {row.row_id for row in statement_row_definitions()}:
             return None
         selected = select_primary_statement_scope(
-            original, cash_relations=cash_relations
+            original, cash_relations=cash_relations, cash_policy=cash_policy
         )
         row = selected.row(row_id)
         return PrimaryStatementScopeEvidenceV1(
@@ -245,10 +252,11 @@ def select_primary_statement_observations(
     *,
     structural: bool = False,
     cash_relations: bool = False,
+    cash_policy: CashPolicy = "source-primary-cash-relations-v1",
 ) -> PrimaryStatementSelection:
     if structural:
         row = select_primary_statement_scope(
-            original, cash_relations=cash_relations
+            original, cash_relations=cash_relations, cash_policy=cash_policy
         ).row(row_id)
         facts = {sha256_digest(fact): fact for fact in original.report.facts}
         return PrimaryStatementSelection(
