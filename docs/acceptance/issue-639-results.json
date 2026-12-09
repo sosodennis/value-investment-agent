@@ -1,8 +1,8 @@
 {
   "schema": "issue639-acceptance-results-v1",
   "status": "WIP_ACCEPTANCE_GAP",
-  "observed_at": "2026-12-08T04:45:33.739215+00:00",
-  "implementation_commit": "5505e361087f50485d11b98e6ef02397a3ef85fe",
+  "observed_at": "2026-12-09T07:00:18.283042+00:00",
+  "implementation_commit": "9a6a13c61c18bf6db9b8b99c243021f601742ea0",
   "financial_implementation_commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
   "original_fixed_denominator": {
     "issuer_count": 4,
@@ -2995,13 +2995,27 @@
       "status": "completed",
       "reviewed_financial_implementation": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
       "observations": "Five fixed publications and additive eBay actual receipts/source results, first FY2023 failure audit, both installed Uber tamper runs. Independent positive cash coverage remains false."
+    },
+    "additional_ebay_member_header_inspection": {
+      "sha256": "0d9674e7d065d519e87aa44131f4b995908af321e6bc26fafd684717050f7df0",
+      "actual_source_limitation": "Both physical cash tables contain annual/unit headers, but the consolidated title is outside those member tables. Current positive member-local title evidence is unproved. No admission rule changed."
+    },
+    "formal_outcome_verification": {
+      "report_sha256": "21bef3e671a9f3f5e05d74408acfd25bbb175f5c6e6d50f372244f84ba22c898",
+      "receipt_index_sha256": "37535d27776341996487649f8ef96a27b6829dd1b4d240274b27cb572b6e1580",
+      "all_outcomes_verified": true,
+      "complete": false,
+      "independent_positive_cash_coverage": false,
+      "require": "verified-outcomes",
+      "financial_rules_unchanged": true,
+      "nonauthor_premise_review_sha256": "524d43961c7a7553aacfded4449f22f5c3337382189e25b9e7354579593f03fc"
     }
   },
   "known_gaps": [
     "The pre-implementation frozen FY2023 case was rejected upstream by a completed applicable DQC rule. Cash membership and its frozen positive source expectations were not compared.",
     "The additive eBay case published a correct bounded partial but admitted zero cash rows; current table-local primary/header evidence remains unproved. Its independent seven-value source oracle is retained unchanged.",
-    "Additional prospective cases were frozen after financial-rule implementation and cannot erase the original pre-freeze acceptance requirement.",
-    "No VERIFIED or merge/closure claim."
+    "Frozen FY2023 is formally validated as a completed source refusal; its positive cash membership, amounts, relations and publication remain unrun. Additional cases never replace it.",
+    "Current reporting change final independent review, fresh backup completion, current preflight/CI, normal merge/main verification and task-only retirement remain pending."
   ],
   "measurement_boundary": "Single observed wall times include docker-exec observer process/app lifecycle, exclude setup/copy/build/startup. Inclusive stage spans overlap and are not added. Saved method/serialization/close are distinct. HTTP and HTTPS may count the same request. Shared host/concurrent task loads limit interpretation; no stable latency/speedup claim.",
   "unknown_costs": [
@@ -3760,7 +3774,799 @@
       "active_engineering_minutes": null,
       "receipt_sha256": "8d111cd2049ffb972f98a0df625927b50f20119859b9bae840f0fe3f170d0a43",
       "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "lyft_fy2024",
+      "phase": "saved_read",
+      "execution_id": "5349f2cc-2866-48e3-8504-6c77aaa5a43b",
+      "parent_execution_id": "ffe4e9e3-03de-4ad1-bb57-9ec42ae68af9",
+      "cohort_sha256": "0238b2efe0bc99cad0f617b2b4eed59b48315a4346e7af488d5a2ce9883554b1",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "e65c96cdc6824dc008ca1339b93ec705159b897f22af6e41f5180f5a3bc82251",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "5066964e9a500ab4a5aebf1b64f4929dcc5ad238155c6bc3ce07ab0210292699",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "154f7a36c4eb195e59041a14180735ec178e1370a487f4640a37eca77829ab10",
+      "source_mode": "published_read",
+      "wall_seconds": 6.409073792397976,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "9e78215cf32516e8ac689077c0d66b2d6ffd168dc51d995c5c2f2bcf231dc427",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "lyft_fy2024",
+      "phase": "cold",
+      "execution_id": "ffe4e9e3-03de-4ad1-bb57-9ec42ae68af9",
+      "parent_execution_id": null,
+      "cohort_sha256": "0238b2efe0bc99cad0f617b2b4eed59b48315a4346e7af488d5a2ce9883554b1",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "e65c96cdc6824dc008ca1339b93ec705159b897f22af6e41f5180f5a3bc82251",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "858d67cd56497dfd35f16d3e88c91c8c7c09cb39fcd27a71f132b51e36041724",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "5cad580777ba79d3a76eae6a0f555080843364a0432141c24bb61fcef881e0aa",
+      "source_mode": "new_financial_store_live_acquisition",
+      "wall_seconds": 981.4986222516745,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "97a9d56d0b1157d91feec4b54c3cc4cbeeaea98af81ee1394129d71f1d1e561f",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "lyft_fy2024",
+      "phase": "repeat",
+      "execution_id": "553d4b21-dc60-489a-bc88-356961f7f9a0",
+      "parent_execution_id": "ffe4e9e3-03de-4ad1-bb57-9ec42ae68af9",
+      "cohort_sha256": "0238b2efe0bc99cad0f617b2b4eed59b48315a4346e7af488d5a2ce9883554b1",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "e65c96cdc6824dc008ca1339b93ec705159b897f22af6e41f5180f5a3bc82251",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "858d67cd56497dfd35f16d3e88c91c8c7c09cb39fcd27a71f132b51e36041724",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": "b54b0ca348fa96b02b61c7bb3c7b6ca189a9a96bb498591e5697fd11a37ec332",
+      "source_mode": "same_input",
+      "wall_seconds": 574.6672810409218,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "a4c0c5e49099214c77fccacd310c8758f4db906a34e0e6d0143035b632546d9e",
+      "selected_in_original_fixed_cohort": false
+    },
+    {
+      "case_id": "lyft_fy2024",
+      "phase": "audit",
+      "execution_id": "cdd431cd-e588-4eb1-ac61-29f82f429eb5",
+      "parent_execution_id": "ffe4e9e3-03de-4ad1-bb57-9ec42ae68af9",
+      "cohort_sha256": "0238b2efe0bc99cad0f617b2b4eed59b48315a4346e7af488d5a2ce9883554b1",
+      "commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+      "image_id": "sha256:a8c2950e54b4585a634a786b4d40701877bfbd7e9f950de08dd3c61ac4642d45",
+      "input_sha256": "e65c96cdc6824dc008ca1339b93ec705159b897f22af6e41f5180f5a3bc82251",
+      "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+      "exit_code": 0,
+      "stdout_sha256": "d6f9f1dcca3955472330592e827874aa9fc9e7fc9fc048e3f32970bbbcc5d050",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics_sha256": null,
+      "source_mode": "explicit_source_audit",
+      "wall_seconds": 171.60686262510717,
+      "external_cost": null,
+      "manual_minutes": null,
+      "active_engineering_minutes": null,
+      "receipt_sha256": "64ae11474b5ae55d56dc87949be4ee145172b855f606fbcf6c4dcb781ba1cacf",
+      "selected_in_original_fixed_cohort": false
     }
   ],
-  "retained_attempt_count": 34
+  "retained_attempt_count": 38,
+  "original_six_case_outcomes_verified": true,
+  "frozen_independent_case_formally_validated": true,
+  "frozen_independent_positive_cash_coverage": false,
+  "original_six_legacy_complete": false,
+  "additional_lyft_explicit_selection": {
+    "case_id": "lyft_fy2024",
+    "context_sha256": "0238b2efe0bc99cad0f617b2b4eed59b48315a4346e7af488d5a2ce9883554b1",
+    "selection_sha256": "080bb356142784613ad406f09c52841f85c4b585a34e81f636b2e7154fe59897",
+    "financial_implementation_commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
+    "prior_identity_refusal_retained": true,
+    "selection_basis": "Existing CLI parameters selected from the exact original DEI paired title/symbol. No fact, mapping, publication or financial rule override.",
+    "phases": [
+      {
+        "phase": "cold",
+        "execution_id": "ffe4e9e3-03de-4ad1-bb57-9ec42ae68af9",
+        "exit_code": 0,
+        "stdout_sha256": "858d67cd56497dfd35f16d3e88c91c8c7c09cb39fcd27a71f132b51e36041724",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "receipt_sha256": "97a9d56d0b1157d91feec4b54c3cc4cbeeaea98af81ee1394129d71f1d1e561f",
+        "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+        "wall_seconds_single_observation": 981.4986222516745,
+        "calls": {
+          "provider": 6,
+          "http_transport": 6,
+          "https_transport": 6,
+          "urlopen": 0,
+          "http_attempt": 6,
+          "parser": 2,
+          "primary_selection": 396,
+          "cash_proof": 1179,
+          "mapping": 120,
+          "projection": 5,
+          "release_membership": 2,
+          "retained_mapping": 0,
+          "admission": 1,
+          "release_verification": 1,
+          "publication": 1
+        },
+        "read_measurements": {},
+        "stage_seconds_inclusive_not_additive": {
+          "provider": 10.642939047946129,
+          "http_transport": 1.3800193339702673,
+          "https_transport": 1.3800659169792198,
+          "urlopen": 0.0,
+          "http_attempt": 3.837414254085161,
+          "parser": 104.44226388103561,
+          "primary_selection": 734.0471549124923,
+          "cash_proof": 660.8723463837523,
+          "mapping": 685.7533272290602,
+          "projection": 0.36198733298806474,
+          "release_membership": 358.59170278901,
+          "retained_mapping": 0.0,
+          "admission": 202.47495059203357,
+          "release_verification": 617.526508239971,
+          "publication": 0.03994804201647639
+        }
+      },
+      {
+        "phase": "repeat",
+        "execution_id": "553d4b21-dc60-489a-bc88-356961f7f9a0",
+        "exit_code": 0,
+        "stdout_sha256": "858d67cd56497dfd35f16d3e88c91c8c7c09cb39fcd27a71f132b51e36041724",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "receipt_sha256": "a4c0c5e49099214c77fccacd310c8758f4db906a34e0e6d0143035b632546d9e",
+        "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+        "wall_seconds_single_observation": 574.6672810409218,
+        "calls": {
+          "provider": 0,
+          "http_transport": 0,
+          "https_transport": 0,
+          "urlopen": 0,
+          "http_attempt": 0,
+          "parser": 0,
+          "primary_selection": 308,
+          "cash_proof": 918,
+          "mapping": 94,
+          "projection": 5,
+          "release_membership": 2,
+          "retained_mapping": 0,
+          "admission": 1,
+          "release_verification": 1,
+          "publication": 1
+        },
+        "read_measurements": {},
+        "stage_seconds_inclusive_not_additive": {
+          "provider": 0.0,
+          "http_transport": 0.0,
+          "https_transport": 0.0,
+          "urlopen": 0.0,
+          "http_attempt": 0.0,
+          "parser": 0.0,
+          "primary_selection": 504.8867107001133,
+          "cash_proof": 455.6046135648503,
+          "mapping": 474.8901047120453,
+          "projection": 0.22785062494222075,
+          "release_membership": 312.7949770599371,
+          "retained_mapping": 0.0,
+          "admission": 5.796210337022785,
+          "release_verification": 539.9221650779946,
+          "publication": 0.03226904198527336
+        }
+      },
+      {
+        "phase": "saved_read",
+        "execution_id": "5349f2cc-2866-48e3-8504-6c77aaa5a43b",
+        "exit_code": 0,
+        "stdout_sha256": "5066964e9a500ab4a5aebf1b64f4929dcc5ad238155c6bc3ce07ab0210292699",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "receipt_sha256": "9e78215cf32516e8ac689077c0d66b2d6ffd168dc51d995c5c2f2bcf231dc427",
+        "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+        "wall_seconds_single_observation": 6.409073792397976,
+        "calls": {
+          "provider": 0,
+          "http_transport": 0,
+          "https_transport": 0,
+          "urlopen": 0,
+          "http_attempt": 0,
+          "parser": 0,
+          "primary_selection": 0,
+          "cash_proof": 0,
+          "mapping": 0,
+          "projection": 0,
+          "release_membership": 0,
+          "retained_mapping": 0,
+          "admission": 0,
+          "release_verification": 0,
+          "publication": 0
+        },
+        "read_measurements": {
+          "pre_read_setup_seconds": 3.438305918010883,
+          "read_method_seconds": 0.0731344580417499,
+          "payload_serialization_seconds": 0.011932624969631433,
+          "post_read_close_seconds": 0.0026920830132439733
+        },
+        "stage_seconds_inclusive_not_additive": {
+          "provider": 0.0,
+          "http_transport": 0.0,
+          "https_transport": 0.0,
+          "urlopen": 0.0,
+          "http_attempt": 0.0,
+          "parser": 0.0,
+          "primary_selection": 0.0,
+          "cash_proof": 0.0,
+          "mapping": 0.0,
+          "projection": 0.0,
+          "release_membership": 0.0,
+          "retained_mapping": 0.0,
+          "admission": 0.0,
+          "release_verification": 0.0,
+          "publication": 0.0
+        }
+      },
+      {
+        "phase": "audit_execution",
+        "execution_id": "cdd431cd-e588-4eb1-ac61-29f82f429eb5",
+        "exit_code": 0,
+        "stdout_sha256": "d6f9f1dcca3955472330592e827874aa9fc9e7fc9fc048e3f32970bbbcc5d050",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "receipt_sha256": "64ae11474b5ae55d56dc87949be4ee145172b855f606fbcf6c4dcb781ba1cacf",
+        "observer_sha256": "0aa1b26e89c7675c55a51b7c9cfad36d7b2cb6dadc40b71c6cad4de4fbf08e90",
+        "wall_seconds_single_observation": 171.60686262510717,
+        "calls": null,
+        "read_measurements": null,
+        "stage_seconds_inclusive_not_additive": null
+      }
+    ],
+    "statement_id": "4cf44e2fd15bb01c61378040aeea93a53e4e36abed94bb3902c372f66b0d9715",
+    "quality_status": "provisional",
+    "valuation_eligibility": "not_evaluated",
+    "cash_proof_policy": "source-primary-cash-relations-v1",
+    "positive_multimember_cash_coverage": false,
+    "reconciliations": [
+      {
+        "check_id": "assets_liabilities_equity",
+        "difference": "0",
+        "equity_evidence": {
+          "absent_reported_scopes": [
+            "nci_permanent",
+            "nci_temporary",
+            "parent_temporary"
+          ],
+          "amount_column": 4,
+          "component_census_digest": "a7277fc160f925ba91fca4abec424cad577a5fe73cdb8f8595a24acb7427a4dc",
+          "components": [
+            {
+              "observation_digest": "5ef34e97144bc390be47acfbb1cdae7a9c8d733cb17529c1c3063325d3d27eaf",
+              "scopes": [
+                "parent_permanent"
+              ]
+            },
+            {
+              "observation_digest": "8e5ef16b210ac0d63a1b6bd83296971e0fb2a1bb27fc3c13b9a640eb8e7e4d5a",
+              "scopes": [
+                "liabilities"
+              ]
+            }
+          ],
+          "corroborations": [],
+          "covered_row_digests": [
+            "3d9758e2c0589d5163fc82fcfdfae210c35020d01de22929e9612d8acc8f3b19",
+            "51fdf9c90ec3d3c7198dce5ee6a9ee54d3e4a5561c643b3e88dbbcc5d16f6e1b",
+            "6adb77cd76faaf810ad99fdff4c0df29e19828f995b8c019d9cd50c52b59003d",
+            "b914f896aeae22d03ffee158326d8a72d22ec848a3ef54b7d1b8c6d3c73c7ac4",
+            "1a944993521ecef86034c771d0582e983df0d459ad4204d9a224b44d69f66208",
+            "7edf488e6f08b64309c907cb4e034c12a17ee2a40b471295fe3ad4162fdd8673",
+            "08561ce8c29fac764abf54cd37e613f12461db2ef9c3823af7c19857ff21cc04",
+            "d190b44a0493bdb47b629effab93710867282630d3b0cfcf6290d57ae308e97d",
+            "b7a092b95353631001f43a45f4095e3ab9b70aea2e015c9a9e150d1c3c691c31",
+            "3f15e8f0ab170925615ff1a627b26fcb0f954de8148974e86f70d25bccfa910e",
+            "588400617422fbaea2e25f8b4841f290d6c0573ca37ddbff8f6c5218a853d57b",
+            "59747a2d7d95de5a7cde7c6f11ab9b449eb9d2a180212ac2f8706c85f249e6a3",
+            "d6f96d3558bdf89f65b215aee0277faf0ad15660af942845d4d30845ccc5d1b9",
+            "795c500394fda00c58102a644c2ca23954b4ad933b49b18f88ea9fcb472ad2e0",
+            "05a689b4a8cd23508478e77c180a4ea68a7a3e39c79bd3a9961d7db0765748d2",
+            "31030ab696df11d6820b00ea79fd3b99805d845cde91e0ae1ea82d569f38bd17",
+            "9d64d5e18874d5449836d003b8c7096acfbe912bf03d67a83cf7e9c9ce12b8d7",
+            "7e3fc022952a646a000e63c3167c0a6bca210c5e72f3458ba7dfb30074922a20",
+            "7dd58def515c8c3276303fbdb421bdd42a075c58e14356a50b21679aaa6c1a33",
+            "4f97a7fdd1eaa2b4a4fc151b1390b150bc5b08f62180f2b15b06c418e8893f2a",
+            "d045e040e4f13d40007533715c394b5df42ba4f43f8177763e36e8ffea797795"
+          ],
+          "document_name": "lyft-20241231.htm",
+          "excluded_nil_disclosures": [
+            "44d56e96ac1b7445d1751d804782c227db1aade222181c3d8df72ed51c3af8a3"
+          ],
+          "observations": [
+            {
+              "concept": "us-gaap:Assets",
+              "context_id": "c-5",
+              "decimals": "-3",
+              "document_hashes": [
+                "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5"
+              ],
+              "element_paths": [
+                "/*/*[2]/*[1154]/*[2]/*[18]/*[3]/*/ix:nonFraction"
+              ],
+              "instant": "2024-12-31",
+              "namespace": "http://fasb.org/us-gaap/2024",
+              "observation_digest": "22a01768dce0fe1584747e0fd567fc60cddf47e36e3d90bb2e9ce8eb3eb546af",
+              "unit": "iso4217:USD",
+              "value": "5435069000"
+            },
+            {
+              "concept": "us-gaap:StockholdersEquity",
+              "context_id": "c-5",
+              "decimals": "-3",
+              "document_hashes": [
+                "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5"
+              ],
+              "element_paths": [
+                "/*/*[2]/*[1154]/*[2]/*[38]/*[2]/*/ix:nonFraction",
+                "/*/*[2]/*[1181]/*[2]/*[34]/*[22]/*/ix:nonFraction"
+              ],
+              "instant": "2024-12-31",
+              "namespace": "http://fasb.org/us-gaap/2024",
+              "observation_digest": "5ef34e97144bc390be47acfbb1cdae7a9c8d733cb17529c1c3063325d3d27eaf",
+              "unit": "iso4217:USD",
+              "value": "767016000"
+            },
+            {
+              "concept": "us-gaap:Liabilities",
+              "context_id": "c-5",
+              "decimals": "-3",
+              "document_hashes": [
+                "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5"
+              ],
+              "element_paths": [
+                "/*/*[2]/*[1154]/*[2]/*[30]/*[2]/*/ix:nonFraction"
+              ],
+              "instant": "2024-12-31",
+              "namespace": "http://fasb.org/us-gaap/2024",
+              "observation_digest": "8e5ef16b210ac0d63a1b6bd83296971e0fb2a1bb27fc3c13b9a640eb8e7e4d5a",
+              "unit": "iso4217:USD",
+              "value": "4668053000"
+            },
+            {
+              "concept": "us-gaap:LiabilitiesAndStockholdersEquity",
+              "context_id": "c-5",
+              "decimals": "-3",
+              "document_hashes": [
+                "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5"
+              ],
+              "element_paths": [
+                "/*/*[2]/*[1154]/*[2]/*[39]/*[3]/*/ix:nonFraction"
+              ],
+              "instant": "2024-12-31",
+              "namespace": "http://fasb.org/us-gaap/2024",
+              "observation_digest": "f6f195b3754ad02c982fc3c2eea95cb2233c39991f73a3b4c6e3f3a7efa22cd4",
+              "unit": "iso4217:USD",
+              "value": "5435069000"
+            }
+          ],
+          "parent_equity_definition": "parent-excluding-nci-and-temporary-equity",
+          "policy_version": "source-equity-partition-v1",
+          "relationship_digests": [
+            "075633105d10ebb8ab55106d5b90838cc57d81481a81c615fff836d80e202e7c",
+            "0c523dbf4a99172aa363886f70d27075c630f39b89e3df24e92004d2514123cf",
+            "0e4eba92604bf5d769aacbcf95bf92c1ac1241c478401bbcfcda00f8d3bfaa8b",
+            "11f0d899c5192ab99b945d5a52604abfeb5eeb51b230815efed7a8b9aae2284e",
+            "1767709685cff456355b0e1169be44dda10b9a8775e939a801794167d089577a",
+            "1aa7ec98c9137feedf32efc5f7af56fd4b78e9264552fc0409de4facf7df7509",
+            "208a66ac798bb366354f567d3bdcb879668a83c3d61fdc5eab6b9087d1df9829",
+            "20c8b48c18b7a9bc7980405a4e978bbbae20bd6d7de35fa4e5e25beb613264a8",
+            "279de8c6b4c1d9bde1a8184f7efd8cee0bb3a7221377f78b7ef7e6cd0bf9b6c9",
+            "2aa45a8ad064228a90c27863c98d662e4656b27bc915e448bc48d36810198dc3",
+            "2be332e3351599bc0c78e9bab64ad9e0f2cc55d3921fe2a902beb5fb9f7aced5",
+            "305a431d00b4ab6bdd2ee851971949bcc4cb94b209e1f17783cd8dc57d6800b0",
+            "33e6bf499ff29355c8b7db07b0a48aaca6372748c4cb33d638a399e719fc8619",
+            "3478c35e73b3370f01ab8ac6375a198bf851361d16a320cbf375897c0c5f7312",
+            "34b269a5e81ae96114ac62cc9df3d4a6abc1d11164a8418afe4802f434e14a78",
+            "369943adc470a643390324594afa2a051fde0ed0de486b894242e7692fb5bb47",
+            "3f8b04f28f1bf9b49a27bf3e2f948caf2a7af455db6ae7070658d3bd333214af",
+            "4733c6b1d9e562dc9426d2abb3e0a778cecf2f0fccbd46ef56a8bb11ecd084a9",
+            "4c2403d62287a88b665b93ecd0e3aaa634ecaf6c315acb726aaaccb49c869e77",
+            "5c5d881b43f77ffd35451e89524a3a77543c500b23b1ac3b2c3ccbd6942d0195",
+            "5da55429470a40220aaf63f8b35f30bdef842b69f4cbc172938cc9dc70383f3a",
+            "626ab7c72a9f05d902ad01a193720ab5426de9c3576ed86d636bc5bd3524946e",
+            "6851bd8970e79ade8b5a7773e920ab865b644c8bb328d82992f9df5d329abc93",
+            "6ad5299811dab659341ec366f31bc63dab222a93d9ae33a84920a3f4ac2fc49e",
+            "6e9ecac16991f6a5792e175c324076f5d91b6c3356ead2804ae3d94707f3742c",
+            "6f08e9cff1ad7bbb7b010e4b0bbf0500916768f8dae37101841cf0d2271f7ea3",
+            "7079ffb3a924cab853082ae813db448a07201213b86c71fc9b1442f604c83d6e",
+            "72d8c72ea5771438bd2e9e000cd0e409b6bb76804ada0b799485bb1a666ee3fc",
+            "7678259b313348e53af2f301a83a71a37fa5d314bc294da8b4de7b8c44572675",
+            "777033346486a48ff82db6148e62a8ed9dc41f9021c6b51fd432f0020d99dd70",
+            "7874e002b833399890055f934aea2125431cb4721bbeb89005c354ba7a5f99f6",
+            "7c5ea294fddf0623072d679ab94e8ad06bfe559c5ee1eee3e3f067266186365f",
+            "7d4d5b1e1a3b85a27b6e3d7981e971374e76da745f3802817b5639dac60b082f",
+            "805e153c174edd7da999fdc4b36eb74ea3699d5e9ed3f7df7b1af647322a1e16",
+            "834ee89dbfef9592a8836e19b3991fb9fd215e60faf3cbcab569a44c77871843",
+            "870d4c90b4c7f2ebfe0c214936b9e5afdb66fd7f6449914b4b727673b510bdda",
+            "8de2dbbcf9aa9b4d2f84701f646b358340e0520c391b56973fcfaa88a837c63b",
+            "94d1293a64fdffa9d8bb53f6a17ae4aa3331333f3f669aa2e2e3e25bc4b68eb1",
+            "99d521b77876047982edca69d4ffdc068125581e6b42c6edb6b0eb9d97b3a54b",
+            "a23520a806af454541efd97c6f99770d55178e59185a6eb1be04cc63e4538662",
+            "a5201b88ba2a162e26980d327b66cb32c9a751bfabffe04d2561a1b4e23cd61c",
+            "a98135ff06fa6288b6268b5b0c5ce92c731077683c7fc7c47e53c7c25f79d70a",
+            "b7a73c6718d24f66a6824e12ce2a2a7664a99638fa04cd3d80ea01de134fae07",
+            "b8224488137f71b0f0dc178ed8bb5a5bfd95fa1762f723af31850d7c2e1a5dad",
+            "b83735d78ab0449a0a424ff8d963adba8c52950da162ec4a8cbc016bffaafc8e",
+            "b89de5522a9d62e955c82e16bc88cd1ab6909a35955fc9473091adcde5d5a1f7",
+            "bb363cbf648ea0a1e67e7e1028c92952d52e51bc28ad5c0013c0474fb2ace1fe",
+            "bce282d94f1d5bc799e7476f7b4d34a8c7a86c70d031fea1d5267faa2d6c23d5",
+            "c1090dc63c02bed7575ccfd05b6577bc5cb1c53314f9daf731c91121074d1c95",
+            "c43ca54eed97e4096e89e65cfe31b462609513702d99c834d1ae82e6d94aebbb",
+            "c8080ca6c75d717d7b71fb755dad6af68163c1564b29e205e63f944597e026a7",
+            "cb92a682fa1c40e2211f4fc8f44ea386998a2685eecfd03b8e95961c87a72d4f",
+            "d5523ea7beeb052a32a5ef34bca9db73ace17e739dbf3e00b128010c1db978ac",
+            "d959915376ef1458299594cb9dc83f9a35d929a705635beba14df138622c5395",
+            "dbc5aab59ebd121da011358f1a85777789dc9da53d08f8dfffa95c38238b30a0",
+            "e03ac3c17026084690353166f88dcfb962cfd016d263a33d67c9b723bc743983",
+            "e6305801c1ab49b18a2c773b52194bbb333fbd436e4513047db03f5e71cf4ea7",
+            "e6595bcceeb5e4f9d54644175c392005cbe28232ffc0fe872acfc36e705a3ad4",
+            "ea8c6e0b4bfa1002d95dab6a4c1da9e9202bb6dcf9e2a67450942b5e0777021c",
+            "ed4da4b7c703a265bb0a27e5f38185d3b5b2fa4fb18b4755947c4de275ac7ec6",
+            "ee28a5ef39f253847119c159d851280e63b6f1e931a15785c70df4d426db57bf",
+            "f76a4a10852489f9b36e01dde038a52d3895db34bd9671f8b0637cc0e3e9561f",
+            "fa29362a946a1f83e77b4ce260c5d4d43aa63ba921598a3b18903ce12ef45a70",
+            "fe47b36cb7ab66f9a7dc5358291faf6286c8f190d66911fbba94cd3c36c2d290",
+            "ffa3395f36354b1f2847a651f82ae52eb8e5e03f66090f874259db69eaf10ac5"
+          ],
+          "role_uri": "http://www.lyft.com/role/ConsolidatedBalanceSheets",
+          "source": {
+            "accession_number": "0001759509-25-000025",
+            "available_at": "2025-02-14T21:07:37Z",
+            "cutoff_at": "2025-03-01T00:00:00Z",
+            "instant": "2024-12-31",
+            "issuer_id": "0001759509",
+            "parser_input_hash": "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5",
+            "parser_report_digest": "89e377348e3437648da4dca852f538267679a5e6ec6613cdd06fee1cc5942991",
+            "raw_content_hash": "a6181bbf41f894eccd874e554ef450a55dea6025fd1451b706e6d5993ee4d795",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1759509/000175950925000025/lyft-20241231.htm",
+            "structure_digest": "21496d6a2ab6bac491856ef87a2ab7cef08e01f0bbb4d29d2bcb68ac4091c03a",
+            "surface_digest": "cf5851aa882cac2a02f020d83f4960a5c3c6e0860fb038af0c4855fa3b77e9e6"
+          },
+          "status": "proved",
+          "table_path": "/*/*[2]/*[1154]/*[2]"
+        },
+        "expression": "total_assets - total_liabilities - total_equity",
+        "input_fact_ids": [
+          "sec-fact-a2fba6cf3bf82780d1400f73",
+          "sec-fact-67522d10849f90fe4d45146f",
+          "sec-fact-afe0c8941b47a88138a418a4"
+        ],
+        "issue_codes": [],
+        "period_id": "3d234481c36656a1e705265457a014eb9f6544f563caeaa92a5f8d6a4fa1d1a9",
+        "policy_version": "source-equity-partition-reported-decimals-v2",
+        "severity": "info",
+        "statement": "balance_sheet",
+        "status": "passed",
+        "tolerance": "1500"
+      },
+      {
+        "check_id": "assets_reported_liabilities_and_equity",
+        "difference": "0",
+        "equity_evidence": {
+          "absent_reported_scopes": [
+            "nci_permanent",
+            "nci_temporary",
+            "parent_temporary"
+          ],
+          "amount_column": 4,
+          "component_census_digest": "a7277fc160f925ba91fca4abec424cad577a5fe73cdb8f8595a24acb7427a4dc",
+          "components": [
+            {
+              "observation_digest": "5ef34e97144bc390be47acfbb1cdae7a9c8d733cb17529c1c3063325d3d27eaf",
+              "scopes": [
+                "parent_permanent"
+              ]
+            },
+            {
+              "observation_digest": "8e5ef16b210ac0d63a1b6bd83296971e0fb2a1bb27fc3c13b9a640eb8e7e4d5a",
+              "scopes": [
+                "liabilities"
+              ]
+            }
+          ],
+          "corroborations": [],
+          "covered_row_digests": [
+            "3d9758e2c0589d5163fc82fcfdfae210c35020d01de22929e9612d8acc8f3b19",
+            "51fdf9c90ec3d3c7198dce5ee6a9ee54d3e4a5561c643b3e88dbbcc5d16f6e1b",
+            "6adb77cd76faaf810ad99fdff4c0df29e19828f995b8c019d9cd50c52b59003d",
+            "b914f896aeae22d03ffee158326d8a72d22ec848a3ef54b7d1b8c6d3c73c7ac4",
+            "1a944993521ecef86034c771d0582e983df0d459ad4204d9a224b44d69f66208",
+            "7edf488e6f08b64309c907cb4e034c12a17ee2a40b471295fe3ad4162fdd8673",
+            "08561ce8c29fac764abf54cd37e613f12461db2ef9c3823af7c19857ff21cc04",
+            "d190b44a0493bdb47b629effab93710867282630d3b0cfcf6290d57ae308e97d",
+            "b7a092b95353631001f43a45f4095e3ab9b70aea2e015c9a9e150d1c3c691c31",
+            "3f15e8f0ab170925615ff1a627b26fcb0f954de8148974e86f70d25bccfa910e",
+            "588400617422fbaea2e25f8b4841f290d6c0573ca37ddbff8f6c5218a853d57b",
+            "59747a2d7d95de5a7cde7c6f11ab9b449eb9d2a180212ac2f8706c85f249e6a3",
+            "d6f96d3558bdf89f65b215aee0277faf0ad15660af942845d4d30845ccc5d1b9",
+            "795c500394fda00c58102a644c2ca23954b4ad933b49b18f88ea9fcb472ad2e0",
+            "05a689b4a8cd23508478e77c180a4ea68a7a3e39c79bd3a9961d7db0765748d2",
+            "31030ab696df11d6820b00ea79fd3b99805d845cde91e0ae1ea82d569f38bd17",
+            "9d64d5e18874d5449836d003b8c7096acfbe912bf03d67a83cf7e9c9ce12b8d7",
+            "7e3fc022952a646a000e63c3167c0a6bca210c5e72f3458ba7dfb30074922a20",
+            "7dd58def515c8c3276303fbdb421bdd42a075c58e14356a50b21679aaa6c1a33",
+            "4f97a7fdd1eaa2b4a4fc151b1390b150bc5b08f62180f2b15b06c418e8893f2a",
+            "d045e040e4f13d40007533715c394b5df42ba4f43f8177763e36e8ffea797795"
+          ],
+          "document_name": "lyft-20241231.htm",
+          "excluded_nil_disclosures": [
+            "44d56e96ac1b7445d1751d804782c227db1aade222181c3d8df72ed51c3af8a3"
+          ],
+          "observations": [
+            {
+              "concept": "us-gaap:Assets",
+              "context_id": "c-5",
+              "decimals": "-3",
+              "document_hashes": [
+                "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5"
+              ],
+              "element_paths": [
+                "/*/*[2]/*[1154]/*[2]/*[18]/*[3]/*/ix:nonFraction"
+              ],
+              "instant": "2024-12-31",
+              "namespace": "http://fasb.org/us-gaap/2024",
+              "observation_digest": "22a01768dce0fe1584747e0fd567fc60cddf47e36e3d90bb2e9ce8eb3eb546af",
+              "unit": "iso4217:USD",
+              "value": "5435069000"
+            },
+            {
+              "concept": "us-gaap:StockholdersEquity",
+              "context_id": "c-5",
+              "decimals": "-3",
+              "document_hashes": [
+                "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5"
+              ],
+              "element_paths": [
+                "/*/*[2]/*[1154]/*[2]/*[38]/*[2]/*/ix:nonFraction",
+                "/*/*[2]/*[1181]/*[2]/*[34]/*[22]/*/ix:nonFraction"
+              ],
+              "instant": "2024-12-31",
+              "namespace": "http://fasb.org/us-gaap/2024",
+              "observation_digest": "5ef34e97144bc390be47acfbb1cdae7a9c8d733cb17529c1c3063325d3d27eaf",
+              "unit": "iso4217:USD",
+              "value": "767016000"
+            },
+            {
+              "concept": "us-gaap:Liabilities",
+              "context_id": "c-5",
+              "decimals": "-3",
+              "document_hashes": [
+                "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5"
+              ],
+              "element_paths": [
+                "/*/*[2]/*[1154]/*[2]/*[30]/*[2]/*/ix:nonFraction"
+              ],
+              "instant": "2024-12-31",
+              "namespace": "http://fasb.org/us-gaap/2024",
+              "observation_digest": "8e5ef16b210ac0d63a1b6bd83296971e0fb2a1bb27fc3c13b9a640eb8e7e4d5a",
+              "unit": "iso4217:USD",
+              "value": "4668053000"
+            },
+            {
+              "concept": "us-gaap:LiabilitiesAndStockholdersEquity",
+              "context_id": "c-5",
+              "decimals": "-3",
+              "document_hashes": [
+                "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5"
+              ],
+              "element_paths": [
+                "/*/*[2]/*[1154]/*[2]/*[39]/*[3]/*/ix:nonFraction"
+              ],
+              "instant": "2024-12-31",
+              "namespace": "http://fasb.org/us-gaap/2024",
+              "observation_digest": "f6f195b3754ad02c982fc3c2eea95cb2233c39991f73a3b4c6e3f3a7efa22cd4",
+              "unit": "iso4217:USD",
+              "value": "5435069000"
+            }
+          ],
+          "parent_equity_definition": "parent-excluding-nci-and-temporary-equity",
+          "policy_version": "source-equity-partition-v1",
+          "relationship_digests": [
+            "075633105d10ebb8ab55106d5b90838cc57d81481a81c615fff836d80e202e7c",
+            "0c523dbf4a99172aa363886f70d27075c630f39b89e3df24e92004d2514123cf",
+            "0e4eba92604bf5d769aacbcf95bf92c1ac1241c478401bbcfcda00f8d3bfaa8b",
+            "11f0d899c5192ab99b945d5a52604abfeb5eeb51b230815efed7a8b9aae2284e",
+            "1767709685cff456355b0e1169be44dda10b9a8775e939a801794167d089577a",
+            "1aa7ec98c9137feedf32efc5f7af56fd4b78e9264552fc0409de4facf7df7509",
+            "208a66ac798bb366354f567d3bdcb879668a83c3d61fdc5eab6b9087d1df9829",
+            "20c8b48c18b7a9bc7980405a4e978bbbae20bd6d7de35fa4e5e25beb613264a8",
+            "279de8c6b4c1d9bde1a8184f7efd8cee0bb3a7221377f78b7ef7e6cd0bf9b6c9",
+            "2aa45a8ad064228a90c27863c98d662e4656b27bc915e448bc48d36810198dc3",
+            "2be332e3351599bc0c78e9bab64ad9e0f2cc55d3921fe2a902beb5fb9f7aced5",
+            "305a431d00b4ab6bdd2ee851971949bcc4cb94b209e1f17783cd8dc57d6800b0",
+            "33e6bf499ff29355c8b7db07b0a48aaca6372748c4cb33d638a399e719fc8619",
+            "3478c35e73b3370f01ab8ac6375a198bf851361d16a320cbf375897c0c5f7312",
+            "34b269a5e81ae96114ac62cc9df3d4a6abc1d11164a8418afe4802f434e14a78",
+            "369943adc470a643390324594afa2a051fde0ed0de486b894242e7692fb5bb47",
+            "3f8b04f28f1bf9b49a27bf3e2f948caf2a7af455db6ae7070658d3bd333214af",
+            "4733c6b1d9e562dc9426d2abb3e0a778cecf2f0fccbd46ef56a8bb11ecd084a9",
+            "4c2403d62287a88b665b93ecd0e3aaa634ecaf6c315acb726aaaccb49c869e77",
+            "5c5d881b43f77ffd35451e89524a3a77543c500b23b1ac3b2c3ccbd6942d0195",
+            "5da55429470a40220aaf63f8b35f30bdef842b69f4cbc172938cc9dc70383f3a",
+            "626ab7c72a9f05d902ad01a193720ab5426de9c3576ed86d636bc5bd3524946e",
+            "6851bd8970e79ade8b5a7773e920ab865b644c8bb328d82992f9df5d329abc93",
+            "6ad5299811dab659341ec366f31bc63dab222a93d9ae33a84920a3f4ac2fc49e",
+            "6e9ecac16991f6a5792e175c324076f5d91b6c3356ead2804ae3d94707f3742c",
+            "6f08e9cff1ad7bbb7b010e4b0bbf0500916768f8dae37101841cf0d2271f7ea3",
+            "7079ffb3a924cab853082ae813db448a07201213b86c71fc9b1442f604c83d6e",
+            "72d8c72ea5771438bd2e9e000cd0e409b6bb76804ada0b799485bb1a666ee3fc",
+            "7678259b313348e53af2f301a83a71a37fa5d314bc294da8b4de7b8c44572675",
+            "777033346486a48ff82db6148e62a8ed9dc41f9021c6b51fd432f0020d99dd70",
+            "7874e002b833399890055f934aea2125431cb4721bbeb89005c354ba7a5f99f6",
+            "7c5ea294fddf0623072d679ab94e8ad06bfe559c5ee1eee3e3f067266186365f",
+            "7d4d5b1e1a3b85a27b6e3d7981e971374e76da745f3802817b5639dac60b082f",
+            "805e153c174edd7da999fdc4b36eb74ea3699d5e9ed3f7df7b1af647322a1e16",
+            "834ee89dbfef9592a8836e19b3991fb9fd215e60faf3cbcab569a44c77871843",
+            "870d4c90b4c7f2ebfe0c214936b9e5afdb66fd7f6449914b4b727673b510bdda",
+            "8de2dbbcf9aa9b4d2f84701f646b358340e0520c391b56973fcfaa88a837c63b",
+            "94d1293a64fdffa9d8bb53f6a17ae4aa3331333f3f669aa2e2e3e25bc4b68eb1",
+            "99d521b77876047982edca69d4ffdc068125581e6b42c6edb6b0eb9d97b3a54b",
+            "a23520a806af454541efd97c6f99770d55178e59185a6eb1be04cc63e4538662",
+            "a5201b88ba2a162e26980d327b66cb32c9a751bfabffe04d2561a1b4e23cd61c",
+            "a98135ff06fa6288b6268b5b0c5ce92c731077683c7fc7c47e53c7c25f79d70a",
+            "b7a73c6718d24f66a6824e12ce2a2a7664a99638fa04cd3d80ea01de134fae07",
+            "b8224488137f71b0f0dc178ed8bb5a5bfd95fa1762f723af31850d7c2e1a5dad",
+            "b83735d78ab0449a0a424ff8d963adba8c52950da162ec4a8cbc016bffaafc8e",
+            "b89de5522a9d62e955c82e16bc88cd1ab6909a35955fc9473091adcde5d5a1f7",
+            "bb363cbf648ea0a1e67e7e1028c92952d52e51bc28ad5c0013c0474fb2ace1fe",
+            "bce282d94f1d5bc799e7476f7b4d34a8c7a86c70d031fea1d5267faa2d6c23d5",
+            "c1090dc63c02bed7575ccfd05b6577bc5cb1c53314f9daf731c91121074d1c95",
+            "c43ca54eed97e4096e89e65cfe31b462609513702d99c834d1ae82e6d94aebbb",
+            "c8080ca6c75d717d7b71fb755dad6af68163c1564b29e205e63f944597e026a7",
+            "cb92a682fa1c40e2211f4fc8f44ea386998a2685eecfd03b8e95961c87a72d4f",
+            "d5523ea7beeb052a32a5ef34bca9db73ace17e739dbf3e00b128010c1db978ac",
+            "d959915376ef1458299594cb9dc83f9a35d929a705635beba14df138622c5395",
+            "dbc5aab59ebd121da011358f1a85777789dc9da53d08f8dfffa95c38238b30a0",
+            "e03ac3c17026084690353166f88dcfb962cfd016d263a33d67c9b723bc743983",
+            "e6305801c1ab49b18a2c773b52194bbb333fbd436e4513047db03f5e71cf4ea7",
+            "e6595bcceeb5e4f9d54644175c392005cbe28232ffc0fe872acfc36e705a3ad4",
+            "ea8c6e0b4bfa1002d95dab6a4c1da9e9202bb6dcf9e2a67450942b5e0777021c",
+            "ed4da4b7c703a265bb0a27e5f38185d3b5b2fa4fb18b4755947c4de275ac7ec6",
+            "ee28a5ef39f253847119c159d851280e63b6f1e931a15785c70df4d426db57bf",
+            "f76a4a10852489f9b36e01dde038a52d3895db34bd9671f8b0637cc0e3e9561f",
+            "fa29362a946a1f83e77b4ce260c5d4d43aa63ba921598a3b18903ce12ef45a70",
+            "fe47b36cb7ab66f9a7dc5358291faf6286c8f190d66911fbba94cd3c36c2d290",
+            "ffa3395f36354b1f2847a651f82ae52eb8e5e03f66090f874259db69eaf10ac5"
+          ],
+          "role_uri": "http://www.lyft.com/role/ConsolidatedBalanceSheets",
+          "source": {
+            "accession_number": "0001759509-25-000025",
+            "available_at": "2025-02-14T21:07:37Z",
+            "cutoff_at": "2025-03-01T00:00:00Z",
+            "instant": "2024-12-31",
+            "issuer_id": "0001759509",
+            "parser_input_hash": "1fc93a5cea14a0b8318a8ef5759bf4cc10cb8bb55ca0fac495527e5671788ac5",
+            "parser_report_digest": "89e377348e3437648da4dca852f538267679a5e6ec6613cdd06fee1cc5942991",
+            "raw_content_hash": "a6181bbf41f894eccd874e554ef450a55dea6025fd1451b706e6d5993ee4d795",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1759509/000175950925000025/lyft-20241231.htm",
+            "structure_digest": "21496d6a2ab6bac491856ef87a2ab7cef08e01f0bbb4d29d2bcb68ac4091c03a",
+            "surface_digest": "cf5851aa882cac2a02f020d83f4960a5c3c6e0860fb038af0c4855fa3b77e9e6"
+          },
+          "status": "proved",
+          "table_path": "/*/*[2]/*[1154]/*[2]"
+        },
+        "expression": "total_assets - liabilities_and_equity",
+        "input_fact_ids": [
+          "sec-fact-a2fba6cf3bf82780d1400f73",
+          "sec-fact-769945c60263e4abf691f4e8"
+        ],
+        "issue_codes": [],
+        "period_id": "3d234481c36656a1e705265457a014eb9f6544f563caeaa92a5f8d6a4fa1d1a9",
+        "policy_version": "source-equity-partition-reported-decimals-v2",
+        "severity": "info",
+        "statement": "balance_sheet",
+        "status": "passed",
+        "tolerance": "1000"
+      },
+      {
+        "cash_evidence_digest": "b713fa66075ce3d63d55d089fd39ce5c57f8a7ac141d165cffd2b36f2fc9a109",
+        "check_id": "cash_categories_to_reported_change",
+        "difference": "0",
+        "expression": "1 * operating_cash_flow + 1 * investing_cash_flow + 1 * financing_cash_flow + 1 * effect_of_exchange_rates_on_cash + -1 * net_change_in_cash",
+        "input_fact_ids": [
+          "sec-fact-9fe8c86351802fab0b52730c",
+          "sec-fact-6e511f239c25aae683290f69",
+          "sec-fact-03bfef7f3d4c50216957fd87",
+          "sec-fact-8d4722fea8d17abc7315c119",
+          "sec-fact-81c79ce808aab677d5f639dd"
+        ],
+        "issue_codes": [],
+        "period_id": "9732130510c1230d5d40b688f719598976c87f4a0e285f56546846e9c0a8f384",
+        "policy_version": "source-cash-relations-reported-decimals-v4",
+        "severity": "info",
+        "statement": "cash_flow",
+        "status": "passed",
+        "tolerance": "2500"
+      },
+      {
+        "cash_evidence_digest": "b713fa66075ce3d63d55d089fd39ce5c57f8a7ac141d165cffd2b36f2fc9a109",
+        "check_id": "reported_cash_change",
+        "difference": "0",
+        "expression": "1 * cash_flow_beginning_balance + 1 * net_change_in_cash + -1 * cash_flow_ending_balance",
+        "input_fact_ids": [
+          "sec-fact-69eeec395169d2defcb78c70",
+          "sec-fact-81c79ce808aab677d5f639dd",
+          "sec-fact-92574ca04c7b3c009226eff2"
+        ],
+        "issue_codes": [],
+        "period_id": "9732130510c1230d5d40b688f719598976c87f4a0e285f56546846e9c0a8f384",
+        "policy_version": "source-cash-relations-reported-decimals-v4",
+        "severity": "info",
+        "statement": "cash_flow",
+        "status": "passed",
+        "tolerance": "1500"
+      },
+      {
+        "cash_evidence_digest": "b713fa66075ce3d63d55d089fd39ce5c57f8a7ac141d165cffd2b36f2fc9a109",
+        "check_id": "cash_rollforward_with_fx",
+        "difference": "0",
+        "expression": "1 * cash_flow_beginning_balance + 1 * operating_cash_flow + 1 * investing_cash_flow + 1 * financing_cash_flow + 1 * effect_of_exchange_rates_on_cash + -1 * cash_flow_ending_balance",
+        "input_fact_ids": [
+          "sec-fact-69eeec395169d2defcb78c70",
+          "sec-fact-9fe8c86351802fab0b52730c",
+          "sec-fact-6e511f239c25aae683290f69",
+          "sec-fact-03bfef7f3d4c50216957fd87",
+          "sec-fact-8d4722fea8d17abc7315c119",
+          "sec-fact-92574ca04c7b3c009226eff2"
+        ],
+        "issue_codes": [],
+        "period_id": "9732130510c1230d5d40b688f719598976c87f4a0e285f56546846e9c0a8f384",
+        "policy_version": "source-cash-relations-reported-decimals-v4",
+        "severity": "info",
+        "statement": "cash_flow",
+        "status": "passed",
+        "tolerance": "3000"
+      },
+      {
+        "check_id": "opening_cash_composition",
+        "difference": null,
+        "expression": "opening_cash_composition",
+        "input_fact_ids": [],
+        "issue_codes": [
+          "STATEMENT_CASH_COMPOSITION_UNRESOLVED"
+        ],
+        "period_id": "9732130510c1230d5d40b688f719598976c87f4a0e285f56546846e9c0a8f384",
+        "policy_version": "source-cash-relations-reported-decimals-v4",
+        "severity": "warning",
+        "statement": "cash_flow",
+        "status": "unresolved",
+        "tolerance": null
+      },
+      {
+        "check_id": "closing_cash_composition",
+        "difference": null,
+        "expression": "closing_cash_composition",
+        "input_fact_ids": [],
+        "issue_codes": [
+          "STATEMENT_CASH_COMPOSITION_UNRESOLVED"
+        ],
+        "period_id": "9732130510c1230d5d40b688f719598976c87f4a0e285f56546846e9c0a8f384",
+        "policy_version": "source-cash-relations-reported-decimals-v4",
+        "severity": "warning",
+        "statement": "cash_flow",
+        "status": "unresolved",
+        "tolerance": null
+      }
+    ],
+    "nonauthor_review": "pending",
+    "replaces_original_cases": false
+  }
 }
