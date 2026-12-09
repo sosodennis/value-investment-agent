@@ -1140,6 +1140,14 @@ observer bytes。中斷後以 `resume` 和原 `selection.json` 續跑，保留�
 repeat 和 bounded saved-read comparators。獨立 oracle、relations 和 review
 index 必須綁定同一 cohort；工具不寫入 facts、mapping 或 publication。
 
+`verify` 預設要求六案均發布，原 `complete` 欄位及退出碼保留此定義。
+`--require verified-outcomes` 另要求六案均有實際執行與綁定的非作者審閱。
+來源拒絕只有在 owning validation、適用 blocking rule 及完整 parser dependencies
+重現後才計入 `all_outcomes_verified`。未執行的現金準入、金額比較、repeat、
+saved read 及 release reproduction 保留 `not_run`。此模式不代表正向現金覆蓋。
+`independent_positive_cash_coverage` 另外要求獨立案例通過 V2 多表證明及七項
+精確來源比較；上游拒絕或 V1 單表結果不能令此欄位成立。
+
 新 preparation 的 mapping policy v49 同時支援既有 GrossProfit bridge 與
 `OperatingIncomeLoss = Revenues - CostsAndExpenses`。兩種表示共用完整主表
 amount census、確切 QName/期間/issuer/USD/precision 與候選保護，再獨立核對
