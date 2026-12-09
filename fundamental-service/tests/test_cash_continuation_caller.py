@@ -17,6 +17,7 @@ from cash_continuations import (
     continue_case,
     require_phase_parent,
     verify,
+    has_positive_independent_continuation_cash,
 )
 from provider_baseline import Cohort, Runtime
 from test_provider_baseline import execution
@@ -25,6 +26,56 @@ from test_provider_baseline import execution
 def continuation_cohort():
     path = Path(__file__).parent / "fixtures/cash-continuations/issue639-cohort.json"
     return ContinuationCohort.model_validate_json(path.read_bytes())
+
+
+def test_independent_cash_coverage_requires_all_rows_and_a_proved_continuation():
+    rows = [
+        {
+            "row_id": row_id,
+            "statement": "cash_flow",
+            "actual_status": "reported",
+            "source_verified": True,
+        }
+        for row_id in continuation_cohort().required_rows["cash_flow"]
+    ]
+    result = {
+        "outcome": "correct_partial",
+        "rows": rows,
+        "cash_evidence": [
+            {
+                "policy_version": "source-primary-cash-relations-v2",
+                "status": "proved",
+                "members": [{"table_index": 35}, {"table_index": 36}],
+            }
+        ],
+    }
+    assert has_positive_independent_continuation_cash(result)
+
+    result["cash_evidence"] = [
+        {
+            "policy_version": "source-primary-cash-relations-v1",
+            "status": "proved",
+            "members": [{"table_index": 35}],
+        }
+    ]
+    assert not has_positive_independent_continuation_cash(result)
+    result["cash_evidence"] = [
+        {
+            "policy_version": "source-primary-cash-relations-v2",
+            "status": "refused",
+            "members": [{"table_index": 35}, {"table_index": 36}],
+        }
+    ]
+    assert not has_positive_independent_continuation_cash(result)
+    result["cash_evidence"] = [
+        {
+            "policy_version": "source-primary-cash-relations-v2",
+            "status": "proved",
+            "members": [{"table_index": 35}, {"table_index": 36}],
+        }
+    ]
+    result["rows"] = rows[:-1]
+    assert not has_positive_independent_continuation_cash(result)
 
 
 @pytest.mark.parametrize("mutation", ("missing", "duplicate", "role", "denominator"))
@@ -197,6 +248,8 @@ def test_verifier_preserves_the_six_case_denominator_before_execution(
             is False
         )
         output = json.loads(report.read_bytes())
+        assert output["all_outcomes_verified"] is False
+        assert output["independent_positive_cash_coverage"] is False
         assert output["denominators"] == {"issuer_count": 4, "issuer_year_count": 6}
         assert [item["case_id"] for item in output["cases"]] == [
             case.case_id for case in cohort.cases
@@ -205,6 +258,71 @@ def test_verifier_preserves_the_six_case_denominator_before_execution(
         assert len(output["attempts"]) == 1
         assert output["attempts"][0]["state"] == "interrupted_or_running"
         assert output["attempts"][0]["started"] == started
+
+
+def test_verified_source_refusal_does_not_claim_independent_cash_coverage(
+    tmp_path, monkeypatch
+):
+    import os
+
+    retained = os.getenv("ISSUE639_REVIEWED_FIXED_COHORT")
+    if retained is None:
+        pytest.skip("requires retained independently reviewed six-case evidence")
+    evidence = Path(retained)
+    root = Path(__file__).parent / "fixtures/cash-continuations"
+    arguments = [
+        "cash_continuations.py",
+        "verify",
+        "--cohort",
+        str(root / "issue639-cohort.json"),
+        "--oracle",
+        str(root / "oracles/source/index.json"),
+        "--relations",
+        str(root / "oracles/relations/index.json"),
+        "--selection",
+        str(evidence / "selection.json"),
+        "--reviews",
+        str(evidence / "reviews.json"),
+        "--attempt-root",
+        str(evidence.parents[1] / "runs"),
+        "--report",
+        str(tmp_path / "report.json"),
+    ]
+    for requirement, exit_code in (("publications", 1), ("verified-outcomes", 0)):
+        (tmp_path / "report.json").unlink(missing_ok=True)
+        monkeypatch.setattr(sys, "argv", [*arguments, "--require", requirement])
+        with pytest.raises(SystemExit) as stopped:
+            cash_continuations.main()
+        assert stopped.value.code == exit_code
+        output = json.loads((tmp_path / "report.json").read_bytes())
+        assert output["complete"] is False
+        assert output["all_outcomes_verified"] is True
+        assert output["independent_positive_cash_coverage"] is False
+        assert output["denominators"] == {"issuer_count": 4, "issuer_year_count": 6}
+        refused = next(c for c in output["cases"] if c["outcome"] == "correct_refusal")
+        assert refused["source_validation_refusal"]["applicable_blocking_codes"]
+        for stage in (
+            "cash_membership",
+            "row_amount_comparison",
+            "relation_comparison",
+            "release_reproduction",
+            "repeat",
+            "saved_read",
+        ):
+            assert refused[stage] == "not_run"
+
+    unreviewed = [a for a in arguments]
+    index = unreviewed.index("--reviews")
+    del unreviewed[index : index + 2]
+    (tmp_path / "report.json").unlink()
+    monkeypatch.setattr(sys, "argv", [*unreviewed, "--require", "verified-outcomes"])
+    with pytest.raises(SystemExit) as stopped:
+        cash_continuations.main()
+    assert stopped.value.code == 1
+    assert (
+        json.loads((tmp_path / "report.json").read_bytes())["all_outcomes_verified"]
+        is False
+    )
 
 
 @pytest.mark.parametrize(

@@ -134,6 +134,32 @@ def save_selection(path: Path, selection: CaseSelection | BatchSelection) -> Non
     temporary.replace(path)
 
 
+def has_positive_independent_continuation_cash(result: dict[str, object]) -> bool:
+    rows = result.get("rows")
+    proofs = result.get("cash_evidence")
+    return (
+        result["outcome"] in {"correct_complete", "correct_partial"}
+        and isinstance(rows, list)
+        and isinstance(proofs, list)
+        and any(
+            isinstance(proof, dict)
+            and proof.get("policy_version") == "source-primary-cash-relations-v2"
+            and proof.get("status") == "proved"
+            and isinstance(proof.get("members"), list)
+            and len(proof["members"]) > 1
+            for proof in proofs
+        )
+        and {
+            row["row_id"]
+            for row in rows
+            if row["statement"] == "cash_flow"
+            and row["actual_status"] == "reported"
+            and row.get("source_verified") is True
+        }
+        == {str(row_id) for row_id in EXPECTED_ROWS["cash_flow"]}
+    )
+
+
 def read_runtime(path: Path) -> Runtime:
     runtime = Runtime.model_validate_json(path.read_bytes())
     image = json.loads(
@@ -540,6 +566,7 @@ def verify(
         result.update(
             rows=rows,
             independent_relations=relations,
+            cash_evidence=statements["cash_evidence"],
             statement_id=statements["statement_id"],
             manifest_digest=response["data_release_manifest_digest"],
             quality_status=statements["quality_status"],
@@ -612,6 +639,30 @@ def verify(
             for result in results
         )
     )
+    all_outcomes_verified = (
+        len(selection.cases) == len(cohort.cases)
+        and len(reviews) == len(cohort.cases)
+        and attempt_root is not None
+        and all(
+            (
+                result["outcome"] in {"correct_complete", "correct_partial"}
+                and isinstance(result.get("rows"), list)
+                and "statement_id" in result
+            )
+            or (
+                result["outcome"] == "correct_refusal"
+                and "source_validation_refusal" in result
+                and result.get("stage") == "source_validation"
+            )
+            for result in results
+        )
+    )
+
+    independent_positive_cash_coverage = all_outcomes_verified and all(
+        has_positive_independent_continuation_cash(result)
+        for result in results
+        if result["case_id"] in cohort.independent_case_ids
+    )
     write_json(
         report_path,
         {
@@ -625,6 +676,8 @@ def verify(
             else None,
             "denominators": cohort.denominators,
             "complete": complete,
+            "all_outcomes_verified": all_outcomes_verified,
+            "independent_positive_cash_coverage": independent_positive_cash_coverage,
             "cases": results,
             "attempts": attempts,
             "limits": cohort.scope_limits,
@@ -650,21 +703,26 @@ def main() -> None:
         verification.add_argument("--" + flag, type=Path, required=True)
     verification.add_argument("--reviews", type=Path)
     verification.add_argument("--attempt-root", type=Path, required=True)
+    verification.add_argument(
+        "--require",
+        choices=("publications", "verified-outcomes"),
+        default="publications",
+        help="Keep publication completion separate from reviewed source refusals.",
+    )
     args = parser.parse_args()
     if args.command == "verify":
-        raise SystemExit(
-            0
-            if verify(
-                args.cohort,
-                args.oracle,
-                args.relations,
-                args.selection,
-                args.report,
-                review_path=args.reviews,
-                attempt_root=args.attempt_root,
-            )
-            else 1
+        complete = verify(
+            args.cohort,
+            args.oracle,
+            args.relations,
+            args.selection,
+            args.report,
+            review_path=args.reviews,
+            attempt_root=args.attempt_root,
         )
+        if args.require == "verified-outcomes":
+            complete = json.loads(args.report.read_bytes())["all_outcomes_verified"]
+        raise SystemExit(0 if complete else 1)
     elif args.command == "run":
         run(args.cohort, args.runtime, args.output, args.case)
     else:
