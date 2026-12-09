@@ -50,6 +50,6 @@
 - Decision notes: Approved by the user's explicit request to extract a reusable lesson from #639 and deliver it to `main`.
 
 ## 8) Follow-up
-- Implementation PR: Pending.
+- Implementation PR: [#657](https://github.com/sosodennis/value-investment-agent/pull/657).
 - Post-merge verification date: Pending.
 - Additional actions: None unless later acceptance reviews show confusion between verified refusals and positive capability coverage.
