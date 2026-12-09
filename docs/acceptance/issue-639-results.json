@@ -1,6 +1,6 @@
 {
   "schema": "issue639-acceptance-results-v1",
-  "status": "WIP_FINAL_CI",
+  "status": "ACCEPTANCE_VERIFIED_DELIVERY_PENDING",
   "observed_at": "2026-12-09T07:31:36.826690+00:00",
   "implementation_commit": "9a6a13c61c18bf6db9b8b99c243021f601742ea0",
   "financial_implementation_commit": "2079d799d8e1f76b6d3785942a1d54173cd44af1",
@@ -3032,7 +3032,14 @@
       "status": "pass",
       "report_sha256": "cdca23e00a87abc1810cf4ecdfc6b6cfd7007e1d0b3e583b095623a273fe437d"
     },
-    "requirement_audit_sha256": "1be83db79b18855c54c5a79bf5a6928419b79eef4d03157997a643878d2e6885"
+    "requirement_audit_sha256": "1be83db79b18855c54c5a79bf5a6928419b79eef4d03157997a643878d2e6885",
+    "current_ci": {
+      "tested_head": "70fe853e1fe49bd3c31ee7f771274fd19eff06b2",
+      "run_id": 48248310856,
+      "status": "success",
+      "complete_Service_PostgreSQL_boundary_lint_format_types": true,
+      "scope": "Latest reporting code and financial/consumer tree; subsequent changes only issue acceptance metadata, separately checked for applicability."
+    }
   },
   "known_gaps": [
     "The pre-implementation frozen FY2023 case was rejected upstream by a completed applicable DQC rule. Cash membership and its frozen positive source expectations were not compared.",
@@ -4600,7 +4607,6 @@
     "replaces_original_cases": false
   },
   "delivery_pending": [
-    "current_required_CI",
     "VERIFIED_manifest_binding",
     "normal_PR_merge",
     "actual_main_tree_and_issue_closure",
