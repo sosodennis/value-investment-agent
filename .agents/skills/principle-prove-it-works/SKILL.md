@@ -23,6 +23,8 @@ For independent review, record the reviewer, reviewed revision, directly inspect
 
 Within the declared review scope, map important successful and refused outcomes to their terminal evidence before adopting the author's task list, then exercise representative paths. Check a refusal against its policy or reviewed evidence. A reason code or global source list alone does not establish a source-dependent absence; distinguish reviewed absence from unexamined evidence without inventing a fact.
 
+When an acceptance cohort includes refusals, report outcome verification separately from positive capability coverage. A correctly verified refusal proves the refusal path for that case; it does not count as a successful capability case or replace a preregistered positive case. Keep the original cohort denominator, and label downstream checks that did not run as unverified or not run.
+
 Red is a colour, not a measurement. A failing check proves the instrument only when the failure content is the disagreement you predicted. An exception, an empty collection against a non-empty literal, and a real mismatch all print red, so quote the assertion's diff (`Extra items in the right set`), never the assertion (`assert {...} == {...}`). A convergence probe keys on behavior only the new artifact can produce, never an identity field the old one also emits. A same-SHA restart lets old code report the new commit SHA.
 
 ## Script the check when you can
