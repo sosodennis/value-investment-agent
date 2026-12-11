@@ -380,6 +380,7 @@
     }
   ],
   "decision": "go_source_structural_selection",
+  "delivery_status": "follow_up_pr_pending_ci",
   "implementation_commit": "116a8e5a09fb610ab80ba480c8811a7ce765ad0e",
   "issue": 632,
   "limitations": [
@@ -408,6 +409,74 @@
     "data_release_manifest_count": 0,
     "statement_release_activated": false,
     "statement_release_published": false
+  },
+  "retained_replay_qualification": {
+    "candidate_historical_replay": {
+      "classifications": 20,
+      "envelopes_match": true,
+      "matches_predecessor_except_execution_identity": true,
+      "publications": 4,
+      "saved_reads_match": true,
+      "status": "PASS"
+    },
+    "candidate_mapping_replay": {
+      "abstain": 10,
+      "approved": 490,
+      "decisions": 500,
+      "matches_predecessor_bytewise": true,
+      "status": "PASS"
+    },
+    "candidate_source_revision": "1fe077c468c64c26292cb6f13d1ab76a21dea1aa",
+    "changed_executing_source_files": [
+      "arelle_parser.py",
+      "automatic_mapping.py",
+      "automatic_mapping_batch.py",
+      "automatic_mapping_runner.py",
+      "automatic_source_mapping.py",
+      "primary_statement_scope.py",
+      "registered_statement_rows.py",
+      "statement_mapping_evidence.py",
+      "xbrl_statement_structure.py"
+    ],
+    "changed_files_outside_execution_closure": [
+      "resources/retained-annual-mapping-31b-execution-639.json",
+      "retained_annual_mapping.py",
+      "statement_preparation.py",
+      "statement_release_builder.py"
+    ],
+    "executing_source_closure_sha256": "bf5d615cb282972882f5a8fb78dcc662684abf9c88bf0008d947243795c009f0",
+    "executing_source_file_count": 66,
+    "new_filing_authority": false,
+    "official_loader_historical_replay": {
+      "classifications": 20,
+      "command_exit_code": 0,
+      "current_live_authorization": false,
+      "envelopes_match": true,
+      "log_sha256": "2a1dd94aa5a13592e244c82cbe28fbe0402b01b1c40d257b4622603a37ad9580",
+      "matches_predecessor_except_execution_identity": true,
+      "publications": 4,
+      "saved_reads_match": true,
+      "status": "PASS"
+    },
+    "official_loader_mapping_replay": {
+      "abstain": 10,
+      "approved": 490,
+      "command_exit_code": 0,
+      "decisions": 500,
+      "log_sha256": "7bfef1366c2e9c1d0e808fc440f62031774c9473ff00cf1257bade1538aff3ca",
+      "matches_predecessor_bytewise": true,
+      "status": "PASS"
+    },
+    "official_loader_source_revision": "1b0875b65e3cb3c8a38ba63d2ada15c2c2527e77",
+    "predecessor_qualification": "#639 retained annual execution qualification",
+    "predecessor_resource_sha256": "2b6e257428a2d4f3a00a1f84590584845fec13d152096878e47e4111683defe7",
+    "predecessor_resource_unchanged": true,
+    "prior_qualification_resources_unchanged": true,
+    "purpose": "Preserve explicit reproduction of previously signed annual statement releases after the source-bound selector changes.",
+    "qualification_input_sha256": "5a6ee55b6fa89a09a2786dfdae87de7a070148a66bf19fe04affc21a782ad081",
+    "qualification_output_sha256": "298dead8fbb51059e85eda2d1870305f1711240097a8641f65b435f89c4c1160",
+    "resource_path": "fundamental-service/src/fundamental_service/resources/retained-annual-mapping-31b-execution-632.json",
+    "resource_sha256": "04a385766173d97c57dbfb320eab405efb4a32bc7303ba884028925de64c9db3"
   },
   "runtime": {
     "arelle_version": "2.47.4",
@@ -448,9 +517,33 @@
       "implementation_commit": "116a8e5a09fb610ab80ba480c8811a7ce765ad0e",
       "result": "273 passed, 2 skipped"
     },
+    "initial_full_service_ci": {
+      "affected_tests": [
+        "test_api.py::test_runtime_injects_deployment_data_release_trust_roots",
+        "test_retained_annual_mapping.py (4 cases)",
+        "test_retained_annual_transfer.py (4 cases)"
+      ],
+      "duration_seconds": 1181.37,
+      "failure": "RETAINED_ANNUAL_MAPPING_POLICY_UNAVAILABLE because the changed 66-file replay closure had no issue-632 deployment qualification resource",
+      "resolution": "Added a separate pinned issue-632 execution qualification after candidate and actual deployment-loader replay matched the prior retained results. Follow-up full CI is pending.",
+      "result": "failed",
+      "run_id": "48789764115",
+      "service_tests": "7237 passed, 872 skipped, 9 failed"
+    },
     "mypy": {
       "exit_code": 0,
       "result": "Success: no issues found in 12 source files"
+    },
+    "retained_policy_lint_format_types_architecture": {
+      "architecture_guard_exit_code": 0,
+      "format_exit_code": 0,
+      "mypy_exit_code": 0,
+      "ruff_exit_code": 0
+    },
+    "retained_policy_loader_and_transfer_tests": {
+      "exit_code": 0,
+      "result": "99 passed",
+      "source_commit": "1b0875b65e3cb3c8a38ba63d2ada15c2c2527e77"
     },
     "ruff": {
       "exit_code": 0,
