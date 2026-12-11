@@ -221,6 +221,7 @@ def segment_note_candidate(
     type_namespace=None,
     chain_complete=True,
     disclosure_role=True,
+    owner_concept="us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock",
     unowned_occurrence=False,
     unowned_concept=None,
     conflicting_unowned=False,
@@ -233,7 +234,7 @@ def segment_note_candidate(
     namespace = "http://fasb.org/us-gaap/2024"
     role_uri = "https://example.org/role/SegmentDisclosure"
     segment_concept = "us-gaap:SegmentReportingAbstract"
-    text_block = "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock"
+    text_block = owner_concept
     anchor_concepts = {
         "us-gaap:OperatingIncomeLoss",
         "us-gaap:NetIncomeLoss",
@@ -490,6 +491,15 @@ def test_official_text_block_type_editions_keep_the_same_typed_rule(
     decision = select_primary_statement_scope(original)
     assert decision.row("operating_income").category == "selected"
     assert len(decision.purpose_exclusions) == 2
+
+
+def test_other_standard_text_block_does_not_match_segment_purpose(tmp_path):
+    original = segment_note_candidate(
+        tmp_path, owner_concept="us-gaap:EarningsPerShareTextBlock"
+    )
+    decision = select_primary_statement_scope(original)
+    assert decision.row("operating_income").category == "unsupported"
+    assert decision.purpose_exclusions == ()
 
 
 def test_unowned_duplicate_occurrence_in_note_table_keeps_ambiguity(tmp_path):
