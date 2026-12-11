@@ -1,0 +1,3875 @@
+{
+  "schema_version": "issue632.primary-statement-source-oracle.v1",
+  "preregistration": {
+    "path": "docs/acceptance/issue-632-acceptance.md#frozen-premise-and-independent-case",
+    "sha256": "3efe68bfce55cecc38a71f8c4d0357640be52bd2d87a6747a0a57d9099dbcc3c",
+    "frozen_at": "2026-12-11T08:28:12.995219+00:00",
+    "premise": "The original Inline XBRL document's logical text-block containment, bound to exact schema types and presentation purpose, can distinguish a note continuation table from a primary operations statement when both contain eligible annual anchors.",
+    "falsifier": "The operations table is also within the same note logical fact, continuation ownership is missing/conflicting, or official schema and full linkbases do not establish note scope independently of numeric equality and locator identity.",
+    "negative_controls": [
+      "The Netflix segment note and a source-derived supported text-block continuation must not qualify as primary solely from matching anchors.",
+      "Two visible genuine primary tables with indistinguishable supported source purpose must refuse.",
+      "Incomplete/missing/conflicting continuation ownership or parser occurrence evidence must not silently remove candidate facts.",
+      "Hidden/nonvisible anchors, inconsistent duplicate observations, wrong context/namespace/unit and untagged visible monetary cells retain existing refusal."
+    ]
+  },
+  "claim_scope": "Primary-statement table purpose selection only. This source oracle does not prove revenue completeness or release eligibility.",
+  "netflix_seen_development_case": {
+    "issuer": "Netflix, Inc.",
+    "cik": "0001065280",
+    "form": "10-K",
+    "accession": "0001065280-25-000044",
+    "status": "seen_development_case_from_issue_625",
+    "original_html": {
+      "url": "https://www.sec.gov/Archives/edgar/data/1065280/000106528025000044/nflx-20241231.htm",
+      "bytes": 2034967,
+      "sha256": "caee09cdaff2ca031ef2f5a1b90d7e3de94ac9829decf9c0a88759902a7ae809",
+      "retained_in": "issue-625 original source; source inventory records exact path only in external audit store"
+    },
+    "accession_matched_xbrl_package": {
+      "url": "https://www.sec.gov/Archives/edgar/data/1065280/000106528025000044/0001065280-25-000044-xbrl.zip",
+      "bytes": 593608,
+      "sha256": "63b58ab843321c755cfb3f07166d865138f32f3728c5d62cdcbbec0dd32b02e8",
+      "member_count": 14,
+      "members": [
+        {
+          "name": "ex191_q424.htm",
+          "bytes": 30431,
+          "sha256": "7ac7d5e57acfdd0c0c405c781495df5eea97dca96b7b1c7a94ab53c12741658f"
+        },
+        {
+          "name": "ex211-q424.htm",
+          "bytes": 15724,
+          "sha256": "b63e7acbd9b5b0ce86c55f3ebe9cfbfc10797c8f0c9fa1a5a3478cc661c27c31"
+        },
+        {
+          "name": "ex231_q424.htm",
+          "bytes": 8822,
+          "sha256": "aadfd4c4fd838384e84265eb41461c0c07f3b139133d74fbd3f3bc97938e4c64"
+        },
+        {
+          "name": "ex311_q424.htm",
+          "bytes": 12326,
+          "sha256": "48b4a79615e27a39b17eb19ceca6f2cbd29cbfb60c46860b3e1196566caf79b6"
+        },
+        {
+          "name": "ex312_q424.htm",
+          "bytes": 12323,
+          "sha256": "95469ff49b94e74b5dc099c453a48c8b0e4180fbc5af3414e7c9ebee30608816"
+        },
+        {
+          "name": "ex313_q424.htm",
+          "bytes": 12226,
+          "sha256": "799badef9eccaabcf0b438bdaad4978729c6ed4905744070d17a1bf7f295ce5b"
+        },
+        {
+          "name": "ex321_q424.htm",
+          "bytes": 14737,
+          "sha256": "67867efebffc302a0ebf51586b19a0a5251c04644e25f6964980b41a3ad07870"
+        },
+        {
+          "name": "nflx-20241231.htm",
+          "bytes": 2034857,
+          "sha256": "50d32af6db8518c5017f75c78834f9665bcc50af231eac5cce64858765c19e29"
+        },
+        {
+          "name": "nflx-20241231.xsd",
+          "bytes": 59995,
+          "sha256": "9b045e9b016920e438034ff014f030b74401ced7e8bece9e0770f60268bee11f"
+        },
+        {
+          "name": "nflx-20241231_cal.xml",
+          "bytes": 111215,
+          "sha256": "4284ca32bdb69e9992a7a75ea361823b0d0827412bd266a9feec8423add3e248"
+        },
+        {
+          "name": "nflx-20241231_def.xml",
+          "bytes": 257308,
+          "sha256": "f88df19d4843bb2fed3891ae56db6688b2ac8129da907de2926f4d72c560ea31"
+        },
+        {
+          "name": "nflx-20241231_g1.jpg",
+          "bytes": 336632,
+          "sha256": "3229e83061d18f3e74909afc738b750574ec665ce7d295f0b9ebb7a2ad0a8796"
+        },
+        {
+          "name": "nflx-20241231_lab.xml",
+          "bytes": 834437,
+          "sha256": "624fbd5e22c2b38da9b50165208a1266a3bf34552854cf2033fdf7ba5b6e32bc"
+        },
+        {
+          "name": "nflx-20241231_pre.xml",
+          "bytes": 589366,
+          "sha256": "9262ba751b6c90004ac4071225a5c67ab88356dbb93048ecfdd12052e6a8efdb"
+        }
+      ]
+    },
+    "package_html_member": {
+      "name": "nflx-20241231.htm",
+      "sha256": "50d32af6db8518c5017f75c78834f9665bcc50af231eac5cce64858765c19e29",
+      "byte_equal_to_issue625_original": false,
+      "semantic_comparison": {
+        "physical_tables": true,
+        "numeric_occurrences": true,
+        "nonnumeric_textblock_facts_and_continuations": true,
+        "context_xml": true,
+        "counts": {
+          "archive_member": {
+            "tables": 82,
+            "numeric_facts": 1213,
+            "nonnumeric_facts": 197,
+            "contexts": 312
+          },
+          "retained_original": {
+            "tables": 82,
+            "numeric_facts": 1213,
+            "nonnumeric_facts": 197,
+            "contexts": 312
+          }
+        }
+      }
+    },
+    "full_source_counts": {
+      "physical_tables": 82,
+      "inline_numeric_occurrences": 1213,
+      "contexts": 312,
+      "logical_textblock_facts": 197,
+      "continuation_elements": 56,
+      "all_linkbase_relationships": 2192,
+      "role_types": 77,
+      "candidate_anchor_occurrences": 13,
+      "tables_with_current_period_anchors": 7,
+      "tables_with_both_anchor_concepts": 2,
+      "continuation_chain_errors": 0
+    },
+    "all_current_annual_operating_and_net_income_occurrences": [
+      {
+        "occurrence_index": 33,
+        "fact_id": "f-135",
+        "concept": "us-gaap:OperatingIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}OperatingIncomeLoss",
+        "context_ref": "c-1",
+        "context": {
+          "id": "c-1",
+          "entity": "0001065280",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [],
+          "xml_sha256": "22a5885d2b059470ae4982e389037d4b83c28a3ad05601dc7dff13ddfcc8b513"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "10,417,614",
+        "canonical_decimal": "10417614000",
+        "scale": "3",
+        "sign": null,
+        "decimals": "-3",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 32,
+        "row_index_within_table": 8,
+        "row_text": "Operating income 10,417,614 6,954,003 5,632,831",
+        "physical_textblock_ancestors": [],
+        "logical_textblock_owners": [],
+        "fact_xml_sha256": "84b288ad4d51476c26c2fc5bfb2f2ab493028107c70e0c08aa29fd41cbf3288a"
+      },
+      {
+        "occurrence_index": 48,
+        "fact_id": "f-150",
+        "concept": "us-gaap:NetIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}NetIncomeLoss",
+        "context_ref": "c-1",
+        "context": {
+          "id": "c-1",
+          "entity": "0001065280",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [],
+          "xml_sha256": "22a5885d2b059470ae4982e389037d4b83c28a3ad05601dc7dff13ddfcc8b513"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "8,711,631",
+        "canonical_decimal": "8711631000",
+        "scale": "3",
+        "sign": null,
+        "decimals": "-3",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 32,
+        "row_index_within_table": 14,
+        "row_text": "Net income $ 8,711,631 $ 5,407,990 $ 4,491,924",
+        "physical_textblock_ancestors": [],
+        "logical_textblock_owners": [],
+        "fact_xml_sha256": "193bba80971faea27d6ee2699c57dfd3da11648e64bcd3817c6f5a62114ad6c3"
+      },
+      {
+        "occurrence_index": 63,
+        "fact_id": "f-165",
+        "concept": "us-gaap:NetIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}NetIncomeLoss",
+        "context_ref": "c-1",
+        "context": {
+          "id": "c-1",
+          "entity": "0001065280",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [],
+          "xml_sha256": "22a5885d2b059470ae4982e389037d4b83c28a3ad05601dc7dff13ddfcc8b513"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "8,711,631",
+        "canonical_decimal": "8711631000",
+        "scale": "3",
+        "sign": null,
+        "decimals": "-3",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 33,
+        "row_index_within_table": 3,
+        "row_text": "Net income $ 8,711,631 $ 5,407,990 $ 4,491,924",
+        "physical_textblock_ancestors": [],
+        "logical_textblock_owners": [],
+        "fact_xml_sha256": "de105e3895ce510ae45caec1944aa8513404a9878ec2aecae9c27659bb927abe"
+      },
+      {
+        "occurrence_index": 102,
+        "fact_id": "f-204",
+        "concept": "us-gaap:NetIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}NetIncomeLoss",
+        "context_ref": "c-1",
+        "context": {
+          "id": "c-1",
+          "entity": "0001065280",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [],
+          "xml_sha256": "22a5885d2b059470ae4982e389037d4b83c28a3ad05601dc7dff13ddfcc8b513"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "8,711,631",
+        "canonical_decimal": "8711631000",
+        "scale": "3",
+        "sign": null,
+        "decimals": "-3",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 34,
+        "row_index_within_table": 4,
+        "row_text": "Net income $ 8,711,631 $ 5,407,990 $ 4,491,924",
+        "physical_textblock_ancestors": [],
+        "logical_textblock_owners": [],
+        "fact_xml_sha256": "9fa54d19048134e14b4fd22a300cd3b9f5a6eed22ebbca4a3bf13298a69d9913"
+      },
+      {
+        "occurrence_index": 310,
+        "fact_id": "f-412",
+        "concept": "us-gaap:NetIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}NetIncomeLoss",
+        "context_ref": "c-45",
+        "context": {
+          "id": "c-45",
+          "entity": "0001065280",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [
+            {
+              "axis": "us-gaap:StatementEquityComponentsAxis",
+              "expanded_axis": "{http://fasb.org/us-gaap/2024}StatementEquityComponentsAxis",
+              "member": "us-gaap:RetainedEarningsMember",
+              "expanded_member": "{http://fasb.org/us-gaap/2024}RetainedEarningsMember",
+              "xml_sha256": "211e6bc7dddc9371bb9a576fdc94ebf8cc194ebe6ba73d3fba156693a6d828c6"
+            }
+          ],
+          "xml_sha256": "defd3d84678b13b7763c499cf54347d40f126818a94cf1f1e249e8ff4c4368a8"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "8,711,631",
+        "canonical_decimal": "8711631000",
+        "scale": "3",
+        "sign": null,
+        "decimals": "-3",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 36,
+        "row_index_within_table": 18,
+        "row_text": "Net income — — — — 8,711,631 8,711,631",
+        "physical_textblock_ancestors": [],
+        "logical_textblock_owners": [],
+        "fact_xml_sha256": "022522c407c09c5536365abf685de450ecdca66cccc82d4b9edf8657a1e34f9c"
+      },
+      {
+        "occurrence_index": 311,
+        "fact_id": "f-413",
+        "concept": "us-gaap:NetIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}NetIncomeLoss",
+        "context_ref": "c-1",
+        "context": {
+          "id": "c-1",
+          "entity": "0001065280",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [],
+          "xml_sha256": "22a5885d2b059470ae4982e389037d4b83c28a3ad05601dc7dff13ddfcc8b513"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "8,711,631",
+        "canonical_decimal": "8711631000",
+        "scale": "3",
+        "sign": null,
+        "decimals": "-3",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 36,
+        "row_index_within_table": 18,
+        "row_text": "Net income — — — — 8,711,631 8,711,631",
+        "physical_textblock_ancestors": [],
+        "logical_textblock_owners": [],
+        "fact_xml_sha256": "a1ff1237a569a160992372e3f7aba9deddd4ea16324db15f92830108db50d187"
+      },
+      {
+        "occurrence_index": 382,
+        "fact_id": "f-507",
+        "concept": "us-gaap:NetIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}NetIncomeLoss",
+        "context_ref": "c-1",
+        "context": {
+          "id": "c-1",
+          "entity": "0001065280",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [],
+          "xml_sha256": "22a5885d2b059470ae4982e389037d4b83c28a3ad05601dc7dff13ddfcc8b513"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "8,711,631",
+        "canonical_decimal": "8711631000",
+        "scale": "3",
+        "sign": null,
+        "decimals": "-3",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 41,
+        "row_index_within_table": 5,
+        "row_text": "Net income $ 8,711,631 $ 5,407,990 $ 4,491,924",
+        "physical_textblock_ancestors": [
+          {
+            "id": "f-506-1",
+            "name": null,
+            "continuedAt": null
+          },
+          {
+            "id": "f-505-1",
+            "name": null,
+            "continuedAt": null
+          }
+        ],
+        "logical_textblock_owners": [
+          {
+            "fact_id": "f-505",
+            "concept": "us-gaap:EarningsPerShareTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}EarningsPerShareTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-505",
+              "f-505-1"
+            ],
+            "continued_at": "f-505-1"
+          },
+          {
+            "fact_id": "f-506",
+            "concept": "us-gaap:ScheduleOfEarningsPerShareBasicAndDilutedTableTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}ScheduleOfEarningsPerShareBasicAndDilutedTableTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-506",
+              "f-506-1"
+            ],
+            "continued_at": "f-506-1"
+          }
+        ],
+        "fact_xml_sha256": "32a471becd5527645c9f15acc86a89ae8a8d30a28b450e2d56d889e16db5f24d"
+      },
+      {
+        "occurrence_index": 391,
+        "fact_id": "f-516",
+        "concept": "us-gaap:NetIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}NetIncomeLoss",
+        "context_ref": "c-1",
+        "context": {
+          "id": "c-1",
+          "entity": "0001065280",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [],
+          "xml_sha256": "22a5885d2b059470ae4982e389037d4b83c28a3ad05601dc7dff13ddfcc8b513"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "8,711,631",
+        "canonical_decimal": "8711631000",
+        "scale": "3",
+        "sign": null,
+        "decimals": "-3",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 41,
+        "row_index_within_table": 10,
+        "row_text": "Net income $ 8,711,631 $ 5,407,990 $ 4,491,924",
+        "physical_textblock_ancestors": [
+          {
+            "id": "f-506-1",
+            "name": null,
+            "continuedAt": null
+          },
+          {
+            "id": "f-505-1",
+            "name": null,
+            "continuedAt": null
+          }
+        ],
+        "logical_textblock_owners": [
+          {
+            "fact_id": "f-505",
+            "concept": "us-gaap:EarningsPerShareTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}EarningsPerShareTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-505",
+              "f-505-1"
+            ],
+            "continued_at": "f-505-1"
+          },
+          {
+            "fact_id": "f-506",
+            "concept": "us-gaap:ScheduleOfEarningsPerShareBasicAndDilutedTableTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}ScheduleOfEarningsPerShareBasicAndDilutedTableTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-506",
+              "f-506-1"
+            ],
+            "continued_at": "f-506-1"
+          }
+        ],
+        "fact_xml_sha256": "582d6f465fa88e72d6ea6d03793f10172171f97e1e4a268abbc7dba3010fdd17"
+      },
+      {
+        "occurrence_index": 994,
+        "fact_id": "f-1179",
+        "concept": "us-gaap:NetIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}NetIncomeLoss",
+        "context_ref": "c-297",
+        "context": {
+          "id": "c-297",
+          "entity": "0001065280",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [
+            {
+              "axis": "us-gaap:StatementEquityComponentsAxis",
+              "expanded_axis": "{http://fasb.org/us-gaap/2024}StatementEquityComponentsAxis",
+              "member": "us-gaap:AccumulatedGainLossNetCashFlowHedgeParentMember",
+              "expanded_member": "{http://fasb.org/us-gaap/2024}AccumulatedGainLossNetCashFlowHedgeParentMember",
+              "xml_sha256": "5d8819cb971c103b5486d43e99d95728a4d3437fc1f53933df654da02d1d8224"
+            },
+            {
+              "axis": "us-gaap:ReclassificationOutOfAccumulatedOtherComprehensiveIncomeAxis",
+              "expanded_axis": "{http://fasb.org/us-gaap/2024}ReclassificationOutOfAccumulatedOtherComprehensiveIncomeAxis",
+              "member": "us-gaap:ReclassificationOutOfAccumulatedOtherComprehensiveIncomeMember",
+              "expanded_member": "{http://fasb.org/us-gaap/2024}ReclassificationOutOfAccumulatedOtherComprehensiveIncomeMember",
+              "xml_sha256": "096edce79eb6cc4d7a56e7cb3963f507f97baf948ae89d6bda305a0cf2997dd7"
+            }
+          ],
+          "xml_sha256": "aafd9b7f1bea0a21ad8a04842be0023208dfd5c32ecf07a65fe4789464fc65b4"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "96,795",
+        "canonical_decimal": "96795000",
+        "scale": "3",
+        "sign": null,
+        "decimals": "-3",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 67,
+        "row_index_within_table": 7,
+        "row_text": "Amount of gains (losses) reclassified from AOCI $ 124,010 $ 1,629 $ — $ ( 28,844 ) $ 96,795",
+        "physical_textblock_ancestors": [
+          {
+            "id": "f-1083",
+            "name": "us-gaap:ScheduleOfAccumulatedOtherComprehensiveIncomeLossTableTextBlock",
+            "continuedAt": null
+          },
+          {
+            "id": "f-1002-3",
+            "name": null,
+            "continuedAt": null
+          }
+        ],
+        "logical_textblock_owners": [
+          {
+            "fact_id": "f-1002",
+            "concept": "us-gaap:ShareholdersEquityAndShareBasedPaymentsTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}ShareholdersEquityAndShareBasedPaymentsTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1002",
+              "f-1002-1",
+              "f-1002-2",
+              "f-1002-3"
+            ],
+            "continued_at": "f-1002-1"
+          },
+          {
+            "fact_id": "f-1083",
+            "concept": "us-gaap:ScheduleOfAccumulatedOtherComprehensiveIncomeLossTableTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}ScheduleOfAccumulatedOtherComprehensiveIncomeLossTableTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1083"
+            ],
+            "continued_at": null
+          }
+        ],
+        "fact_xml_sha256": "ac888d4287cd3987692318e29ce0782bb0805678c42d6ed593d3247195ce05a1"
+      },
+      {
+        "occurrence_index": 999,
+        "fact_id": "f-1184",
+        "concept": "us-gaap:NetIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}NetIncomeLoss",
+        "context_ref": "c-298",
+        "context": {
+          "id": "c-298",
+          "entity": "0001065280",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [
+            {
+              "axis": "us-gaap:StatementEquityComponentsAxis",
+              "expanded_axis": "{http://fasb.org/us-gaap/2024}StatementEquityComponentsAxis",
+              "member": "us-gaap:AccumulatedTranslationAdjustmentMember",
+              "expanded_member": "{http://fasb.org/us-gaap/2024}AccumulatedTranslationAdjustmentMember",
+              "xml_sha256": "eda7e08c8812b96829d4a891e20918272be88fb8696e36c69d63727c97f9aa42"
+            },
+            {
+              "axis": "us-gaap:ReclassificationOutOfAccumulatedOtherComprehensiveIncomeAxis",
+              "expanded_axis": "{http://fasb.org/us-gaap/2024}ReclassificationOutOfAccumulatedOtherComprehensiveIncomeAxis",
+              "member": "us-gaap:ReclassificationOutOfAccumulatedOtherComprehensiveIncomeMember",
+              "expanded_member": "{http://fasb.org/us-gaap/2024}ReclassificationOutOfAccumulatedOtherComprehensiveIncomeMember",
+              "xml_sha256": "096edce79eb6cc4d7a56e7cb3963f507f97baf948ae89d6bda305a0cf2997dd7"
+            }
+          ],
+          "xml_sha256": "9e9ce9f5ce382049ba5e669f5bf375aab421c84f3d75509d120f9290a7d6cbd0"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "18,157",
+        "canonical_decimal": "-18157000",
+        "scale": "3",
+        "sign": "-",
+        "decimals": "-3",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 67,
+        "row_index_within_table": 10,
+        "row_text": "Amount excluded from assessment of effectiveness and recognized in earnings based on amortization approach — — ( 23,567 ) 5,410 ( 18,157 )",
+        "physical_textblock_ancestors": [
+          {
+            "id": "f-1083",
+            "name": "us-gaap:ScheduleOfAccumulatedOtherComprehensiveIncomeLossTableTextBlock",
+            "continuedAt": null
+          },
+          {
+            "id": "f-1002-3",
+            "name": null,
+            "continuedAt": null
+          }
+        ],
+        "logical_textblock_owners": [
+          {
+            "fact_id": "f-1002",
+            "concept": "us-gaap:ShareholdersEquityAndShareBasedPaymentsTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}ShareholdersEquityAndShareBasedPaymentsTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1002",
+              "f-1002-1",
+              "f-1002-2",
+              "f-1002-3"
+            ],
+            "continued_at": "f-1002-1"
+          },
+          {
+            "fact_id": "f-1083",
+            "concept": "us-gaap:ScheduleOfAccumulatedOtherComprehensiveIncomeLossTableTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}ScheduleOfAccumulatedOtherComprehensiveIncomeLossTableTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1083"
+            ],
+            "continued_at": null
+          }
+        ],
+        "fact_xml_sha256": "f399077b73970d3dc2a05572bd1b0af1bba839afb60e7c221837329f2253449d"
+      },
+      {
+        "occurrence_index": 1004,
+        "fact_id": "f-1189",
+        "concept": "us-gaap:NetIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}NetIncomeLoss",
+        "context_ref": "c-299",
+        "context": {
+          "id": "c-299",
+          "entity": "0001065280",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [
+            {
+              "axis": "us-gaap:ReclassificationOutOfAccumulatedOtherComprehensiveIncomeAxis",
+              "expanded_axis": "{http://fasb.org/us-gaap/2024}ReclassificationOutOfAccumulatedOtherComprehensiveIncomeAxis",
+              "member": "us-gaap:ReclassificationOutOfAccumulatedOtherComprehensiveIncomeMember",
+              "expanded_member": "{http://fasb.org/us-gaap/2024}ReclassificationOutOfAccumulatedOtherComprehensiveIncomeMember",
+              "xml_sha256": "096edce79eb6cc4d7a56e7cb3963f507f97baf948ae89d6bda305a0cf2997dd7"
+            }
+          ],
+          "xml_sha256": "d2d0506c068674f5789a7f736165a5374ea09eb22b933494deebb62250d84846"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "78,638",
+        "canonical_decimal": "78638000",
+        "scale": "3",
+        "sign": null,
+        "decimals": "-3",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 67,
+        "row_index_within_table": 11,
+        "row_text": "Total $ 124,010 $ 1,629 $ ( 23,567 ) $ ( 23,434 ) $ 78,638",
+        "physical_textblock_ancestors": [
+          {
+            "id": "f-1083",
+            "name": "us-gaap:ScheduleOfAccumulatedOtherComprehensiveIncomeLossTableTextBlock",
+            "continuedAt": null
+          },
+          {
+            "id": "f-1002-3",
+            "name": null,
+            "continuedAt": null
+          }
+        ],
+        "logical_textblock_owners": [
+          {
+            "fact_id": "f-1002",
+            "concept": "us-gaap:ShareholdersEquityAndShareBasedPaymentsTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}ShareholdersEquityAndShareBasedPaymentsTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1002",
+              "f-1002-1",
+              "f-1002-2",
+              "f-1002-3"
+            ],
+            "continued_at": "f-1002-1"
+          },
+          {
+            "fact_id": "f-1083",
+            "concept": "us-gaap:ScheduleOfAccumulatedOtherComprehensiveIncomeLossTableTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}ScheduleOfAccumulatedOtherComprehensiveIncomeLossTableTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1083"
+            ],
+            "continued_at": null
+          }
+        ],
+        "fact_xml_sha256": "89ca2df15806c6617b20ab5fa4702ca6e970bc844c8155fce7cb7b9d3fd60f45"
+      },
+      {
+        "occurrence_index": 1182,
+        "fact_id": "f-1378",
+        "concept": "us-gaap:OperatingIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}OperatingIncomeLoss",
+        "context_ref": "c-1",
+        "context": {
+          "id": "c-1",
+          "entity": "0001065280",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [],
+          "xml_sha256": "22a5885d2b059470ae4982e389037d4b83c28a3ad05601dc7dff13ddfcc8b513"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "10,417,614",
+        "canonical_decimal": "10417614000",
+        "scale": "3",
+        "sign": null,
+        "decimals": "-3",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 75,
+        "row_index_within_table": 11,
+        "row_text": "Operating income 10,417,614 6,954,003 5,632,831",
+        "physical_textblock_ancestors": [
+          {
+            "id": "f-1359",
+            "name": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "continuedAt": null
+          },
+          {
+            "id": "f-1357-1",
+            "name": null,
+            "continuedAt": "f-1357-2"
+          }
+        ],
+        "logical_textblock_owners": [
+          {
+            "fact_id": "f-1357",
+            "concept": "us-gaap:SegmentReportingDisclosureTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}SegmentReportingDisclosureTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1357",
+              "f-1357-1",
+              "f-1357-2"
+            ],
+            "continued_at": "f-1357-1"
+          },
+          {
+            "fact_id": "f-1359",
+            "concept": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1359"
+            ],
+            "continued_at": null
+          }
+        ],
+        "fact_xml_sha256": "df27cf28c4a1acd106693c17e43b451680725dac709160a6995f569d29cbdcdf"
+      },
+      {
+        "occurrence_index": 1200,
+        "fact_id": "f-1396",
+        "concept": "us-gaap:NetIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}NetIncomeLoss",
+        "context_ref": "c-1",
+        "context": {
+          "id": "c-1",
+          "entity": "0001065280",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [],
+          "xml_sha256": "22a5885d2b059470ae4982e389037d4b83c28a3ad05601dc7dff13ddfcc8b513"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "8,711,631",
+        "canonical_decimal": "8711631000",
+        "scale": "3",
+        "sign": null,
+        "decimals": "-3",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 75,
+        "row_index_within_table": 19,
+        "row_text": "Net income $ 8,711,631 $ 5,407,990 $ 4,491,924",
+        "physical_textblock_ancestors": [
+          {
+            "id": "f-1359",
+            "name": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "continuedAt": null
+          },
+          {
+            "id": "f-1357-1",
+            "name": null,
+            "continuedAt": "f-1357-2"
+          }
+        ],
+        "logical_textblock_owners": [
+          {
+            "fact_id": "f-1357",
+            "concept": "us-gaap:SegmentReportingDisclosureTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}SegmentReportingDisclosureTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1357",
+              "f-1357-1",
+              "f-1357-2"
+            ],
+            "continued_at": "f-1357-1"
+          },
+          {
+            "fact_id": "f-1359",
+            "concept": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1359"
+            ],
+            "continued_at": null
+          }
+        ],
+        "fact_xml_sha256": "3646b5f31140969342babed5e6404530fa2a398e4b11787704b9fbdfe34b4de5"
+      }
+    ],
+    "candidate_tables": [
+      {
+        "table_index_zero_based": 32,
+        "has_both_anchors": true,
+        "text_prefix": "Year ended December 31, 2024 2023 2022 Revenues $ 39,000,966 $ 33,723,297 $ 31,615,550 Cost of revenues 21,038,464 19,715,368 19,168,285 Sales and marketing 2,917,554 2,657,883 2,530,502 Technology and development 2,925,295 2,675,758 2,711,041 General and administrative 1,702,039 1,720,285 1,572,891 Operating income 10,417,614 6,954,003 5,632,831 Other income (expense): Interest expense ( 718,733 ) ( 699,826 ) ( 706,212 ) Interest and other income (expense) 266,776 ( 48,772 ) 337,310 Income before income taxes 9,965,657 6,205,405 5,263,929 Provision for income taxes ( 1,254,026 ) ( 797,415 ) ( 772,005 ) Net income $ 8,711,631 $ 5,407,990 $ 4,491,924 Earnings per share: Basic $ 20.28 $ 12.25 $ 10.10 Diluted $ 19.83 $ 12.03 $ 9.95 Weighted-average shares of common stock outstanding: Basic 429,519 441,571 444,698 Diluted 439,261 449,498 451,290"
+      },
+      {
+        "table_index_zero_based": 33,
+        "has_both_anchors": false,
+        "text_prefix": "Year ended December 31, 2024 2023 2022 Net income $ 8,711,631 $ 5,407,990 $ 4,491,924 Other comprehensive income (loss): Foreign currency translation adjustments, net of income tax (expense) benefit of $( 7 ) million, $ 0 , and $ 0 , respectively ( 247,949 ) 113,384 ( 176,811 ) Change in unrealized gains on available-for-sale securities, net of income tax (expense) benefit of $( 1 ) million, $ 0 , and $ 0 , respectively 2,511 — — Cash flow hedges: Net unrealized gains (losses) 921,227 ( 120,023 ) — Reclassification of net gains included in net income ( 96,795 ) — — Net change, net of income tax (expense) benefit of $( 246 ) million, $ 36 million, and $ 0 , respectively 824,432 ( 120,023 ) — Fair value hedges: Net unrealized gains excluded from the assessment of effectiveness, net of income tax (expense) benefit of $( 2 ) million, $ 0 , and $ 0 , respectively 7,113 — — Total other comprehensive income (loss) 586,107 ( 6,639 ) ( 176,811 ) Comprehensive income $ 9,297,738 $ 5,401,351 $ 4,315,113"
+      },
+      {
+        "table_index_zero_based": 34,
+        "has_both_anchors": false,
+        "text_prefix": "Year Ended December 31, 2024 2023 2022 Cash flows from operating activities: Net income $ 8,711,631 $ 5,407,990 $ 4,491,924 Adjustments to reconcile net income to net cash provided by operating activities: Additions to content assets ( 16,223,617 ) ( 12,554,703 ) ( 16,839,038 ) Change in content liabilities ( 779,135 ) ( 585,602 ) 179,310 Amortization of content assets 15,301,517 14,197,437 14,026,132 Depreciation and amortization of property, equipment and intangibles 328,914 356,947 336,682 Stock-based compensation expense 272,588 339,368 575,452 Foreign currency remeasurement loss (gain) on debt ( 121,539 ) 176,296 ( 353,111 ) Other non-cash items 494,778 512,075 533,543 Deferred income taxes ( 590,698 ) ( 459,359 ) ( 166,550 ) Changes in operating assets and liabilities: Other current assets 22,180 ( 181,003 ) ( 353,834 ) Accounts payable 121,353 93,502 ( 158,543 ) Accrued expenses and other liabilities 191,899 103,565 ( 55,513 ) Deferred revenue 77,844 178,708 27,356 Other non-current assets and liabilities ( 446,351 ) ( 310,920 ) ( 217,553 ) Net cash provided by operating activities 7,361,364 7,274,301 2,026,257 Cash flows from investing activities: Purchases of property and "
+      },
+      {
+        "table_index_zero_based": 36,
+        "has_both_anchors": false,
+        "text_prefix": "Common Stock and Additional Paid-in Capital Treasury Stock Accumulated Other Comprehensive Income (Loss) Retained Earnings Total Stockholders’ Equity Shares Amount Balances as of December 31, 2021 443,963,107 $ 4,024,561 $ ( 824,190 ) $ ( 40,495 ) $ 12,689,372 $ 15,849,248 Net income — — — — 4,491,924 4,491,924 Other comprehensive loss — — — ( 176,811 ) — ( 176,811 ) Issuance of common stock 1,383,669 37,588 — — — 37,588 Stock-based compensation expense — 575,452 — — — 575,452 Balances as of December 31, 2022 445,346,776 $ 4,637,601 $ ( 824,190 ) $ ( 217,306 ) $ 17,181,296 $ 20,777,401 Net income — — — — 5,407,990 5,407,990 Other comprehensive loss — — — ( 6,639 ) — ( 6,639 ) Issuance of common stock 1,926,598 168,203 — — — 168,203 Repurchases of common stock ( 14,513,790 ) — ( 6,098,010 ) — — ( 6,098,010 ) Stock-based compensation expense — 339,368 — — — 339,368 Balances as of December 31, 2023 432,759,584 $ 5,145,172 $ ( 6,922,200 ) $ ( 223,945 ) $ 22,589,286 $ 20,588,313 Net income — — — — 8,711,631 8,711,631 Other comprehensive income — — — 586,107 — 586,107 Issuance of common stock 4,872,708 834,366 — — — 834,366 Repurchases of common stock ( 9,861,935 ) — ( 6,241,153 ) — — ( "
+      },
+      {
+        "table_index_zero_based": 41,
+        "has_both_anchors": false,
+        "text_prefix": "Year Ended December 31, 2024 2023 2022 (in thousands, except per share data) Basic earnings per share: Net income $ 8,711,631 $ 5,407,990 $ 4,491,924 Shares used in computation: Weighted-average shares of common stock outstanding 429,519 441,571 444,698 Basic earnings per share $ 20.28 $ 12.25 $ 10.10 Diluted earnings per share: Net income $ 8,711,631 $ 5,407,990 $ 4,491,924 Shares used in computation: Weighted-average shares of common stock outstanding 429,519 441,571 444,698 Effect of dilutive stock-based awards 9,742 7,927 6,592 Weighted-average number of shares 439,261 449,498 451,290 Diluted earnings per share $ 19.83 $ 12.03 $ 9.95"
+      },
+      {
+        "table_index_zero_based": 67,
+        "has_both_anchors": false,
+        "text_prefix": "Year Ended December 31, 2024 Revenues Cost of Revenues Interest and other income (expense) Provision for Income Taxes Total Reclassifications (in thousands) Gains (losses) on derivatives in cash flow hedging relationship Foreign exchange contracts Amount of gains (losses) reclassified from AOCI $ 124,010 $ 1,629 $ — $ ( 28,844 ) $ 96,795 Gains (losses) on derivatives in fair value hedging relationship Foreign exchange contracts Amount excluded from assessment of effectiveness and recognized in earnings based on amortization approach — — ( 23,567 ) 5,410 ( 18,157 ) Total $ 124,010 $ 1,629 $ ( 23,567 ) $ ( 23,434 ) $ 78,638"
+      },
+      {
+        "table_index_zero_based": 75,
+        "has_both_anchors": true,
+        "text_prefix": "Year Ended December 31, 2024 2023 2022 (in thousands) Revenues $ 39,000,966 $ 33,723,297 $ 31,615,550 Less: Content amortization 15,301,517 14,197,437 14,026,132 Other cost of revenues 5,736,947 5,517,931 5,142,153 Sales and marketing 2,917,554 2,657,883 2,530,502 Technology and development 2,925,295 2,675,758 2,711,041 General and administrative 1,702,039 1,720,285 1,572,891 Operating income 10,417,614 6,954,003 5,632,831 Operating margin 27 % 21 % 18 % Other income (expense) Interest expense ( 718,733 ) ( 699,826 ) ( 706,212 ) Interest and other income (expense) (1) 266,776 ( 48,772 ) 337,310 Income before income taxes 9,965,657 6,205,405 5,263,929 Provision for income taxes ( 1,254,026 ) ( 797,415 ) ( 772,005 ) Net income $ 8,711,631 $ 5,407,990 $ 4,491,924"
+      }
+    ],
+    "relevant_roles": [
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "definitions": [
+          "9952151 - Statement - CONSOLIDATED STATEMENTS OF OPERATIONS"
+        ],
+        "schema_member": "nflx-20241231.xsd"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformation",
+        "definitions": [
+          "9952169 - Disclosure - Segment and Geographic Information"
+        ],
+        "schema_member": "nflx-20241231.xsd"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationTables",
+        "definitions": [
+          "9955522 - Disclosure - Segment and Geographic Information (Tables)"
+        ],
+        "schema_member": "nflx-20241231.xsd"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationNarrativeDetails",
+        "definitions": [
+          "9955563 - Disclosure - Segment and Geographic Information - Narrative (Details)"
+        ],
+        "schema_member": "nflx-20241231.xsd"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "definitions": [
+          "9955564 - Disclosure - Segment and Geographic Information - Segment Reporting Financial Information, by Segment (Details)"
+        ],
+        "schema_member": "nflx-20241231.xsd"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationLonglivedAssetsbyGeographicAreasDetails",
+        "definitions": [
+          "9955565 - Disclosure - Segment and Geographic Information - Long-lived Assets by Geographic Areas (Details)"
+        ],
+        "schema_member": "nflx-20241231.xsd"
+      }
+    ],
+    "relevant_presentation_definition_and_calculation_relationships": [
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:OperatingIncomeLoss",
+        "to": "us-gaap:GeneralAndAdministrativeExpense",
+        "attributes": {
+          "order": "1",
+          "weight": "-1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_OperatingIncomeLoss_bab3c57e-5075-4017-bbfd-841b145cd864",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_GeneralAndAdministrativeExpense_2eec9814-bf77-458d-bbd5-aa761d9bdc81",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "nflx-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:OperatingIncomeLoss",
+        "to": "us-gaap:Revenues",
+        "attributes": {
+          "order": "2",
+          "weight": "1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_OperatingIncomeLoss_bab3c57e-5075-4017-bbfd-841b145cd864",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_Revenues_bf003435-ea07-4ed9-a2fd-8190b1b2bbc9",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "nflx-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:OperatingIncomeLoss",
+        "to": "us-gaap:ResearchAndDevelopmentExpense",
+        "attributes": {
+          "order": "3",
+          "weight": "-1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_OperatingIncomeLoss_bab3c57e-5075-4017-bbfd-841b145cd864",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_ResearchAndDevelopmentExpense_4495d43e-ae6d-4db7-85a2-dcd3bcfd65ae",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "nflx-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:OperatingIncomeLoss",
+        "to": "us-gaap:CostOfRevenue",
+        "attributes": {
+          "order": "4",
+          "weight": "-1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_OperatingIncomeLoss_bab3c57e-5075-4017-bbfd-841b145cd864",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_CostOfRevenue_1ff8fccc-659e-457f-93c3-83b7dde3e723",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "nflx-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:OperatingIncomeLoss",
+        "to": "us-gaap:SellingAndMarketingExpense",
+        "attributes": {
+          "order": "5",
+          "weight": "-1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_OperatingIncomeLoss_bab3c57e-5075-4017-bbfd-841b145cd864",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_SellingAndMarketingExpense_ba6ef933-29ac-42bf-a59e-8cfd509dd42b",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "nflx-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:NetIncomeLoss",
+        "to": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+        "attributes": {
+          "order": "1",
+          "weight": "1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_NetIncomeLoss_79753859-8605-45ac-8bb1-61fb65e8ed90",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest_7937ea2a-6343-4057-910d-5cffa7d6fcfb",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "nflx-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:NetIncomeLoss",
+        "to": "us-gaap:IncomeTaxExpenseBenefit",
+        "attributes": {
+          "order": "2",
+          "weight": "-1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_NetIncomeLoss_79753859-8605-45ac-8bb1-61fb65e8ed90",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_IncomeTaxExpenseBenefit_7241a830-a8c8-4497-8e33-7056942799ac",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "nflx-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+        "to": "us-gaap:OperatingIncomeLoss",
+        "attributes": {
+          "order": "1",
+          "weight": "1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest_56b0fb75-36ca-43fb-9226-fe01ed5e04bb",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_OperatingIncomeLoss_df6a341f-fb51-41fb-94e7-3067d683ff1c",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "nflx-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:OperatingIncomeLoss",
+        "to": "us-gaap:GeneralAndAdministrativeExpense",
+        "attributes": {
+          "order": "1",
+          "weight": "-1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_OperatingIncomeLoss_ded4e200-2fb2-4502-aa78-b8cb2ed1aa2a",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_GeneralAndAdministrativeExpense_37ef4eb6-9e61-4a34-bc8a-ee01be928154",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "nflx-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:OperatingIncomeLoss",
+        "to": "us-gaap:Revenues",
+        "attributes": {
+          "order": "2",
+          "weight": "1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_OperatingIncomeLoss_ded4e200-2fb2-4502-aa78-b8cb2ed1aa2a",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_Revenues_aafbb415-4c7d-456b-aec7-7dca3b949486",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "nflx-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:OperatingIncomeLoss",
+        "to": "us-gaap:ResearchAndDevelopmentExpense",
+        "attributes": {
+          "order": "3",
+          "weight": "-1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_OperatingIncomeLoss_ded4e200-2fb2-4502-aa78-b8cb2ed1aa2a",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_ResearchAndDevelopmentExpense_fee852dc-81de-4d47-a00f-e5d165f3b9d9",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "nflx-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:OperatingIncomeLoss",
+        "to": "us-gaap:OtherCostOfOperatingRevenue",
+        "attributes": {
+          "order": "4",
+          "weight": "-1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_OperatingIncomeLoss_ded4e200-2fb2-4502-aa78-b8cb2ed1aa2a",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_OtherCostOfOperatingRevenue_3fca205b-5f9b-4a72-bd0a-2b062887faa2",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "nflx-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:OperatingIncomeLoss",
+        "to": "nflx:CostofServicesAmortizationofStreamingContentAssets",
+        "attributes": {
+          "order": "5",
+          "weight": "-1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_OperatingIncomeLoss_ded4e200-2fb2-4502-aa78-b8cb2ed1aa2a",
+          "{http://www.w3.org/1999/xlink}to": "loc_nflx_CostofServicesAmortizationofStreamingContentAssets_799492a4-5d34-4bb9-aa19-e150082c3e60",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "nflx-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:OperatingIncomeLoss",
+        "to": "us-gaap:SellingAndMarketingExpense",
+        "attributes": {
+          "order": "6",
+          "weight": "-1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_OperatingIncomeLoss_ded4e200-2fb2-4502-aa78-b8cb2ed1aa2a",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_SellingAndMarketingExpense_cc078e62-1d89-423b-93f2-ba744e7d032d",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "nflx-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationNarrativeDetails",
+        "arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+        "from": "us-gaap:RevenuesFromExternalCustomersAndLongLivedAssetsLineItems",
+        "to": "us-gaap:NumberOfOperatingSegments",
+        "attributes": {
+          "{http://www.w3.org/1999/xlink}arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_RevenuesFromExternalCustomersAndLongLivedAssetsLineItems_7802ade3-71b8-473a-a1b9-4fab5f2f399b",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_NumberOfOperatingSegments_9aec9340-50c6-475d-8ba5-f84e84e37e25",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "order": "0"
+        },
+        "linkbase_member": "nflx-20241231_def.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationNarrativeDetails",
+        "arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+        "from": "us-gaap:RevenuesFromExternalCustomersAndLongLivedAssetsLineItems",
+        "to": "us-gaap:Revenues",
+        "attributes": {
+          "{http://www.w3.org/1999/xlink}arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_RevenuesFromExternalCustomersAndLongLivedAssetsLineItems_7802ade3-71b8-473a-a1b9-4fab5f2f399b",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_Revenues_1215bcff-17c6-450a-9f16-00c7f7cd2d6d",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "order": "1"
+        },
+        "linkbase_member": "nflx-20241231_def.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationLonglivedAssetsbyGeographicAreasDetails",
+        "arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+        "from": "us-gaap:RevenuesFromExternalCustomersAndLongLivedAssetsLineItems",
+        "to": "us-gaap:NoncurrentAssets",
+        "attributes": {
+          "{http://www.w3.org/1999/xlink}arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_RevenuesFromExternalCustomersAndLongLivedAssetsLineItems_9df7363d-596a-47da-9407-3a70b3b415e8",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_NoncurrentAssets_e82b246c-9eed-48af-a956-369329e2cb2f",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "order": "0"
+        },
+        "linkbase_member": "nflx-20241231_def.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:IncomeStatementAbstract",
+        "to": "us-gaap:Revenues",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_IncomeStatementAbstract_72720e19-5260-4786-9939-239b66104d50",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_Revenues_ec8e14b4-b9e4-4e59-baa5-e62bd1aa95a4",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:IncomeStatementAbstract",
+        "to": "us-gaap:CostOfRevenue",
+        "attributes": {
+          "order": "2",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_IncomeStatementAbstract_72720e19-5260-4786-9939-239b66104d50",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_CostOfRevenue_e437bfa3-85af-4575-82e2-78c94b461749",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:IncomeStatementAbstract",
+        "to": "us-gaap:SellingAndMarketingExpense",
+        "attributes": {
+          "order": "3",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_IncomeStatementAbstract_72720e19-5260-4786-9939-239b66104d50",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_SellingAndMarketingExpense_ee213c32-8e99-4f3e-9cf9-ee881218b586",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:IncomeStatementAbstract",
+        "to": "us-gaap:ResearchAndDevelopmentExpense",
+        "attributes": {
+          "order": "4",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_IncomeStatementAbstract_72720e19-5260-4786-9939-239b66104d50",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_ResearchAndDevelopmentExpense_d1c269b2-acf0-4ce6-8434-c45a1e38f7eb",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:IncomeStatementAbstract",
+        "to": "us-gaap:GeneralAndAdministrativeExpense",
+        "attributes": {
+          "order": "5",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_IncomeStatementAbstract_72720e19-5260-4786-9939-239b66104d50",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_GeneralAndAdministrativeExpense_0ded33c9-30cf-4be7-b2a7-645914dbe04a",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:IncomeStatementAbstract",
+        "to": "us-gaap:OperatingIncomeLoss",
+        "attributes": {
+          "order": "6",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_IncomeStatementAbstract_72720e19-5260-4786-9939-239b66104d50",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_OperatingIncomeLoss_f5775419-7971-46e9-b8c3-5ea792947fcd",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/totalLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:IncomeStatementAbstract",
+        "to": "us-gaap:NonoperatingIncomeExpenseAbstract",
+        "attributes": {
+          "order": "7",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_IncomeStatementAbstract_72720e19-5260-4786-9939-239b66104d50",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_NonoperatingIncomeExpenseAbstract_6fbcb0f0-7e88-4948-b98a-caff894dff89",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:IncomeStatementAbstract",
+        "to": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+        "attributes": {
+          "order": "8",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_IncomeStatementAbstract_72720e19-5260-4786-9939-239b66104d50",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest_ff87ebe2-e4d4-45a8-ba3b-423777155d3a",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/totalLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:IncomeStatementAbstract",
+        "to": "us-gaap:IncomeTaxExpenseBenefit",
+        "attributes": {
+          "order": "9",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_IncomeStatementAbstract_72720e19-5260-4786-9939-239b66104d50",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_IncomeTaxExpenseBenefit_16b8ae61-409d-4860-9cab-e0c15d77e955",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2009/role/negatedTerseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:IncomeStatementAbstract",
+        "to": "us-gaap:NetIncomeLoss",
+        "attributes": {
+          "order": "10",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_IncomeStatementAbstract_72720e19-5260-4786-9939-239b66104d50",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_NetIncomeLoss_7a537a65-f062-48be-96d9-de45d3599b9e",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/totalLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:IncomeStatementAbstract",
+        "to": "us-gaap:EarningsPerShareAbstract",
+        "attributes": {
+          "order": "11",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_IncomeStatementAbstract_72720e19-5260-4786-9939-239b66104d50",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_EarningsPerShareAbstract_e8364ce4-c364-4b09-b164-bd8426c68531",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:IncomeStatementAbstract",
+        "to": "us-gaap:WeightedAverageNumberOfSharesOutstandingAbstract",
+        "attributes": {
+          "order": "12",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_IncomeStatementAbstract_72720e19-5260-4786-9939-239b66104d50",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_WeightedAverageNumberOfSharesOutstandingAbstract_51c01fa8-7a1d-402a-852b-583c1f3cdc1d",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformation",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:SegmentReportingDisclosureTextBlock",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_b886056c-1ef6-4f94-87af-58588067630f",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_SegmentReportingDisclosureTextBlock_f4a41cae-c840-41ea-a18a-4d9cd5faee79",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationTables",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_3b85e7a4-0ebd-4e60-8a6b-d85458cd3391",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_ScheduleOfSegmentReportingInformationBySegmentTextBlock_c5ed9fd6-76a5-460d-bf9f-147f679c3981",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationTables",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:LongLivedAssetsByGeographicAreasTableTextBlock",
+        "attributes": {
+          "order": "2",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_3b85e7a4-0ebd-4e60-8a6b-d85458cd3391",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_LongLivedAssetsByGeographicAreasTableTextBlock_48ef3fc8-0f67-44da-b7b5-5ddf48f7940c",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationNarrativeDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:ScheduleOfRevenuesFromExternalCustomersAndLongLivedAssetsTable",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_bc71d022-ddb9-435a-a3dd-65111c34163a",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_ScheduleOfRevenuesFromExternalCustomersAndLongLivedAssetsTable_052ecb64-7d24-49b6-8d30-b6c9b23fdb33",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationNarrativeDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:ScheduleOfRevenuesFromExternalCustomersAndLongLivedAssetsTable",
+        "to": "srt_StatementGeographicalAxis",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_ScheduleOfRevenuesFromExternalCustomersAndLongLivedAssetsTable_052ecb64-7d24-49b6-8d30-b6c9b23fdb33",
+          "{http://www.w3.org/1999/xlink}to": "loc_srt_StatementGeographicalAxis_1db884a6-2dfb-4098-a5be-32e982c89a17",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationNarrativeDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:ScheduleOfRevenuesFromExternalCustomersAndLongLivedAssetsTable",
+        "to": "us-gaap:RevenuesFromExternalCustomersAndLongLivedAssetsLineItems",
+        "attributes": {
+          "order": "2",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_ScheduleOfRevenuesFromExternalCustomersAndLongLivedAssetsTable_052ecb64-7d24-49b6-8d30-b6c9b23fdb33",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_RevenuesFromExternalCustomersAndLongLivedAssetsLineItems_7802ade3-71b8-473a-a1b9-4fab5f2f399b",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationNarrativeDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:RevenuesFromExternalCustomersAndLongLivedAssetsLineItems",
+        "to": "us-gaap:NumberOfOperatingSegments",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_RevenuesFromExternalCustomersAndLongLivedAssetsLineItems_7802ade3-71b8-473a-a1b9-4fab5f2f399b",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_NumberOfOperatingSegments_9aec9340-50c6-475d-8ba5-f84e84e37e25",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationNarrativeDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:RevenuesFromExternalCustomersAndLongLivedAssetsLineItems",
+        "to": "us-gaap:Revenues",
+        "attributes": {
+          "order": "2",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_RevenuesFromExternalCustomersAndLongLivedAssetsLineItems_7802ade3-71b8-473a-a1b9-4fab5f2f399b",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_Revenues_1215bcff-17c6-450a-9f16-00c7f7cd2d6d",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:Revenues",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_3051f8b1-922a-4552-bcc4-025c5b8eb219",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_Revenues_de71e14e-bd36-4848-84f4-7ad1709b69c9",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "nflx:CostofServicesAmortizationofStreamingContentAssets",
+        "attributes": {
+          "order": "2",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_3051f8b1-922a-4552-bcc4-025c5b8eb219",
+          "{http://www.w3.org/1999/xlink}to": "loc_nflx_CostofServicesAmortizationofStreamingContentAssets_a18cd396-da33-48f6-895b-e724f27a5bc3",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:OtherCostOfOperatingRevenue",
+        "attributes": {
+          "order": "3",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_3051f8b1-922a-4552-bcc4-025c5b8eb219",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_OtherCostOfOperatingRevenue_9f1d63d7-42bf-4bc7-8467-45ac473fd7e9",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:SellingAndMarketingExpense",
+        "attributes": {
+          "order": "4",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_3051f8b1-922a-4552-bcc4-025c5b8eb219",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_SellingAndMarketingExpense_06836c47-5e11-4382-a3c9-9367f899d716",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:ResearchAndDevelopmentExpense",
+        "attributes": {
+          "order": "5",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_3051f8b1-922a-4552-bcc4-025c5b8eb219",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_ResearchAndDevelopmentExpense_85a602bb-5783-4f29-9ee7-1252f7b76073",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:GeneralAndAdministrativeExpense",
+        "attributes": {
+          "order": "6",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_3051f8b1-922a-4552-bcc4-025c5b8eb219",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_GeneralAndAdministrativeExpense_dd03e999-3243-47db-b1f0-9084656602ed",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:OperatingIncomeLoss",
+        "attributes": {
+          "order": "7",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_3051f8b1-922a-4552-bcc4-025c5b8eb219",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_OperatingIncomeLoss_bc4b73b5-306d-4353-b854-eb168c6bb12f",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/totalLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "nflx:PercentageOfOperatingMargin",
+        "attributes": {
+          "order": "8",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_3051f8b1-922a-4552-bcc4-025c5b8eb219",
+          "{http://www.w3.org/1999/xlink}to": "loc_nflx_PercentageOfOperatingMargin_724bff4e-aa22-44ac-b2fd-fe7c00a947cd",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:NonoperatingIncomeExpenseAbstract",
+        "attributes": {
+          "order": "9",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_3051f8b1-922a-4552-bcc4-025c5b8eb219",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_NonoperatingIncomeExpenseAbstract_bb886fea-6e60-4940-aeb4-e1f862de330d",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+        "attributes": {
+          "order": "10",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_3051f8b1-922a-4552-bcc4-025c5b8eb219",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest_c5a26c95-a70c-4bca-bd4b-920615643b91",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/totalLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:IncomeTaxExpenseBenefit",
+        "attributes": {
+          "order": "11",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_3051f8b1-922a-4552-bcc4-025c5b8eb219",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_IncomeTaxExpenseBenefit_5448c465-018e-4600-a305-2eeda25bdaeb",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2009/role/negatedTerseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:NetIncomeLoss",
+        "attributes": {
+          "order": "12",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_3051f8b1-922a-4552-bcc4-025c5b8eb219",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_NetIncomeLoss_98b62c13-30ac-4327-bf33-213fc79512aa",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationSegmentReportingFinancialInformationbySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:InterestIncomeOperating",
+        "attributes": {
+          "order": "13",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_3051f8b1-922a-4552-bcc4-025c5b8eb219",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_InterestIncomeOperating_2d92f5ab-1f4e-4417-91a9-7e300a8c36a4",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationLonglivedAssetsbyGeographicAreasDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:ScheduleOfRevenuesFromExternalCustomersAndLongLivedAssetsTable",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_7e671993-750d-4f39-9dea-aed382ef4e52",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_ScheduleOfRevenuesFromExternalCustomersAndLongLivedAssetsTable_aa42864a-add6-423e-b2e7-3dc19f25cc99",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationLonglivedAssetsbyGeographicAreasDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:ScheduleOfRevenuesFromExternalCustomersAndLongLivedAssetsTable",
+        "to": "srt_StatementGeographicalAxis",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_ScheduleOfRevenuesFromExternalCustomersAndLongLivedAssetsTable_aa42864a-add6-423e-b2e7-3dc19f25cc99",
+          "{http://www.w3.org/1999/xlink}to": "loc_srt_StatementGeographicalAxis_ce99505a-4c7a-46f5-8393-d5843594fb48",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationLonglivedAssetsbyGeographicAreasDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:ScheduleOfRevenuesFromExternalCustomersAndLongLivedAssetsTable",
+        "to": "us-gaap:RevenuesFromExternalCustomersAndLongLivedAssetsLineItems",
+        "attributes": {
+          "order": "2",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_ScheduleOfRevenuesFromExternalCustomersAndLongLivedAssetsTable_aa42864a-add6-423e-b2e7-3dc19f25cc99",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_RevenuesFromExternalCustomersAndLongLivedAssetsLineItems_9df7363d-596a-47da-9407-3a70b3b415e8",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationLonglivedAssetsbyGeographicAreasDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:RevenuesFromExternalCustomersAndLongLivedAssetsLineItems",
+        "to": "us-gaap:NoncurrentAssets",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_RevenuesFromExternalCustomersAndLongLivedAssetsLineItems_9df7363d-596a-47da-9407-3a70b3b415e8",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_NoncurrentAssets_e82b246c-9eed-48af-a956-369329e2cb2f",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "nflx-20241231_pre.xml"
+      }
+    ],
+    "issue625_baseline": "Table 32 operations and table 75 segment note both have visible eligible current-period OperatingIncomeLoss and NetIncomeLoss. Both current facts use context c-1, USD, scale 3, decimals -3, no dimensions and sign. Table 75 facts are within both standard segment text-block owners. Its anchor values equal table 32, but equality was not used as source-purpose evidence."
+  },
+  "amazon_preregistered_independent_source_control": {
+    "issuer": "Amazon.com, Inc.",
+    "cik": "0001018724",
+    "form": "10-K",
+    "accession": "0001018724-25-000004",
+    "status": "preregistered_candidate_then_independently_inspected_source_control",
+    "preinspection_search": {
+      "frozen_at": "2026-12-11T08:28:58.199851+00:00",
+      "phase": "before_source_answers",
+      "candidate": "Amazon FY2024 accession 0001018724-25-000004",
+      "command": [
+        "rg",
+        "-n",
+        "-l",
+        "--glob",
+        "*.md",
+        "--glob",
+        "*.json",
+        "--glob",
+        "*.py",
+        "0001018724-25-000004|amazon_fy2024|Amazon FY2024|Amazon.*2024|Amazon.*FY2024",
+        "docs",
+        "fundamental-service/tests",
+        "fundamental-service/src",
+        ".agents"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "",
+      "history_scope": "Current committed task worktree docs, fundamental-service tests/source, and project skills only. No proof that nobody previously viewed this source in other private transcripts.",
+      "preregistration_sha256": "3efe68bfce55cecc38a71f8c4d0357640be52bd2d87a6747a0a57d9099dbcc3c"
+    },
+    "capture_receipts": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/index.json",
+        "status": 403,
+        "attempt": 1,
+        "response_retained": false,
+        "note": "Initial request failed before content read; do not count as source coverage."
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/amzn-20241231.htm",
+        "resolved_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/amzn-20241231.htm",
+        "status": 200,
+        "bytes": 1922469,
+        "sha256": "4fe9bc49edace48419d4d5a2a4eb1273937e0123e7c2de2055be460f246f2324",
+        "content_type": "text/html",
+        "captured_at": "2026-12-11T08:29:39.840240+00:00"
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/0001018724-25-000004-xbrl.zip",
+        "resolved_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/0001018724-25-000004-xbrl.zip",
+        "status": 200,
+        "bytes": 390106,
+        "sha256": "553330753cdd21c8b48cb7486f51ef2bbec76ca2f67a7108faa5f232f1084a8c",
+        "content_type": "application/zip",
+        "captured_at": "2026-12-11T08:29:41.524176+00:00"
+      }
+    ],
+    "full_source_counts": {
+      "tables": 91,
+      "numeric_facts": 1261,
+      "nonnumeric_facts": 238,
+      "continuations": 121,
+      "contexts": 357,
+      "relationships": 2874,
+      "roles": 91,
+      "current_annual_anchor_occurrences": 12,
+      "tables_with_any_annual_anchor": 5,
+      "tables_with_both_annual_anchors": 2
+    },
+    "continuation_chain_errors": [],
+    "all_current_annual_operating_and_net_income_occurrences": [
+      {
+        "occurrence_index": 8,
+        "fact_id": "f-59",
+        "concept": "us-gaap:NetIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}NetIncomeLoss",
+        "context_ref": "c-1",
+        "context": {
+          "id": "c-1",
+          "entity": "0001018724",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [],
+          "xml_sha256": "c64320215b078a7aa89f1aa1c5b7fa5c7006705e95b12e15ed8c357fd23406c7"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "59,248",
+        "canonical_decimal": "59248000000",
+        "scale": "6",
+        "sign": null,
+        "decimals": "-6",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 36,
+        "row_index_within_table": 5,
+        "row_text": "Net income (loss) ( 2,722 ) 30,425 59,248",
+        "physical_textblock_ancestors": [],
+        "logical_textblock_owners": [],
+        "fact_xml_sha256": "b3271c92130a93ab09532e672dcec809635f7de5061906149c2607ca455730a2"
+      },
+      {
+        "occurrence_index": 125,
+        "fact_id": "f-176",
+        "concept": "us-gaap:OperatingIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}OperatingIncomeLoss",
+        "context_ref": "c-1",
+        "context": {
+          "id": "c-1",
+          "entity": "0001018724",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [],
+          "xml_sha256": "c64320215b078a7aa89f1aa1c5b7fa5c7006705e95b12e15ed8c357fd23406c7"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "68,593",
+        "canonical_decimal": "68593000000",
+        "scale": "6",
+        "sign": null,
+        "decimals": "-6",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 37,
+        "row_index_within_table": 14,
+        "row_text": "Operating income 12,248 36,852 68,593",
+        "physical_textblock_ancestors": [],
+        "logical_textblock_owners": [],
+        "fact_xml_sha256": "721d0f8506e7de63b0ecf87cd438bac87265d016f2e7c7cb02b966e7d59b930e"
+      },
+      {
+        "occurrence_index": 149,
+        "fact_id": "f-200",
+        "concept": "us-gaap:NetIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}NetIncomeLoss",
+        "context_ref": "c-1",
+        "context": {
+          "id": "c-1",
+          "entity": "0001018724",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [],
+          "xml_sha256": "c64320215b078a7aa89f1aa1c5b7fa5c7006705e95b12e15ed8c357fd23406c7"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "59,248",
+        "canonical_decimal": "59248000000",
+        "scale": "6",
+        "sign": null,
+        "decimals": "-6",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 37,
+        "row_index_within_table": 22,
+        "row_text": "Net income (loss) $ ( 2,722 ) $ 30,425 $ 59,248",
+        "physical_textblock_ancestors": [],
+        "logical_textblock_owners": [],
+        "fact_xml_sha256": "89ce26dc9bbcddaa8890b769d901039ca81debdab0201cf273c8c9ccf3021643"
+      },
+      {
+        "occurrence_index": 164,
+        "fact_id": "f-215",
+        "concept": "us-gaap:NetIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}NetIncomeLoss",
+        "context_ref": "c-1",
+        "context": {
+          "id": "c-1",
+          "entity": "0001018724",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [],
+          "xml_sha256": "c64320215b078a7aa89f1aa1c5b7fa5c7006705e95b12e15ed8c357fd23406c7"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "59,248",
+        "canonical_decimal": "59248000000",
+        "scale": "6",
+        "sign": null,
+        "decimals": "-6",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 38,
+        "row_index_within_table": 3,
+        "row_text": "Net income (loss) $ ( 2,722 ) $ 30,425 $ 59,248",
+        "physical_textblock_ancestors": [],
+        "logical_textblock_owners": [],
+        "fact_xml_sha256": "b53da2eb274b87501733f927f1e71bbbb4808d059ed5b3b6cda807ef266976f2"
+      },
+      {
+        "occurrence_index": 306,
+        "fact_id": "f-357",
+        "concept": "us-gaap:NetIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}NetIncomeLoss",
+        "context_ref": "c-40",
+        "context": {
+          "id": "c-40",
+          "entity": "0001018724",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [
+            {
+              "axis": "us-gaap:StatementEquityComponentsAxis",
+              "expanded_axis": "{http://fasb.org/us-gaap/2024}StatementEquityComponentsAxis",
+              "member": "us-gaap:RetainedEarningsMember",
+              "expanded_member": "{http://fasb.org/us-gaap/2024}RetainedEarningsMember",
+              "xml_sha256": "211e6bc7dddc9371bb9a576fdc94ebf8cc194ebe6ba73d3fba156693a6d828c6"
+            }
+          ],
+          "xml_sha256": "d893e572a8c65791ad910656213d941041170dde2583e2a852fa17408fbbcb70"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "59,248",
+        "canonical_decimal": "59248000000",
+        "scale": "6",
+        "sign": null,
+        "decimals": "-6",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 40,
+        "row_index_within_table": 19,
+        "row_text": "Net income — — — — — 59,248 59,248",
+        "physical_textblock_ancestors": [],
+        "logical_textblock_owners": [],
+        "fact_xml_sha256": "fe5d75bc661ad2497fbf524b52cb31094d5033e24254e44ca6e2a2fa0b24fa1f"
+      },
+      {
+        "occurrence_index": 307,
+        "fact_id": "f-358",
+        "concept": "us-gaap:NetIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}NetIncomeLoss",
+        "context_ref": "c-1",
+        "context": {
+          "id": "c-1",
+          "entity": "0001018724",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [],
+          "xml_sha256": "c64320215b078a7aa89f1aa1c5b7fa5c7006705e95b12e15ed8c357fd23406c7"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "59,248",
+        "canonical_decimal": "59248000000",
+        "scale": "6",
+        "sign": null,
+        "decimals": "-6",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 40,
+        "row_index_within_table": 19,
+        "row_text": "Net income — — — — — 59,248 59,248",
+        "physical_textblock_ancestors": [],
+        "logical_textblock_owners": [],
+        "fact_xml_sha256": "608059e985dd48025ec96cb4ff27251089dee519d2ae5d024bb75f3c9bf58e37"
+      },
+      {
+        "occurrence_index": 329,
+        "fact_id": "f-396",
+        "concept": "us-gaap:NetIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}NetIncomeLoss",
+        "context_ref": "c-63",
+        "context": {
+          "id": "c-63",
+          "entity": "0001018724",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [
+            {
+              "axis": "us-gaap:ChangeInAccountingEstimateByTypeAxis",
+              "expanded_axis": "{http://fasb.org/us-gaap/2024}ChangeInAccountingEstimateByTypeAxis",
+              "member": "us-gaap:ServiceLifeMember",
+              "expanded_member": "{http://fasb.org/us-gaap/2024}ServiceLifeMember",
+              "xml_sha256": "71132ad33efbd6c3eb1589bb6db1e2f9f05ea6cf08b3a6a39a37d2c1b0e5a0e2"
+            }
+          ],
+          "xml_sha256": "afe13d571f28734f8581b7344e4fda4383578262d04eef86f4eb5caa11f5ce8b"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "2.5",
+        "canonical_decimal": "2500000000.0",
+        "scale": "9",
+        "sign": null,
+        "decimals": "-8",
+        "precision": null,
+        "format": null,
+        "hidden": false,
+        "table_index_zero_based": null,
+        "row_index_within_table": null,
+        "row_text": null,
+        "physical_textblock_ancestors": [
+          {
+            "id": "f-372-6",
+            "name": null,
+            "continuedAt": "f-372-7"
+          }
+        ],
+        "logical_textblock_owners": [
+          {
+            "fact_id": "f-372",
+            "concept": "us-gaap:OrganizationConsolidationBasisOfPresentationBusinessDescriptionAndAccountingPoliciesTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}OrganizationConsolidationBasisOfPresentationBusinessDescriptionAndAccountingPoliciesTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-372",
+              "f-372-1",
+              "f-372-2",
+              "f-372-3",
+              "f-372-4",
+              "f-372-5",
+              "f-372-6",
+              "f-372-7",
+              "f-372-8",
+              "f-372-9",
+              "f-372-10",
+              "f-372-11",
+              "f-372-12",
+              "f-372-13",
+              "f-372-14",
+              "f-372-15",
+              "f-372-16",
+              "f-372-17",
+              "f-372-18",
+              "f-372-19",
+              "f-372-20",
+              "f-372-21",
+              "f-372-22",
+              "f-372-23",
+              "f-372-24",
+              "f-372-25",
+              "f-372-26",
+              "f-372-27",
+              "f-372-28",
+              "f-372-29",
+              "f-372-30",
+              "f-372-31",
+              "f-372-32",
+              "f-372-33",
+              "f-372-34",
+              "f-372-35",
+              "f-372-36",
+              "f-372-37",
+              "f-372-38",
+              "f-372-39",
+              "f-372-40",
+              "f-372-41",
+              "f-372-42",
+              "f-372-43"
+            ],
+            "continued_at": "f-372-1"
+          }
+        ],
+        "fact_xml_sha256": "f2ddea3cab8436db9ac1b9b6bf8f8e66059b8f2fc3fecfa5976713b98cf19fd3"
+      },
+      {
+        "occurrence_index": 1099,
+        "fact_id": "f-1294",
+        "concept": "us-gaap:OperatingIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}OperatingIncomeLoss",
+        "context_ref": "c-137",
+        "context": {
+          "id": "c-137",
+          "entity": "0001018724",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [
+            {
+              "axis": "us-gaap:StatementBusinessSegmentsAxis",
+              "expanded_axis": "{http://fasb.org/us-gaap/2024}StatementBusinessSegmentsAxis",
+              "member": "amzn:NorthAmericaSegmentMember",
+              "expanded_member": "{http://www.amazon.com/20241231}NorthAmericaSegmentMember",
+              "xml_sha256": "e504b47568e2acc45f07f71303d6fa6a9cd92adb8ebfba5bb19fa9699ac0c032"
+            }
+          ],
+          "xml_sha256": "97ae753d82535b1dd3ef6522c4fcd517693dd100f69f1e86fc28eab8734e349b"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "24,967",
+        "canonical_decimal": "24967000000",
+        "scale": "6",
+        "sign": null,
+        "decimals": "-6",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 68,
+        "row_index_within_table": 6,
+        "row_text": "Operating income (loss) $ ( 2,847 ) $ 14,877 $ 24,967",
+        "physical_textblock_ancestors": [
+          {
+            "id": "f-1285",
+            "name": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "continuedAt": null
+          },
+          {
+            "id": "f-1283-2",
+            "name": null,
+            "continuedAt": "f-1283-3"
+          }
+        ],
+        "logical_textblock_owners": [
+          {
+            "fact_id": "f-1283",
+            "concept": "us-gaap:SegmentReportingDisclosureTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}SegmentReportingDisclosureTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1283",
+              "f-1283-1",
+              "f-1283-2",
+              "f-1283-3",
+              "f-1283-4",
+              "f-1283-5",
+              "f-1283-6",
+              "f-1283-7",
+              "f-1283-8"
+            ],
+            "continued_at": "f-1283-1"
+          },
+          {
+            "fact_id": "f-1285",
+            "concept": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1285"
+            ],
+            "continued_at": null
+          }
+        ],
+        "fact_xml_sha256": "62915a996e0a7aa26c2813f87a675e50b169dfc45660ee4bb94c1dfe7084e07a"
+      },
+      {
+        "occurrence_index": 1108,
+        "fact_id": "f-1303",
+        "concept": "us-gaap:OperatingIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}OperatingIncomeLoss",
+        "context_ref": "c-138",
+        "context": {
+          "id": "c-138",
+          "entity": "0001018724",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [
+            {
+              "axis": "us-gaap:StatementBusinessSegmentsAxis",
+              "expanded_axis": "{http://fasb.org/us-gaap/2024}StatementBusinessSegmentsAxis",
+              "member": "amzn:InternationalSegmentMember",
+              "expanded_member": "{http://www.amazon.com/20241231}InternationalSegmentMember",
+              "xml_sha256": "222af0de6d5090cfceee13293d86f8d45dbed8af7db93756ecfc8c0b8e4d64cf"
+            }
+          ],
+          "xml_sha256": "ca4755e5debc9866c0c768542c0bb5891a5f66d7d99d156abdc9babe2fd4ceba"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "3,792",
+        "canonical_decimal": "3792000000",
+        "scale": "6",
+        "sign": null,
+        "decimals": "-6",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 68,
+        "row_index_within_table": 10,
+        "row_text": "Operating income (loss) $ ( 7,746 ) $ ( 2,656 ) $ 3,792",
+        "physical_textblock_ancestors": [
+          {
+            "id": "f-1285",
+            "name": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "continuedAt": null
+          },
+          {
+            "id": "f-1283-2",
+            "name": null,
+            "continuedAt": "f-1283-3"
+          }
+        ],
+        "logical_textblock_owners": [
+          {
+            "fact_id": "f-1283",
+            "concept": "us-gaap:SegmentReportingDisclosureTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}SegmentReportingDisclosureTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1283",
+              "f-1283-1",
+              "f-1283-2",
+              "f-1283-3",
+              "f-1283-4",
+              "f-1283-5",
+              "f-1283-6",
+              "f-1283-7",
+              "f-1283-8"
+            ],
+            "continued_at": "f-1283-1"
+          },
+          {
+            "fact_id": "f-1285",
+            "concept": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1285"
+            ],
+            "continued_at": null
+          }
+        ],
+        "fact_xml_sha256": "a614a9984117f13bbf1f340b4163f435aa4fd3fd34f027c28f4dd74075475156"
+      },
+      {
+        "occurrence_index": 1117,
+        "fact_id": "f-1312",
+        "concept": "us-gaap:OperatingIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}OperatingIncomeLoss",
+        "context_ref": "c-139",
+        "context": {
+          "id": "c-139",
+          "entity": "0001018724",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [
+            {
+              "axis": "us-gaap:StatementBusinessSegmentsAxis",
+              "expanded_axis": "{http://fasb.org/us-gaap/2024}StatementBusinessSegmentsAxis",
+              "member": "amzn:AmazonWebServicesSegmentMember",
+              "expanded_member": "{http://www.amazon.com/20241231}AmazonWebServicesSegmentMember",
+              "xml_sha256": "8731aeb2d3a67e144f1863e8719dc43b67d3365528e9d94b53b0571b362a7a19"
+            }
+          ],
+          "xml_sha256": "eb83c36e975cc6ceb3b438f162e88c2937b92a967be08f2f939e0130755d07c0"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "39,834",
+        "canonical_decimal": "39834000000",
+        "scale": "6",
+        "sign": null,
+        "decimals": "-6",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 68,
+        "row_index_within_table": 14,
+        "row_text": "Operating income $ 22,841 $ 24,631 $ 39,834",
+        "physical_textblock_ancestors": [
+          {
+            "id": "f-1285",
+            "name": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "continuedAt": null
+          },
+          {
+            "id": "f-1283-2",
+            "name": null,
+            "continuedAt": "f-1283-3"
+          }
+        ],
+        "logical_textblock_owners": [
+          {
+            "fact_id": "f-1283",
+            "concept": "us-gaap:SegmentReportingDisclosureTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}SegmentReportingDisclosureTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1283",
+              "f-1283-1",
+              "f-1283-2",
+              "f-1283-3",
+              "f-1283-4",
+              "f-1283-5",
+              "f-1283-6",
+              "f-1283-7",
+              "f-1283-8"
+            ],
+            "continued_at": "f-1283-1"
+          },
+          {
+            "fact_id": "f-1285",
+            "concept": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1285"
+            ],
+            "continued_at": null
+          }
+        ],
+        "fact_xml_sha256": "509af689b674493ca057a78cdbd13abc22801f364cb7c8c8bd8ceb97e5f3d16f"
+      },
+      {
+        "occurrence_index": 1126,
+        "fact_id": "f-1321",
+        "concept": "us-gaap:OperatingIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}OperatingIncomeLoss",
+        "context_ref": "c-1",
+        "context": {
+          "id": "c-1",
+          "entity": "0001018724",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [],
+          "xml_sha256": "c64320215b078a7aa89f1aa1c5b7fa5c7006705e95b12e15ed8c357fd23406c7"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "68,593",
+        "canonical_decimal": "68593000000",
+        "scale": "6",
+        "sign": null,
+        "decimals": "-6",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 68,
+        "row_index_within_table": 18,
+        "row_text": "Operating income 12,248 36,852 68,593",
+        "physical_textblock_ancestors": [
+          {
+            "id": "f-1285",
+            "name": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "continuedAt": null
+          },
+          {
+            "id": "f-1283-2",
+            "name": null,
+            "continuedAt": "f-1283-3"
+          }
+        ],
+        "logical_textblock_owners": [
+          {
+            "fact_id": "f-1283",
+            "concept": "us-gaap:SegmentReportingDisclosureTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}SegmentReportingDisclosureTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1283",
+              "f-1283-1",
+              "f-1283-2",
+              "f-1283-3",
+              "f-1283-4",
+              "f-1283-5",
+              "f-1283-6",
+              "f-1283-7",
+              "f-1283-8"
+            ],
+            "continued_at": "f-1283-1"
+          },
+          {
+            "fact_id": "f-1285",
+            "concept": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1285"
+            ],
+            "continued_at": null
+          }
+        ],
+        "fact_xml_sha256": "59869f3dba22a5d89ce801b05de3887343b97b91a4f4cdc85430c92d031b8353"
+      },
+      {
+        "occurrence_index": 1138,
+        "fact_id": "f-1333",
+        "concept": "us-gaap:NetIncomeLoss",
+        "expanded_concept": "{http://fasb.org/us-gaap/2024}NetIncomeLoss",
+        "context_ref": "c-1",
+        "context": {
+          "id": "c-1",
+          "entity": "0001018724",
+          "scheme": "http://www.sec.gov/CIK",
+          "period": {
+            "startDate": "2024-01-01",
+            "endDate": "2024-12-31"
+          },
+          "dimensions": [],
+          "xml_sha256": "c64320215b078a7aa89f1aa1c5b7fa5c7006705e95b12e15ed8c357fd23406c7"
+        },
+        "unit_ref": "usd",
+        "unit_expanded": [
+          "{http://www.xbrl.org/2003/iso4217}USD"
+        ],
+        "raw_text": "59,248",
+        "canonical_decimal": "59248000000",
+        "scale": "6",
+        "sign": null,
+        "decimals": "-6",
+        "precision": null,
+        "format": "ixt:num-dot-decimal",
+        "hidden": false,
+        "table_index_zero_based": 68,
+        "row_index_within_table": 22,
+        "row_text": "Net income (loss) $ ( 2,722 ) $ 30,425 $ 59,248",
+        "physical_textblock_ancestors": [
+          {
+            "id": "f-1285",
+            "name": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "continuedAt": null
+          },
+          {
+            "id": "f-1283-2",
+            "name": null,
+            "continuedAt": "f-1283-3"
+          }
+        ],
+        "logical_textblock_owners": [
+          {
+            "fact_id": "f-1283",
+            "concept": "us-gaap:SegmentReportingDisclosureTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}SegmentReportingDisclosureTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1283",
+              "f-1283-1",
+              "f-1283-2",
+              "f-1283-3",
+              "f-1283-4",
+              "f-1283-5",
+              "f-1283-6",
+              "f-1283-7",
+              "f-1283-8"
+            ],
+            "continued_at": "f-1283-1"
+          },
+          {
+            "fact_id": "f-1285",
+            "concept": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "expanded_concept": "{http://fasb.org/us-gaap/2024}ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "context_ref": "c-1",
+            "fragments": [
+              "f-1285"
+            ],
+            "continued_at": null
+          }
+        ],
+        "fact_xml_sha256": "e10596b02de2b7069fe7f3e8938490eed0b3d6257b0177a8726c7895f48e2bbc"
+      }
+    ],
+    "candidate_tables": [
+      {
+        "table_index_zero_based": 36,
+        "has_both_anchors": false,
+        "text_prefix": "Year Ended December 31, 2022 2023 2024 CASH, CASH EQUIVALENTS, AND RESTRICTED CASH, BEGINNING OF PERIOD $ 36,477 $ 54,253 $ 73,890 OPERATING ACTIVITIES: Net income (loss) ( 2,722 ) 30,425 59,248 Adjustments to reconcile net income (loss) to net cash from operating activities: Depreciation and amorti"
+      },
+      {
+        "table_index_zero_based": 37,
+        "has_both_anchors": true,
+        "text_prefix": "Year Ended December 31, 2022 2023 2024 Net product sales $ 242,901 $ 255,887 $ 272,311 Net service sales 271,082 318,898 365,648 Total net sales 513,983 574,785 637,959 Operating expenses: Cost of sales 288,831 304,739 326,288 Fulfillment 84,299 90,619 98,505 Technology and infrastructure 73,213 85,"
+      },
+      {
+        "table_index_zero_based": 38,
+        "has_both_anchors": false,
+        "text_prefix": "Year Ended December 31, 2022 2023 2024 Net income (loss) $ ( 2,722 ) $ 30,425 $ 59,248 Other comprehensive income (loss): Foreign currency translation adjustments, net of tax of $ 100 , $( 55 ), and $ 226 ( 2,586 ) 1,027 ( 3,333 ) Available-for-sale debt securities: Change in net unrealized gains (l"
+      },
+      {
+        "table_index_zero_based": 40,
+        "has_both_anchors": false,
+        "text_prefix": "Common Stock Shares Amount Treasury Stock Additional Paid-In Capital Accumulated Other Comprehensive Income (Loss) Retained Earnings Total Stockholders’ Equity Balance as of January 1, 2022 10,175 $ 106 $ ( 1,837 ) $ 55,437 $ ( 1,376 ) $ 85,915 $ 138,245 Net loss — — — — — ( 2,722 ) ( 2,722 ) Other "
+      },
+      {
+        "table_index_zero_based": 68,
+        "has_both_anchors": true,
+        "text_prefix": "Year Ended December 31, 2022 2023 2024 North America Net sales $ 315,880 $ 352,828 $ 387,497 Operating expenses 318,727 337,951 362,530 Operating income (loss) $ ( 2,847 ) $ 14,877 $ 24,967 International Net sales $ 118,007 $ 131,200 $ 142,906 Operating expenses 125,753 133,856 139,114 Operating inc"
+      }
+    ],
+    "package_members": [
+      {
+        "name": "amzn-20241231.htm",
+        "bytes": 1922354,
+        "sha256": "85fbe14f27e6a89d5faba3b2c8692a59068189436f16ea8b82caf7794d2bdcd7"
+      },
+      {
+        "name": "amzn-20241231.xsd",
+        "bytes": 85177,
+        "sha256": "481aacfbe18b1163d208c7175d79341a19d16535dc5d5af161d2f5128e69693e"
+      },
+      {
+        "name": "amzn-20241231_cal.xml",
+        "bytes": 186788,
+        "sha256": "a6c5d826a852cff4964834aa86b0c4b56283ba3f2fbac2e9d0e8bd20d8a11715"
+      },
+      {
+        "name": "amzn-20241231_def.xml",
+        "bytes": 382312,
+        "sha256": "eec7273dcaad3105cfd52dfd1e84fd814b04b14fe388f05d42e38dfbc533ad97"
+      },
+      {
+        "name": "amzn-20241231_lab.xml",
+        "bytes": 1025798,
+        "sha256": "6eaf63e779a4bbb393aaf2454d8cf8cee2ed3705eaeee52b66b64b24cc4d84c8"
+      },
+      {
+        "name": "amzn-20241231_pre.xml",
+        "bytes": 703884,
+        "sha256": "edb16d726f204e876402f8fe7524c3728c742e85b0736ad692b125595dd09e56"
+      },
+      {
+        "name": "amzn-20241231xex191.htm",
+        "bytes": 32242,
+        "sha256": "58d8004c11fbb911fe27c04de84f6ff6f6ea898310a8c8e9790a9fdd79701bf2"
+      },
+      {
+        "name": "amzn-20241231xex211.htm",
+        "bytes": 12837,
+        "sha256": "86c8a47c8262aff28c5a73184510bb620b6725364b72a8a05a8420d57c148d99"
+      },
+      {
+        "name": "amzn-20241231xex231.htm",
+        "bytes": 6554,
+        "sha256": "2f0132c6f6124fe326650c9ea9c3445794fb9d061c8fa1ed9d2b52df045abda5"
+      },
+      {
+        "name": "amzn-20241231xex311.htm",
+        "bytes": 8146,
+        "sha256": "48d94560cbca8d58e800c0ca840a56c39d1e4d28ede22dc3b937e95bb67a0758"
+      },
+      {
+        "name": "amzn-20241231xex312.htm",
+        "bytes": 8167,
+        "sha256": "0df6033361c2bd24a60be9adc2ed5b37f48dbdc1a4c0ca2a10c1cd88ad651123"
+      },
+      {
+        "name": "amzn-20241231xex321.htm",
+        "bytes": 4242,
+        "sha256": "30a13a2759d9cddd89dd10270c86182f2556d1f2b61d9085060905b5f5f13576"
+      },
+      {
+        "name": "amzn-20241231xex322.htm",
+        "bytes": 4416,
+        "sha256": "9a47b43b3f8e7c30d6178180fa98b58be652ed62c86ab880eabaaa8fddd6c52a"
+      }
+    ],
+    "relevant_roles": [
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "definitions": [
+          "9952152 - Statement - Consolidated Statements of Operations"
+        ],
+        "schema_member": "amzn-20241231.xsd"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformation",
+        "definitions": [
+          "9952167 - Disclosure - Segment Information"
+        ],
+        "schema_member": "amzn-20241231.xsd"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationTables",
+        "definitions": [
+          "9955521 - Disclosure - Segment Information (Tables)"
+        ],
+        "schema_member": "amzn-20241231.xsd"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationAdditionalInformationDetails",
+        "definitions": [
+          "9955571 - Disclosure - Segment Information - Additional Information (Details)"
+        ],
+        "schema_member": "amzn-20241231.xsd"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationReportableSegmentsandReconciliationtoConsolidatedNetIncomeDetails",
+        "definitions": [
+          "9955572 - Disclosure - Segment Information - Reportable Segments and Reconciliation to Consolidated Net Income (Details)"
+        ],
+        "schema_member": "amzn-20241231.xsd"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationDisaggregationofRevenueDetails",
+        "definitions": [
+          "9955573 - Disclosure - Segment Information - Disaggregation of Revenue (Details)"
+        ],
+        "schema_member": "amzn-20241231.xsd"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationNetSalesAttributedtoCountriesRepresentingPortionofConsolidatedNetSalesDetails",
+        "definitions": [
+          "9955574 - Disclosure - Segment Information - Net Sales Attributed to Countries Representing Portion of Consolidated Net Sales (Details)"
+        ],
+        "schema_member": "amzn-20241231.xsd"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationReconciliationofAssetsfromSegmenttoConsolidatedDetails",
+        "definitions": [
+          "9955575 - Disclosure - Segment Information - Reconciliation of Assets from Segment to Consolidated (Details)"
+        ],
+        "schema_member": "amzn-20241231.xsd"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationReconciliationofPropertyandEquipmentfromSegmentstoConsolidatedDetails",
+        "definitions": [
+          "9955576 - Disclosure - Segment Information - Reconciliation of Property and Equipment from Segments to Consolidated (Details)"
+        ],
+        "schema_member": "amzn-20241231.xsd"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationReconciliationofPropertyandEquipmentAdditionsfromSegmentstoConsolidatedDetails",
+        "definitions": [
+          "9955577 - Disclosure - Segment Information - Reconciliation of Property and Equipment Additions from Segments to Consolidated (Details)"
+        ],
+        "schema_member": "amzn-20241231.xsd"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationDepreciationandAmortizationExpensebySegmentDetails",
+        "definitions": [
+          "9955578 - Disclosure - Segment Information - Depreciation and Amortization Expense, by Segment (Details)"
+        ],
+        "schema_member": "amzn-20241231.xsd"
+      }
+    ],
+    "relevant_presentation_definition_and_calculation_relationships": [
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:NetIncomeLoss",
+        "to": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments",
+        "attributes": {
+          "order": "1",
+          "weight": "1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_NetIncomeLoss_7a31318f-78c4-457d-a6c3-19cfb686b26e",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments_ccaf8a30-6610-4fe1-b22f-52f96fa16717",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "amzn-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:NetIncomeLoss",
+        "to": "us-gaap:IncomeTaxExpenseBenefit",
+        "attributes": {
+          "order": "2",
+          "weight": "-1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_NetIncomeLoss_7a31318f-78c4-457d-a6c3-19cfb686b26e",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_IncomeTaxExpenseBenefit_c8e67006-0b22-426e-b83c-f122c5e9f09d",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "amzn-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:NetIncomeLoss",
+        "to": "us-gaap:IncomeLossFromEquityMethodInvestments",
+        "attributes": {
+          "order": "3",
+          "weight": "1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_NetIncomeLoss_7a31318f-78c4-457d-a6c3-19cfb686b26e",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_IncomeLossFromEquityMethodInvestments_2d4dda3e-6b69-4b92-b490-0fb43ecb30a8",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "amzn-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments",
+        "to": "us-gaap:OperatingIncomeLoss",
+        "attributes": {
+          "order": "1",
+          "weight": "1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments_1df48d8f-04b3-4b8e-9ab6-14ce7e88a582",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_OperatingIncomeLoss_2c88db30-e84a-463a-8b0b-b1cc8350c897",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "amzn-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:OperatingIncomeLoss",
+        "to": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "attributes": {
+          "order": "1",
+          "weight": "1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_OperatingIncomeLoss_e9ca5916-8696-4df1-9347-e1c81c2f6b85",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_RevenueFromContractWithCustomerExcludingAssessedTax_71ad3a24-c6ea-47f0-8d29-51eb185bb712",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "amzn-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:OperatingIncomeLoss",
+        "to": "us-gaap:CostsAndExpenses",
+        "attributes": {
+          "order": "2",
+          "weight": "-1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_OperatingIncomeLoss_e9ca5916-8696-4df1-9347-e1c81c2f6b85",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_CostsAndExpenses_c8944333-b111-4b9c-92f7-f2b83e93e331",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "amzn-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:CostsAndExpenses",
+        "to": "us-gaap:CostOfGoodsAndServicesSold",
+        "attributes": {
+          "order": "1",
+          "weight": "1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpenses_7031c857-9c5d-4899-8d1c-5e5965dd14a0",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_CostOfGoodsAndServicesSold_608798cd-1893-4e33-93d7-690c55e01c9d",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "amzn-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:CostsAndExpenses",
+        "to": "amzn:FulfillmentExpense",
+        "attributes": {
+          "order": "2",
+          "weight": "1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpenses_7031c857-9c5d-4899-8d1c-5e5965dd14a0",
+          "{http://www.w3.org/1999/xlink}to": "loc_amzn_FulfillmentExpense_02b37005-66fd-47ec-9c2a-cca4056e2d33",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "amzn-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:CostsAndExpenses",
+        "to": "us-gaap:MarketingExpense",
+        "attributes": {
+          "order": "3",
+          "weight": "1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpenses_7031c857-9c5d-4899-8d1c-5e5965dd14a0",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_MarketingExpense_12da25f1-31f9-4778-b051-602df0fd1154",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "amzn-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:CostsAndExpenses",
+        "to": "amzn:TechnologyAndInfrastructureExpense",
+        "attributes": {
+          "order": "4",
+          "weight": "1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpenses_7031c857-9c5d-4899-8d1c-5e5965dd14a0",
+          "{http://www.w3.org/1999/xlink}to": "loc_amzn_TechnologyAndInfrastructureExpense_f14bc5bb-3170-4cd4-a42b-9ebd7ef32519",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "amzn-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:CostsAndExpenses",
+        "to": "us-gaap:GeneralAndAdministrativeExpense",
+        "attributes": {
+          "order": "5",
+          "weight": "1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpenses_7031c857-9c5d-4899-8d1c-5e5965dd14a0",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_GeneralAndAdministrativeExpense_08c128fb-5169-4b86-a287-75ab5e0f9219",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "amzn-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:CostsAndExpenses",
+        "to": "us-gaap:OtherOperatingIncomeExpenseNet",
+        "attributes": {
+          "order": "6",
+          "weight": "-1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpenses_7031c857-9c5d-4899-8d1c-5e5965dd14a0",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_OtherOperatingIncomeExpenseNet_c8f7c3ec-a469-40f1-b40c-9504dfc90458",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "amzn-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationReportableSegmentsandReconciliationtoConsolidatedNetIncomeDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:NetIncomeLoss",
+        "to": "us-gaap:OperatingIncomeLoss",
+        "attributes": {
+          "order": "1",
+          "weight": "1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_NetIncomeLoss_8933f9cd-6787-45ef-b5fb-8d1718e36978",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_OperatingIncomeLoss_7426bac4-7949-49ae-81cd-6279b8e879c3",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "amzn-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationReportableSegmentsandReconciliationtoConsolidatedNetIncomeDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:NetIncomeLoss",
+        "to": "us-gaap:NonoperatingIncomeExpense",
+        "attributes": {
+          "order": "2",
+          "weight": "1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_NetIncomeLoss_8933f9cd-6787-45ef-b5fb-8d1718e36978",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_NonoperatingIncomeExpense_fe8630cc-d83c-4f1e-97ad-dc5e71f2831d",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "amzn-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationReportableSegmentsandReconciliationtoConsolidatedNetIncomeDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:NetIncomeLoss",
+        "to": "us-gaap:IncomeTaxExpenseBenefit",
+        "attributes": {
+          "order": "3",
+          "weight": "-1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_NetIncomeLoss_8933f9cd-6787-45ef-b5fb-8d1718e36978",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_IncomeTaxExpenseBenefit_286523d5-ade5-49e9-ae07-3e1c75c9b9ec",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "amzn-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationReportableSegmentsandReconciliationtoConsolidatedNetIncomeDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "from": "us-gaap:NetIncomeLoss",
+        "to": "us-gaap:IncomeLossFromEquityMethodInvestments",
+        "attributes": {
+          "order": "4",
+          "weight": "1.0",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_NetIncomeLoss_8933f9cd-6787-45ef-b5fb-8d1718e36978",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_IncomeLossFromEquityMethodInvestments_78fb384b-285a-40cf-978e-ffce903f2148",
+          "{http://www.w3.org/1999/xlink}type": "arc"
+        },
+        "linkbase_member": "amzn-20241231_cal.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+        "from": "us-gaap:StatementLineItems",
+        "to": "us-gaap:CostsAndExpensesAbstract",
+        "attributes": {
+          "{http://www.w3.org/1999/xlink}arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_StatementLineItems_72a6c4b1-eb5d-455d-a6db-63f497328b24",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_CostsAndExpensesAbstract_901de7ca-aeb7-4153-90b1-fe13d018f2cd",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "order": "1"
+        },
+        "linkbase_member": "amzn-20241231_def.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+        "from": "us-gaap:CostsAndExpensesAbstract",
+        "to": "us-gaap:CostOfGoodsAndServicesSold",
+        "attributes": {
+          "{http://www.w3.org/1999/xlink}arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpensesAbstract_901de7ca-aeb7-4153-90b1-fe13d018f2cd",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_CostOfGoodsAndServicesSold_313a9844-226c-4b0a-9c22-79e70257bf4e",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "order": "1"
+        },
+        "linkbase_member": "amzn-20241231_def.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+        "from": "us-gaap:CostsAndExpensesAbstract",
+        "to": "amzn:FulfillmentExpense",
+        "attributes": {
+          "{http://www.w3.org/1999/xlink}arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpensesAbstract_901de7ca-aeb7-4153-90b1-fe13d018f2cd",
+          "{http://www.w3.org/1999/xlink}to": "loc_amzn_FulfillmentExpense_d450779e-0044-4901-8b22-551b3e91d179",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "order": "2"
+        },
+        "linkbase_member": "amzn-20241231_def.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+        "from": "us-gaap:CostsAndExpensesAbstract",
+        "to": "amzn:TechnologyAndInfrastructureExpense",
+        "attributes": {
+          "{http://www.w3.org/1999/xlink}arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpensesAbstract_901de7ca-aeb7-4153-90b1-fe13d018f2cd",
+          "{http://www.w3.org/1999/xlink}to": "loc_amzn_TechnologyAndInfrastructureExpense_b4ffa183-b80b-44f0-82db-fe93812ff147",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "order": "3"
+        },
+        "linkbase_member": "amzn-20241231_def.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+        "from": "us-gaap:CostsAndExpensesAbstract",
+        "to": "us-gaap:MarketingExpense",
+        "attributes": {
+          "{http://www.w3.org/1999/xlink}arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpensesAbstract_901de7ca-aeb7-4153-90b1-fe13d018f2cd",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_MarketingExpense_1e106b96-2476-4a82-9feb-c718c4d4bb40",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "order": "4"
+        },
+        "linkbase_member": "amzn-20241231_def.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+        "from": "us-gaap:CostsAndExpensesAbstract",
+        "to": "us-gaap:GeneralAndAdministrativeExpense",
+        "attributes": {
+          "{http://www.w3.org/1999/xlink}arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpensesAbstract_901de7ca-aeb7-4153-90b1-fe13d018f2cd",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_GeneralAndAdministrativeExpense_30f5606a-611e-49ba-a33c-8442e4231add",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "order": "5"
+        },
+        "linkbase_member": "amzn-20241231_def.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+        "from": "us-gaap:CostsAndExpensesAbstract",
+        "to": "us-gaap:OtherOperatingIncomeExpenseNet",
+        "attributes": {
+          "{http://www.w3.org/1999/xlink}arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpensesAbstract_901de7ca-aeb7-4153-90b1-fe13d018f2cd",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_OtherOperatingIncomeExpenseNet_054dd392-5570-4b8a-95c5-b4c1c6294bb9",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "order": "6"
+        },
+        "linkbase_member": "amzn-20241231_def.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+        "from": "us-gaap:CostsAndExpensesAbstract",
+        "to": "us-gaap:CostsAndExpenses",
+        "attributes": {
+          "{http://www.w3.org/1999/xlink}arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpensesAbstract_901de7ca-aeb7-4153-90b1-fe13d018f2cd",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_CostsAndExpenses_2b99b7b6-db6b-433b-a952-daf080adf48c",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "order": "7"
+        },
+        "linkbase_member": "amzn-20241231_def.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+        "from": "us-gaap:StatementLineItems",
+        "to": "us-gaap:OperatingIncomeLoss",
+        "attributes": {
+          "{http://www.w3.org/1999/xlink}arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_StatementLineItems_72a6c4b1-eb5d-455d-a6db-63f497328b24",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_OperatingIncomeLoss_d29fb96f-c7bf-43e1-8837-c64ff74b9848",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "order": "2"
+        },
+        "linkbase_member": "amzn-20241231_def.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+        "from": "us-gaap:StatementLineItems",
+        "to": "us-gaap:NetIncomeLoss",
+        "attributes": {
+          "{http://www.w3.org/1999/xlink}arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_StatementLineItems_72a6c4b1-eb5d-455d-a6db-63f497328b24",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_NetIncomeLoss_846a62e0-b453-4330-a5ac-2839aeede369",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "order": "10"
+        },
+        "linkbase_member": "amzn-20241231_def.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationReportableSegmentsandReconciliationtoConsolidatedNetIncomeDetails",
+        "arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+        "from": "us-gaap:SegmentReportingInformationLineItems",
+        "to": "us-gaap:CostsAndExpenses",
+        "attributes": {
+          "{http://www.w3.org/1999/xlink}arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingInformationLineItems_39855399-6d38-4679-a187-97d201f4cd60",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_CostsAndExpenses_8253f7c9-893c-4e98-98f3-4d1ad673a602",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "order": "1"
+        },
+        "linkbase_member": "amzn-20241231_def.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationReportableSegmentsandReconciliationtoConsolidatedNetIncomeDetails",
+        "arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+        "from": "us-gaap:SegmentReportingInformationLineItems",
+        "to": "us-gaap:OperatingIncomeLoss",
+        "attributes": {
+          "{http://www.w3.org/1999/xlink}arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingInformationLineItems_39855399-6d38-4679-a187-97d201f4cd60",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_OperatingIncomeLoss_d34fc70a-62b7-425f-9895-37fe52498fce",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "order": "2"
+        },
+        "linkbase_member": "amzn-20241231_def.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationReportableSegmentsandReconciliationtoConsolidatedNetIncomeDetails",
+        "arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+        "from": "us-gaap:SegmentReportingInformationLineItems",
+        "to": "us-gaap:NetIncomeLoss",
+        "attributes": {
+          "{http://www.w3.org/1999/xlink}arcrole": "http://xbrl.org/int/dim/arcrole/domain-member",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingInformationLineItems_39855399-6d38-4679-a187-97d201f4cd60",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_NetIncomeLoss_182e75de-e758-46ac-a039-2d6b5be22661",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "order": "6"
+        },
+        "linkbase_member": "amzn-20241231_def.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:IncomeStatementAbstract",
+        "to": "us-gaap:StatementTable",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_IncomeStatementAbstract_9279692d-1054-4a35-b353-f61743614ee8",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_StatementTable_e726bd4b-404b-425d-a22d-f547443168e2",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:StatementLineItems",
+        "to": "us-gaap:CostsAndExpensesAbstract",
+        "attributes": {
+          "order": "2",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_StatementLineItems_72a6c4b1-eb5d-455d-a6db-63f497328b24",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_CostsAndExpensesAbstract_901de7ca-aeb7-4153-90b1-fe13d018f2cd",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:CostsAndExpensesAbstract",
+        "to": "us-gaap:CostOfGoodsAndServicesSold",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpensesAbstract_901de7ca-aeb7-4153-90b1-fe13d018f2cd",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_CostOfGoodsAndServicesSold_313a9844-226c-4b0a-9c22-79e70257bf4e",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:CostsAndExpensesAbstract",
+        "to": "amzn:FulfillmentExpense",
+        "attributes": {
+          "order": "2",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpensesAbstract_901de7ca-aeb7-4153-90b1-fe13d018f2cd",
+          "{http://www.w3.org/1999/xlink}to": "loc_amzn_FulfillmentExpense_d450779e-0044-4901-8b22-551b3e91d179",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:CostsAndExpensesAbstract",
+        "to": "amzn:TechnologyAndInfrastructureExpense",
+        "attributes": {
+          "order": "3",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpensesAbstract_901de7ca-aeb7-4153-90b1-fe13d018f2cd",
+          "{http://www.w3.org/1999/xlink}to": "loc_amzn_TechnologyAndInfrastructureExpense_b4ffa183-b80b-44f0-82db-fe93812ff147",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:CostsAndExpensesAbstract",
+        "to": "us-gaap:MarketingExpense",
+        "attributes": {
+          "order": "4",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpensesAbstract_901de7ca-aeb7-4153-90b1-fe13d018f2cd",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_MarketingExpense_1e106b96-2476-4a82-9feb-c718c4d4bb40",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:CostsAndExpensesAbstract",
+        "to": "us-gaap:GeneralAndAdministrativeExpense",
+        "attributes": {
+          "order": "5",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpensesAbstract_901de7ca-aeb7-4153-90b1-fe13d018f2cd",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_GeneralAndAdministrativeExpense_30f5606a-611e-49ba-a33c-8442e4231add",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:CostsAndExpensesAbstract",
+        "to": "us-gaap:OtherOperatingIncomeExpenseNet",
+        "attributes": {
+          "order": "6",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpensesAbstract_901de7ca-aeb7-4153-90b1-fe13d018f2cd",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_OtherOperatingIncomeExpenseNet_054dd392-5570-4b8a-95c5-b4c1c6294bb9",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2009/role/negatedTerseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:CostsAndExpensesAbstract",
+        "to": "us-gaap:CostsAndExpenses",
+        "attributes": {
+          "order": "7",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_CostsAndExpensesAbstract_901de7ca-aeb7-4153-90b1-fe13d018f2cd",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_CostsAndExpenses_2b99b7b6-db6b-433b-a952-daf080adf48c",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/totalLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:StatementLineItems",
+        "to": "us-gaap:OperatingIncomeLoss",
+        "attributes": {
+          "order": "3",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_StatementLineItems_72a6c4b1-eb5d-455d-a6db-63f497328b24",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_OperatingIncomeLoss_d29fb96f-c7bf-43e1-8837-c64ff74b9848",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/totalLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:StatementLineItems",
+        "to": "us-gaap:NetIncomeLoss",
+        "attributes": {
+          "order": "11",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_StatementLineItems_72a6c4b1-eb5d-455d-a6db-63f497328b24",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_NetIncomeLoss_846a62e0-b453-4330-a5ac-2839aeede369",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/totalLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformation",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:SegmentReportingDisclosureTextBlock",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_7d20be6d-7f50-424d-b915-8ed4544ab762",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_SegmentReportingDisclosureTextBlock_7f054e88-4303-4edd-aa88-438210b44646",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationTables",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_7b51ce74-bc02-41fd-9b6b-8070675bf9b9",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_ScheduleOfSegmentReportingInformationBySegmentTextBlock_f7beab32-236e-4094-bc8a-8196e02baa1c",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationTables",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:DisaggregationOfRevenueTableTextBlock",
+        "attributes": {
+          "order": "2",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_7b51ce74-bc02-41fd-9b6b-8070675bf9b9",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_DisaggregationOfRevenueTableTextBlock_c75bdba1-f458-430c-8561-0c63f3bd905b",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationTables",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:RevenueFromExternalCustomersByGeographicAreasTableTextBlock",
+        "attributes": {
+          "order": "3",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_7b51ce74-bc02-41fd-9b6b-8070675bf9b9",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_RevenueFromExternalCustomersByGeographicAreasTableTextBlock_53599369-e7bb-4139-acd3-92fd6333b700",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationTables",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:ReconciliationOfAssetsFromSegmentToConsolidatedTextBlock",
+        "attributes": {
+          "order": "4",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_7b51ce74-bc02-41fd-9b6b-8070675bf9b9",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_ReconciliationOfAssetsFromSegmentToConsolidatedTextBlock_2fedec24-3a95-4c9d-a747-a1c5ab0612db",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationTables",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:LongLivedAssetsByGeographicAreasTableTextBlock",
+        "attributes": {
+          "order": "5",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_7b51ce74-bc02-41fd-9b6b-8070675bf9b9",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_LongLivedAssetsByGeographicAreasTableTextBlock_f56d1d31-13e0-43ad-a3dd-89707bbcf028",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationTables",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:ReconciliationOfOtherSignificantReconcilingItemsFromSegmentsToConsolidatedTextBlock",
+        "attributes": {
+          "order": "6",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_7b51ce74-bc02-41fd-9b6b-8070675bf9b9",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_ReconciliationOfOtherSignificantReconcilingItemsFromSegmentsToConsolidatedTextBlock_24674bbf-848c-42dc-b374-65eb09f5c6c6",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationAdditionalInformationDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:NumberOfOperatingSegments",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_300a2a17-2622-4f9d-a1de-e13381bcb0b8",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_NumberOfOperatingSegments_df0b3e09-f22f-4c88-94b9-8b03911a16da",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/verboseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationAdditionalInformationDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:ScheduleOfRevenuesFromExternalCustomersAndLongLivedAssetsTable",
+        "attributes": {
+          "order": "2",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_300a2a17-2622-4f9d-a1de-e13381bcb0b8",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_ScheduleOfRevenuesFromExternalCustomersAndLongLivedAssetsTable_1fdccf79-b0ee-480f-8d38-da0faa7bc402",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationAdditionalInformationDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:ScheduleOfRevenuesFromExternalCustomersAndLongLivedAssetsTable",
+        "to": "srt_StatementGeographicalAxis",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_ScheduleOfRevenuesFromExternalCustomersAndLongLivedAssetsTable_1fdccf79-b0ee-480f-8d38-da0faa7bc402",
+          "{http://www.w3.org/1999/xlink}to": "loc_srt_StatementGeographicalAxis_353c8899-4f97-479e-a5e6-b04be1443dd3",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationAdditionalInformationDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:ScheduleOfRevenuesFromExternalCustomersAndLongLivedAssetsTable",
+        "to": "us-gaap:SegmentReportingInformationLineItems",
+        "attributes": {
+          "order": "2",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_ScheduleOfRevenuesFromExternalCustomersAndLongLivedAssetsTable_1fdccf79-b0ee-480f-8d38-da0faa7bc402",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_SegmentReportingInformationLineItems_ba6ff789-809a-4a75-879b-6a4a0c9608b4",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationReportableSegmentsandReconciliationtoConsolidatedNetIncomeDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTable",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_27f0f36d-22db-473d-bb7d-fcebb6e50a46",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_ScheduleOfSegmentReportingInformationBySegmentTable_e4e7e0b1-b00c-4f1a-a54a-82d0cb04cdc7",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationReportableSegmentsandReconciliationtoConsolidatedNetIncomeDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingInformationLineItems",
+        "to": "us-gaap:CostsAndExpenses",
+        "attributes": {
+          "order": "2",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingInformationLineItems_39855399-6d38-4679-a187-97d201f4cd60",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_CostsAndExpenses_8253f7c9-893c-4e98-98f3-4d1ad673a602",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationReportableSegmentsandReconciliationtoConsolidatedNetIncomeDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingInformationLineItems",
+        "to": "us-gaap:OperatingIncomeLoss",
+        "attributes": {
+          "order": "3",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingInformationLineItems_39855399-6d38-4679-a187-97d201f4cd60",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_OperatingIncomeLoss_d34fc70a-62b7-425f-9895-37fe52498fce",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationReportableSegmentsandReconciliationtoConsolidatedNetIncomeDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingInformationLineItems",
+        "to": "us-gaap:NetIncomeLoss",
+        "attributes": {
+          "order": "7",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingInformationLineItems_39855399-6d38-4679-a187-97d201f4cd60",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_NetIncomeLoss_182e75de-e758-46ac-a039-2d6b5be22661",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/totalLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationDisaggregationofRevenueDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:DisaggregationOfRevenueTable",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_5f66337c-a35d-49e8-b16a-6140f7825ae1",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_DisaggregationOfRevenueTable_25a04d7f-7fce-4f44-bcc1-641dcc8c1541",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationNetSalesAttributedtoCountriesRepresentingPortionofConsolidatedNetSalesDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:ReconciliationOfRevenueFromSegmentsToConsolidatedTable",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_2e2c2056-7cc7-42a2-bf90-f2ad94c666c1",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_ReconciliationOfRevenueFromSegmentsToConsolidatedTable_617127e2-c2ca-4a29-9be0-2bb462e34081",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationReconciliationofAssetsfromSegmenttoConsolidatedDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:ReconciliationOfAssetsFromSegmentToConsolidatedTable",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_4a1a8143-8fd9-49c9-8385-39666556d7a2",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_ReconciliationOfAssetsFromSegmentToConsolidatedTable_72cfcf0d-2934-4276-9a4b-922aeacc365a",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationReconciliationofPropertyandEquipmentfromSegmentstoConsolidatedDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTable",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_828780be-6b8d-48cc-8862-aab7ef9b4ab5",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_ScheduleOfSegmentReportingInformationBySegmentTable_f16622bc-85fc-485e-93c6-a71b9be87ac9",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationReconciliationofPropertyandEquipmentAdditionsfromSegmentstoConsolidatedDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTable",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_0ca27478-c5b2-485e-b887-e4ad4861f618",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_ScheduleOfSegmentReportingInformationBySegmentTable_48ecd33b-ed77-48cd-87b7-94737696029f",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      },
+      {
+        "role_uri": "http://www.amazon.com/role/SegmentInformationDepreciationandAmortizationExpensebySegmentDetails",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+        "from": "us-gaap:SegmentReportingAbstract",
+        "to": "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTable",
+        "attributes": {
+          "order": "1",
+          "{http://www.w3.org/1999/xlink}arcrole": "http://www.xbrl.org/2003/arcrole/parent-child",
+          "{http://www.w3.org/1999/xlink}from": "loc_us-gaap_SegmentReportingAbstract_5234a35d-010f-47c1-9f06-d04885bf33c1",
+          "{http://www.w3.org/1999/xlink}to": "loc_us-gaap_ScheduleOfSegmentReportingInformationBySegmentTable_3d81fac5-89a3-45cd-a234-2555823ca0b0",
+          "{http://www.w3.org/1999/xlink}type": "arc",
+          "preferredLabel": "http://www.xbrl.org/2003/role/terseLabel"
+        },
+        "linkbase_member": "amzn-20241231_pre.xml"
+      }
+    ],
+    "source_only_result": "Table 37 is the visible consolidated operations statement in the role defined as Statement - Consolidated Statements of Operations. Table 68 includes segment-dimensioned operating-income facts and the consolidated operating-income/net-income anchors. Each relevant table-68 anchor is inside SegmentReportingDisclosureTextBlock and ScheduleOfSegmentReportingInformationBySegmentTextBlock; both exact standard facts have complete continuation chains where applicable. The schema roles place the note text blocks below SegmentReportingAbstract in segment Disclosure roles."
+  },
+  "official_taxonomy_and_specification": {
+    "us_gaap_2024_schema": {
+      "url": "https://xbrl.fasb.org/us-gaap/2024/elts/us-gaap-2024.xsd",
+      "sha256": "6a5daf96dc96edf69876ac9a34a3cb076f23eec3e2899e88ae92c1cecae0d70f",
+      "bytes": 4999840,
+      "concepts": [
+        {
+          "name": "IncomeStatementAbstract",
+          "attributes": {
+            "abstract": "true",
+            "id": "us-gaap_IncomeStatementAbstract",
+            "name": "IncomeStatementAbstract",
+            "nillable": "true",
+            "substitutionGroup": "xbrli:item",
+            "type": "xbrli:stringItemType",
+            "{http://www.xbrl.org/2003/instance}periodType": "duration"
+          }
+        },
+        {
+          "name": "NetIncomeLoss",
+          "attributes": {
+            "id": "us-gaap_NetIncomeLoss",
+            "name": "NetIncomeLoss",
+            "nillable": "true",
+            "substitutionGroup": "xbrli:item",
+            "type": "xbrli:monetaryItemType",
+            "{http://www.xbrl.org/2003/instance}balance": "credit",
+            "{http://www.xbrl.org/2003/instance}periodType": "duration"
+          }
+        },
+        {
+          "name": "OperatingIncomeLoss",
+          "attributes": {
+            "id": "us-gaap_OperatingIncomeLoss",
+            "name": "OperatingIncomeLoss",
+            "nillable": "true",
+            "substitutionGroup": "xbrli:item",
+            "type": "xbrli:monetaryItemType",
+            "{http://www.xbrl.org/2003/instance}balance": "credit",
+            "{http://www.xbrl.org/2003/instance}periodType": "duration"
+          }
+        },
+        {
+          "name": "SegmentReportingDisclosureTextBlock",
+          "attributes": {
+            "id": "us-gaap_SegmentReportingDisclosureTextBlock",
+            "name": "SegmentReportingDisclosureTextBlock",
+            "nillable": "true",
+            "substitutionGroup": "xbrli:item",
+            "type": "dtr-types:textBlockItemType",
+            "{http://www.xbrl.org/2003/instance}periodType": "duration"
+          }
+        },
+        {
+          "name": "ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+          "attributes": {
+            "id": "us-gaap_ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "name": "ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+            "nillable": "true",
+            "substitutionGroup": "xbrli:item",
+            "type": "dtr-types:textBlockItemType",
+            "{http://www.xbrl.org/2003/instance}periodType": "duration"
+          }
+        },
+        {
+          "name": "SegmentReportingAbstract",
+          "attributes": {
+            "abstract": "true",
+            "id": "us-gaap_SegmentReportingAbstract",
+            "name": "SegmentReportingAbstract",
+            "nillable": "true",
+            "substitutionGroup": "xbrli:item",
+            "type": "xbrli:stringItemType",
+            "{http://www.xbrl.org/2003/instance}periodType": "duration"
+          }
+        }
+      ]
+    },
+    "us_gaap_2024_documentation": {
+      "url": "https://xbrl.fasb.org/us-gaap/2024/elts/us-gaap-doc-2024.xml",
+      "sha256": "96b321b294493af54253a45e3694e85d501857cb4029ba2529089ad9d7880872",
+      "bytes": 13810878,
+      "documentation": {
+        "NetIncomeLoss": "The portion of profit or loss for the period, net of income taxes, which is attributable to the parent.",
+        "OperatingIncomeLoss": "The net result for the period of deducting operating expenses from operating revenues.",
+        "SegmentReportingDisclosureTextBlock": "The entire disclosure for reporting segments including data and tables. Reportable segments include those that meet any of the following quantitative thresholds a) it's reported revenue, including sales to external customers and intersegment sales or transfers is 10 percent or more of the combined revenue, internal and external, of all operating segments b) the absolute amount of its reported profit or loss is 10 percent or more of the greater, in absolute amount of 1) the combined reported profit of all operating segments that did not report a loss or 2) the combined reported loss of all operating segments that did report a loss c) its assets are 10 percent or more of the combined assets of all operating segments.",
+        "ScheduleOfSegmentReportingInformationBySegmentTextBlock": "Tabular disclosure of the profit or loss and total assets for each reportable segment. An entity discloses certain information on each reportable segment if the amounts (a) are included in the measure of segment profit or loss reviewed by the chief operating decision maker or (b) are otherwise regularly provided to the chief operating decision maker, even if not included in that measure of segment profit or loss."
+      }
+    },
+    "dtr_type_schema": {
+      "url": "https://www.xbrl.org/dtr/type/2022-03-31/types.xsd",
+      "sha256": "e7eb1bef6a68845cc0dd5d370d18ceda92978dd54a6809a22286d4e6af87ca4b",
+      "bytes": 45291,
+      "type": [
+        {
+          "name": "textBlockItemType",
+          "attributes": {
+            "name": "textBlockItemType",
+            "id": "textBlockItemType"
+          },
+          "definition": "Official DTR type for mixed simple-string or XHTML content."
+        }
+      ]
+    },
+    "inline_xbrl_1_1_recommendation": {
+      "url": "https://www.xbrl.org/Specification/inlinexbrl-part1/rec-2013-11-18/inlinexbrl-part1-rec-2013-11-18.html",
+      "sha256": "b6953fb3ea2fdf854228aac5221520d9d6b75fa0fc7b278f0d2b138abfea9d98",
+      "bytes": 223034,
+      "relevant_rule": "An ix:continuation element continues the logical content of an ix:nonNumeric or ix:footnote fact. It is not an independent fact."
+    },
+    "annual_type_edition_audit": {
+      "path": "issue-632-taxonomy-editions.json",
+      "sha256": "e85c332a8ffc3a15f47093e49cc946ce97bf29151160c6d433c59c6348f9401a",
+      "checked_us_gaap_years": [
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "standard_dtr_text_block_type_namespaces": [
+        "http://www.xbrl.org/dtr/type/2020-01-21",
+        "http://www.xbrl.org/dtr/type/2022-03-31",
+        "http://www.xbrl.org/dtr/type/2024-01-31",
+        "http://www.xbrl.org/dtr/type/non-numeric"
+      ],
+      "conclusion": "Both standard segment-reporting text-block elements are declared as textBlockItemType in every reviewed annual US GAAP schema. Each exact imported official DTR schema declares textBlockItemType. The selector checks this finite standard namespace set; a custom or unreviewed type namespace retains candidate ambiguity."
+    }
+  },
+  "selection_rule_supported_by_these_sources": "An occurrence may be excluded as a segment-note continuation candidate only when the parser binds it to every compatible logical text-block owner; each owner is one of the two exact standard US GAAP segment disclosure concepts, has the official DTR textBlockItemType, a complete source-continuation chain, an effective filed presentation edge from SegmentReportingAbstract in a role defined as Disclosure, and the same issuer, context, unsegmented dimensions, and annual period as the anchor. The remaining candidate still must pass the existing positive primary statement role, presentation descendants, visible complete table, namespace, issuer, USD, precision, period, and uniqueness rules. Any unknown, unsupported, unbound, incomplete, hidden, or conflicting owner remains a candidate or refusal. The rule does not infer purpose from values, QName alone, table order, table index, or absence of an owner.",
+  "limits": [
+    "Netflix FY2024 is previously seen and counts as one issuer-year in the #625 fixed cohort, not a holdout.",
+    "The preinspection search covered current committed repository docs, Fundamental source/tests, and project skills. It does not prove that Amazon was unseen in private transcripts.",
+    "Amazon provides one independently inspected issuer-year source-shape control. This does not estimate market frequency, selector success rate, accounting coverage, publication rate, or future accuracy.",
+    "The SEC index endpoint returned HTTP 403 for the preregistered Amazon request; the exact status is retained. Filing HTML and accession-matched XBRL archive requests returned HTTP 200.",
+    "This source oracle establishes table purpose only. Netflix revenue proof remains outside this issue and must retain the existing refusal."
+  ],
+  "reproduction": {
+    "script": "fundamental-service/scripts/inspect_primary_statement_source.py",
+    "script_sha256": "baa1162e16304ff4787327e6427b23ce409bfb713cf636ab298521c0f005380b",
+    "method": "Python standard-library XML and ZIP inspection only; no production selector, accounting, or release helpers. Exact source and archive hashes are enforced by the recorded runs.",
+    "full_report_outputs": {
+      "netflix": {
+        "path": "netflix-full-source-inventory.json",
+        "sha256": "fa2a48cef9bb7e0cce3d3dbd4844b51de9d866addbf8187f53bc2f3724d5fa4a",
+        "counts": {
+          "physical_tables": 82,
+          "inline_numeric_occurrences": 1213,
+          "contexts": 312,
+          "logical_textblock_facts": 197,
+          "continuation_elements": 56,
+          "all_linkbase_relationships": 2192,
+          "role_types": 77,
+          "candidate_anchor_occurrences": 13,
+          "tables_with_current_period_anchors": 7,
+          "tables_with_both_anchor_concepts": 2,
+          "continuation_chain_errors": 0
+        },
+        "candidate_table_indices": [
+          32,
+          33,
+          34,
+          36,
+          41,
+          67,
+          75
+        ]
+      },
+      "amazon": {
+        "path": "amazon-full-source-inventory.json",
+        "sha256": "66d2862627920f8161819418367ccd5e726c5d8f5695a8c0bb7cd82416815f40",
+        "counts": {
+          "physical_tables": 91,
+          "inline_numeric_occurrences": 1261,
+          "contexts": 357,
+          "logical_textblock_facts": 238,
+          "continuation_elements": 121,
+          "all_linkbase_relationships": 2874,
+          "role_types": 91,
+          "candidate_anchor_occurrences": 12,
+          "tables_with_current_period_anchors": 5,
+          "tables_with_both_anchor_concepts": 2,
+          "continuation_chain_errors": 0
+        },
+        "candidate_table_indices": [
+          36,
+          37,
+          38,
+          40,
+          68
+        ]
+      }
+    }
+  }
+}

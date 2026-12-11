@@ -95,8 +95,9 @@ AutomaticMappingPolicyVersion = Literal[
     "source-bound-us-gaap-v50",
     "source-bound-us-gaap-v51",
     "source-bound-us-gaap-v52",
+    "source-bound-us-gaap-v53",
 ]
-AUTOMATIC_MAPPING_POLICY: AutomaticMappingPolicyVersion = "source-bound-us-gaap-v52"
+AUTOMATIC_MAPPING_POLICY: AutomaticMappingPolicyVersion = "source-bound-us-gaap-v53"
 _GAAP_NAMESPACE = re.compile(
     r"http://(?:fasb\.org|xbrl\.us)/us-gaap/\d{4}(?:-\d{2}-\d{2})?"
 )

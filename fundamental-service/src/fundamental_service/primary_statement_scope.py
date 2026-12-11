@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date
@@ -44,6 +45,21 @@ _CALCULATION = frozenset(
         "https://xbrl.org/2023/arcrole/summation-item",
     }
 )
+_SEGMENT_REPORTING = "us-gaap:SegmentReportingAbstract"
+_SEGMENT_TEXT_BLOCKS = frozenset(
+    {
+        "us-gaap:SegmentReportingDisclosureTextBlock",
+        "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+    }
+)
+_STANDARD_TEXT_BLOCK_TYPES = frozenset(
+    {
+        "http://www.xbrl.org/dtr/type/non-numeric",
+        "http://www.xbrl.org/dtr/type/2020-01-21",
+        "http://www.xbrl.org/dtr/type/2022-03-31",
+        "http://www.xbrl.org/dtr/type/2024-01-31",
+    }
+)
 _GAAP = re.compile(r"http://(?:fasb\.org|xbrl\.us)/us-gaap/20[0-9]{2}(?:-01-31)?")
 _STATEMENTS = {
     "income_statement": (
@@ -75,6 +91,20 @@ _CASH_BOUNDARIES = frozenset(
 )
 
 
+class PrimaryPurposeExclusionV1(ReleaseModel):
+    fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    owner_fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    purpose: Literal["segment-disclosure-table"]
+    role_uri: str = Field(min_length=1)
+    document_name: str = Field(min_length=1)
+    document_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    table_path: str = Field(min_length=1)
+    occurrence_path: str = Field(min_length=1)
+    owner_document_name: str = Field(min_length=1)
+    owner_document_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    owner_occurrence_path: str = Field(min_length=1)
+
+
 class PrimaryRowDecisionV1(ReleaseModel):
     row_id: str
     category: Literal[
@@ -91,15 +121,17 @@ class PrimaryRowDecisionV1(ReleaseModel):
 
 
 class PrimaryStatementScopeDecisionV1(ReleaseModel):
-    selection_policy: Literal["source-structural-primary-rows-v1"] = (
-        "source-structural-primary-rows-v1"
-    )
+    selection_policy: Literal[
+        "source-structural-primary-rows-v1",
+        "source-structural-primary-rows-v2",
+    ] = "source-structural-primary-rows-v2"
     raw_content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     parser_input_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     structure_digest: str | None
     annual_periods: tuple[tuple[date, date], ...]
     us_gaap_namespace: str | None
     rows: tuple[PrimaryRowDecisionV1, ...]
+    purpose_exclusions: tuple[PrimaryPurposeExclusionV1, ...] = ()
     cash_evidence: tuple[StatementCashEvidence, ...] = Field(
         default=(), exclude_if=lambda value: not value
     )
@@ -126,6 +158,183 @@ def _descendants(
         found.add(parent)
         pending.extend(children.get(parent, ()))
     return {concept for uri, concept in found if uri == namespace}
+
+
+def _segment_disclosure_roles(
+    structure: XbrlStatementStructureV1, namespace: str
+) -> frozenset[str]:
+    roles = {item.role_uri: item for item in structure.roles}
+    eligible: set[str] = set()
+    for edge in structure.relationships:
+        role = roles.get(edge.role_uri)
+        if (
+            edge.arcrole != _PRESENTATION
+            or edge.from_namespace != namespace
+            or edge.from_concept != _SEGMENT_REPORTING
+            or edge.to_concept not in _SEGMENT_TEXT_BLOCKS
+            or role is None
+            or not any(
+                "disclosure" in definition.lower() for definition in role.definitions
+            )
+        ):
+            continue
+        concept = next(
+            (
+                item
+                for item in structure.concepts
+                if item.namespace == edge.to_namespace
+                and item.concept == edge.to_concept
+            ),
+            None,
+        )
+        if (
+            concept is None
+            or concept.type_namespace not in _STANDARD_TEXT_BLOCK_TYPES
+            or concept.type_local_name != "textBlockItemType"
+        ):
+            continue
+        eligible.add(edge.role_uri)
+    return frozenset(eligible)
+
+
+def _segment_note_owners(
+    structure: XbrlStatementStructureV1,
+    original: OriginalIssuerEvidenceV1,
+    namespace: str,
+    current_period: tuple[date, date],
+    facts: dict[str, ParsedXbrlFactV1],
+) -> tuple[PrimaryPurposeExclusionV1, ...]:
+    root, anchors = _STATEMENTS["income_statement"]
+    roles = _segment_disclosure_roles(structure, namespace)
+    if not roles:
+        return ()
+    presentations: dict[str, set[str]] = {}
+    for edge in structure.relationships:
+        if (
+            edge.arcrole == _PRESENTATION
+            and edge.to_namespace == namespace
+            and edge.to_concept in _SEGMENT_TEXT_BLOCKS
+        ):
+            presentations.setdefault(edge.to_concept, set()).add(edge.role_uri)
+    owner_roles = {
+        concept: role_set
+        for concept, role_set in presentations.items()
+        if role_set and role_set <= roles
+    }
+    owner_facts = {
+        (
+            item.document_name,
+            item.document_hash,
+            item.element_path,
+            item.fact_digest,
+        ): facts[item.fact_digest]
+        for item in structure.occurrences
+        if item.concept in _SEGMENT_TEXT_BLOCKS
+    }
+    owner_locations = {
+        (item.document_name, item.document_hash, item.element_path): item
+        for item in structure.occurrences
+        if item.concept in _SEGMENT_TEXT_BLOCKS
+    }
+    candidates: dict[tuple[str, str, str], list[XbrlFactOccurrenceV1]] = {}
+    for occurrence in structure.occurrences:
+        source_fact = facts[occurrence.fact_digest]
+        if (
+            source_fact.concept not in anchors
+            or occurrence.table_path is None
+            or (source_fact.period_start, source_fact.period_end) != current_period
+            or primary_monetary_fact_issue(source_fact, original, namespace) is not None
+        ):
+            continue
+        candidates.setdefault(
+            (
+                occurrence.document_name,
+                occurrence.document_hash,
+                occurrence.table_path,
+            ),
+            [],
+        ).append(occurrence)
+
+    exclusions: dict[tuple[str, str, str], tuple[PrimaryPurposeExclusionV1, ...]] = {}
+    for (document, document_hash, table_path), occurrences in candidates.items():
+        if {facts[item.fact_digest].concept for item in occurrences} != anchors:
+            continue
+        table_evidence: dict[
+            tuple[str, str, str], tuple[PrimaryPurposeExclusionV1, ...]
+        ] = {}
+        for occurrence in occurrences:
+            assert occurrence.table_path is not None
+            source_fact = facts[occurrence.fact_digest]
+            owners = occurrence.logical_text_block_owners
+            if occurrence.hidden or not owners:
+                table_evidence = {}
+                break
+            evidence: list[PrimaryPurposeExclusionV1] = []
+            for owner in owners:
+                owner_fact = owner_facts.get(
+                    (
+                        owner.document_name,
+                        owner.document_hash,
+                        owner.element_path,
+                        owner.fact_digest,
+                    )
+                )
+                owner_location = owner_locations.get(
+                    (owner.document_name, owner.document_hash, owner.element_path)
+                )
+                compatible_roles = owner_roles.get(owner.concept)
+                if (
+                    owner_fact is None
+                    or owner_location is None
+                    or owner_location.hidden
+                    or not compatible_roles
+                    or owner.namespace != namespace
+                    or owner.type_namespace not in _STANDARD_TEXT_BLOCK_TYPES
+                    or owner.type_local_name != "textBlockItemType"
+                    or not owner.continuation_complete
+                    or owner.context_id != source_fact.context_id
+                    or owner_fact.concept != owner.concept
+                    or owner_fact.namespace_uri != owner.namespace
+                    or owner_fact.context_id != owner.context_id
+                    or owner_fact.unit is not None
+                    or owner_fact.is_numeric
+                    or owner_fact.dimensions
+                    or owner_fact.period_start != current_period[0]
+                    or owner_fact.period_end != current_period[1]
+                    or owner_fact.entity_scheme != source_fact.entity_scheme
+                    or owner_fact.entity_identifier != source_fact.entity_identifier
+                ):
+                    evidence = []
+                    break
+                evidence.extend(
+                    PrimaryPurposeExclusionV1(
+                        fact_digest=occurrence.fact_digest,
+                        owner_fact_digest=owner.fact_digest,
+                        purpose="segment-disclosure-table",
+                        role_uri=role_uri,
+                        document_name=occurrence.document_name,
+                        document_hash=occurrence.document_hash,
+                        table_path=occurrence.table_path,
+                        occurrence_path=occurrence.element_path,
+                        owner_document_name=owner.document_name,
+                        owner_document_hash=owner.document_hash,
+                        owner_occurrence_path=owner.element_path,
+                    )
+                    for role_uri in sorted(compatible_roles)
+                )
+            if not evidence:
+                table_evidence = {}
+                break
+            table_evidence[
+                (
+                    occurrence.document_name,
+                    occurrence.document_hash,
+                    occurrence.element_path,
+                )
+            ] = tuple(evidence)
+        if len(table_evidence) == len(occurrences):
+            exclusions.update(table_evidence)
+    return tuple(proof for key in sorted(exclusions) for proof in exclusions[key])
 
 
 def primary_monetary_fact_issue(
@@ -165,9 +374,18 @@ def primary_statement_table(
     namespace: str,
     statement: str,
     current_period: tuple[date, date],
+    purpose_exclusions: tuple[PrimaryPurposeExclusionV1, ...] = (),
 ) -> tuple[str, str, str, set[str]] | None:
     root, anchors = _STATEMENTS[statement]
     choices: dict[tuple[str, str, str], set[str]] = {}
+    excluded_note_occurrences = (
+        {
+            (item.document_name, item.document_hash, item.occurrence_path)
+            for item in purpose_exclusions
+        }
+        if statement == "income_statement"
+        else set()
+    )
     for role in structure.roles:
         definitions = " ".join(role.definitions).lower()
         if (
@@ -192,6 +410,12 @@ def primary_statement_table(
                 occurrence.hidden
                 or occurrence.table_path is None
                 or fact.concept not in anchors
+                or (
+                    occurrence.document_name,
+                    occurrence.document_hash,
+                    occurrence.element_path,
+                )
+                in excluded_note_occurrences
             ):
                 continue
             if primary_monetary_fact_issue(fact, original, namespace) is not None:
@@ -828,8 +1052,8 @@ def select_primary_statement_scope(
         or current_period is None
         or original.source.parser_input_hash != original.report.source_content_hash
         or structure.parser_input_hash != original.source.parser_input_hash
-        or {occurrence.fact_digest for occurrence in structure.occurrences}
-        != set(facts)
+        or Counter(occurrence.fact_digest for occurrence in structure.occurrences)
+        != Counter(sha256_digest(fact) for fact in original.report.facts)
         or any(
             (
                 edge.from_concept.startswith("us-gaap:")
@@ -843,15 +1067,25 @@ def select_primary_statement_scope(
         )
     )
     table_choices: dict[str, tuple[str, str, str, set[str]] | None] = {}
+    purpose_exclusions: tuple[PrimaryPurposeExclusionV1, ...] = ()
     if not invalid:
         assert (
             structure is not None
             and namespace is not None
             and current_period is not None
         )
+        purpose_exclusions = _segment_note_owners(
+            structure, original, namespace, current_period, facts
+        )
         table_choices = {
             statement: primary_statement_table(
-                structure, facts, original, namespace, statement, current_period
+                structure,
+                facts,
+                original,
+                namespace,
+                statement,
+                current_period,
+                purpose_exclusions,
             )
             for statement in _STATEMENTS
         }
@@ -1057,4 +1291,5 @@ def select_primary_statement_scope(
         us_gaap_namespace=namespace,
         annual_periods=annual_periods,
         rows=tuple(rows),
+        purpose_exclusions=purpose_exclusions,
     )

@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from fundamental_service.original_issuer import evaluate_original_issuer
 from fundamental_service.registered_statement_rows import (
+    primary_statement_scope_evidence,
     select_primary_statement_observations,
 )
 from fundamental_service.serialization import sha256_digest
@@ -17,6 +18,8 @@ from fundamental_service.xbrl_statement_structure import (
     XbrlStatementCellV1,
     XbrlStatementRowV1,
     XbrlStatementSurfaceV1,
+    XbrlContinuationFragmentV1,
+    XbrlTextBlockOwnerV1,
 )
 from test_automatic_mapping import case
 from test_automatic_mapping import evaluate
@@ -39,6 +42,7 @@ def structured_original(
     revenue = next(f for f in original.report.facts if f.concept == REVENUE).model_copy(
         update={"namespace_uri": "http://fasb.org/us-gaap/2024"}
     )
+
     amounts = {
         REVENUE: "140",
         "us-gaap:CostOfRevenue": "20",
@@ -210,6 +214,210 @@ def structured_original(
     )
 
 
+def segment_note_candidate(
+    tmp_path,
+    *,
+    type_supported=True,
+    type_namespace=None,
+    chain_complete=True,
+    disclosure_role=True,
+    unowned_occurrence=False,
+    unowned_concept=None,
+    conflicting_unowned=False,
+):
+    from fundamental_service.arelle_parser import ParsedXbrlFactV1
+
+    original = structured_original(tmp_path)
+    report = original.report
+    structure = report.statement_structure
+    namespace = "http://fasb.org/us-gaap/2024"
+    role_uri = "https://example.org/role/SegmentDisclosure"
+    segment_concept = "us-gaap:SegmentReportingAbstract"
+    text_block = "us-gaap:ScheduleOfSegmentReportingInformationBySegmentTextBlock"
+    anchor_concepts = {
+        "us-gaap:OperatingIncomeLoss",
+        "us-gaap:NetIncomeLoss",
+    }
+    current_period_end = next(
+        fact.period_end for fact in report.facts if fact.concept == REVENUE
+    )
+    anchor_facts = {
+        sha256_digest(fact): fact
+        for fact in report.facts
+        if fact.concept in anchor_concepts and fact.period_end == current_period_end
+    }
+    assert len(anchor_facts) == 2
+    prototype = next(iter(anchor_facts.values()))
+    owner_fact = ParsedXbrlFactV1.model_validate(
+        prototype.model_dump()
+        | {
+            "concept": text_block,
+            "value": "",
+            "unit": None,
+            "decimals": None,
+            "namespace_uri": namespace,
+            "is_numeric": False,
+        }
+    )
+    owner_digest = sha256_digest(owner_fact)
+    owner = XbrlTextBlockOwnerV1(
+        fact_digest=owner_digest,
+        concept=text_block,
+        namespace=namespace,
+        context_id=owner_fact.context_id,
+        document_name="issuer.htm",
+        document_hash=original.source.parser_input_hash,
+        element_path="/html/body/ix:nonNumeric",
+        type_namespace=(
+            type_namespace
+            or (
+                "http://www.xbrl.org/dtr/type/2022-03-31"
+                if type_supported
+                else "https://example.org/types"
+            )
+        ),
+        type_local_name="textBlockItemType",
+        continuation_start_id="segment-note-continuation-1",
+        continuation_fragments=(
+            XbrlContinuationFragmentV1(
+                document_name="issuer.htm",
+                document_hash=original.source.parser_input_hash,
+                element_path="/html/body/ix:continuation",
+                element_id="segment-note-continuation-1",
+                continued_at=None,
+            ),
+        ),
+        continuation_complete=chain_complete,
+    )
+    note_occurrences = tuple(
+        occurrence.model_copy(
+            update={
+                "element_path": occurrence.element_path.replace(
+                    "/html/body/table[1]", "/html/body/ix:nonNumeric/table[2]"
+                ),
+                "table_path": "/html/body/table[2]",
+                "table_index": 1,
+                "row_path": occurrence.row_path.replace(
+                    "/html/body/table[1]", "/html/body/ix:nonNumeric/table[2]"
+                ),
+                "logical_text_block_owners": (owner,),
+            }
+        )
+        for occurrence in structure.occurrences
+        if occurrence.fact_digest in anchor_facts and occurrence.table_path is not None
+    )
+    unowned_digests = {
+        digest
+        for digest, fact in anchor_facts.items()
+        if unowned_occurrence
+        and (unowned_concept is None or fact.concept == unowned_concept)
+    }
+    extra_facts = {
+        digest: (
+            fact.model_copy(update={"value": str(Decimal(fact.value) + 1)})
+            if conflicting_unowned
+            else fact.model_copy()
+        )
+        for digest, fact in anchor_facts.items()
+        if digest in unowned_digests
+    }
+    unowned_occurrences = tuple(
+        occurrence.model_copy(
+            update={
+                "element_path": occurrence.element_path + "/unowned-duplicate",
+                "fact_digest": sha256_digest(extra_facts[occurrence.fact_digest]),
+                "logical_text_block_owners": (),
+            }
+        )
+        for occurrence in note_occurrences
+        if occurrence.fact_digest in unowned_digests
+    )
+    owner_occurrence = XbrlFactOccurrenceV1(
+        fact_digest=owner_digest,
+        concept=text_block,
+        context_id=owner_fact.context_id,
+        document_name="issuer.htm",
+        document_hash=original.source.parser_input_hash,
+        element_path="/html/body/ix:nonNumeric",
+        element_id="segment-note-text-block",
+        table_path=None,
+        row_path=None,
+        table_index=None,
+        row_index=None,
+        row_text="Segment reporting table",
+        hidden=False,
+    )
+    note_role_definition = (
+        "Disclosure - Segment reporting tables"
+        if disclosure_role
+        else "Statement - Segment reporting tables"
+    )
+    changed_structure = structure.model_copy(
+        update={
+            "roles": (
+                *structure.roles,
+                XbrlStatementRoleV1(
+                    role_uri=role_uri, definitions=(note_role_definition,)
+                ),
+            ),
+            "concepts": (
+                *structure.concepts,
+                XbrlStatementConceptV1(
+                    concept=text_block,
+                    namespace=namespace,
+                    local_name=text_block.rsplit(":", 1)[1],
+                    period_type="duration",
+                    balance=None,
+                    is_abstract=False,
+                    is_monetary=False,
+                    type_qname="dtr-types:textBlockItemType",
+                    type_namespace=owner.type_namespace,
+                    type_local_name=owner.type_local_name,
+                ),
+            ),
+            "relationships": (
+                *structure.relationships,
+                XbrlStatementRelationshipV1(
+                    arcrole=PRESENTATION,
+                    role_uri=role_uri,
+                    from_concept=segment_concept,
+                    from_namespace=namespace,
+                    to_concept=text_block,
+                    to_namespace=namespace,
+                    order=Decimal(1),
+                    weight=None,
+                    preferred_label=None,
+                    target_role=None,
+                    document_name="issuer_pre.xml",
+                    document_hash="b" * 64,
+                ),
+            ),
+            "occurrences": (
+                *structure.occurrences,
+                *note_occurrences,
+                *unowned_occurrences,
+                owner_occurrence,
+            ),
+        }
+    )
+    changed_report = report.model_copy(
+        update={
+            "facts": (
+                *report.facts,
+                *tuple(fact.model_copy() for fact in anchor_facts.values()),
+                *tuple(extra_facts.values()),
+                owner_fact,
+            ),
+            "statement_structure": changed_structure,
+        }
+    )
+    return evaluate_original_issuer(
+        changed_report,
+        source=original.source,
+        decision_at=original.decision_at,
+    )
+
+
 def test_unregistered_original_selects_total_revenue_with_combined_primary_evidence(
     tmp_path,
 ):
@@ -217,6 +425,98 @@ def test_unregistered_original_selects_total_revenue_with_combined_primary_evide
     result = select_primary_statement_observations(original, "revenue", structural=True)
     assert [f.value for f in result.selected] == ["140"], result.reason_codes
     assert not result.reason_codes
+
+
+def test_supported_segment_text_block_ownership_excludes_note_table_by_source_proof(
+    tmp_path,
+):
+    original = segment_note_candidate(tmp_path)
+    decision = select_primary_statement_scope(original)
+    income = decision.row("operating_income")
+    assert income.category == "selected"
+    assert income.table_index == 0
+    assert len(decision.purpose_exclusions) == 2
+    assert {item.table_path for item in decision.purpose_exclusions} == {
+        "/html/body/table[2]"
+    }
+    assert {item.purpose for item in decision.purpose_exclusions} == {
+        "segment-disclosure-table"
+    }
+    evidence = primary_statement_scope_evidence(
+        original, "operating_income", structural=True
+    )
+    assert evidence is not None
+    assert evidence.selection_policy == "source-structural-primary-rows-v2"
+    assert evidence.purpose_exclusions == decision.purpose_exclusions
+    assert len(original.report.statement_structure.occurrences) > len(
+        {item.fact_digest for item in original.report.statement_structure.occurrences}
+    )
+
+
+@pytest.mark.parametrize(
+    ("type_supported", "chain_complete", "disclosure_role"),
+    ((False, True, True), (True, False, True), (True, True, False)),
+)
+def test_segment_text_block_requires_type_complete_chain_and_disclosure_role(
+    tmp_path, type_supported, chain_complete, disclosure_role
+):
+    original = segment_note_candidate(
+        tmp_path,
+        type_supported=type_supported,
+        chain_complete=chain_complete,
+        disclosure_role=disclosure_role,
+    )
+    decision = select_primary_statement_scope(original)
+    assert decision.row("operating_income").category == "unsupported"
+    assert decision.row("operating_income").reason_codes == (
+        "MAPPING_PRIMARY_STATEMENT_UNPROVEN",
+    )
+    assert decision.purpose_exclusions == ()
+
+
+@pytest.mark.parametrize(
+    "type_namespace",
+    (
+        "http://www.xbrl.org/dtr/type/non-numeric",
+        "http://www.xbrl.org/dtr/type/2020-01-21",
+        "http://www.xbrl.org/dtr/type/2022-03-31",
+        "http://www.xbrl.org/dtr/type/2024-01-31",
+    ),
+)
+def test_official_text_block_type_editions_keep_the_same_typed_rule(
+    tmp_path, type_namespace
+):
+    original = segment_note_candidate(tmp_path, type_namespace=type_namespace)
+    decision = select_primary_statement_scope(original)
+    assert decision.row("operating_income").category == "selected"
+    assert len(decision.purpose_exclusions) == 2
+
+
+def test_unowned_duplicate_occurrence_in_note_table_keeps_ambiguity(tmp_path):
+    original = segment_note_candidate(tmp_path, unowned_occurrence=True)
+    decision = select_primary_statement_scope(original)
+    assert decision.row("operating_income").category == "unsupported"
+    assert decision.purpose_exclusions == ()
+
+
+def test_partially_owned_anchor_occurrences_keep_note_table_candidate(tmp_path):
+    original = segment_note_candidate(
+        tmp_path,
+        unowned_occurrence=True,
+        unowned_concept="us-gaap:NetIncomeLoss",
+    )
+    decision = select_primary_statement_scope(original)
+    assert decision.row("operating_income").category == "unsupported"
+    assert decision.purpose_exclusions == ()
+
+
+def test_conflicting_unowned_note_occurrences_keep_ambiguity(tmp_path):
+    original = segment_note_candidate(
+        tmp_path, unowned_occurrence=True, conflicting_unowned=True
+    )
+    decision = select_primary_statement_scope(original)
+    assert decision.row("operating_income").category == "unsupported"
+    assert decision.purpose_exclusions == ()
 
 
 def test_partial_contract_revenue_refuses_even_when_other_revenue_is_zero(tmp_path):
@@ -505,7 +805,7 @@ def test_explicit_structural_annual_batch_cannot_fall_back_when_structure_is_mis
     request, store, roots = statement_batch_case(tmp_path)
     assert request.original.report.statement_structure is None
     request = request.model_copy(
-        update={"primary_selection_policy": "source-structural-primary-rows-v1"}
+        update={"primary_selection_policy": "source-structural-primary-rows-v2"}
     )
     receipt = run_batch(request, store, roots)
     from fundamental_service.automatic_mapping_batch import (

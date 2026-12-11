@@ -25,7 +25,7 @@ structural source membership alone cannot approve a mapping.
 
 ## Logical cash statement evidence
 
-Annual profile v4 uses automatic policy `source-bound-us-gaap-v52` and permits
+Annual profile v4 uses automatic policy `source-bound-us-gaap-v53` and permits
 `source-primary-cash-relations-v2` evidence. The primary and cash owners prove
 physical members with a complete ordered presentation-leaf partition. Every
 member retains its own header witnesses, annual amount column, rows, and exact
@@ -1123,6 +1123,27 @@ unconsolidated roles refuse, as do notes, details and parentheticals. Missing
 dimensions alone does not establish a complete primary statement. Revenue
 completeness uses the same gross-profit and operating-income relationships for
 both the 2003 and Calculation 1.1 summation-item arcroles.
+
+Structural selection policy `source-structural-primary-rows-v2` also records the
+logical Inline XBRL text-block owners of each fact occurrence. Each owner binds
+its exact parser occurrence, concept, expanded namespace, type, context,
+document hash and continuation fragments. The parser marks an incomplete or
+cyclic continuation chain as incomplete.
+
+The income selector excludes a duplicate anchor occurrence only when every
+text-block owner is one of the two standard US GAAP segment disclosure concepts,
+uses the official DTR `textBlockItemType`, and appears under `SegmentReportingAbstract`
+in a filed role whose definition says `Disclosure`. Every owner must also share
+the anchor's issuer, unsegmented context and current annual period. The exclusion
+record binds the exact owner and anchor source locations. Matching QName, amount,
+table order or missing owner evidence cannot establish note purpose. A custom,
+incomplete, conflicting or otherwise unclassified owner remains a candidate, so
+multiple primary tables continue to refuse.
+
+The rule changes table-purpose selection only. It does not establish revenue
+completeness or expand the admitted revenue calculation networks. The issue
+acceptance record documents the Netflix FY2024 selection and the later revenue
+refusal separately.
 
 Automatic policy `source-bound-us-gaap-v49` also supports the direct
 `OperatingIncomeLoss = Revenues - CostsAndExpenses` representation. The same

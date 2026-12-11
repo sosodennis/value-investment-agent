@@ -16,6 +16,7 @@ import sysconfig
 import tempfile
 import threading
 import time
+from collections import Counter
 from collections.abc import Iterable
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
@@ -562,12 +563,28 @@ class ArelleParseReportV1(BaseModel):
         structure = self.statement_structure
         if structure is not None and (
             structure.parser_input_hash != self.source_content_hash
-            or {item.fact_digest for item in structure.occurrences}
-            != {sha256_digest(fact) for fact in self.facts}
+            or Counter(item.fact_digest for item in structure.occurrences)
+            != Counter(sha256_digest(fact) for fact in self.facts)
         ):
             raise ValueError(
                 "statement structure must bind the exact parser input and every observation"
             )
+        if structure is not None:
+            facts = {sha256_digest(fact): fact for fact in self.facts}
+            for occurrence in structure.occurrences:
+                for owner in occurrence.logical_text_block_owners:
+                    fact = facts.get(owner.fact_digest)
+                    if (
+                        fact is None
+                        or fact.concept != owner.concept
+                        or fact.namespace_uri != owner.namespace
+                        or fact.context_id != owner.context_id
+                        or fact.unit is not None
+                        or fact.is_numeric
+                    ):
+                        raise ValueError(
+                            "text-block owner identity must match its parsed source fact"
+                        )
         return self
 
     @model_validator(mode="after")

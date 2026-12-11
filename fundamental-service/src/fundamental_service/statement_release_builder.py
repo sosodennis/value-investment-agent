@@ -217,7 +217,7 @@ def build_statement_release(
         if (
             (
                 batch_input.primary_selection_policy
-                == "source-structural-primary-rows-v1"
+                == "source-structural-primary-rows-v2"
             )
             != structural_selection
             or batch.statement_profile != profile
