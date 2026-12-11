@@ -13,7 +13,7 @@ from arelle import XbrlConst
 from arelle.ModelDtsObject import ModelConcept
 from arelle.ModelObject import ModelObject
 from arelle.ModelXbrl import ModelXbrl
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .serialization import sha256_digest
 
@@ -51,6 +51,67 @@ class XbrlStatementConceptV1(StructureModel):
     is_abstract: bool
     is_monetary: bool
     type_qname: str | None
+    type_namespace: str | None = None
+    type_local_name: str | None = None
+
+
+class XbrlContinuationFragmentV1(StructureModel):
+    document_name: str
+    document_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    element_path: str
+    element_id: str
+    continued_at: str | None
+
+
+class XbrlTextBlockOwnerV1(StructureModel):
+    """Source ownership for facts nested in an Inline XBRL text block."""
+
+    fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    concept: str
+    namespace: str
+    context_id: str
+    document_name: str
+    document_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    element_path: str
+    type_namespace: str | None = None
+    type_local_name: str | None = None
+    continuation_start_id: str | None = None
+    continuation_fragments: tuple[XbrlContinuationFragmentV1, ...] = ()
+    continuation_complete: bool
+
+    @model_validator(mode="after")
+    def continuation_chain_is_ordered(self) -> "XbrlTextBlockOwnerV1":
+        locations = tuple(
+            (item.document_name, item.element_path)
+            for item in self.continuation_fragments
+        )
+        ids = tuple(item.element_id for item in self.continuation_fragments)
+        if len(locations) != len(set(locations)) or len(ids) != len(set(ids)):
+            raise ValueError("continuation fragments must be distinct")
+        if self.continuation_complete:
+            if (self.continuation_start_id is None) != (not ids):
+                raise ValueError(
+                    "complete continuation fragments differ from their start"
+                )
+            if self.continuation_start_id is not None and (
+                not ids or ids[0] != self.continuation_start_id
+            ):
+                raise ValueError("complete continuation chain starts at the wrong ID")
+            if any(
+                fragment.continued_at != following.element_id
+                for fragment, following in zip(
+                    self.continuation_fragments,
+                    self.continuation_fragments[1:],
+                    strict=False,
+                )
+            ) or (
+                self.continuation_fragments
+                and self.continuation_fragments[-1].continued_at is not None
+            ):
+                raise ValueError(
+                    "complete continuation fragments do not form one chain"
+                )
+        return self
 
 
 class XbrlFactOccurrenceV1(StructureModel):
@@ -67,6 +128,7 @@ class XbrlFactOccurrenceV1(StructureModel):
     row_index: int | None
     row_text: str
     hidden: bool
+    logical_text_block_owners: tuple[XbrlTextBlockOwnerV1, ...] = ()
 
 
 class XbrlStatementCellV1(StructureModel):
@@ -110,6 +172,65 @@ class XbrlStatementStructureV1(StructureModel):
     surface_evidence: XbrlStatementSurfaceV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+
+    @model_validator(mode="after")
+    def text_block_owners_match_source(self) -> "XbrlStatementStructureV1":
+        by_location = {
+            (item.document_name, item.element_path): item for item in self.occurrences
+        }
+        if len(by_location) != len(self.occurrences):
+            raise ValueError("source fact occurrences require distinct locations")
+        for occurrence in self.occurrences:
+            owner_digests = tuple(
+                (item.document_name, item.element_path)
+                for item in occurrence.logical_text_block_owners
+            )
+            if owner_digests != tuple(sorted(set(owner_digests))):
+                raise ValueError("text-block owners must be distinct and ordered")
+            for owner in occurrence.logical_text_block_owners:
+                source = by_location.get((owner.document_name, owner.element_path))
+                concept = next(
+                    (
+                        item
+                        for item in self.concepts
+                        if item.concept == owner.concept
+                        and item.namespace == owner.namespace
+                    ),
+                    None,
+                )
+                if (
+                    source is None
+                    or source.fact_digest != owner.fact_digest
+                    or source.concept != owner.concept
+                    or source.context_id != owner.context_id
+                    or source.document_hash != owner.document_hash
+                    or concept is None
+                    or concept.type_namespace != owner.type_namespace
+                    or concept.type_local_name != owner.type_local_name
+                ):
+                    raise ValueError(
+                        "text-block ownership must reference its source fact"
+                    )
+                nested_in_owner = (
+                    occurrence.document_name == owner.document_name
+                    and occurrence.document_hash == owner.document_hash
+                    and occurrence.element_path.startswith(
+                        owner.element_path.rstrip("/") + "/"
+                    )
+                )
+                nested_in_continuation = any(
+                    occurrence.document_name == fragment.document_name
+                    and occurrence.document_hash == fragment.document_hash
+                    and occurrence.element_path.startswith(
+                        fragment.element_path.rstrip("/") + "/"
+                    )
+                    for fragment in owner.continuation_fragments
+                )
+                if not nested_in_owner and not nested_in_continuation:
+                    raise ValueError(
+                        "text-block owner does not contain its fact occurrence"
+                    )
+        return self
 
     @property
     def digest(self) -> str:
@@ -350,6 +471,12 @@ def extract_statement_structure(
             type_qname=str(concept.typeQname)
             if concept.typeQname is not None
             else None,
+            type_namespace=str(concept.typeQname.namespaceURI)
+            if concept.typeQname is not None
+            else None,
+            type_local_name=concept.typeQname.localName
+            if concept.typeQname is not None
+            else None,
         )
 
     for arcrole in (
@@ -391,6 +518,66 @@ def extract_statement_structure(
                     document_hash=document_hash(filename),
                 )
             )
+    inline_text_block_owners: dict[int, XbrlTextBlockOwnerV1] = {}
+    continuation_owners: dict[int, set[int]] = {}
+    for fact in model.facts:
+        fact_index = fact_digests.get(getattr(fact, "objectIndex", -1))
+        concept = getattr(fact, "concept", None)
+        if (
+            fact_index is None
+            or concept is None
+            or not getattr(concept, "isTextBlock", False)
+        ):
+            continue
+        continuation_elements: list[ModelObject] = []
+        complete = True
+        seen = {id(fact)}
+        current = fact
+        while current.get("continuedAt"):
+            continuation = getattr(current, "_continuationElement", None)
+            target_id = current.get("continuedAt")
+            if (
+                continuation is None
+                or continuation.get("id") != target_id
+                or id(continuation) in seen
+                or len(continuation_elements) >= 10_000
+            ):
+                complete = False
+                break
+            seen.add(id(continuation))
+            continuation_elements.append(continuation)
+            continuation_owners.setdefault(id(continuation), set()).add(
+                fact.objectIndex
+            )
+            current = continuation
+        filename = fact.modelDocument.filepath
+        inline_text_block_owners[fact.objectIndex] = XbrlTextBlockOwnerV1(
+            fact_digest=fact_index,
+            concept=str(concept.qname),
+            namespace=str(concept.qname.namespaceURI),
+            context_id=fact.contextID,
+            document_name=Path(filename).name,
+            document_hash=document_hash(filename),
+            element_path=fact.getroottree().getpath(fact),
+            type_namespace=str(concept.typeQname.namespaceURI)
+            if concept.typeQname is not None
+            else None,
+            type_local_name=concept.typeQname.localName
+            if concept.typeQname is not None
+            else None,
+            continuation_start_id=fact.get("continuedAt"),
+            continuation_fragments=tuple(
+                XbrlContinuationFragmentV1(
+                    document_name=Path(item.modelDocument.filepath).name,
+                    document_hash=document_hash(item.modelDocument.filepath),
+                    element_path=item.getroottree().getpath(item),
+                    element_id=item.get("id") or "",
+                    continued_at=item.get("continuedAt"),
+                )
+                for item in continuation_elements
+            ),
+            continuation_complete=complete,
+        )
     occurrences: list[XbrlFactOccurrenceV1] = []
     table_positions: dict[str, dict[object, int]] = {}
     row_positions: dict[tuple[str, str], dict[object, int]] = {}
@@ -432,6 +619,23 @@ def extract_statement_structure(
             or "visibility:hidden" in "".join(e.get("style", "").lower().split())
             for e in (fact, *ancestors)
         )
+        owner_indexes = {
+            ancestor.objectIndex
+            for ancestor in ancestors
+            if getattr(ancestor, "objectIndex", None) in inline_text_block_owners
+        }
+        for ancestor in ancestors:
+            owner_indexes.update(continuation_owners.get(id(ancestor), ()))
+        logical_owners = tuple(
+            sorted(
+                (
+                    inline_text_block_owners[index]
+                    for index in owner_indexes
+                    if index in inline_text_block_owners
+                ),
+                key=lambda item: (item.document_name, item.element_path),
+            )
+        )
         occurrences.append(
             XbrlFactOccurrenceV1(
                 fact_digest=digest,
@@ -449,6 +653,7 @@ def extract_statement_structure(
                 if row is not None
                 else "",
                 hidden=hidden,
+                logical_text_block_owners=logical_owners,
             )
         )
     return XbrlStatementStructureV1(

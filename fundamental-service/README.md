@@ -31,10 +31,18 @@ The service will own its source snapshots, point-in-time facts, model definition
 
 `fundamental-prepare-statements` prepares annual statements from a CIK and
 cutoff. New requests use `us-gaap-nonfinancial-annual-v4` and automatic mapping
-policy `source-bound-us-gaap-v52`. Read `--print-runtime-pins` from the installed
+policy `source-bound-us-gaap-v53`. Read `--print-runtime-pins` from the installed
 image before configuring its mapping evaluator and release verifier.
 The [annual statement operations guide](docs/operations-runbook.md#主要年度三表)
 lists the command and deployment inputs.
+
+Structural primary-statement selection uses `source-structural-primary-rows-v2`.
+It retains Inline XBRL text-block ownership and complete continuation locations.
+It excludes an anchor occurrence as a segment note only when the standard
+segment text-block concept, official text-block type, and filed disclosure
+presentation role agree. The existing primary-statement role and presentation
+checks still select the statement. Unresolved or conflicting source ownership
+keeps the candidates ambiguous.
 
 The v4 cash policy can prove one logical cash statement across physical tables
 from retained parser graph, row, cell, and occurrence evidence. The result keeps

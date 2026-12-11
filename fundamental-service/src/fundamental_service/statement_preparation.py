@@ -234,7 +234,7 @@ def prepare_annual_statements(
             mapping_policy_digest=automatic_mapping_policy_digest(),
             mapping_version=request.mapping_version,
             statement_profile=profile,
-            primary_selection_policy="source-structural-primary-rows-v1",
+            primary_selection_policy="source-structural-primary-rows-v2",
             issuer_classification_policy="same-original-header-dei-v1",
             original_preparation=original_ref,
         )

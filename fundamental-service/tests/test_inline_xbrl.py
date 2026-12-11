@@ -12,6 +12,7 @@ import pytest
 from pydantic import ValidationError
 
 from fundamental_service.arelle_parser import (
+    ArelleParseReportV1,
     ArelleParserError,
     ArelleValidationProfileV1,
     fact_semantic_digest,
@@ -298,6 +299,113 @@ def test_inline_parser_loads_both_documents_and_cross_document_contexts(tmp_path
         )
     assert fact_semantic_digest(reports[0]) == fact_semantic_digest(reports[1])
     assert reports[0].replay_digest() == reports[1].replay_digest()
+
+
+def test_inline_parser_retains_text_block_and_complete_continuation_ownership(
+    tmp_path,
+):
+    path, _, cache = stage(tmp_path)
+    namespaces = (
+        'xmlns="http://www.w3.org/1999/xhtml" '
+        'xmlns:ix="http://www.xbrl.org/2013/inlineXBRL" '
+        'xmlns:xbrli="http://www.xbrl.org/2003/instance" '
+        'xmlns:link="http://www.xbrl.org/2003/linkbase" '
+        'xmlns:xlink="http://www.w3.org/1999/xlink" '
+        'xmlns:iso4217="http://www.xbrl.org/2003/iso4217" '
+        'xmlns:ex="http://example.test/gaap"'
+    )
+    cover = f"""<html {namespaces}><head><title>Primary</title></head><body>
+<div style="display:none"><ix:header><ix:references>
+<link:schemaRef xlink:type="simple" xlink:href="simple.xsd"/>
+</ix:references><ix:resources><xbrli:context id="c1"><xbrli:entity>
+<xbrli:identifier scheme="http://www.sec.gov/CIK">0000000001</xbrli:identifier>
+</xbrli:entity><xbrli:period><xbrli:startDate>2024-01-01</xbrli:startDate>
+<xbrli:endDate>2024-12-31</xbrli:endDate></xbrli:period></xbrli:context>
+<xbrli:unit id="USD"><xbrli:measure>iso4217:USD</xbrli:measure></xbrli:unit>
+</ix:resources></ix:header></div><table><tr><td>
+<ix:nonFraction id="primary-operating-income" name="ex:OperatingIncome"
+contextRef="c1" unitRef="USD" decimals="0">100</ix:nonFraction>
+</td></tr></table></body></html>""".encode()
+    financials = f"""<html {namespaces}><head><title>Segment note</title></head><body>
+<ix:nonNumeric id="segment-text-block" name="ex:SegmentDisclosure"
+contextRef="c1" escape="true" continuedAt="segment-more"><table><tr><td>
+<ix:nonFraction id="note-operating-income" name="ex:OperatingIncome"
+contextRef="c1" unitRef="USD" decimals="0">100</ix:nonFraction>
+</td></tr></table></ix:nonNumeric>
+<ix:continuation id="segment-more">continued disclosure</ix:continuation>
+</body></html>""".encode()
+    schema = b"""<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+xmlns:xbrli="http://www.xbrl.org/2003/instance"
+xmlns:link="http://www.xbrl.org/2003/linkbase"
+xmlns:dtr-types="http://www.xbrl.org/dtr/type/2022-03-31"
+xmlns:ex="http://example.test/gaap"
+targetNamespace="http://example.test/gaap" elementFormDefault="qualified">
+<xsd:import namespace="http://www.xbrl.org/2003/instance"
+schemaLocation="http://www.xbrl.org/2003/xbrl-instance-2003-12-31.xsd"/>
+<xsd:import namespace="http://www.xbrl.org/dtr/type/2022-03-31"
+schemaLocation="https://www.xbrl.org/dtr/type/2022-03-31/types.xsd"/>
+<xsd:element name="OperatingIncome" type="xbrli:monetaryItemType"
+substitutionGroup="xbrli:item" xbrli:periodType="duration" nillable="true"/>
+<xsd:element name="SegmentDisclosure" type="dtr-types:textBlockItemType"
+substitutionGroup="xbrli:item" xbrli:periodType="duration" nillable="true"/>
+</xsd:schema>"""
+    (tmp_path / "cover.htm").write_bytes(cover)
+    (tmp_path / "financials.htm").write_bytes(financials)
+    (tmp_path / "simple.xsd").write_bytes(schema)
+    manifest = InlineDocumentSetInputV1(
+        documents=tuple(
+            InlineDocumentInputV1(
+                filename=name, content_hash=hashlib.sha256(raw).hexdigest()
+            )
+            for name, raw in sorted(
+                {"cover.htm": cover, "financials.htm": financials}.items()
+            )
+        )
+    )
+    path.write_bytes(canonical_bytes(manifest))
+    report = parse_filing_offline(
+        path,
+        profile=ArelleValidationProfileV1(
+            profile_id="inline-set-text-block-ownership-v1"
+        ),
+        taxonomy_version="fixture-taxonomy-v1",
+        taxonomy_cache_dir=cache,
+        source_content_hash=manifest.digest,
+    )
+    structure = report.statement_structure
+    primary = next(
+        item
+        for item in structure.occurrences
+        if item.element_id == "primary-operating-income"
+    )
+    continuation = next(
+        item
+        for item in structure.occurrences
+        if item.element_id == "note-operating-income"
+    )
+    assert primary.fact_digest == continuation.fact_digest
+    assert primary.logical_text_block_owners == ()
+    assert len(continuation.logical_text_block_owners) == 1
+    owner = continuation.logical_text_block_owners[0]
+    assert owner.concept == "ex:SegmentDisclosure"
+    assert owner.context_id == "c1"
+    assert owner.type_namespace == "http://www.xbrl.org/dtr/type/2022-03-31"
+    assert owner.type_local_name == "textBlockItemType"
+    assert owner.continuation_start_id == "segment-more"
+    assert [item.element_id for item in owner.continuation_fragments] == [
+        "segment-more"
+    ]
+    assert owner.continuation_fragments[0].document_name == "financials.htm"
+    assert owner.continuation_complete
+    omitted = report.model_dump(mode="json")
+    omitted["statement_structure"]["occurrences"] = [
+        item
+        for item in omitted["statement_structure"]["occurrences"]
+        if item["element_id"] != "note-operating-income"
+    ]
+    with pytest.raises(ValidationError, match="every observation"):
+        ArelleParseReportV1.model_validate(omitted)
 
 
 @pytest.mark.parametrize("fault", ("corrupt", "missing", "symlink", "noncanonical"))

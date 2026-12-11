@@ -1,0 +1,275 @@
+{
+  "schema_version": "issue632.official-us-gaap-segment-textblock-type-editions.v1",
+  "captured_at": "2026-12-11T11:57:29.494623+00:00",
+  "supported_annual_type_editions_checked": "US GAAP 2020-2026 annual filing schemas, the service supported standard range referenced by annual revenue policy.",
+  "schema_editions": [
+    {
+      "year": 2020,
+      "url": "https://xbrl.fasb.org/us-gaap/2020/elts/us-gaap-2020-01-31.xsd",
+      "resolved_url": "https://xbrl.fasb.org/us-gaap/2020/elts/us-gaap-2020-01-31.xsd",
+      "http_status": 200,
+      "bytes": 4503410,
+      "sha256": "54b8ededc6498c678bea6a59f8cb423c4cf586045c74c3a8cbf9c21fe525883e",
+      "target_namespace": "http://fasb.org/us-gaap/2020-01-31",
+      "segment_textblock_concepts": [
+        {
+          "name": "ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+          "type_qname": "nonnum:textBlockItemType",
+          "substitution_group": "xbrli:item",
+          "period_type": "duration"
+        },
+        {
+          "name": "SegmentReportingDisclosureTextBlock",
+          "type_qname": "nonnum:textBlockItemType",
+          "substitution_group": "xbrli:item",
+          "period_type": "duration"
+        }
+      ],
+      "official_non_numeric_type_imports": [
+        {
+          "namespace": "http://www.xbrl.org/dtr/type/non-numeric",
+          "schema_location": "http://www.xbrl.org/dtr/type/nonNumeric-2009-12-16.xsd"
+        }
+      ]
+    },
+    {
+      "year": 2021,
+      "url": "https://xbrl.fasb.org/us-gaap/2021/elts/us-gaap-2021-01-31.xsd",
+      "resolved_url": "https://xbrl.fasb.org/us-gaap/2021/elts/us-gaap-2021-01-31.xsd",
+      "http_status": 200,
+      "bytes": 4710896,
+      "sha256": "1439d8b53c733977a05b818c4fd8cb46c68698c489b93a0ee0a43dff09642caa",
+      "target_namespace": "http://fasb.org/us-gaap/2021-01-31",
+      "segment_textblock_concepts": [
+        {
+          "name": "ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+          "type_qname": "dtr-types:textBlockItemType",
+          "substitution_group": "xbrli:item",
+          "period_type": "duration"
+        },
+        {
+          "name": "SegmentReportingDisclosureTextBlock",
+          "type_qname": "dtr-types:textBlockItemType",
+          "substitution_group": "xbrli:item",
+          "period_type": "duration"
+        }
+      ],
+      "official_non_numeric_type_imports": [
+        {
+          "namespace": "http://www.xbrl.org/dtr/type/2020-01-21",
+          "schema_location": "https://www.xbrl.org/dtr/type/2020-01-21/types.xsd"
+        }
+      ]
+    },
+    {
+      "year": 2022,
+      "url": "https://xbrl.fasb.org/us-gaap/2022/elts/us-gaap-2022.xsd",
+      "resolved_url": "https://xbrl.fasb.org/us-gaap/2022/elts/us-gaap-2022.xsd",
+      "http_status": 200,
+      "bytes": 4717120,
+      "sha256": "e8c6b324f1b6f463eddee9d21f9e3daf13103165e8cc3ee107b4cec4d38f9693",
+      "target_namespace": "http://fasb.org/us-gaap/2022",
+      "segment_textblock_concepts": [
+        {
+          "name": "ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+          "type_qname": "dtr-types:textBlockItemType",
+          "substitution_group": "xbrli:item",
+          "period_type": "duration"
+        },
+        {
+          "name": "SegmentReportingDisclosureTextBlock",
+          "type_qname": "dtr-types:textBlockItemType",
+          "substitution_group": "xbrli:item",
+          "period_type": "duration"
+        }
+      ],
+      "official_non_numeric_type_imports": [
+        {
+          "namespace": "http://www.xbrl.org/dtr/type/2020-01-21",
+          "schema_location": "https://www.xbrl.org/dtr/type/2020-01-21/types.xsd"
+        }
+      ]
+    },
+    {
+      "year": 2023,
+      "url": "https://xbrl.fasb.org/us-gaap/2023/elts/us-gaap-2023.xsd",
+      "resolved_url": "https://xbrl.fasb.org/us-gaap/2023/elts/us-gaap-2023.xsd",
+      "http_status": 200,
+      "bytes": 4858012,
+      "sha256": "5b23edf9ea3f1a6e35a50214e72d8a21acc2c262c6490d606a72cee0c3fb342e",
+      "target_namespace": "http://fasb.org/us-gaap/2023",
+      "segment_textblock_concepts": [
+        {
+          "name": "SegmentReportingDisclosureTextBlock",
+          "type_qname": "dtr-types:textBlockItemType",
+          "substitution_group": "xbrli:item",
+          "period_type": "duration"
+        },
+        {
+          "name": "ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+          "type_qname": "dtr-types:textBlockItemType",
+          "substitution_group": "xbrli:item",
+          "period_type": "duration"
+        }
+      ],
+      "official_non_numeric_type_imports": [
+        {
+          "namespace": "http://www.xbrl.org/dtr/type/2022-03-31",
+          "schema_location": "https://www.xbrl.org/dtr/type/2022-03-31/types.xsd"
+        }
+      ]
+    },
+    {
+      "year": 2024,
+      "url": "https://xbrl.fasb.org/us-gaap/2024/elts/us-gaap-2024.xsd",
+      "resolved_url": "https://xbrl.fasb.org/us-gaap/2024/elts/us-gaap-2024.xsd",
+      "http_status": 200,
+      "bytes": 4999840,
+      "sha256": "6a5daf96dc96edf69876ac9a34a3cb076f23eec3e2899e88ae92c1cecae0d70f",
+      "target_namespace": "http://fasb.org/us-gaap/2024",
+      "segment_textblock_concepts": [
+        {
+          "name": "SegmentReportingDisclosureTextBlock",
+          "type_qname": "dtr-types:textBlockItemType",
+          "substitution_group": "xbrli:item",
+          "period_type": "duration"
+        },
+        {
+          "name": "ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+          "type_qname": "dtr-types:textBlockItemType",
+          "substitution_group": "xbrli:item",
+          "period_type": "duration"
+        }
+      ],
+      "official_non_numeric_type_imports": [
+        {
+          "namespace": "http://www.xbrl.org/dtr/type/2022-03-31",
+          "schema_location": "https://www.xbrl.org/dtr/type/2022-03-31/types.xsd"
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-2025.xsd",
+      "resolved_url": "https://xbrl.fasb.org/us-gaap/2025/elts/us-gaap-2025.xsd",
+      "http_status": 200,
+      "bytes": 5002637,
+      "sha256": "4639263ec38aaa5d531cb7d0afb33f9582c2d602fb4623d4921e47e365b6ac9f",
+      "target_namespace": "http://fasb.org/us-gaap/2025",
+      "segment_textblock_concepts": [
+        {
+          "name": "SegmentReportingDisclosureTextBlock",
+          "type_qname": "dtr-types:textBlockItemType",
+          "substitution_group": "xbrli:item",
+          "period_type": "duration"
+        },
+        {
+          "name": "ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+          "type_qname": "dtr-types:textBlockItemType",
+          "substitution_group": "xbrli:item",
+          "period_type": "duration"
+        }
+      ],
+      "official_non_numeric_type_imports": [
+        {
+          "namespace": "http://www.xbrl.org/dtr/type/2024-01-31",
+          "schema_location": "https://www.xbrl.org/dtr/type/2024-01-31/types.xsd"
+        }
+      ]
+    },
+    {
+      "year": 2026,
+      "url": "https://xbrl.fasb.org/us-gaap/2026/elts/us-gaap-2026.xsd",
+      "resolved_url": "https://xbrl.fasb.org/us-gaap/2026/elts/us-gaap-2026.xsd",
+      "http_status": 200,
+      "bytes": 4966701,
+      "sha256": "5df2d5054b8a37ef1a00bbbad621317833e7c2cb65a421a283128efbd707da7e",
+      "target_namespace": "http://fasb.org/us-gaap/2026",
+      "segment_textblock_concepts": [
+        {
+          "name": "SegmentReportingDisclosureTextBlock",
+          "type_qname": "dtr-types:textBlockItemType",
+          "substitution_group": "xbrli:item",
+          "period_type": "duration"
+        },
+        {
+          "name": "ScheduleOfSegmentReportingInformationBySegmentTextBlock",
+          "type_qname": "dtr-types:textBlockItemType",
+          "substitution_group": "xbrli:item",
+          "period_type": "duration"
+        }
+      ],
+      "official_non_numeric_type_imports": [
+        {
+          "namespace": "http://www.xbrl.org/dtr/type/2024-01-31",
+          "schema_location": "https://www.xbrl.org/dtr/type/2024-01-31/types.xsd"
+        }
+      ]
+    }
+  ],
+  "distinct_imported_dtr_type_schemas": {
+    "http://www.xbrl.org/dtr/type/non-numeric": {
+      "url": "http://www.xbrl.org/dtr/type/nonNumeric-2009-12-16.xsd",
+      "resolved_url": "http://www.xbrl.org/dtr/type/nonNumeric-2009-12-16.xsd",
+      "http_status": 200,
+      "bytes": 4024,
+      "sha256": "8d932e134a34b692d917919b1bf38c3106cf54b3f085f02850a51eb8db8f347b",
+      "text_block_type_declarations": [
+        {
+          "name": "textBlockItemType",
+          "mixed": null,
+          "has_complex_content": false
+        }
+      ]
+    },
+    "http://www.xbrl.org/dtr/type/2020-01-21": {
+      "url": "https://www.xbrl.org/dtr/type/2020-01-21/types.xsd",
+      "resolved_url": "https://www.xbrl.org/dtr/type/2020-01-21/types.xsd",
+      "http_status": 200,
+      "bytes": 43431,
+      "sha256": "a62f1f3635bc6b6cddd1422ab2c9ba00ebbe73cefc3500e207fa0e9c12ee0293",
+      "text_block_type_declarations": [
+        {
+          "name": "textBlockItemType",
+          "mixed": null,
+          "has_complex_content": false
+        }
+      ]
+    },
+    "http://www.xbrl.org/dtr/type/2022-03-31": {
+      "url": "https://www.xbrl.org/dtr/type/2022-03-31/types.xsd",
+      "resolved_url": "https://www.xbrl.org/dtr/type/2022-03-31/types.xsd",
+      "http_status": 200,
+      "bytes": 45291,
+      "sha256": "e7eb1bef6a68845cc0dd5d370d18ceda92978dd54a6809a22286d4e6af87ca4b",
+      "text_block_type_declarations": [
+        {
+          "name": "textBlockItemType",
+          "mixed": null,
+          "has_complex_content": false
+        }
+      ]
+    },
+    "http://www.xbrl.org/dtr/type/2024-01-31": {
+      "url": "https://www.xbrl.org/dtr/type/2024-01-31/types.xsd",
+      "resolved_url": "https://www.xbrl.org/dtr/type/2024-01-31/types.xsd",
+      "http_status": 200,
+      "bytes": 48107,
+      "sha256": "1fdffdb8629c8de20e33d47a0ff1fbdd84abea44f9e8c36e57a3c9e132c9ca35",
+      "text_block_type_declarations": [
+        {
+          "name": "textBlockItemType",
+          "mixed": null,
+          "has_complex_content": false
+        }
+      ]
+    }
+  },
+  "conclusion": "Both standard segment-reporting text-block elements are declared as textBlockItemType in every reviewed annual US GAAP schema. Each exact imported official DTR schema declares textBlockItemType. The selector checks this finite standard namespace set; a custom or unreviewed type namespace retains candidate ambiguity.",
+  "standard_type_namespaces": [
+    "http://www.xbrl.org/dtr/type/2020-01-21",
+    "http://www.xbrl.org/dtr/type/2022-03-31",
+    "http://www.xbrl.org/dtr/type/2024-01-31",
+    "http://www.xbrl.org/dtr/type/non-numeric"
+  ]
+}

@@ -64,7 +64,8 @@ class StatementMappingBatchRequestV1(AutomaticMappingSourceV1):
     mapping_version: str = Field(min_length=1)
     statement_profile: StatementProfileV1
     primary_selection_policy: Literal[
-        "reviewed-original-primary-row-v1", "source-structural-primary-rows-v1"
+        "reviewed-original-primary-row-v1",
+        "source-structural-primary-rows-v2",
     ] = Field(
         default="reviewed-original-primary-row-v1",
         exclude_if=lambda value: value == "reviewed-original-primary-row-v1",

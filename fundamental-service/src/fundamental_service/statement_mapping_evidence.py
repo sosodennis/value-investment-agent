@@ -76,7 +76,7 @@ def verify_statement_mapping_outcomes(
             replay = retained_policy
             policy_digest = replay.policy_digest
         if (
-            (request.primary_selection_policy == "source-structural-primary-rows-v1")
+            (request.primary_selection_policy == "source-structural-primary-rows-v2")
             != structural_selection
             or request.original != original
             or request.statement_profile != profile
@@ -103,7 +103,7 @@ def verify_statement_mapping_outcomes(
                 input_digests=checks.identities,
                 statement_profile=request.statement_profile
                 if request.primary_selection_policy
-                == "source-structural-primary-rows-v1"
+                == "source-structural-primary-rows-v2"
                 else None,
             )
             outcomes = role.proposal_decisions()
@@ -138,7 +138,7 @@ def verify_statement_mapping_outcomes(
                         **(
                             {"statement_profile": request.statement_profile}
                             if request.primary_selection_policy
-                            == "source-structural-primary-rows-v1"
+                            == "source-structural-primary-rows-v2"
                             else {}
                         ),
                     },

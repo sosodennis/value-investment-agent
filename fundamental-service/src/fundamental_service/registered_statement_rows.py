@@ -8,7 +8,10 @@ from .data_releases import DataReleaseError, ReleaseModel
 from .registered_statement_row_registry import PRIMARY_STATEMENTS
 from .original_issuer import OriginalIssuerEvidenceV1
 from .statement_contracts import CashBasis
-from .primary_statement_scope import select_primary_statement_scope
+from .primary_statement_scope import (
+    PrimaryPurposeExclusionV1,
+    select_primary_statement_scope,
+)
 from .serialization import sha256_digest
 from .statement_profiles import statement_row_definitions
 from pydantic import Field
@@ -169,7 +172,9 @@ def statement_cash_basis(
 
 class PrimaryStatementScopeEvidenceV1(ReleaseModel):
     selection_policy: Literal[
-        "reviewed-original-primary-row-v1", "source-structural-primary-rows-v1"
+        "reviewed-original-primary-row-v1",
+        "source-structural-primary-rows-v1",
+        "source-structural-primary-rows-v2",
     ] = "reviewed-original-primary-row-v1"
     row_id: str
     raw_content_hash: str
@@ -185,6 +190,9 @@ class PrimaryStatementScopeEvidenceV1(ReleaseModel):
     role_uri: str | None = Field(default=None, exclude_if=lambda value: value is None)
     category: str | None = Field(default=None, exclude_if=lambda value: value is None)
     reason_codes: tuple[str, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    purpose_exclusions: tuple[PrimaryPurposeExclusionV1, ...] = Field(
         default=(), exclude_if=lambda value: not value
     )
 
@@ -218,6 +226,7 @@ def primary_statement_scope_evidence(
             role_uri=row.role_uri,
             category=row.category,
             reason_codes=row.reason_codes,
+            purpose_exclusions=selected.purpose_exclusions,
         )
     scope = PRIMARY_STATEMENTS.get(
         (original.source.cik, original.source.accession_number)

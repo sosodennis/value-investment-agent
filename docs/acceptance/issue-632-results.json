@@ -1,0 +1,464 @@
+{
+  "cases": [
+    {
+      "caller": {
+        "command": [
+          "docker",
+          "exec",
+          "f761ba5057ff01cc126b197fc7ff16709030f29577682f86a47d46b609d47ba4",
+          "fundamental-prepare-statements",
+          "--source-revision",
+          "116a8e5a09fb610ab80ba480c8811a7ce765ad0e",
+          "--cik",
+          "0001065280",
+          "--cutoff-at",
+          "2025-03-01T00:00:00Z",
+          "--original-count",
+          "1",
+          "--ticker",
+          "NFLX",
+          "--mapping-evaluator-id",
+          "issue632-mapping-machine",
+          "--mapping-version",
+          "annual-statements-v1",
+          "--mapping-private-key",
+          "/run/fundamental/keys/mapping.pem",
+          "--release-policy",
+          "/run/fundamental/statement-release-policy.json",
+          "--release-private-key",
+          "/run/fundamental/keys/release.pem",
+          "--actor",
+          "issue632-operator",
+          "--organization",
+          "issue632-local",
+          "--timeout-seconds",
+          "7200"
+        ],
+        "elapsed_from_original_preparation_to_terminal_snapshot_seconds": 205.968,
+        "exit_code": 2,
+        "finished_at": "2026-12-11T12:42:53.224289+00:00",
+        "started_at": null,
+        "stderr": "STATEMENT_PRIMARY_SCOPE_UNRESOLVED: MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN; MAPPING_PRIMARY_REVENUE_NETWORK_UNRESOLVED",
+        "stderr_bytes": 119,
+        "stderr_sha256": "96a70b30c12a1e7e15a8e2d48ea33848187676f4888fd700a5b8710936e97002",
+        "stdout_bytes": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "terminal_snapshot_created_at": "2026-12-11T12:42:41.598650+00:00"
+      },
+      "canonical_ingestion": {
+        "manifest_digest": "f6e596f0ab4843ad87c6b932eda44631dc0460e5b5755e5e6cc9785f1c2ee495",
+        "mapping_evidence_ref": "automatic-mapping-batch-decision-bf9fec6f579006ca94b66838ec0f8ee88058595e80f07b52ea76bde5a5de2fd0",
+        "snapshot_id": "snapshot-f5174da34e8be3b99a56c3f94bbe9c6b",
+        "status": "degraded"
+      },
+      "case": "netflix_fy2024",
+      "original_preparation": {
+        "artifact_id": "original-preparation:26d50c4bc62669b253605abc327ba7cd733c2702c1298f811e0420feb6b66f47",
+        "content_hash": "9085e4525e29d3f6b90eebda27dfca914793a9600d4fe91a5d7c9ead75d28ab5",
+        "created_at": "2026-12-11T12:39:15.630956+00:00"
+      },
+      "release": {
+        "activated": false,
+        "candidate_created": false,
+        "historical_replay": "not_run_no_release",
+        "published": false,
+        "repeat": "not_run_no_release",
+        "saved_read": "not_run_no_release",
+        "source_reproduction": "not_run_no_release",
+        "tamper": "not_run_no_release"
+      },
+      "selection": {
+        "accession": "0001065280-25-000044",
+        "excluded_note_occurrences": [
+          {
+            "document_hash": "50d32af6db8518c5017f75c78834f9665bcc50af231eac5cce64858765c19e29",
+            "document_name": "nflx-20241231.htm",
+            "fact_digest": "73416d2911ca87f68af86c370d1e0b7a5c5a45c7d06d7eb04d7e9d7a7a6e50fb",
+            "occurrence_path": "/*/*[2]/ix:continuation[28]/ix:nonNumeric/*[2]/*/*[12]/*[2]/*/ix:nonFraction",
+            "owner_document_hash": "50d32af6db8518c5017f75c78834f9665bcc50af231eac5cce64858765c19e29",
+            "owner_document_name": "nflx-20241231.htm",
+            "owner_fact_digest": "68e7c3bd7891e2e41ba14a8e765420d4c1d1d261801629f8df9b85874b2a91d1",
+            "owner_occurrence_path": "/*/*[2]/*[888]/*/ix:nonNumeric",
+            "purpose": "segment-disclosure-table",
+            "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformation",
+            "table_path": "/*/*[2]/ix:continuation[28]/ix:nonNumeric/*[2]/*"
+          },
+          {
+            "document_hash": "50d32af6db8518c5017f75c78834f9665bcc50af231eac5cce64858765c19e29",
+            "document_name": "nflx-20241231.htm",
+            "fact_digest": "73416d2911ca87f68af86c370d1e0b7a5c5a45c7d06d7eb04d7e9d7a7a6e50fb",
+            "occurrence_path": "/*/*[2]/ix:continuation[28]/ix:nonNumeric/*[2]/*/*[12]/*[2]/*/ix:nonFraction",
+            "owner_document_hash": "50d32af6db8518c5017f75c78834f9665bcc50af231eac5cce64858765c19e29",
+            "owner_document_name": "nflx-20241231.htm",
+            "owner_fact_digest": "cf0bbe89941510b193c958d20d2c11b67ee5b5884ad086506afef5abab629df0",
+            "owner_occurrence_path": "/*/*[2]/ix:continuation[28]/ix:nonNumeric",
+            "purpose": "segment-disclosure-table",
+            "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationTables",
+            "table_path": "/*/*[2]/ix:continuation[28]/ix:nonNumeric/*[2]/*"
+          },
+          {
+            "document_hash": "50d32af6db8518c5017f75c78834f9665bcc50af231eac5cce64858765c19e29",
+            "document_name": "nflx-20241231.htm",
+            "fact_digest": "59499175ff3dd99cb8f0d31e32735640b2e0669577b8590a1a33aa6651fb452f",
+            "occurrence_path": "/*/*[2]/ix:continuation[28]/ix:nonNumeric/*[2]/*/*[20]/*[3]/*/ix:nonFraction",
+            "owner_document_hash": "50d32af6db8518c5017f75c78834f9665bcc50af231eac5cce64858765c19e29",
+            "owner_document_name": "nflx-20241231.htm",
+            "owner_fact_digest": "68e7c3bd7891e2e41ba14a8e765420d4c1d1d261801629f8df9b85874b2a91d1",
+            "owner_occurrence_path": "/*/*[2]/*[888]/*/ix:nonNumeric",
+            "purpose": "segment-disclosure-table",
+            "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformation",
+            "table_path": "/*/*[2]/ix:continuation[28]/ix:nonNumeric/*[2]/*"
+          },
+          {
+            "document_hash": "50d32af6db8518c5017f75c78834f9665bcc50af231eac5cce64858765c19e29",
+            "document_name": "nflx-20241231.htm",
+            "fact_digest": "59499175ff3dd99cb8f0d31e32735640b2e0669577b8590a1a33aa6651fb452f",
+            "occurrence_path": "/*/*[2]/ix:continuation[28]/ix:nonNumeric/*[2]/*/*[20]/*[3]/*/ix:nonFraction",
+            "owner_document_hash": "50d32af6db8518c5017f75c78834f9665bcc50af231eac5cce64858765c19e29",
+            "owner_document_name": "nflx-20241231.htm",
+            "owner_fact_digest": "cf0bbe89941510b193c958d20d2c11b67ee5b5884ad086506afef5abab629df0",
+            "owner_occurrence_path": "/*/*[2]/ix:continuation[28]/ix:nonNumeric",
+            "purpose": "segment-disclosure-table",
+            "role_uri": "http://www.netflix.com/role/SegmentandGeographicInformationTables",
+            "table_path": "/*/*[2]/ix:continuation[28]/ix:nonNumeric/*[2]/*"
+          }
+        ],
+        "revenue_row": {
+          "category": "unsupported",
+          "reason_codes": [
+            "MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN",
+            "MAPPING_PRIMARY_REVENUE_NETWORK_UNRESOLVED"
+          ],
+          "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+          "source_concept": "us-gaap:Revenues",
+          "table_index": 32
+        },
+        "selected_rows": {
+          "net_income": {
+            "category": "selected",
+            "context_ids": [
+              "c-1",
+              "c-21",
+              "c-22"
+            ],
+            "reason_codes": [],
+            "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+            "row_index": 14,
+            "selected_observation_digests": [
+              "1c65225278d14903c01bf347b3a4cbf3d6e8e1eb7477d59aee5029affd45085a",
+              "59499175ff3dd99cb8f0d31e32735640b2e0669577b8590a1a33aa6651fb452f",
+              "e89604b70a24f5f6c084b216b9df8c0038d3853982c755a4e0a7e5c7e2935fa4"
+            ],
+            "source_concept": "us-gaap:NetIncomeLoss",
+            "table_index": 32
+          },
+          "operating_income": {
+            "category": "selected",
+            "context_ids": [
+              "c-1",
+              "c-21",
+              "c-22"
+            ],
+            "reason_codes": [],
+            "role_uri": "http://www.netflix.com/role/CONSOLIDATEDSTATEMENTSOFOPERATIONS",
+            "row_index": 8,
+            "selected_observation_digests": [
+              "3366d7a8bbe134b2d46477e1f15f7ac562c6e8de0a1be023cb8df58fd7c2a53b",
+              "73416d2911ca87f68af86c370d1e0b7a5c5a45c7d06d7eb04d7e9d7a7a6e50fb",
+              "ba24619297750f3f47b8744dee795753abcef0605de75fe389388976df94fa59"
+            ],
+            "source_concept": "us-gaap:OperatingIncomeLoss",
+            "table_index": 32
+          }
+        },
+        "selection_policy": "source-structural-primary-rows-v2",
+        "source_hashes": {
+          "archive": "63b58ab843321c755cfb3f07166d865138f32f3728c5d62cdcbbec0dd32b02e8",
+          "archive_index": "c2ccceacee5c9695698aa1733935460950ce71c622ac5d7503d5ec93a6c6682a",
+          "archive_member": "50d32af6db8518c5017f75c78834f9665bcc50af231eac5cce64858765c19e29",
+          "archive_member_name": "nflx-20241231.htm",
+          "normalized_content": "50d32af6db8518c5017f75c78834f9665bcc50af231eac5cce64858765c19e29",
+          "parser_input": "50d32af6db8518c5017f75c78834f9665bcc50af231eac5cce64858765c19e29",
+          "raw_content": "037e73e4b2c3b2abb39d630c530423bb42ce55669a6fc885a738f986ce3650a0"
+        },
+        "source_revision": "116a8e5a09fb610ab80ba480c8811a7ce765ad0e",
+        "structure_digest": "d05d2312779b93ef159ccc68058e39599734ea85b5798664bb32b53da125c967",
+        "validation_artifact_content_hash": "77bf4b119451be8bde2f67bf1d5f0e7cc0270b17341bb1922e4f71d3a7aefb47",
+        "validation_artifact_id": "original-validation:1e88b1da3f52a51ba6a9285943ad4d2411ef72e114478009e7c8470b0ce647cf",
+        "validation_issues": [],
+        "validation_output_digest": "77bf4b119451be8bde2f67bf1d5f0e7cc0270b17341bb1922e4f71d3a7aefb47"
+      }
+    },
+    {
+      "caller": {
+        "command": [
+          "docker",
+          "exec",
+          "f761ba5057ff01cc126b197fc7ff16709030f29577682f86a47d46b609d47ba4",
+          "fundamental-prepare-statements",
+          "--source-revision",
+          "116a8e5a09fb610ab80ba480c8811a7ce765ad0e",
+          "--cik",
+          "0001018724",
+          "--cutoff-at",
+          "2025-03-01T00:00:00Z",
+          "--original-count",
+          "1",
+          "--ticker",
+          "AMZN",
+          "--mapping-evaluator-id",
+          "issue632-mapping-machine",
+          "--mapping-version",
+          "annual-statements-v1",
+          "--mapping-private-key",
+          "/run/fundamental/keys/mapping.pem",
+          "--release-policy",
+          "/run/fundamental/statement-release-policy.json",
+          "--release-private-key",
+          "/run/fundamental/keys/release.pem",
+          "--actor",
+          "issue632-operator",
+          "--organization",
+          "issue632-local",
+          "--timeout-seconds",
+          "7200"
+        ],
+        "elapsed_from_original_preparation_to_terminal_snapshot_seconds": 203.467,
+        "exit_code": 2,
+        "finished_at": "2026-12-11T12:55:04.990520+00:00",
+        "started_at": "2026-12-11T12:49:23Z",
+        "stderr": "STATEMENT_PRIMARY_SCOPE_UNRESOLVED: MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN; MAPPING_PRIMARY_REVENUE_NETWORK_UNRESOLVED",
+        "stderr_bytes": 119,
+        "stderr_sha256": "96a70b30c12a1e7e15a8e2d48ea33848187676f4888fd700a5b8710936e97002",
+        "stdout_bytes": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "terminal_snapshot_created_at": "2026-12-11T12:54:52.976656+00:00"
+      },
+      "canonical_ingestion": {
+        "manifest_digest": "baa3c75823ae04503e4152135f6a9c8774c74d334612ade5c39ec3de2c09c2ff",
+        "mapping_evidence_ref": "automatic-mapping-batch-decision-8005b371cdef49ee210e7f12ad218d53178fa31b2b2822ca47dcc812749525d0",
+        "snapshot_id": "snapshot-3aca943920ef14d02723acff16c22bcf",
+        "status": "degraded"
+      },
+      "case": "amazon_fy2024_preregistered_control",
+      "original_preparation": {
+        "artifact_id": "original-preparation:ac4b5ebda2702db273980280160c5059d2f69db12b152747e6fde1803a6ffcd8",
+        "content_hash": "a52130581fef91c0c3b2c87ca320b6ef06ad8955f002c7458a399a9cb9e218ef",
+        "created_at": "2026-12-11T12:51:29.509681+00:00"
+      },
+      "release": {
+        "activated": false,
+        "candidate_created": false,
+        "historical_replay": "not_run_no_release",
+        "published": false,
+        "repeat": "not_run_no_release",
+        "saved_read": "not_run_no_release",
+        "source_reproduction": "not_run_no_release",
+        "tamper": "not_run_no_release"
+      },
+      "selection": {
+        "accession": "0001018724-25-000004",
+        "excluded_note_occurrences": [
+          {
+            "document_hash": "85fbe14f27e6a89d5faba3b2c8692a59068189436f16ea8b82caf7794d2bdcd7",
+            "document_name": "amzn-20241231.htm",
+            "fact_digest": "4b38f92d332c256c0c45595db7adaadcf2d6b1426749f6cffc57f5c4b9439044",
+            "occurrence_path": "/*/*[2]/ix:continuation[48]/ix:nonNumeric/*[2]/*/*[19]/*[8]/*/ix:nonFraction",
+            "owner_document_hash": "85fbe14f27e6a89d5faba3b2c8692a59068189436f16ea8b82caf7794d2bdcd7",
+            "owner_document_name": "amzn-20241231.htm",
+            "owner_fact_digest": "4b6107cc187009272cd060ec2e5e7de27bdd5bd188b527e5102b3fcca33f4762",
+            "owner_occurrence_path": "/*/*[2]/*[822]/*/ix:nonNumeric",
+            "purpose": "segment-disclosure-table",
+            "role_uri": "http://www.amazon.com/role/SegmentInformation",
+            "table_path": "/*/*[2]/ix:continuation[48]/ix:nonNumeric/*[2]/*"
+          },
+          {
+            "document_hash": "85fbe14f27e6a89d5faba3b2c8692a59068189436f16ea8b82caf7794d2bdcd7",
+            "document_name": "amzn-20241231.htm",
+            "fact_digest": "4b38f92d332c256c0c45595db7adaadcf2d6b1426749f6cffc57f5c4b9439044",
+            "occurrence_path": "/*/*[2]/ix:continuation[48]/ix:nonNumeric/*[2]/*/*[19]/*[8]/*/ix:nonFraction",
+            "owner_document_hash": "85fbe14f27e6a89d5faba3b2c8692a59068189436f16ea8b82caf7794d2bdcd7",
+            "owner_document_name": "amzn-20241231.htm",
+            "owner_fact_digest": "2620754f2bd8c2b6e6a64a574e4afd07d527299380814b4690c7ecb9caafe1e0",
+            "owner_occurrence_path": "/*/*[2]/ix:continuation[48]/ix:nonNumeric",
+            "purpose": "segment-disclosure-table",
+            "role_uri": "http://www.amazon.com/role/SegmentInformationTables",
+            "table_path": "/*/*[2]/ix:continuation[48]/ix:nonNumeric/*[2]/*"
+          },
+          {
+            "document_hash": "85fbe14f27e6a89d5faba3b2c8692a59068189436f16ea8b82caf7794d2bdcd7",
+            "document_name": "amzn-20241231.htm",
+            "fact_digest": "ff8775b84372db84eb05f6d1ebee2bfb203a05615753abbdb6d4566d43ebaf7a",
+            "occurrence_path": "/*/*[2]/ix:continuation[48]/ix:nonNumeric/*[2]/*/*[23]/*[11]/*/ix:nonFraction",
+            "owner_document_hash": "85fbe14f27e6a89d5faba3b2c8692a59068189436f16ea8b82caf7794d2bdcd7",
+            "owner_document_name": "amzn-20241231.htm",
+            "owner_fact_digest": "4b6107cc187009272cd060ec2e5e7de27bdd5bd188b527e5102b3fcca33f4762",
+            "owner_occurrence_path": "/*/*[2]/*[822]/*/ix:nonNumeric",
+            "purpose": "segment-disclosure-table",
+            "role_uri": "http://www.amazon.com/role/SegmentInformation",
+            "table_path": "/*/*[2]/ix:continuation[48]/ix:nonNumeric/*[2]/*"
+          },
+          {
+            "document_hash": "85fbe14f27e6a89d5faba3b2c8692a59068189436f16ea8b82caf7794d2bdcd7",
+            "document_name": "amzn-20241231.htm",
+            "fact_digest": "ff8775b84372db84eb05f6d1ebee2bfb203a05615753abbdb6d4566d43ebaf7a",
+            "occurrence_path": "/*/*[2]/ix:continuation[48]/ix:nonNumeric/*[2]/*/*[23]/*[11]/*/ix:nonFraction",
+            "owner_document_hash": "85fbe14f27e6a89d5faba3b2c8692a59068189436f16ea8b82caf7794d2bdcd7",
+            "owner_document_name": "amzn-20241231.htm",
+            "owner_fact_digest": "2620754f2bd8c2b6e6a64a574e4afd07d527299380814b4690c7ecb9caafe1e0",
+            "owner_occurrence_path": "/*/*[2]/ix:continuation[48]/ix:nonNumeric",
+            "purpose": "segment-disclosure-table",
+            "role_uri": "http://www.amazon.com/role/SegmentInformationTables",
+            "table_path": "/*/*[2]/ix:continuation[48]/ix:nonNumeric/*[2]/*"
+          }
+        ],
+        "revenue_row": {
+          "category": "unsupported",
+          "reason_codes": [
+            "MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN",
+            "MAPPING_PRIMARY_REVENUE_NETWORK_UNRESOLVED"
+          ],
+          "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+          "source_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "table_index": 37
+        },
+        "selected_rows": {
+          "net_income": {
+            "category": "selected",
+            "context_ids": [
+              "c-1",
+              "c-7",
+              "c-8"
+            ],
+            "reason_codes": [],
+            "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+            "row_index": 22,
+            "selected_observation_digests": [
+              "ed1f702256902e41ef4dac277187e4d01ab979ea62a4feb1c1c89579da8a5a40",
+              "ff3b0f974810063f4d5e7aa13a5406f592e9b731ca491ee871c5057c4981a1be",
+              "ff8775b84372db84eb05f6d1ebee2bfb203a05615753abbdb6d4566d43ebaf7a"
+            ],
+            "source_concept": "us-gaap:NetIncomeLoss",
+            "table_index": 37
+          },
+          "operating_income": {
+            "category": "selected",
+            "context_ids": [
+              "c-1",
+              "c-7",
+              "c-8"
+            ],
+            "reason_codes": [],
+            "role_uri": "http://www.amazon.com/role/ConsolidatedStatementsofOperations",
+            "row_index": 14,
+            "selected_observation_digests": [
+              "0f657c6125a9845ea2babe3abfbabf3cf77fe74839a43699cc56fe4e07a11a9a",
+              "4b38f92d332c256c0c45595db7adaadcf2d6b1426749f6cffc57f5c4b9439044",
+              "7c13af0c1cc489f9d54492eaabba050ec85fce81723d20dbe41d35d5e30275ed"
+            ],
+            "source_concept": "us-gaap:OperatingIncomeLoss",
+            "table_index": 37
+          }
+        },
+        "selection_policy": "source-structural-primary-rows-v2",
+        "source_hashes": {
+          "archive": "553330753cdd21c8b48cb7486f51ef2bbec76ca2f67a7108faa5f232f1084a8c",
+          "archive_index": "460ea41c012e9105feef387dfc233f70a4b3e9639da4056b15420c67dbaf5374",
+          "archive_member": "85fbe14f27e6a89d5faba3b2c8692a59068189436f16ea8b82caf7794d2bdcd7",
+          "archive_member_name": "amzn-20241231.htm",
+          "normalized_content": "85fbe14f27e6a89d5faba3b2c8692a59068189436f16ea8b82caf7794d2bdcd7",
+          "parser_input": "85fbe14f27e6a89d5faba3b2c8692a59068189436f16ea8b82caf7794d2bdcd7",
+          "raw_content": "4fe9bc49edace48419d4d5a2a4eb1273937e0123e7c2de2055be460f246f2324"
+        },
+        "source_revision": "116a8e5a09fb610ab80ba480c8811a7ce765ad0e",
+        "structure_digest": "878f92c9c2876dd17fcbe57726e4281b24abd17b9ef453b47d8e295e79891d3b",
+        "validation_artifact_content_hash": "c222743745e66a7e448a645d198cf491aff751a261eb8e623cfe9b84b809fa83",
+        "validation_artifact_id": "original-validation:caca610da6ee44a187835cfa0bda09a50852b11f755a535331ade0a6dc6dde19",
+        "validation_issues": [],
+        "validation_output_digest": "c222743745e66a7e448a645d198cf491aff751a261eb8e623cfe9b84b809fa83"
+      }
+    }
+  ],
+  "decision": "go_source_structural_selection",
+  "implementation_commit": "116a8e5a09fb610ab80ba480c8811a7ce765ad0e",
+  "issue": 632,
+  "limitations": [
+    "Both real-source caller runs selected the operations statement rows before the existing revenue proof refused with MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN and MAPPING_PRIMARY_REVENUE_NETWORK_UNRESOLVED.",
+    "The runs establish source-purpose selection for one previously seen Netflix issuer-year and one preregistered Amazon issuer-year control. They do not establish publication, valuation eligibility, market frequency, success rate, or future accuracy.",
+    "Repeat, saved read, source reproduction, tamper, and historical replay were not run because neither caller published a release.",
+    "The measured source-preparation-to-terminal-snapshot intervals were about 206 seconds for Netflix and 203 seconds for Amazon. Full production latency, cost, and source refusal rates were not measured."
+  ],
+  "prior_failed_attempt": {
+    "caller_error": "STATEMENT_RELEASE_ORIGINALS_MISMATCH: statement release requires canonical facts from its exact selected originals",
+    "caller_exit_code": 2,
+    "case": "netflix_fy2024_with_forced_share_class",
+    "cause": "The command forced --share-class common, but the filing's DEI Security12bTitle is 'Common stock, par value $0.001 per share'. The original preparation had no identity and no ingestion facts, so this run did not reach table selection.",
+    "followup": "The formal caller was rerun without --share-class. The source-backed selector then resolved the security title from the filed DEI facts.",
+    "original_preparation": "original-preparation:d3939ca04d354c9ff226b80fab3fe5b90ad38459059bc76d693db8d107b7f511",
+    "original_preparation_content_hash": "93bd00f02cd3cb5b5934a986efd55ed0d14e8d1c6d14695355d63d7c06500212",
+    "prepared_filing_issue_codes": [
+      "HISTORICAL_IDENTITY_MISMATCH"
+    ],
+    "preserved_receipt_path": "/Users/denniswong/.codex/issue-evidence/632/runtime/netflix-caller.receipt.json",
+    "source_revision": "116a8e5a09fb610ab80ba480c8811a7ce765ad0e",
+    "validation_artifact": "original-validation:1e88b1da3f52a51ba6a9285943ad4d2411ef72e114478009e7c8470b0ce647cf",
+    "validation_artifact_content_hash": "77bf4b119451be8bde2f67bf1d5f0e7cc0270b17341bb1922e4f71d3a7aefb47"
+  },
+  "publication_state_after_cases": {
+    "data_release_manifest_count": 0,
+    "statement_release_activated": false,
+    "statement_release_published": false
+  },
+  "runtime": {
+    "arelle_version": "2.47.4",
+    "compose_project": "value-investment-agent-632-primary-statement",
+    "container_id": "f761ba5057ff01cc126b197fc7ff16709030f29577682f86a47d46b609d47ba4",
+    "host_ports": {
+      "postgres": 26933,
+      "service": 26932
+    },
+    "image_id": "sha256:513ec529ea17b023bc64e6178e20679b606a7bb45620f6e8da4b0c74359581e9",
+    "installed_source_revision": "116a8e5a09fb610ab80ba480c8811a7ce765ad0e",
+    "pydantic_version": "2.14.2",
+    "python_version": "3.12.16",
+    "runtime_resources": {
+      "dqc_ruleset_sha256": "0eb33d095ac0ae08f01c508526b35523534659d661bc62873ac1400deec87930",
+      "edgar_plugin_sha256": "054a21fa824797787acc2e6e98af4bb040c51bbee41b613cee1793db8fd144af",
+      "taxonomy_cache_sha256": "ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82",
+      "xule_plugin_sha256": "63123d67048019e3c49a0efde0e0aa8ec3eba0fc971da56ebd96dea8e40cd713"
+    }
+  },
+  "schema": "fundamental.issue-632-runtime-results.v1",
+  "scope": "primary statement table purpose selection only",
+  "source_oracle": {
+    "amazon_source_inventory_sha256": "0cbb1fc94c9df39aad23edba680a27634f7af3495cb4088e42b7d7301b5b8516",
+    "path": "docs/acceptance/issue-632-source-oracle.json",
+    "preregistration_path": "/Users/denniswong/.codex/issue-evidence/632/design/premise-and-controls-v1.json",
+    "preregistration_sha256": "3efe68bfce55cecc38a71f8c4d0357640be52bd2d87a6747a0a57d9099dbcc3c",
+    "sha256": "b9692acbda5b5ba5fbeea8073c60e1899ce7ff75d00a086b04d6034a083e1176"
+  },
+  "verification": {
+    "architecture_guard": {
+      "exit_code": 0,
+      "result": "Passed with no boundary violations"
+    },
+    "focused_regression": {
+      "command": "PYTHONPATH=fundamental-service/src:finance-agent-core:fundamental-service/tests uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests/test_primary_statement_scope.py fundamental-service/tests/test_inline_xbrl.py fundamental-service/tests/test_automatic_mapping.py fundamental-service/tests/test_automatic_mapping_batch.py fundamental-service/tests/test_automatic_mapping_evidence.py fundamental-service/tests/test_statement_preparation.py fundamental-service/tests/test_statement_releases.py fundamental-service/tests/test_statement_equity.py fundamental-service/tests/test_automatic_source_mapping.py fundamental-service/tests/test_issue_632_source_oracle.py -q",
+      "exit_code": 0,
+      "implementation_commit": "116a8e5a09fb610ab80ba480c8811a7ce765ad0e",
+      "result": "273 passed, 2 skipped"
+    },
+    "mypy": {
+      "exit_code": 0,
+      "result": "Success: no issues found in 12 source files"
+    },
+    "ruff": {
+      "exit_code": 0,
+      "result": "All checks passed"
+    },
+    "ruff_format": {
+      "exit_code": 0,
+      "result": "12 files already formatted"
+    }
+  }
+}
