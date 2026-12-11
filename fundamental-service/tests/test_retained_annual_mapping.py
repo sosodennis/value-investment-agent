@@ -25,6 +25,21 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     assert policy.policy_digest == sha256_digest(descriptor["original_policy"])
     assert len(descriptor["original_policy"]["sources"]) == 51
     assert len(descriptor["manifest_digests"]) == 4
+    primary = json.loads(
+        (
+            Path(__file__).parents[1]
+            / "src/fundamental_service/resources/retained-annual-mapping-31b-execution-632.json"
+        ).read_bytes()
+    )
+    continuation = json.loads(
+        (
+            Path(__file__).parents[1]
+            / "src/fundamental_service/resources/retained-annual-mapping-31b-execution-639.json"
+        ).read_bytes()
+    )
+    assert primary["qualification_id"] == "issue632-original31b-execution-v1"
+    assert set(continuation["executing_sources"]) <= set(primary["executing_sources"])
+    assert policy._executing_sources == primary["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
@@ -129,6 +144,7 @@ def test_execution_qualification_preserves_original_certificate_and_refuses_new_
         "retained-annual-mapping-31b-execution-622.json",
         "retained-annual-mapping-31b-execution-621.json",
         "retained-annual-mapping-31b-execution-639.json",
+        "retained-annual-mapping-31b-execution-632.json",
     ],
 )
 def test_execution_qualification_cannot_be_changed_by_untrusted_resource_bytes(
