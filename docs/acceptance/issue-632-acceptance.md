@@ -205,8 +205,11 @@ The new qualification uses 66 source files with closure digest
 `04a38576...de64c9db3`. The candidate and installed loader outputs, predecessor
 identities, and full replay limits are in the [runtime results](issue-632-results.json).
 The follow-up's 99 retained mapping, transfer, and API tests pass. Ruff,
-formatting, mypy, and the architecture guard pass. The follow-up full CI suite
-is pending; #632 remains open until it passes.
+formatting, mypy, and the architecture guard pass. The full Fundamental Service
+CI suite passed with 7,247 tests, 872 skips, and 6 warnings. All other required
+PR workflows passed. The conditional Fundamental release gate was skipped by
+its workflow condition. PR #660 merged as
+`bdc310de3558e3214fffcbe46227d5220fd32ff0`, and GitHub closed #632.
 
 ## Verification
 
