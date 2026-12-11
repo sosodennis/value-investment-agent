@@ -137,6 +137,45 @@ expected and must not be reported as a release. Issue #648's `OperatingExpenses`
 decision and Netflix FY2023's five-child expense frontier remain outside this
 change.
 
+## Installed caller results
+
+The installed `fundamental-prepare-statements` command ran against Netflix FY2024
+and the preregistered Amazon FY2024 source control at implementation commit
+`116a8e5a09fb610ab80ba480c8811a7ce765ad0e`. Both runs selected the operations
+statement role for `OperatingIncomeLoss` and `NetIncomeLoss`, then stopped when
+the existing revenue proof returned `MAPPING_PRIMARY_REVENUE_TOTAL_UNPROVEN` and
+`MAPPING_PRIMARY_REVENUE_NETWORK_UNRESOLVED`.
+
+Netflix selected parser table 32 from the
+`CONSOLIDATEDSTATEMENTSOFOPERATIONS` role. It excluded the duplicate anchor
+occurrences in Note 12 table 75 under the filed segment `Disclosure` roles.
+Amazon selected parser table 37 from the
+`ConsolidatedStatementsofOperations` role. It excluded the duplicate segment
+note occurrences in table 68. Each exclusion retains both exact text-block
+owners and their source paths. The installed caller created no statement
+release. These runs prove table-purpose selection, not revenue support or
+financial publication.
+
+The first Netflix caller attempt forced `--share-class common`. The filing's
+DEI `Security12bTitle` is `Common stock, par value $0.001 per share`, so original
+preparation retained `HISTORICAL_IDENTITY_MISMATCH` and no canonical facts. The
+resulting release error did not reach table selection. The preserved receipt
+records that attempt. The successful selection run omitted `--share-class` and
+resolved the filed title from the original DEI evidence.
+
+The [runtime results](issue-632-results.json) record the exact source and
+validation hashes, command outcomes, selected rows, excluded occurrences,
+runtime identity, and the earlier failed attempt. The result record includes
+each selected-row disposition and every excluded occurrence. The full filing
+inventory remains in the [source oracle](issue-632-source-oracle.json). The
+source-preparation-to-terminal snapshot intervals were 206 seconds for Netflix
+and 203 seconds for Amazon. Those intervals do not measure full production
+latency, source refusal rates, or broader operating cost.
+
+No caller published a release. Repeat, saved read, source reproduction, tamper,
+and historical replay checks were not run because they require a published
+release.
+
 ## Verification
 
 The selector tests cover the supported segment note exclusion, the prior unique
@@ -149,12 +188,12 @@ omitted duplicate location fails the parser report contract.
 
 | Check | Result |
 | --- | --- |
-| Fundamental selector, inline parser, mapping batch/evidence, statement preparation, statement release, statement equity, automatic source mapping, and fixed source oracle tests | 272 passed, 2 skipped |
+| Fundamental selector, inline parser, mapping batch/evidence, statement preparation, statement release, statement equity, automatic source mapping, and fixed source oracle tests | 273 passed, 2 skipped |
 | Ruff, mypy, architecture guard, and diff checks | Passed |
-| Installed `fundamental-prepare-statements` for Netflix FY2024 | Pending isolated SEC runtime |
-| Installed `fundamental-prepare-statements` for preregistered Amazon FY2024 | Pending isolated SEC runtime |
+| Installed `fundamental-prepare-statements` for Netflix FY2024 | Exit 2 after selecting operations table 32; existing revenue proof refused; no release |
+| Installed `fundamental-prepare-statements` for preregistered Amazon FY2024 | Exit 2 after selecting operations table 37; existing revenue proof refused; no release |
 
-The focused regression command completed with 272 passed and 2 skipped:
+The focused regression command completed with 273 passed and 2 skipped:
 
 ```sh
 PYTHONPATH='fundamental-service/src:finance-agent-core:fundamental-service/tests' \
@@ -176,7 +215,7 @@ in 12 source files. The architecture guard passed with no boundary violations.
 acceptance.
 
 The caller runs use the exact issue branch commit, original SEC source identity,
-SEC validation resources, and task-owned runtime. The final record will list the
-CLI exit, selected table or refusal stage, later revenue result, release state,
-and downstream checks that did not run. A table selection will count as neither
-positive financial coverage nor publication success.
+SEC validation resources, and task-owned runtime. The runtime results separate
+the CLI exit, selected table, revenue refusal, release state, and checks that did
+not run. A table selection counts as neither positive financial coverage nor
+publication success.
