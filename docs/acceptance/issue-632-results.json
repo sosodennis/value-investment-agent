@@ -380,7 +380,16 @@
     }
   ],
   "decision": "go_source_structural_selection",
-  "delivery_status": "follow_up_pr_pending_ci",
+  "delivery": {
+    "issue_closed_time": "2026-12-11T14:43:29Z",
+    "issue_state": "CLOSED",
+    "main_head_verified": "bdc310de3558e3214fffcbe46227d5220fd32ff0",
+    "main_merge_commit": "bdc310de3558e3214fffcbe46227d5220fd32ff0",
+    "main_merge_time": "2026-12-11T14:43:28Z",
+    "qualification_pull_request": "https://github.com/sosodennis/value-investment-agent/pull/660",
+    "selector_pull_request": "https://github.com/sosodennis/value-investment-agent/pull/659"
+  },
+  "delivery_status": "verified_merged",
   "implementation_commit": "116a8e5a09fb610ab80ba480c8811a7ce765ad0e",
   "issue": 632,
   "limitations": [
@@ -516,6 +525,17 @@
       "exit_code": 0,
       "implementation_commit": "116a8e5a09fb610ab80ba480c8811a7ce765ad0e",
       "result": "273 passed, 2 skipped"
+    },
+    "follow_up_full_service_ci": {
+      "conditional_fundamental_release_gate": "skipped_by_workflow_condition",
+      "duration_seconds": 1900.42,
+      "fundamental_service_contract_gate": "passed",
+      "fundamental_service_tests": "7247 passed, 872 skipped, 6 warnings",
+      "other_required_workflows": "passed",
+      "pull_request": "https://github.com/sosodennis/value-investment-agent/pull/660",
+      "result": "passed",
+      "run_id": "48798675361",
+      "tested_head_commit": "e5a7a3f45b0cb03be13a4f7e6b265aef522114f4"
     },
     "initial_full_service_ci": {
       "affected_tests": [
