@@ -176,6 +176,38 @@ No caller published a release. Repeat, saved read, source reproduction, tamper,
 and historical replay checks were not run because they require a published
 release.
 
+## Retained release replay qualification
+
+The first merged branch changed nine files in the retained annual mapping
+execution closure. The existing deployment qualification did not include those
+files, so the full Fundamental Service suite correctly refused the retained
+annual mapping policy in nine tests. The CI job reported 7,237 passed, 872
+skipped, and 9 failed. The failure did not come from the Netflix or Amazon
+selector cases. PR #659 was merged before that long CI job completed, so I
+reopened #632 and prepared this follow-up.
+
+The follow-up adds a separate deployment qualification for the changed
+66-file execution closure. It leaves the #639 qualification resource and all
+prior annual qualification resources unchanged. The new qualification freezes
+the exact changed source hashes and requires the previous execution closure as
+a subset. The loader grants no authority to new filings.
+
+The candidate replay reproduced 500 retained mapping decisions: 490 approved
+and 10 abstained. All decision bytes matched the #639 qualified output. The
+candidate also reproduced four saved annual publications and 20 issuer
+classifications. The actual deployment loader then repeated both checks with
+the same results. Each saved statement response and release envelope matched
+the retained bytes. All four cases retained their existing qualification
+scope, and the replay records `current_live_authorization=false`.
+
+The new qualification uses 66 source files with closure digest
+`bf5d615c...5f0c009f0`. Its resource SHA-256 is
+`04a38576...de64c9db3`. The candidate and installed loader outputs, predecessor
+identities, and full replay limits are in the [runtime results](issue-632-results.json).
+The follow-up's 99 retained mapping, transfer, and API tests pass. Ruff,
+formatting, mypy, and the architecture guard pass. The follow-up full CI suite
+is pending; #632 remains open until it passes.
+
 ## Verification
 
 The selector tests cover the supported segment note exclusion, the prior unique
