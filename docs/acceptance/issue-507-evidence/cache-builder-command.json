@@ -51,5 +51,7 @@
     }
   ],
   "stdout": "ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82\n",
-  "working_directory": "/workspace"
+  "working_directory": "/workspace",
+  "stderr": "",
+  "receipt_basis": "Original cache-builder subprocess completed with exit code 0; exact argv and stdout retained. Builder and resource pins have not changed."
 }

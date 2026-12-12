@@ -1,0 +1,155 @@
+{
+  "schema": "fundamental.issue-507-test-results.v1",
+  "issue": 507,
+  "implementation_commit": "9afebe924c6b4abbfd1580067869d84aca525261",
+  "evidence_commit": "2ba7be2f86c3d022b73a094f901ba77c4449407c",
+  "final_full_suite": {
+    "command": [
+      "env",
+      "FUNDAMENTAL_TEST_DATABASE_URL=postgresql://fundamental:fundamental@127.0.0.1:15591/langgraph",
+      "uv",
+      "run",
+      "--python",
+      "3.12",
+      "--project",
+      "fundamental-service",
+      "--extra",
+      "dev",
+      "pytest",
+      "fundamental-service/tests",
+      "-q"
+    ],
+    "exit_code": 0,
+    "result": {
+      "passed": 7247,
+      "skipped": 876,
+      "failed": 0,
+      "errors": 0,
+      "warnings": 6,
+      "duration_seconds": 2161.29
+    },
+    "runtime": {
+      "python": "3.12.12",
+      "pytest": "9.2.0",
+      "pydantic": "2.14.2",
+      "arelle_release": "2.47.4",
+      "compose_project": "value-investment-agent-denniswong-507-tests",
+      "compose_files": [
+        "docker-compose.yml",
+        "compose/verification/docker-compose.issue189-postgres-tests.yml",
+        "/tmp/issue-507-postgres.override.yml"
+      ],
+      "postgres_image": "postgres:16-alpine",
+      "postgres_image_id": "sha256:c54a696c68013b2f8f42f479e00a2b6ad24c5ef10ee31cdfb8972cec3dad7eb7",
+      "postgres_container_id": "96a10b45c903d5a6be5c7c122ff5417591f41d57374842d2d24a54dd428e1bff",
+      "host_port": 15591,
+      "health": "healthy",
+      "database_role": "fundamental",
+      "track_commit_timestamp": "on"
+    },
+    "source_revalidation": "The evidence commit and later acceptance metadata contain the same source/test bytes as implementation_commit. No implementation edit occurred during the completed full run.",
+    "database_identity_probe": {
+      "command": "asyncpg.connect(FUNDAMENTAL_TEST_DATABASE_URL); SELECT current_user, current_setting('track_commit_timestamp')",
+      "exit_code": 0,
+      "current_user": "fundamental",
+      "track_commit_timestamp": "on"
+    }
+  },
+  "prior_attempts": [
+    {
+      "name": "complete_suite_wrong_database_role",
+      "command": [
+        "env",
+        "FUNDAMENTAL_TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:15591/langgraph",
+        "uv",
+        "run",
+        "--python",
+        "3.12",
+        "--project",
+        "fundamental-service",
+        "--extra",
+        "dev",
+        "python",
+        "-m",
+        "pytest",
+        "fundamental-service/tests",
+        "-q"
+      ],
+      "exit_code": 1,
+      "result": {
+        "passed": 7229,
+        "skipped": 876,
+        "failed": 18
+      },
+      "reason": "Fiscal registry and source producer orders require the fundamental role. The test URL used postgres.",
+      "disposition": "Preserved environment failure; superseded by the complete final full-suite run. Not combined with focused reruns to claim a full pass."
+    },
+    {
+      "name": "correct_role_interrupted_run",
+      "command": [
+        "env",
+        "FUNDAMENTAL_TEST_DATABASE_URL=postgresql://fundamental:fundamental@127.0.0.1:15591/langgraph",
+        "uv",
+        "run",
+        "--python",
+        "3.12",
+        "--project",
+        "fundamental-service",
+        "--extra",
+        "dev",
+        "pytest",
+        "fundamental-service/tests",
+        "-q"
+      ],
+      "result": "interrupted_with_Ctrl-C_at_about_25_percent",
+      "exit_code": null,
+      "reason": "Replay source changed during execution; no complete result claimed."
+    }
+  ],
+  "focused_and_static_checks": [
+    {
+      "command": "uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests/test_issue_507_evidence_values.py fundamental-service/tests/test_architecture_guard.py -q",
+      "exit_code": 0,
+      "passed": 28
+    },
+    {
+      "command": "uvx --from ruff==0.14.10 ruff check fundamental-service",
+      "exit_code": 0,
+      "result": "All checks passed"
+    },
+    {
+      "command": "uvx --from ruff==0.14.10 ruff format --check fundamental-service/scripts/issue_507_dts_*.py fundamental-service/tests/test_issue_507_evidence_values.py",
+      "exit_code": 0,
+      "formatted_files": 8
+    },
+    {
+      "command": "MYPYPATH=finance-agent-core uv run --frozen --project fundamental-service --with mypy==1.19.1 mypy --no-incremental --follow-imports=silent --ignore-missing-imports fundamental-service/scripts/issue_507_dts_*.py",
+      "exit_code": 0,
+      "result": "Success: no issues found in 7 source files"
+    },
+    {
+      "command": "python3 -m compileall -q fundamental-service/scripts/issue_507_dts_*.py fundamental-service/tests/test_issue_507_evidence_values.py",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 scripts/architecture_guard.py",
+      "exit_code": 0,
+      "result": "Architecture guard passed with no boundary violations"
+    },
+    {
+      "command": "uv run --isolated --no-project --python 3.12 --with-requirements scripts/requirements-engineering-runbooks.txt python scripts/check_engineering_runbooks.py --base origin/main",
+      "exit_code": 0,
+      "local_references": 98,
+      "errors": 0
+    },
+    {
+      "command": "git diff --check origin/main HEAD",
+      "exit_code": 0
+    }
+  ],
+  "non_execution": [
+    "Identity admission, mapping, accounting semantics, calculation and publication were not run by this parser-evidence slice.",
+    "Browser acceptance is not applicable because no product UI or user workflow changed.",
+    "CI and final independent code review are pending separately; no complete issue or release claim."
+  ]
+}

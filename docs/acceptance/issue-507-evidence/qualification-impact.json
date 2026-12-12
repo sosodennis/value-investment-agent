@@ -12,7 +12,13 @@
   "parser_validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
   "changed_paths_outside_fundamental_execution_closure": [
     "docs/acceptance/issue-507-acceptance.md",
-    "docs/acceptance/issue-507-evidence/",
+    "docs/acceptance/issue-507-evidence/cache-builder-command.json",
+    "docs/acceptance/issue-507-evidence/parser-command.stdout.json",
+    "docs/acceptance/issue-507-evidence/replay-command.stdout.json",
+    "docs/acceptance/issue-507-evidence/reports/0001104659-25-042659.parser-report.json.xz",
+    "docs/acceptance/issue-507-evidence/reports/0001628280-24-002390.parser-report.json.xz",
+    "docs/acceptance/issue-507-evidence/resource-pins.json.gz",
+    "docs/acceptance/issue-507-evidence/results.json.xz",
     "fundamental-service/scripts/issue_507_dts_classification.py",
     "fundamental-service/scripts/issue_507_dts_evidence.py",
     "fundamental-service/scripts/issue_507_dts_evidence_core.py",
@@ -32,6 +38,6 @@
     "estimated_additional_effective_engineering_days": "2-4 excluding CI wait",
     "blocker_issue": "https://github.com/sosodennis/value-investment-agent/issues/662"
   },
-  "implementation_commit": "9afebe924c6b4abbfd1580067869d84aca525261",
+  "implementation_commit": "078bf22caaa004c5d1dac5e1fea3347ae602425b",
   "verification_command": "Recompute SHA-256 of every executing_sources entry in the issue-632 qualification and compare the canonical source-map digest."
 }

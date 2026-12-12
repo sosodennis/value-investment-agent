@@ -28,7 +28,7 @@
     "--resources-root",
     "/runtime",
     "--source-revision",
-    "9afebe924c6b4abbfd1580067869d84aca525261",
+    "078bf22caaa004c5d1dac5e1fea3347ae602425b",
     "--container-image-id",
     "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
     "--container-network",
@@ -56,50 +56,51 @@
   ],
   "stderr": "",
   "stdout": {
+    "issue": 507,
+    "status": "evidence_complete_with_recorded_partial_results",
+    "results_path": "/workspace/docs/acceptance/issue-507-evidence/results.json.xz",
+    "results_sha256": "43664abd4772b65fabaf49d225495f39bd445f94843a5067ab6f0228e575348d",
+    "resource_count": 3231,
+    "parser_refusal_count": 0,
     "cases": [
       {
         "accession": "0001628280-24-002390",
-        "parser_report_digest": "7100bb27799502b6c58a844710cc92654bbd1acd87569dcc86aae2d52a28e90e",
         "source_sha256": "450428c73c70775ccc288b2ac48ac2d6b81a128357fe6e92f0cf3ab76a05322e",
+        "status": "partial",
+        "parser_report_digest": "cea896be4adc7bf75369f49fe21c7f587c19c92e803b8038ab219f7eb8b473a3",
         "standard_value_comparison": {
-          "parser_fact_not_unique": 0,
           "source_standard_fact_occurrences": 1420,
           "source_standard_unit_fact_occurrences": 1235,
           "source_standard_unitless_fact_occurrences": 185,
+          "value_comparison_checked": 1338,
+          "value_matches": 1338,
+          "value_mismatches": [],
+          "value_comparison_unsupported": 82,
+          "parser_fact_not_unique": 0,
           "unsupported_value_transform_counts": {
             "markup_text_block": 82
-          },
-          "value_comparison_checked": 1338,
-          "value_comparison_unsupported": 82,
-          "value_matches": 1338,
-          "value_mismatches": []
-        },
-        "status": "partial"
+          }
+        }
       },
       {
         "accession": "0001104659-25-042659",
-        "parser_report_digest": "110c0ada096e06266becbfd8d69e395013fa5a46cdc63f3b819ffb1b64db80b1",
         "source_sha256": "ac21201742aa3e815678e0f1dad7605b9f659423966981497b1e1e285233a432",
+        "status": "all_retained_inline_fact_qname_contexts_read",
+        "parser_report_digest": "2aa68ca6be036684ca4cea92b741aae39a107e0927fc85432a684ef1ca93e4fd",
         "standard_value_comparison": {
-          "parser_fact_not_unique": 0,
           "source_standard_fact_occurrences": 37,
           "source_standard_unit_fact_occurrences": 2,
           "source_standard_unitless_fact_occurrences": 35,
-          "unsupported_value_transform_counts": {},
           "value_comparison_checked": 37,
-          "value_comparison_unsupported": 0,
           "value_matches": 37,
-          "value_mismatches": []
-        },
-        "status": "all_retained_inline_fact_qname_contexts_read"
+          "value_mismatches": [],
+          "value_comparison_unsupported": 0,
+          "parser_fact_not_unique": 0,
+          "unsupported_value_transform_counts": {}
+        }
       }
-    ],
-    "issue": 507,
-    "parser_refusal_count": 0,
-    "resource_count": 3231,
-    "results_path": "/workspace/docs/acceptance/issue-507-evidence/results.json.xz",
-    "results_sha256": "dcdba6b479db9189da0ae91ffe6f81b51451dc6c6a389bf831f47894747ee8e3",
-    "status": "evidence_complete_with_recorded_partial_results"
+    ]
   },
-  "working_directory": "/workspace"
+  "working_directory": "/workspace",
+  "duration_seconds": 68.97
 }

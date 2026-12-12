@@ -26,11 +26,15 @@
     "--taxonomy-cache",
     "/cache",
     "--resources-root",
-    "/runtime"
+    "/runtime",
+    "--source-revision",
+    "078bf22caaa004c5d1dac5e1fea3347ae602425b"
   ],
   "container_image": "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
   "container_network": "none",
   "exit_code": 0,
+  "input_results_unchanged": true,
+  "input_results_xz_sha256": "43664abd4772b65fabaf49d225495f39bd445f94843a5067ab6f0228e575348d",
   "mounts": [
     {
       "container": "/workspace",
@@ -79,7 +83,18 @@
         "/tmp/outside-resource-pins.json.gz": true
       },
       "evidence_symlink": true,
-      "evidence_symlink_replay": true
+      "evidence_symlink_replay": true,
+      "evidence_root_symlink_replay": true,
+      "runtime_identity": {
+        "network": true,
+        "container_image": true,
+        "dependency_versions": true,
+        "source_identity": true,
+        "evidence_source_hashes": true,
+        "validation_profile": true,
+        "compose_and_ports": true,
+        "parser_limits": true
+      }
     },
     "parser_refusal_replay": {
       "status": "PASS",
@@ -92,6 +107,5 @@
     }
   },
   "working_directory": "/workspace",
-  "input_results_xz_sha256": "dcdba6b479db9189da0ae91ffe6f81b51451dc6c6a389bf831f47894747ee8e3",
-  "input_results_unchanged": true
+  "duration_seconds": 45.3
 }

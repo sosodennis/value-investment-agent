@@ -1,0 +1,12 @@
+{
+  "schema": "fundamental.issue-507-replay-mutation.v1",
+  "implementation_commit": "078bf22caaa004c5d1dac5e1fea3347ae602425b",
+  "input_results_xz_sha256": "43664abd4772b65fabaf49d225495f39bd445f94843a5067ab6f0228e575348d",
+  "mutation": "append excluded parent case",
+  "mutation_script": "import contextlib, io, json, lzma, shutil, tempfile\nfrom pathlib import Path\nfrom argparse import Namespace\nimport sys\nsys.path.insert(0, \"/workspace/fundamental-service/scripts\")\nfrom issue_507_dts_replay import _replay_mode\nbase=Path(\"/workspace/docs/acceptance/issue-507-evidence\")\nwith tempfile.TemporaryDirectory(prefix=\"issue507-parent-case-\") as folder:\n    target=Path(folder)/\"bundle\"\n    shutil.copytree(base,target)\n    path=target/\"results.json.xz\"\n    result=json.loads(lzma.decompress(path.read_bytes()))\n    parent=json.loads(json.dumps(result[\"cases\"][1]))\n    parent[\"accession\"]=\"0001628280-25-003063\"\n    result[\"cases\"].append(parent)\n    path.write_bytes(lzma.compress(json.dumps(result,sort_keys=True,separators=(\",\",\":\")).encode(),check=lzma.CHECK_SHA256,preset=9))\n    try:\n        with contextlib.redirect_stdout(io.StringIO()):\n            _replay_mode(Namespace(evidence_dir=target,taxonomy_cache=Path(\"/cache\"),resources_root=Path(\"/runtime\"),source_revision=\"078bf22caaa004c5d1dac5e1fea3347ae602425b\"))\n    except ValueError as error:\n        if \"cohort differs\" not in str(error):\n            raise\n        print(json.dumps({\"mutation\":\"excluded_parent_case_added\",\"accession\":\"0001628280-25-003063\",\"result\":\"rejected\",\"error\":str(error),\"disposable_copy_only\":True}))\n    else:\n        raise AssertionError(\"replay accepted the excluded parent\")\n",
+  "command": "docker run -i --rm --network none --workdir /workspace --entrypoint python --env PYTHONPATH=/workspace/fundamental-service/src --volume /Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent:/workspace:ro --volume /tmp/issue-507-final-evidence-parent/cache-build/rebuilt-cache:/cache:ro --volume /Users/denniswong/.codex/issue-evidence/613/runtime/resources:/runtime:ro sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a -",
+  "exit_code": 0,
+  "stdout": "{\"mutation\": \"excluded_parent_case_added\", \"accession\": \"0001628280-25-003063\", \"result\": \"rejected\", \"error\": \"retained case cohort differs from the canonical issue #507 cohort\", \"disposable_copy_only\": true}\n",
+  "disposable_copy_only": true,
+  "stderr": ""
+}

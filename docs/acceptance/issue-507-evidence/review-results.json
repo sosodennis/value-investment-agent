@@ -1,0 +1,112 @@
+{
+  "schema": "fundamental.issue-507-evidence-review.v1",
+  "issue": 507,
+  "pull_request": 663,
+  "implementation_commit": "078bf22caaa004c5d1dac5e1fea3347ae602425b",
+  "metadata_commit_at_review": "078bf22caaa004c5d1dac5e1fea3347ae602425b",
+  "scope": [
+    "source and parser-report identities",
+    "canonical cohort and amendment metadata",
+    "refusal-to-case correspondence",
+    "result receipt pins",
+    "pinned execution qualification boundary"
+  ],
+  "result_file": "results.json.xz",
+  "result_sha256": "43664abd4772b65fabaf49d225495f39bd445f94843a5067ab6f0228e575348d",
+  "evidence_tool_source_count": 10,
+  "qualified_execution_source_count": 66,
+  "qualified_execution_sources_unchanged": true,
+  "qualification_resource_sha256": "04a385766173d97c57dbfb320eab405efb4a32bc7303ba884028925de64c9db3",
+  "parser_and_replay_receipts_match_result": true,
+  "self_test_receipt_matches_result": true,
+  "reports": [
+    {
+      "accession": "0001104659-25-042659",
+      "compressed_sha256": "7bef3895690c164216ea4dc38f45d4e51b3dbde6b7f10417c2c4e9a2ee185f91",
+      "raw_sha256": "de45b7179a710375e9abc430a95e9f0ceb4363e3de6bf976d104ccc31d717d12"
+    },
+    {
+      "accession": "0001628280-24-002390",
+      "compressed_sha256": "93bf43832d5b6a2b3c0b01f4b2a6aaa8efe88a87d171b33fcf27358846ea7f6c",
+      "raw_sha256": "fc91ed43e29103eb7ce00ec1ab10ac07f814bb81759417eb9e5c2eca1624cafc"
+    }
+  ],
+  "additional_integrity_findings": [],
+  "retained_blockers": [
+    {
+      "issue": 662,
+      "status": "OPEN",
+      "disposition": "typed dimensions remain partial; no complete parser or product support claim"
+    }
+  ],
+  "not_established": [
+    "final PR CI outcome",
+    "accounting semantics",
+    "identity admission",
+    "mapping admission",
+    "calculation eligibility",
+    "publication"
+  ],
+  "merge_or_issue_closure_authorized_by_this_review": false,
+  "focused_evidence_value_tests": {
+    "command": [
+      "uv",
+      "run",
+      "--python",
+      "3.12",
+      "--project",
+      "fundamental-service",
+      "--extra",
+      "dev",
+      "pytest",
+      "fundamental-service/tests/test_issue_507_evidence_values.py",
+      "-q"
+    ],
+    "exit_code": 0,
+    "passed": 4
+  },
+  "excluded_parent_replay_control": {
+    "receipt": "excluded-parent-replay-command.json",
+    "exit_code": 0,
+    "input_results_xz_sha256": "43664abd4772b65fabaf49d225495f39bd445f94843a5067ab6f0228e575348d",
+    "observed_result": "rejected",
+    "disposable_copy_only": true
+  },
+  "reviewer": "codex review --base origin/main",
+  "review_status": "complete_PR_review_findings_corrected; independent_followup_passed",
+  "final_full_service_test_receipt": {
+    "file": "test-command-results.json",
+    "reported_exit_code": 0,
+    "reported_result": {
+      "passed": 7247,
+      "skipped": 876,
+      "failed": 0,
+      "errors": 0,
+      "warnings": 6,
+      "duration_seconds": 2161.29
+    },
+    "source_matches_implementation_commit": true,
+    "receipt_sha256": "b69e54547e28935b84315dbcb49ae41bdab339837165cfa1ff63307642536439",
+    "tested_source_commit": "9afebe924c6b4abbfd1580067869d84aca525261",
+    "source_revalidation": "Production service source and tests are unchanged from the full-suite source; evidence-script changes were checked selectively and final-head CI remains pending."
+  },
+  "review_basis_commit": "078bf22caaa004c5d1dac5e1fea3347ae602425b",
+  "review_observations": [
+    "Full PR review identified artificial filename EFM finding and omitted retained image resource in staged package. Fixed runner derives SEC basename from captured URI and extracts all archive resources, then regenerated parser evidence at the corrected implementation commit.",
+    "Independent security review of bafe6152 found no runtime-integrity or symlink issue and verified the prior result receipts."
+  ],
+  "review_limitations": [
+    "This evidence slice remains partial because FY2023 has four typed-context semantic mismatches and strict validation findings; blocker #662 remains open. Final-head CI remains pending."
+  ],
+  "runtime_manifest_tamper_tests": {
+    "network": true,
+    "container_image": true,
+    "dependency_versions": true,
+    "source_identity": true,
+    "evidence_source_hashes": true,
+    "validation_profile": true,
+    "compose_and_ports": true,
+    "parser_limits": true
+  },
+  "root_symlink_replay_rejected": true
+}

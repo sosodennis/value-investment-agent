@@ -1,6 +1,6 @@
 # Issue #507 acceptance record
 
-This delivery provides partial offline evidence for the fixed Tesla SEC originals. It does not satisfy the parser completeness and downstream qualification criteria, so the pull request uses `Refs #507` and the issue stays open.
+This delivery records reproducible offline parser evidence for the two fixed Tesla SEC originals, including partial coverage and strict validation refusals. The pull request uses `Refs #507`; #507 and typed-dimension blocker #662 remain open. No complete parser or downstream product support is claimed.
 
 ## Source identity and scope
 
@@ -35,7 +35,7 @@ The existing cache builder used the two #494 official-resource manifests, the #6
 
 ## Parser coverage and validation
 
-The formal parser command completed with exit code `0` and wrote both complete XZ parser reports. It used code revision `9afebe924c6b4abbfd1580067869d84aca525261`, the image and profile above, and no network.
+The formal parser command completed with exit code `0` and wrote both complete XZ parser reports. It used code revision `078bf22caaa004c5d1dac5e1fea3347ae602425b`, the image and profile above, and no network.
 
 | Case | Parsed facts | Standard QName/context occurrences | Value comparison | Parser result | First unproven judgment |
 | --- | ---: | ---: | --- | --- | --- |
@@ -44,7 +44,7 @@ The formal parser command completed with exit code `0` and wrote both complete X
 
 For FY2023, entity, period, and unit checks matched 1,420/1,420 occurrences. Dimension checks matched 1,416/1,420. Four typed RPO date dimension members have source value `2024-01-01`, while the current Arelle adapter records an Arelle `ModelObject[...]` value. This is retained as a parser adapter defect. The 82 unsupported markup/textBlock values retain fact identity, QName, context, transform, and a hash of source lexical content; they are not classified as undisclosed.
 
-Both cases ran strict EFM/DQC. FY2023 is blocked by `EFM.5.01.01.tooManyCharacters`, `EFM.5.02.05.disallowedElement`, and `EFM.5.02.05.graphicFileError`. The amendment is blocked by `DQC_TAXONOMY_RULESET_UNAVAILABLE`, `EFM.5.01.01.tooManyCharacters`, and `EFM.5.02.05.disallowedElement`. The amendment’s resource closure is complete and pinned; the DQC ruleset applicability gate still refuses it.
+Both cases ran strict EFM/DQC over the retained filing package. FY2023 retains `EFM.5.02.05.disallowedElement`; filename and graphic-file findings from the incomplete staging path disappeared after correction. The amendment retains `DQC_TAXONOMY_RULESET_UNAVAILABLE` and `EFM.5.02.05.disallowedElement`; its DQC ruleset applicability gate still refuses it.
 
 Identity resolution, mapping, accounting semantics, calculation execution, and publication did not run. Parser success is not accounting verification, calculation qualification, or release. This delivery does not claim complete Tesla product support.
 
@@ -52,13 +52,13 @@ The typed-dimension defect is tracked in [blocker #662](https://github.com/sosod
 
 ## Retained replay and tamper checks
 
-Retained replay completed with exit code `0`. It reported zero parser calls, zero network calls, zero evidence rewrites, unchanged source bytes, and an unchanged taxonomy cache. It preserved the #493 refusal identity. Replay checks the canonical cohort and source metadata, exact refusal-to-case correspondence, result/report/runtime hashes, and resource paths. It rejects symlinks in the evidence bundle.
+Retained replay completed with exit code `0`. It reported zero parser calls, zero network calls, zero evidence rewrites, unchanged source bytes, and an unchanged taxonomy cache. It preserved the #493 refusal identity. Replay checks the canonical cohort and source metadata, exact refusal-to-case correspondence, result/report/runtime hashes, and resource paths. It rejects symlinks at the bundle root and inside the bundle.
 
-The replay receipt pins `results.json.xz` SHA-256 `dcdba6b479db9189da0ae91ffe6f81b51451dc6c6a389bf831f47894747ee8e3`. This is the compressed file hash.
+The replay receipt pins `results.json.xz` SHA-256 `43664abd4772b65fabaf49d225495f39bd445f94843a5067ab6f0228e575348d`. This is the compressed file hash.
 
-The self-test completed with exit code `0`. It detected altered QName/context, parser value, independent oracle value, source hash, cache hash, and DTS pin. It also rejected a changed amendment form, scope, parent accession, and URL; adding the excluded parent or duplicating the amendment; duplicate, out-of-cohort, or status-inconsistent refusals; absolute and traversal inventory paths; and a symlink passed through the replay entrypoint. A disposable synthetic parser refusal replay made zero parser/network calls and zero evidence rewrites.
+The self-test completed with exit code `0`. It detected altered QName/context, parser value, independent oracle value, source hash, cache hash, and DTS pin. It also rejected a changed amendment form, scope, parent accession, and URL; adding the excluded parent or duplicating the amendment; duplicate, out-of-cohort, or status-inconsistent refusals; absolute and traversal inventory paths; root and internal bundle symlinks; and changes to the image, network, dependency versions, source identity, profile, Compose settings, ports, and parser limits. A disposable synthetic parser refusal replay made zero parser/network calls and zero evidence rewrites.
 
-The final self-test receipt records the same compressed result hash as replay and confirms that the result bytes were unchanged after the test.
+The self-test receipt records the same compressed result hash and unchanged result bytes. The environment validation uses the full source revision supplied by the command, a pinned image ID, and disabled Docker networking. Replay checks every runtime field against the same pinned environment.
 
 ## Commands and local checks
 
@@ -68,12 +68,14 @@ Exact argv, runtime image, mount identities, network mode, exit codes, stdout, a
 - `parser-command.stdout.json`: formal offline parser, exit `0`
 - `replay-command.stdout.json`: retained replay, exit `0`
 - `self-test-command.stdout.json`: verifier self-test, exit `0`
-- `test-command-results.json`: test suite results; final full-suite run is in progress and will be recorded before delivery
+- `excluded-parent-replay-command.json`: full replay rejects the excluded parent accession in a disposable bundle, exit `0`
+- `review-results.json`: complete PR review findings, fixed staging defect, and independent follow-up passed
+- `test-command-results.json` and `test-command-results.md`: full-suite, focused, and static checks with exact commands, source identities, and exit codes
 
-Ruff `0.14.10`, formatting, mypy `1.19.1`, Python compileall, focused issue tests (4 passed), and `scripts/architecture_guard.py` passed on the current source. The full Fundamental Service suite is running with database role `fundamental` on the isolated `value-investment-agent-denniswong-507-tests` Postgres 16 container at `127.0.0.1:15591`, with `track_commit_timestamp=on`. No full-suite result is claimed until that command exits.
+Ruff `0.14.10`, formatting, mypy `1.19.1`, Python compileall, focused issue and architecture tests (30 passed), and `scripts/architecture_guard.py` passed on the current source. The final full Fundamental Service suite exited `0` with 7,247 passed, 876 skipped, and no failures or errors. It used database role `fundamental` on the isolated `value-investment-agent-denniswong-507-tests` Postgres 16 container at `127.0.0.1:15591`, with `track_commit_timestamp=on`. The earlier full run using role `postgres` remains recorded as an environment failure with 18 failed tests; it is not combined with focused reruns to claim a pass. The completed full run used implementation commit `9afebe924c6b4abbfd1580067869d84aca525261`. Later commits changed offline evidence scripts and metadata; production service source and tests remain byte-identical. Final-source parser/replay/self-test and affected checks were repeated. Final-head CI is required separately.
 
 ## Qualification and release state
 
 The parser source SHA-256, taxonomy cache identity, validation-profile digest, and 66-file annual execution closure match the existing #632 qualification. The source/report evidence change does not modify that execution closure. The typed-dimension parser repair would require new qualification and replay by its owner.
 
-This is partial evidence. The PR must use `Refs #507`; keep the issue open. Applicable PR CI, including `fundamental-service-contract-gate`, and the independent final diff review remain required before merge.
+This is partial evidence. The PR must use `Refs #507`; keep the issue open. Applicable PR CI, including `fundamental-service-contract-gate`, and the final independent review remain required before any merge decision.
