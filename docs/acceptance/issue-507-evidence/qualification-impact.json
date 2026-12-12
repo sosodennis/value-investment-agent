@@ -1,43 +1,41 @@
 {
   "issue": 507,
-  "new_qualification_required": false,
-  "qualification_id": "issue632-original31b-execution-v1",
-  "qualification_resource_path": "fundamental-service/src/fundamental_service/resources/retained-annual-mapping-31b-execution-632.json",
-  "qualification_resource_sha256": "04a385766173d97c57dbfb320eab405efb4a32bc7303ba884028925de64c9db3",
-  "execution_closure_sha256": "bf5d615cb282972882f5a8fb78dcc662684abf9c88bf0008d947243795c009f0",
+  "implementation_commit": "6c24471276b46e633dde4c932c791ae26de3c0cf",
+  "new_qualification_required": true,
+  "qualification_owner_issue": 662,
+  "qualification_pull_request": 664,
+  "qualification_owner_status": "PR CI and acceptance review pending; cannot merge #507 before #662",
+  "qualification_id": "issue662-original31b-execution-v1",
+  "qualification_resource_path": "fundamental-service/src/fundamental_service/resources/retained-annual-mapping-31b-execution-662.json",
+  "qualification_resource_sha256": "7ae97b57a9072731022a2dcf3151d819dfec5be331432f67aa34159a7f1ad8b5",
+  "execution_closure_sha256": "7746c31bfbbd7ba1f492b0042b8af9577e5c52708f301ab05087a83853f6c56d",
   "execution_source_count": 66,
   "current_source_matches_qualification": true,
-  "parser_source_sha256": "09a2790fac04e7b29c210f69399fd93745eebfa71e5a14381698f37183f9d8a7",
+  "parser_source_sha256": "a48fc457ed8ca61fab49c889f0a0373058e68344817828fb20897d7f41b8b5ed",
   "parser_resource_cache_sha256": "ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82",
   "parser_validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
-  "changed_paths_outside_fundamental_execution_closure": [
-    "docs/acceptance/issue-507-acceptance.md",
-    "docs/acceptance/issue-507-evidence/cache-builder-command.json",
-    "docs/acceptance/issue-507-evidence/parser-command.stdout.json",
-    "docs/acceptance/issue-507-evidence/replay-command.stdout.json",
-    "docs/acceptance/issue-507-evidence/reports/0001104659-25-042659.parser-report.json.xz",
-    "docs/acceptance/issue-507-evidence/reports/0001628280-24-002390.parser-report.json.xz",
-    "docs/acceptance/issue-507-evidence/resource-pins.json.gz",
-    "docs/acceptance/issue-507-evidence/results.json.xz",
-    "fundamental-service/scripts/issue_507_dts_classification.py",
-    "fundamental-service/scripts/issue_507_dts_evidence.py",
-    "fundamental-service/scripts/issue_507_dts_evidence_core.py",
-    "fundamental-service/scripts/issue_507_dts_fact_identity.py",
-    "fundamental-service/scripts/issue_507_dts_fact_values.py",
-    "fundamental-service/scripts/issue_507_dts_replay.py",
-    "fundamental-service/scripts/issue_507_dts_source_inventory.py",
-    "fundamental-service/tests/test_issue_507_evidence_values.py"
+  "unchanged_source_resources": [
+    "capture_manifest.json",
+    "issue494-sec-taxonomy-resources-part-1.json",
+    "issue494-sec-taxonomy-resources-part-2.json",
+    "issue602-cyd-taxonomy-resource-delta.json"
   ],
+  "evidence": "docs/acceptance/issue-662-evidence/descendant-namespace-review-fix/summary.json",
+  "mapping_decisions": 500,
+  "mapping_statuses": {
+    "approved": 490,
+    "abstain": 10
+  },
+  "historical_publications": 4,
+  "classifications": 20,
+  "current_live_authorization": false,
   "typed_dimension_parser_defect": {
-    "status": "recorded_partial",
+    "status": "fixed_in_662_and_retested",
+    "previous_parser_source_sha256": "09a2790fac04e7b29c210f69399fd93745eebfa71e5a14381698f37183f9d8a7",
     "affected_case": "0001628280-24-002390",
     "affected_occurrences": 4,
     "source_value": "2024-01-01",
-    "parser_value": "Arelle ModelObject[...]",
-    "requalification_required_if_fixed": true,
-    "estimated_additional_effective_engineering_days": "2-4 excluding CI wait",
-    "blocker_issue": "https://github.com/sosodennis/value-investment-agent/issues/662"
+    "final_context_semantic_mismatch_count": 0
   },
-  "implementation_commit": "078bf22caaa004c5d1dac5e1fea3347ae602425b",
-  "verification_command": "Recompute SHA-256 of every executing_sources entry in the issue-632 qualification and compare the canonical source-map digest."
+  "verification_command": "Recompute SHA-256 of each executing_sources entry in issue662 qualification and compare the canonical map digest; execute retained_annual_mapping_policy().finish()."
 }

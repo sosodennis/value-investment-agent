@@ -3,6 +3,10 @@
     "docker",
     "run",
     "--rm",
+    "--cpus",
+    "2",
+    "--memory",
+    "3g",
     "--network",
     "none",
     "--workdir",
@@ -12,47 +16,36 @@
     "--env",
     "PYTHONPATH=/workspace/fundamental-service/src",
     "--volume",
-    "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent:/workspace",
+    "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent:/workspace:ro",
     "--volume",
     "/tmp/issue-507-final-evidence-parent/cache-build/rebuilt-cache:/cache:ro",
     "--volume",
     "/Users/denniswong/.codex/issue-evidence/613/runtime/resources:/runtime:ro",
+    "--volume",
+    "/Users/denniswong/.codex/issue-evidence/507/typed-dimension-final:/evidence-parent",
     "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
     "fundamental-service/scripts/issue_507_dts_evidence.py",
     "--mode",
     "self-test",
     "--evidence-dir",
-    "docs/acceptance/issue-507-evidence",
+    "/evidence-parent/parsed-bundle",
     "--taxonomy-cache",
     "/cache",
     "--resources-root",
     "/runtime",
     "--source-revision",
-    "078bf22caaa004c5d1dac5e1fea3347ae602425b"
+    "6c24471276b46e633dde4c932c791ae26de3c0cf",
+    "--container-image-id",
+    "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+    "--container-network",
+    "none"
   ],
+  "cwd": "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent",
+  "source_revision": "6c24471276b46e633dde4c932c791ae26de3c0cf",
+  "duration_seconds": 67.24,
+  "exit_code": 0,
   "container_image": "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
   "container_network": "none",
-  "exit_code": 0,
-  "input_results_unchanged": true,
-  "input_results_xz_sha256": "43664abd4772b65fabaf49d225495f39bd445f94843a5067ab6f0228e575348d",
-  "mounts": [
-    {
-      "container": "/workspace",
-      "host": "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent",
-      "read_only": false
-    },
-    {
-      "container": "/cache",
-      "host": "/tmp/issue-507-final-evidence-parent/cache-build/rebuilt-cache",
-      "read_only": true
-    },
-    {
-      "container": "/runtime",
-      "host": "/Users/denniswong/.codex/issue-evidence/613/runtime/resources",
-      "read_only": true
-    }
-  ],
-  "stderr": "",
   "stdout": {
     "status": "PASS",
     "positive_control": "all original QName/context counts match",
@@ -106,6 +99,8 @@
       "disposable_copy_only": true
     }
   },
-  "working_directory": "/workspace",
-  "duration_seconds": 45.3
+  "stderr": "",
+  "result_xz_sha256": "862c116eb0f982e3d4f01f48ce03ea0ad59424694ced980c5d4f476976075603",
+  "repo_bundle_path": "docs/acceptance/issue-507-evidence",
+  "byte_identical_to_executed_bundle": true
 }

@@ -1,6 +1,6 @@
 # Issue #507 acceptance record
 
-This delivery records reproducible offline parser evidence for the two fixed Tesla SEC originals, including partial coverage and strict validation refusals. The pull request uses `Refs #507`; #507 and typed-dimension blocker #662 remain open. No complete parser or downstream product support is claimed.
+This delivery records reproducible offline parser evidence for the two fixed Tesla SEC originals. All standard QName/context occurrences are present, including the four typed date contexts repaired in #662. The FY2023 value oracle verifies 1,338 values and explicitly leaves 82 markup/textBlock values unsupported. Strict validation refusals remain recorded separately. No complete accounting or downstream product support is claimed. #662 and final-head CI must complete before this issue can close.
 
 ## Source identity and scope
 
@@ -35,26 +35,28 @@ The existing cache builder used the two #494 official-resource manifests, the #6
 
 ## Parser coverage and validation
 
-The formal parser command completed with exit code `0` and wrote both complete XZ parser reports. It used code revision `078bf22caaa004c5d1dac5e1fea3347ae602425b`, the image and profile above, and no network.
+The formal parser command completed with exit code `0` and wrote both complete XZ parser reports. It used code revision `6c24471276b46e633dde4c932c791ae26de3c0cf`, the image and profile above, and no network. The source, cache and runtime resource mounts were read-only; the new evidence directory was writable. The two-CPU, 3 GiB container completed in 99.19 seconds.
 
 | Case | Parsed facts | Standard QName/context occurrences | Value comparison | Parser result | First unproven judgment |
 | --- | ---: | ---: | --- | --- | --- |
-| FY2023 original | 1,696 | 1,420 source / 1,420 parsed | 1,338 matched; 82 markup or textBlock values unsupported | `partial` | Parser coverage: typed context semantic mismatch and unsupported value transforms |
+| FY2023 original | 1,696 | 1,420 source / 1,420 parsed | 1,338 matched; 82 markup or textBlock values unsupported | `partial` | Value oracle: unsupported markup/textBlock transforms |
 | FY2024 Part III amendment | 37 | 37 source / 37 parsed | 37 matched, including 35 unitless DEI facts | all retained inline QName/context occurrences read | EFM/DQC |
 
-For FY2023, entity, period, and unit checks matched 1,420/1,420 occurrences. Dimension checks matched 1,416/1,420. Four typed RPO date dimension members have source value `2024-01-01`, while the current Arelle adapter records an Arelle `ModelObject[...]` value. This is retained as a parser adapter defect. The 82 unsupported markup/textBlock values retain fact identity, QName, context, transform, and a hash of source lexical content; they are not classified as undisclosed.
+For FY2023, entity, period, unit, and dimension checks each matched 1,420/1,420 occurrences. No standard facts or QName/context occurrences are missing or extra. The four typed RPO date dimension members preserve the original 2023 QName, XML structure, namespace scopes, and `2024-01-01`. The independent source inventory constructs its identity directly from the original XML without calling the production serializer. The 82 unsupported markup/textBlock values retain fact identity, QName, context, transform, and a hash of source lexical content. They are unverified by this value oracle and are not classified as undisclosed or as parser omissions.
 
 Both cases ran strict EFM/DQC over the retained filing package. FY2023 retains `EFM.5.02.05.disallowedElement`; filename and graphic-file findings from the incomplete staging path disappeared after correction. The amendment retains `DQC_TAXONOMY_RULESET_UNAVAILABLE` and `EFM.5.02.05.disallowedElement`; its DQC ruleset applicability gate still refuses it.
 
 Identity resolution, mapping, accounting semantics, calculation execution, and publication did not run. Parser success is not accounting verification, calculation qualification, or release. This delivery does not claim complete Tesla product support.
 
-The typed-dimension defect is tracked in [blocker #662](https://github.com/sosodennis/value-investment-agent/issues/662). Fixing the adapter changes the annual parser execution closure. Requalification would need to replay 500 mapping decisions, 4 publications, and 20 classifications. The current estimate is 2–4 effective engineering days, excluding CI wait.
+The typed-dimension defect is tracked in [blocker #662](https://github.com/sosodennis/value-investment-agent/issues/662), delivered through PR #664. It changes the annual parser execution closure. Its owner requalified all 66 source files, replayed 500 decisions (490 approved, 10 abstain), four historical publications, and 20 classifications through the actual installed loader. These historical replays grant no new filing authority. The original defect, initial exclusive-C14N attempt, descendant namespace correction, and separate replay identities remain in the #662 acceptance evidence.
+
+The first unproved judgment for FY2023 is the 82-value markup/textBlock oracle limit. A future consumer of those values must add independently source-bound transform evidence and repeat the affected comparisons. The amendment's first unproved judgment is EFM/DQC, including `DQC_TAXONOMY_RULESET_UNAVAILABLE`; resumption requires a qualified applicable ruleset and strict revalidation of that exact amendment. Identity, mapping, accounting, calculation and release keep their own gates. Neither FY2023 nor the excluded parent can complete the amendment.
 
 ## Retained replay and tamper checks
 
 Retained replay completed with exit code `0`. It reported zero parser calls, zero network calls, zero evidence rewrites, unchanged source bytes, and an unchanged taxonomy cache. It preserved the #493 refusal identity. Replay checks the canonical cohort and source metadata, exact refusal-to-case correspondence, result/report/runtime hashes, and resource paths. It rejects symlinks at the bundle root and inside the bundle.
 
-The replay receipt pins `results.json.xz` SHA-256 `43664abd4772b65fabaf49d225495f39bd445f94843a5067ab6f0228e575348d`. This is the compressed file hash.
+The replay receipt pins `results.json.xz` SHA-256 `862c116eb0f982e3d4f01f48ce03ea0ad59424694ced980c5d4f476976075603`. This is the compressed file hash. Replay completed in 29.01 seconds. Self-test completed in 67.24 seconds. A separate full replay rejected a disposable bundle containing the excluded parent in 3.22 seconds; all three commands exited `0`.
 
 The self-test completed with exit code `0`. It detected altered QName/context, parser value, independent oracle value, source hash, cache hash, and DTS pin. It also rejected a changed amendment form, scope, parent accession, and URL; adding the excluded parent or duplicating the amendment; duplicate, out-of-cohort, or status-inconsistent refusals; absolute and traversal inventory paths; root and internal bundle symlinks; and changes to the image, network, dependency versions, source identity, profile, Compose settings, ports, and parser limits. A disposable synthetic parser refusal replay made zero parser/network calls and zero evidence rewrites.
 
@@ -72,10 +74,12 @@ Exact argv, runtime image, mount identities, network mode, exit codes, stdout, a
 - `review-results.json`: complete PR review findings, fixed staging defect, and independent follow-up passed
 - `test-command-results.json` and `test-command-results.md`: full-suite, focused, and static checks with exact commands, source identities, and exit codes
 
-Ruff `0.14.10`, formatting, mypy `1.19.1`, Python compileall, focused issue and architecture tests (30 passed), and `scripts/architecture_guard.py` passed on the current source. The verification commands and exit codes are recorded in `test-command-results.json`. The final full Fundamental Service suite exited `0` with 7,247 passed, 876 skipped, and no failures or errors. It used database role `fundamental` on the isolated `value-investment-agent-denniswong-507-tests` Postgres 16 container at `127.0.0.1:15591`, with `track_commit_timestamp=on`. The earlier full run using role `postgres` remains recorded as an environment failure with 18 failed tests; it is not combined with focused reruns to claim a pass. The completed full run used implementation commit `9afebe924c6b4abbfd1580067869d84aca525261`. Later commits changed offline evidence scripts and metadata; production service source and tests remain byte-identical. Final-source parser/replay/self-test and affected checks were repeated. Final-head CI is required separately.
+Ruff `0.14.10`, formatting, mypy `1.19.1`, Python compileall, and `scripts/architecture_guard.py` passed. The combined evidence, parser, fiscal focus, retained mapping and architecture tests passed with 152 passed and 10 skipped on `6c24471276b46e633dde4c932c791ae26de3c0cf`. The previous complete #507 suite passed 7,247 tests at `9afebe924c6b4abbfd1580067869d84aca525261`; this is historical evidence and does not verify the changed serializer. The final #662 local suite at `b9d750027ef865fb1ffc9b41d2746a2e7cefa8cd` recorded 7,245 passed, 876 skipped and one deadline/retry test failure. Its unchanged authority module separately passed all 49 cases. Those results remain distinct; neither focused rerun turns the failed full suite into a pass. Final-head complete CI, including `fundamental-service-contract-gate`, is required independently.
+
+The earlier wrong-database-role full run and corrected pre-#662 parser evidence remain recorded under their original revisions. `prior-attempts.json` pins the old result `43664abd…` at `066f573c…`, its four typed-context mismatches, and a new output-directory refusal that occurred before any parser work. The corrected command used a fresh child output directory and then completed both sources. No capture, resource pin, EFM/DQC policy, or financial oracle value changed.
 
 ## Qualification and release state
 
-The parser source SHA-256, taxonomy cache identity, validation-profile digest, and 66-file annual execution closure match the existing #632 qualification. The source/report evidence change does not modify that execution closure. The typed-dimension parser repair would require new qualification and replay by its owner.
+The taxonomy cache and validation profile are unchanged. The parser source SHA-256 is now `a48fc457ed8ca61fab49c889f0a0373058e68344817828fb20897d7f41b8b5ed`. New #662 qualification resource SHA-256 `7ae97b57a9072731022a2dcf3151d819dfec5be331432f67aa34159a7f1ad8b5` pins the 66-file closure `7746c31bfbbd7ba1f492b0042b8af9577e5c52708f301ab05087a83853f6c56d`. Every source hash matches this #507 worktree. The evidence oracle and runner files are outside that closure; their own source hashes are bound into the parser bundle and replay.
 
-This is partial evidence. The PR must use `Refs #507`; keep the issue open. The independent follow-up review passed. Final-head CI, including `fundamental-service-contract-gate`, remains required before any merge decision.
+The parser-evidence acceptance preserves successful coverage and explicit limits. Product calculation and release remain unexecuted. The final independent review, merged #662 prerequisite, and all final-head CI gates remain required before merge or issue closure. The PR retains `Refs #507` until these gates complete.

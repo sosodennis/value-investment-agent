@@ -1,0 +1,239 @@
+{
+  "schema": "fundamental.issue-507-prior-attempts.v1",
+  "source_tree_revision": "066f573c03fe091cda3cac01a2306d500f622f17",
+  "results_xz_sha256": "43664abd4772b65fabaf49d225495f39bd445f94843a5067ab6f0228e575348d",
+  "evidence_paths_retained_in_git": "docs/acceptance/issue-507-evidence/ at 066f573c03fe091cda3cac01a2306d500f622f17",
+  "runtime": {
+    "arelle_release_version": "2.47.4",
+    "compose_project": null,
+    "container_image_id": "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+    "container_network": "none",
+    "evidence_runner_path": "fundamental-service/scripts/issue_507_dts_evidence.py",
+    "evidence_runner_sha256": "00df4a96a905faa8bb0d37f23481c572e505ba5d1d38b229b76bcab7abe3afff",
+    "evidence_tool_source_hashes": {
+      "fundamental-service/scripts/issue_507_dts_classification.py": "71e916eaa1067aff95bf6df1f25ab6096d7dad78c61d1babff1450018a28deb1",
+      "fundamental-service/scripts/issue_507_dts_evidence.py": "00df4a96a905faa8bb0d37f23481c572e505ba5d1d38b229b76bcab7abe3afff",
+      "fundamental-service/scripts/issue_507_dts_evidence_core.py": "3ecc91aae531c419f4a34ebda06f39806750c59f5918893f491fe13ea863c6f2",
+      "fundamental-service/scripts/issue_507_dts_fact_identity.py": "cf96e203e36756b693af3ef561694b177b2b4f3a21841f2343f3f4f02ced2825",
+      "fundamental-service/scripts/issue_507_dts_fact_values.py": "d9251abdb0bd1693a4370798cf0382ec63cb580ac529427995b211d2326770f6",
+      "fundamental-service/scripts/issue_507_dts_replay.py": "52ec073f92bd843e772cd3d3b7de0a7ae42b21e1a64569b949ef14b8d469b94a",
+      "fundamental-service/scripts/issue_507_dts_source_inventory.py": "54b6edcbd27235d0e989c64c924758ea845ee7566853716a40efd66be9506cf0",
+      "fundamental-service/scripts/rebuild_taxonomy_cache.py": "b73e4898a734d6bfd9162e43fcb2cfa942dedfdb894d90d63995e40c568f6f20",
+      "fundamental-service/scripts/reproduce_source_coverage.py": "2de38076e841172b48ee3e6c4b22328ebc768d0410113d2ecc73fe1667d9fbfe",
+      "fundamental-service/src/fundamental_service/arelle_parser.py": "09a2790fac04e7b29c210f69399fd93745eebfa71e5a14381698f37183f9d8a7"
+    },
+    "isodate_version": "0.7.2",
+    "parser_max_concurrency": 1,
+    "parser_max_memory_bytes": 2147483648,
+    "parser_module_path": "fundamental-service/src/fundamental_service/arelle_parser.py",
+    "parser_module_source_sha256": "09a2790fac04e7b29c210f69399fd93745eebfa71e5a14381698f37183f9d8a7",
+    "parser_source_file_sha256": "09a2790fac04e7b29c210f69399fd93745eebfa71e5a14381698f37183f9d8a7",
+    "parser_source_revision": "078bf22caaa004c5d1dac5e1fea3347ae602425b",
+    "published_ports": [],
+    "pydantic_version": "2.14.2",
+    "python_version": "3.12.16",
+    "validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+    "validation_profile_id": "sec-efm-us-dqc-v31.0.3"
+  },
+  "cases": [
+    {
+      "accession": "0001628280-24-002390",
+      "parser_coverage_status": "partial",
+      "first_unproven_judgment": {
+        "reason_codes": [
+          "STANDARD_CONTEXT_SEMANTIC_MISMATCH",
+          "STANDARD_VALUE_TRANSFORM_UNSUPPORTED"
+        ],
+        "stage": "parser_coverage"
+      },
+      "parser_report_raw_sha256": "fc91ed43e29103eb7ce00ec1ab10ac07f814bb81759417eb9e5c2eca1624cafc",
+      "parser_report_xz_sha256": "93bf43832d5b6a2b3c0b01f4b2a6aaa8efe88a87d171b33fcf27358846ea7f6c",
+      "context_mismatches": [
+        {
+          "context_id": "c-89",
+          "dimension_match": false,
+          "element_id": "f-535",
+          "entity_match": true,
+          "parser_dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "tsla:AutomotiveSalesMember"
+            ],
+            [
+              "us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionStartDateAxis",
+              "ModelObject[703, tsla-20231231.htm line 4)"
+            ]
+          ],
+          "period_match": true,
+          "qname": "us-gaap:RevenueRemainingPerformanceObligation",
+          "source_dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "tsla:AutomotiveSalesMember"
+            ],
+            [
+              "us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionStartDateAxis",
+              "2024-01-01"
+            ]
+          ],
+          "unit_match": true
+        },
+        {
+          "context_id": "c-89",
+          "dimension_match": false,
+          "element_id": "f-536",
+          "entity_match": true,
+          "parser_dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "tsla:AutomotiveSalesMember"
+            ],
+            [
+              "us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionStartDateAxis",
+              "ModelObject[703, tsla-20231231.htm line 4)"
+            ]
+          ],
+          "period_match": true,
+          "qname": "us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionPeriod1",
+          "source_dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "tsla:AutomotiveSalesMember"
+            ],
+            [
+              "us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionStartDateAxis",
+              "2024-01-01"
+            ]
+          ],
+          "unit_match": true
+        },
+        {
+          "context_id": "c-104",
+          "dimension_match": false,
+          "element_id": "f-563",
+          "entity_match": true,
+          "parser_dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "tsla:EnergyGenerationAndStorageSegmentMember"
+            ],
+            [
+              "us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionStartDateAxis",
+              "ModelObject[818, tsla-20231231.htm line 4)"
+            ]
+          ],
+          "period_match": true,
+          "qname": "us-gaap:RevenueRemainingPerformanceObligation",
+          "source_dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "tsla:EnergyGenerationAndStorageSegmentMember"
+            ],
+            [
+              "us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionStartDateAxis",
+              "2024-01-01"
+            ]
+          ],
+          "unit_match": true
+        },
+        {
+          "context_id": "c-104",
+          "dimension_match": false,
+          "element_id": "f-564",
+          "entity_match": true,
+          "parser_dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "tsla:EnergyGenerationAndStorageSegmentMember"
+            ],
+            [
+              "us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionStartDateAxis",
+              "ModelObject[818, tsla-20231231.htm line 4)"
+            ]
+          ],
+          "period_match": true,
+          "qname": "us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionPeriod1",
+          "source_dimensions": [
+            [
+              "srt:ProductOrServiceAxis",
+              "tsla:EnergyGenerationAndStorageSegmentMember"
+            ],
+            [
+              "us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionStartDateAxis",
+              "2024-01-01"
+            ]
+          ],
+          "unit_match": true
+        }
+      ]
+    },
+    {
+      "accession": "0001104659-25-042659",
+      "parser_coverage_status": "all_retained_inline_fact_qname_contexts_read",
+      "first_unproven_judgment": {
+        "reason_codes": [
+          "EFM.5.02.05.disallowedElement",
+          "DQC_TAXONOMY_RULESET_UNAVAILABLE"
+        ],
+        "stage": "efm_dqc"
+      },
+      "parser_report_raw_sha256": "de45b7179a710375e9abc430a95e9f0ceb4363e3de6bf976d104ccc31d717d12",
+      "parser_report_xz_sha256": "7bef3895690c164216ea4dc38f45d4e51b3dbde6b7f10417c2c4e9a2ee185f91",
+      "context_mismatches": []
+    }
+  ],
+  "disposition": "Prior typed-context mismatches preserved. Superseded for current parser coverage by #662 repair and final bundle; prior validation refusals remain independently recorded.",
+  "failed_attempts": [
+    {
+      "command": [
+        "docker",
+        "run",
+        "--rm",
+        "--cpus",
+        "2",
+        "--memory",
+        "3g",
+        "--network",
+        "none",
+        "--workdir",
+        "/workspace",
+        "--entrypoint",
+        "python",
+        "--env",
+        "PYTHONPATH=/workspace/fundamental-service/src",
+        "--volume",
+        "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent:/workspace:ro",
+        "--volume",
+        "/tmp/issue-507-final-evidence-parent/cache-build/rebuilt-cache:/cache:ro",
+        "--volume",
+        "/Users/denniswong/.codex/issue-evidence/613/runtime/resources:/runtime:ro",
+        "--volume",
+        "/Users/denniswong/.codex/issue-evidence/507/typed-dimension-final/bundle:/evidence",
+        "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+        "fundamental-service/scripts/issue_507_dts_evidence.py",
+        "--mode",
+        "parse",
+        "--evidence-dir",
+        "/evidence",
+        "--taxonomy-cache",
+        "/cache",
+        "--resources-root",
+        "/runtime",
+        "--source-revision",
+        "6c24471276b46e633dde4c932c791ae26de3c0cf",
+        "--container-image-id",
+        "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+        "--container-network",
+        "none"
+      ],
+      "cwd": "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent",
+      "source_revision": "6c24471276b46e633dde4c932c791ae26de3c0cf",
+      "duration_seconds": 4.66,
+      "exit_code": 1,
+      "container_image": "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+      "container_network": "none",
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/workspace/fundamental-service/scripts/issue_507_dts_evidence.py\", line 577, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"/workspace/fundamental-service/scripts/issue_507_dts_evidence.py\", line 570, in main\n    return _parse_mode(args)\n           ^^^^^^^^^^^^^^^^^\n  File \"/workspace/fundamental-service/scripts/issue_507_dts_evidence.py\", line 366, in _parse_mode\n    raise ValueError(\nValueError: evidence output already exists; refusing to overwrite: /evidence\n"
+    }
+  ]
+}

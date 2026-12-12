@@ -1,0 +1,21 @@
+{
+  "schema": "fundamental.issue-507-evidence-integrity.v1",
+  "files": {
+    "results.json.xz": {
+      "sha256": "862c116eb0f982e3d4f01f48ce03ea0ad59424694ced980c5d4f476976075603",
+      "bytes": 28260
+    },
+    "resource-pins.json.gz": {
+      "sha256": "d76ad4b7d54b7aca8f559fe5ee48acc9018f96c6eeac41b08cbcabb5f09756a8",
+      "bytes": 159073
+    },
+    "reports/0001628280-24-002390.parser-report.json.xz": {
+      "sha256": "5a3961fbea2ac5d6c7eb452a5839bc7ade062434e5a6d220f2226deab5d41ecb",
+      "bytes": 294544
+    },
+    "reports/0001104659-25-042659.parser-report.json.xz": {
+      "sha256": "823a76b078302e6b7250353a5f847291b130548572d449f97f6a3d8fc00355f8",
+      "bytes": 24860
+    }
+  }
+}
