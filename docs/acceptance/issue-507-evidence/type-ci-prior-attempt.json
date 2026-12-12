@@ -1,0 +1,20 @@
+{
+  "source_commit": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
+  "metadata_head": "0e327cc618f84e685bd0d96a21fb5649850ef464",
+  "result_sha256": "47ee30b8c7ba346f54105e53bbedb68cd116cc85e8430eacbafb233ef26b60f8",
+  "manifest_sha256": "e75a8c1658a543597f5c5da8040211aca41aa65a2d533046c5406241e9000eec",
+  "superseded_reason": "Final all-changed-files CI found seven mypy errors invisible to scripts-only local invocation. Explicit profile kwargs and NoReturn callback fix types without changing outcomes.",
+  "ci_run": "https://github.com/sosodennis/value-investment-agent/actions/runs/49030285861",
+  "ci_service_tests": {
+    "passed": 7258,
+    "skipped": 872,
+    "warnings": 6,
+    "duration_seconds": 1190.31,
+    "exit_code": 0
+  },
+  "ci_gate_status": "failed_changed_source_type_check",
+  "type_errors": 7,
+  "subsequent_in_progress_run_cancelled": "https://github.com/sosodennis/value-investment-agent/actions/runs/49031804996",
+  "unchanged_final_case_outcomes": true,
+  "prior_current_evidence_git_ref": "0e327cc618f84e685bd0d96a21fb5649850ef464:docs/acceptance/issue-507-evidence/"
+}

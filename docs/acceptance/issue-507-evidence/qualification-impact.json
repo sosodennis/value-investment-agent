@@ -1,0 +1,53 @@
+{
+  "issue": 507,
+  "implementation_commit": "d6860268365801386588dfc742e581044037b61e",
+  "new_qualification_required": true,
+  "qualification_owner_issue": 662,
+  "qualification_pull_request": 664,
+  "qualification_owner_status": "merged_to_main_after_independent_review_and_all_applicable_CI",
+  "qualification_id": "issue662-original31b-execution-v1",
+  "qualification_resource_path": "fundamental-service/src/fundamental_service/resources/retained-annual-mapping-31b-execution-662.json",
+  "qualification_resource_sha256": "7ae97b57a9072731022a2dcf3151d819dfec5be331432f67aa34159a7f1ad8b5",
+  "execution_closure_sha256": "7746c31bfbbd7ba1f492b0042b8af9577e5c52708f301ab05087a83853f6c56d",
+  "execution_source_count": 66,
+  "current_source_matches_qualification": true,
+  "parser_source_sha256": "a48fc457ed8ca61fab49c889f0a0373058e68344817828fb20897d7f41b8b5ed",
+  "parser_resource_cache_sha256": "ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82",
+  "parser_validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+  "unchanged_source_resources": [
+    "capture_manifest.json",
+    "issue494-sec-taxonomy-resources-part-1.json",
+    "issue494-sec-taxonomy-resources-part-2.json",
+    "issue602-cyd-taxonomy-resource-delta.json"
+  ],
+  "evidence": "docs/acceptance/issue-662-evidence/descendant-namespace-review-fix/summary.json",
+  "mapping_decisions": 500,
+  "mapping_statuses": {
+    "approved": 490,
+    "abstain": 10
+  },
+  "historical_publications": 4,
+  "classifications": 20,
+  "current_live_authorization": false,
+  "typed_dimension_parser_defect": {
+    "status": "fixed_in_662_and_retested",
+    "previous_parser_source_sha256": "09a2790fac04e7b29c210f69399fd93745eebfa71e5a14381698f37183f9d8a7",
+    "affected_case": "0001628280-24-002390",
+    "affected_occurrences": 4,
+    "source_value": "2024-01-01",
+    "final_context_semantic_mismatch_count": 0
+  },
+  "verification_command": "Recompute SHA-256 of each executing_sources entry in issue662 qualification and compare the canonical map digest; execute retained_annual_mapping_policy().finish().",
+  "manifest_pin_repair_issue": 665,
+  "manifest_pin_repair_changes_execution_closure": false,
+  "manifest_pin_repair_scope": [
+    "offline evidence runner",
+    "retained evidence verifier",
+    "focused evidence tests"
+  ],
+  "qualification_merge_commit": "86ca63e31be9bbb1cbaf8a0d292178c8a1e79a8a",
+  "qualification_verified_head": "0c46a045c15c4292e2a54d9304f954ac78276796",
+  "qualification_ci_run": "https://github.com/sosodennis/value-investment-agent/actions/runs/49028199384",
+  "qualification_issue_state": "CLOSED",
+  "type_correction_changes_execution_closure": false
+}

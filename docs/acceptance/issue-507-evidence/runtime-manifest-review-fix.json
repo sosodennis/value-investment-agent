@@ -1,0 +1,15 @@
+{
+  "review_round": 2,
+  "reviewed_head": "bafe6152a398294946197c0fee5d715c769b2b6f",
+  "findings": [
+    {
+      "severity": "P2",
+      "body": "Replay accepted altered runtime provenance such as container image, network, and dependency versions, then reported PASS."
+    },
+    {
+      "severity": "P2",
+      "body": "Replay resolved the evidence root path before checking whether the root itself was a symlink."
+    }
+  ],
+  "disposition": "Fixed in commits ed11ec081cb9cd3e9f1a58fd98ad10067e919379 and bafe6152a398294946197c0fee5d715c769b2b6f. The final source revision 078bf22caaa004c5d1dac5e1fea3347ae602425b retains these checks; regenerated parser, replay and self-test evidence passed."
+}

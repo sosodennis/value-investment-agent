@@ -1,0 +1,189 @@
+{
+  "schema": "fundamental.issue-507-evidence-review.v2",
+  "issue": 507,
+  "pull_request": 663,
+  "implementation_commit": "d6860268365801386588dfc742e581044037b61e",
+  "status": "source_review_passed_evidence_followup_required_before_merge",
+  "previous_review": {
+    "schema": "fundamental.issue-507-evidence-review.v1",
+    "issue": 507,
+    "pull_request": 663,
+    "implementation_commit": "078bf22caaa004c5d1dac5e1fea3347ae602425b",
+    "metadata_commit_at_review": "078bf22caaa004c5d1dac5e1fea3347ae602425b",
+    "scope": [
+      "source and parser-report identities",
+      "canonical cohort and amendment metadata",
+      "refusal-to-case correspondence",
+      "result receipt pins",
+      "pinned execution qualification boundary"
+    ],
+    "result_file": "results.json.xz",
+    "result_sha256": "43664abd4772b65fabaf49d225495f39bd445f94843a5067ab6f0228e575348d",
+    "evidence_tool_source_count": 10,
+    "qualified_execution_source_count": 66,
+    "qualified_execution_sources_unchanged": true,
+    "qualification_resource_sha256": "04a385766173d97c57dbfb320eab405efb4a32bc7303ba884028925de64c9db3",
+    "parser_and_replay_receipts_match_result": true,
+    "self_test_receipt_matches_result": true,
+    "reports": [
+      {
+        "accession": "0001104659-25-042659",
+        "compressed_sha256": "7bef3895690c164216ea4dc38f45d4e51b3dbde6b7f10417c2c4e9a2ee185f91",
+        "raw_sha256": "de45b7179a710375e9abc430a95e9f0ceb4363e3de6bf976d104ccc31d717d12"
+      },
+      {
+        "accession": "0001628280-24-002390",
+        "compressed_sha256": "93bf43832d5b6a2b3c0b01f4b2a6aaa8efe88a87d171b33fcf27358846ea7f6c",
+        "raw_sha256": "fc91ed43e29103eb7ce00ec1ab10ac07f814bb81759417eb9e5c2eca1624cafc"
+      }
+    ],
+    "additional_integrity_findings": [],
+    "retained_blockers": [
+      {
+        "issue": 662,
+        "status": "OPEN",
+        "disposition": "typed dimensions remain partial; no complete parser or product support claim"
+      }
+    ],
+    "not_established": [
+      "final PR CI outcome",
+      "accounting semantics",
+      "identity admission",
+      "mapping admission",
+      "calculation eligibility",
+      "publication"
+    ],
+    "merge_or_issue_closure_authorized_by_this_review": false,
+    "focused_evidence_value_tests": {
+      "command": [
+        "uv",
+        "run",
+        "--python",
+        "3.12",
+        "--project",
+        "fundamental-service",
+        "--extra",
+        "dev",
+        "pytest",
+        "fundamental-service/tests/test_issue_507_evidence_values.py",
+        "-q"
+      ],
+      "exit_code": 0,
+      "passed": 4
+    },
+    "excluded_parent_replay_control": {
+      "receipt": "excluded-parent-replay-command.json",
+      "exit_code": 0,
+      "input_results_xz_sha256": "43664abd4772b65fabaf49d225495f39bd445f94843a5067ab6f0228e575348d",
+      "observed_result": "rejected",
+      "disposable_copy_only": true
+    },
+    "reviewer": "codex review --base origin/main",
+    "review_status": "complete_PR_review_findings_corrected; independent_followup_passed",
+    "final_full_service_test_receipt": {
+      "file": "test-command-results.json",
+      "reported_exit_code": 0,
+      "reported_result": {
+        "passed": 7247,
+        "skipped": 876,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 6,
+        "duration_seconds": 2161.29
+      },
+      "source_matches_implementation_commit": true,
+      "receipt_sha256": "b69e54547e28935b84315dbcb49ae41bdab339837165cfa1ff63307642536439",
+      "tested_source_commit": "9afebe924c6b4abbfd1580067869d84aca525261",
+      "source_revalidation": "Production service source and tests are unchanged from the full-suite source; evidence-script changes were checked selectively and final-head CI remains pending."
+    },
+    "review_basis_commit": "078bf22caaa004c5d1dac5e1fea3347ae602425b",
+    "review_observations": [
+      "Full PR review identified artificial filename EFM finding and omitted retained image resource in staged package. Fixed runner derives SEC basename from captured URI and extracts all archive resources, then regenerated parser evidence at the corrected implementation commit.",
+      "Independent security review of bafe6152 found no runtime-integrity or symlink issue. The follow-up verified the regenerated result receipts at 078bf22c."
+    ],
+    "review_limitations": [
+      "This evidence slice remains partial because FY2023 has four typed-context semantic mismatches and strict validation findings; blocker #662 remains open. Final-head CI remains pending."
+    ],
+    "runtime_manifest_tamper_tests": {
+      "network": true,
+      "container_image": true,
+      "dependency_versions": true,
+      "source_identity": true,
+      "evidence_source_hashes": true,
+      "validation_profile": true,
+      "compose_and_ports": true,
+      "parser_limits": true
+    },
+    "root_symlink_replay_rejected": true
+  },
+  "result_file": "results.json.xz",
+  "result_sha256": "6d1fff6a63511ee0ded7787211d446bbc54329dd299b80a15595dae80e16f8f4",
+  "fixed_typed_context_mismatches": 4,
+  "remaining_parser_value_oracle_unsupported": 82,
+  "qualification_issue": 662,
+  "qualification_resource_sha256": "7ae97b57a9072731022a2dcf3151d819dfec5be331432f67aa34159a7f1ad8b5",
+  "not_established": [
+    "accounting semantics",
+    "identity admission",
+    "mapping admission",
+    "calculation execution",
+    "new publication",
+    "final PR CI outcome"
+  ],
+  "bundle_manifest_sha256": "17c4df2dd2151434d2cb7edb69dc8d8f1f70fef91d9f8cc5687d0c846c8d93cb",
+  "manifest_pin_review": {
+    "reviewer": "codex review --commit af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
+    "reviewed_commit": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
+    "exit_code": 0,
+    "conclusion": "No actionable regressions found. Eight focused tests, lint, formatting and architecture passed.",
+    "scope": "explicit caller pin, coordinated mutation tests, preserved runtime and refusal self-test",
+    "review_probe_limitation": "Reviewer replay/self-test used local interpreter/Pydantic version reconciliation; exact fixed container environment not rerun by this source reviewer.",
+    "prior_finding": {
+      "priority": "P2",
+      "issue": 665,
+      "reviewed_revision": "9de45f07e250531966edd7893594f56e9b5497d2",
+      "defect": "Report/result edits could evade replay without external manifest pin.",
+      "status": "fixed_and_formally_retested"
+    }
+  },
+  "prior_evidence_review": {
+    "reviewer": "independent codex exec acceptance evidence review",
+    "reviewed_head": "9de45f07e250531966edd7893594f56e9b5497d2",
+    "executed_source": "6c24471276b46e633dde4c932c791ae26de3c0cf",
+    "exit_code": 0,
+    "findings": [],
+    "directly_verified": [
+      "retained originals and capture hashes; exact two-case cohort; amendment unknown scope and parent exclusion",
+      "complete reports; all fact and standard context identities; four typed RPO occurrences",
+      "1338/37 matched values; 82 explicit markup oracle limits; strict EFM/DQC refusal states",
+      "four executed bundle blob hashes; all ten source hashes; official resource pins and direct/transitive DTS inventory",
+      "independent network-none pinned image replay: exit 0 with no parser/network/rewrite",
+      "66-file qualification source map and #632 resource preservation"
+    ],
+    "scope_limit": "This review binds the pre-#665 evidence head. Final caller-pinned bundle requires a focused evidence follow-up."
+  },
+  "previous_final_evidence_review": {
+    "receipt": "final-independent-review.json",
+    "reviewed_source_commit": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
+    "reviewed_metadata_commit": "da491b2371f4435e821214e82bc5914351b4c1ed",
+    "exit_code": 0,
+    "findings": [],
+    "pinned_image_replay_exit_code": 0,
+    "pinned_image_self_test_exit_code": 0,
+    "excluded_parent_control_exit_code": 0
+  },
+  "type_correction_source_review": {
+    "reviewer": "codex review --commit d6860268365801386588dfc742e581044037b61e",
+    "reviewed_commit": "d6860268365801386588dfc742e581044037b61e",
+    "exit_code": 0,
+    "conclusion": "Explicit profile arguments preserve values; NoReturn accurately describes unconditional refusal; no actionable regression.",
+    "log_sha256": "d818393960ca2deaea51b819816dcb06b45b08db53c1912f3a9040fbb7d14e50"
+  },
+  "type_correction_evidence_followup": {
+    "source_commit": "d6860268365801386588dfc742e581044037b61e",
+    "result_sha256": "6d1fff6a63511ee0ded7787211d446bbc54329dd299b80a15595dae80e16f8f4",
+    "bundle_manifest_sha256": "17c4df2dd2151434d2cb7edb69dc8d8f1f70fef91d9f8cc5687d0c846c8d93cb",
+    "delivery_record": "https://github.com/sosodennis/value-investment-agent/issues/507",
+    "required_before_merge": true
+  }
+}
