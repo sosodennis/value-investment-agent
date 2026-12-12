@@ -1,0 +1,24 @@
+{
+  "reviewer": "codex review --commit 447e6ee982644022c716a67b052836753a9407ee",
+  "reviewed_commit": "447e6ee982644022c716a67b052836753a9407ee",
+  "working_tree_head_at_review": "b9d750027ef865fb1ffc9b41d2746a2e7cefa8cd",
+  "exit_code": 0,
+  "scope": [
+    "inclusive XML canonicalization",
+    "descendant namespace bindings",
+    "typed dimension identity and semantic digest",
+    "regression test"
+  ],
+  "conclusion": "The change preserves descendant namespace bindings needed to interpret QName values in typed dimensions, and I found no concrete regression in the affected digest or parser paths.",
+  "prior_finding": {
+    "priority": "P2",
+    "location": "arelle_parser.py:_typed_dimension_member_identity",
+    "observation": "Exclusive canonicalization dropped descendant QName text namespace bindings. Distinct urn:customer:a and urn:customer:b typed members produced identical dimensions.",
+    "disposition": "Corrected by inclusive C14N and a retained parser regression test.",
+    "contract_impact": "The parser contract requires preservation of typed XML and namespace identity. The synthetic counterexample reaches parse_filing_offline; no real-source frequency is inferred.",
+    "real_source_control": "Retained Tesla FY2023 rerun reads 1,696 facts and all four RPO typed dates with zero network attempts; no accounting admission inferred."
+  },
+  "limitations": [
+    "This follow-up reviewed serializer commit only; whole PR and evidence review required separately."
+  ]
+}

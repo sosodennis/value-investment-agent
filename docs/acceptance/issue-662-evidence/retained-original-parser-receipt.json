@@ -1,0 +1,33 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--workdir",
+    "/work507",
+    "--entrypoint",
+    "python",
+    "--env",
+    "PYTHONPATH=/work507/fundamental-service/scripts:/parser/fundamental-service/src",
+    "--volume",
+    "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent:/work507:ro",
+    "--volume",
+    "/Users/denniswong/.codex/worktrees/issue-662-typed-dimensions/value-investment-agent:/parser:ro",
+    "--volume",
+    "/tmp/issue-507-final-evidence-parent/cache-build/rebuilt-cache:/cache:ro",
+    "--volume",
+    "/Users/denniswong/.codex/issue-evidence/613/runtime/resources:/runtime:ro",
+    "--volume",
+    "/tmp/issue662_verify_retained_original_container.py:/tmp/issue662_verify_retained_original.py:ro",
+    "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+    "/tmp/issue662_verify_retained_original.py"
+  ],
+  "duration_seconds": 46.12,
+  "exit_code": 0,
+  "parser_source_sha256": "04cc41675719647b29d61312da1924268b4a62ae1a7079606593fc3f6070e909",
+  "script_sha256": "67e310e495c016e3882ea48d608b0ae48a9c0997a6d778b858f2066d2da6646a",
+  "stderr": "",
+  "stdout": "{\"parser\": {\"facts\": 1696, \"finding_codes\": [\"DQC.US.0204.10704\", \"DQC.US.0211.10735\", \"DQC.US.0249.10961\", \"EFM.5.02.05.14.hidden-fact-eligible-for-transform\", \"EFM.5.02.05.disallowedElement\", \"EFM.6.05.42\", \"EFM.6.08.05.LC3\"], \"findings\": 31, \"network_attempt_count\": 0, \"offline\": true, \"parser_report_digest\": \"b060dac511bfabad5aaece7b9a752e4fb9e5834a6b75cc53dd69c5d692e239f0\", \"validation_engines\": [\"sec-efm\", \"dqc-us\"]}, \"runtime\": {\"arelle\": \"2.47.4\", \"container_image_id\": \"sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a\", \"container_network\": \"none\", \"python\": \"3.12.16\", \"taxonomy_cache_sha256\": \"ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82\", \"validation_profile_digest\": \"6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018\", \"validation_profile_id\": \"sec-efm-us-dqc-v31.0.3\"}, \"source\": {\"accession\": \"0001628280-24-002390\", \"archive_sha256\": \"078b4b6ecfcb19653af5b75e87435104eb015094da70c050d9c568e1a43d1ec4\", \"html_sha256\": \"450428c73c70775ccc288b2ac48ac2d6b81a128357fe6e92f0cf3ab76a05322e\", \"uri\": \"https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm\"}, \"status\": \"PASS\", \"typed_dimension_occurrences\": [{\"concept\": \"us-gaap:RevenueRemainingPerformanceObligation\", \"context_id\": \"c-89\", \"identity_format\": \"xbrl-typed-dimension-xml-v1\", \"member_namespace_uri\": \"http://fasb.org/us-gaap/2023\", \"member_root_qname_xml\": \"<us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionStartDateAxis.domain xmlns:us-gaap=\\\"http://fasb.org/us-gaap/2023\\\">\", \"member_xml_sha256\": \"1095e1103f5e6131836ed23cd8ed3c108c6555e0e1fb3ee43f8bdfd98ea64d90\", \"typed_xml_text\": \"2024-01-01\"}, {\"concept\": \"us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionPeriod1\", \"context_id\": \"c-89\", \"identity_format\": \"xbrl-typed-dimension-xml-v1\", \"member_namespace_uri\": \"http://fasb.org/us-gaap/2023\", \"member_root_qname_xml\": \"<us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionStartDateAxis.domain xmlns:us-gaap=\\\"http://fasb.org/us-gaap/2023\\\">\", \"member_xml_sha256\": \"1095e1103f5e6131836ed23cd8ed3c108c6555e0e1fb3ee43f8bdfd98ea64d90\", \"typed_xml_text\": \"2024-01-01\"}, {\"concept\": \"us-gaap:RevenueRemainingPerformanceObligation\", \"context_id\": \"c-104\", \"identity_format\": \"xbrl-typed-dimension-xml-v1\", \"member_namespace_uri\": \"http://fasb.org/us-gaap/2023\", \"member_root_qname_xml\": \"<us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionStartDateAxis.domain xmlns:us-gaap=\\\"http://fasb.org/us-gaap/2023\\\">\", \"member_xml_sha256\": \"1095e1103f5e6131836ed23cd8ed3c108c6555e0e1fb3ee43f8bdfd98ea64d90\", \"typed_xml_text\": \"2024-01-01\"}, {\"concept\": \"us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionPeriod1\", \"context_id\": \"c-104\", \"identity_format\": \"xbrl-typed-dimension-xml-v1\", \"member_namespace_uri\": \"http://fasb.org/us-gaap/2023\", \"member_root_qname_xml\": \"<us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionStartDateAxis.domain xmlns:us-gaap=\\\"http://fasb.org/us-gaap/2023\\\">\", \"member_xml_sha256\": \"1095e1103f5e6131836ed23cd8ed3c108c6555e0e1fb3ee43f8bdfd98ea64d90\", \"typed_xml_text\": \"2024-01-01\"}]}\n"
+}
