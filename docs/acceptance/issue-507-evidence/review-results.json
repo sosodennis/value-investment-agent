@@ -2,8 +2,8 @@
   "schema": "fundamental.issue-507-evidence-review.v2",
   "issue": 507,
   "pull_request": 663,
-  "implementation_commit": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
-  "status": "passed_independent_source_and_evidence_review",
+  "implementation_commit": "d6860268365801386588dfc742e581044037b61e",
+  "status": "source_review_passed_evidence_followup_required_before_merge",
   "previous_review": {
     "schema": "fundamental.issue-507-evidence-review.v1",
     "issue": 507,
@@ -117,7 +117,7 @@
     "root_symlink_replay_rejected": true
   },
   "result_file": "results.json.xz",
-  "result_sha256": "47ee30b8c7ba346f54105e53bbedb68cd116cc85e8430eacbafb233ef26b60f8",
+  "result_sha256": "6d1fff6a63511ee0ded7787211d446bbc54329dd299b80a15595dae80e16f8f4",
   "fixed_typed_context_mismatches": 4,
   "remaining_parser_value_oracle_unsupported": 82,
   "qualification_issue": 662,
@@ -130,7 +130,7 @@
     "new publication",
     "final PR CI outcome"
   ],
-  "bundle_manifest_sha256": "e75a8c1658a543597f5c5da8040211aca41aa65a2d533046c5406241e9000eec",
+  "bundle_manifest_sha256": "17c4df2dd2151434d2cb7edb69dc8d8f1f70fef91d9f8cc5687d0c846c8d93cb",
   "manifest_pin_review": {
     "reviewer": "codex review --commit af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
     "reviewed_commit": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
@@ -162,7 +162,7 @@
     ],
     "scope_limit": "This review binds the pre-#665 evidence head. Final caller-pinned bundle requires a focused evidence follow-up."
   },
-  "final_evidence_review": {
+  "previous_final_evidence_review": {
     "receipt": "final-independent-review.json",
     "reviewed_source_commit": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
     "reviewed_metadata_commit": "da491b2371f4435e821214e82bc5914351b4c1ed",
@@ -171,5 +171,19 @@
     "pinned_image_replay_exit_code": 0,
     "pinned_image_self_test_exit_code": 0,
     "excluded_parent_control_exit_code": 0
+  },
+  "type_correction_source_review": {
+    "reviewer": "codex review --commit d6860268365801386588dfc742e581044037b61e",
+    "reviewed_commit": "d6860268365801386588dfc742e581044037b61e",
+    "exit_code": 0,
+    "conclusion": "Explicit profile arguments preserve values; NoReturn accurately describes unconditional refusal; no actionable regression.",
+    "log_sha256": "d818393960ca2deaea51b819816dcb06b45b08db53c1912f3a9040fbb7d14e50"
+  },
+  "type_correction_evidence_followup": {
+    "source_commit": "d6860268365801386588dfc742e581044037b61e",
+    "result_sha256": "6d1fff6a63511ee0ded7787211d446bbc54329dd299b80a15595dae80e16f8f4",
+    "bundle_manifest_sha256": "17c4df2dd2151434d2cb7edb69dc8d8f1f70fef91d9f8cc5687d0c846c8d93cb",
+    "delivery_record": "https://github.com/sosodennis/value-investment-agent/issues/507",
+    "required_before_merge": true
   }
 }

@@ -1,7 +1,7 @@
 {
   "schema": "fundamental.issue-507-test-results.v1",
   "issue": 507,
-  "implementation_commit": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
+  "implementation_commit": "d6860268365801386588dfc742e581044037b61e",
   "evidence_commit": "da491b2371f4435e821214e82bc5914351b4c1ed",
   "prior_attempts": [
     {
@@ -60,8 +60,8 @@
       "exit_code": 0,
       "passed": 153,
       "skipped": 10,
-      "duration_seconds": 25.18,
-      "implementation_commit": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d"
+      "duration_seconds": 19.49,
+      "implementation_commit": "d6860268365801386588dfc742e581044037b61e"
     },
     {
       "command": "uvx --from ruff==0.14.10 ruff check fundamental-service",
@@ -101,7 +101,7 @@
   "non_execution": [
     "Identity admission, mapping, accounting semantics, calculation and new publication were not run by this parser-evidence slice.",
     "Browser acceptance is not applicable because no product UI or user workflow changed.",
-    "Independent final source/evidence reviews passed. Final integration-head CI and merge checks are required and recorded in the linked GitHub issue delivery receipt; the failed local full run remains distinct."
+    "Type-correction source review passed; current bundle evidence follow-up and final integration-head CI are required before merge and recorded in the GitHub issue delivery receipt. Earlier final evidence reviews remain bound to their original sources."
   ],
   "prior_full_suite": {
     "command": [
@@ -212,11 +212,64 @@
     "manifest_pin_repair": "#665 changes only evidence scripts/tests outside #662 66-file source closure. Formal parser, retained replay/self-test and affected checks repeated."
   },
   "manifest_pin_regression": {
-    "caller_manifest_sha256": "e75a8c1658a543597f5c5da8040211aca41aa65a2d533046c5406241e9000eec",
+    "caller_manifest_sha256": "17c4df2dd2151434d2cb7edb69dc8d8f1f70fef91d9f8cc5687d0c846c8d93cb",
     "coordinated_report_result_manifest_rejected": true,
     "missing_pin_rejected": true,
     "wrong_pin_rejected": true,
     "disposable_refusal_replay_passed": true
   },
-  "prerequisite_ci_receipt": "prerequisite-662-delivery.json"
+  "prerequisite_ci_receipt": "prerequisite-662-delivery.json",
+  "previous_implementation_commit": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
+  "type_correction_checks": [
+    {
+      "command": [
+        "env",
+        "MYPYPATH=finance-agent-core",
+        "uv",
+        "run",
+        "--python",
+        "3.12",
+        "--frozen",
+        "--project",
+        "fundamental-service",
+        "--with",
+        "mypy==1.19.1",
+        "mypy",
+        "--no-incremental",
+        "--follow-imports=silent",
+        "--ignore-missing-imports",
+        "fundamental-service/scripts/issue_507_dts_classification.py",
+        "fundamental-service/scripts/issue_507_dts_evidence.py",
+        "fundamental-service/scripts/issue_507_dts_evidence_core.py",
+        "fundamental-service/scripts/issue_507_dts_fact_identity.py",
+        "fundamental-service/scripts/issue_507_dts_fact_values.py",
+        "fundamental-service/scripts/issue_507_dts_replay.py",
+        "fundamental-service/scripts/issue_507_dts_source_inventory.py",
+        "fundamental-service/src/fundamental_service/arelle_parser.py",
+        "fundamental-service/src/fundamental_service/fiscal_diagnostic_focus.py",
+        "fundamental-service/src/fundamental_service/retained_annual_mapping.py"
+      ],
+      "exit_code": 0,
+      "source_files": 10,
+      "result": "Success: no issues found in 10 source files"
+    },
+    {
+      "command": "uvx --from ruff==0.14.10 ruff check fundamental-service",
+      "exit_code": 0
+    },
+    {
+      "command": "uvx --from ruff==0.14.10 ruff format --check fundamental-service/scripts/issue_507_dts_*.py",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 scripts/architecture_guard.py",
+      "exit_code": 0
+    },
+    {
+      "command": "uv run --isolated --no-project --python 3.12 --with-requirements scripts/requirements-engineering-runbooks.txt python scripts/check_engineering_runbooks.py --base origin/main",
+      "exit_code": 0,
+      "local_references": 98
+    }
+  ],
+  "prior_CI_type_failure_receipt": "type-ci-prior-attempt.json"
 }
