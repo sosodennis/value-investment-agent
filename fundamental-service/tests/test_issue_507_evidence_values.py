@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 from zipfile import ZipFile
 
 import pytest
+from lxml import etree
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 
@@ -14,6 +16,7 @@ from issue_507_dts_fact_values import (
 )
 from issue_507_dts_evidence import _stage_filing_package
 from issue_507_dts_evidence_core import CASES, _capture_entries, _source_case
+from issue_507_dts_source_inventory import context_record
 
 
 def source_fact(raw_value: str, transform: str | None) -> dict[str, object]:
@@ -88,6 +91,31 @@ def test_unknown_non_numeric_transform_is_explicitly_unsupported():
     assert _normalized_source_value(
         source_fact("an unhandled value", "ixt-sec:future-transform")
     ) == (None, "unsupported_transform:ixt-sec:future-transform")
+
+
+def test_source_context_preserves_typed_xml_and_descendant_qname_bindings():
+    members = []
+    for namespace in ("urn:customer:a", "urn:customer:b"):
+        context = etree.fromstring(
+            (
+                '<xbrli:context xmlns:xbrli="http://www.xbrl.org/2003/instance" '
+                'xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xmlns:ex="urn:example">'
+                '<xbrli:entity><xbrli:identifier scheme="urn:issuer">1</xbrli:identifier>'
+                '<xbrli:segment><xbrldi:typedMember dimension="ex:Axis"><ex:Domain>'
+                f'<ex:Value xmlns:c="{namespace}">c:Account</ex:Value>'
+                "</ex:Domain></xbrldi:typedMember></xbrli:segment></xbrli:entity>"
+                "<xbrli:period><xbrli:instant>2023-12-31</xbrli:instant></xbrli:period>"
+                "</xbrli:context>"
+            ).encode()
+        )
+        record = context_record(context)
+        assert record is not None
+        member = record["dimensions"][0]["member"]
+        identity = json.loads(member.removeprefix("typed:"))
+        assert f'xmlns:c="{namespace}"' in identity["xml"]
+        assert ">c:Account</ex:Value>" in identity["xml"]
+        members.append(member)
+    assert members[0] != members[1]
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case["case_id"])

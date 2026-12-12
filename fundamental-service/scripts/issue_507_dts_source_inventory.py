@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from lxml import etree
@@ -98,11 +99,34 @@ def context_record(context: etree._Element | None) -> dict[str, Any] | None:
                 }
             )
         elif member.tag == f"{{{XBRLDI_NAMESPACE}}}typedMember":
+            children = [child for child in member if isinstance(child.tag, str)]
+            if len(children) != 1:
+                raise ValueError("source typed dimension requires one XML member")
+            child = children[0]
+            identity = {
+                "format": "xbrl-typed-dimension-xml-v1",
+                "namespaces": [
+                    [prefix or "", uri]
+                    for prefix, uri in sorted(
+                        child.nsmap.items(), key=lambda item: item[0] or ""
+                    )
+                    if uri is not None
+                ],
+                "xml": etree.tostring(
+                    child, method="c14n", exclusive=False, with_comments=False
+                ).decode("utf-8"),
+            }
             dimensions.append(
                 {
                     "kind": "typed",
                     "dimension": member.get("dimension"),
-                    "member": "".join(member.itertext()).strip(),
+                    "member": "typed:"
+                    + json.dumps(
+                        identity,
+                        ensure_ascii=False,
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    ),
                 }
             )
     return {
