@@ -93,7 +93,7 @@
   "review_basis_commit": "078bf22caaa004c5d1dac5e1fea3347ae602425b",
   "review_observations": [
     "Full PR review identified artificial filename EFM finding and omitted retained image resource in staged package. Fixed runner derives SEC basename from captured URI and extracts all archive resources, then regenerated parser evidence at the corrected implementation commit.",
-    "Independent security review of bafe6152 found no runtime-integrity or symlink issue and verified the prior result receipts."
+    "Independent security review of bafe6152 found no runtime-integrity or symlink issue. The follow-up verified the regenerated result receipts at 078bf22c."
   ],
   "review_limitations": [
     "This evidence slice remains partial because FY2023 has four typed-context semantic mismatches and strict validation findings; blocker #662 remains open. Final-head CI remains pending."

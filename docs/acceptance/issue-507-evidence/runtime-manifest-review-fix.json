@@ -11,5 +11,5 @@
       "body": "Replay resolved the evidence root path before checking whether the root itself was a symlink."
     }
   ],
-  "disposition": "Fixed in commits ed11ec081cb9cd3e9f1a58fd98ad10067e919379 and bafe6152a398294946197c0fee5d715c769b2b6f. The final source revision 078bf22c retains these checks; regenerated parser, replay and self-test evidence passed."
+  "disposition": "Fixed in commits ed11ec081cb9cd3e9f1a58fd98ad10067e919379 and bafe6152a398294946197c0fee5d715c769b2b6f. The final source revision 078bf22caaa004c5d1dac5e1fea3347ae602425b retains these checks; regenerated parser, replay and self-test evidence passed."
 }
