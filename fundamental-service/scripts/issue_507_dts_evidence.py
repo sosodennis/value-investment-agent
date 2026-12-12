@@ -9,6 +9,7 @@ import lzma
 import tempfile
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from lxml import etree
 
@@ -347,6 +348,18 @@ def _parse_case_stdout(case: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _stage_filing_package(
+    archive_path: Path, staging: Path, *, source_uri: str, raw_html: bytes
+) -> Path:
+    filing_name = Path(urlsplit(source_uri).path).name
+    if not filing_name:
+        raise ValueError("captured SEC URI has no filing filename")
+    extract_resources(archive_path, staging)
+    entrypoint = staging / filing_name
+    entrypoint.write_bytes(raw_html)
+    return entrypoint
+
+
 def _parse_mode(args: argparse.Namespace) -> int:
     evidence_dir = args.evidence_dir.resolve()
     if evidence_dir.exists():
@@ -399,9 +412,12 @@ def _parse_mode(args: argparse.Namespace) -> int:
         with tempfile.TemporaryDirectory(prefix="issue-507-dts-") as temporary:
             staging = Path(temporary) / case["accession"]
             staging.mkdir()
-            extract_resources(archive_path, staging, filing_name=case["html"])
-            entrypoint = staging / case["html"]
-            entrypoint.write_bytes(raw_html)
+            entrypoint = _stage_filing_package(
+                archive_path,
+                staging,
+                source_uri=html_entry["uri"],
+                raw_html=raw_html,
+            )
             try:
                 report = arelle_parser.parse_filing_offline(
                     entrypoint,

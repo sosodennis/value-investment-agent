@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from zipfile import ZipFile
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 
@@ -9,6 +12,8 @@ from issue_507_dts_fact_values import (
     _compare_standard_fact_values,
     _normalized_source_value,
 )
+from issue_507_dts_evidence import _stage_filing_package
+from issue_507_dts_evidence_core import CASES, _capture_entries, _source_case
 
 
 def source_fact(raw_value: str, transform: str | None) -> dict[str, object]:
@@ -83,3 +88,26 @@ def test_unknown_non_numeric_transform_is_explicitly_unsupported():
     assert _normalized_source_value(
         source_fact("an unhandled value", "ixt-sec:future-transform")
     ) == (None, "unsupported_transform:ixt-sec:future-transform")
+
+
+@pytest.mark.parametrize("case", CASES, ids=lambda case: case["case_id"])
+def test_staged_original_preserves_sec_filename_and_complete_package(case, tmp_path):
+    entries, _ = _capture_entries()
+    html_entry, _, html_path, archive_path = _source_case(case, entries)
+    raw_html = html_path.read_bytes()
+    entrypoint = _stage_filing_package(
+        archive_path, tmp_path, source_uri=html_entry["uri"], raw_html=raw_html
+    )
+
+    assert (
+        entrypoint.name
+        == {
+            "0001628280-24-002390": "tsla-20231231.htm",
+            "0001104659-25-042659": "tm252787d2_10ka.htm",
+        }[case["accession"]]
+    )
+    assert entrypoint.read_bytes() == raw_html
+    with ZipFile(archive_path) as archive:
+        for member in archive.infolist():
+            if not member.is_dir() and member.filename != entrypoint.name:
+                assert (tmp_path / member.filename).read_bytes() == archive.read(member)
