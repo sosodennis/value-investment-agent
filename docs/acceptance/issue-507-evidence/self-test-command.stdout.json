@@ -22,7 +22,7 @@
     "--volume",
     "/Users/denniswong/.codex/issue-evidence/613/runtime/resources:/runtime:ro",
     "--volume",
-    "/Users/denniswong/.codex/issue-evidence/507/typed-dimension-final:/evidence-parent",
+    "/Users/denniswong/.codex/issue-evidence/507/caller-manifest-final:/evidence-parent",
     "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
     "fundamental-service/scripts/issue_507_dts_evidence.py",
     "--mode",
@@ -34,15 +34,17 @@
     "--resources-root",
     "/runtime",
     "--source-revision",
-    "6c24471276b46e633dde4c932c791ae26de3c0cf",
+    "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
     "--container-image-id",
     "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
     "--container-network",
-    "none"
+    "none",
+    "--bundle-manifest-sha256",
+    "e75a8c1658a543597f5c5da8040211aca41aa65a2d533046c5406241e9000eec"
   ],
   "cwd": "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent",
-  "source_revision": "6c24471276b46e633dde4c932c791ae26de3c0cf",
-  "duration_seconds": 67.24,
+  "source_revision": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
+  "duration_seconds": 67.0,
   "exit_code": 0,
   "container_image": "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
   "container_network": "none",
@@ -87,6 +89,11 @@
         "validation_profile": true,
         "compose_and_ports": true,
         "parser_limits": true
+      },
+      "bundle_manifest": {
+        "coordinated_report_result_manifest": true,
+        "missing_caller_pin": true,
+        "wrong_caller_pin": true
       }
     },
     "parser_refusal_replay": {
@@ -100,7 +107,6 @@
     }
   },
   "stderr": "",
-  "result_xz_sha256": "862c116eb0f982e3d4f01f48ce03ea0ad59424694ced980c5d4f476976075603",
   "repo_bundle_path": "docs/acceptance/issue-507-evidence",
   "byte_identical_to_executed_bundle": true
 }

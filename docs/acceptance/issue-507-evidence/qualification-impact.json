@@ -1,6 +1,6 @@
 {
   "issue": 507,
-  "implementation_commit": "6c24471276b46e633dde4c932c791ae26de3c0cf",
+  "implementation_commit": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
   "new_qualification_required": true,
   "qualification_owner_issue": 662,
   "qualification_pull_request": 664,
@@ -37,5 +37,12 @@
     "source_value": "2024-01-01",
     "final_context_semantic_mismatch_count": 0
   },
-  "verification_command": "Recompute SHA-256 of each executing_sources entry in issue662 qualification and compare the canonical map digest; execute retained_annual_mapping_policy().finish()."
+  "verification_command": "Recompute SHA-256 of each executing_sources entry in issue662 qualification and compare the canonical map digest; execute retained_annual_mapping_policy().finish().",
+  "manifest_pin_repair_issue": 665,
+  "manifest_pin_repair_changes_execution_closure": false,
+  "manifest_pin_repair_scope": [
+    "offline evidence runner",
+    "retained evidence verifier",
+    "focused evidence tests"
+  ]
 }

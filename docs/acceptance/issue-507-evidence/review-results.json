@@ -2,7 +2,7 @@
   "schema": "fundamental.issue-507-evidence-review.v2",
   "issue": 507,
   "pull_request": 663,
-  "implementation_commit": "6c24471276b46e633dde4c932c791ae26de3c0cf",
+  "implementation_commit": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
   "status": "pending_final_independent_review",
   "previous_review": {
     "schema": "fundamental.issue-507-evidence-review.v1",
@@ -117,7 +117,7 @@
     "root_symlink_replay_rejected": true
   },
   "result_file": "results.json.xz",
-  "result_sha256": "862c116eb0f982e3d4f01f48ce03ea0ad59424694ced980c5d4f476976075603",
+  "result_sha256": "47ee30b8c7ba346f54105e53bbedb68cd116cc85e8430eacbafb233ef26b60f8",
   "fixed_typed_context_mismatches": 4,
   "remaining_parser_value_oracle_unsupported": 82,
   "qualification_issue": 662,
@@ -129,5 +129,37 @@
     "calculation execution",
     "new publication",
     "final PR CI outcome"
-  ]
+  ],
+  "bundle_manifest_sha256": "e75a8c1658a543597f5c5da8040211aca41aa65a2d533046c5406241e9000eec",
+  "manifest_pin_review": {
+    "reviewer": "codex review --commit af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
+    "reviewed_commit": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
+    "exit_code": 0,
+    "conclusion": "No actionable regressions found. Eight focused tests, lint, formatting and architecture passed.",
+    "scope": "explicit caller pin, coordinated mutation tests, preserved runtime and refusal self-test",
+    "review_probe_limitation": "Reviewer replay/self-test used local interpreter/Pydantic version reconciliation; exact fixed container environment not rerun by this source reviewer.",
+    "prior_finding": {
+      "priority": "P2",
+      "issue": 665,
+      "reviewed_revision": "9de45f07e250531966edd7893594f56e9b5497d2",
+      "defect": "Report/result edits could evade replay without external manifest pin.",
+      "status": "fixed_and_formally_retested"
+    }
+  },
+  "prior_evidence_review": {
+    "reviewer": "independent codex exec acceptance evidence review",
+    "reviewed_head": "9de45f07e250531966edd7893594f56e9b5497d2",
+    "executed_source": "6c24471276b46e633dde4c932c791ae26de3c0cf",
+    "exit_code": 0,
+    "findings": [],
+    "directly_verified": [
+      "retained originals and capture hashes; exact two-case cohort; amendment unknown scope and parent exclusion",
+      "complete reports; all fact and standard context identities; four typed RPO occurrences",
+      "1338/37 matched values; 82 explicit markup oracle limits; strict EFM/DQC refusal states",
+      "four executed bundle blob hashes; all ten source hashes; official resource pins and direct/transitive DTS inventory",
+      "independent network-none pinned image replay: exit 0 with no parser/network/rewrite",
+      "66-file qualification source map and #632 resource preservation"
+    ],
+    "scope_limit": "This review binds the pre-#665 evidence head. Final caller-pinned bundle requires a focused evidence follow-up."
+  }
 }

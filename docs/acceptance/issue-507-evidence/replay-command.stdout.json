@@ -22,7 +22,7 @@
     "--volume",
     "/Users/denniswong/.codex/issue-evidence/613/runtime/resources:/runtime:ro",
     "--volume",
-    "/Users/denniswong/.codex/issue-evidence/507/typed-dimension-final:/evidence-parent",
+    "/Users/denniswong/.codex/issue-evidence/507/caller-manifest-final:/evidence-parent",
     "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
     "fundamental-service/scripts/issue_507_dts_evidence.py",
     "--mode",
@@ -34,15 +34,17 @@
     "--resources-root",
     "/runtime",
     "--source-revision",
-    "6c24471276b46e633dde4c932c791ae26de3c0cf",
+    "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
     "--container-image-id",
     "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
     "--container-network",
-    "none"
+    "none",
+    "--bundle-manifest-sha256",
+    "e75a8c1658a543597f5c5da8040211aca41aa65a2d533046c5406241e9000eec"
   ],
   "cwd": "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent",
-  "source_revision": "6c24471276b46e633dde4c932c791ae26de3c0cf",
-  "duration_seconds": 29.01,
+  "source_revision": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
+  "duration_seconds": 39.46,
   "exit_code": 0,
   "container_image": "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
   "container_network": "none",
@@ -54,8 +56,8 @@
         "accession": "0001628280-24-002390",
         "source_sha256": "450428c73c70775ccc288b2ac48ac2d6b81a128357fe6e92f0cf3ab76a05322e",
         "archive_sha256": "078b4b6ecfcb19653af5b75e87435104eb015094da70c050d9c568e1a43d1ec4",
-        "report_sha256": "5a3961fbea2ac5d6c7eb452a5839bc7ade062434e5a6d220f2226deab5d41ecb",
-        "report_digest": "7fe1b3d0f04ddbd5a0d8bbbdc2c331e8c78f0a982358180029f814d98eca5538",
+        "report_sha256": "42c76b00f6e75835150232395c890740020f98953fc260fe5cfb7cd16f50a668",
+        "report_digest": "78b1c19ac02e0b984ae3d221995879349f2b88d3771a5b012114712e96e187f9",
         "parser_call": "forbidden_and_not_called",
         "network_call": "forbidden_and_not_called",
         "evidence_rewrite": "none"
@@ -64,7 +66,7 @@
         "accession": "0001104659-25-042659",
         "source_sha256": "ac21201742aa3e815678e0f1dad7605b9f659423966981497b1e1e285233a432",
         "archive_sha256": "90f1933fa37f4937af8a88f70206274b2e6594496f27ed16445f807469761036",
-        "report_sha256": "823a76b078302e6b7250353a5f847291b130548572d449f97f6a3d8fc00355f8",
+        "report_sha256": "b3e5319a0d6e2e6cf412cc9463a4a84147362574d6499fbe0efa86c9e53102ba",
         "report_digest": "2aa68ca6be036684ca4cea92b741aae39a107e0927fc85432a684ef1ca93e4fd",
         "parser_call": "forbidden_and_not_called",
         "network_call": "forbidden_and_not_called",
@@ -78,10 +80,10 @@
     "evidence_rewrites": 0,
     "source_unchanged": true,
     "taxonomy_cache_unchanged": true,
-    "results_sha256": "862c116eb0f982e3d4f01f48ce03ea0ad59424694ced980c5d4f476976075603"
+    "results_sha256": "47ee30b8c7ba346f54105e53bbedb68cd116cc85e8430eacbafb233ef26b60f8",
+    "bundle_manifest_sha256": "e75a8c1658a543597f5c5da8040211aca41aa65a2d533046c5406241e9000eec"
   },
   "stderr": "",
-  "result_xz_sha256": "862c116eb0f982e3d4f01f48ce03ea0ad59424694ced980c5d4f476976075603",
   "repo_bundle_path": "docs/acceptance/issue-507-evidence",
   "byte_identical_to_executed_bundle": true
 }

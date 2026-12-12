@@ -1,7 +1,7 @@
 {
   "schema": "fundamental.issue-507-test-results.v1",
   "issue": 507,
-  "implementation_commit": "6c24471276b46e633dde4c932c791ae26de3c0cf",
+  "implementation_commit": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
   "evidence_commit": "pending",
   "prior_attempts": [
     {
@@ -58,10 +58,10 @@
     {
       "command": "uv run --python 3.12 --frozen --project fundamental-service --extra dev pytest fundamental-service/tests/test_issue_507_evidence_values.py fundamental-service/tests/test_arelle_parser.py fundamental-service/tests/test_fiscal_diagnostic_focus.py fundamental-service/tests/test_retained_annual_mapping.py fundamental-service/tests/test_architecture_guard.py -q",
       "exit_code": 0,
-      "passed": 152,
+      "passed": 153,
       "skipped": 10,
-      "duration_seconds": 21.67,
-      "implementation_commit": "6c24471276b46e633dde4c932c791ae26de3c0cf"
+      "duration_seconds": 25.18,
+      "implementation_commit": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d"
     },
     {
       "command": "uvx --from ruff==0.14.10 ruff check fundamental-service",
@@ -207,6 +207,14 @@
       "evidence and parser related tests",
       "lint/format/type/architecture"
     ],
-    "qualification": "issue662-original31b-execution-v1"
+    "qualification": "issue662-original31b-execution-v1",
+    "manifest_pin_repair": "#665 changes only evidence scripts/tests outside #662 66-file source closure. Formal parser, retained replay/self-test and affected checks repeated."
+  },
+  "manifest_pin_regression": {
+    "caller_manifest_sha256": "e75a8c1658a543597f5c5da8040211aca41aa65a2d533046c5406241e9000eec",
+    "coordinated_report_result_manifest_rejected": true,
+    "missing_pin_rejected": true,
+    "wrong_pin_rejected": true,
+    "disposable_refusal_replay_passed": true
   }
 }

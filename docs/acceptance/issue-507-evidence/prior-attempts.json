@@ -235,5 +235,13 @@
       "stdout": "",
       "stderr": "Traceback (most recent call last):\n  File \"/workspace/fundamental-service/scripts/issue_507_dts_evidence.py\", line 577, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"/workspace/fundamental-service/scripts/issue_507_dts_evidence.py\", line 570, in main\n    return _parse_mode(args)\n           ^^^^^^^^^^^^^^^^^\n  File \"/workspace/fundamental-service/scripts/issue_507_dts_evidence.py\", line 366, in _parse_mode\n    raise ValueError(\nValueError: evidence output already exists; refusing to overwrite: /evidence\n"
     }
-  ]
+  ],
+  "post_662_pre_manifest_pin_attempt": {
+    "revision": "6c24471276b46e633dde4c932c791ae26de3c0cf",
+    "results_xz_sha256": "862c116eb0f982e3d4f01f48ce03ea0ad59424694ced980c5d4f476976075603",
+    "retained_in_git_revision": "4e70e529",
+    "status": "parser coverage and offline replay passed; independent review found missing external manifest pin (blocker #665)",
+    "superseded_by": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
+    "resource_profile_and_facts_unchanged": true
+  }
 }
