@@ -1,3 +1,4 @@
+import hashlib
 import inspect
 import json
 from pathlib import Path
@@ -25,11 +26,22 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     assert policy.policy_digest == sha256_digest(descriptor["original_policy"])
     assert len(descriptor["original_policy"]["sources"]) == 51
     assert len(descriptor["manifest_digests"]) == 4
-    primary = json.loads(
-        (
-            Path(__file__).parents[1]
-            / "src/fundamental_service/resources/retained-annual-mapping-31b-execution-632.json"
-        ).read_bytes()
+    resource_root = Path(__file__).parents[1] / "src/fundamental_service/resources"
+    primary_path = resource_root / "retained-annual-mapping-31b-execution-632.json"
+    primary_raw = primary_path.read_bytes()
+    primary = json.loads(primary_raw)
+    assert (
+        hashlib.sha256(primary_raw).hexdigest()
+        == "04a385766173d97c57dbfb320eab405efb4a32bc7303ba884028925de64c9db3"
+    )
+    typed_dimension_path = (
+        resource_root / "retained-annual-mapping-31b-execution-662.json"
+    )
+    typed_dimension_raw = typed_dimension_path.read_bytes()
+    typed_dimension = json.loads(typed_dimension_raw)
+    assert (
+        hashlib.sha256(typed_dimension_raw).hexdigest()
+        == "42437002946c49e52430f5439e7622fdee335b1906554ab9a27be5bb12c993d6"
     )
     continuation = json.loads(
         (
@@ -39,7 +51,11 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     )
     assert primary["qualification_id"] == "issue632-original31b-execution-v1"
     assert set(continuation["executing_sources"]) <= set(primary["executing_sources"])
-    assert policy._executing_sources == primary["executing_sources"]
+    assert typed_dimension["qualification_id"] == "issue662-original31b-execution-v1"
+    assert set(primary["executing_sources"]) <= set(
+        typed_dimension["executing_sources"]
+    )
+    assert policy._executing_sources == typed_dimension["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
@@ -115,8 +131,6 @@ def test_only_deployment_loader_can_issue_retained_capability():
 def test_execution_qualification_preserves_original_certificate_and_refuses_new_dependency_drift(
     monkeypatch,
 ):
-    import hashlib
-
     root = Path(__file__).parent.parent / "src/fundamental_service"
     original = root / "resources/retained-annual-mapping-31b.json"
     assert (
@@ -145,6 +159,7 @@ def test_execution_qualification_preserves_original_certificate_and_refuses_new_
         "retained-annual-mapping-31b-execution-621.json",
         "retained-annual-mapping-31b-execution-639.json",
         "retained-annual-mapping-31b-execution-632.json",
+        "retained-annual-mapping-31b-execution-662.json",
     ],
 )
 def test_execution_qualification_cannot_be_changed_by_untrusted_resource_bytes(

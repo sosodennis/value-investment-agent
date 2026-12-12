@@ -41,6 +41,9 @@ _CASH_CONTINUATION_QUALIFICATION_SHA256 = (
 _PRIMARY_STATEMENT_QUALIFICATION_SHA256 = (
     "04a385766173d97c57dbfb320eab405efb4a32bc7303ba884028925de64c9db3"
 )
+_TYPED_DIMENSION_QUALIFICATION_SHA256 = (
+    "42437002946c49e52430f5439e7622fdee335b1906554ab9a27be5bb12c993d6"
+)
 _APPROVED = object()
 
 
@@ -72,6 +75,7 @@ class RetainedAnnualExecutionQualificationV1(BaseModel):
         "issue621-original31b-execution-v1",
         "issue639-original31b-execution-v1",
         "issue632-original31b-execution-v1",
+        "issue662-original31b-execution-v1",
     ]
     original_certificate_sha256: str
     executing_sources: dict[str, str]
@@ -297,10 +301,30 @@ def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
         or sha256_digest(primary.executing_sources) != primary.executing_closure_digest
     ):
         raise _unavailable()
+    typed_dimension_path = path.with_name(
+        "retained-annual-mapping-31b-execution-662.json"
+    )
+    typed_dimension_raw = typed_dimension_path.read_bytes()
+    if (
+        hashlib.sha256(typed_dimension_raw).hexdigest()
+        != _TYPED_DIMENSION_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    typed_dimension = RetainedAnnualExecutionQualificationV1.model_validate_json(
+        typed_dimension_raw
+    )
+    if (
+        typed_dimension.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or typed_dimension.qualification_id != "issue662-original31b-execution-v1"
+        or not set(primary.executing_sources) <= set(typed_dimension.executing_sources)
+        or sha256_digest(typed_dimension.executing_sources)
+        != typed_dimension.executing_closure_digest
+    ):
+        raise _unavailable()
     policy = RetainedAnnualMappingPolicy(
         certificate,
         approval=_APPROVED,
-        executing_sources=primary.executing_sources,
+        executing_sources=typed_dimension.executing_sources,
     )
     policy._require_current()
     return policy
