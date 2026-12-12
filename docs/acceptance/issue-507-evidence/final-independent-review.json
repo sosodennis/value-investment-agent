@@ -1,0 +1,220 @@
+{
+  "reviewer": "independent codex exec final evidence follow-up",
+  "command": "codex exec --sandbox danger-full-access - < /tmp/issue507-manifest-final-evidence-followup.txt",
+  "exit_code": 0,
+  "reviewed_source_commit": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
+  "reviewed_metadata_commit": "da491b2371f4435e821214e82bc5914351b4c1ed",
+  "source_log_sha256": "62d1ec948b60fd1a8c0543917a0d2b051ee5d7a431768e9b2e2503c5d6fb327b",
+  "findings": [],
+  "direct_container_checks": [
+    {
+      "mode": "replay",
+      "command": [
+        "docker",
+        "run",
+        "--rm",
+        "--cpus",
+        "2",
+        "--memory",
+        "3g",
+        "--network",
+        "none",
+        "--workdir",
+        "/workspace",
+        "--entrypoint",
+        "python",
+        "--env",
+        "PYTHONPATH=/workspace/fundamental-service/src",
+        "--volume",
+        "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent:/workspace:ro",
+        "--volume",
+        "/tmp/issue-507-final-evidence-parent/cache-build/rebuilt-cache:/cache:ro",
+        "--volume",
+        "/Users/denniswong/.codex/issue-evidence/613/runtime/resources:/runtime:ro",
+        "--volume",
+        "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent/docs/acceptance/issue-507-evidence:/evidence:ro",
+        "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+        "fundamental-service/scripts/issue_507_dts_evidence.py",
+        "--mode",
+        "replay",
+        "--evidence-dir",
+        "/evidence",
+        "--taxonomy-cache",
+        "/cache",
+        "--resources-root",
+        "/runtime",
+        "--source-revision",
+        "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
+        "--container-image-id",
+        "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+        "--container-network",
+        "none",
+        "--bundle-manifest-sha256",
+        "e75a8c1658a543597f5c5da8040211aca41aa65a2d533046c5406241e9000eec"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 26.26,
+      "stdout": {
+        "status": "PASS",
+        "issue": 507,
+        "replayed_cases": [
+          {
+            "accession": "0001628280-24-002390",
+            "source_sha256": "450428c73c70775ccc288b2ac48ac2d6b81a128357fe6e92f0cf3ab76a05322e",
+            "archive_sha256": "078b4b6ecfcb19653af5b75e87435104eb015094da70c050d9c568e1a43d1ec4",
+            "report_sha256": "42c76b00f6e75835150232395c890740020f98953fc260fe5cfb7cd16f50a668",
+            "report_digest": "78b1c19ac02e0b984ae3d221995879349f2b88d3771a5b012114712e96e187f9",
+            "parser_call": "forbidden_and_not_called",
+            "network_call": "forbidden_and_not_called",
+            "evidence_rewrite": "none"
+          },
+          {
+            "accession": "0001104659-25-042659",
+            "source_sha256": "ac21201742aa3e815678e0f1dad7605b9f659423966981497b1e1e285233a432",
+            "archive_sha256": "90f1933fa37f4937af8a88f70206274b2e6594496f27ed16445f807469761036",
+            "report_sha256": "b3e5319a0d6e2e6cf412cc9463a4a84147362574d6499fbe0efa86c9e53102ba",
+            "report_digest": "2aa68ca6be036684ca4cea92b741aae39a107e0927fc85432a684ef1ca93e4fd",
+            "parser_call": "forbidden_and_not_called",
+            "network_call": "forbidden_and_not_called",
+            "evidence_rewrite": "none"
+          }
+        ],
+        "parser_calls": 0,
+        "prior_parser_refusals_replayed_without_parser_calls": 0,
+        "issue493_refusal_evidence_preserved": true,
+        "network_calls": 0,
+        "evidence_rewrites": 0,
+        "source_unchanged": true,
+        "taxonomy_cache_unchanged": true,
+        "results_sha256": "47ee30b8c7ba346f54105e53bbedb68cd116cc85e8430eacbafb233ef26b60f8",
+        "bundle_manifest_sha256": "e75a8c1658a543597f5c5da8040211aca41aa65a2d533046c5406241e9000eec"
+      }
+    },
+    {
+      "mode": "self-test",
+      "command": [
+        "docker",
+        "run",
+        "--rm",
+        "--cpus",
+        "2",
+        "--memory",
+        "3g",
+        "--network",
+        "none",
+        "--workdir",
+        "/workspace",
+        "--entrypoint",
+        "python",
+        "--env",
+        "PYTHONPATH=/workspace/fundamental-service/src",
+        "--volume",
+        "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent:/workspace:ro",
+        "--volume",
+        "/tmp/issue-507-final-evidence-parent/cache-build/rebuilt-cache:/cache:ro",
+        "--volume",
+        "/Users/denniswong/.codex/issue-evidence/613/runtime/resources:/runtime:ro",
+        "--volume",
+        "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent/docs/acceptance/issue-507-evidence:/evidence:ro",
+        "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+        "fundamental-service/scripts/issue_507_dts_evidence.py",
+        "--mode",
+        "self-test",
+        "--evidence-dir",
+        "/evidence",
+        "--taxonomy-cache",
+        "/cache",
+        "--resources-root",
+        "/runtime",
+        "--source-revision",
+        "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
+        "--container-image-id",
+        "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+        "--container-network",
+        "none",
+        "--bundle-manifest-sha256",
+        "e75a8c1658a543597f5c5da8040211aca41aa65a2d533046c5406241e9000eec"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 46.433,
+      "stdout": {
+        "status": "PASS",
+        "positive_control": "all original QName/context counts match",
+        "mutations_detected": {
+          "misassigned_qname_context": true,
+          "changed_independent_oracle_value": true,
+          "changed_parser_value": true,
+          "source_hash": true,
+          "taxonomy_cache_hash": true,
+          "source_dts_pin": true,
+          "amendment_metadata": {
+            "form": true,
+            "amendment_scope": true,
+            "amends_accession": true,
+            "html_url": true
+          },
+          "case_cohort": {
+            "excluded_parent_added": true,
+            "amendment_duplicated": true
+          },
+          "parser_refusals": {
+            "duplicate_refusal": true,
+            "out_of_cohort_refusal": true,
+            "inconsistent_status": true
+          },
+          "resource_inventory_paths": {
+            "../outside-resource-pins.json.gz": true,
+            "/tmp/outside-resource-pins.json.gz": true
+          },
+          "evidence_symlink": true,
+          "evidence_symlink_replay": true,
+          "evidence_root_symlink_replay": true,
+          "runtime_identity": {
+            "network": true,
+            "container_image": true,
+            "dependency_versions": true,
+            "source_identity": true,
+            "evidence_source_hashes": true,
+            "validation_profile": true,
+            "compose_and_ports": true,
+            "parser_limits": true
+          },
+          "bundle_manifest": {
+            "coordinated_report_result_manifest": true,
+            "missing_caller_pin": true,
+            "wrong_caller_pin": true
+          }
+        },
+        "parser_refusal_replay": {
+          "status": "PASS",
+          "parser_calls": 0,
+          "network_calls": 0,
+          "evidence_rewrites": 0,
+          "issue493_refusal_evidence_preserved": true,
+          "retained_refusals": 1,
+          "disposable_copy_only": true
+        }
+      }
+    }
+  ],
+  "excluded_parent_control": {
+    "exit_code": 0,
+    "duration_seconds": 2.721,
+    "original_pin_result": "retained bundle manifest differs from the caller pin",
+    "explicit_disposable_pin_result": "retained case cohort differs from the canonical issue #507 cohort"
+  },
+  "directly_verified": [
+    "Four retained filing source hashes, ten evidence tool hashes, manifest and all pinned blobs match Git/source/result identities.",
+    "Facts, values, contexts and validation outcomes match prior 4e70e529 bundle; run order, paths, timestamps and execution identities vary as recorded.",
+    "Four typed dates retain 2024-01-01; 82 markup/textBlock value oracle limits remain explicit.",
+    "Amendment scope unknown and excluded parent remain unchanged.",
+    "Coordinated report/result/manifest edits, missing/wrong pin, runtime and refusal controls are rejected."
+  ],
+  "scope_limits": [
+    "No parser rerun by reviewer; reviewer exercised replay, self-test and excluded-parent controls in exact pinned image.",
+    "No accounting, identity admission, mapping, calculation or publication.",
+    "Qualification had a separate independent #662 evidence review. This follow-up did not repeat qualification.",
+    "Final CI and prerequisite merge were pending at review time; delivery checks are recorded separately."
+  ],
+  "reviewer_conclusion": "- Reviewer: Codex, independent final evidence follow-up.\n- Verified implementation source: `af6e16492aca8326fc29d42bb85a8e0f74a3da1d`.\n- Current metadata commit: `da491b2371f4435e821214e82bc5914351b4c1ed`.\n- Prior comparison bundle: `4e70e529`.\n\nArtifact integrity matched:\n\n- Caller-pinned manifest: `e75a8c1658a543597f5c5da8040211aca41aa65a2d533046c5406241e9000eec`\n- Result: `47ee30b8c7ba346f54105e53bbedb68cd116cc85e8430eacbafb233ef26b60f8`\n- Resource inventory: `d76ad4b7d54b7aca8f559fe5ee48acc9018f96c6eeac41b08cbcabb5f09756a8`\n- Reports: `42c76b00\u2026` and `b3e5319\u2026`\n\nAll four filing source hashes matched the capture manifest, current files, Git `af6e1649`, and recorded results. All ten evidence tool source hashes also matched.\n\nThe exact pinned image replay passed with read-only evidence mounting:\n\n- Exit `0`\n- Parser calls: `0`\n- Network calls: `0`\n- Evidence rewrites: `0`\n- Source/cache unchanged\n- Both cohort cases replayed successfully\n\nThe formal self-test passed. It detected coordinated report/result/manifest mutation, missing and incorrect caller pins, runtime identity changes, altered source/value/QName/context data, refusal mutations, symlinks, and resource path escapes. Disposable refusal replay remained parser/network/rewrite free.\n\nThe excluded-parent control rejected accession `0001628280-25-003063` under both the original caller pin and a separately pinned disposable manifest.\n\nComparison with `4e70e529` found only expected run-dependent identities: report hashes/digests, temporary paths, timestamps, finding order, evidence runner/replay hashes, and source revision. Facts, values, QName/context results, validation outcomes, amendment unknown scope, excluded parent, four `2024-01-01` typed dates, and the 82 unsupported markup/textBlock oracle values remained unchanged.\n\nNo material finding was identified. Limitations remain: accounting, identity admission, mapping, calculation, publication, #662 qualification closure, final CI, and #664 merge are pending. The prior full local failure remains separate; no full-suite pass is claimed."
+}

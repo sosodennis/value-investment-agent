@@ -1,6 +1,6 @@
 # Issue #507 acceptance record
 
-This delivery records reproducible offline parser evidence for the two fixed Tesla SEC originals. All standard QName/context occurrences are present, including the four typed date contexts repaired in #662. The FY2023 value oracle verifies 1,338 values and explicitly leaves 82 markup/textBlock values unsupported. Strict validation refusals remain recorded separately. No complete accounting or downstream product support is claimed. #662 and final-head CI must complete before this issue can close.
+This delivery records reproducible offline parser evidence for the two fixed Tesla SEC originals. All standard QName/context occurrences are present, including the four typed date contexts repaired in #662. The FY2023 value oracle verifies 1,338 values and explicitly leaves 82 markup/textBlock values unsupported. Strict validation refusals remain recorded separately. No complete accounting or downstream product support is claimed. The #662 prerequisite merged after all applicable CI and independent reviews passed. Final integration-head CI and merge verification are recorded in the [issue delivery receipt](https://github.com/sosodennis/value-investment-agent/issues/507).
 
 ## Source identity and scope
 
@@ -71,7 +71,8 @@ Exact argv, runtime image, mount identities, network mode, exit codes, stdout, a
 - `replay-command.stdout.json`: retained replay, exit `0`
 - `self-test-command.stdout.json`: verifier self-test, exit `0`
 - `excluded-parent-replay-command.json`: full replay rejects the excluded parent accession in a disposable bundle, exit `0`
-- `review-results.json`: complete PR review findings, fixed staging defect, and independent follow-up passed
+- `review-results.json` and `final-independent-review.json`: independent source and evidence reviews, including fixed-image replay, self-test, and excluded-parent controls, all exit `0`
+- `prerequisite-662-delivery.json`: exact #662 reviewed head, completed CI and merge identities
 - `test-command-results.json` and `test-command-results.md`: full-suite, focused, and static checks with exact commands, source identities, and exit codes
 
 Ruff `0.14.10`, formatting, mypy `1.19.1`, Python compileall, and `scripts/architecture_guard.py` passed. The combined evidence, parser, fiscal focus, retained mapping and architecture tests passed with 153 passed and 10 skipped on `af6e16492aca8326fc29d42bb85a8e0f74a3da1d`. The previous complete #507 suite passed 7,247 tests at `9afebe924c6b4abbfd1580067869d84aca525261`; this is historical evidence and does not verify the changed serializer. The final #662 local suite at `b9d750027ef865fb1ffc9b41d2746a2e7cefa8cd` recorded 7,245 passed, 876 skipped and one deadline/retry test failure. Its unchanged authority module separately passed all 49 cases. Those results remain distinct; neither focused rerun turns the failed full suite into a pass. Final-head complete CI, including `fundamental-service-contract-gate`, is required independently.
@@ -82,7 +83,9 @@ The earlier wrong-database-role full run and corrected pre-#662 parser evidence 
 
 The taxonomy cache and validation profile are unchanged. The parser source SHA-256 is now `a48fc457ed8ca61fab49c889f0a0373058e68344817828fb20897d7f41b8b5ed`. New #662 qualification resource SHA-256 `7ae97b57a9072731022a2dcf3151d819dfec5be331432f67aa34159a7f1ad8b5` pins the 66-file closure `7746c31bfbbd7ba1f492b0042b8af9577e5c52708f301ab05087a83853f6c56d`. Every source hash matches this #507 worktree. The evidence oracle and runner files are outside that closure; their own source hashes are bound into the parser bundle and replay.
 
-The parser-evidence acceptance preserves successful coverage and explicit limits. Product calculation and release remain unexecuted. The final independent review, merged #662 prerequisite, and all final-head CI gates remain required before merge or issue closure. The PR retains `Refs #507` until these gates complete.
+The parser-evidence acceptance preserves successful coverage and explicit limits. Product calculation and release remain unexecuted. Independent source and final evidence reviews passed with no material finding. PR #664 merged to `main` as `86ca63e31be9bbb1cbaf8a0d292178c8a1e79a8a`, and #662 closed. Its exact reviewed head `0c46a045c15c4292e2a54d9304f954ac78276796` passed every applicable CI gate, including the complete service suite with 7,250 passed and 872 skipped, the 19-test caller boundary, lint, format, and mypy. The merged main tree matches that reviewed head.
+
+The #507 branch merged this main ancestry without a file change. All ten bundle source hashes and 66 qualification source hashes remain identical to the formal execution. Repeating acquisition, parser work, or qualification for this metadata and ancestry update would not exercise changed inputs. The final PR head still requires every applicable CI gate, including `fundamental-service-contract-gate`. The issue delivery receipt records the final head, all check conclusions, merge commit, issue states, main tree comparison, and cleanup after they complete. No older CI run is presented as a check on that final head.
 
 ## Caller-pinned manifest correction
 
@@ -90,4 +93,10 @@ Independent source review of `9de45f07e250531966edd7893594f56e9b5497d2` found th
 
 The final self-test rejects coordinated report/result/manifest replacement, missing pins, and wrong pins. Its disposable parser-refusal fixture receives its own explicit pin and retains zero HTTP/parser/rewrite work. Runtime-field mutations also receive a disposable bundle pin so they continue to exercise the inner runtime checks. The excluded-parent control checks both the original pin refusal and the canonical cohort refusal under an explicitly pinned disposable bundle. The original valid bundle remains unchanged.
 
-The #665 code follow-up reviewer ran eight evidence tests, lint, format and architecture checks with no actionable regression. Its locally reconciled Python/Pydantic replay is recorded as a limited review probe, separately from the author's exact fixed-image parser/replay/self-test receipts. Final evidence review and head CI remain required.
+The #665 code follow-up reviewer ran eight evidence tests, lint, format and architecture checks with no actionable regression. Its locally reconciled Python/Pydantic replay is recorded as a limited review probe, separately from the author's exact fixed-image parser/replay/self-test receipts. The final independent evidence reviewer directly repeated replay, self-test, and excluded-parent controls in the exact pinned image, with read-only repository evidence and network `none`; all exited `0`. Replay reported zero HTTP, parser calls, and rewrites, with source and cache unchanged. It verified all bundle blobs, four filing-source hashes, ten tool hashes, unchanged fact/context/value outcomes, and explicit limits against the prior bundle. The reviewer did not repeat parser or qualification work; those runs and the separate #662 review remain separately bound. Final head CI is a delivery gate recorded on the issue.
+
+## Acceptance boundaries and delivery record
+
+The original #507 criteria are satisfied as an evidence delivery when the final CI and merge receipt passes: official pinned 2023 dependencies are retained, the exact originals have complete standard QName/context coverage, scope stays separate, strict validation and downstream gates remain explicit, and same-input replay adds no work or evidence writes. The 82 markup values and amendment EFM/DQC refusal remain partial or unsupported outcomes with the restart conditions above. They do not establish issuer nondisclosure or complete Tesla support.
+
+The final metadata update changes only these acceptance records. CI results and post-merge cleanup are written to the linked GitHub issue because the exact final head and merge identity are known only after this commit. The receipt includes commands, exit codes, exact heads, check URLs, merged tree checks, issue closure, and task-owned cleanup. Retained private sources, evidence, and pinned cache are preserved.

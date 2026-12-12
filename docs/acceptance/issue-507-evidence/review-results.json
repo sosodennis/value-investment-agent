@@ -3,7 +3,7 @@
   "issue": 507,
   "pull_request": 663,
   "implementation_commit": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
-  "status": "pending_final_independent_review",
+  "status": "passed_independent_source_and_evidence_review",
   "previous_review": {
     "schema": "fundamental.issue-507-evidence-review.v1",
     "issue": 507,
@@ -161,5 +161,15 @@
       "66-file qualification source map and #632 resource preservation"
     ],
     "scope_limit": "This review binds the pre-#665 evidence head. Final caller-pinned bundle requires a focused evidence follow-up."
+  },
+  "final_evidence_review": {
+    "receipt": "final-independent-review.json",
+    "reviewed_source_commit": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
+    "reviewed_metadata_commit": "da491b2371f4435e821214e82bc5914351b4c1ed",
+    "exit_code": 0,
+    "findings": [],
+    "pinned_image_replay_exit_code": 0,
+    "pinned_image_self_test_exit_code": 0,
+    "excluded_parent_control_exit_code": 0
   }
 }

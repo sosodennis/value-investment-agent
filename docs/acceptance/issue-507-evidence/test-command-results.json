@@ -2,7 +2,7 @@
   "schema": "fundamental.issue-507-test-results.v1",
   "issue": 507,
   "implementation_commit": "af6e16492aca8326fc29d42bb85a8e0f74a3da1d",
-  "evidence_commit": "pending",
+  "evidence_commit": "da491b2371f4435e821214e82bc5914351b4c1ed",
   "prior_attempts": [
     {
       "name": "complete_suite_wrong_database_role",
@@ -101,7 +101,7 @@
   "non_execution": [
     "Identity admission, mapping, accounting semantics, calculation and new publication were not run by this parser-evidence slice.",
     "Browser acceptance is not applicable because no product UI or user workflow changed.",
-    "Final head CI and independent evidence review remain pending; the local failed complete run is preserved rather than combined with focused reruns."
+    "Independent final source/evidence reviews passed. Final integration-head CI and merge checks are required and recorded in the linked GitHub issue delivery receipt; the failed local full run remains distinct."
   ],
   "prior_full_suite": {
     "command": [
@@ -190,11 +190,12 @@
     "disposition": "Preserved failed full run. No source/test change or relaxed deadline. The entire fiscal authority module passed separately; that rerun does not turn this full run into a pass. Full CI is required independently."
   },
   "final_full_suite": {
-    "status": "pending_final_head_CI",
+    "status": "required_before_merge_recorded_in_github_delivery_receipt",
     "exit_code": null,
     "gate": "fundamental-service-contract-gate",
     "local_full_suite_repeated_on_507": false,
-    "reason": "#662 production source is unchanged in this branch; full local failure and CI outcome remain separately recorded. New evidence script changes have focused and formal original parser/replay checks. Final-head CI will run complete Service suite and caller gates."
+    "reason": "#662 production source is unchanged in this branch; full local failure and CI outcome remain separately recorded. New evidence script changes have focused and formal original parser/replay checks. Final-head CI will run complete Service suite and caller gates.",
+    "delivery_record": "https://github.com/sosodennis/value-investment-agent/issues/507"
   },
   "source_input_revalidation": {
     "production_source_equal_to_662_implementation": true,
@@ -216,5 +217,6 @@
     "missing_pin_rejected": true,
     "wrong_pin_rejected": true,
     "disposable_refusal_replay_passed": true
-  }
+  },
+  "prerequisite_ci_receipt": "prerequisite-662-delivery.json"
 }

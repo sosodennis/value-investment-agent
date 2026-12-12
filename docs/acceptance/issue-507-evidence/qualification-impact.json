@@ -4,7 +4,7 @@
   "new_qualification_required": true,
   "qualification_owner_issue": 662,
   "qualification_pull_request": 664,
-  "qualification_owner_status": "PR CI and acceptance review pending; cannot merge #507 before #662",
+  "qualification_owner_status": "merged_to_main_after_independent_review_and_all_applicable_CI",
   "qualification_id": "issue662-original31b-execution-v1",
   "qualification_resource_path": "fundamental-service/src/fundamental_service/resources/retained-annual-mapping-31b-execution-662.json",
   "qualification_resource_sha256": "7ae97b57a9072731022a2dcf3151d819dfec5be331432f67aa34159a7f1ad8b5",
@@ -44,5 +44,9 @@
     "offline evidence runner",
     "retained evidence verifier",
     "focused evidence tests"
-  ]
+  ],
+  "qualification_merge_commit": "86ca63e31be9bbb1cbaf8a0d292178c8a1e79a8a",
+  "qualification_verified_head": "0c46a045c15c4292e2a54d9304f954ac78276796",
+  "qualification_ci_run": "https://github.com/sosodennis/value-investment-agent/actions/runs/49028199384",
+  "qualification_issue_state": "CLOSED"
 }
