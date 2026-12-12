@@ -304,7 +304,12 @@ def test_parser_serializes_typed_dimension_qname_and_structure(tmp_path):
     assert typed_identity["format"] == "xbrl-typed-dimension-xml-v1"
     assert ["ex", "http://example.test/gaap"] in typed_identity["namespaces"]
     assert typed_identity["xml"] == (
-        '<ex:TypedDate xmlns:ex="http://example.test/gaap">'
+        '<ex:TypedDate xmlns:ex="http://example.test/gaap" '
+        'xmlns:iso4217="http://www.xbrl.org/2003/iso4217" '
+        'xmlns:link="http://www.xbrl.org/2003/linkbase" '
+        'xmlns:xbrldi="http://xbrl.org/2006/xbrldi" '
+        'xmlns:xbrli="http://www.xbrl.org/2003/instance" '
+        'xmlns:xlink="http://www.w3.org/1999/xlink">'
         "<ex:Year>2024</ex:Year><ex:Day>01-01</ex:Day></ex:TypedDate>"
     )
     assert "ModelObject[" not in value
@@ -315,6 +320,69 @@ def test_parser_serializes_typed_dimension_qname_and_structure(tmp_path):
             "http://example.test/gaap",
         ),
     )
+
+
+def test_parser_preserves_descendant_qname_namespace_in_typed_dimension(tmp_path):
+    fixture = Path(__file__).parent / "fixtures"
+    (tmp_path / "simple.xsd").write_bytes((fixture / "simple.xsd").read_bytes())
+    template = (
+        (fixture / "simple.xbrl")
+        .read_text()
+        .replace(
+            "<xbrli:xbrl xmlns:xbrli=",
+            '<xbrli:xbrl xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xmlns:xbrli=',
+        )
+    )
+    original_context = template[
+        template.index("<xbrli:context") : template.index("</xbrli:context>")
+        + len("</xbrli:context>")
+    ]
+    contexts = []
+    for index, namespace_uri in enumerate(("urn:customer:a", "urn:customer:b"), 1):
+        typed_member = (
+            '<xbrldi:typedMember dimension="ex:TypedValueAxis">'
+            "<ex:Domain>"
+            f'<ex:Value xmlns:c="{namespace_uri}">c:Account</ex:Value>'
+            "</ex:Domain>"
+            "</xbrldi:typedMember>"
+        )
+        segment = f"<xbrli:segment>{typed_member}</xbrli:segment>"
+        contexts.append(
+            original_context.replace('id="c1"', f'id="c{index}"').replace(
+                "</xbrli:entity>", segment + "</xbrli:entity>"
+            )
+        )
+    template = template.replace(original_context, "".join(contexts)).replace(
+        '<ex:Revenue contextRef="c1" unitRef="USD" decimals="0">100</ex:Revenue>',
+        '<ex:Revenue contextRef="c1" unitRef="USD" decimals="0">100</ex:Revenue>'
+        '<ex:Revenue contextRef="c2" unitRef="USD" decimals="0">100</ex:Revenue>',
+    )
+    path = tmp_path / "typed-qname-dimensions.xbrl"
+    path.write_text(template)
+
+    report = parse_filing_offline(
+        path,
+        profile=ArelleValidationProfileV1(profile_id="sec-efm-us-gaap-v1"),
+        taxonomy_version="fixture-taxonomy-v1",
+    )
+
+    facts = sorted(
+        (fact for fact in report.facts if fact.concept.endswith("Revenue")),
+        key=lambda fact: fact.context_id,
+    )
+    assert len(facts) == 2
+    assert facts[0].dimensions != facts[1].dimensions
+    duplicate_context_fact = facts[1].model_copy(
+        update={"context_id": facts[0].context_id}
+    )
+    assert fact_semantic_digest(report) != fact_semantic_digest(
+        report.model_copy(update={"facts": (facts[0], duplicate_context_fact)})
+    )
+    identities = [
+        json.loads(fact.dimensions[0][1].removeprefix("typed:")) for fact in facts
+    ]
+    assert 'xmlns:c="urn:customer:a"' in identities[0]["xml"]
+    assert 'xmlns:c="urn:customer:b"' in identities[1]["xml"]
 
 
 def test_parser_uses_deadline_worker_for_isolated_replay():

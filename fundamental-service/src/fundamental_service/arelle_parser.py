@@ -457,7 +457,7 @@ def _typed_dimension_member_identity(
         canonical_xml = etree.tostring(
             typed_member,
             method="c14n",
-            exclusive=True,
+            exclusive=False,
             with_comments=False,
         ).decode("utf-8")
     except (TypeError, ValueError, etree.C14NError) as error:
