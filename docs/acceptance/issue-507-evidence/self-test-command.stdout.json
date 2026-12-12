@@ -1,0 +1,97 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--workdir",
+    "/workspace",
+    "--entrypoint",
+    "python",
+    "--env",
+    "PYTHONPATH=/workspace/fundamental-service/src",
+    "--volume",
+    "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent:/workspace",
+    "--volume",
+    "/tmp/issue-507-final-evidence-parent/cache-build/rebuilt-cache:/cache:ro",
+    "--volume",
+    "/Users/denniswong/.codex/issue-evidence/613/runtime/resources:/runtime:ro",
+    "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+    "fundamental-service/scripts/issue_507_dts_evidence.py",
+    "--mode",
+    "self-test",
+    "--evidence-dir",
+    "docs/acceptance/issue-507-evidence",
+    "--taxonomy-cache",
+    "/cache",
+    "--resources-root",
+    "/runtime"
+  ],
+  "container_image": "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+  "container_network": "none",
+  "exit_code": 0,
+  "mounts": [
+    {
+      "container": "/workspace",
+      "host": "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent",
+      "read_only": false
+    },
+    {
+      "container": "/cache",
+      "host": "/tmp/issue-507-final-evidence-parent/cache-build/rebuilt-cache",
+      "read_only": true
+    },
+    {
+      "container": "/runtime",
+      "host": "/Users/denniswong/.codex/issue-evidence/613/runtime/resources",
+      "read_only": true
+    }
+  ],
+  "stderr": "",
+  "stdout": {
+    "status": "PASS",
+    "positive_control": "all original QName/context counts match",
+    "mutations_detected": {
+      "misassigned_qname_context": true,
+      "changed_independent_oracle_value": true,
+      "changed_parser_value": true,
+      "source_hash": true,
+      "taxonomy_cache_hash": true,
+      "source_dts_pin": true,
+      "amendment_metadata": {
+        "form": true,
+        "amendment_scope": true,
+        "amends_accession": true,
+        "html_url": true
+      },
+      "case_cohort": {
+        "excluded_parent_added": true,
+        "amendment_duplicated": true
+      },
+      "parser_refusals": {
+        "duplicate_refusal": true,
+        "out_of_cohort_refusal": true,
+        "inconsistent_status": true
+      },
+      "resource_inventory_paths": {
+        "../outside-resource-pins.json.gz": true,
+        "/tmp/outside-resource-pins.json.gz": true
+      },
+      "evidence_symlink": true,
+      "evidence_symlink_replay": true
+    },
+    "parser_refusal_replay": {
+      "status": "PASS",
+      "parser_calls": 0,
+      "network_calls": 0,
+      "evidence_rewrites": 0,
+      "issue493_refusal_evidence_preserved": true,
+      "retained_refusals": 1,
+      "disposable_copy_only": true
+    }
+  },
+  "working_directory": "/workspace",
+  "input_results_xz_sha256": "dcdba6b479db9189da0ae91ffe6f81b51451dc6c6a389bf831f47894747ee8e3",
+  "input_results_unchanged": true
+}

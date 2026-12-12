@@ -1,0 +1,87 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--workdir",
+    "/workspace",
+    "--entrypoint",
+    "python",
+    "--env",
+    "PYTHONPATH=/workspace/fundamental-service/src",
+    "--volume",
+    "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent:/workspace",
+    "--volume",
+    "/tmp/issue-507-final-evidence-parent/cache-build/rebuilt-cache:/cache:ro",
+    "--volume",
+    "/Users/denniswong/.codex/issue-evidence/613/runtime/resources:/runtime:ro",
+    "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+    "fundamental-service/scripts/issue_507_dts_evidence.py",
+    "--mode",
+    "replay",
+    "--evidence-dir",
+    "docs/acceptance/issue-507-evidence",
+    "--taxonomy-cache",
+    "/cache",
+    "--resources-root",
+    "/runtime"
+  ],
+  "container_image": "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+  "container_network": "none",
+  "exit_code": 0,
+  "mounts": [
+    {
+      "container": "/workspace",
+      "host": "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent",
+      "read_only": false
+    },
+    {
+      "container": "/cache",
+      "host": "/tmp/issue-507-final-evidence-parent/cache-build/rebuilt-cache",
+      "read_only": true
+    },
+    {
+      "container": "/runtime",
+      "host": "/Users/denniswong/.codex/issue-evidence/613/runtime/resources",
+      "read_only": true
+    }
+  ],
+  "stderr": "",
+  "stdout": {
+    "evidence_rewrites": 0,
+    "issue": 507,
+    "issue493_refusal_evidence_preserved": true,
+    "network_calls": 0,
+    "parser_calls": 0,
+    "prior_parser_refusals_replayed_without_parser_calls": 0,
+    "replayed_cases": [
+      {
+        "accession": "0001628280-24-002390",
+        "archive_sha256": "078b4b6ecfcb19653af5b75e87435104eb015094da70c050d9c568e1a43d1ec4",
+        "evidence_rewrite": "none",
+        "network_call": "forbidden_and_not_called",
+        "parser_call": "forbidden_and_not_called",
+        "report_digest": "7100bb27799502b6c58a844710cc92654bbd1acd87569dcc86aae2d52a28e90e",
+        "report_sha256": "397f14c0f13b74687a0a1912ad7bd8660fd4fff16464e4b155cf68afe67dee98",
+        "source_sha256": "450428c73c70775ccc288b2ac48ac2d6b81a128357fe6e92f0cf3ab76a05322e"
+      },
+      {
+        "accession": "0001104659-25-042659",
+        "archive_sha256": "90f1933fa37f4937af8a88f70206274b2e6594496f27ed16445f807469761036",
+        "evidence_rewrite": "none",
+        "network_call": "forbidden_and_not_called",
+        "parser_call": "forbidden_and_not_called",
+        "report_digest": "110c0ada096e06266becbfd8d69e395013fa5a46cdc63f3b819ffb1b64db80b1",
+        "report_sha256": "2688a43b552204ba2b65c3e435586eac47c1c68c265c81b6c0613b070347cead",
+        "source_sha256": "ac21201742aa3e815678e0f1dad7605b9f659423966981497b1e1e285233a432"
+      }
+    ],
+    "results_sha256": "dcdba6b479db9189da0ae91ffe6f81b51451dc6c6a389bf831f47894747ee8e3",
+    "source_unchanged": true,
+    "status": "PASS",
+    "taxonomy_cache_unchanged": true
+  },
+  "working_directory": "/workspace"
+}

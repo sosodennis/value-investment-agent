@@ -1,0 +1,37 @@
+{
+  "issue": 507,
+  "new_qualification_required": false,
+  "qualification_id": "issue632-original31b-execution-v1",
+  "qualification_resource_path": "fundamental-service/src/fundamental_service/resources/retained-annual-mapping-31b-execution-632.json",
+  "qualification_resource_sha256": "04a385766173d97c57dbfb320eab405efb4a32bc7303ba884028925de64c9db3",
+  "execution_closure_sha256": "bf5d615cb282972882f5a8fb78dcc662684abf9c88bf0008d947243795c009f0",
+  "execution_source_count": 66,
+  "current_source_matches_qualification": true,
+  "parser_source_sha256": "09a2790fac04e7b29c210f69399fd93745eebfa71e5a14381698f37183f9d8a7",
+  "parser_resource_cache_sha256": "ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82",
+  "parser_validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+  "changed_paths_outside_fundamental_execution_closure": [
+    "docs/acceptance/issue-507-acceptance.md",
+    "docs/acceptance/issue-507-evidence/",
+    "fundamental-service/scripts/issue_507_dts_classification.py",
+    "fundamental-service/scripts/issue_507_dts_evidence.py",
+    "fundamental-service/scripts/issue_507_dts_evidence_core.py",
+    "fundamental-service/scripts/issue_507_dts_fact_identity.py",
+    "fundamental-service/scripts/issue_507_dts_fact_values.py",
+    "fundamental-service/scripts/issue_507_dts_replay.py",
+    "fundamental-service/scripts/issue_507_dts_source_inventory.py",
+    "fundamental-service/tests/test_issue_507_evidence_values.py"
+  ],
+  "typed_dimension_parser_defect": {
+    "status": "recorded_partial",
+    "affected_case": "0001628280-24-002390",
+    "affected_occurrences": 4,
+    "source_value": "2024-01-01",
+    "parser_value": "Arelle ModelObject[...]",
+    "requalification_required_if_fixed": true,
+    "estimated_additional_effective_engineering_days": "2-4 excluding CI wait",
+    "blocker_issue": "https://github.com/sosodennis/value-investment-agent/issues/662"
+  },
+  "implementation_commit": "9afebe924c6b4abbfd1580067869d84aca525261",
+  "verification_command": "Recompute SHA-256 of every executing_sources entry in the issue-632 qualification and compare the canonical source-map digest."
+}

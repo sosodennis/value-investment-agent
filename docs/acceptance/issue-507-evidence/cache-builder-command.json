@@ -1,0 +1,55 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--workdir",
+    "/workspace",
+    "--entrypoint",
+    "python",
+    "--env",
+    "PYTHONPATH=/workspace/fundamental-service/src",
+    "--volume",
+    "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent:/workspace",
+    "--volume",
+    "/tmp/issue-507-tesla-2023-cache-8007ef:/retained:ro",
+    "--volume",
+    "/tmp/issue-507-final-evidence-parent/cache-build/rebuilt-cache:/cache",
+    "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+    "fundamental-service/scripts/rebuild_taxonomy_cache.py",
+    "--delta-manifest",
+    "fundamental-service/tests/fixtures/automatic-admission/issue602-cyd-taxonomy-resource-delta.json",
+    "--base-manifest",
+    "fundamental-service/tests/fixtures/annual-statements/issue494-sec-taxonomy-resources-part-1.json",
+    "--base-manifest",
+    "fundamental-service/tests/fixtures/annual-statements/issue494-sec-taxonomy-resources-part-2.json",
+    "--destination",
+    "/cache",
+    "--retained-cache",
+    "/retained"
+  ],
+  "container_image": "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+  "container_network": "none",
+  "exit_code": 0,
+  "mounts": [
+    {
+      "container": "/workspace",
+      "host": "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent",
+      "read_only": false
+    },
+    {
+      "container": "/retained",
+      "host": "/tmp/issue-507-tesla-2023-cache-8007ef",
+      "read_only": true
+    },
+    {
+      "container": "/cache",
+      "host": "/tmp/issue-507-final-evidence-parent/cache-build/rebuilt-cache",
+      "read_only": false
+    }
+  ],
+  "stdout": "ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82\n",
+  "working_directory": "/workspace"
+}

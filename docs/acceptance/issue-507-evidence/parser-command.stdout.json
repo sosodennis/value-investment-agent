@@ -1,0 +1,105 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--workdir",
+    "/workspace",
+    "--entrypoint",
+    "python",
+    "--env",
+    "PYTHONPATH=/workspace/fundamental-service/src",
+    "--volume",
+    "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent:/workspace",
+    "--volume",
+    "/tmp/issue-507-final-evidence-parent/cache-build/rebuilt-cache:/cache:ro",
+    "--volume",
+    "/Users/denniswong/.codex/issue-evidence/613/runtime/resources:/runtime:ro",
+    "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+    "fundamental-service/scripts/issue_507_dts_evidence.py",
+    "--mode",
+    "parse",
+    "--evidence-dir",
+    "docs/acceptance/issue-507-evidence",
+    "--taxonomy-cache",
+    "/cache",
+    "--resources-root",
+    "/runtime",
+    "--source-revision",
+    "9afebe924c6b4abbfd1580067869d84aca525261",
+    "--container-image-id",
+    "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+    "--container-network",
+    "none"
+  ],
+  "container_image": "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+  "container_network": "none",
+  "exit_code": 0,
+  "mounts": [
+    {
+      "container": "/workspace",
+      "host": "/Users/denniswong/.codex/worktrees/issue-507-tesla-2023-dts/value-investment-agent",
+      "read_only": false
+    },
+    {
+      "container": "/cache",
+      "host": "/tmp/issue-507-final-evidence-parent/cache-build/rebuilt-cache",
+      "read_only": true
+    },
+    {
+      "container": "/runtime",
+      "host": "/Users/denniswong/.codex/issue-evidence/613/runtime/resources",
+      "read_only": true
+    }
+  ],
+  "stderr": "",
+  "stdout": {
+    "cases": [
+      {
+        "accession": "0001628280-24-002390",
+        "parser_report_digest": "7100bb27799502b6c58a844710cc92654bbd1acd87569dcc86aae2d52a28e90e",
+        "source_sha256": "450428c73c70775ccc288b2ac48ac2d6b81a128357fe6e92f0cf3ab76a05322e",
+        "standard_value_comparison": {
+          "parser_fact_not_unique": 0,
+          "source_standard_fact_occurrences": 1420,
+          "source_standard_unit_fact_occurrences": 1235,
+          "source_standard_unitless_fact_occurrences": 185,
+          "unsupported_value_transform_counts": {
+            "markup_text_block": 82
+          },
+          "value_comparison_checked": 1338,
+          "value_comparison_unsupported": 82,
+          "value_matches": 1338,
+          "value_mismatches": []
+        },
+        "status": "partial"
+      },
+      {
+        "accession": "0001104659-25-042659",
+        "parser_report_digest": "110c0ada096e06266becbfd8d69e395013fa5a46cdc63f3b819ffb1b64db80b1",
+        "source_sha256": "ac21201742aa3e815678e0f1dad7605b9f659423966981497b1e1e285233a432",
+        "standard_value_comparison": {
+          "parser_fact_not_unique": 0,
+          "source_standard_fact_occurrences": 37,
+          "source_standard_unit_fact_occurrences": 2,
+          "source_standard_unitless_fact_occurrences": 35,
+          "unsupported_value_transform_counts": {},
+          "value_comparison_checked": 37,
+          "value_comparison_unsupported": 0,
+          "value_matches": 37,
+          "value_mismatches": []
+        },
+        "status": "all_retained_inline_fact_qname_contexts_read"
+      }
+    ],
+    "issue": 507,
+    "parser_refusal_count": 0,
+    "resource_count": 3231,
+    "results_path": "/workspace/docs/acceptance/issue-507-evidence/results.json.xz",
+    "results_sha256": "dcdba6b479db9189da0ae91ffe6f81b51451dc6c6a389bf831f47894747ee8e3",
+    "status": "evidence_complete_with_recorded_partial_results"
+  },
+  "working_directory": "/workspace"
+}
