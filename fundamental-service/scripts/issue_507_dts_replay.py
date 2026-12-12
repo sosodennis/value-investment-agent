@@ -8,6 +8,7 @@ import gzip
 import io
 import json
 import lzma
+import re
 import shutil
 import socket
 import tempfile
@@ -106,6 +107,50 @@ def _resource_inventory_path(evidence_dir: Path, filename: Any) -> Path:
     if not path.is_file():
         raise ValueError("retained resource inventory is not a regular file")
     return path
+
+
+def _write_bundle_manifest(evidence_dir: Path) -> str:
+    """Create a manifest only when producing a new or disposable test bundle."""
+    raw = canonical_bytes(_bundle_manifest(evidence_dir)) + b"\n"
+    (evidence_dir / "integrity-manifest.json").write_bytes(raw)
+    return _sha256(raw)
+
+
+def _bundle_manifest(evidence_dir: Path) -> dict[str, Any]:
+    required = {"results.json.xz", "resource-pins.json.gz"}
+    allowed_reports = {
+        f"reports/{case['accession']}.parser-report.json.xz" for case in CASES
+    }
+    reports = {
+        path.relative_to(evidence_dir).as_posix()
+        for path in (evidence_dir / "reports").rglob("*")
+        if path.is_file()
+    }
+    if not reports <= allowed_reports:
+        raise ValueError("retained manifest contains an out-of-cohort report")
+    files = {}
+    for name in sorted(required | reports):
+        path = evidence_dir / name
+        if not path.is_file():
+            raise ValueError(f"retained manifest file is missing: {name}")
+        raw = path.read_bytes()
+        files[name] = {"sha256": _sha256(raw), "bytes": len(raw)}
+    return {"schema": "fundamental.issue-507-evidence-integrity.v1", "files": files}
+
+
+def _verify_bundle_manifest(evidence_dir: Path, expected_sha256: str | None) -> str:
+    if not isinstance(expected_sha256, str) or not re.fullmatch(
+        r"[0-9a-f]{64}", expected_sha256
+    ):
+        raise ValueError("replay requires the caller-pinned bundle manifest SHA-256")
+    raw = (evidence_dir / "integrity-manifest.json").read_bytes()
+    if _sha256(raw) != expected_sha256:
+        raise ValueError("retained bundle manifest differs from the caller pin")
+    if json.loads(raw) != _bundle_manifest(evidence_dir):
+        raise ValueError(
+            "retained evidence bytes differ from the pinned bundle manifest"
+        )
+    return expected_sha256
 
 
 def _verify_gzip_blob(
@@ -342,6 +387,9 @@ def _replay_mode(args: argparse.Namespace) -> int:
         )
     _assert_evidence_tree_has_no_symlinks(requested_evidence_dir)
     evidence_dir = requested_evidence_dir.resolve(strict=True)
+    manifest_sha256 = _verify_bundle_manifest(
+        evidence_dir, getattr(args, "bundle_manifest_sha256", None)
+    )
     if args.taxonomy_cache is None or args.resources_root is None:
         raise ValueError("replay mode requires --taxonomy-cache and --resources-root")
     if args.source_revision == "unknown":
@@ -738,6 +786,7 @@ def _replay_mode(args: argparse.Namespace) -> int:
         "source_unchanged": True,
         "taxonomy_cache_unchanged": True,
         "results_sha256": _sha256(result_compressed_before),
+        "bundle_manifest_sha256": manifest_sha256,
     }
     print(json.dumps(output, indent=2))
     return 0
@@ -745,6 +794,10 @@ def _replay_mode(args: argparse.Namespace) -> int:
 
 def _self_test_mode(args: argparse.Namespace) -> int:
     """Exercise the verifier with missing, misassigned, and altered evidence."""
+    _assert_evidence_tree_has_no_symlinks(args.evidence_dir)
+    _verify_bundle_manifest(
+        args.evidence_dir, getattr(args, "bundle_manifest_sha256", None)
+    )
     if args.taxonomy_cache is None or args.resources_root is None:
         raise ValueError(
             "self-test mode requires --taxonomy-cache and --resources-root"
@@ -759,6 +812,7 @@ def _self_test_mode(args: argparse.Namespace) -> int:
     except lzma.LZMAError as error:
         raise ValueError("retained result summary XZ is invalid") from error
     result = json.loads(result_raw)
+    manifest_mutations = _self_test_manifest_pin(args)
     case = next(
         item for item in result["cases"] if item["accession"] == "0001628280-24-002390"
     )
@@ -943,6 +997,7 @@ def _self_test_mode(args: argparse.Namespace) -> int:
                     taxonomy_cache=args.taxonomy_cache,
                     resources_root=args.resources_root,
                     source_revision=args.source_revision,
+                    bundle_manifest_sha256=args.bundle_manifest_sha256,
                 )
             )
         except ValueError as error:
@@ -962,6 +1017,7 @@ def _self_test_mode(args: argparse.Namespace) -> int:
                     taxonomy_cache=args.taxonomy_cache,
                     resources_root=args.resources_root,
                     source_revision=args.source_revision,
+                    bundle_manifest_sha256=args.bundle_manifest_sha256,
                 )
             )
         except ValueError as error:
@@ -1012,6 +1068,7 @@ def _self_test_mode(args: argparse.Namespace) -> int:
                     preset=9,
                 )
             )
+            disposable_manifest_sha256 = _write_bundle_manifest(runtime_bundle)
             try:
                 _replay_mode(
                     argparse.Namespace(
@@ -1019,6 +1076,7 @@ def _self_test_mode(args: argparse.Namespace) -> int:
                         taxonomy_cache=args.taxonomy_cache,
                         resources_root=args.resources_root,
                         source_revision=args.source_revision,
+                        bundle_manifest_sha256=disposable_manifest_sha256,
                     )
                 )
             except ValueError as error:
@@ -1150,6 +1208,7 @@ def _self_test_mode(args: argparse.Namespace) -> int:
                     "evidence_symlink_replay": symlink_replay_rejected,
                     "evidence_root_symlink_replay": root_symlink_replay_rejected,
                     "runtime_identity": runtime_mutations_detected,
+                    "bundle_manifest": manifest_mutations,
                 },
                 "parser_refusal_replay": refusal_replay,
             },
@@ -1157,6 +1216,66 @@ def _self_test_mode(args: argparse.Namespace) -> int:
         )
     )
     return 0
+
+
+def _self_test_manifest_pin(args: argparse.Namespace) -> dict[str, bool]:
+    """Reject coordinated report/result/manifest changes against the original pin."""
+    with tempfile.TemporaryDirectory(prefix="issue-507-manifest-self-test-") as temp:
+        bundle = Path(temp) / "evidence"
+        shutil.copytree(args.evidence_dir.resolve(), bundle)
+        result_path = bundle / "results.json.xz"
+        result = json.loads(lzma.decompress(result_path.read_bytes()))
+        coverage = result["cases"][0]["parser_coverage"]
+        report_path = bundle / "reports" / coverage["parser_report_file"]
+        report = ArelleParseReportV1.model_validate_json(
+            lzma.decompress(report_path.read_bytes())
+        )
+        findings = list(report.findings)
+        findings[0] = findings[0].model_copy(
+            update={"message": "altered validation evidence"}
+        )
+        report = report.model_copy(update={"findings": tuple(findings)})
+        report_raw = canonical_bytes(report.model_dump(mode="json"))
+        report_xz = lzma.compress(report_raw, check=lzma.CHECK_SHA256, preset=9)
+        report_path.write_bytes(report_xz)
+        coverage.update(
+            parser_report_raw_sha256=_sha256(report_raw),
+            parser_report_xz_sha256=_sha256(report_xz),
+            parser_report_digest=report.replay_digest(),
+        )
+        result_path.write_bytes(
+            lzma.compress(
+                canonical_bytes(result) + b"\n", check=lzma.CHECK_SHA256, preset=9
+            )
+        )
+        changed_manifest_sha256 = _write_bundle_manifest(bundle)
+        if changed_manifest_sha256 == args.bundle_manifest_sha256:
+            raise ValueError(
+                "coordinated manifest mutation did not change its identity"
+            )
+        mutations = {}
+        for name, pin in (
+            ("coordinated_report_result_manifest", args.bundle_manifest_sha256),
+            ("missing_caller_pin", None),
+            ("wrong_caller_pin", "0" * 64),
+        ):
+            try:
+                _replay_mode(
+                    argparse.Namespace(
+                        evidence_dir=bundle,
+                        bundle_manifest_sha256=pin,
+                        taxonomy_cache=args.taxonomy_cache,
+                        resources_root=args.resources_root,
+                        source_revision=args.source_revision,
+                    )
+                )
+            except ValueError as error:
+                mutations[name] = "caller" in str(error)
+            else:
+                mutations[name] = False
+        if not all(mutations.values()):
+            raise ValueError(f"caller-pinned manifest self-test failed: {mutations}")
+        return mutations
 
 
 def _self_test_refusal_replay(args: argparse.Namespace) -> dict[str, Any]:
@@ -1228,6 +1347,7 @@ def _self_test_refusal_replay(args: argparse.Namespace) -> dict[str, Any]:
             taxonomy_cache=args.taxonomy_cache,
             resources_root=args.resources_root,
             source_revision=args.source_revision,
+            bundle_manifest_sha256=_write_bundle_manifest(evidence_copy),
         )
         output = io.StringIO()
         with contextlib.redirect_stdout(output):

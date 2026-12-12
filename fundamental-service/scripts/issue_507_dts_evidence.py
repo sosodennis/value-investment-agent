@@ -58,7 +58,7 @@ from issue_507_dts_classification import (
     first_unproven_judgment,
     parser_coverage_status,
 )
-from issue_507_dts_replay import _replay_mode, _self_test_mode
+from issue_507_dts_replay import _replay_mode, _self_test_mode, _write_bundle_manifest
 from issue_507_dts_source_inventory import (
     source_fact_inventory as _source_fact_inventory,
 )
@@ -534,6 +534,7 @@ def _parse_mode(args: argparse.Namespace) -> int:
     )
     result_path = evidence_dir / "results.json.xz"
     result_path.write_bytes(result_xz)
+    manifest_sha256 = _write_bundle_manifest(evidence_dir)
     print(
         json.dumps(
             {
@@ -541,6 +542,7 @@ def _parse_mode(args: argparse.Namespace) -> int:
                 "status": result["status"],
                 "results_path": result_path.as_posix(),
                 "results_sha256": _sha256(result_xz),
+                "bundle_manifest_sha256": manifest_sha256,
                 "resource_count": len(resource_pins),
                 "parser_refusal_count": len(parser_refusals),
                 "cases": [_parse_case_stdout(case) for case in case_results],
@@ -562,6 +564,7 @@ def main() -> int:
     parser.add_argument("--source-revision", default="unknown")
     parser.add_argument("--container-image-id", default="unknown")
     parser.add_argument("--container-network", default="unrestricted")
+    parser.add_argument("--bundle-manifest-sha256")
     parser.add_argument(
         "--parser-max-memory-bytes", type=int, default=2 * 1024 * 1024 * 1024
     )

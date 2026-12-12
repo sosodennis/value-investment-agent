@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from argparse import Namespace
 import sys
 from pathlib import Path
 from zipfile import ZipFile
@@ -17,6 +18,11 @@ from issue_507_dts_fact_values import (
 from issue_507_dts_evidence import _stage_filing_package
 from issue_507_dts_evidence_core import CASES, _capture_entries, _source_case
 from issue_507_dts_source_inventory import context_record
+from issue_507_dts_replay import (
+    _replay_mode,
+    _verify_bundle_manifest,
+    _write_bundle_manifest,
+)
 
 
 def source_fact(raw_value: str, transform: str | None) -> dict[str, object]:
@@ -116,6 +122,28 @@ def test_source_context_preserves_typed_xml_and_descendant_qname_bindings():
         assert ">c:Account</ex:Value>" in identity["xml"]
         members.append(member)
     assert members[0] != members[1]
+
+
+def test_bundle_manifest_requires_the_independent_caller_pin(tmp_path):
+    (tmp_path / "reports").mkdir()
+    (tmp_path / "results.json.xz").write_bytes(b"original result")
+    (tmp_path / "resource-pins.json.gz").write_bytes(b"original resources")
+    report = tmp_path / "reports/0001628280-24-002390.parser-report.json.xz"
+    report.write_bytes(b"original strict findings")
+    pin = _write_bundle_manifest(tmp_path)
+    assert _verify_bundle_manifest(tmp_path, pin) == pin
+    for missing_or_wrong_pin in (None, "", "0" * 64):
+        with pytest.raises(ValueError, match="caller"):
+            _verify_bundle_manifest(tmp_path, missing_or_wrong_pin)
+
+    report.write_bytes(b"altered strict findings")
+    with pytest.raises(ValueError, match="evidence bytes"):
+        _verify_bundle_manifest(tmp_path, pin)
+    (tmp_path / "results.json.xz").write_bytes(b"altered report hash and summary")
+    changed_pin = _write_bundle_manifest(tmp_path)
+    assert changed_pin != pin
+    with pytest.raises(ValueError, match="caller pin"):
+        _replay_mode(Namespace(evidence_dir=tmp_path, bundle_manifest_sha256=pin))
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case["case_id"])
