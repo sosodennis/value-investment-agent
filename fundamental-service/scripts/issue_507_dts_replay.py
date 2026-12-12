@@ -14,7 +14,7 @@ import socket
 import tempfile
 import urllib.request
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 from urllib.request import urlopen as stdlib_urlopen
 
 from fundamental_service import arelle_parser
@@ -484,7 +484,7 @@ def _replay_mode(args: argparse.Namespace) -> int:
     original_urlopen = stdlib_urlopen
     calls = {"parser": 0, "network": 0}
 
-    def forbidden_parser(*_args: Any, **_kwargs: Any) -> None:
+    def forbidden_parser(*_args: Any, **_kwargs: Any) -> NoReturn:
         calls["parser"] += 1
         raise AssertionError("retained evidence replay attempted parser work")
 

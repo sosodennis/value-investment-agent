@@ -395,8 +395,12 @@ def _build_profile(resources_root: Path) -> ArelleValidationProfileV1:
         validation_mode="sec-efm-dqc",
         dqc_ruleset_catalog=catalog,
         dqc_applicability_digest=dqc_applicability_policy_digest("v31.0.3"),
-        **plugin_paths,
-        **resource_hashes,
+        edgar_plugin_dir=plugin_paths["edgar_plugin_dir"],
+        xule_plugin_dir=plugin_paths["xule_plugin_dir"],
+        dqc_ruleset_path=plugin_paths["dqc_ruleset_path"],
+        edgar_plugin_sha256=resource_hashes["edgar_plugin_sha256"],
+        xule_plugin_sha256=resource_hashes["xule_plugin_sha256"],
+        dqc_ruleset_sha256=resource_hashes["dqc_ruleset_sha256"],
     )
     if profile.digest() != EXPECTED_PROFILE_DIGEST:
         raise ValueError(f"SEC EFM/DQC profile digest differs: {profile.digest()}")
