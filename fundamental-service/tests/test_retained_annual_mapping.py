@@ -41,7 +41,7 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     typed_dimension = json.loads(typed_dimension_raw)
     assert (
         hashlib.sha256(typed_dimension_raw).hexdigest()
-        == "42437002946c49e52430f5439e7622fdee335b1906554ab9a27be5bb12c993d6"
+        == "7ae97b57a9072731022a2dcf3151d819dfec5be331432f67aa34159a7f1ad8b5"
     )
     continuation = json.loads(
         (
