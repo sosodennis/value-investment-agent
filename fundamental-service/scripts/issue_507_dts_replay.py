@@ -33,7 +33,7 @@ from issue_507_dts_evidence_core import (
     _capture_entries,
     _direct_import_pins,
     _dts_dependency_closure,
-    _evidence_tool_source_hashes,
+    _expected_runtime_identity,
     _load_resource_pins,
     _sha256,
     _source_case,
@@ -344,6 +344,10 @@ def _replay_mode(args: argparse.Namespace) -> int:
     evidence_dir = requested_evidence_dir.resolve(strict=True)
     if args.taxonomy_cache is None or args.resources_root is None:
         raise ValueError("replay mode requires --taxonomy-cache and --resources-root")
+    if args.source_revision == "unknown":
+        raise ValueError(
+            "replay mode requires the full source revision from its command"
+        )
     result_path = evidence_dir / "results.json.xz"
     if not result_path.is_file():
         raise ValueError("retained result summary is missing")
@@ -406,24 +410,12 @@ def _replay_mode(args: argparse.Namespace) -> int:
         raise ValueError(
             "retained result taxonomy closure differs from current pinned resources"
         )
-    if result.get("runtime", {}).get("validation_profile_digest") != profile.digest():
+    if result.get("runtime") != _expected_runtime_identity(
+        profile, source_revision=args.source_revision
+    ):
         raise ValueError(
-            "retained result validation profile differs from pinned runtime resources"
+            "retained runtime identity differs from the pinned execution environment"
         )
-    if (
-        result.get("runtime", {}).get("evidence_tool_source_hashes")
-        != _evidence_tool_source_hashes()
-    ):
-        raise ValueError("retained evidence tool source closure differs")
-    runtime = result.get("runtime", {})
-    parser_source_path = "fundamental-service/src/fundamental_service/arelle_parser.py"
-    parser_source_sha256 = _evidence_tool_source_hashes()[parser_source_path]
-    if (
-        runtime.get("parser_module_path") != parser_source_path
-        or runtime.get("parser_source_file_sha256") != parser_source_sha256
-        or runtime.get("parser_module_source_sha256") != parser_source_sha256
-    ):
-        raise ValueError("retained formal parser source identity differs")
     before = _sha256_files(evidence_dir)
     source_before = {
         path.name: (
@@ -757,6 +749,10 @@ def _self_test_mode(args: argparse.Namespace) -> int:
         raise ValueError(
             "self-test mode requires --taxonomy-cache and --resources-root"
         )
+    if args.source_revision == "unknown":
+        raise ValueError(
+            "self-test mode requires the full source revision from its command"
+        )
     result_path = args.evidence_dir.resolve() / "results.json.xz"
     try:
         result_raw = lzma.decompress(result_path.read_bytes(), format=lzma.FORMAT_XZ)
@@ -946,6 +942,7 @@ def _self_test_mode(args: argparse.Namespace) -> int:
                     evidence_dir=symlink_bundle,
                     taxonomy_cache=args.taxonomy_cache,
                     resources_root=args.resources_root,
+                    source_revision=args.source_revision,
                 )
             )
         except ValueError as error:
@@ -964,12 +961,77 @@ def _self_test_mode(args: argparse.Namespace) -> int:
                     evidence_dir=root_symlink,
                     taxonomy_cache=args.taxonomy_cache,
                     resources_root=args.resources_root,
+                    source_revision=args.source_revision,
                 )
             )
         except ValueError as error:
             root_symlink_replay_rejected = "symlink" in str(error)
         if not root_symlink_replay_rejected:
             raise ValueError("retained replay accepted a symlinked evidence root")
+
+    runtime_mutations: dict[str, dict[str, Any]] = {
+        "network": {"container_network": "unrestricted"},
+        "container_image": {"container_image_id": "sha256:" + "0" * 64},
+        "dependency_versions": {
+            "python_version": "0.0.0",
+            "pydantic_version": "0.0.0",
+            "arelle_release_version": "0.0.0",
+            "isodate_version": "0.0.0",
+        },
+        "source_identity": {
+            "parser_source_revision": "0" * 40,
+            "parser_source_file_sha256": "0" * 64,
+        },
+        "evidence_source_hashes": {
+            "evidence_runner_sha256": "0" * 64,
+            "evidence_tool_source_hashes": {"tampered.py": "0" * 64},
+        },
+        "validation_profile": {
+            "validation_profile_id": "tampered-profile",
+            "validation_profile_digest": "0" * 64,
+        },
+        "compose_and_ports": {
+            "compose_project": "unexpected-project",
+            "published_ports": [9999],
+        },
+        "parser_limits": {"parser_max_memory_bytes": 1, "parser_max_concurrency": 99},
+    }
+    runtime_mutations_detected = {}
+    with tempfile.TemporaryDirectory(prefix="issue-507-runtime-self-test-") as temp:
+        runtime_bundle = Path(temp) / "evidence"
+        shutil.copytree(args.evidence_dir.resolve(), runtime_bundle)
+        runtime_result_path = runtime_bundle / "results.json.xz"
+        for mutation_name, runtime_patch in runtime_mutations.items():
+            mutated_result = json.loads(result_raw)
+            mutated_result["runtime"].update(runtime_patch)
+            runtime_result_path.write_bytes(
+                lzma.compress(
+                    canonical_bytes(mutated_result) + b"\n",
+                    format=lzma.FORMAT_XZ,
+                    check=lzma.CHECK_SHA256,
+                    preset=9,
+                )
+            )
+            try:
+                _replay_mode(
+                    argparse.Namespace(
+                        evidence_dir=runtime_bundle,
+                        taxonomy_cache=args.taxonomy_cache,
+                        resources_root=args.resources_root,
+                        source_revision=args.source_revision,
+                    )
+                )
+            except ValueError as error:
+                runtime_mutations_detected[mutation_name] = (
+                    "runtime identity differs" in str(error)
+                )
+            else:
+                runtime_mutations_detected[mutation_name] = False
+        if not all(runtime_mutations_detected.values()):
+            raise ValueError(
+                "self-test did not reject every runtime identity mutation: "
+                f"{runtime_mutations_detected}"
+            )
 
     mutated_facts = list(report.facts)
     index = next(
@@ -1087,6 +1149,7 @@ def _self_test_mode(args: argparse.Namespace) -> int:
                     "evidence_symlink": symlink_rejected,
                     "evidence_symlink_replay": symlink_replay_rejected,
                     "evidence_root_symlink_replay": root_symlink_replay_rejected,
+                    "runtime_identity": runtime_mutations_detected,
                 },
                 "parser_refusal_replay": refusal_replay,
             },
@@ -1164,6 +1227,7 @@ def _self_test_refusal_replay(args: argparse.Namespace) -> dict[str, Any]:
             evidence_dir=evidence_copy,
             taxonomy_cache=args.taxonomy_cache,
             resources_root=args.resources_root,
+            source_revision=args.source_revision,
         )
         output = io.StringIO()
         with contextlib.redirect_stdout(output):

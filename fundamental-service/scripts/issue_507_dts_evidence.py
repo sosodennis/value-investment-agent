@@ -6,9 +6,7 @@ import argparse
 import gzip
 import json
 import lzma
-import platform
 import tempfile
-from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
@@ -41,12 +39,17 @@ from issue_507_dts_evidence_core import (
     _capture_entries,
     _direct_import_pins,
     _dts_dependency_closure,
-    _evidence_tool_source_hashes,
+    _expected_runtime_identity,
     _load_resource_pins,
     _sha256,
     _source_case,
     _validation_summary,
     _verify_report_identity,
+    EXPECTED_CONTAINER_IMAGE_ID,
+    EXPECTED_PARSER_MAX_MEMORY_BYTES,
+    EXPECTED_PARSER_MAX_CONCURRENCY,
+    EVIDENCE_RUNNER_PATH,
+    PARSER_SOURCE_PATH,
 )
 from issue_507_dts_fact_identity import _fact_comparison, _verify_oracle_facts
 from issue_507_dts_fact_values import _standard_value_comparison
@@ -297,38 +300,24 @@ def _refused_case_evidence(
 def _runtime_identity(
     args: argparse.Namespace, profile: ArelleValidationProfileV1
 ) -> dict[str, Any]:
-    expected_parser_path = (
-        REPOSITORY / "fundamental-service/src/fundamental_service/arelle_parser.py"
-    ).resolve()
+    expected_parser_path = (REPOSITORY / PARSER_SOURCE_PATH).resolve()
     loaded_parser_path = Path(arelle_parser.__file__).resolve()
     if loaded_parser_path != expected_parser_path:
         raise ValueError(
             f"formal parser was not loaded from the issue worktree: {loaded_parser_path}"
         )
-    parser_source_sha256 = _sha256(expected_parser_path.read_bytes())
-    return {
-        "evidence_runner_path": "fundamental-service/scripts/issue_507_dts_evidence.py",
-        "evidence_runner_sha256": _evidence_tool_source_hashes()[
-            "fundamental-service/scripts/issue_507_dts_evidence.py"
-        ],
-        "evidence_tool_source_hashes": _evidence_tool_source_hashes(),
-        "parser_source_revision": args.source_revision,
-        "parser_source_file_sha256": parser_source_sha256,
-        "parser_module_path": "fundamental-service/src/fundamental_service/arelle_parser.py",
-        "parser_module_source_sha256": parser_source_sha256,
-        "python_version": platform.python_version(),
-        "pydantic_version": version("pydantic"),
-        "arelle_release_version": version("arelle-release"),
-        "isodate_version": version("isodate"),
-        "validation_profile_id": profile.profile_id,
-        "validation_profile_digest": profile.digest(),
-        "container_image_id": args.container_image_id,
-        "container_network": args.container_network,
-        "compose_project": None,
-        "published_ports": [],
-        "parser_max_memory_bytes": args.parser_max_memory_bytes,
-        "parser_max_concurrency": 1,
-    }
+    expected = _expected_runtime_identity(profile, source_revision=args.source_revision)
+    if args.container_image_id != EXPECTED_CONTAINER_IMAGE_ID:
+        raise ValueError("formal parser container image differs from its pinned image")
+    if args.container_network != "none":
+        raise ValueError("formal parser must run with Docker networking disabled")
+    if args.parser_max_memory_bytes != EXPECTED_PARSER_MAX_MEMORY_BYTES:
+        raise ValueError("formal parser memory limit differs from its pinned limit")
+    if expected["parser_max_concurrency"] != EXPECTED_PARSER_MAX_CONCURRENCY:
+        raise ValueError("formal parser concurrency differs from its pinned limit")
+    if expected["evidence_runner_path"] != EVIDENCE_RUNNER_PATH:
+        raise ValueError("formal evidence runner path differs from its pinned path")
+    return expected
 
 
 def _parse_case_stdout(case: dict[str, Any]) -> dict[str, Any]:

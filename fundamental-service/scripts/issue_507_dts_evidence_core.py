@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import platform
+import re
 from collections import Counter, deque
 from datetime import date
+from importlib.metadata import version
 from pathlib import Path, PurePosixPath
 from typing import Any
 from urllib.parse import urljoin, urlsplit, urlunsplit
@@ -73,6 +76,13 @@ EXPECTED_DQC_DEFAULT_SHA256 = (
 EXPECTED_DQC_US_GAAP_2023_SHA256 = (
     "25114f8810ad4650d37f0c0e973e243378902c5cccc828e1bf4b12507d089059"
 )
+EXPECTED_CONTAINER_IMAGE_ID = (
+    "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a"
+)
+EXPECTED_PARSER_MAX_MEMORY_BYTES = 2 * 1024 * 1024 * 1024
+EXPECTED_PARSER_MAX_CONCURRENCY = 1
+PARSER_SOURCE_PATH = "fundamental-service/src/fundamental_service/arelle_parser.py"
+EVIDENCE_RUNNER_PATH = "fundamental-service/scripts/issue_507_dts_evidence.py"
 
 CASES: tuple[dict[str, Any], ...] = (
     {
@@ -320,6 +330,36 @@ def _evidence_tool_source_hashes() -> dict[str, str]:
         "fundamental-service/src/fundamental_service/arelle_parser.py",
     )
     return {path: _sha256((REPOSITORY / path).read_bytes()) for path in paths}
+
+
+def _expected_runtime_identity(
+    profile: ArelleValidationProfileV1, *, source_revision: str
+) -> dict[str, Any]:
+    if not re.fullmatch(r"[0-9a-f]{40}", source_revision):
+        raise ValueError("issue #507 runtime source revision must be a full commit SHA")
+    source_hashes = _evidence_tool_source_hashes()
+    parser_source_sha256 = source_hashes[PARSER_SOURCE_PATH]
+    return {
+        "evidence_runner_path": EVIDENCE_RUNNER_PATH,
+        "evidence_runner_sha256": source_hashes[EVIDENCE_RUNNER_PATH],
+        "evidence_tool_source_hashes": source_hashes,
+        "parser_source_revision": source_revision,
+        "parser_source_file_sha256": parser_source_sha256,
+        "parser_module_path": PARSER_SOURCE_PATH,
+        "parser_module_source_sha256": parser_source_sha256,
+        "python_version": platform.python_version(),
+        "pydantic_version": version("pydantic"),
+        "arelle_release_version": version("arelle-release"),
+        "isodate_version": version("isodate"),
+        "validation_profile_id": profile.profile_id,
+        "validation_profile_digest": profile.digest(),
+        "container_image_id": EXPECTED_CONTAINER_IMAGE_ID,
+        "container_network": "none",
+        "compose_project": None,
+        "published_ports": [],
+        "parser_max_memory_bytes": EXPECTED_PARSER_MAX_MEMORY_BYTES,
+        "parser_max_concurrency": EXPECTED_PARSER_MAX_CONCURRENCY,
+    }
 
 
 def _build_profile(resources_root: Path) -> ArelleValidationProfileV1:
