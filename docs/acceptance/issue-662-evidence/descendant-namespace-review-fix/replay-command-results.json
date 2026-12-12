@@ -1,0 +1,156 @@
+[
+  {
+    "name": "candidate-mapping",
+    "argv": [
+      "uv",
+      "run",
+      "--python",
+      "3.12",
+      "--frozen",
+      "--project",
+      "fundamental-service",
+      "--extra",
+      "dev",
+      "python",
+      "/Users/denniswong/.codex/issue-evidence/662/qualification/candidate-replay.py"
+    ],
+    "cwd": "/Users/denniswong/.codex/worktrees/issue-662-typed-dimensions/value-investment-agent",
+    "environment": {
+      "ISSUE662_QUALIFICATION_ROOT": "/Users/denniswong/.codex/issue-evidence/662/qualification/662-descendant-qname-requalification"
+    },
+    "exit_code": 0,
+    "output_artifact": "candidate/qualification-output.json.xz",
+    "output_sha256": "61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4",
+    "duration_seconds": null,
+    "measurement_note": "Exit status and results observed from command execution; duration was not recorded."
+  },
+  {
+    "name": "candidate-historical",
+    "argv": [
+      "uv",
+      "run",
+      "--python",
+      "3.12",
+      "--frozen",
+      "--project",
+      "fundamental-service",
+      "--extra",
+      "dev",
+      "python",
+      "/Users/denniswong/.codex/issue-evidence/662/qualification/candidate-historical.py"
+    ],
+    "cwd": "/Users/denniswong/.codex/worktrees/issue-662-typed-dimensions/value-investment-agent",
+    "environment": {
+      "ISSUE662_QUALIFICATION_ROOT": "/Users/denniswong/.codex/issue-evidence/662/qualification/662-descendant-qname-requalification"
+    },
+    "exit_code": 0,
+    "output_artifact": "candidate/historical-output.json.xz",
+    "output_sha256": "b31249a542dbdb7769f06653c57664346ae33900db7216dfaa253d140c511b74",
+    "duration_seconds": null,
+    "measurement_note": "Exit status and results observed from command execution; duration was not recorded."
+  },
+  {
+    "name": "provisional-loader-mapping",
+    "argv": [
+      "uv",
+      "run",
+      "--python",
+      "3.12",
+      "--frozen",
+      "--project",
+      "fundamental-service",
+      "--extra",
+      "dev",
+      "python",
+      "/Users/denniswong/.codex/issue-evidence/662/qualification/candidate-replay.py",
+      "--official"
+    ],
+    "cwd": "/Users/denniswong/.codex/worktrees/issue-662-typed-dimensions/value-investment-agent",
+    "environment": {
+      "ISSUE662_QUALIFICATION_ROOT": "/Users/denniswong/.codex/issue-evidence/662/qualification/662-descendant-qname-requalification"
+    },
+    "exit_code": 0,
+    "output_artifact": "official/qualification-output.json.xz",
+    "output_sha256": "61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4",
+    "duration_seconds": null,
+    "measurement_note": "Exit status and results observed from command execution; duration was not recorded."
+  },
+  {
+    "name": "provisional-loader-historical",
+    "argv": [
+      "uv",
+      "run",
+      "--python",
+      "3.12",
+      "--frozen",
+      "--project",
+      "fundamental-service",
+      "--extra",
+      "dev",
+      "python",
+      "/Users/denniswong/.codex/issue-evidence/662/qualification/candidate-historical.py",
+      "--official"
+    ],
+    "cwd": "/Users/denniswong/.codex/worktrees/issue-662-typed-dimensions/value-investment-agent",
+    "environment": {
+      "ISSUE662_QUALIFICATION_ROOT": "/Users/denniswong/.codex/issue-evidence/662/qualification/662-descendant-qname-requalification"
+    },
+    "exit_code": 0,
+    "output_artifact": "official/historical-output.json.xz",
+    "output_sha256": "d8823adcefe7402d7f7b4f2f40b6f5904f2ef6ef13735bb601f3b68ebc256974",
+    "duration_seconds": null,
+    "measurement_note": "Exit status and results observed from command execution; duration was not recorded."
+  },
+  {
+    "name": "final-installed-loader-mapping",
+    "argv": [
+      "uv",
+      "run",
+      "--python",
+      "3.12",
+      "--frozen",
+      "--project",
+      "fundamental-service",
+      "--extra",
+      "dev",
+      "python",
+      "/Users/denniswong/.codex/issue-evidence/662/qualification/candidate-replay.py",
+      "--official"
+    ],
+    "cwd": "/Users/denniswong/.codex/worktrees/issue-662-typed-dimensions/value-investment-agent",
+    "environment": {
+      "ISSUE662_QUALIFICATION_ROOT": "/Users/denniswong/.codex/issue-evidence/662/qualification/662-descendant-qname-requalification/final-installed-loader-replay"
+    },
+    "exit_code": 0,
+    "output_artifact": "final-installed-loader-replay/official/qualification-output.json.xz",
+    "output_sha256": "61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4",
+    "duration_seconds": null,
+    "measurement_note": "Exit status and results observed from command execution; duration was not recorded."
+  },
+  {
+    "name": "final-installed-loader-historical",
+    "argv": [
+      "uv",
+      "run",
+      "--python",
+      "3.12",
+      "--frozen",
+      "--project",
+      "fundamental-service",
+      "--extra",
+      "dev",
+      "python",
+      "/Users/denniswong/.codex/issue-evidence/662/qualification/candidate-historical.py",
+      "--official"
+    ],
+    "cwd": "/Users/denniswong/.codex/worktrees/issue-662-typed-dimensions/value-investment-agent",
+    "environment": {
+      "ISSUE662_QUALIFICATION_ROOT": "/Users/denniswong/.codex/issue-evidence/662/qualification/662-descendant-qname-requalification/final-installed-loader-replay"
+    },
+    "exit_code": 0,
+    "output_artifact": "final-installed-loader-replay/official/historical-output.json.xz",
+    "output_sha256": "d8823adcefe7402d7f7b4f2f40b6f5904f2ef6ef13735bb601f3b68ebc256974",
+    "duration_seconds": null,
+    "measurement_note": "Exit status and results observed from command execution; duration was not recorded."
+  }
+]

@@ -1,0 +1,54 @@
+{
+  "files": {
+    "executing-sources-frozen.json": {
+      "artifact": "executing-sources-frozen.json.xz",
+      "compressed_sha256": "8709387bea7d1976b3d65a2fc16822ad5753265971d3fda9570d38e90c967a72",
+      "encoding": "xz",
+      "uncompressed_bytes": 6176,
+      "uncompressed_sha256": "19cf425aaebd96eb499b91fc73fc1a6986a4bb42bb467c2f0c8a06e5f756bb1f"
+    },
+    "final-qualification-executing-sources.json": {
+      "artifact": "final-qualification-executing-sources.json.xz",
+      "compressed_sha256": "569f914bc4828f51a27c0dee1ebb156d693f3a54c170760178ba55a62ba35b8c",
+      "encoding": "xz",
+      "uncompressed_bytes": 6175,
+      "uncompressed_sha256": "eed544d5f25c9abbeebb15953f5a0343ec8d1941ca0ec0e023f1b9569b351a4c"
+    },
+    "final-qualification-input.json": {
+      "artifact": "final-qualification-input.json.xz",
+      "compressed_sha256": "8b1468d7aa5911ab4182ac10392dbb0572fec176d2ed4a9f515f51138b09e343",
+      "encoding": "xz",
+      "uncompressed_bytes": 2922,
+      "uncompressed_sha256": "6f7a9643de8a3578e90586035073fdf14725798b7024bbb9487af82985027ebf"
+    },
+    "final-qualification-output.json": {
+      "artifact": "final-qualification-output.json.xz",
+      "compressed_sha256": "30aa36253a83b29457804f99868b6b74ea2bef3f43db28c998de53eb1b5dc3eb",
+      "encoding": "xz",
+      "uncompressed_bytes": 2285,
+      "uncompressed_sha256": "429215a47de3ed35c8d5ce43c4f67dde9486f504c5dd13c0827019818822f6ac"
+    },
+    "qualification-executing-sources.json": {
+      "artifact": "qualification-executing-sources.json.xz",
+      "compressed_sha256": "569f914bc4828f51a27c0dee1ebb156d693f3a54c170760178ba55a62ba35b8c",
+      "encoding": "xz",
+      "uncompressed_bytes": 6175,
+      "uncompressed_sha256": "eed544d5f25c9abbeebb15953f5a0343ec8d1941ca0ec0e023f1b9569b351a4c"
+    },
+    "qualification-input.json": {
+      "artifact": "qualification-input.json.xz",
+      "compressed_sha256": "bc3b2ee6baea25b9888625f230b24c50d71dff2cd3f2eb41335cbd50b8f8d974",
+      "encoding": "xz",
+      "uncompressed_bytes": 2397,
+      "uncompressed_sha256": "9f1dc83c52fdc42b6082b6c2247f504791da020f0011de5dc5e3404ba26b1054"
+    },
+    "qualification-output.json": {
+      "artifact": "qualification-output.json.xz",
+      "compressed_sha256": "9f06600f5022848233cbf3a155db26fbb096dd0b7dacc968ebbae130235be451",
+      "encoding": "xz",
+      "uncompressed_bytes": 328,
+      "uncompressed_sha256": "87f921981cd02c4be85ee10775b2fc0481b1111abcfeeee17a3cb8cbb8f687d2"
+    }
+  },
+  "schema": "fundamental.issue662-evidence-integrity.v1"
+}

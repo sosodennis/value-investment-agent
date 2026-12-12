@@ -236,7 +236,7 @@ class CanonicalFact:
 
 The canonical layer must keep both the original XBRL concept and the normalized field. A normalized `revenue` value without the original concept, context, and unit is not auditable.
 
-The XBRL portion of the contract must also provide a structured `XbrlContextV1` containing the full concept QName, period type (`instant` or `duration`), start and end dates or instant, unit QName and measure, dimensions with explicit members, consolidation and entity scope, and the source context identifier. Retain duplicate candidates with their validation outcome and selection reason. Never collapse facts by period end alone.
+The XBRL portion of the contract must also provide a structured `XbrlContextV1` containing the full concept QName, period type (`instant` or `duration`), start and end dates or instant, unit QName and measure, dimensions, consolidation and entity scope, and the source context identifier. Preserve explicit dimension members as expanded QNames. Preserve typed dimensions as namespace aware canonical XML with the typed member root QName and value structure. Mark typed members with the `typed:` identity prefix in the parsed dimension member. Retain duplicate candidates with their validation outcome and selection reason. Never collapse facts by period end alone.
 
 The canonical fact contract belongs to the new Fundamental service. It is not a reason to rewrite the existing Fundamental agent. The service owns the source and fact boundary:
 
