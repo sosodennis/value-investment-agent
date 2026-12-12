@@ -29,6 +29,7 @@ from .arelle_parser import (
     _parse_in_process,
     _parser_slot,
     _watch_parser_parent,
+    _typed_dimension_member_identity,
     fact_semantic_digest,
     parser_worker_import_paths,
 )
@@ -132,23 +133,15 @@ def _fact_from_model_object(value: object) -> ArelleActualFocusFactV1:
         context.qnameDims.items(), key=lambda item: str(item[0])
     ):
         explicit_member = member.memberQname
-        dimensions.append(
-            (
-                str(axis),
-                str(
-                    explicit_member
-                    if explicit_member is not None
-                    else member.typedMember
-                ),
+        if explicit_member is not None:
+            member_value = str(explicit_member)
+            member_namespace_uri = explicit_member.namespaceURI
+        else:
+            member_value, member_namespace_uri = _typed_dimension_member_identity(
+                member.typedMember
             )
-        )
-        namespaces.append(
-            (
-                str(axis),
-                axis.namespaceURI,
-                explicit_member.namespaceURI if explicit_member is not None else None,
-            )
-        )
+        dimensions.append((str(axis), member_value))
+        namespaces.append((str(axis), axis.namespaceURI, member_namespace_uri))
     unit = value.unit
     unit_text = (
         "/".join(

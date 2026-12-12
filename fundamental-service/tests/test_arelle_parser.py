@@ -273,6 +273,50 @@ def test_parser_preserves_locally_bound_dimension_namespaces(
     )
 
 
+def test_parser_serializes_typed_dimension_qname_and_structure(tmp_path):
+    fixture = Path(__file__).parent / "fixtures"
+    (tmp_path / "simple.xsd").write_bytes((fixture / "simple.xsd").read_bytes())
+    template = (fixture / "simple.xbrl").read_text()
+    template = template.replace(
+        "<xbrli:xbrl xmlns:xbrli=",
+        '<xbrli:xbrl xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xmlns:xbrli=',
+    )
+    typed_member = (
+        '<xbrldi:typedMember dimension="ex:TypedDateAxis">'
+        "<ex:TypedDate><ex:Year>2024</ex:Year><ex:Day>01-01</ex:Day>"
+        "</ex:TypedDate></xbrldi:typedMember>"
+    )
+    path = tmp_path / "typed-dimensions.xbrl"
+    segment = f"<xbrli:segment>{typed_member}</xbrli:segment>"
+    path.write_text(template.replace("</xbrli:entity>", segment + "</xbrli:entity>"))
+
+    report = parse_filing_offline(
+        path,
+        profile=ArelleValidationProfileV1(profile_id="sec-efm-us-gaap-v1"),
+        taxonomy_version="fixture-taxonomy-v1",
+    )
+
+    fact = next(f for f in report.facts if f.concept.endswith("Revenue"))
+    axis, value = fact.dimensions[0]
+    assert axis == "ex:TypedDateAxis"
+    assert value.startswith("typed:")
+    typed_identity = json.loads(value.removeprefix("typed:"))
+    assert typed_identity["format"] == "xbrl-typed-dimension-xml-v1"
+    assert ["ex", "http://example.test/gaap"] in typed_identity["namespaces"]
+    assert typed_identity["xml"] == (
+        '<ex:TypedDate xmlns:ex="http://example.test/gaap">'
+        "<ex:Year>2024</ex:Year><ex:Day>01-01</ex:Day></ex:TypedDate>"
+    )
+    assert "ModelObject[" not in value
+    assert fact.dimension_namespace_uris == (
+        (
+            "ex:TypedDateAxis",
+            "http://example.test/gaap",
+            "http://example.test/gaap",
+        ),
+    )
+
+
 def test_parser_uses_deadline_worker_for_isolated_replay():
     report = parse_filing_offline(
         Path(__file__).parent / "fixtures" / "simple.xbrl",

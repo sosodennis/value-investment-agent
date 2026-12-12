@@ -26,6 +26,7 @@ from multiprocessing.connection import Connection, wait as wait_for_process
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
+from lxml import etree
 from pydantic import BaseModel, ConfigDict, Field, field_serializer, model_validator
 
 from .historical_dqc import (
@@ -437,6 +438,43 @@ class ParsedXbrlFactV1(BaseModel):
         ):
             raise ValueError("dimension namespaces must cover the exact context axes")
         return self
+
+
+def _typed_dimension_member_identity(
+    typed_member: object,
+) -> tuple[str, str | None]:
+    """Return a stable, namespace-aware identity for an XBRL typed member."""
+    tag = getattr(typed_member, "tag", None)
+    if not isinstance(tag, str):
+        raise ArelleParserError(
+            "XBRL_TYPED_DIMENSION_INVALID",
+            "Arelle returned a typed dimension without an XML element",
+        )
+    namespace_uri = getattr(typed_member, "namespaceURI", None)
+    raw_nsmap = getattr(typed_member, "nsmap", {})
+    nsmap = raw_nsmap if isinstance(raw_nsmap, dict) else {}
+    try:
+        canonical_xml = etree.tostring(
+            typed_member,
+            method="c14n",
+            exclusive=True,
+            with_comments=False,
+        ).decode("utf-8")
+    except (TypeError, ValueError, etree.C14NError) as error:
+        raise ArelleParserError(
+            "XBRL_TYPED_DIMENSION_INVALID",
+            "Arelle returned an unserializable typed dimension",
+        ) from error
+    identity = {
+        "format": "xbrl-typed-dimension-xml-v1",
+        "namespaces": [
+            [prefix or "", uri]
+            for prefix, uri in sorted(nsmap.items(), key=lambda item: item[0] or "")
+            if uri is not None
+        ],
+        "xml": canonical_xml,
+    }
+    return "typed:" + canonical_bytes(identity).decode("utf-8"), namespace_uri
 
 
 class ArelleFindingV1(BaseModel):
@@ -1569,20 +1607,22 @@ def _parse_in_process(
                 key=lambda item: str(item[0]),
             ):
                 member_name = getattr(member, "memberQname", None)
-                typed_member = getattr(member, "typedMember", None)
-                dimensions.append(
+                if member_name is not None:
+                    member_value = str(member_name)
+                    member_namespace_uri = getattr(member_name, "namespaceURI", None)
+                else:
                     (
-                        str(dimension),
-                        str(member_name)
-                        if member_name is not None
-                        else str(typed_member),
+                        member_value,
+                        member_namespace_uri,
+                    ) = _typed_dimension_member_identity(
+                        getattr(member, "typedMember", None)
                     )
-                )
+                dimensions.append((str(dimension), member_value))
                 dimension_namespace_uris.append(
                     (
                         str(dimension),
                         getattr(dimension, "namespaceURI", None),
-                        getattr(member_name, "namespaceURI", None),
+                        member_namespace_uri,
                     )
                 )
             model_unit = getattr(fact, "unit", None)
