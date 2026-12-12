@@ -20,7 +20,7 @@ An earlier run with database role `postgres` completed with 7,229 passed, 876 sk
 
 | Check | Result |
 | --- | --- |
-| Issue #507 evidence value tests and architecture tests | 28 passed, exit 0 |
+| Issue #507 evidence, staging-package, and architecture tests | 30 passed, exit 0 |
 | Full Fundamental Service Ruff 0.14.10 | All checks passed, exit 0 |
 | Ruff format on 8 issue #507 files | All formatted, exit 0 |
 | Mypy 1.19.1 on 7 issue #507 scripts | No issues found, exit 0 |

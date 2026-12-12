@@ -110,7 +110,8 @@
     {
       "command": "uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests/test_issue_507_evidence_values.py fundamental-service/tests/test_architecture_guard.py -q",
       "exit_code": 0,
-      "passed": 28
+      "passed": 30,
+      "result": "Focused issue #507 evidence, staging-package, and architecture tests passed."
     },
     {
       "command": "uvx --from ruff==0.14.10 ruff check fundamental-service",
