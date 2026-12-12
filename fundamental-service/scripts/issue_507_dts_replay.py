@@ -76,6 +76,8 @@ def _resource_stat(root: Path) -> dict[str, tuple[str, int, int]]:
 
 
 def _assert_evidence_tree_has_no_symlinks(evidence_dir: Path) -> None:
+    if evidence_dir.is_symlink():
+        raise ValueError("retained evidence root is a symlink")
     root = evidence_dir.resolve(strict=True)
     for path in sorted(root.rglob("*")):
         if path.is_symlink():
@@ -333,10 +335,13 @@ def _verify_parser_refusals(result: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _replay_mode(args: argparse.Namespace) -> int:
-    evidence_dir = args.evidence_dir.resolve()
-    if not evidence_dir.is_dir():
-        raise ValueError(f"retained issue #507 evidence is missing: {evidence_dir}")
-    _assert_evidence_tree_has_no_symlinks(evidence_dir)
+    requested_evidence_dir = args.evidence_dir
+    if not requested_evidence_dir.is_dir():
+        raise ValueError(
+            f"retained issue #507 evidence is missing: {requested_evidence_dir}"
+        )
+    _assert_evidence_tree_has_no_symlinks(requested_evidence_dir)
+    evidence_dir = requested_evidence_dir.resolve(strict=True)
     if args.taxonomy_cache is None or args.resources_root is None:
         raise ValueError("replay mode requires --taxonomy-cache and --resources-root")
     result_path = evidence_dir / "results.json.xz"
@@ -950,6 +955,22 @@ def _self_test_mode(args: argparse.Namespace) -> int:
                 "retained replay did not reject an evidence bundle symlink"
             )
 
+        root_symlink = Path(temp) / "evidence-root-symlink"
+        root_symlink.symlink_to(args.evidence_dir.resolve(), target_is_directory=True)
+        root_symlink_replay_rejected = False
+        try:
+            _replay_mode(
+                argparse.Namespace(
+                    evidence_dir=root_symlink,
+                    taxonomy_cache=args.taxonomy_cache,
+                    resources_root=args.resources_root,
+                )
+            )
+        except ValueError as error:
+            root_symlink_replay_rejected = "symlink" in str(error)
+        if not root_symlink_replay_rejected:
+            raise ValueError("retained replay accepted a symlinked evidence root")
+
     mutated_facts = list(report.facts)
     index = next(
         i
@@ -1065,6 +1086,7 @@ def _self_test_mode(args: argparse.Namespace) -> int:
                     "resource_inventory_paths": path_mutations_detected,
                     "evidence_symlink": symlink_rejected,
                     "evidence_symlink_replay": symlink_replay_rejected,
+                    "evidence_root_symlink_replay": root_symlink_replay_rejected,
                 },
                 "parser_refusal_replay": refusal_replay,
             },
