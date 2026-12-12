@@ -1,0 +1,479 @@
+{
+  "schema": "fundamental.issue-662-test-results.v1",
+  "issue": 662,
+  "implementation_commit": "b9d750027ef865fb1ffc9b41d2746a2e7cefa8cd",
+  "base_commit": "8007ef46e53cf3142105e608b6d4e6f7a6822fe0",
+  "full_suite": {
+    "command": [
+      "env",
+      "FUNDAMENTAL_TEST_DATABASE_URL=postgresql://fundamental:fundamental@127.0.0.1:15592/langgraph",
+      "uv",
+      "run",
+      "--python",
+      "3.12",
+      "--frozen",
+      "--project",
+      "fundamental-service",
+      "--extra",
+      "dev",
+      "pytest",
+      "fundamental-service/tests",
+      "-q"
+    ],
+    "implementation_commit": "b9d750027ef865fb1ffc9b41d2746a2e7cefa8cd",
+    "status": "failed",
+    "exit_code": 1,
+    "observed_failure_count_at_last_update": 1,
+    "passed": 7245,
+    "skipped": 876,
+    "failed": 1,
+    "errors": 0,
+    "warnings": 6,
+    "duration_seconds": 2244.65,
+    "failing_test": "tests/test_fiscal_admission_authority.py::test_original_deadline_cancels_a_real_registry_lock_and_retry_recovers",
+    "failure_code": "ARTIFACT_NOT_FOUND",
+    "failure_excerpt": "The expected REQUEST_DEADLINE_EXCEEDED was observed, then environment.store.read(fiscal_authority_command_artifact_id(command)) failed because the command artifact was unavailable.",
+    "disposition": "Preserved failed full run. No source/test change or relaxed deadline. The entire fiscal authority module passed separately; that rerun does not turn this full run into a pass. Full CI is required independently."
+  },
+  "focused_checks": [
+    {
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "--extra",
+        "dev",
+        "--project",
+        "fundamental-service",
+        "pytest",
+        "fundamental-service/tests/test_arelle_parser.py",
+        "fundamental-service/tests/test_fiscal_diagnostic_focus.py",
+        "fundamental-service/tests/test_retained_annual_mapping.py",
+        "-q"
+      ],
+      "exit_code": 0,
+      "passed": 121,
+      "skipped": 10
+    },
+    {
+      "command": [
+        "uvx",
+        "--from",
+        "ruff==0.14.10",
+        "ruff",
+        "check",
+        "fundamental-service"
+      ],
+      "exit_code": 0,
+      "result": "All checks passed"
+    },
+    {
+      "command": [
+        "uvx",
+        "--from",
+        "ruff==0.14.10",
+        "ruff",
+        "format",
+        "--check",
+        "fundamental-service/src/fundamental_service/arelle_parser.py",
+        "fundamental-service/src/fundamental_service/fiscal_diagnostic_focus.py",
+        "fundamental-service/src/fundamental_service/retained_annual_mapping.py",
+        "fundamental-service/tests/test_arelle_parser.py",
+        "fundamental-service/tests/test_retained_annual_mapping.py"
+      ],
+      "exit_code": 0,
+      "result": "5 files already formatted"
+    },
+    {
+      "command": [
+        "env",
+        "MYPYPATH=finance-agent-core",
+        "uv",
+        "run",
+        "--frozen",
+        "--project",
+        "fundamental-service",
+        "--with",
+        "mypy==1.19.1",
+        "mypy",
+        "--no-incremental",
+        "--follow-imports=silent",
+        "--ignore-missing-imports",
+        "fundamental-service/src/fundamental_service/arelle_parser.py",
+        "fundamental-service/src/fundamental_service/fiscal_diagnostic_focus.py",
+        "fundamental-service/src/fundamental_service/retained_annual_mapping.py"
+      ],
+      "exit_code": 0,
+      "result": "Success: no issues found in 3 source files"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/architecture_guard.py"
+      ],
+      "exit_code": 0,
+      "result": "Architecture guard passed with no boundary violations"
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "compileall",
+        "-q",
+        "fundamental-service/src/fundamental_service/arelle_parser.py",
+        "fundamental-service/src/fundamental_service/fiscal_diagnostic_focus.py",
+        "fundamental-service/src/fundamental_service/retained_annual_mapping.py",
+        "fundamental-service/tests/test_arelle_parser.py",
+        "fundamental-service/tests/test_retained_annual_mapping.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "uv",
+        "run",
+        "--isolated",
+        "--no-project",
+        "--python",
+        "3.12",
+        "--with-requirements",
+        "scripts/requirements-engineering-runbooks.txt",
+        "python",
+        "scripts/check_engineering_runbooks.py",
+        "--base",
+        "origin/main"
+      ],
+      "exit_code": 0,
+      "result": "103 local references checked, 0 errors"
+    },
+    {
+      "command": [
+        "env",
+        "FUNDAMENTAL_TEST_DATABASE_URL=postgresql://fundamental:fundamental@127.0.0.1:15592/langgraph",
+        "uv",
+        "run",
+        "--python",
+        "3.12",
+        "--frozen",
+        "--project",
+        "fundamental-service",
+        "--extra",
+        "dev",
+        "pytest",
+        "fundamental-service/tests/test_fiscal_admission_authority.py",
+        "-q"
+      ],
+      "exit_code": 0,
+      "passed": 49,
+      "duration_seconds": 48.77,
+      "reason": "Isolate the single deadline/retry failure seen during the full suite. All 49 cases passed with the same code and database role."
+    },
+    {
+      "command": [
+        "env",
+        "PYTHONPATH=finance-agent-core:fundamental-service/tests",
+        "uv",
+        "run",
+        "--python",
+        "3.12",
+        "--frozen",
+        "--project",
+        "fundamental-service",
+        "--extra",
+        "dev",
+        "pytest",
+        "scripts/tests/test_fundamental_preparation_boundary.py",
+        "scripts/tests/test_health_client_boundary.py",
+        "scripts/tests/test_segment_client_boundary.py",
+        "scripts/tests/test_cash_client_boundary.py",
+        "scripts/tests/test_check_isolated_storage.py",
+        "-q"
+      ],
+      "exit_code": 0,
+      "passed": 19,
+      "warnings": 1,
+      "duration_seconds": 26.8
+    }
+  ],
+  "retained_qualification": {
+    "source_count": 66,
+    "closure_sha256": "7746c31bfbbd7ba1f492b0042b8af9577e5c52708f301ab05087a83853f6c56d",
+    "changed_executing_sources": [
+      "arelle_parser.py"
+    ],
+    "changed_paths_outside_execution_closure": [
+      "fiscal_diagnostic_focus.py"
+    ],
+    "previous_632_resource_sha256": "04a385766173d97c57dbfb320eab405efb4a32bc7303ba884028925de64c9db3",
+    "new_662_resource_sha256": "7ae97b57a9072731022a2dcf3151d819dfec5be331432f67aa34159a7f1ad8b5",
+    "candidate_mapping": {
+      "exit_code": 0,
+      "decisions": 500,
+      "approved": 490,
+      "abstain": 10,
+      "matches_predecessor_bytewise": true
+    },
+    "candidate_historical": {
+      "exit_code": 0,
+      "publications": 4,
+      "classifications": 20,
+      "matches_predecessor_except_execution_identity": true
+    },
+    "official_loader_mapping": {
+      "exit_code": 0,
+      "decisions": 500,
+      "approved": 490,
+      "abstain": 10,
+      "matches_predecessor_bytewise": true
+    },
+    "official_loader_historical": {
+      "exit_code": 0,
+      "publications": 4,
+      "classifications": 20,
+      "matches_predecessor_except_execution_identity": true,
+      "current_live_authorization": false
+    },
+    "new_filing_authority": false,
+    "evidence_directory": "issue-662-evidence/descendant-namespace-review-fix",
+    "prior_662_candidate_resource_sha256": "42437002946c49e52430f5439e7622fdee335b1906554ab9a27be5bb12c993d6",
+    "final_installed_loader_revision": "b9d750027ef865fb1ffc9b41d2746a2e7cefa8cd"
+  },
+  "retained_original_parser": {
+    "parser": {
+      "facts": 1696,
+      "finding_codes": [
+        "DQC.US.0204.10704",
+        "DQC.US.0211.10735",
+        "DQC.US.0249.10961",
+        "EFM.5.02.05.14.hidden-fact-eligible-for-transform",
+        "EFM.5.02.05.disallowedElement",
+        "EFM.6.05.42",
+        "EFM.6.08.05.LC3"
+      ],
+      "findings": 31,
+      "network_attempt_count": 0,
+      "offline": true,
+      "parser_report_digest": "9e4b61df6fad71f2634de8e28a113998ae4676f7abd6849f079392bda6cd7838",
+      "validation_engines": [
+        "sec-efm",
+        "dqc-us"
+      ]
+    },
+    "runtime": {
+      "arelle": "2.47.4",
+      "container_image_id": "sha256:c4acfec35c905d43ceba333beb3a1dc07c1e4cd6b206a3726d4aa3ff87b31c8a",
+      "container_network": "none",
+      "python": "3.12.16",
+      "taxonomy_cache_sha256": "ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82",
+      "validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+      "validation_profile_id": "sec-efm-us-dqc-v31.0.3"
+    },
+    "source": {
+      "accession": "0001628280-24-002390",
+      "archive_sha256": "078b4b6ecfcb19653af5b75e87435104eb015094da70c050d9c568e1a43d1ec4",
+      "html_sha256": "450428c73c70775ccc288b2ac48ac2d6b81a128357fe6e92f0cf3ab76a05322e",
+      "uri": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm"
+    },
+    "status": "PASS",
+    "typed_dimension_occurrences": [
+      {
+        "concept": "us-gaap:RevenueRemainingPerformanceObligation",
+        "context_id": "c-89",
+        "identity_format": "xbrl-typed-dimension-xml-v1",
+        "member_namespace_uri": "http://fasb.org/us-gaap/2023",
+        "member_root_qname_xml": "<us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionStartDateAxis.domain xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:country=\"http://xbrl.sec.gov/country/2023\" xmlns:dei=\"http://xbrl.sec.gov/dei/2023\" xmlns:ecd=\"http://xbrl.sec.gov/ecd/2023\" xmlns:exch=\"http://xbrl.sec.gov/exch/2023\" xmlns:iso4217=\"http://www.xbrl.org/2003/iso4217\" xmlns:ix=\"http://www.xbrl.org/2013/inlineXBRL\" xmlns:ixt=\"http://www.xbrl.org/inlineXBRL/transformation/2020-02-12\" xmlns:ixt-sec=\"http://www.sec.gov/inlineXBRL/transformation/2015-08-31\" xmlns:link=\"http://www.xbrl.org/2003/linkbase\" xmlns:srt=\"http://fasb.org/srt/2023\" xmlns:tsla=\"http://www.tesla.com/20231231\" xmlns:us-gaap=\"http://fasb.org/us-gaap/2023\" xmlns:xbrldi=\"http://xbrl.org/2006/xbrldi\" xmlns:xbrli=\"http://www.xbrl.org/2003/instance\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">",
+        "member_xml_sha256": "bb5a90060bc0ea567d79e34d24636238e3c435a0faf2a1930a1ea3ed9fd39035",
+        "typed_xml_text": "2024-01-01"
+      },
+      {
+        "concept": "us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionPeriod1",
+        "context_id": "c-89",
+        "identity_format": "xbrl-typed-dimension-xml-v1",
+        "member_namespace_uri": "http://fasb.org/us-gaap/2023",
+        "member_root_qname_xml": "<us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionStartDateAxis.domain xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:country=\"http://xbrl.sec.gov/country/2023\" xmlns:dei=\"http://xbrl.sec.gov/dei/2023\" xmlns:ecd=\"http://xbrl.sec.gov/ecd/2023\" xmlns:exch=\"http://xbrl.sec.gov/exch/2023\" xmlns:iso4217=\"http://www.xbrl.org/2003/iso4217\" xmlns:ix=\"http://www.xbrl.org/2013/inlineXBRL\" xmlns:ixt=\"http://www.xbrl.org/inlineXBRL/transformation/2020-02-12\" xmlns:ixt-sec=\"http://www.sec.gov/inlineXBRL/transformation/2015-08-31\" xmlns:link=\"http://www.xbrl.org/2003/linkbase\" xmlns:srt=\"http://fasb.org/srt/2023\" xmlns:tsla=\"http://www.tesla.com/20231231\" xmlns:us-gaap=\"http://fasb.org/us-gaap/2023\" xmlns:xbrldi=\"http://xbrl.org/2006/xbrldi\" xmlns:xbrli=\"http://www.xbrl.org/2003/instance\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">",
+        "member_xml_sha256": "bb5a90060bc0ea567d79e34d24636238e3c435a0faf2a1930a1ea3ed9fd39035",
+        "typed_xml_text": "2024-01-01"
+      },
+      {
+        "concept": "us-gaap:RevenueRemainingPerformanceObligation",
+        "context_id": "c-104",
+        "identity_format": "xbrl-typed-dimension-xml-v1",
+        "member_namespace_uri": "http://fasb.org/us-gaap/2023",
+        "member_root_qname_xml": "<us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionStartDateAxis.domain xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:country=\"http://xbrl.sec.gov/country/2023\" xmlns:dei=\"http://xbrl.sec.gov/dei/2023\" xmlns:ecd=\"http://xbrl.sec.gov/ecd/2023\" xmlns:exch=\"http://xbrl.sec.gov/exch/2023\" xmlns:iso4217=\"http://www.xbrl.org/2003/iso4217\" xmlns:ix=\"http://www.xbrl.org/2013/inlineXBRL\" xmlns:ixt=\"http://www.xbrl.org/inlineXBRL/transformation/2020-02-12\" xmlns:ixt-sec=\"http://www.sec.gov/inlineXBRL/transformation/2015-08-31\" xmlns:link=\"http://www.xbrl.org/2003/linkbase\" xmlns:srt=\"http://fasb.org/srt/2023\" xmlns:tsla=\"http://www.tesla.com/20231231\" xmlns:us-gaap=\"http://fasb.org/us-gaap/2023\" xmlns:xbrldi=\"http://xbrl.org/2006/xbrldi\" xmlns:xbrli=\"http://www.xbrl.org/2003/instance\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">",
+        "member_xml_sha256": "bb5a90060bc0ea567d79e34d24636238e3c435a0faf2a1930a1ea3ed9fd39035",
+        "typed_xml_text": "2024-01-01"
+      },
+      {
+        "concept": "us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionPeriod1",
+        "context_id": "c-104",
+        "identity_format": "xbrl-typed-dimension-xml-v1",
+        "member_namespace_uri": "http://fasb.org/us-gaap/2023",
+        "member_root_qname_xml": "<us-gaap:RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionStartDateAxis.domain xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:country=\"http://xbrl.sec.gov/country/2023\" xmlns:dei=\"http://xbrl.sec.gov/dei/2023\" xmlns:ecd=\"http://xbrl.sec.gov/ecd/2023\" xmlns:exch=\"http://xbrl.sec.gov/exch/2023\" xmlns:iso4217=\"http://www.xbrl.org/2003/iso4217\" xmlns:ix=\"http://www.xbrl.org/2013/inlineXBRL\" xmlns:ixt=\"http://www.xbrl.org/inlineXBRL/transformation/2020-02-12\" xmlns:ixt-sec=\"http://www.sec.gov/inlineXBRL/transformation/2015-08-31\" xmlns:link=\"http://www.xbrl.org/2003/linkbase\" xmlns:srt=\"http://fasb.org/srt/2023\" xmlns:tsla=\"http://www.tesla.com/20231231\" xmlns:us-gaap=\"http://fasb.org/us-gaap/2023\" xmlns:xbrldi=\"http://xbrl.org/2006/xbrldi\" xmlns:xbrli=\"http://www.xbrl.org/2003/instance\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">",
+        "member_xml_sha256": "bb5a90060bc0ea567d79e34d24636238e3c435a0faf2a1930a1ea3ed9fd39035",
+        "typed_xml_text": "2024-01-01"
+      }
+    ],
+    "command_receipt": "issue-662-evidence/descendant-namespace-review-fix/retained-original-parser-receipt.json.xz"
+  },
+  "not_run": [
+    "Final PR CI remains pending. Full new Tesla two-original bundle belongs to #507; #662 does not claim completion of that issue. No new calculation or publication ran."
+  ],
+  "tdd_regression": {
+    "red_command": [
+      "uv",
+      "run",
+      "--frozen",
+      "--extra",
+      "dev",
+      "--project",
+      "fundamental-service",
+      "pytest",
+      "fundamental-service/tests/test_arelle_parser.py::test_parser_serializes_typed_dimension_qname_and_structure",
+      "-q"
+    ],
+    "red_exit_code": 1,
+    "red_failure_excerpt": "Expected the typed member to have a stable typed identity; the parser returned value 'ModelObject[777, typed-dimensions.xbrl line 5)' instead.",
+    "green_command": [
+      "uv",
+      "run",
+      "--frozen",
+      "--extra",
+      "dev",
+      "--project",
+      "fundamental-service",
+      "pytest",
+      "fundamental-service/tests/test_arelle_parser.py::test_parser_serializes_typed_dimension_qname_and_structure",
+      "-q"
+    ],
+    "green_exit_code": 0,
+    "green_result": "1 passed"
+  },
+  "delivery_state": {
+    "independent_serializer_review": "passed",
+    "whole_pr_review": "passed",
+    "final_pull_request_ci": "running",
+    "issue_662": "open",
+    "issue_507": "open",
+    "calculation_or_publication": "not run",
+    "pull_request": 664,
+    "acceptance_evidence_review": "passed_with_documentation_correction"
+  },
+  "prior_attempts": [
+    {
+      "implementation_commit": "1184dc6f1d19091faa38bc24234c5281977cacd8",
+      "full_suite": {
+        "command": [
+          "env",
+          "FUNDAMENTAL_TEST_DATABASE_URL=postgresql://fundamental:fundamental@127.0.0.1:15592/langgraph",
+          "uv",
+          "run",
+          "--python",
+          "3.12",
+          "--frozen",
+          "--project",
+          "fundamental-service",
+          "--extra",
+          "dev",
+          "pytest",
+          "fundamental-service/tests",
+          "-q"
+        ],
+        "exit_code": 0,
+        "passed": 7245,
+        "skipped": 876,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 6,
+        "duration_seconds": 2218.78,
+        "started_on_worktree_source": "The full suite ran against the final source and test bytes before commit 1184dc6f was created; no source or test file changed between that run and the commit."
+      },
+      "qualification_resource_sha256": "42437002946c49e52430f5439e7622fdee335b1906554ab9a27be5bb12c993d6",
+      "status": "superseded_by_descendant_namespace_review_fix",
+      "reason": "Independent review demonstrated loss of QName bindings declared below the typed member root under exclusive C14N."
+    }
+  ],
+  "independent_namespace_review": {
+    "status": "passed",
+    "reviewed_commit": "447e6ee982644022c716a67b052836753a9407ee",
+    "reviewer": "codex review --commit 447e6ee982644022c716a67b052836753a9407ee",
+    "receipt": "issue-662-evidence/descendant-namespace-review-fix/review-results.json",
+    "scope": "serializer correction and regression; whole PR/evidence review remains required"
+  },
+  "descendant_namespace_tdd": {
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "--extra",
+      "dev",
+      "--project",
+      "fundamental-service",
+      "pytest",
+      "fundamental-service/tests/test_arelle_parser.py::test_parser_preserves_descendant_qname_namespace_in_typed_dimension",
+      "-q"
+    ],
+    "red_exit_code": 1,
+    "red_failure_excerpt": "assert facts[0].dimensions != facts[1].dimensions failed; the two values were identical typed JSON with <ex:Value>c:Account</ex:Value> and no descendant xmlns:c binding.",
+    "green_in_focused_suite": {
+      "exit_code": 0,
+      "passed": 121,
+      "skipped": 10
+    },
+    "first_probe_note": "A preliminary root-bound QName test also showed missing XML namespace declaration, but its root namespaces list distinguished the values. The final regression uses a descendant binding and directly reproduced equal dimensions."
+  },
+  "whole_pr_review": {
+    "status": "passed",
+    "reviewed_commit": "b9d750027ef865fb1ffc9b41d2746a2e7cefa8cd",
+    "base_commit": "8007ef46e53cf3142105e608b6d4e6f7a6822fe0",
+    "reviewer": "codex review --base origin/main",
+    "exit_code": 0,
+    "directly_exercised_tests": {
+      "passed": 277,
+      "skipped": 12
+    },
+    "scope": "Full source diff; acceptance receipts reviewed separately",
+    "receipt": "issue-662-evidence/descendant-namespace-review-fix/full-pr-review-results.json"
+  },
+  "dependency_assessment_of_full_suite_failure": {
+    "changed_sources": [
+      "arelle_parser.py",
+      "fiscal_diagnostic_focus.py",
+      "retained_annual_mapping.py"
+    ],
+    "unchanged_sources": [
+      "fiscal_admission_authority.py",
+      "metadata.py",
+      "tests/test_fiscal_admission_authority.py"
+    ],
+    "observed_result": "A 0.4-second deadline case returned the expected deadline error before its command artifact was available. Same-source module rerun passed 49 tests.",
+    "frequency": "One occurrence in this final local full run; earlier source full run passed. No production frequency inferred.",
+    "disposition": "Keep failure and await full independent CI result. No behavioral workaround or deadline change."
+  },
+  "acceptance_evidence_review": {
+    "reviewer": "independent codex exec evidence review",
+    "reviewed_source_commit": "b9d750027ef865fb1ffc9b41d2746a2e7cefa8cd",
+    "evidence_commit": "db7d29b84c9566f06bf7821d3257b7b306b7402b",
+    "exit_code": 0,
+    "result": "No material evidence-integrity defect. One P3 stale pending-review sentence corrected.",
+    "direct_verification": [
+      "30 compressed artifacts: compressed/decompressed hashes and sizes",
+      "66 source hashes, deployed loader, qualification input/output digests and closure",
+      "all 500 mapping decisions, four historical publications and 20 classifications against retained #632 bytes",
+      "read-only actual loader probe and representative approval/abstention reproduction",
+      "retained Tesla original bytes, final parser receipt/script hashes and all four typed RPO occurrence values/QNames/namespaces",
+      "separation of failed local full suite, passing module rerun and pending CI"
+    ],
+    "not_run": [
+      "Full suite and container parser were not repeated by evidence reviewer."
+    ],
+    "receipt": "issue-662-evidence/descendant-namespace-review-fix/evidence-review-results.json"
+  }
+}

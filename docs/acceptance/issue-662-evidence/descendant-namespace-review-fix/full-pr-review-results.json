@@ -1,0 +1,24 @@
+{
+  "reviewer": "codex review --base origin/main",
+  "reviewed_head": "b9d750027ef865fb1ffc9b41d2746a2e7cefa8cd",
+  "base_commit": "8007ef46e53cf3142105e608b6d4e6f7a6822fe0",
+  "exit_code": 0,
+  "conclusion": "No actionable regressions were found.",
+  "directly_exercised_checks": {
+    "passed": 277,
+    "skipped": 12,
+    "scope": [
+      "parser",
+      "fiscal diagnostic focus",
+      "parser identity stability",
+      "SEC rebuild",
+      "retained annual replay mapping"
+    ]
+  },
+  "qualification_source_hashes_match": true,
+  "not_run": [
+    "Full service suite was not rerun by reviewer.",
+    "Untracked acceptance files were not part of this source diff review."
+  ],
+  "conservative_identity_observation": "Inclusive XML preserves all namespace bindings. Inputs differing only in an unused namespace can have distinct retained identities; no semantic normalization equivalence is claimed."
+}

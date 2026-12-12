@@ -1,0 +1,19 @@
+{
+  "reviewer": "independent codex exec evidence review",
+  "reviewed_source_commit": "b9d750027ef865fb1ffc9b41d2746a2e7cefa8cd",
+  "evidence_commit": "db7d29b84c9566f06bf7821d3257b7b306b7402b",
+  "exit_code": 0,
+  "result": "No material evidence-integrity defect. One P3 stale pending-review sentence corrected.",
+  "direct_verification": [
+    "30 compressed artifacts: compressed/decompressed hashes and sizes",
+    "66 source hashes, deployed loader, qualification input/output digests and closure",
+    "all 500 mapping decisions, four historical publications and 20 classifications against retained #632 bytes",
+    "read-only actual loader probe and representative approval/abstention reproduction",
+    "retained Tesla original bytes, final parser receipt/script hashes and all four typed RPO occurrence values/QNames/namespaces",
+    "separation of failed local full suite, passing module rerun and pending CI"
+  ],
+  "not_run": [
+    "Full suite and container parser were not repeated by evidence reviewer."
+  ],
+  "receipt": "issue-662-evidence/descendant-namespace-review-fix/evidence-review-results.json"
+}

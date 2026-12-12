@@ -1,0 +1,17 @@
+{
+  "id": "aee53e63cdfed6fc2d1ef4f68d194e0a50f83c75c1281fbb73d273f7d300ec93",
+  "image": "postgres:16-alpine",
+  "image_id": "sha256:c54a696c68013b2f8f42f479e00a2b6ad24c5ef10ee31cdfb8972cec3dad7eb7",
+  "compose_project": "value-investment-agent-denniswong-662-tests",
+  "compose_files": [
+    "docker-compose.yml",
+    "compose/verification/docker-compose.issue189-postgres-tests.yml",
+    "/tmp/issue-662-postgres.override.yml"
+  ],
+  "host_port": 15592,
+  "health": "healthy",
+  "database_role": "fundamental",
+  "database": "langgraph",
+  "track_commit_timestamp": "on",
+  "test_database_url": "postgresql://fundamental:fundamental@127.0.0.1:15592/langgraph"
+}
