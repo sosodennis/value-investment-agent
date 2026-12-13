@@ -248,18 +248,29 @@ P1 or P2 findings remain. The reviewer ran no tests. The earlier pre-fix review
 was at base `9da96b66f6d3ca0396b7ba6d64fa3ef89ef0ffb2` and its findings were
 fixed before this review.
 
-The final code head `2ddbb2d6462b8c4af36b010ad02524d5182fcfdb` passed GitHub CI
+The feature code head `2ddbb2d6462b8c4af36b010ad02524d5182fcfdb` passed GitHub CI
 run `49118690590` on PR #668. The `fundamental-service-contract-gate` completed
 with 7,270 passed, 872 skipped, and 6 warnings. Its caller boundary had 19
 passed. Service lint, changed-file formatting, and mypy passed. The release gate,
 frontend tests/build, backend lint/tests, contract codegen, PostgreSQL
 integration, and all other applicable jobs passed. The conditional
-`fundamental-release-gate` was skipped by workflow configuration. The `gh pr
-checks 668` command exited `0` with 14 passing checks and that one skip.
+`fundamental-release-gate` was skipped by workflow configuration. This run
+remains the first final-code CI receipt.
 
-CI run `49118690590` applies to code head `2ddbb2d6462b8c4af36b010ad02524d5182fcfdb`.
-A documentation-only commit is being added to record this receipt; the updated
-PR head requires a new final-head CI run. Formal workspace inspection remains
+The final documentation head
+`958d758267d2128055fb3cc048bd1efd7c380fa8` passed GitHub CI run
+`49122461249`. Its full Fundamental Service suite completed with 7,270 passed,
+872 skipped, and 6 warnings in 2,007.26 seconds. The caller boundary completed
+with 19 passed and 1 warning. Service lint, changed-source formatting and mypy
+passed. Frontend lint, typecheck, all 668 tests, and the production image build
+passed. Contract codegen, backend tests, PostgreSQL integration, offline
+fixture contracts, release verifier, and all other applicable jobs passed.
+The configured conditional `fundamental-release-gate` was skipped. `gh pr
+checks 668 --repo sosodennis/value-investment-agent` exited `0` with 14 passing
+checks and one workflow skip.
+
+The documentation-only commit that adds this receipt will create a new PR head
+and requires another final-head CI run. Formal workspace inspection remains
 unverified. Issue-owned Compose cleanup remains incomplete because Docker was
 unavailable. Temporary probe scripts and the app env file were removed. No app
 containers were started. Since no real eligible positive case passed, use
