@@ -184,11 +184,11 @@ from the repository root. It exited `0`.
 The dedicated Service project is
 `value-investment-agent-denniswong-500-acceptance`, using
 `compose/verification/docker-compose.issue280-operations.yml`, Service port
-`18080`, and PostgreSQL port `18501`. Image identity recorded at startup was
-`sha256:bdbd97b6863a8fe4f10cb414be2f4d207753f26ce945479479312eee049d2e6687f`.
+`18080`, and PostgreSQL port `15481`. The first Service image was
+`sha256:bdbd97b6863a8fe4f10cb414be2f4d207753f26ce945479312eee049d2e6687f`.
 The live Service returned `{"contract_version":"internal.v1","status":"ok"}`.
 Readiness returned `ready` and
-`identity_resolution_configured=false`. This runtime did not install an issuer
+`identity_resolution_configured=false`. This isolated runtime has no issuer
 snapshot.
 
 The official `POST /v1/valuation/prepare` request used issuer `0001318605`,
@@ -196,20 +196,25 @@ security `TSLA`, model `fcff_dcf`, snapshot
 `snapshot-2c3526d005743b715251256f9e5b8d40`, and release digest
 `d81cbdd6e2a3f91b33bde24d6e06aee84ca2f27d36617ca50d889aeb8656d3ff`. At
 `2026-12-13`, command
-`PYTHONPATH=finance-agent-core:fundamental-service/tests uv run --python 3.12 --project fundamental-service python /tmp/issue500_official_prepare_final_auth.py`
-exited `0` after observing HTTP `404 SNAPSHOT_NOT_FOUND`, non-retryable, with
-correlation `issue500-tesla-fy2023-refusal-001`. This proves the runtime's
-missing-snapshot response. It does not prove a capital-role refusal or a
-successful bridge calculation.
+`PYTHONPATH=finance-agent-core:fundamental-service/tests uv run --python 3.12 --project fundamental-service python -`
+sent an authenticated official request and exited `0` after observing HTTP
+`404 SNAPSHOT_NOT_FOUND`, non-retryable, with correlation
+`issue500-tesla-fy2023-refusal-001`. This proves the runtime's missing-snapshot
+response. It does not prove a capital-role refusal or a successful bridge
+calculation. The same request was repeated after rebuilding Fundamental from
+the issue branch; that result is recorded below.
 
-The app Compose configuration validated with
-`docker compose -p value-investment-agent-denniswong-500-app --env-file /tmp/issue500-runtime-values.env config --quiet`
-(exit `0`). The formal app/workspace startup command
-`docker compose -p value-investment-agent-denniswong-500-app --env-file /tmp/issue500-runtime-values.env up -d --build backend frontend`
-exited `1`: BuildKit could not connect to the shared Docker daemon at
-`/Users/denniswong/.docker/run/docker.sock`. No app container started, and no
-workspace inspection or interaction was completed. The earlier `node:22` image
-metadata timeout remains a separate preserved failed attempt.
+The app Compose configuration validated with the three ordered files and the
+private runtime env file. Its first build attempt exited `1` when BuildKit
+could not connect to the shared Docker daemon at
+`/Users/denniswong/.docker/run/docker.sock`; no app container started during
+that attempt. The Docker daemon later recovered without a restart. The app
+stack then built and started with exit `0`, and the Fundamental Service image
+was rebuilt from this issue branch with exit `0`. A `docker compose ps`
+immediately after that rebuild again exited `1` during a transient daemon
+disconnect; subsequent health checks and the exact acceptance preflight passed.
+The earlier `node:22` image metadata timeout remains a separate preserved
+failed attempt.
 
 The first unproven judgment therefore remains whether an installed
 issuer/model/snapshot artifact carries a valuation-eligible capital-role
@@ -219,59 +224,137 @@ model/version, period, cutoff, and consumer-required roles. Then inspect the
 bridge in the formal workspace and record its exact artifact and runtime
 identities.
 
-## Full-gate status, review, and cleanup
+## Full gates and independent review
 
-The final full Service command collected 8,141 tests and was interrupted with
-exit code `130` at 27% after the shared Docker daemon stopped:
+The final local full Service run collected 8,141 tests and was interrupted with
+exit code `130` at 27% after the shared Docker daemon stopped. Its retained
+PostgreSQL-backed authority test lost its database connection. An earlier full
+Service attempt recorded 7,228 passed, 875 skipped, and 38 failed before the
+bridge revision-binding fix; the original log remains at
+`/tmp/issue500-service-full-final.log`. The affected revision, asset, Decimal,
+preparation, and scenario tests passed in focused owner runs. The dedicated
+GitHub final-head gate later completed successfully.
+
+Independent review covered the final code and documentation through
+`ed1e1c3ca439297a78274986778b05b935b17b0a`. The reviewer traced the
+base-revenue calculation node through its assumption to the exact source fact,
+checked the supporting-role gate, and verified input-digest rebinding through
+manual and conditional revisions. No P1 or P2 findings remain. The reviewer
+did not run tests. The earlier pre-fix review findings were resolved. The
+`architecture-skill-maintainer` workflow also checked the
+`agent-implementation-extractor`, `agent-debug-review-playbook`, and
+`architecture-standard-enforcer` entrypoints; no agent topology or guidance
+change was needed. Source acquisition, parser qualification, and retained
+execution qualification closures were not changed by this issue.
+
+GitHub Actions run `49126263404` passed on exact head
+`ed1e1c3ca439297a78274986778b05b935b17b0a`. The
+`fundamental-service-contract-gate` passed its complete Service suite; its
+typed caller boundary had 19 passed and 1 warning. Frontend lint, typecheck,
+tests and production build passed, as did backend checks, contract codegen,
+release verification, offline fixture contracts, PostgreSQL integration, and
+all other applicable jobs. The configured conditional
+`fundamental-release-gate` was skipped. `gh pr checks 668 --repo
+sosodennis/value-investment-agent` exited `0` with 14 passing checks and that
+one workflow skip. This receipt is for the exact head above; the acceptance
+metadata commit that adds this record requires its own final-head CI.
+
+## Recovered formal Service and workspace acceptance
+
+The exact runtime tuple is retained in
+[issue-500-runtime.json](issue-500-runtime.json). It pins the worktree, branch,
+commit, ordered Compose files, env-file path and digest, ports, browser tab,
+container and image identities, and cleanup. The private runtime file
+`/tmp/issue500-runtime-values.env` had SHA-256
+`4be211638b9abc53ef2c33a91ac56ae31ebe4101c65b82ccdabad0c40ccbf4a8`. It used a
+locally generated Fernet key as directed by the repository docs; no FRED key
+or external provider credential was configured.
+
+The app project was
+`value-investment-agent-denniswong-500-app`, with ordered Compose files
+`docker-compose.yml`, `docker-compose.override.yml`, and
+`compose/verification/docker-compose.issue325-app-fundamental.yml`. Backend,
+frontend, LLM provider, PostgreSQL, and Redis published ports were `18512`,
+`18515`, `18513`, `18510`, and `18511`. The Fundamental project was
+`value-investment-agent-denniswong-500-acceptance`, using
+`compose/verification/docker-compose.issue280-operations.yml`; Service and
+PostgreSQL ports were `18080` and `15481`. Fundamental readiness was `ready`
+with `identity_resolution_configured=false`.
+
+The app startup command exited `0` after the earlier daemon failure:
 
 ```sh
-FUNDAMENTAL_TEST_DATABASE_URL=postgresql+asyncpg://fundamental:fundamental@127.0.0.1:18502/fundamental_test \
-FUNDAMENTAL_TEST_TRACKING_OFF_DATABASE_URL=postgresql+asyncpg://fundamental:fundamental@127.0.0.1:18503/fundamental_tracking_off_test \
-PYTHONHASHSEED=0 \
-uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests -ra
+docker compose -p value-investment-agent-denniswong-500-app \
+  --env-file /tmp/issue500-runtime-values.env \
+  -f docker-compose.yml -f docker-compose.override.yml \
+  -f compose/verification/docker-compose.issue325-app-fundamental.yml \
+  up -d --build backend frontend
 ```
 
-Its retained PostgreSQL-backed authority test failed to read an artifact after
-the database connection was lost. This run is incomplete and is not a passing
-gate. An earlier full Service attempt recorded 7,228 passed, 875 skipped, and
-38 failed before the bridge revision-binding fix; those failures and their log
-remain at `/tmp/issue500-service-full-final.log`. The affected revision,
-asset, Decimal, preparation, and scenario tests subsequently passed in focused
-owner runs.
+The Fundamental Service was rebuilt from this worktree and started with exit
+`0`. Its final image identity was
+`sha256:9ab8bb5498fd24232339eaa8954976c9294d217bca6ee72dd904bf06e3bc8b15`.
+The backend and frontend image identities were `sha256:1186db64604387482c79c98d5123beb8731cde79434e0599df5a28d2ed4ebea6` and
+`sha256:d359796fd440a26fd234779dc98ac82b8e839e8a072f4413d60e315d02e244e4`.
+The app and Fundamental Compose `config --quiet` commands exited `0`.
 
-Independent review completed on final code and documentation head
-`2ddbb2d6462b8c4af36b010ad02524d5182fcfdb`. Reviewer `/root/issue500_independent_review`
-read the committed diff and the exact source links. The review confirmed the
-base-revenue node-to-assumption-to-fact chain, the material supporting-role
-gate, and input-digest rebinding through manual and conditional revisions. No
-P1 or P2 findings remain. The reviewer ran no tests. The earlier pre-fix review
-was at base `9da96b66f6d3ca0396b7ba6d64fa3ef89ef0ffb2` and its findings were
-fixed before this review.
+The repo acceptance gate ran against exact commit
+`ed1e1c3ca439297a78274986778b05b935b17b0a` and exited `0`:
 
-The feature code head `2ddbb2d6462b8c4af36b010ad02524d5182fcfdb` passed GitHub CI
-run `49118690590` on PR #668. The `fundamental-service-contract-gate` completed
-with 7,270 passed, 872 skipped, and 6 warnings. Its caller boundary had 19
-passed. Service lint, changed-file formatting, and mypy passed. The release gate,
-frontend tests/build, backend lint/tests, contract codegen, PostgreSQL
-integration, and all other applicable jobs passed. The conditional
-`fundamental-release-gate` was skipped by workflow configuration. This run
-remains the first final-code CI receipt.
+```sh
+ACCEPTANCE_MANIFEST=docs/acceptance/issue-500-runtime.json \
+  scripts/acceptance_preflight.sh
+```
 
-The final documentation head
-`958d758267d2128055fb3cc048bd1efd7c380fa8` passed GitHub CI run
-`49122461249`. Its full Fundamental Service suite completed with 7,270 passed,
-872 skipped, and 6 warnings in 2,007.26 seconds. The caller boundary completed
-with 19 passed and 1 warning. Service lint, changed-source formatting and mypy
-passed. Frontend lint, typecheck, all 668 tests, and the production image build
-passed. Contract codegen, backend tests, PostgreSQL integration, offline
-fixture contracts, release verifier, and all other applicable jobs passed.
-The configured conditional `fundamental-release-gate` was skipped. `gh pr
-checks 668 --repo sosodennis/value-investment-agent` exited `0` with 14 passing
-checks and one workflow skip.
+The gate verified Git cleanliness and ancestry, both Compose input sets,
+environment digests, current published ports, backend `/health`, and
+Fundamental `/readyz`. It does not establish valuation eligibility.
 
-The documentation-only commit that adds this receipt will create a new PR head
-and requires another final-head CI run. Formal workspace inspection remains
-unverified. Issue-owned Compose cleanup remains incomplete because Docker was
-unavailable. Temporary probe scripts and the app env file were removed. No app
-containers were started. Since no real eligible positive case passed, use
-`Refs #500` and leave the issue open.
+Using the rebuilt Service image, an authenticated official
+`POST /v1/valuation/prepare` for the frozen Tesla FY2023 snapshot and
+`fcff_dcf` model returned HTTP `404 SNAPSHOT_NOT_FOUND`, `retryable=false`,
+with correlation `issue500-tesla-fy2023-refusal-001`; the probe command exited
+`0` after asserting that expected response. The request did not reach
+capital-role evaluation. It is missing-snapshot refusal evidence, not a
+capital-role refusal.
+
+The actual packaged workspace accepted a disposable local registration
+(`POST /api/v1/auth/register`, HTTP 201) and sign-in. Browser tab 2 opened
+`http://127.0.0.1:18515/workspace`; Activity showed no workflow activity and
+the Fundamental statement reader had no selectable company or edition. The
+workspace status was `Disconnected`. No saved Fundamental calculation report
+or bridge artifact was available to inspect. An eligible analysis was not
+started. The retained Apple FY2024 #625 result remains partial with an inactive
+publication; it was not installed in this isolated Service, so an official
+Apple valuation read was not run.
+
+The first unproven judgment remains whether any installed artifact binds a
+positive valuation-eligibility decision to the exact issuer, security,
+model/version, snapshot, required capital roles, valuation date, and
+calculation input digest. Tesla's #625 `correct_complete` outcome covers its
+bounded statement row profile only; publication remains inactive and
+valuation eligibility `not_evaluated`. Resume positive acceptance only after
+the Service installs a digest-bound eligible result for the frozen case, with
+source or explicit-assumption provenance for every consumer-required role.
+Then inspect the actual saved report in the connected workspace and run the
+partial/refusal controls. Do not treat the test fixtures as product acceptance.
+
+## Runtime cleanup and delivery status
+
+Before cleanup, `scripts/docker/inspect_project_mounts.py` returned exit `0`
+for each project. The app inventory found six containers, two project-local
+named volumes, and no outside references. The Fundamental inventory found two
+containers, two named volumes, two read-only fixture binds, and no outside
+references. The PostgreSQL test project inventory found two containers and no
+persistent mounts.
+
+The exact app, Fundamental, and test PostgreSQL Compose `down` commands each
+exited `0`. All three projects now have no containers or networks. The four
+app/Service named volumes remain by design; no volume was deleted. Test
+PostgreSQL used no persistent volume. Local images and the shared BuildKit cache
+were left in place. The private runtime env file, temporary test Compose file,
+and mount inventories were removed. No other Compose project was changed.
+
+The issue worktree remains attached to draft PR #668 for review. Keep the PR on
+`Refs #500`, leave issue #500 open, and do not claim the positive valuation or
+per-share UI acceptance until the restart condition above is met.

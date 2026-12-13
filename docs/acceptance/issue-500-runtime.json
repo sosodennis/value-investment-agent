@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "issue": 500,
+  "status": "BLOCKED",
+  "branch": "codex/issue-500-ev-equity-bridge",
+  "commit": "ed1e1c3ca439297a78274986778b05b935b17b0a",
+  "sec_identity_required": false,
+  "runtime": {
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-500/value-investment-agent",
+    "browser_session": "Codex IAB tab 2, fresh /workspace session",
+    "allowed_untracked_paths": [
+      "docs/acceptance/issue-500-runtime.json"
+    ],
+    "app": {
+      "compose_project": "value-investment-agent-denniswong-500-app",
+      "compose_files": [
+        "docker-compose.yml",
+        "docker-compose.override.yml",
+        "compose/verification/docker-compose.issue325-app-fundamental.yml"
+      ],
+      "env_file": "/tmp/issue500-runtime-values.env",
+      "env_file_sha256": "4be211638b9abc53ef2c33a91ac56ae31ebe4101c65b82ccdabad0c40ccbf4a8",
+      "service": "backend",
+      "container_id": "b92e36a5550801e71a5b703a4099de96420dcc51caf8a0302dae5a609a5577e1",
+      "image_id": "sha256:1186db64604387482c79c98d5123beb8731cde79434e0599df5a28d2ed4ebea6",
+      "container_port": 8000,
+      "published_port": 18512,
+      "url": "http://127.0.0.1:18512",
+      "other_services": [
+        {
+          "service": "frontend",
+          "container_id": "570eeb436dc7422c1ca00af77a54420cac4e70074128e0b5df62704f5577cd82",
+          "image_id": "sha256:d359796fd440a26fd234779dc98ac82b8e839e8a072f4413d60e315d02e244e4",
+          "container_port": 3000,
+          "published_port": 18515
+        },
+        {
+          "service": "llm-provider-service",
+          "container_id": "ea40bcde6076b951473b095b39ff5612d0fdc4475d4896735a55c3639600175a",
+          "image_id": "sha256:31dafe329e0fc16a6eb516dfdfb18aeb419687d9956aa32e9ce68d2e87a6fedd",
+          "container_port": 8002,
+          "published_port": 18513
+        },
+        {
+          "service": "postgres",
+          "container_port": 5432,
+          "published_port": 18510
+        },
+        {
+          "service": "redis",
+          "container_port": 6379,
+          "published_port": 18511
+        }
+      ],
+      "network": "value-investment-agent-denniswong-500-app_default",
+      "named_volumes": [
+        "value-investment-agent-denniswong-500-app_pg_data",
+        "value-investment-agent-denniswong-500-app_redis_data"
+      ]
+    },
+    "fundamental": {
+      "compose_project": "value-investment-agent-denniswong-500-acceptance",
+      "compose_files": [
+        "compose/verification/docker-compose.issue280-operations.yml"
+      ],
+      "env_file": "/tmp/issue500-runtime-values.env",
+      "env_file_sha256": "4be211638b9abc53ef2c33a91ac56ae31ebe4101c65b82ccdabad0c40ccbf4a8",
+      "service": "fundamental-service",
+      "container_id": "2c07646dc719a64a8dcd184982052b72362c7c2ff1177cd198bb1242888af04d",
+      "image_id": "sha256:9ab8bb5498fd24232339eaa8954976c9294d217bca6ee72dd904bf06e3bc8b15",
+      "container_port": 8080,
+      "published_port": 18080,
+      "url": "http://127.0.0.1:18080",
+      "other_services": [
+        {
+          "service": "fundamental-postgres",
+          "container_port": 5432,
+          "published_port": 15481
+        }
+      ],
+      "network": "value-investment-agent-denniswong-500-acceptance_default",
+      "named_volumes": [
+        "value-investment-agent-denniswong-500-acceptance_fundamental-postgres-data",
+        "value-investment-agent-denniswong-500-acceptance_fundamental-service-data"
+      ],
+      "readiness": {
+        "status": "ready",
+        "identity_resolution_configured": false
+      }
+    },
+    "runtime_cleanup": {
+      "status": "complete",
+      "compose_projects": [
+        {
+          "name": "value-investment-agent-denniswong-500-app",
+          "down_exit_code": 0,
+          "mount_inventory": "complete; six containers, two named volumes, no outside references",
+          "named_volumes_preserved": true,
+          "images_removed": false
+        },
+        {
+          "name": "value-investment-agent-denniswong-500-acceptance",
+          "down_exit_code": 0,
+          "mount_inventory": "complete; two containers, two named volumes and two read-only fixture binds, no outside references",
+          "named_volumes_preserved": true,
+          "images_removed": false
+        },
+        {
+          "name": "value-investment-agent-denniswong-500-test-db",
+          "compose_file": "/tmp/issue500-postgres-tests.yml",
+          "published_ports": [18502, 18503],
+          "down_exit_code": 0,
+          "mount_inventory": "complete; two containers, no persistent mounts",
+          "named_volumes_preserved": [],
+          "images_removed": false
+        }
+      ],
+      "preserved_named_volumes": [
+        "value-investment-agent-denniswong-500-app_pg_data",
+        "value-investment-agent-denniswong-500-app_redis_data",
+        "value-investment-agent-denniswong-500-acceptance_fundamental-postgres-data",
+        "value-investment-agent-denniswong-500-acceptance_fundamental-service-data"
+      ],
+      "temporary_env_file_removed": true,
+      "temporary_test_compose_file_removed": true,
+      "shared_docker_cache_or_other_projects_touched": false
+    }
+  },
+  "readiness": {
+    "status": "ready",
+    "capabilities": {
+      "identity_resolution_configured": false
+    }
+  },
+  "checks": [
+    {
+      "name": "app_compose_config",
+      "status": "pass",
+      "command": "docker compose -p value-investment-agent-denniswong-500-app --env-file /tmp/issue500-runtime-values.env -f docker-compose.yml -f docker-compose.override.yml -f compose/verification/docker-compose.issue325-app-fundamental.yml config --quiet",
+      "exit_code": 0
+    },
+    {
+      "name": "fundamental_compose_config",
+      "status": "pass",
+      "command": "docker compose -p value-investment-agent-denniswong-500-acceptance --env-file /tmp/issue500-runtime-values.env -f compose/verification/docker-compose.issue280-operations.yml config --quiet",
+      "exit_code": 0
+    },
+    {
+      "name": "application_stack_start",
+      "status": "pass",
+      "command": "docker compose -p value-investment-agent-denniswong-500-app --env-file /tmp/issue500-runtime-values.env -f docker-compose.yml -f docker-compose.override.yml -f compose/verification/docker-compose.issue325-app-fundamental.yml up -d --build backend frontend",
+      "exit_code": 0
+    },
+    {
+      "name": "feature_service_image_build",
+      "status": "pass",
+      "command": "docker compose -p value-investment-agent-denniswong-500-acceptance --env-file /tmp/issue500-runtime-values.env -f compose/verification/docker-compose.issue280-operations.yml up -d --build fundamental-service",
+      "exit_code": 0
+    },
+    {
+      "name": "acceptance_preflight",
+      "status": "pass",
+      "command": "ACCEPTANCE_MANIFEST=docs/acceptance/issue-500-runtime.json scripts/acceptance_preflight.sh",
+      "exit_code": 0,
+      "commit": "ed1e1c3ca439297a78274986778b05b935b17b0a"
+    },
+    {
+      "name": "tesla_official_prepare_missing_snapshot",
+      "status": "pass",
+      "command": "uv run --python 3.12 --project fundamental-service python - (authenticated POST /v1/valuation/prepare)",
+      "exit_code": 0,
+      "result": "HTTP 404 SNAPSHOT_NOT_FOUND, retryable=false; correlation issue500-tesla-fy2023-refusal-001; request did not reach capital-role evaluation"
+    },
+    {
+      "name": "workspace_local_registration_and_sign_in",
+      "status": "pass",
+      "command": "POST /api/v1/auth/register returned 201; Codex IAB tab 2 opened /workspace",
+      "exit_code": 0,
+      "result": "Disposable issue500-local@example.test user viewed Activity and Fundamental tabs"
+    },
+    {
+      "name": "workspace_fundamental_report_selection",
+      "status": "fail",
+      "command": "Browser tab 2: select Fundamental and inspect Statement company and edition",
+      "exit_code": 0,
+      "result": "No prepared company or edition was available; no saved Fundamental calculation report or bridge artifact could be opened"
+    },
+    {
+      "name": "valuation_eligible_positive_case",
+      "status": "fail",
+      "command": "Frozen Tesla FY2023 candidate: accession 0001628280-24-002390, period 2023-01-01/2023-12-31, valuation and cutoff 2024-03-01T00:00:00Z",
+      "exit_code": 0,
+      "result": "#625 publication inactive; statement profile correct_complete but valuation eligibility not_evaluated; current isolated Service snapshot absent"
+    },
+    {
+      "name": "capital_role_refusal_evaluation",
+      "status": "not_run",
+      "command": "Requires a retained valuation snapshot; current prepare request stops at SNAPSHOT_NOT_FOUND",
+      "result": "No claim is made that capital roles were evaluated"
+    },
+    {
+      "name": "apple_partial_official_service_control",
+      "status": "not_run",
+      "command": "Frozen Apple FY2024 #625 partial publication has no active installed valuation snapshot in the isolated Service",
+      "result": "Retained as a #625 partial source control only; no official valuation read was possible"
+    }
+  ],
+  "blockers": [
+    "No installed valuation-eligible issuer/model artifact exists for the frozen positive candidate; the latest official preparation attempt returns SNAPSHOT_NOT_FOUND before capital-role evaluation.",
+    "The signed-in workspace shows Disconnected and has no selectable prepared statement edition or saved Fundamental report.",
+    "No actual eligible bridge was available to verify the report's full user-visible provenance path."
+  ],
+  "next_step": "Resume with the same frozen issuer/model/date only after the Fundamental Service installs a digest-bound valuation-eligible snapshot with source or explicit-assumption provenance for each consumer-required role. Then verify the saved report in a connected workspace and run the retained partial/refusal controls. Keep PR #668 on Refs #500 until every acceptance criterion passes."
+}
