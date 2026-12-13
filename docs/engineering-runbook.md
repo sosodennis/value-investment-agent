@@ -30,7 +30,7 @@ Use this guide when deciding how to investigate, change, or verify the system. S
 
 **Boundary:** An unrelated UI layout change does not invalidate source parsing. A parser change does invalidate results derived from that parser, even if the original bytes are unchanged. Reading an existing published result follows its serving contract; it does not implicitly request a new release. Access and payload-integrity checks still apply. Follow the [merge evidence rules](issue-worktree-lifecycle.md#require-evidence-before-merge); never label an old run as a new one.
 
-**Verify:** Record a short changed-input → affected-result map in the issue or PR. Check both an affected path and an unchanged control. Explain any reused evidence instead of silently replaying or relabeling it.
+**Verify:** Record a short changed-input → affected-result map in the issue or PR. Check both an affected path and an unchanged control. Explain any reused evidence instead of silently replaying or relabeling it. For changed-file static checks, derive the file set from the same base and path filters as CI, then run the same checker flags over that full set. A narrower local glob does not establish that the CI gate will pass.
 
 ## Test the shared premise before another patch
 
