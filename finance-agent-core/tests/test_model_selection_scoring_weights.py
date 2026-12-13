@@ -9,7 +9,9 @@ from src.agents.fundamental.capabilities.model_selection.domain.model_selection 
     ScoringWeights,
     SelectionSignals,
     _evaluate_spec,
+    select_valuation_model,
 )
+from src.shared.cross_agent.domain.market_identity import CompanyProfile
 
 
 def test_evaluate_spec_uses_configurable_scoring_weights() -> None:
@@ -45,3 +47,31 @@ def test_evaluate_spec_uses_configurable_scoring_weights() -> None:
 
     assert default_candidate.score > custom_candidate.score
     assert round(default_candidate.score - custom_candidate.score, 6) == 7.5
+
+
+def test_non_reit_profile_selects_standard_dcf_without_financial_reports() -> None:
+    profile = CompanyProfile(
+        ticker="TSLA",
+        name="Tesla, Inc.",
+        sector="Consumer Cyclical",
+        industry="Auto Manufacturers",
+    )
+
+    result = select_valuation_model(profile, [])
+
+    assert result.model == ValuationModel.DCF_STANDARD
+    assert all(candidate.model != ValuationModel.FFO for candidate in result.candidates)
+    assert "ffo: excluded" in result.reasoning
+
+
+def test_reit_profile_keeps_ffo_candidate_eligible() -> None:
+    profile = CompanyProfile(
+        ticker="REIT",
+        name="Example Realty Trust",
+        sector="Real Estate",
+        industry="REIT",
+    )
+
+    result = select_valuation_model(profile, [])
+
+    assert result.model == ValuationModel.FFO
