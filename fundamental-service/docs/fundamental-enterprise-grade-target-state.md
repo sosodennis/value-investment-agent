@@ -1649,6 +1649,8 @@ therefore binds the bridge evidence through its `input_digest` and result hash.
 The calculation nodes list every capital assumption used by the equity node,
 and the diluted-share assumption used by the per-share node. These links expose
 the existing calculation dependencies without adding a second calculation.
+The base-revenue node points to `assumptions.forecast.base_revenue`, whose
+preparation evidence retains the selected source fact identity and hash.
 
 Capital-role completeness and valuation eligibility are separate results. The
 bridge uses `complete`, `partial`, `missing`, `conflict`, `unsupported`, and

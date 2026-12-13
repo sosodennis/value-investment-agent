@@ -65,6 +65,9 @@ relabelled by this issue.
 
 ## Implementation and arithmetic evidence
 
+Feature source commit: `2ff0e7d55ea870e0f6172b875cecf95011692928`, based on
+`origin/main` at `9da96b66f6d3ca0396b7ba6d64fa3ef89ef0ffb2`.
+
 The bridge lives in Fundamental Service preparation and calculation contracts.
 It binds its evidence digest to the prepared input digest and exposes required
 roles separately from supporting roles. Agent Core validates and carries the
@@ -88,27 +91,77 @@ An independent Decimal oracle recomputes
 result with the Service artifact nodes and verifies units. Positive and negative
 equity cases, missing roles, conflicts, wrong identity, future evidence,
 currency/unit mismatch, negative debt, overlapping observations, and
-share-period mismatch are retained in the owner tests. The 3.12 focused run
-passed 302 tests with one explicit skip; its command was:
+share-period mismatch are retained in the owner tests. The final focused run
+after the independent review passed 177 tests. Its exact command was:
 
 ```sh
 uv run --python 3.12 --frozen --extra dev --project fundamental-service pytest \
-  fundamental-service/tests/test_equity_bridge.py \
-  fundamental-service/tests/test_valuation_preparation.py \
-  fundamental-service/tests/test_api.py \
-  fundamental-service/tests/test_decimal_context.py \
-  fundamental-service/tests/test_conditional_revision.py \
-  fundamental-service/tests/test_enterprise_research.py \
-  fundamental-service/tests/test_public_admission.py \
-  fundamental-service/tests/test_uncertainty.py \
-  fundamental-service/tests/test_non_operating_assets.py -q
+	fundamental-service/tests/test_equity_bridge.py \
+	fundamental-service/tests/test_valuation_preparation.py \
+	fundamental-service/tests/test_calculator.py \
+	fundamental-service/tests/test_verification.py \
+	fundamental-service/tests/test_enterprise_research.py \
+	fundamental-service/tests/test_decimal_context.py \
+	fundamental-service/tests/test_conditional_revision.py -q
 ```
 
-Exit code: `0`. The earlier frontend suite passed 667 tests across 74 files.
-After the review fixes, the full frontend suite passed 668 tests across 74
-files. The focused Service set passed 177 tests. TypeScript, ESLint,
-Fundamental Service Ruff, changed-source mypy, formatting, architecture guard,
-generated contract comparison, and 19 caller-boundary tests passed.
+Exit code: `0`. The full frontend suite passed 668 tests across 74 files with
+`npm run test -- --run --pool=forks --maxWorkers=1 --no-file-parallelism`
+from `frontend/`. `npm run typecheck && npm run lint` also exited `0` from
+`frontend/`. The Agent Core caller tests exited `0` with 152 passed and 1
+skipped:
+
+```sh
+uv run --project finance-agent-core pytest \
+	finance-agent-core/tests/agents/fundamental/test_fundamental_service_client.py \
+	finance-agent-core/tests/agents/fundamental/test_valuation_revisions.py \
+	finance-agent-core/tests/agents/fundamental/test_fundamental_service_cutover.py \
+	finance-agent-core/tests/agents/fundamental/test_service_request_producer.py -q
+```
+
+The caller-boundary tests exited `0` with 19 passed. They require the shown
+`PYTHONPATH`; the first invocation without it failed collection with exit `2`.
+
+```sh
+PYTHONPATH=finance-agent-core:fundamental-service/tests \
+uv run --python 3.12 --frozen --extra dev --project fundamental-service pytest \
+	scripts/tests/test_fundamental_preparation_boundary.py -q \
+	scripts/tests/test_health_client_boundary.py \
+	scripts/tests/test_segment_client_boundary.py \
+	scripts/tests/test_cash_client_boundary.py \
+	scripts/tests/test_check_isolated_storage.py
+```
+
+TypeScript, ESLint, Fundamental Service Ruff, changed-source mypy, formatting,
+architecture guard, generated contract comparison, and pre-commit passed with
+exit `0`.
+
+The backend source checks were:
+
+```sh
+uvx --from ruff==0.14.10 ruff format --check \
+	fundamental-service/src/fundamental_service/operating_projection.py \
+	fundamental-service/src/fundamental_service/enterprise_projection.py \
+	fundamental-service/src/fundamental_service/calculator.py \
+	fundamental-service/src/fundamental_service/verification.py \
+	fundamental-service/src/fundamental_service/valuation_preparation.py \
+	fundamental-service/tests/test_enterprise_research.py \
+	fundamental-service/tests/test_equity_bridge.py \
+	fundamental-service/tests/test_decimal_context.py
+uvx --from ruff==0.14.10 ruff check fundamental-service
+python scripts/architecture_guard.py
+uv run --project fundamental-service --with mypy==1.19.1 mypy \
+	--no-incremental --follow-imports=silent --ignore-missing-imports \
+	fundamental-service/src/fundamental_service/operating_projection.py \
+	fundamental-service/src/fundamental_service/enterprise_projection.py \
+	fundamental-service/src/fundamental_service/calculator.py \
+	fundamental-service/src/fundamental_service/verification.py \
+	fundamental-service/src/fundamental_service/valuation_preparation.py
+```
+
+Each command exited `0`. The contract command was
+`bash scripts/generate-contracts.sh`; it exited `0`, emitted matching
+Service/Core fiscal schemas, and regenerated OpenAPI and TypeScript contracts.
 The independent Service release verifier exited `0` with decision `pass`, 10
 engineering positive cases and 11 abstain/degraded cases. Those fixtures prove
 arithmetic and release-gate behavior only. They are not issuer product
@@ -121,6 +174,10 @@ source records are Apple FY2024 accession `0000320193-24-000123`, Tesla FY2023
 accession `0001628280-24-002390`, and Tesla FY2024 amended accession
 `0001104659-25-042659`. These are the release-gate fixture cases, not the
 installed Tesla FY2023 statement publication.
+
+The verifier command was
+`uv run --python 3.12 --frozen --extra dev --project fundamental-service python -m fundamental_service.verification_gate --cohort fundamental-service/tests/fixtures/verification/golden_cohort.json --report /tmp/issue500-verification-final-4.json`
+from the repository root. It exited `0`.
 
 ## Formal Service and workspace attempts
 
