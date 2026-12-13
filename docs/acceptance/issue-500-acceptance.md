@@ -259,7 +259,7 @@ sosodennis/value-investment-agent` exited `0` with 14 passing checks and that
 one workflow skip. This receipt is for the exact head above; the acceptance
 metadata commit that adds this record requires its own final-head CI.
 
-## Recovered formal Service and workspace acceptance
+## Initial Service and workspace attempt before source recovery
 
 The exact runtime tuple is retained in
 [issue-500-runtime.json](issue-500-runtime.json). It pins the worktree, branch,
@@ -339,21 +339,135 @@ source or explicit-assumption provenance for every consumer-required role.
 Then inspect the actual saved report in the connected workspace and run the
 partial/refusal controls. Do not treat the test fixtures as product acceptance.
 
+## Recovered Service and workspace outcome
+
+I restored the hash-verified Tesla source objects and the isolated #625
+database copy. The original #625 files remain untouched. The retained SEC
+filing is
+`/Users/denniswong/.codex/issue-evidence/625/cohort/metadata/tesla_fy2023-original.htm`,
+SHA-256 `44669c793cbd649e0f55fc3e395d5b5a2a2beaa162eb135f807470c12d86ce39`.
+The Tesla-only database dump hash is
+`fd7dad6c077d17ad7b320e68776bb246221e2729d79ec40269e288ed6f94f994`. Its
+content archive hash is
+`908a588253345aaf094c2b4dcb43bac3c7fa68ab384b52530202daa131fc731f`; all 131
+retained content hashes matched the archive manifest.
+
+The isolated Service installed one snapshot with 64 facts and one data
+release. The active annual release profile is
+`annual-statements:0d3630cc13f229a73eabb1fa9bedc5f8fd8e22fc1b83ad23b4f02e63d0e146a9`,
+manifest digest
+`d81cbdd6e2a3f91b33bde24d6e06aee84ca2f27d36617ca50d889aeb8656d3ff`,
+activation revision `1`, timestamp `2026-12-13T18:08:54.612044Z`. The annual
+read response at `/tmp/issue500-tesla-annual-read.json` has SHA-256
+`50a1e3bd9edbf28a963636883ae92741d70230cad6030187e6b9e857b8a2f7e8`.
+
+In workspace tab 3 at `http://127.0.0.1:18515/workspace`, I selected Tesla,
+Inc. FY2023 and read the Annual statement. The report showed CIK `0001318605`,
+TSLA, USD, cutoff `2024-03-01T00:00:00Z`, and statement quality `verified`.
+It also said valuation eligibility had not been evaluated. The annual tables
+contained 7 income rows, 11 balance-sheet rows, and 7 cash-flow rows. The UI
+describes these rows as a supported main-line-item subset, not a complete
+statement. The read artifact ID was
+`845d5084-53da-46f7-8e04-ad3aefc55a72`.
+
+The authenticated official `POST /v1/valuation/prepare` returned the frozen
+Tesla `fcff_dcf` role-level refusal. The exact response is saved at
+`/tmp/issue500-tesla-prepare-after-restore.json`, SHA-256
+`d712ed7ce203f17023ceac8ca75cb6a17751ed8a1a67f0b8c2f8c21d7f66a70a`. It used
+correlation `issue500-tesla-fy2023-restored-prepare-001`, snapshot
+`snapshot-2c3526d005743b715251256f9e5b8d40`, snapshot manifest digest
+`6c6b2f89828727c1efb224c5243f22184ae5c067ce29014cd261c1b7095adf68`, release
+digest
+`d81cbdd6e2a3f91b33bde24d6e06aee84ca2f27d36617ca50d889aeb8656d3ff`, and
+valuation timestamp `2024-03-01T00:00:00Z`.
+
+The Service returned model `fcff_dcf`, version `fcff_dcf-v2`, status
+`abstained`, quality `abstain`, issue `VALUATION_REQUIRED_FACTS_MISSING`,
+bridge status `partial`, and eligibility `not_evaluated`. Cash was the only
+present required role: USD 16,398,000,000 from accession
+`0001628280-24-002390`, period end `2023-12-31`, available at
+`2024-01-27T02:00:20Z`, source hash
+`44669c793cbd649e0f55fc3e395d5b5a2a2beaa162eb135f807470c12d86ce39`, selected
+with policy `pit-v1`. Ten other required capital roles were missing:
+non-operating assets, current and long-term interest-bearing debt, current and
+long-term operating leases, current and long-term finance leases, preferred
+claims, non-controlling interests, and common shares. Supporting roles for
+convertibles, other share classes, awards, award inventory, and the valuation
+date quote were missing. FCFF preparation also lacked capex, depreciation and
+amortization, contract assets, accrued operating liabilities, and deferred
+revenue. The result had no prepared input or calculation nodes. It reported no
+enterprise value, equity value, diluted-share count, or per-share value.
+
+The workspace first returned `IDENTITY_RESOLUTION_NOT_AUTHORIZED` for run
+`fc6e96a1-925d-424a-940f-543ef8dbb545`. The task-specific Service overlay now
+supplies the documented SEC User-Agent. Its
+`FUNDAMENTAL_SERVICE_INGESTION_ORGANIZATIONS` value contains only the local
+workspace organization ID `d368ca71-a748-4d49-954e-ba4222d4b8f5`. The Service
+uses this allowlist for both identity resolution and SEC ingestion. No
+`POST /v1/data/ingestions` request ran. Service readiness returned `ready` with
+`identity_resolution_configured=true`. Source acquisition, parsing, mapping
+qualification, and retained execution qualification closures did not change.
+
+The final C1 workspace run was `5387287d-e0a1-4907-a68d-837131c522b6`, thread
+`thread_e5ea6efd-3be9-441e-866c-bbda5e4fdaec`, report artifact
+`a1396e5f-b8fe-4a45-a174-b5cc1e841e63`. Core selected `reit_ffo` with no
+financial reports. `service_request_producer` raised
+`VALUATION_MODEL_UNAVAILABLE` before it sent a valuation request to the
+Fundamental Service. The report showed `Preparation digest: Unavailable` and
+no waterfall. This verifies the workspace's explicit caller-side model refusal
+and withholding behavior. It does not render the role-level Service response
+above. That is the remaining workspace integration blocker for the frozen
+`fcff_dcf` consumer.
+
+The SEC parser overlay was not used. The source `.env` still names taxonomy,
+EDGAR, XULE, and DQC assets under deleted `/private/tmp` paths. The current
+runtime did not parse or ingest a filing. It served the retained #625 source
+objects and resolved the issuer through SEC identity lookup. The exact
+identity, image, and port tuple is in [issue-500-runtime.json](issue-500-runtime.json).
+The final `scripts/acceptance_preflight.sh` attempt used
+`REQUIRE_EXACT_COMMIT=0 ACCEPTANCE_MANIFEST=docs/acceptance/issue-500-runtime.json`
+and exited `1` before health checks. The manifest validator requires
+`docker-compose.issue312-sec-ingestion.yml` when SEC identity is required. That
+overlay's taxonomy, EDGAR, XULE, and DQC paths are unavailable. No parser or
+ingestion result is claimed.
+
+The first unproven judgment remains whether an installed artifact binds an
+eligible valuation decision to the exact issuer, security, model version,
+snapshot, capital-role profile, valuation date, and calculation input digest.
+Tesla's #625 `correct_complete` outcome covers only its bounded statement row
+profile. Its publication remains inactive and eligibility remains
+`not_evaluated`. Resume positive acceptance only after the named product
+consumer selects `fcff_dcf` in the real workspace and the Service installs a
+digest-bound eligible result with provenance for every required capital role.
+Then inspect the same saved report in the workspace. The retained Apple FY2024
+case remains a #625 partial source control and was not installed for a Service
+valuation read. Test fixtures do not satisfy product acceptance.
+
 ## Runtime cleanup and delivery status
 
-Before cleanup, `scripts/docker/inspect_project_mounts.py` returned exit `0`
-for each project. The app inventory found six containers, two project-local
-named volumes, and no outside references. The Fundamental inventory found two
-containers, two named volumes, two read-only fixture binds, and no outside
-references. The PostgreSQL test project inventory found two containers and no
-persistent mounts.
+Before the final C1 cleanup, `python scripts/docker/inspect_project_mounts.py
+--project value-investment-agent-denniswong-500-app` exited `0` and reported 9
+containers, 2 named volumes, and no query errors. The Fundamental inventory
+command with project `value-investment-agent-denniswong-500-acceptance` exited
+`0` and reported 2 containers, 2 named volumes, 2 read-only bind mounts, and no
+query errors. The app inventory included three restarting optional services:
+`search-service`, `model-inference-fls`, and `model-inference-news`. The backend,
+frontend, LLM provider, PostgreSQL, Redis, and Fundamental Service health checks
+passed. The C1 workspace run completed.
 
-The exact app, Fundamental, and test PostgreSQL Compose `down` commands each
-exited `0`. All three projects now have no containers or networks. The four
-app/Service named volumes remain by design; no volume was deleted. Test
-PostgreSQL used no persistent volume. Local images and the shared BuildKit cache
-were left in place. The private runtime env file, temporary test Compose file,
-and mount inventories were removed. No other Compose project was changed.
+The app and Fundamental `docker compose down` commands exited `0`. They removed
+their containers and networks without the `--volumes` flag. Follow-up Docker
+queries returned no containers or networks for either project. `docker volume
+inspect` confirmed that all four app and Fundamental named volumes remain. The
+project images and shared BuildKit cache remain. No other Compose project was
+changed.
+
+The env file `/tmp/issue500-runtime-values.env` had mode `0600` and SHA-256
+`152ab5248ec18e263315cabcb49385ddf6ac6ac32f34def036d3d5c2065025cc` before
+cleanup. The private env file and the stale temporary runtime manifest were
+removed after the runtime evidence was recorded. The app, Fundamental, and test
+PostgreSQL projects from the earlier attempt were also cleaned up as recorded
+above. Their named volumes remain.
 
 The issue worktree remains attached to draft PR #668 for review. Keep the PR on
 `Refs #500`, leave issue #500 open, and do not claim the positive valuation or
