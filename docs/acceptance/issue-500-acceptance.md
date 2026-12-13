@@ -239,17 +239,28 @@ remain at `/tmp/issue500-service-full-final.log`. The affected revision,
 asset, Decimal, preparation, and scenario tests subsequently passed in focused
 owner runs.
 
-The independent reviewer must record the exact reviewed commit and diff after
-the implementation commit exists. The reviewer first examined the pre-fix diff
-at base `9da96b66f6d3ca0396b7ba6d64fa3ef89ef0ffb2` and reported the base-revenue
-lineage and material-supporting-role findings recorded above. Re-review of the
-final commit remains pending.
+Independent review completed on final code and documentation head
+`2ddbb2d6462b8c4af36b010ad02524d5182fcfdb`. Reviewer `/root/issue500_independent_review`
+read the committed diff and the exact source links. The review confirmed the
+base-revenue node-to-assumption-to-fact chain, the material supporting-role
+gate, and input-digest rebinding through manual and conditional revisions. No
+P1 or P2 findings remain. The reviewer ran no tests. The earlier pre-fix review
+was at base `9da96b66f6d3ca0396b7ba6d64fa3ef89ef0ffb2` and its findings were
+fixed before this review.
 
-`fundamental-service-contract-gate`, all other final-head CI, formal workspace
-inspection, and issue-owned Compose cleanup remain pending. The full Service
-suite also remains unverified after the Docker daemon stopped. Temporary probe
-scripts and the app env file were removed after recording the HTTP result. The
-Service Compose project could not be stopped or inspected because the Docker
-daemon was unavailable; no app containers were started. The issue branch and
-worktree stay available for the draft PR. Since no real eligible positive case
-passed, use `Refs #500` and leave the issue open.
+The final code head `2ddbb2d6462b8c4af36b010ad02524d5182fcfdb` passed GitHub CI
+run `49118690590` on PR #668. The `fundamental-service-contract-gate` completed
+with 7,270 passed, 872 skipped, and 6 warnings. Its caller boundary had 19
+passed. Service lint, changed-file formatting, and mypy passed. The release gate,
+frontend tests/build, backend lint/tests, contract codegen, PostgreSQL
+integration, and all other applicable jobs passed. The conditional
+`fundamental-release-gate` was skipped by workflow configuration. The `gh pr
+checks 668` command exited `0` with 14 passing checks and that one skip.
+
+CI run `49118690590` applies to code head `2ddbb2d6462b8c4af36b010ad02524d5182fcfdb`.
+A documentation-only commit is being added to record this receipt; the updated
+PR head requires a new final-head CI run. Formal workspace inspection remains
+unverified. Issue-owned Compose cleanup remains incomplete because Docker was
+unavailable. Temporary probe scripts and the app env file were removed. No app
+containers were started. Since no real eligible positive case passed, use
+`Refs #500` and leave the issue open.
