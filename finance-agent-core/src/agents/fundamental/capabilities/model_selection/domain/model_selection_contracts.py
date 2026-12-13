@@ -24,6 +24,7 @@ class ModelSpec:
     industry_keywords: tuple[str, ...]
     sic_ranges: tuple[tuple[int, int], ...]
     required_fields: tuple[SelectionField, ...]
+    requires_classification_match: bool = False
     requires_profitability: bool | None = None
     prefers_preprofit: bool = False
     prefers_high_growth: bool = False
@@ -47,6 +48,7 @@ class SelectionSignals:
 class ModelCandidate:
     model: ValuationModel
     score: float
+    eligible: bool
     reasons: tuple[str, ...]
     missing_fields: tuple[str, ...]
 

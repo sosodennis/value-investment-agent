@@ -47,6 +47,7 @@ def build_model_selection_reasoning(
     *,
     signals: SelectionSignals,
     ranked_candidates: tuple[ModelCandidate, ...],
+    excluded_candidates: tuple[ModelCandidate, ...] = (),
 ) -> str:
     reasons: list[str] = [
         f"Sector/Industry: {signals.sector or 'unknown'} / {signals.industry or 'unknown'}"
@@ -69,6 +70,11 @@ def build_model_selection_reasoning(
             f"- {candidate.model.value}: score {candidate.score:.2f} | "
             f"{', '.join(candidate.reasons)}{missing}"
         )
+
+    candidate_lines.extend(
+        f"- {candidate.model.value}: excluded | {', '.join(candidate.reasons)}"
+        for candidate in excluded_candidates
+    )
 
     return "\n".join(
         ["Model selection signals:"]
@@ -105,13 +111,25 @@ def select_valuation_model(
         )
 
     ranked_candidates = tuple(
-        sorted(candidates, key=lambda candidate: candidate.score, reverse=True)
+        sorted(
+            (candidate for candidate in candidates if candidate.eligible),
+            key=lambda candidate: candidate.score,
+            reverse=True,
+        )
+    )
+    if not ranked_candidates:
+        logger.error("model selection has no eligible candidate")
+        raise ValueError("no valuation model is eligible for the issuer signals")
+
+    excluded_candidates = tuple(
+        candidate for candidate in candidates if not candidate.eligible
     )
     top_candidate = ranked_candidates[0]
 
     reasoning = build_model_selection_reasoning(
         signals=signals,
         ranked_candidates=ranked_candidates,
+        excluded_candidates=excluded_candidates,
     )
 
     return ModelSelectionResult(
