@@ -5813,6 +5813,460 @@
         "title": "FundamentalBoundFactsV1",
         "type": "object"
       },
+      "FundamentalBridgeAssumptionV1": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "assumption_path": {
+            "minLength": 1,
+            "title": "Assumption Path",
+            "type": "string"
+          },
+          "expression": {
+            "minLength": 1,
+            "title": "Expression",
+            "type": "string"
+          },
+          "fact_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Fact Ids",
+            "type": "array"
+          },
+          "manual_author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manual Author"
+          },
+          "manual_modified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manual Modified At"
+          },
+          "manual_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manual Reason"
+          },
+          "method": {
+            "enum": [
+              "derived",
+              "approved_source",
+              "approved_policy",
+              "manual"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "policy_version": {
+            "minLength": 1,
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "source_refs": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Refs",
+            "type": "array"
+          },
+          "transform_id": {
+            "minLength": 1,
+            "title": "Transform Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assumption_path",
+          "method",
+          "transform_id",
+          "expression",
+          "policy_version",
+          "as_of"
+        ],
+        "title": "FundamentalBridgeAssumptionV1",
+        "type": "object"
+      },
+      "FundamentalBridgeDimensionV1": {
+        "additionalProperties": false,
+        "properties": {
+          "member": {
+            "minLength": 1,
+            "title": "Member",
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "member"
+        ],
+        "title": "FundamentalBridgeDimensionV1",
+        "type": "object"
+      },
+      "FundamentalBridgeSourceWitnessV1": {
+        "additionalProperties": false,
+        "properties": {
+          "accession_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accession Number"
+          },
+          "available_at": {
+            "format": "date-time",
+            "title": "Available At",
+            "type": "string"
+          },
+          "candidate_status": {
+            "default": "selected",
+            "enum": [
+              "selected",
+              "rejected",
+              "conflicting"
+            ],
+            "title": "Candidate Status",
+            "type": "string"
+          },
+          "captured_at": {
+            "format": "date-time",
+            "title": "Captured At",
+            "type": "string"
+          },
+          "concept": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concept"
+          },
+          "content_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Content Hash",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "dimensions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FundamentalBridgeDimensionV1"
+            },
+            "title": "Dimensions",
+            "type": "array"
+          },
+          "fact_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fact Id"
+          },
+          "filed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filed At"
+          },
+          "instant": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instant"
+          },
+          "issuer_id": {
+            "minLength": 1,
+            "title": "Issuer Id",
+            "type": "string"
+          },
+          "mapping_confidence": {
+            "anyOf": [
+              {
+                "enum": [
+                  "high",
+                  "medium",
+                  "low",
+                  "unresolved"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Confidence"
+          },
+          "mapping_decision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Decision Id"
+          },
+          "normalized_field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalized Field"
+          },
+          "parser_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parser Version"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "period_type": {
+            "enum": [
+              "instant",
+              "duration",
+              "observation",
+              "assumption"
+            ],
+            "title": "Period Type",
+            "type": "string"
+          },
+          "point_in_time_policy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Point In Time Policy"
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
+          },
+          "scale": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scale"
+          },
+          "security_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Security Id"
+          },
+          "selection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selection Reason"
+          },
+          "source_id": {
+            "minLength": 1,
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_kind": {
+            "enum": [
+              "filing",
+              "market",
+              "policy",
+              "manual"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "source_uri": {
+            "minLength": 1,
+            "title": "Source Uri",
+            "type": "string"
+          },
+          "source_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Version"
+          },
+          "taxonomy_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taxonomy Version"
+          },
+          "terms_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms Reference"
+          },
+          "unit": {
+            "minLength": 1,
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "pattern": "^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "source_kind",
+          "source_id",
+          "source_uri",
+          "content_hash",
+          "issuer_id",
+          "period_type",
+          "unit",
+          "available_at",
+          "captured_at"
+        ],
+        "title": "FundamentalBridgeSourceWitnessV1",
+        "type": "object"
+      },
       "FundamentalCalculationAssumptionsV1": {
         "additionalProperties": {
           "$ref": "#/components/schemas/JsonValue"
@@ -6545,6 +6999,324 @@
           "quality"
         ],
         "title": "FundamentalCanonicalFactV1",
+        "type": "object"
+      },
+      "FundamentalCapitalBridgeEvidenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "contract_version": {
+            "const": "equity-bridge.v1",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "currency": {
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency",
+            "type": "string"
+          },
+          "data_release_manifest_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Data Release Manifest Digest",
+            "type": "string"
+          },
+          "evidence_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Evidence Digest",
+            "type": "string"
+          },
+          "input_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Digest"
+          },
+          "issue_codes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Issue Codes",
+            "type": "array"
+          },
+          "issuer_id": {
+            "minLength": 1,
+            "title": "Issuer Id",
+            "type": "string"
+          },
+          "missing_evidence": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Evidence",
+            "type": "array"
+          },
+          "model_id": {
+            "enum": [
+              "fcff_dcf",
+              "transition_fcff_dcf"
+            ],
+            "title": "Model Id",
+            "type": "string"
+          },
+          "model_version": {
+            "minLength": 1,
+            "title": "Model Version",
+            "type": "string"
+          },
+          "preparation_profile_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Preparation Profile Digest",
+            "type": "string"
+          },
+          "preparation_profile_id": {
+            "minLength": 1,
+            "title": "Preparation Profile Id",
+            "type": "string"
+          },
+          "profile_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Profile Digest",
+            "type": "string"
+          },
+          "profile_id": {
+            "minLength": 1,
+            "title": "Profile Id",
+            "type": "string"
+          },
+          "required_roles": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Required Roles",
+            "type": "array"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/FundamentalCapitalBridgeRoleV1"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "security_id": {
+            "minLength": 1,
+            "title": "Security Id",
+            "type": "string"
+          },
+          "snapshot_id": {
+            "minLength": 1,
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "snapshot_manifest_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Snapshot Manifest Digest",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "complete",
+              "partial",
+              "missing",
+              "conflict",
+              "unsupported",
+              "refused"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "supporting_issue_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Supporting Issue Codes",
+            "type": "array"
+          },
+          "supporting_missing_evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Supporting Missing Evidence",
+            "type": "array"
+          },
+          "supporting_roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Supporting Roles",
+            "type": "array"
+          },
+          "supporting_status": {
+            "enum": [
+              "complete",
+              "partial",
+              "missing",
+              "conflict",
+              "unsupported",
+              "refused"
+            ],
+            "title": "Supporting Status",
+            "type": "string"
+          },
+          "valuation_eligibility": {
+            "enum": [
+              "eligible",
+              "not_evaluated",
+              "not_eligible"
+            ],
+            "title": "Valuation Eligibility",
+            "type": "string"
+          },
+          "valuation_timestamp": {
+            "format": "date-time",
+            "title": "Valuation Timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract_version",
+          "status",
+          "valuation_eligibility",
+          "issuer_id",
+          "security_id",
+          "currency",
+          "model_id",
+          "model_version",
+          "profile_id",
+          "profile_digest",
+          "preparation_profile_id",
+          "preparation_profile_digest",
+          "snapshot_id",
+          "snapshot_manifest_digest",
+          "data_release_manifest_digest",
+          "valuation_timestamp",
+          "required_roles",
+          "supporting_roles",
+          "roles",
+          "supporting_status",
+          "supporting_issue_codes",
+          "supporting_missing_evidence",
+          "evidence_digest"
+        ],
+        "title": "FundamentalCapitalBridgeEvidenceV1",
+        "type": "object"
+      },
+      "FundamentalCapitalBridgeRoleV1": {
+        "additionalProperties": false,
+        "properties": {
+          "assumption": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundamentalBridgeAssumptionV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "calculation_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calculation Path"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "fact_candidates": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FundamentalBridgeSourceWitnessV1"
+            },
+            "title": "Fact Candidates",
+            "type": "array"
+          },
+          "issue_codes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Issue Codes",
+            "type": "array"
+          },
+          "movement": {
+            "enum": [
+              "add",
+              "subtract",
+              "denominator",
+              "memo"
+            ],
+            "title": "Movement",
+            "type": "string"
+          },
+          "role": {
+            "minLength": 1,
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "present",
+              "not_applicable",
+              "missing",
+              "conflict",
+              "unsupported",
+              "refused"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "pattern": "^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "role",
+          "movement",
+          "status"
+        ],
+        "title": "FundamentalCapitalBridgeRoleV1",
         "type": "object"
       },
       "FundamentalConditionalQuantileBasisV1": {
@@ -8794,6 +9566,16 @@
             },
             "title": "Assumptions Evidence",
             "type": "array"
+          },
+          "capital_bridge_evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundamentalCapitalBridgeEvidenceV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "conditional_capital": {
             "anyOf": [

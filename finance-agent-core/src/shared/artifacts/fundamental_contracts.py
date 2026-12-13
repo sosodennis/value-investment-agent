@@ -229,6 +229,198 @@ class FundamentalHistoricalMetricsV1(BaseModel):
     )
 
 
+class FundamentalBridgeDimensionV1(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    name: str = Field(min_length=1)
+    member: str = Field(min_length=1)
+
+
+class FundamentalBridgeSourceWitnessV1(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_kind: Literal["filing", "market", "policy", "manual"]
+    source_id: str = Field(min_length=1)
+    source_uri: str = Field(min_length=1)
+    content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    fact_id: str | None = None
+    accession_number: str | None = None
+    concept: str | None = None
+    normalized_field: str | None = None
+    mapping_decision_id: str | None = None
+    mapping_confidence: Literal["high", "medium", "low", "unresolved"] | None = None
+    selection_reason: str | None = None
+    point_in_time_policy: str | None = None
+    issuer_id: str = Field(min_length=1)
+    security_id: str | None = None
+    period_type: Literal["instant", "duration", "observation", "assumption"]
+    period_start: date | None = None
+    period_end: date | None = None
+    instant: date | None = None
+    unit: str = Field(min_length=1)
+    currency: str | None = None
+    scale: int | None = None
+    dimensions: tuple[FundamentalBridgeDimensionV1, ...] = ()
+    available_at: datetime
+    captured_at: datetime
+    filed_at: datetime | None = None
+    parser_version: str | None = None
+    taxonomy_version: str | None = None
+    source_version: str | None = None
+    terms_reference: str | None = None
+    value: CanonicalDecimal | None = None
+    candidate_status: Literal["selected", "rejected", "conflicting"] = "selected"
+    rejection_reason: str | None = None
+
+    @model_validator(mode="after")
+    def source_timestamps_and_decisions(self) -> FundamentalBridgeSourceWitnessV1:
+        for name, value in (
+            ("available_at", self.available_at),
+            ("captured_at", self.captured_at),
+            ("filed_at", self.filed_at),
+        ):
+            if value is not None and (
+                value.tzinfo is None or value.utcoffset() is None
+            ):
+                raise ValueError(f"{name} must include a timezone")
+        if self.candidate_status == "rejected" and not self.rejection_reason:
+            raise ValueError("rejected bridge evidence requires a reason")
+        return self
+
+
+class FundamentalBridgeAssumptionV1(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    assumption_path: str = Field(min_length=1)
+    method: Literal["derived", "approved_source", "approved_policy", "manual"]
+    transform_id: str = Field(min_length=1)
+    expression: str = Field(min_length=1)
+    fact_ids: tuple[str, ...] = ()
+    source_refs: tuple[str, ...] = ()
+    policy_version: str = Field(min_length=1)
+    as_of: datetime
+    manual_author: str | None = None
+    manual_reason: str | None = None
+    manual_modified_at: datetime | None = None
+
+
+class FundamentalCapitalBridgeRoleV1(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    role: str = Field(min_length=1)
+    calculation_path: str | None = None
+    movement: Literal["add", "subtract", "denominator", "memo"]
+    status: Literal[
+        "present", "not_applicable", "missing", "conflict", "unsupported", "refused"
+    ]
+    value: CanonicalDecimal | None = None
+    unit: str | None = None
+    currency: str | None = None
+    fact_candidates: tuple[FundamentalBridgeSourceWitnessV1, ...] = ()
+    assumption: FundamentalBridgeAssumptionV1 | None = None
+    issue_codes: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def role_has_evidence(self) -> FundamentalCapitalBridgeRoleV1:
+        if self.status == "present" and self.value is None and self.movement != "memo":
+            raise ValueError("present numeric bridge roles require a value")
+        if self.status != "present" and self.value is not None:
+            raise ValueError("unavailable bridge roles cannot carry a value")
+        if (
+            self.status == "present"
+            and not self.fact_candidates
+            and self.assumption is None
+        ):
+            raise ValueError("present bridge roles require provenance")
+        if self.status == "not_applicable" and self.assumption is None:
+            raise ValueError(
+                "not-applicable bridge roles require explicit policy provenance"
+            )
+        return self
+
+
+def _bridge_status_for_roles(
+    roles: tuple[FundamentalCapitalBridgeRoleV1, ...], selected: tuple[str, ...]
+) -> Literal["complete", "partial", "missing", "conflict", "unsupported", "refused"]:
+    states = {row.status for row in roles if row.role in selected}
+    if not states:
+        return "complete"
+    if "conflict" in states:
+        return "conflict"
+    if "unsupported" in states:
+        return "unsupported"
+    if "refused" in states:
+        return "refused"
+    if states == {"missing"}:
+        return "missing"
+    if states <= {"present", "not_applicable"}:
+        return "complete"
+    return "partial"
+
+
+class FundamentalCapitalBridgeEvidenceV1(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    contract_version: Literal["equity-bridge.v1"]
+    status: Literal[
+        "complete", "partial", "missing", "conflict", "unsupported", "refused"
+    ]
+    valuation_eligibility: Literal["eligible", "not_evaluated", "not_eligible"]
+    issuer_id: str = Field(min_length=1)
+    security_id: str = Field(min_length=1)
+    currency: str = Field(min_length=3, max_length=3)
+    model_id: Literal["fcff_dcf", "transition_fcff_dcf"]
+    model_version: str = Field(min_length=1)
+    profile_id: str = Field(min_length=1)
+    profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    preparation_profile_id: str = Field(min_length=1)
+    preparation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    snapshot_id: str = Field(min_length=1)
+    snapshot_manifest_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    data_release_manifest_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    valuation_timestamp: datetime
+    required_roles: tuple[str, ...] = Field(min_length=1)
+    supporting_roles: tuple[str, ...]
+    roles: tuple[FundamentalCapitalBridgeRoleV1, ...]
+    supporting_status: Literal[
+        "complete", "partial", "missing", "conflict", "unsupported", "refused"
+    ]
+    supporting_issue_codes: tuple[str, ...]
+    supporting_missing_evidence: tuple[str, ...]
+    issue_codes: tuple[str, ...] = ()
+    missing_evidence: tuple[str, ...] = ()
+    evidence_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    input_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+
+    @model_validator(mode="after")
+    def identity_and_role_set(self) -> FundamentalCapitalBridgeEvidenceV1:
+        if (
+            self.valuation_timestamp.tzinfo is None
+            or self.valuation_timestamp.utcoffset() is None
+        ):
+            raise ValueError("valuation_timestamp must include a timezone")
+        role_ids = tuple(row.role for row in self.roles)
+        required = set(self.required_roles)
+        supporting = set(self.supporting_roles)
+        if (
+            len(set(role_ids)) != len(role_ids)
+            or len(required) != len(self.required_roles)
+            or len(supporting) != len(self.supporting_roles)
+            or required & supporting
+            or required | supporting != set(role_ids)
+        ):
+            raise ValueError(
+                "bridge role rows must partition required and supporting roles"
+            )
+        if self.status != _bridge_status_for_roles(self.roles, self.required_roles):
+            raise ValueError("bridge status must reflect required role evidence")
+        if self.supporting_status != _bridge_status_for_roles(
+            self.roles, self.supporting_roles
+        ):
+            raise ValueError("supporting status must reflect supporting role evidence")
+        return self
+
+
 class FundamentalValuationPreparationResultV1(BaseModel):
     """Narrow projection of the service-owned automatic preparation result.
 
@@ -253,6 +445,7 @@ class FundamentalValuationPreparationResultV1(BaseModel):
     missing_evidence: tuple[str, ...] = ()
     historical_metrics: FundamentalHistoricalMetricsV1
     assumptions_evidence: tuple[FundamentalAssumptionEvidenceV1, ...] = ()
+    capital_bridge_evidence: FundamentalCapitalBridgeEvidenceV1 | None = None
     input: dict[str, JsonValue] | None = None
     preparation_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     equity_dilution: dict[str, JsonValue] | None = Field(
@@ -274,6 +467,28 @@ class FundamentalValuationPreparationResultV1(BaseModel):
     ) -> FundamentalValuationPreparationResultV1:
         if (self.status == "prepared") != (self.input is not None):
             raise ValueError("prepared status must match the presence of input")
+        bridge = self.capital_bridge_evidence
+        if bridge is not None and self.input is not None:
+            input_digest = self.input.get("input_digest")
+            assumptions = self.input.get("assumptions")
+            trace = assumptions.get("trace") if isinstance(assumptions, dict) else None
+            source_refs = trace.get("source_refs") if isinstance(trace, dict) else None
+            if (
+                input_digest != bridge.input_digest
+                or not isinstance(source_refs, list | tuple)
+                or f"equity-bridge.v1:{bridge.evidence_digest}" not in source_refs
+            ):
+                raise ValueError(
+                    "capital bridge evidence is not bound to the prepared input"
+                )
+        if (
+            bridge is not None
+            and self.input is None
+            and bridge.input_digest is not None
+        ):
+            raise ValueError(
+                "blocked preparation cannot bind bridge evidence to an input"
+            )
         return self
 
 

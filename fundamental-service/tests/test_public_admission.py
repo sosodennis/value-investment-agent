@@ -381,10 +381,17 @@ def test_ordinary_preparation_pins_admission_before_formal_composer(
             result.preparation.input.model_version
             == baseline.preparation.input.model_version
         )
-        assert (
-            result.preparation.input.assumptions
-            == baseline.preparation.input.assumptions
+        assumptions = result.preparation.input.assumptions
+        baseline_assumptions = baseline.preparation.input.assumptions.model_copy(
+            update={
+                "trace": baseline.preparation.input.assumptions.trace.model_copy(
+                    update={"source_refs": assumptions.trace.source_refs}
+                )
+            }
         )
+        assert assumptions == baseline_assumptions
+        assert len(assumptions.trace.source_refs) == 1
+        assert assumptions.trace.source_refs[0].startswith("equity-bridge.v1:")
         from fundamental_service.contracts import (
             QualityStatus,
         )

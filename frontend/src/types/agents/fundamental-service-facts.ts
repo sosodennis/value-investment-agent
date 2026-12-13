@@ -71,8 +71,166 @@ const parseFundamentalHistoricalMetrics = object<Contracts['FundamentalHistorica
     working_capital_inputs: optional(array(dictionary(json))),
 });
 
-const parseFundamentalValuationPreparationResult = object<Contracts['FundamentalValuationPreparationResultV1']>({
+const parseFundamentalBridgeDimension = object<Contracts['FundamentalBridgeDimensionV1']>({
+    member: nonEmpty,
+    name: nonEmpty,
+});
+
+const parseFundamentalBridgeSourceWitnessFields = object<Contracts['FundamentalBridgeSourceWitnessV1']>({
+    accession_number: optional(union(text, nullValue)),
+    available_at: timestamp,
+    candidate_status: literal('selected', 'rejected', 'conflicting'),
+    captured_at: timestamp,
+    concept: optional(union(text, nullValue)),
+    content_hash: digest,
+    currency: optional(union(text, nullValue)),
+    dimensions: array(parseFundamentalBridgeDimension),
+    fact_id: optional(union(text, nullValue)),
+    filed_at: optional(union(timestamp, nullValue)),
+    instant: optional(union(nullValue, date)),
+    issuer_id: nonEmpty,
+    mapping_confidence: optional(union(literal('high', 'medium', 'low', 'unresolved'), nullValue)),
+    mapping_decision_id: optional(union(text, nullValue)),
+    normalized_field: optional(union(text, nullValue)),
+    parser_version: optional(union(text, nullValue)),
+    period_end: optional(union(nullValue, date)),
+    period_start: optional(union(nullValue, date)),
+    period_type: literal('instant', 'duration', 'observation', 'assumption'),
+    point_in_time_policy: optional(union(text, nullValue)),
+    rejection_reason: optional(union(text, nullValue)),
+    scale: optional(union(integer, nullValue)),
+    security_id: optional(union(text, nullValue)),
+    selection_reason: optional(union(text, nullValue)),
+    source_id: nonEmpty,
+    source_kind: literal('filing', 'market', 'policy', 'manual'),
+    source_uri: nonEmpty,
+    source_version: optional(union(text, nullValue)),
+    taxonomy_version: optional(union(text, nullValue)),
+    terms_reference: optional(union(text, nullValue)),
+    unit: nonEmpty,
+    value: optional(union(decimal, nullValue)),
+});
+const parseFundamentalBridgeSourceWitness: Parser<Contracts['FundamentalBridgeSourceWitnessV1']> = (value, context) => {
+    const witness = parseFundamentalBridgeSourceWitnessFields(value, context);
+    if (witness.candidate_status === 'rejected' && !witness.rejection_reason) {
+        throw new TypeError(`${context}.rejection_reason is required for a rejected candidate.`);
+    }
+    return witness;
+};
+
+const parseFundamentalBridgeAssumptionFields = object<Contracts['FundamentalBridgeAssumptionV1']>({
+    as_of: timestamp,
+    assumption_path: nonEmpty,
+    expression: nonEmpty,
+    fact_ids: array(text),
+    manual_author: optional(union(text, nullValue)),
+    manual_modified_at: optional(union(timestamp, nullValue)),
+    manual_reason: optional(union(text, nullValue)),
+    method: literal('derived', 'approved_source', 'approved_policy', 'manual'),
+    policy_version: nonEmpty,
+    source_refs: array(text),
+    transform_id: nonEmpty,
+});
+const parseFundamentalBridgeAssumption: Parser<Contracts['FundamentalBridgeAssumptionV1']> = (value, context) => {
+    const assumption = parseFundamentalBridgeAssumptionFields(value, context);
+    if (assumption.method === 'manual'
+        && (!assumption.manual_author || !assumption.manual_reason || assumption.manual_modified_at == null)) {
+        throw new TypeError(`${context} manual provenance requires an author, reason, and modification time.`);
+    }
+    if (assumption.method !== 'manual'
+        && (assumption.manual_author != null || assumption.manual_reason != null || assumption.manual_modified_at != null)) {
+        throw new TypeError(`${context} automatic provenance cannot include manual fields.`);
+    }
+    return assumption;
+};
+
+const parseFundamentalCapitalBridgeRoleFields = object<Contracts['FundamentalCapitalBridgeRoleV1']>({
+    assumption: optional(union(parseFundamentalBridgeAssumption, nullValue)),
+    calculation_path: optional(union(text, nullValue)),
+    currency: optional(union(text, nullValue)),
+    fact_candidates: array(parseFundamentalBridgeSourceWitness),
+    issue_codes: array(text),
+    movement: literal('add', 'subtract', 'denominator', 'memo'),
+    role: nonEmpty,
+    status: literal('present', 'not_applicable', 'missing', 'conflict', 'unsupported', 'refused'),
+    unit: optional(union(text, nullValue)),
+    value: optional(union(decimal, nullValue)),
+});
+const parseFundamentalCapitalBridgeRole: Parser<Contracts['FundamentalCapitalBridgeRoleV1']> = (value, context) => {
+    const role = parseFundamentalCapitalBridgeRoleFields(value, context);
+    if (role.status === 'present' && role.value == null && role.movement !== 'memo') {
+        throw new TypeError(`${context}.value is required for a present numeric role.`);
+    }
+    if (role.status !== 'present' && role.value != null) {
+        throw new TypeError(`${context}.value must be absent for an unavailable role.`);
+    }
+    if (role.status === 'present' && role.fact_candidates.length === 0 && role.assumption == null) {
+        throw new TypeError(`${context} present roles require source or assumption provenance.`);
+    }
+    if (role.status === 'not_applicable' && role.assumption == null) {
+        throw new TypeError(`${context} not-applicable roles require policy provenance.`);
+    }
+    return role;
+};
+
+const parseFundamentalCapitalBridgeEvidenceFields = object<Contracts['FundamentalCapitalBridgeEvidenceV1']>({
+    contract_version: literal('equity-bridge.v1'),
+    currency: text,
+    data_release_manifest_digest: digest,
+    evidence_digest: digest,
+    input_digest: optional(union(digest, nullValue)),
+    issue_codes: array(text),
+    issuer_id: nonEmpty,
+    missing_evidence: array(text),
+    model_id: literal('fcff_dcf', 'transition_fcff_dcf'),
+    model_version: nonEmpty,
+    preparation_profile_digest: digest,
+    preparation_profile_id: nonEmpty,
+    profile_digest: digest,
+    profile_id: nonEmpty,
+    required_roles: array(nonEmpty),
+    roles: array(parseFundamentalCapitalBridgeRole),
+    security_id: nonEmpty,
+    snapshot_id: nonEmpty,
+    snapshot_manifest_digest: digest,
+    status: literal('complete', 'partial', 'missing', 'conflict', 'unsupported', 'refused'),
+    supporting_issue_codes: array(text),
+    supporting_missing_evidence: array(text),
+    supporting_roles: array(nonEmpty),
+    supporting_status: literal('complete', 'partial', 'missing', 'conflict', 'unsupported', 'refused'),
+    valuation_eligibility: literal('eligible', 'not_evaluated', 'not_eligible'),
+    valuation_timestamp: timestamp,
+});
+
+const parseFundamentalCapitalBridgeEvidence: Parser<Contracts['FundamentalCapitalBridgeEvidenceV1']> = (value, context) => {
+    const evidence = parseFundamentalCapitalBridgeEvidenceFields(value, context);
+    const required = new Set(evidence.required_roles);
+    const supporting = new Set(evidence.supporting_roles);
+    const roles = new Set(evidence.roles.map((role) => role.role));
+    if (required.size !== evidence.required_roles.length || supporting.size !== evidence.supporting_roles.length
+        || roles.size !== evidence.roles.length || [...required].some((role) => supporting.has(role))
+        || roles.size !== required.size + supporting.size
+        || [...required, ...supporting].some((role) => !roles.has(role))) {
+        throw new TypeError(`${context} roles must partition the required and supporting role sets.`);
+    }
+    const statusFor = (selected: Set<string>) => {
+        const states = new Set(evidence.roles.filter((role) => selected.has(role.role)).map((role) => role.status));
+        return states.has('conflict') ? 'conflict'
+            : states.has('unsupported') ? 'unsupported'
+                : states.has('refused') ? 'refused'
+                    : states.size === 1 && states.has('missing') ? 'missing'
+                        : [...states].every((status) => status === 'present' || status === 'not_applicable') ? 'complete'
+                            : 'partial';
+    };
+    if (evidence.status !== statusFor(required)) throw new TypeError(`${context}.status does not match its required role evidence.`);
+    if (evidence.supporting_status !== statusFor(supporting)) throw new TypeError(`${context}.supporting_status does not match its supporting role evidence.`);
+    return evidence;
+};
+const nullable = <T>(parse: Parser<T>): Parser<T | null> => (value, context) => value === null ? null : parse(value, context);
+
+const parseFundamentalValuationPreparationResultFields = object<Contracts['FundamentalValuationPreparationResultV1']>({
     assumptions_evidence: array(parseFundamentalAssumptionEvidence),
+    capital_bridge_evidence: optional(nullable(parseFundamentalCapitalBridgeEvidence)),
     conditional_capital: optional(union(dictionary(json), nullValue)),
     conditional_operating: optional(union(dictionary(json), nullValue)),
     conditional_quote: optional(union(dictionary(json), nullValue)),
@@ -92,6 +250,26 @@ const parseFundamentalValuationPreparationResult = object<Contracts['Fundamental
     quality_status: literal("verified", "provisional", "degraded", "unsupported", "abstain", "error"),
     status: literal("prepared", "requires_input", "abstained", "unsupported"),
 });
+
+const parseFundamentalValuationPreparationResult: Parser<Contracts['FundamentalValuationPreparationResultV1']> = (value, context) => {
+    const preparation = parseFundamentalValuationPreparationResultFields(value, context);
+    const bridge = preparation.capital_bridge_evidence;
+    if (bridge) {
+        const input = preparation.input;
+        if (input == null) {
+            if (bridge.input_digest != null) throw new TypeError(`${context}.capital_bridge_evidence.input_digest requires a prepared input.`);
+        } else {
+            const assumptions = input.assumptions;
+            const trace = isRecord(assumptions) && !Array.isArray(assumptions) ? assumptions.trace : undefined;
+            const sourceRefs = isRecord(trace) && !Array.isArray(trace) ? trace.source_refs : undefined;
+            if (input.input_digest !== bridge.input_digest || !Array.isArray(sourceRefs)
+                || !sourceRefs.includes(`equity-bridge.v1:${bridge.evidence_digest}`)) {
+                throw new TypeError(`${context}.capital_bridge_evidence is not bound to its prepared input.`);
+            }
+        }
+    }
+    return preparation;
+};
 
 const parseFundamentalDimension = object<Contracts['FundamentalDimensionV1']>({
     member: nonEmpty,

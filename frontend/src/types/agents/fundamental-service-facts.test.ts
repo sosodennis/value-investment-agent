@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseFundamentalAutomaticPreparation, parseFundamentalServiceArtifact } from './fundamental-service-facts';
-import { boundFacts, calculation, canonicalFact, factsOnlyReport, preparation, preparationOutcome, rootDigest, rootHash, sourceHash, timestamp, uncertaintyReport, valuationReport } from '@/features/workspace/outputs/fundamental-analysis/fundamental-report.test-fixtures';
+import { boundFacts, calculation, canonicalFact, capitalBridge, factsOnlyReport, preparation, preparationOutcome, rootDigest, rootHash, sourceHash, timestamp, uncertaintyReport, valuationReport } from '@/features/workspace/outputs/fundamental-analysis/fundamental-report.test-fixtures';
 
 describe('Fundamental artifact boundary', () => {
     it('retains the complete MC result, distinct root/base scopes and exact preparation', () => {
@@ -24,6 +24,27 @@ describe('Fundamental artifact boundary', () => {
         delete source.historical_metrics.working_capital_inputs;
         expect(parseFundamentalAutomaticPreparation(source)).toEqual(source);
         expect(parseFundamentalAutomaticPreparation(source).historical_metrics).not.toHaveProperty('working_capital_inputs');
+    });
+    it('accepts source-bound capital roles and checks their preparation input binding', () => {
+        const source = preparation();
+        const parsed = parseFundamentalAutomaticPreparation(source);
+        expect(parsed.capital_bridge_evidence).toEqual(source.capital_bridge_evidence);
+        expect(parsed.capital_bridge_evidence?.roles[0]?.fact_candidates[0]).toMatchObject({
+            accession_number: 'accession-1', source_id: 'accession-1', content_hash: sourceHash,
+            period_type: 'instant', unit: 'USD', currency: 'USD', available_at: timestamp,
+        });
+        expect(parsed.capital_bridge_evidence?.roles[0]?.assumption).toMatchObject({
+            assumption_path: 'assumptions.capital_bridge.cash', transform_id: 'cash-selection-v1',
+            method: 'derived', policy_version: 'policy-v1',
+        });
+        expect(() => parseFundamentalAutomaticPreparation({
+            ...source,
+            input: { ...source.input, input_digest: rootDigest },
+        })).toThrow(/not bound to its prepared input/);
+        expect(() => parseFundamentalAutomaticPreparation({
+            ...source,
+            capital_bridge_evidence: capitalBridge({ required_roles: ['cash_and_equivalents', 'common_shares_outstanding'] }),
+        })).toThrow(/roles must partition/);
     });
     it.each(['0', '-0.25', '1e400', '123456789012345678901234567890.123456789'])('preserves canonical Decimal %s without numeric coercion', (value) => {
         const source = valuationReport({ service_result: calculation({ intrinsic_value: value, per_share_value: value }) });

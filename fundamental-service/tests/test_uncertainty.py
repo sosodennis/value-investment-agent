@@ -104,7 +104,7 @@ def test_joint_capital_scenarios_match_the_existing_calculator_and_replay():
         expected = calculate(type(request).model_validate(payload).with_digest())
         assert actual.result_hash == expected.result_hash
         assert actual.per_share_value == expected.per_share_value
-        assert actual.nodes[:-2] == first.base.nodes[:-2]
+        assert actual.nodes[:-3] == first.base.nodes[:-3]
     assert (
         first.sensitivity[prefix + "preferred_stock"][0]
         > first.sensitivity[prefix + "preferred_stock"][1]

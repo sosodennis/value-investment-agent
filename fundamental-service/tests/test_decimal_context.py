@@ -77,7 +77,7 @@ def test_calculation_preserves_released_bytes_and_caller_context(caller_context)
     with localcontext(Context(prec=50, rounding=ROUND_HALF_EVEN)):
         expected = calculate(request)
     assert expected.result_hash == (
-        "6eeb91bfa3f8c98569cf5d8c1a2fa1045af0b66c42dcfa23fb490bb905954012"
+        "70773b82ca327303d88ec04814565afc585f3011fc23a124ba98c3cbfb4b9a96"
     )
     with localcontext(caller_context) as context:
         before = _state(context)
