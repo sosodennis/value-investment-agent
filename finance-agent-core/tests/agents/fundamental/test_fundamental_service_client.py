@@ -762,7 +762,27 @@ def test_release_selector_environment_requires_a_complete_valid_tuple(
     monkeypatch.setenv("FUNDAMENTAL_SOURCE_SELECTION_POLICY", "pit-v1")
     selector = load_fundamental_release_selector()
     assert selector.profile_id == "configured-release-v1"
+
+    namespaced_profile = "annual-statements:" + "a" * 64
+    monkeypatch.setenv("FUNDAMENTAL_DATA_RELEASE_PROFILE_ID", namespaced_profile)
+    selector = load_fundamental_release_selector()
+    assert selector.profile_id == namespaced_profile
+
     monkeypatch.setenv("FUNDAMENTAL_DATA_RELEASE_PROFILE_ID", "../another-profile")
+    with pytest.raises(ValidationError):
+        load_fundamental_release_selector()
+
+    monkeypatch.setenv(
+        "FUNDAMENTAL_DATA_RELEASE_PROFILE_ID",
+        "annual-statements:first:second",
+    )
+    with pytest.raises(ValidationError):
+        load_fundamental_release_selector()
+
+    monkeypatch.setenv(
+        "FUNDAMENTAL_DATA_RELEASE_PROFILE_ID",
+        "a" * 64 + ":" + "b" * 64,
+    )
     with pytest.raises(ValidationError):
         load_fundamental_release_selector()
 
