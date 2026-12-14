@@ -3,7 +3,10 @@ from decimal import Decimal, localcontext
 
 from test_valuation_preparation import _facts, _market_policy, _prepare
 from fundamental_service.calculator import calculate
-from fundamental_service.contracts import UncertaintyV1
+from fundamental_service.contracts import QualityStatus, UncertaintyV1
+from fundamental_service.policies import initial_model_specs
+from fundamental_service.serialization import sha256_digest
+from fundamental_service.valuation_preparation import assess_prepared_valuation
 from fundamental_service.verification import compare_artifact, independent_calculate
 
 
@@ -73,6 +76,100 @@ def test_profile_role_evidence_binds_to_input_without_claiming_eligibility():
     )
     assert operating_lease.movement == "memo"
     assert operating_lease.assumption.transform_id == "lease-treatment-v1"
+
+
+def test_formal_eligibility_rejects_provisional_history_and_binds_the_assessment():
+    preparation = _prepare(_facts(), market_policy=_market_policy())
+    model = initial_model_specs()[0].model_copy(
+        update={"profile_id": preparation.input.valuation_context.coverage_profile}
+    )
+    assessed = assess_prepared_valuation(preparation, model=model, facts=_facts())
+    bridge = assessed.capital_bridge_evidence
+    assert bridge.valuation_eligibility == "not_eligible"
+    assert bridge.eligibility_report.issue_codes == ("INSUFFICIENT_QUALITY",)
+    assert bridge.model_spec_digest == sha256_digest(model)
+    assert assessed.quality_status is QualityStatus.PROVISIONAL
+    assert "HISTORY_THRESHOLD_UNVALIDATED" in assessed.issue_codes
+    assert bridge.input_digest == assessed.input.input_digest
+    assert assessed.input.input_digest != preparation.input.input_digest
+    assert bridge.is_bound_to_input(
+        assessed.input.input_digest, assessed.input.assumptions.trace.source_refs
+    )
+    assert (
+        f"equity-bridge.v1:{preparation.capital_bridge_evidence.evidence_digest}"
+        not in assessed.input.assumptions.trace.source_refs
+    )
+
+
+def test_formal_eligibility_preserves_an_unreleased_model_refusal():
+    preparation = _prepare(_facts(), market_policy=_market_policy())
+    assessed = assess_prepared_valuation(
+        preparation,
+        model=initial_model_specs()[0],
+        facts=_facts(),
+        release_issue_codes=("MODEL_RELEASE_EVIDENCE_MISSING",),
+    )
+    report = assessed.capital_bridge_evidence.eligibility_report
+    assert report.status is QualityStatus.UNSUPPORTED
+    assert report.issue_codes == ("MODEL_RELEASE_EVIDENCE_MISSING",)
+    assert assessed.capital_bridge_evidence.valuation_eligibility == "not_eligible"
+
+
+def test_missing_inputs_cannot_receive_a_model_eligibility_assessment():
+    preparation = _prepare((), market_policy=_market_policy())
+    assert (
+        assess_prepared_valuation(preparation, model=initial_model_specs()[0], facts=())
+        is preparation
+    )
+    assert preparation.capital_bridge_evidence.eligibility_report is None
+
+
+def test_a_permissive_model_cannot_promote_provisional_input_to_eligible():
+    preparation = _prepare(_facts(), market_policy=_market_policy())
+    model = initial_model_specs()[0].model_copy(
+        update={
+            "profile_id": preparation.input.valuation_context.coverage_profile,
+            "minimum_quality": (QualityStatus.PROVISIONAL,),
+        }
+    )
+    assessed = assess_prepared_valuation(preparation, model=model, facts=_facts())
+    bridge = assessed.capital_bridge_evidence
+    assert bridge.valuation_eligibility == "not_eligible"
+    assert bridge.eligibility_report.issue_codes == ("QUALITY_NOT_VERIFIED",)
+    assert assessed.quality_status is QualityStatus.PROVISIONAL
+    assert assessed.input.quality.status is QualityStatus.PROVISIONAL
+    assert bridge.model_spec_digest == sha256_digest(model)
+    assert bridge.input_digest == assessed.input.input_digest
+
+
+def test_eligibility_binds_an_explicit_verified_unit_control():
+    preparation = _prepare(_facts(), market_policy=_market_policy())
+    value = preparation.input.model_copy(
+        update={
+            "quality": preparation.input.quality.model_copy(
+                update={"status": QualityStatus.VERIFIED, "issue_codes": ()}
+            ),
+            "input_digest": None,
+        }
+    ).with_digest()
+    preparation = preparation.model_copy(
+        update={
+            "input": value,
+            "quality_status": QualityStatus.VERIFIED,
+            "issue_codes": (),
+        }
+    )
+    model = initial_model_specs()[0].model_copy(
+        update={"profile_id": value.valuation_context.coverage_profile}
+    )
+    assessed = assess_prepared_valuation(preparation, model=model, facts=_facts())
+    bridge = assessed.capital_bridge_evidence
+    assert bridge.valuation_eligibility == "eligible"
+    assert bridge.eligibility_report.selected_model == model.model_id
+    assert bridge.input_digest == assessed.input.input_digest
+    assert bridge.is_bound_to_input(
+        assessed.input.input_digest, assessed.input.assumptions.trace.source_refs
+    )
 
 
 def test_base_revenue_calculation_node_links_its_exact_source_assumption():

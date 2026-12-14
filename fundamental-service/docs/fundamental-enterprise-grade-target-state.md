@@ -1663,9 +1663,15 @@ It withholds the full waterfall and the per-share summary. Statement quality
 or completeness, equal amounts, and engineering fixtures do not grant
 valuation eligibility.
 
-The current calculation artifact does not expose a digest-bound valuation
-eligibility report. Until the eligibility owner supplies that result, the
-bridge reports `not_evaluated` and the report stays partial or refused. A
+The application evaluates a prepared input through the installed model's
+`evaluate_eligibility` policy. The bridge retains the complete report, eligibility
+policy identity and model-specification digest. Its evidence digest binds those
+records into the input trace before computing the final input digest. Missing
+inputs remain `not_evaluated`. A rejected assessment is `not_eligible` and keeps
+its missing fields, forbidden conditions and issue codes. A permissive model
+quality floor cannot promote provisional input into a verified per-share result.
+The unvalidated history threshold remains null and its quality remains provisional.
+A
 positive product case requires an installed Service result for one issuer,
 security, model, snapshot, period and cutoff, with every profile role and an
 eligible decision bound to the same input digest. The #625 Tesla FY2023

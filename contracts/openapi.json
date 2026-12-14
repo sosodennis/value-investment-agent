@@ -5934,6 +5934,83 @@
         "title": "FundamentalBridgeDimensionV1",
         "type": "object"
       },
+      "FundamentalBridgeEligibilityReportV1": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "contract_version": {
+            "const": "fundamental.v1",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "forbidden_conditions": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Forbidden Conditions",
+            "type": "array"
+          },
+          "issue_codes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Issue Codes",
+            "type": "array"
+          },
+          "missing_fields": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Fields",
+            "type": "array"
+          },
+          "rationale": {
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "selected_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Model"
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "provisional",
+              "degraded",
+              "unsupported",
+              "abstain",
+              "error"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract_version",
+          "status",
+          "rationale"
+        ],
+        "title": "FundamentalBridgeEligibilityReportV1",
+        "type": "object"
+      },
       "FundamentalBridgeSourceWitnessV1": {
         "additionalProperties": false,
         "properties": {
@@ -7020,6 +7097,27 @@
             "title": "Data Release Manifest Digest",
             "type": "string"
           },
+          "eligibility_policy_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eligibility Policy Id"
+          },
+          "eligibility_report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundamentalBridgeEligibilityReportV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "evidence_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Evidence Digest",
@@ -7065,6 +7163,18 @@
             ],
             "title": "Model Id",
             "type": "string"
+          },
+          "model_spec_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Spec Digest"
           },
           "model_version": {
             "minLength": 1,

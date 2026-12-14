@@ -90,6 +90,9 @@ export interface EvidenceSelection {
     securityId?: string;
     currency?: string;
     valuationEligibility?: string;
+    eligibilityPolicyId?: string;
+    eligibilityRationale?: string;
+    modelSpecDigest?: string;
     bridgeEvidenceDigest?: string;
     profileId?: string;
     profileDigest?: string;
@@ -363,6 +366,9 @@ function EvidenceDetail({ item, items, onSelect }: { item: EvidenceSelection; it
                     <EvidenceField label="Security" value={item.securityId} />
                     <EvidenceField label="Currency" value={item.currency} />
                     <EvidenceField label="Valuation eligibility" value={item.valuationEligibility} />
+                    <EvidenceField label="Eligibility policy" value={item.eligibilityPolicyId} />
+                    <EvidenceField label="Eligibility reason" value={item.eligibilityRationale} />
+                    <EvidenceField label="Model specification digest" value={item.modelSpecDigest} />
                     <EvidenceField label="Bridge evidence digest" value={item.bridgeEvidenceDigest} />
                     <EvidenceField label="Requirements profile" value={item.profileId} />
                     <EvidenceField label="Requirements profile digest" value={item.profileDigest} />

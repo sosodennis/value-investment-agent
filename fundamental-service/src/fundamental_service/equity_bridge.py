@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from pydantic import Field, model_validator
 
-from .contracts import StrictModel
+from .contracts import EligibilityReportV1, QualityStatus, StrictModel
 from .serialization import sha256_digest
 
 
@@ -189,6 +189,15 @@ class CapitalBridgeEvidenceV1(StrictModel):
     valuation_eligibility: Literal["eligible", "not_evaluated", "not_eligible"] = (
         "not_evaluated"
     )
+    eligibility_report: EligibilityReportV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    eligibility_policy_id: str | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    model_spec_digest: str | None = Field(
+        default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda value: value is None
+    )
     issuer_id: str = Field(min_length=1)
     security_id: str = Field(min_length=1)
     currency: str = Field(pattern=r"^[A-Z]{3}$")
@@ -244,6 +253,39 @@ class CapitalBridgeEvidenceV1(StrictModel):
             self.supporting_roles, self.roles
         ):
             raise ValueError("supporting status must reflect supporting role evidence")
+        if self.valuation_eligibility == "not_evaluated":
+            if any(
+                (
+                    self.eligibility_report,
+                    self.eligibility_policy_id,
+                    self.model_spec_digest,
+                )
+            ):
+                raise ValueError("unevaluated eligibility cannot carry an assessment")
+        else:
+            if not all(
+                (
+                    self.eligibility_report,
+                    self.eligibility_policy_id,
+                    self.model_spec_digest,
+                )
+            ):
+                raise ValueError(
+                    "evaluated eligibility requires its model and policy evidence"
+                )
+            assert self.eligibility_report is not None
+            eligible = (
+                self.eligibility_report.status is QualityStatus.VERIFIED
+                and self.eligibility_report.selected_model == self.model_id
+            )
+            if (self.valuation_eligibility == "eligible") != eligible:
+                raise ValueError("eligibility must match its formal assessment")
+            if eligible and (
+                self.status != "complete" or self.supporting_status != "complete"
+            ):
+                raise ValueError(
+                    "eligible valuation requires complete capital evidence"
+                )
         return self
 
     @staticmethod

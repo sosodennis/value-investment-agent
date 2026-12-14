@@ -451,6 +451,19 @@ def _bridge_status_for_roles(
     return "partial"
 
 
+class FundamentalBridgeEligibilityReportV1(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    contract_version: Literal["fundamental.v1"]
+    status: FundamentalQualityStatus
+    selected_model: str | None = None
+    candidates: tuple[str, ...] = ()
+    missing_fields: tuple[str, ...] = ()
+    forbidden_conditions: tuple[str, ...] = ()
+    issue_codes: tuple[str, ...] = ()
+    rationale: str = Field(min_length=1)
+
+
 class FundamentalCapitalBridgeEvidenceV1(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -459,6 +472,15 @@ class FundamentalCapitalBridgeEvidenceV1(BaseModel):
         "complete", "partial", "missing", "conflict", "unsupported", "refused"
     ]
     valuation_eligibility: Literal["eligible", "not_evaluated", "not_eligible"]
+    eligibility_report: FundamentalBridgeEligibilityReportV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    eligibility_policy_id: str | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    model_spec_digest: str | None = Field(
+        default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda value: value is None
+    )
     issuer_id: str = Field(min_length=1)
     security_id: str = Field(min_length=1)
     currency: str = Field(min_length=3, max_length=3)
@@ -511,6 +533,29 @@ class FundamentalCapitalBridgeEvidenceV1(BaseModel):
             self.roles, self.supporting_roles
         ):
             raise ValueError("supporting status must reflect supporting role evidence")
+        if self.valuation_eligibility == "not_evaluated":
+            if any(
+                (
+                    self.eligibility_report,
+                    self.eligibility_policy_id,
+                    self.model_spec_digest,
+                )
+            ):
+                raise ValueError("unevaluated eligibility cannot carry an assessment")
+        else:
+            report = self.eligibility_report
+            if (
+                report is None
+                or not self.eligibility_policy_id
+                or not self.model_spec_digest
+            ):
+                raise ValueError(
+                    "evaluated eligibility requires model and policy evidence"
+                )
+            if (self.valuation_eligibility == "eligible") != (
+                report.status == "verified" and report.selected_model == self.model_id
+            ):
+                raise ValueError("eligibility must match its formal assessment")
         return self
 
 

@@ -114,8 +114,19 @@ export function calculation(overrides: Partial<Contracts['FundamentalCalculation
     return result;
 }
 export function capitalBridge(overrides: Partial<Contracts['FundamentalCapitalBridgeEvidenceV1']> = {}): Contracts['FundamentalCapitalBridgeEvidenceV1'] {
+    const eligibility = overrides.valuation_eligibility ?? 'eligible';
     return {
         contract_version: 'equity-bridge.v1', status: 'complete', valuation_eligibility: 'eligible',
+        ...(eligibility === 'not_evaluated' ? {} : {
+            eligibility_report: {
+                contract_version: 'fundamental.v1', status: eligibility === 'eligible' ? 'verified' : 'abstain',
+                selected_model: eligibility === 'eligible' ? (overrides.model_id ?? 'fcff_dcf') : null,
+                candidates: ['fcff_dcf'], missing_fields: [], forbidden_conditions: [],
+                issue_codes: eligibility === 'eligible' ? [] : ['INSUFFICIENT_QUALITY'],
+                rationale: eligibility === 'eligible' ? 'All applicability and quality gates passed.' : 'Input quality is provisional.',
+            },
+            eligibility_policy_id: 'quality-policy-v1', model_spec_digest: sourceHash,
+        }),
         issuer_id: 'issuer-1', security_id: 'EXAMPLE', currency: 'USD', model_id: 'fcff_dcf', model_version: 'fcff-v1',
         profile_id: 'fcff-valuation-requirements-v4', profile_digest: sourceHash,
         preparation_profile_id: 'industrial-v1', preparation_profile_digest: snapshotDigest,

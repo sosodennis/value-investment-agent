@@ -216,6 +216,7 @@ from ..valuation_preparation import (
     AutomaticValuationPreparationV1,
     ManualValuationOverrideRequestV1,
     apply_manual_override,
+    assess_prepared_valuation,
     prepare_automatic_valuation,
 )
 from ..valuation_requirements import (
@@ -2277,6 +2278,17 @@ class FundamentalApplication:
             else None,
         )
         guard_execution_deadline(deadline_at)
+        if preparation.input is not None and self.policy_registry is not None:
+            model = self.policy_registry.model(
+                preparation.model_id, preparation.model_version
+            )
+            if model is not None:
+                preparation = assess_prepared_valuation(
+                    preparation,
+                    model=model,
+                    facts=evidence.facts,
+                    release_issue_codes=self._model_release_issues(preparation.input),
+                )
         return preparation
 
     def _reproduce_conditional_preparation(

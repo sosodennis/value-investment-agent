@@ -50,6 +50,7 @@ from .contracts import (
     AssumptionsV1,
     CanonicalFactV1,
     CapitalBridgeAssumptionsV1,
+    EligibilityReportV1,
     FiscalPeriodV1,
     FiscalPeriodSelectorV1,
     ForecastAssumptionsV1,
@@ -98,6 +99,7 @@ from .operating_scenario_policy import (
 )
 from .original_issuer import IssuerOperatingSourceV1
 from .serialization import sha256_digest
+from .policies import ModelSpecV1, evaluate_eligibility
 from .uncertainty_policy import (
     DEFAULT_UNCERTAINTY_POLICY_VERSION,
     build_default_uncertainty,
@@ -1439,6 +1441,13 @@ def _bind_bridge_evidence_to_preparation(
         data_release_manifest_digest=data_release_manifest_digest,
         dilution=dilution,
     )
+    return _bind_prepared_bridge(preparation, bridge)
+
+
+def _bind_prepared_bridge(
+    preparation: AutomaticValuationPreparationV1,
+    bridge: CapitalBridgeEvidenceV1,
+) -> AutomaticValuationPreparationV1:
     input_value = preparation.input
     if input_value is not None:
         trace = input_value.assumptions.trace
@@ -1448,7 +1457,15 @@ def _bind_bridge_evidence_to_preparation(
                 "prepared valuation input must contain an assumption trace",
             )
         bridge_ref = f"equity-bridge.v1:{bridge.evidence_digest}"
-        source_refs = tuple(sorted(set((*trace.source_refs, bridge_ref))))
+        previous = preparation.capital_bridge_evidence
+        previous_ref = (
+            f"equity-bridge.v1:{previous.evidence_digest}" if previous else None
+        )
+        source_refs = tuple(
+            sorted(
+                {ref for ref in trace.source_refs if ref != previous_ref} | {bridge_ref}
+            )
+        )
         assumptions = input_value.assumptions.model_copy(
             update={"trace": trace.model_copy(update={"source_refs": source_refs})}
         )
@@ -1469,6 +1486,91 @@ def _bind_bridge_evidence_to_preparation(
     return AutomaticValuationPreparationV1.model_validate(
         {**payload, "preparation_digest": sha256_digest(payload)}
     )
+
+
+def assess_prepared_valuation(
+    preparation: AutomaticValuationPreparationV1,
+    *,
+    model: ModelSpecV1,
+    facts: tuple[CanonicalFactV1, ...],
+    release_issue_codes: tuple[str, ...] = (),
+) -> AutomaticValuationPreparationV1:
+    """Bind the installed model's assessment to the exact prepared input."""
+    value, bridge = preparation.input, preparation.capital_bridge_evidence
+    if value is None or bridge is None:
+        return preparation
+    if (model.model_id, model.model_version) != (value.model_id, value.model_version):
+        raise PreparationError(
+            "MODEL_MISMATCH", "eligibility requires the prepared model version"
+        )
+    available_fields = {
+        fact.normalized_field
+        for fact in facts
+        if fact.fact_id in value.historical_facts
+    } | {
+        item.path.removeprefix("assumptions.capital_bridge.")
+        for item in preparation.assumptions_evidence
+        if item.path.startswith("assumptions.capital_bridge.")
+        and (item.fact_ids or item.source_refs)
+    }
+    report = evaluate_eligibility(
+        request=value,
+        model=model,
+        available_fields=available_fields,
+        quality=value.quality,
+    ).report
+    if release_issue_codes:
+        report = EligibilityReportV1(
+            contract_version="fundamental.v1",
+            status=QualityStatus.UNSUPPORTED,
+            candidates=(model.model_id,),
+            issue_codes=release_issue_codes,
+            rationale="the installed model release is unavailable",
+        )
+    elif (
+        report.status is QualityStatus.VERIFIED
+        and value.quality.status is not QualityStatus.VERIFIED
+    ):
+        report = EligibilityReportV1(
+            contract_version="fundamental.v1",
+            status=QualityStatus.ABSTAIN,
+            candidates=(model.model_id,),
+            issue_codes=("QUALITY_NOT_VERIFIED",),
+            rationale="a verified per-share valuation requires verified input quality",
+        )
+    elif report.status is QualityStatus.VERIFIED and (
+        bridge.status != "complete" or bridge.supporting_status != "complete"
+    ):
+        report = EligibilityReportV1(
+            contract_version="fundamental.v1",
+            status=QualityStatus.ABSTAIN,
+            candidates=(model.model_id,),
+            missing_fields=tuple(
+                sorted(
+                    set((*bridge.missing_evidence, *bridge.supporting_missing_evidence))
+                )
+            ),
+            issue_codes=("CAPITAL_BRIDGE_INCOMPLETE",),
+            rationale="capital evidence required by this input remains unresolved",
+        )
+    assessed = bridge.model_copy(
+        update={
+            "valuation_eligibility": "eligible"
+            if report.status is QualityStatus.VERIFIED
+            else "not_eligible",
+            "eligibility_report": report,
+            "eligibility_policy_id": model.eligibility_policy,
+            "model_spec_digest": sha256_digest(model),
+            "input_digest": None,
+        }
+    )
+    bridge = CapitalBridgeEvidenceV1.model_validate(
+        {
+            **assessed.model_dump(mode="python"),
+            "evidence_digest": CapitalBridgeEvidenceV1.digest_for(assessed),
+        }
+    )
+    return _bind_prepared_bridge(preparation, bridge)
 
 
 def rebind_capital_bridge_evidence(

@@ -274,17 +274,31 @@ const parseFundamentalCapitalBridgeRole: Parser<Contracts['FundamentalCapitalBri
     return role;
 };
 
+const parseFundamentalBridgeEligibilityReport = object<Contracts['FundamentalBridgeEligibilityReportV1']>({
+    candidates: array(text),
+    contract_version: literal('fundamental.v1'),
+    forbidden_conditions: array(text),
+    issue_codes: array(text),
+    missing_fields: array(text),
+    rationale: nonEmpty,
+    selected_model: optional(union(text, nullValue)),
+    status: literal('verified', 'provisional', 'degraded', 'unsupported', 'abstain', 'error'),
+});
+
 const parseFundamentalCapitalBridgeEvidenceFields = object<Contracts['FundamentalCapitalBridgeEvidenceV1']>({
     contract_version: literal('equity-bridge.v1'),
     currency: text,
     data_release_manifest_digest: digest,
     evidence_digest: digest,
+    eligibility_policy_id: optional(union(nonEmpty, nullValue)),
+    eligibility_report: optional(union(parseFundamentalBridgeEligibilityReport, nullValue)),
     input_digest: optional(union(digest, nullValue)),
     issue_codes: array(text),
     issuer_id: nonEmpty,
     missing_evidence: array(text),
     model_id: literal('fcff_dcf', 'transition_fcff_dcf'),
     model_version: nonEmpty,
+    model_spec_digest: optional(union(digest, nullValue)),
     preparation_profile_digest: digest,
     preparation_profile_id: nonEmpty,
     profile_digest: digest,
@@ -325,6 +339,19 @@ const parseFundamentalCapitalBridgeEvidence: Parser<Contracts['FundamentalCapita
     };
     if (evidence.status !== statusFor(required)) throw new TypeError(`${context}.status does not match its required role evidence.`);
     if (evidence.supporting_status !== statusFor(supporting)) throw new TypeError(`${context}.supporting_status does not match its supporting role evidence.`);
+    if (evidence.valuation_eligibility === 'not_evaluated') {
+        if (evidence.eligibility_report || evidence.eligibility_policy_id || evidence.model_spec_digest) {
+            throw new TypeError(`${context} unevaluated eligibility cannot carry an assessment.`);
+        }
+    } else {
+        const report = evidence.eligibility_report;
+        if (!report || !evidence.eligibility_policy_id || !evidence.model_spec_digest) {
+            throw new TypeError(`${context} evaluated eligibility requires model and policy evidence.`);
+        }
+        if ((evidence.valuation_eligibility === 'eligible') !== (report.status === 'verified' && report.selected_model === evidence.model_id)) {
+            throw new TypeError(`${context} eligibility does not match its formal assessment.`);
+        }
+    }
     return evidence;
 };
 const nullable = <T>(parse: Parser<T>): Parser<T | null> => (value, context) => value === null ? null : parse(value, context);

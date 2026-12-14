@@ -3014,6 +3014,43 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** FundamentalBridgeEligibilityReportV1 */
+        FundamentalBridgeEligibilityReportV1: {
+            /**
+             * Candidates
+             * @default []
+             */
+            candidates: string[];
+            /**
+             * Contract Version
+             * @constant
+             */
+            contract_version: "fundamental.v1";
+            /**
+             * Forbidden Conditions
+             * @default []
+             */
+            forbidden_conditions: string[];
+            /**
+             * Issue Codes
+             * @default []
+             */
+            issue_codes: string[];
+            /**
+             * Missing Fields
+             * @default []
+             */
+            missing_fields: string[];
+            /** Rationale */
+            rationale: string;
+            /** Selected Model */
+            selected_model?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "verified" | "provisional" | "degraded" | "unsupported" | "abstain" | "error";
+        };
         /** FundamentalBridgeSourceWitnessV1 */
         FundamentalBridgeSourceWitnessV1: {
             /** Accession Number */
@@ -3365,6 +3402,9 @@ export interface components {
             currency: string;
             /** Data Release Manifest Digest */
             data_release_manifest_digest: string;
+            /** Eligibility Policy Id */
+            eligibility_policy_id?: string | null;
+            eligibility_report?: components["schemas"]["FundamentalBridgeEligibilityReportV1"] | null;
             /** Evidence Digest */
             evidence_digest: string;
             /** Input Digest */
@@ -3386,6 +3426,8 @@ export interface components {
              * @enum {string}
              */
             model_id: "fcff_dcf" | "transition_fcff_dcf";
+            /** Model Spec Digest */
+            model_spec_digest?: string | null;
             /** Model Version */
             model_version: string;
             /** Preparation Profile Digest */

@@ -54,6 +54,16 @@ describe('Fundamental artifact boundary', () => {
             capital_bridge_evidence: capitalBridge({ required_roles: ['cash_and_equivalents', 'common_shares_outstanding'] }),
         })).toThrow(/roles must partition/);
     });
+    it('rejects eligible capital evidence without a matching formal assessment', () => {
+        expect(() => parseFundamentalAutomaticPreparation(preparation({
+            capital_bridge_evidence: capitalBridge({ eligibility_report: null }),
+        }))).toThrow(/requires model and policy evidence/);
+        expect(() => parseFundamentalAutomaticPreparation(preparation({
+            capital_bridge_evidence: capitalBridge({ eligibility_report: {
+                ...capitalBridge().eligibility_report!, status: 'abstain', selected_model: null,
+            } }),
+        }))).toThrow(/does not match its formal assessment/);
+    });
     it.each(['0', '-0.25', '1e400', '123456789012345678901234567890.123456789'])('preserves canonical Decimal %s without numeric coercion', (value) => {
         const source = valuationReport({ service_result: calculation({ intrinsic_value: value, per_share_value: value }) });
         expect(parseFundamentalServiceArtifact(source)).toEqual(source);
