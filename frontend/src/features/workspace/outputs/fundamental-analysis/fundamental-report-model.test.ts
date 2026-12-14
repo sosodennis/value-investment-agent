@@ -28,7 +28,7 @@ describe('Fundamental report projection', () => {
         expect(report.base.perShare?.raw).toBe('25.1234567890123456789');
     });
     it.each([
-        ['eligible', 'verified', true],
+        ['eligible', 'refused', false],
         ['not_eligible', 'refused', false],
         ['not_evaluated', 'not_evaluated', false],
     ] as const)('keeps legacy %s report display behavior', (eligibility, readiness, displaysValues) => {
@@ -42,7 +42,7 @@ describe('Fundamental report projection', () => {
         if (report.kind !== 'valuation') throw new Error('Expected valuation.');
         expect(report.preparationSummary?.capitalBridge).toMatchObject({
             calculationReadiness: readiness,
-            calculationLimitations: eligibility === 'not_eligible' ? ['CALCULATION_READINESS_UNAVAILABLE'] : [],
+            calculationLimitations: eligibility !== 'not_evaluated' ? ['CALCULATION_READINESS_UNAVAILABLE'] : [],
             displayEquity: displaysValues,
             displayPerShare: displaysValues,
         });

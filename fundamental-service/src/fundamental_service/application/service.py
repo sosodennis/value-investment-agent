@@ -3420,6 +3420,13 @@ class FundamentalApplication:
                 status_code=422,
                 retryable=False,
             )
+        if value.quality.status is QualityStatus.PROVISIONAL:
+            raise ServiceError(
+                "PROVISIONAL_CALCULATION_NOT_PREPARED",
+                "uncertainty calculations require a separately prepared verified input",
+                status_code=422,
+                retryable=False,
+            )
         try:
             validate_uncertainty_controls(
                 value.base_input(),

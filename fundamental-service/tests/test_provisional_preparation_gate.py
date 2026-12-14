@@ -5,6 +5,7 @@ import pytest
 
 from fundamental_service.application.service import (
     FundamentalApplication,
+    UncertaintyRequestV1,
     _is_exact_provisional_preparation,
 )
 from fundamental_service.contracts import PolicyValuationInputV1, QualityStatus
@@ -225,3 +226,25 @@ def test_calculate_with_policy_refuses_caller_authorized_provisional_input(monke
 
     assert error.value.code == "PROVISIONAL_CALCULATION_NOT_PREPARED"
     assert reached_calculator == []
+
+
+def test_uncertainty_route_refuses_provisional_caller_controls(monkeypatch):
+    preparation = _prepared()
+    request = UncertaintyRequestV1.model_construct(
+        **preparation.input.__dict__, scenarios=(), sensitivity=(), monte_carlo=None
+    )
+    monkeypatch.setattr(
+        FundamentalApplication,
+        "_data_release_manifest",
+        lambda self, digest: None,
+    )
+    monkeypatch.setattr(
+        FundamentalApplication,
+        "_require_released_calculator_model",
+        lambda self, value: None,
+    )
+
+    with pytest.raises(ServiceError) as error:
+        object.__new__(FundamentalApplication).uncertainty_valuation(request)
+
+    assert error.value.code == "PROVISIONAL_CALCULATION_NOT_PREPARED"

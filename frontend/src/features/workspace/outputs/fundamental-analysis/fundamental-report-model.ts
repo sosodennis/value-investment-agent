@@ -571,24 +571,12 @@ function capitalBridgeModel(
     const preparedDilutedShares = typeof capitalAssumptions === 'object' && capitalAssumptions !== null && !Array.isArray(capitalAssumptions)
         ? (capitalAssumptions as Record<string, unknown>).diluted_shares
         : undefined;
-    const legacyReadiness = bridge.calculation_readiness == null
-        || bridge.calculation_readiness === 'refused'
-        && bridge.calculation_limitations.length === 1
-        && bridge.calculation_limitations[0] === 'CALCULATION_READINESS_UNAVAILABLE';
-    const legacyVerifiedReadiness = legacyReadiness
-        && bridge.valuation_eligibility === 'eligible'
-        && preparation.quality_status === 'verified'
-        && result?.quality_status === 'verified';
-    const calculationReadiness = legacyVerifiedReadiness
-        ? 'verified'
-        : bridge.calculation_readiness ?? (bridge.valuation_eligibility === 'eligible'
-            ? 'refused'
-            : bridge.valuation_eligibility === 'not_eligible' ? 'refused' : 'not_evaluated');
-    const calculationLimitations = legacyVerifiedReadiness
-        ? []
-        : bridge.calculation_limitations ?? (calculationReadiness === 'refused'
-            ? ['CALCULATION_READINESS_UNAVAILABLE']
-            : []);
+    const calculationReadiness = bridge.calculation_readiness ?? (bridge.valuation_eligibility === 'not_evaluated'
+        ? 'not_evaluated'
+        : 'refused');
+    const calculationLimitations = bridge.calculation_limitations ?? (calculationReadiness === 'refused'
+        ? ['CALCULATION_READINESS_UNAVAILABLE']
+        : []);
     const verifiedReadiness = calculationReadiness === 'verified'
         && bridge.valuation_eligibility === 'eligible'
         && preparation.quality_status === 'verified'
