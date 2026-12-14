@@ -91,7 +91,7 @@ const parseCompanyFactsFilingWitness = object<Contracts['FundamentalCompanyFacts
     accession_number: nonEmpty,
     available_at: timestamp,
     filed_at: timestamp,
-    filing_date: date,
+    filing_date: optionalNullable(date),
     form: nonEmpty,
     periods: array((value, context) => {
         if (!Array.isArray(value) || value.length !== 2) throw new TypeError(`${context} must be a period pair.`);

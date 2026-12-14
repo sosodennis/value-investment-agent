@@ -252,7 +252,7 @@ class FundamentalCompanyFactsFilingWitnessV1(BaseModel):
     source_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     filed_at: datetime
     available_at: datetime
-    filing_date: date
+    filing_date: date | None
     periods: tuple[tuple[date | None, date], ...] = ()
 
 

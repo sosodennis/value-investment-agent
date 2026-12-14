@@ -31,7 +31,10 @@ COMPANYFACTS_URI = "https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.jso
 
 
 def snapshot(
-    *, available_at: datetime = FILED_AT, include_period: bool = True
+    *,
+    available_at: datetime = FILED_AT,
+    include_period: bool = True,
+    include_filing_date: bool = True,
 ) -> SourceSnapshotV1:
     identity = IdentityV1(
         issuer_id="0001318605",
@@ -59,7 +62,7 @@ def snapshot(
         parser_version="arelle-2.47.4",
         accession_number=ACCESSION,
         form="10-K",
-        filing_date=available_at.date(),
+        filing_date=available_at.date() if include_filing_date else None,
         filed_at=available_at,
         filing_version=ACCESSION,
     )
@@ -253,6 +256,30 @@ def test_companyfacts_candidates_survive_when_snapshot_periods_are_unresolved():
     assert cash.period_end == date(2023, 12, 31)
     assert cash.observation_status == "candidate"
     assert "COMPANYFACTS_SNAPSHOT_PERIOD_UNAVAILABLE" in cash.issue_codes
+
+
+def test_companyfacts_filed_date_survives_when_snapshot_witness_date_is_missing():
+    snapshot_available_at = datetime(2024, 1, 27, 2, 0, 20, tzinfo=UTC)
+    result = parse(
+        body_with(),
+        source_snapshot=snapshot(
+            available_at=snapshot_available_at,
+            include_period=False,
+            include_filing_date=False,
+        ),
+    )
+
+    cash = next(
+        item for item in result.observations if item.role == "cash_and_equivalents"
+    )
+    assert cash.observation_status == "candidate"
+    assert cash.filing_date == date(2024, 1, 29)
+    assert cash.filed_at == snapshot_available_at
+    assert "COMPANYFACTS_FILING_DATE_UNBOUND" in cash.issue_codes
+    witness = next(
+        item for item in result.filing_witnesses if item.accession_number == ACCESSION
+    )
+    assert witness.filing_date is None
 
 
 def test_companyfacts_duplicate_observations_are_retained_as_a_conflict():

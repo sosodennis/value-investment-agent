@@ -6627,9 +6627,16 @@
             "type": "string"
           },
           "filing_date": {
-            "format": "date",
-            "title": "Filing Date",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filing Date"
           },
           "form": {
             "title": "Form",

@@ -3268,11 +3268,8 @@ export interface components {
              * Format: date-time
              */
             filed_at: string;
-            /**
-             * Filing Date
-             * Format: date
-             */
-            filing_date: string;
+            /** Filing Date */
+            filing_date: string | null;
             /** Form */
             form: string;
             /**

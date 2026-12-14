@@ -54,7 +54,7 @@ class CompanyFactsFilingWitnessV1(StrictModel):
     source_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     filed_at: datetime
     available_at: datetime
-    filing_date: date
+    filing_date: date | None
     periods: tuple[tuple[date | None, date], ...] = ()
 
     @model_validator(mode="after")
@@ -67,7 +67,7 @@ class CompanyFactsFilingWitnessV1(StrictModel):
                 raise ValueError(f"{name} must include a timezone")
         if self.available_at > self.filed_at:
             raise ValueError("filing availability cannot follow its accepted time")
-        if self.filed_at.date() != self.filing_date:
+        if self.filing_date is not None and self.filed_at.date() != self.filing_date:
             raise ValueError("filing date differs from the retained filing timestamp")
         if self.periods != tuple(
             sorted(set(self.periods), key=lambda item: (item[1], item[0] or date.min))
@@ -122,7 +122,10 @@ class CompanyFactsObservationV1(StrictModel):
                 raise ValueError(f"{name} must include a timezone")
         if self.available_at > self.cutoff_at:
             raise ValueError("candidate source was unavailable at the cutoff")
-        if self.filing_date != self.filed_at.date():
+        if self.filing_date != self.filed_at.date() and not {
+            "COMPANYFACTS_FILING_DATE_UNBOUND",
+            "COMPANYFACTS_FILING_DATE_MISMATCH",
+        }.intersection(self.issue_codes):
             raise ValueError("filing date differs from its retained source witness")
         if self.instant is not None and self.instant != self.period_end:
             raise ValueError("instant must match period_end")
@@ -314,12 +317,7 @@ def _filing_witness(
     form = record.form
     filed_at = record.filed_at
     filing_date = record.filing_date
-    if (
-        accession_number is None
-        or form is None
-        or filed_at is None
-        or filing_date is None
-    ):
+    if accession_number is None or form is None or filed_at is None:
         raise ValueError("SEC filing source record omits its filing identity")
     return CompanyFactsFilingWitnessV1(
         accession_number=accession_number,
@@ -365,7 +363,6 @@ def refused_companyfacts_role_evidence(
                 if item.source_id == "sec-filing"
                 and item.accession_number
                 and item.filed_at is not None
-                and item.filing_date is not None
                 and item.form is not None
                 and item.available_at <= snapshot.valuation_timestamp
             ),
@@ -461,7 +458,6 @@ def parse_companyfacts_role_evidence(
         if record.source_id == "sec-filing"
         and record.accession_number
         and record.filed_at is not None
-        and record.filing_date is not None
         and record.form is not None
         and record.available_at <= snapshot.valuation_timestamp
     )
@@ -643,7 +639,12 @@ def parse_companyfacts_role_evidence(
                         continue
                     if raw.get("form") != witness.form:
                         continue
-                    if raw.get("filed") != witness.filing_date.isoformat():
+                    raw_filing_date = raw.get("filed")
+                    if not isinstance(raw_filing_date, str):
+                        continue
+                    try:
+                        filing_date = _parse_date(raw_filing_date, field="filed")
+                    except ValueError:
                         continue
                     if witness.available_at > snapshot.valuation_timestamp:
                         continue
@@ -658,6 +659,10 @@ def parse_companyfacts_role_evidence(
                     except ValueError:
                         continue
                     issue_codes: set[str] = set()
+                    if witness.filing_date is None:
+                        issue_codes.add("COMPANYFACTS_FILING_DATE_UNBOUND")
+                    elif filing_date != witness.filing_date:
+                        issue_codes.add("COMPANYFACTS_FILING_DATE_MISMATCH")
                     supported_units = _SUPPORTED_UNITS.get(role, frozenset())
                     if unit not in supported_units:
                         issue_codes.add("COMPANYFACTS_UNIT_UNSUPPORTED")
@@ -680,6 +685,7 @@ def parse_companyfacts_role_evidence(
                                 "COMPANYFACTS_UNIT_UNSUPPORTED",
                                 "COMPANYFACTS_PERIOD_MISMATCH",
                                 "COMPANYFACTS_NOT_AVAILABLE_AT_CUTOFF",
+                                "COMPANYFACTS_FILING_DATE_MISMATCH",
                             }
                         )
                         and value is not None
@@ -727,7 +733,7 @@ def parse_companyfacts_role_evidence(
                         frame=raw_frame if isinstance(raw_frame, str) else None,
                         accession_number=witness.accession_number,
                         form=witness.form,
-                        filing_date=witness.filing_date,
+                        filing_date=filing_date,
                         filed_at=witness.filed_at,
                         available_at=witness.available_at,
                         captured_at=captured_at,

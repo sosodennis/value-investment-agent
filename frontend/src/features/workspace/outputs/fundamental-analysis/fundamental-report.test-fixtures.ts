@@ -52,7 +52,7 @@ export function companyFactsRoleEvidence(overrides: Partial<Contracts['Fundament
             source_id: 'sec-companyfacts', source_uri: 'https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json', source_hash: sourceHash,
             terms_reference: 'https://www.sec.gov/submit-filings/about-edgar-filer-access', http_status: 200, media_type: 'application/json', byte_count: 3700279, captured_at: timestamp, response_available_at: timestamp,
         },
-        filing_witnesses: [{ accession_number: '0001628280-24-002390', form: '10-K', source_uri: 'https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm', source_hash: baseHash, filed_at: '2024-01-29T21:34:42Z', available_at: '2024-01-29T21:34:42Z', filing_date: '2024-01-29', periods: [[null, '2023-12-31'], ['2023-01-01', '2023-12-31']] }],
+        filing_witnesses: [{ accession_number: '0001628280-24-002390', form: '10-K', source_uri: 'https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm', source_hash: baseHash, filed_at: '2024-01-27T02:00:20Z', available_at: '2024-01-27T02:00:20Z', filing_date: null, periods: [] }],
         observations: [{
             observation_id: rootHash, source_occurrence_index: 0, role: 'cash_and_equivalents', mapping_identity: 'sec-companyfacts-role-candidates-v1:cash_and_equivalents:us-gaap:CashAndCashEquivalentsAtCarryingValue',
             concept: 'us-gaap:CashAndCashEquivalentsAtCarryingValue', label: 'Cash and Cash Equivalents, at Carrying Value', value: '16398000000', unit: 'USD', currency: 'USD', period_end: '2023-12-31', instant: '2023-12-31',

@@ -74,7 +74,8 @@ describe('Fundamental report', () => {
         expect(screen.getAllByText(sourceHash)).toHaveLength(2);
         screen.getByText('contract_assets · missing');
         screen.getByText(/Cash and Cash Equivalents, at Carrying Value · us-gaap:CashAndCashEquivalentsAtCarryingValue/);
-        expect(screen.getAllByText(/0001628280-24-002390 · filed 2024-01-29/)).toHaveLength(2);
+        screen.getByText(/0001628280-24-002390 · filed date unavailable in retained filing witness/);
+        screen.getByText(/0001628280-24-002390 · filed 2024-01-29/);
         screen.getByText(/Context and dimensions · not_provided_by_companyfacts · not_provided_by_companyfacts/);
         expect(screen.queryByText('USD 16.40B')).toBeNull();
         expect(report.base.nodes.some((node) => node.id.includes('cash_and_equivalents'))).toBe(false);

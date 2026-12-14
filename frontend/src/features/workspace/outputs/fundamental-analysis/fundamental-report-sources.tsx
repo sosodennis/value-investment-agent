@@ -56,7 +56,7 @@ export function FundamentalReportSources({
                                     <h4 className="text-xs font-semibold">Original filing witnesses</h4>
                                     {preparation.companyFactsRoleEvidence.filing_witnesses.map((item) => (
                                         <div key={`${item.accession_number}:${item.source_hash}`} className="space-y-1 rounded border p-2 text-xs text-muted-foreground">
-                                            <p className="break-all">{item.form} · {item.accession_number} · filed {item.filing_date}</p>
+                                            <p className="break-all">{item.form} · {item.accession_number} · filed {item.filing_date ?? 'date unavailable in retained filing witness'}</p>
                                             <p className="break-all">{item.source_uri}</p>
                                             <p className="break-all">Filing SHA-256 · {item.source_hash}</p>
                                             <p>Available {item.available_at} · accepted {item.filed_at}</p>
