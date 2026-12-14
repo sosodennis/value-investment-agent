@@ -82,10 +82,17 @@ def require_capital_fact_units(
 def capital_role_overlap_pairs(
     role_facts: Mapping[str, Iterable[CanonicalFactV1]],
 ) -> dict[str, tuple[str, ...]]:
-    observations = {
-        role: set().union(*(_positive_observation_keys(fact) for fact in facts))
-        for role, facts in role_facts.items()
-    }
+    observations: dict[str, set[str]] = {}
+    for role, facts in role_facts.items():
+        observations[role] = set()
+        for fact in facts:
+            if (
+                isinstance(fact.value, Decimal)
+                and fact.value.is_finite()
+                and fact.value.is_zero()
+            ):
+                continue
+            observations[role].update(_positive_observation_keys(fact))
     overlaps: dict[str, set[str]] = {}
     for left, right in combinations(sorted(observations), 2):
         if observations[left] & observations[right]:
