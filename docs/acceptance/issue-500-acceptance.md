@@ -933,6 +933,13 @@ and trace are compared before provisional arithmetic is allowed. Monte Carlo
 calculation uses the same authorization. `calculate_with_policy` cannot use a
 caller override to authorize provisional arithmetic.
 
+The uncertainty endpoint refuses provisional caller controls. Its provisional
+MC, scenario, and sensitivity inputs are not promoted by caller provenance. The
+supported provisional product route remains the exact Service `calculate` path
+after re-preparation. Legacy bridge payloads without readiness remain refused
+in both Core and the workspace, even when their old eligibility field said
+`eligible`.
+
 Core and the frontend carry the new fields. The report labels this result
 `Provisional per-share estimate` and shows its limitations. It keeps equity,
 diluted shares, and per-share values withheld for incomplete, conflicting,
@@ -944,12 +951,12 @@ The implementation commit is
 `337866d7935e1d9bf236c8cbfe765aaeda8f50b9`. The changed-owner checks exited 0:
 
 ```text
-uv run --frozen --project fundamental-service python -m pytest -q fundamental-service/tests/test_equity_bridge.py fundamental-service/tests/test_provisional_preparation_gate.py fundamental-service/tests/test_valuation_execution.py  # 31 passed
+uv run --frozen --project fundamental-service python -m pytest -q fundamental-service/tests/test_equity_bridge.py fundamental-service/tests/test_provisional_preparation_gate.py fundamental-service/tests/test_valuation_execution.py  # 32 passed
 uv run --frozen --project finance-agent-core python -m pytest -q tests/test_fundamental_bridge_artifact_migration.py tests/agents/fundamental/test_fundamental_service_client.py tests/agents/fundamental/test_service_request_producer.py  # 66 passed
-npm exec -- vitest run ...  # 103 passed
+npm exec -- vitest run src/types/agents/fundamental-service-facts.test.ts src/features/workspace/outputs/fundamental-analysis/fundamental-report-model.test.ts src/features/workspace/outputs/fundamental-analysis/fundamental-analysis-output.test.tsx  # 103 passed
 npm run lint && npm run typecheck
-uvx --from ruff==0.14.10 ruff check ...
-uvx --from ruff==0.14.10 ruff format --check ...
+uvx --from ruff==0.14.10 ruff check fundamental-service/src/fundamental_service/application/service.py fundamental-service/src/fundamental_service/equity_bridge.py fundamental-service/src/fundamental_service/valuation_preparation.py fundamental-service/tests/test_equity_bridge.py fundamental-service/tests/test_provisional_preparation_gate.py
+uvx --from ruff==0.14.10 ruff format --check fundamental-service/src/fundamental_service/application/service.py fundamental-service/src/fundamental_service/equity_bridge.py fundamental-service/src/fundamental_service/valuation_preparation.py fundamental-service/tests/test_equity_bridge.py fundamental-service/tests/test_provisional_preparation_gate.py
 python3 scripts/architecture_guard.py --exceptions-dir scripts/architecture_guard_exceptions
 bash scripts/generate-contracts.sh
 git diff --check

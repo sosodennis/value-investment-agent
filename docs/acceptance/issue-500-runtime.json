@@ -1474,7 +1474,7 @@
   "next_step": "Keep PR #671 draft and Refs #500/#669/#672/#673. Obtain a real source-complete issuer/model artifact, run the formal workspace provisional flow, and compare every official bridge total with an independent Decimal oracle before merge.",
   "final_head_receipt_location": "PR #671 final-head CI receipt after pushing implementation and acceptance metadata commits.",
   "source_verification_followup": {
-    "implementation_commit": "337866d7935e1d9bf236c8cbfe765aaeda8f50b9",
+    "implementation_commit": "a73ea93a1abaf5b130209c34fc15deece947a292",
     "status": "BLOCKED",
     "scope": "#672 exact-zero capital-role false refusal correction and bounded #500 source/policy verification; no positive valuation or replacement of prior workspace acceptance",
     "prior_workspace_implementation_commit": "ea7d0d536b49714a62c49ccd33fa00a8d6c01473",
@@ -2214,21 +2214,22 @@
       }
     },
     "provisional_contract_followup": {
-      "implementation_commit": "337866d7935e1d9bf236c8cbfe765aaeda8f50b9",
+      "implementation_commit": "a73ea93a1abaf5b130209c34fc15deece947a292",
       "status": "CONTRACT_IMPLEMENTED_POSITIVE_UNPROVEN",
       "owner_decision": "#500 provisional result owner decision, 2026-12-14T22:01:46Z",
       "scope": [
         "Service-owned calculation_readiness is separate from valuation_eligibility.",
         "Exact automatic reprepare and input-digest comparison authorize provisional arithmetic.",
         "Monte Carlo and calculate_with_policy caller provenance cannot bypass the gate.",
-        "Core and frontend preserve explicit limitations and conservative legacy defaults."
+        "Core and frontend preserve explicit limitations and conservative legacy defaults.",
+        "The uncertainty endpoint refuses provisional caller controls; legacy eligible bridge payloads remain withheld in the workspace."
       ],
       "checks": [
         {
           "name": "fundamental-owner-tests",
           "status": "pass",
           "exit_code": 0,
-          "result": "31 passed"
+          "result": "32 passed"
         },
         {
           "name": "core-bridge-migration-and-client-tests",
