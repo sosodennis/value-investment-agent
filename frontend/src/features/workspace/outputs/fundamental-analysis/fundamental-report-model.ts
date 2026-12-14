@@ -75,6 +75,8 @@ export type PreparationSummary = {
     isRevised: boolean;
     issueCodes: string[];
     missingEvidence: string[];
+    companyFactsRoleEvidence: Contracts['FundamentalCompanyFactsRoleEvidenceV1'] | null;
+    basePreparationDigest: string | null;
     assumptions: { path: string; value: ExactNumber; semantic: NumberSemantic; method: string; editable: boolean; isManual: boolean; originalPreparationDigest: string | null; revisionLabel: AssumptionRevisionLabel | null; formula: string; evidence: EvidenceSelection }[];
     historicalMetrics: { id: string; year: number; value: ExactNumber; semantic: NumberSemantic; evidence: EvidenceSelection; unit: string; periodEnd: string; formula: string; factIds: string[] }[];
 };
@@ -313,6 +315,8 @@ function preparationSummary(preparation: Contracts['FundamentalValuationPreparat
         modelId: preparation.model_id, modelVersion: preparation.model_version,
         policyId: preparation.policy_id, policyVersion: preparation.policy_version,
         quality: preparation.quality_status, isRevised: isRevisedFundamentalPreparation(preparation), issueCodes: preparation.issue_codes, missingEvidence: preparation.missing_evidence,
+        companyFactsRoleEvidence: preparation.companyfacts_role_evidence ?? null,
+        basePreparationDigest: preparation.base_preparation_digest ?? null,
         assumptions: preparation.assumptions_evidence.map((item, index) => {
             const isManual = item.method === 'manual' || item.manual_provenance != null;
             const revisionLabel: AssumptionRevisionLabel | null = item.path !== 'assumptions.terminal_growth' || !hasManualTerminalGrowth

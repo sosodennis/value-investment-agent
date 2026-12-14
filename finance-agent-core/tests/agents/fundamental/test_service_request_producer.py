@@ -23,6 +23,7 @@ from src.agents.fundamental.interface.request_contracts import (
     FundamentalRequestTimingV1,
 )
 from src.shared.artifacts.fundamental_contracts import (
+    FundamentalCompanyFactsRoleEvidenceV1,
     FundamentalValuationPreparationResultV1,
 )
 from src.shared.cross_agent.domain.market_identity import CompanyProfile
@@ -288,6 +289,123 @@ async def test_configured_automatic_model_binds_implicit_request(model_type):
     assert "fcff_dcf-v2" in prepared.model_selection_reason
     assert "b" * 64 in prepared.model_selection_reason
     assert client.calls[-1][1]["model_id"] == "fcff_dcf"
+    assert client.calls[-1][1]["include_companyfacts_candidates"] is False
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+async def test_companyfacts_diagnostics_follow_explicit_caller_intent(enabled):
+    client = _Client(snapshot=_snapshot(), automatic_model=_AUTOMATIC_MODEL)
+    await _prepare(client, {"include_companyfacts_candidates": enabled})
+    assert client.calls[-1][1]["include_companyfacts_candidates"] is enabled
+
+
+@pytest.mark.parametrize("value", ["true", 1, None])
+async def test_companyfacts_diagnostics_reject_non_boolean_intent(value):
+    client = _Client(snapshot=_snapshot(), automatic_model=_AUTOMATIC_MODEL)
+    with pytest.raises(ValueError, match="include_companyfacts_candidates"):
+        await _prepare(client, {"include_companyfacts_candidates": value})
+
+
+def test_partial_companyfacts_evidence_is_carried_with_abstained_preparation():
+    evidence = FundamentalCompanyFactsRoleEvidenceV1.model_validate_json(
+        json.dumps(
+            {
+                "protocol": "fundamental.sec-companyfacts-role-evidence.v1",
+                "identity": {
+                    "issuer_id": "0001318605",
+                    "issuer_name": "Tesla, Inc.",
+                    "domicile": "US",
+                    "reporting_basis": "us-gaap",
+                    "security_id": "TSLA",
+                    "share_class": "TSLA",
+                    "currency": "USD",
+                },
+                "model_id": "fcff_dcf",
+                "profile_id": "fcff-valuation-requirements-v4",
+                "profile_digest": "a" * 64,
+                "snapshot_id": "snapshot-tesla-fy2023",
+                "snapshot_manifest_digest": "b" * 64,
+                "data_release_manifest_digest": "c" * 64,
+                "valuation_timestamp": "2024-03-01T00:00:00Z",
+                "role_map_version": "sec-companyfacts-role-candidates-v1",
+                "role_map_digest": "d" * 64,
+                "capture": None,
+                "filing_witnesses": [],
+                "observations": [],
+                "roles": [
+                    {
+                        "role": "contract_assets",
+                        "status": "missing",
+                        "observation_ids": [],
+                        "issue_codes": ["COMPANYFACTS_OBSERVATION_NOT_FOUND"],
+                    }
+                ],
+                "status": "refused",
+                "eligibility": "not_evaluated",
+                "issue_codes": ["COMPANYFACTS_CONTEXT_UNAVAILABLE"],
+                "artifact_digest": "e" * 64,
+            }
+        )
+    )
+    result = FundamentalValuationPreparationResultV1.model_validate_json(
+        json.dumps(
+            {
+                "contract_version": "fundamental.v1",
+                "status": "abstained",
+                "model_id": "fcff_dcf",
+                "model_version": "fcff_dcf-v2",
+                "profile_id": "fcff-valuation-requirements-v4",
+                "profile_digest": "a" * 64,
+                "policy_id": "policy-v1",
+                "policy_version": "policy-v1",
+                "quality_status": "abstain",
+                "historical_metrics": {
+                    "profile_id": "fcff-valuation-requirements-v4",
+                    "profile_digest": "a" * 64,
+                    "quality_status": "abstain",
+                },
+                "input": None,
+                "preparation_digest": "f" * 64,
+                "base_preparation_digest": "1" * 64,
+                "companyfacts_role_evidence": evidence.model_dump(mode="json"),
+            }
+        )
+    )
+
+    assert result.status == "abstained"
+    assert result.input is None
+    assert result.companyfacts_role_evidence is not None
+    assert result.companyfacts_role_evidence.eligibility == "not_evaluated"
+    assert result.companyfacts_role_evidence.roles[0].status == "missing"
+    from src.shared.artifacts.artifact_data_models import FinancialReportsArtifactData
+
+    stored = FinancialReportsArtifactData.model_validate(
+        {
+            "financial_reports": [],
+            "fundamental_service": {
+                "projection_type": "preparation_outcome",
+                "contract_version": "fundamental.v1",
+                "valuation_status": "abstained",
+                "quality_status": "abstain",
+                "automatic_preparation": result.model_dump(mode="json"),
+                "identity": evidence.identity.model_dump(mode="json"),
+                "snapshot_selector": {},
+            },
+        }
+    )
+    restored = FinancialReportsArtifactData.model_validate(
+        stored.model_dump(mode="json")
+    )
+    assert restored == stored
+    assert (
+        restored.fundamental_service.automatic_preparation.companyfacts_role_evidence
+        == evidence
+    )
+
+    with pytest.raises(ValueError, match="candidate diagnostics require"):
+        result.model_validate(
+            {**result.model_dump(), "status": "prepared", "input": {}}
+        )
 
 
 async def test_explicit_model_matching_configured_release_is_preserved():

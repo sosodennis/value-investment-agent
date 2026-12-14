@@ -92,7 +92,13 @@ class FundamentalServiceFailure(RuntimeError):
 class FundamentalReleaseSelector(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
-    profile_id: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+    profile_id: str = Field(
+        pattern=(
+            r"^(?:[A-Za-z0-9][A-Za-z0-9._-]{0,127}|"
+            r"[A-Za-z0-9][A-Za-z0-9._-]{0,62}:"
+            r"[A-Za-z0-9][A-Za-z0-9._-]{0,63})$"
+        )
+    )
     coverage_profile: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
     source_selection_policy: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 

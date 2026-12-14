@@ -67,6 +67,7 @@ class FundamentalValuationIntentV1(_StrictRequestModel):
     uncertainty: dict[str, JsonValue] | None = None
     requested_as_of: str | None = None
     fiscal_period_selector: dict[str, JsonValue] | None = None
+    include_companyfacts_candidates: bool = False
     revision: FundamentalValuationRevisionV1 | None = None
 
     @model_validator(mode="after")
@@ -81,6 +82,8 @@ class FundamentalValuationIntentV1(_StrictRequestModel):
             )
         ):
             raise ValueError("revision controls come from the retained source report")
+        if self.revision is not None and self.include_companyfacts_candidates:
+            raise ValueError("candidate diagnostics are unavailable for revisions")
         return self
 
 

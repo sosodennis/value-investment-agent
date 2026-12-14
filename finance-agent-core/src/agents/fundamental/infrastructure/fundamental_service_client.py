@@ -614,8 +614,8 @@ class HttpFundamentalServiceClient:
             deadline_at=deadline_at,
         )
         try:
-            return FundamentalValuationPreparationResultV1.model_validate(
-                response.result
+            return FundamentalValuationPreparationResultV1.model_validate_json(
+                json.dumps(response.result, ensure_ascii=False)
             )
         except ValidationError as exc:
             raise FundamentalServiceFailure(
@@ -643,8 +643,8 @@ class HttpFundamentalServiceClient:
             deadline_at=deadline_at,
         )
         try:
-            return FundamentalValuationEvidenceReadResultV1.model_validate(
-                response.result
+            return FundamentalValuationEvidenceReadResultV1.model_validate_json(
+                json.dumps(response.result, ensure_ascii=False)
             )
         except ValidationError as exc:
             raise FundamentalServiceFailure(

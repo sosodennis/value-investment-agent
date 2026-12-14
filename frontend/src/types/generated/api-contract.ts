@@ -3224,6 +3224,233 @@ export interface components {
             /** Value */
             value: string | boolean | components["schemas"]["FundamentalMissingValueV1"];
         };
+        /** FundamentalCompanyFactsCaptureV1 */
+        FundamentalCompanyFactsCaptureV1: {
+            /** Byte Count */
+            byte_count: number;
+            /**
+             * Captured At
+             * Format: date-time
+             */
+            captured_at: string;
+            /** Http Status */
+            http_status: number;
+            /** Media Type */
+            media_type: string;
+            /**
+             * Response Available At
+             * Format: date-time
+             */
+            response_available_at: string;
+            /** Source Hash */
+            source_hash: string;
+            /**
+             * Source Id
+             * @constant
+             */
+            source_id: "sec-companyfacts";
+            /** Source Uri */
+            source_uri: string;
+            /** Terms Reference */
+            terms_reference: string;
+        };
+        /** FundamentalCompanyFactsFilingWitnessV1 */
+        FundamentalCompanyFactsFilingWitnessV1: {
+            /** Accession Number */
+            accession_number: string;
+            /**
+             * Available At
+             * Format: date-time
+             */
+            available_at: string;
+            /**
+             * Filed At
+             * Format: date-time
+             */
+            filed_at: string;
+            /** Filing Date */
+            filing_date: string | null;
+            /** Form */
+            form: string;
+            /**
+             * Periods
+             * @default []
+             */
+            periods: [
+                string | null,
+                string
+            ][];
+            /** Source Hash */
+            source_hash: string;
+            /** Source Uri */
+            source_uri: string;
+        };
+        /** FundamentalCompanyFactsObservationV1 */
+        FundamentalCompanyFactsObservationV1: {
+            /** Accession Number */
+            accession_number: string;
+            /** Available At */
+            available_at: string | null;
+            /**
+             * Captured At
+             * Format: date-time
+             */
+            captured_at: string;
+            /** Concept */
+            concept: string;
+            /** Content Hash */
+            content_hash: string;
+            /**
+             * Context Status
+             * @constant
+             */
+            context_status: "not_provided_by_companyfacts";
+            /** Currency */
+            currency?: string | null;
+            /**
+             * Cutoff At
+             * Format: date-time
+             */
+            cutoff_at: string;
+            /**
+             * Dimensions Status
+             * @constant
+             */
+            dimensions_status: "not_provided_by_companyfacts";
+            /** Filed At */
+            filed_at: string | null;
+            /**
+             * Filing Date
+             * Format: date
+             */
+            filing_date: string;
+            /** Filing Source Hash */
+            filing_source_hash: string;
+            /** Fiscal Period */
+            fiscal_period?: string | null;
+            /** Fiscal Year */
+            fiscal_year?: number | null;
+            /** Form */
+            form: string;
+            /** Frame */
+            frame?: string | null;
+            /** Instant */
+            instant?: string | null;
+            /**
+             * Issue Codes
+             * @default []
+             */
+            issue_codes: string[];
+            /** Label */
+            label?: string | null;
+            /** Mapping Identity */
+            mapping_identity: string;
+            /** Observation Id */
+            observation_id: string;
+            /**
+             * Observation Status
+             * @enum {string}
+             */
+            observation_status: "candidate" | "nil" | "rejected";
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /** Period Start */
+            period_start?: string | null;
+            /** Role */
+            role: string;
+            /** Source Occurrence Index */
+            source_occurrence_index: number;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: string | null;
+        };
+        /** FundamentalCompanyFactsRoleEvidenceV1 */
+        FundamentalCompanyFactsRoleEvidenceV1: {
+            /** Artifact Digest */
+            artifact_digest: string;
+            capture: components["schemas"]["FundamentalCompanyFactsCaptureV1"] | null;
+            /** Data Release Manifest Digest */
+            data_release_manifest_digest: string;
+            /**
+             * Eligibility
+             * @constant
+             */
+            eligibility: "not_evaluated";
+            /**
+             * Filing Witnesses
+             * @default []
+             */
+            filing_witnesses: components["schemas"]["FundamentalCompanyFactsFilingWitnessV1"][];
+            identity: components["schemas"]["FundamentalIdentityV1"];
+            /**
+             * Issue Codes
+             * @default []
+             */
+            issue_codes: string[];
+            /**
+             * Model Id
+             * @enum {string}
+             */
+            model_id: "fcff_dcf" | "transition_fcff_dcf";
+            /**
+             * Observations
+             * @default []
+             */
+            observations: components["schemas"]["FundamentalCompanyFactsObservationV1"][];
+            /** Profile Digest */
+            profile_digest: string;
+            /** Profile Id */
+            profile_id: string;
+            /**
+             * Protocol
+             * @constant
+             */
+            protocol: "fundamental.sec-companyfacts-role-evidence.v1";
+            /** Role Map Digest */
+            role_map_digest: string;
+            /** Role Map Version */
+            role_map_version: string;
+            /** Roles */
+            roles: components["schemas"]["FundamentalCompanyFactsRoleV1"][];
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Snapshot Manifest Digest */
+            snapshot_manifest_digest: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "partial" | "refused";
+            /**
+             * Valuation Timestamp
+             * Format: date-time
+             */
+            valuation_timestamp: string;
+        };
+        /** FundamentalCompanyFactsRoleV1 */
+        FundamentalCompanyFactsRoleV1: {
+            /**
+             * Issue Codes
+             * @default []
+             */
+            issue_codes: string[];
+            /**
+             * Observation Ids
+             * @default []
+             */
+            observation_ids: string[];
+            /** Role */
+            role: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "candidate" | "partial" | "missing" | "conflict" | "unsupported";
+        };
         /** FundamentalConditionalQuantileBasisV1 */
         FundamentalConditionalQuantileBasisV1: {
             /**
@@ -4191,6 +4418,11 @@ export interface components {
             fiscal_period_selector?: {
                 [key: string]: components["schemas"]["JsonValue"];
             } | null;
+            /**
+             * Include Companyfacts Candidates
+             * @default false
+             */
+            include_companyfacts_candidates: boolean;
             /** Model Id */
             model_id?: ("fcff_dcf" | "transition_fcff_dcf") | null;
             /** Model Version */
@@ -4218,6 +4450,9 @@ export interface components {
              * @default []
              */
             assumptions_evidence: components["schemas"]["FundamentalAssumptionEvidenceV1"][];
+            /** Base Preparation Digest */
+            base_preparation_digest?: string | null;
+            companyfacts_role_evidence?: components["schemas"]["FundamentalCompanyFactsRoleEvidenceV1"] | null;
             /** Conditional Capital */
             conditional_capital?: {
                 [key: string]: components["schemas"]["JsonValue"];

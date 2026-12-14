@@ -508,6 +508,11 @@ async def prepare_service_valuation_request(
             "snapshot_id": snapshot_id,
             "data_release_manifest_digest": release_digest,
             "model_id": model_id,
+            "include_companyfacts_candidates": (
+                compact.include_companyfacts_candidates
+                if compact is not None
+                else False
+            ),
         },
         principal=principal,
         correlation_id=correlation_id,

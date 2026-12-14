@@ -18,15 +18,28 @@ def evaluate_model_spec(
     score = spec.base_score
     reasons: list[str] = []
 
-    if _matches_keywords(signals.sector, spec.sector_keywords):
+    sector_matches = _matches_keywords(signals.sector, spec.sector_keywords)
+    industry_matches = _matches_keywords(signals.industry, spec.industry_keywords)
+    sic_matches = _in_sic_ranges(signals.sic, spec.sic_ranges)
+
+    if sector_matches:
         score += weights.sector_match
         reasons.append("Sector match")
-    if _matches_keywords(signals.industry, spec.industry_keywords):
+    if industry_matches:
         score += weights.industry_match
         reasons.append("Industry match")
-    if _in_sic_ranges(signals.sic, spec.sic_ranges):
+    if sic_matches:
         score += weights.sic_match
         reasons.append("SIC match")
+
+    eligible = True
+    if spec.requires_classification_match and not (
+        sector_matches or industry_matches or sic_matches
+    ):
+        eligible = False
+        reasons.append(
+            "Not eligible: no issuer sector, industry, or SIC signal matches this model"
+        )
 
     if spec.requires_profitability is True:
         if signals.is_profitable is True:
@@ -75,6 +88,7 @@ def evaluate_model_spec(
     return ModelCandidate(
         model=spec.model,
         score=score,
+        eligible=eligible,
         reasons=tuple(reasons),
         missing_fields=tuple(missing),
     )

@@ -71,11 +71,114 @@ const parseFundamentalHistoricalMetrics = object<Contracts['FundamentalHistorica
     working_capital_inputs: optional(array(dictionary(json))),
 });
 
+function optionalNullable<T>(parse: Parser<T>): Parser<T | null> {
+    return (value, context) => value === undefined ? null : union(parse, nullValue)(value, context);
+}
+
+const parseCompanyFactsCapture = object<Contracts['FundamentalCompanyFactsCaptureV1']>({
+    byte_count: integer,
+    captured_at: timestamp,
+    http_status: integer,
+    media_type: nonEmpty,
+    response_available_at: timestamp,
+    source_hash: digest,
+    source_id: literal('sec-companyfacts'),
+    source_uri: nonEmpty,
+    terms_reference: nonEmpty,
+});
+
+const parseCompanyFactsFilingWitness = object<Contracts['FundamentalCompanyFactsFilingWitnessV1']>({
+    accession_number: nonEmpty,
+    available_at: timestamp,
+    filed_at: timestamp,
+    filing_date: optionalNullable(date),
+    form: nonEmpty,
+    periods: array((value, context) => {
+        if (!Array.isArray(value) || value.length !== 2) throw new TypeError(`${context} must be a period pair.`);
+        const start = value[0] === null ? null : date(value[0], `${context}[0]`);
+        const end = date(value[1], `${context}[1]`);
+        const period: [string | null, string] = [start, end];
+        return period;
+    }),
+    source_hash: digest,
+    source_uri: nonEmpty,
+});
+
+const parseCompanyFactsObservation = object<Contracts['FundamentalCompanyFactsObservationV1']>({
+    accession_number: nonEmpty,
+    available_at: union(timestamp, nullValue),
+    captured_at: timestamp,
+    concept: nonEmpty,
+    content_hash: digest,
+    context_status: literal('not_provided_by_companyfacts'),
+    currency: optionalNullable(text),
+    cutoff_at: timestamp,
+    dimensions_status: literal('not_provided_by_companyfacts'),
+    filed_at: union(timestamp, nullValue),
+    filing_date: date,
+    filing_source_hash: digest,
+    fiscal_period: optional(union(text, nullValue)),
+    fiscal_year: optional(union(integer, nullValue)),
+    form: nonEmpty,
+    frame: optional(union(text, nullValue)),
+    instant: optional(union(nullValue, date)),
+    issue_codes: array(text),
+    label: optional(union(text, nullValue)),
+    mapping_identity: nonEmpty,
+    observation_id: digest,
+    observation_status: literal('candidate', 'nil', 'rejected'),
+    period_end: date,
+    period_start: optional(union(nullValue, date)),
+    role: nonEmpty,
+    source_occurrence_index: integer,
+    unit: nonEmpty,
+    value: union(decimal, nullValue),
+});
+
+const parseCompanyFactsRole = object<Contracts['FundamentalCompanyFactsRoleV1']>({
+    issue_codes: array(text),
+    observation_ids: array(digest),
+    role: nonEmpty,
+    status: literal('candidate', 'partial', 'missing', 'conflict', 'unsupported'),
+});
+
+const parseCompanyFactsRoleEvidence = object<Contracts['FundamentalCompanyFactsRoleEvidenceV1']>({
+    artifact_digest: digest,
+    capture: union(parseCompanyFactsCapture, nullValue),
+    data_release_manifest_digest: digest,
+    eligibility: literal('not_evaluated'),
+    filing_witnesses: array(parseCompanyFactsFilingWitness),
+    identity: object<Contracts['FundamentalIdentityV1']>({
+        currency: nonEmpty,
+        domicile: nonEmpty,
+        issuer_id: nonEmpty,
+        issuer_name: nonEmpty,
+        reporting_basis: literal('us-gaap', 'ifrs'),
+        security_id: nonEmpty,
+        share_class: nonEmpty,
+    }),
+    issue_codes: array(text),
+    model_id: literal('fcff_dcf', 'transition_fcff_dcf'),
+    observations: array(parseCompanyFactsObservation),
+    profile_digest: digest,
+    profile_id: nonEmpty,
+    protocol: literal('fundamental.sec-companyfacts-role-evidence.v1'),
+    role_map_digest: digest,
+    role_map_version: nonEmpty,
+    roles: array(parseCompanyFactsRole),
+    snapshot_id: nonEmpty,
+    snapshot_manifest_digest: digest,
+    status: literal('partial', 'refused'),
+    valuation_timestamp: timestamp,
+});
+
 const parseFundamentalValuationPreparationResult = object<Contracts['FundamentalValuationPreparationResultV1']>({
     assumptions_evidence: array(parseFundamentalAssumptionEvidence),
     conditional_capital: optional(union(dictionary(json), nullValue)),
     conditional_operating: optional(union(dictionary(json), nullValue)),
     conditional_quote: optional(union(dictionary(json), nullValue)),
+    base_preparation_digest: optional(union(digest, nullValue)),
+    companyfacts_role_evidence: optional(union(parseCompanyFactsRoleEvidence, nullValue)),
     contract_version: literal("fundamental.v1"),
     equity_dilution: optional(union(dictionary(json), nullValue)),
     historical_metrics: parseFundamentalHistoricalMetrics,

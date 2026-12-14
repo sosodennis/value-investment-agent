@@ -1,0 +1,18 @@
+services:
+  fundamental-postgres:
+    command:
+      - postgres
+      - -c
+      - track_commit_timestamp=on
+
+  fundamental-service:
+    environment:
+      FUNDAMENTAL_SERVICE_DATABASE_URL: postgresql+asyncpg://fundamental:fundamental@fundamental-postgres:5432/issue625_tesla_fy2023_c6252906
+      FUNDAMENTAL_SERVICE_DATA_ROOT: /var/lib/fundamental/issue625/issue625_tesla_fy2023_c6252906
+      FUNDAMENTAL_SERVICE_INGESTION_ORGANIZATIONS: ${FUNDAMENTAL_SERVICE_INGESTION_ORGANIZATIONS:?set only the disposable issue-500 workspace organization}
+      FUNDAMENTAL_SEC_USER_AGENT: ${FUNDAMENTAL_SEC_USER_AGENT:?set an identifiable monitored SEC User-Agent}
+    volumes:
+      - type: bind
+        source: ${FUNDAMENTAL_DATA_RELEASE_TRUST_ROOTS_HOST_FILE:?set retained public release trust root}
+        target: /run/fundamental/data-release-trust-roots.json
+        read_only: true

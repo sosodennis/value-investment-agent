@@ -249,6 +249,7 @@ describe('WorkspacePage', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Start analysis' }));
         expect(hook.sendMessage).toHaveBeenCalledWith('Valuate MSFT', true, {
             contract_version: 'fundamental.v1',
+            include_companyfacts_candidates: false,
             assumptions: {},
             uncertainty: { mode: 'monte_carlo' },
         });
@@ -271,6 +272,7 @@ describe('WorkspacePage', () => {
             true,
             {
                 contract_version: 'fundamental.v1',
+                include_companyfacts_candidates: false,
                 assumptions: {},
                 uncertainty: { mode: 'monte_carlo' },
             },
@@ -446,6 +448,7 @@ describe('WorkspacePage', () => {
         render(<WorkspacePage initialPrompt={prompt} autoStart />);
         expect(hook.sendMessage).toHaveBeenCalledWith(prompt, true, {
             contract_version: 'fundamental.v1',
+            include_companyfacts_candidates: false,
             assumptions: {},
             uncertainty: { mode: 'monte_carlo' },
         });
@@ -659,7 +662,7 @@ describe('WorkspacePage', () => {
         fireEvent.change(screen.getByLabelText('Reason for change'), { target: { value: 'Updated long-term outlook.' } });
         fireEvent.click(screen.getByRole('button', { name: 'Recalculate' }));
         expect(hook.sendMessage).toHaveBeenCalledWith('Recalculate EXAMPLE valuation from its saved report', false, {
-            contract_version: 'fundamental.v1', revision: { source: { thread_id: 'thread-1', run_id: 'run-1', artifact_id: 'report-1', preparation_digest: source.automatic_preparation?.preparation_digest }, path: 'assumptions.terminal_growth', value: '0.0251234567890123456789', reason: 'Updated long-term outlook.' },
+            contract_version: 'fundamental.v1', include_companyfacts_candidates: false, revision: { source: { thread_id: 'thread-1', run_id: 'run-1', artifact_id: 'report-1', preparation_digest: source.automatic_preparation?.preparation_digest }, path: 'assumptions.terminal_growth', value: '0.0251234567890123456789', reason: 'Updated long-term outlook.' },
         });
         screen.getByText('Previous result');
         hook.value = defaultHook({ threadId: 'thread-1', runId: 'run-2', agentOutputs: {}, agentStatuses: { fundamental_analysis: 'running' }, isLoading: true });

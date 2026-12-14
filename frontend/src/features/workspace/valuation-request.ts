@@ -6,11 +6,12 @@ type ValuationRequest = NonNullable<components['schemas']['RunRequest']['valuati
 export function buildAutomaticValuationRequest() {
     return {
         contract_version: 'fundamental.v1',
+        include_companyfacts_candidates: false,
         assumptions: {},
         uncertainty: { mode: 'monte_carlo' },
     } satisfies ValuationRequest;
 }
 
 export function buildFundamentalRevisionRequest(revision: FundamentalRevision) {
-    return { contract_version: 'fundamental.v1', revision } satisfies ValuationRequest;
+    return { contract_version: 'fundamental.v1', include_companyfacts_candidates: false, revision } satisfies ValuationRequest;
 }

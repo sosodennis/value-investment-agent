@@ -861,3 +861,27 @@ def test_missing_prior_working_capital_retains_reason_without_partial_fcff() -> 
         and metric.fiscal_year == history.periods[-1].fiscal_year
         for metric in result.metrics
     )
+
+
+def test_candidate_diagnostics_cannot_change_prepared_valuation_identity():
+    from fundamental_service.companyfacts_observations import (
+        refused_companyfacts_role_evidence,
+    )
+    from fundamental_service.valuation_preparation import (
+        bind_companyfacts_role_evidence,
+    )
+
+    result = _prepare(_facts(), market_policy=_market_policy())
+    evidence = refused_companyfacts_role_evidence(
+        identity=result.input.identity,
+        snapshot=_snapshot(
+            "candidate-diagnostics",
+            identity=result.input.identity,
+            valuation_timestamp=VALUATION_TIME,
+        ),
+        data_release_manifest_digest=RELEASE_DIGEST,
+        model_id="fcff_dcf",
+        issue_code="COMPANYFACTS_FILING_WITNESS_UNAVAILABLE",
+    )
+    with pytest.raises(ValueError, match="candidate diagnostics require"):
+        bind_companyfacts_role_evidence(result, evidence)

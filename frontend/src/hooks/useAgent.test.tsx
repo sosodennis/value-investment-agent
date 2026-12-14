@@ -144,6 +144,7 @@ describe('useAgent workflow runtime', () => {
         const { result } = renderHook(() => useAgent());
         const valuationRequest: NonNullable<Parameters<ReturnType<typeof useAgent>['sendMessage']>[2]> = {
             contract_version: 'fundamental.v1',
+            include_companyfacts_candidates: false,
             model_id: 'fcff_dcf',
             assumptions: { terminal_growth: '0.02' },
             uncertainty: { mode: 'none' },
@@ -164,7 +165,7 @@ describe('useAgent workflow runtime', () => {
         await act(async () => result.current.loadHistory('thread_1', 'run_1'));
         const revision = { source: { thread_id: 'thread_1', run_id: 'run_1', artifact_id: 'report-1', preparation_digest: 'a'.repeat(64) }, path: 'assumptions.terminal_growth', value: '0.025', reason: 'Updated outlook.' } satisfies NonNullable<NonNullable<Parameters<typeof result.current.sendMessage>[2]>['revision']>;
         let response: Awaited<ReturnType<typeof result.current.sendMessage>> | undefined;
-        await act(async () => { response = await result.current.sendMessage('Recalculate AAPL valuation from its saved report', false, { contract_version: 'fundamental.v1', revision }); });
+        await act(async () => { response = await result.current.sendMessage('Recalculate AAPL valuation from its saved report', false, { contract_version: 'fundamental.v1', include_companyfacts_candidates: false, revision }); });
         expect(response).toEqual({ kind: 'error', message: 'Start run failed (Source preparation changed.).' });
         expect(fetchMock.mock.calls[1]?.[0]).toBe('/api/v1/threads/thread_1/runs');
         expect(result.current.runId).toBe('run_1');

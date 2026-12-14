@@ -15,6 +15,7 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from .forward_evidence import ForwardEvidenceReviewRefV1
+from .companyfacts_observations import CompanyFactsRoleEvidenceV1
 from .annual_history import (
     AnnualHistoryError,
     AnnualHistoryPeriodV1,
@@ -339,6 +340,14 @@ class AutomaticValuationPreparationV1(StrictModel):
     conditional_operating: ConditionalOperatingForecastsV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    base_preparation_digest: str | None = Field(
+        default=None,
+        pattern=r"^[0-9a-f]{64}$",
+        exclude_if=lambda value: value is None,
+    )
+    companyfacts_role_evidence: CompanyFactsRoleEvidenceV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     preparation_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
 
     @model_validator(mode="after")
@@ -350,7 +359,41 @@ class AutomaticValuationPreparationV1(StrictModel):
             and "HISTORY_THRESHOLD_UNVALIDATED" in self.issue_codes
         ):
             raise ValueError("unvalidated history cannot be marked verified")
+        if (self.base_preparation_digest is None) != (
+            self.companyfacts_role_evidence is None
+        ):
+            raise ValueError(
+                "CompanyFacts evidence must bind the original preparation digest"
+            )
+        if self.companyfacts_role_evidence is not None:
+            if self.status == "prepared":
+                raise ValueError("candidate diagnostics require a blocked preparation")
+            expected_digest = sha256_digest(
+                self.model_dump(exclude={"preparation_digest"})
+            )
+            if self.preparation_digest != expected_digest:
+                raise ValueError(
+                    "preparation digest does not bind CompanyFacts role evidence"
+                )
         return self
+
+
+def bind_companyfacts_role_evidence(
+    preparation: AutomaticValuationPreparationV1,
+    evidence: CompanyFactsRoleEvidenceV1,
+) -> AutomaticValuationPreparationV1:
+    """Append supplemental source candidates without changing valuation inputs."""
+    payload = preparation.model_dump(exclude={"preparation_digest"})
+    payload.update(
+        base_preparation_digest=preparation.preparation_digest,
+        companyfacts_role_evidence=evidence,
+    )
+    return AutomaticValuationPreparationV1.model_validate(
+        {
+            **payload,
+            "preparation_digest": sha256_digest(payload),
+        }
+    )
 
 
 class ManualValuationOverrideRequestV1(StrictModel):

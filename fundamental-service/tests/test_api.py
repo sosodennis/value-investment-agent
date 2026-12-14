@@ -19,6 +19,12 @@ from fundamental_service.application.service import (
     UncertaintyRequestV1,
     normalize_uncertainty_payload,
 )
+from fundamental_service.companyfacts_observations import (
+    COMPANYFACTS_ROLE_MAP_VERSION,
+    CompanyFactsRoleEvidenceV1,
+    CompanyFactsRoleResultV1,
+    companyfacts_role_map_digest,
+)
 from fundamental_service.contracts import (
     CalculationArtifactV1,
     CalculationEvidenceV1,
@@ -61,7 +67,10 @@ from fundamental_service.policies import (
 from fundamental_service.replay import ArtifactStore, replay_calculation
 from fundamental_service.serialization import sha256_digest
 from fundamental_service.snapshots import FilesystemContentStore, SnapshotError
-from fundamental_service.source_acquisition import SecIdentityResolutionUseCase
+from fundamental_service.source_acquisition import (
+    SecAcquisitionUseCase,
+    SecIdentityResolutionUseCase,
+)
 from fundamental_service.testsupport import (
     TEST_SERVICE_TOKEN,
     auth_headers,
@@ -2184,6 +2193,128 @@ def test_valuation_evidence_read_uses_profile_roles_and_abstains_on_missing_fact
         "$ref"
     ].endswith("/FundamentalValuationPreparationRequestEnvelopeV1")
     assert "AutomaticValuationPreparationV1" in str(operation["responses"]["200"])
+
+
+def test_valuation_preparation_embeds_pinned_companyfacts_role_evidence(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    snapshot = _SnapshotRepository().snapshot
+    fact = _canonical_fact("fact-revenue", "revenue")
+    artifacts = ArtifactStore(tmp_path / "artifacts")
+    manifest = _release_manifest_for(snapshot, (fact,), artifacts=artifacts)
+    metadata = _DataReleaseMetadata()
+    metadata.publish_data_release_candidate(
+        manifest, _release_verification_for(manifest)
+    )
+    output_payload = {
+        "protocol": "fundamental.sec-companyfacts-role-evidence.v1",
+        "identity": snapshot.identity,
+        "model_id": "fcff_dcf",
+        "profile_id": "fcff-valuation-requirements-v4",
+        "profile_digest": "d" * 64,
+        "snapshot_id": snapshot.snapshot_id,
+        "snapshot_manifest_digest": snapshot.manifest_digest,
+        "data_release_manifest_digest": manifest.manifest_digest,
+        "valuation_timestamp": snapshot.valuation_timestamp,
+        "role_map_version": COMPANYFACTS_ROLE_MAP_VERSION,
+        "role_map_digest": companyfacts_role_map_digest(),
+        "capture": None,
+        "filing_witnesses": (),
+        "observations": (),
+        "roles": (
+            CompanyFactsRoleResultV1(
+                role="cash_and_equivalents",
+                status="missing",
+                issue_codes=("COMPANYFACTS_OBSERVATION_NOT_FOUND",),
+            ),
+        ),
+        "status": "refused",
+        "eligibility": "not_evaluated",
+        "issue_codes": ("COMPANYFACTS_FILING_WITNESS_UNAVAILABLE",),
+    }
+    output = CompanyFactsRoleEvidenceV1(
+        **output_payload,
+        artifact_digest=sha256_digest(output_payload),
+    )
+
+    class FakeSecAcquisition(SecAcquisitionUseCase):
+        def __init__(self):
+            pass
+
+        def capture_companyfacts_role_evidence(self, **kwargs):
+            assert kwargs["snapshot"].snapshot_id == snapshot.snapshot_id
+            assert kwargs["data_release_manifest_digest"] == manifest.manifest_digest
+            assert kwargs["model_id"] == "fcff_dcf"
+            return output
+
+    app = create_app(
+        _SnapshotRepository(),
+        artifacts,
+        FilesystemContentStore(tmp_path / "content"),
+        fact_repository=_CanonicalFactRepository(),
+        metadata_store=metadata,
+        sec_acquisition=FakeSecAcquisition(),
+        config=OperationsConfig(service_token=TEST_SERVICE_TOKEN),
+    )
+
+    response = TestClient(app).post(
+        "/v1/valuation/prepare",
+        headers=auth_headers(),
+        json=make_internal_envelope(
+            {
+                "contract_version": "fundamental.v1",
+                "snapshot_id": snapshot.snapshot_id,
+                "data_release_manifest_digest": manifest.manifest_digest,
+                "model_id": "fcff_dcf",
+                "include_companyfacts_candidates": True,
+            }
+        ),
+    )
+
+    assert response.status_code == 200, response.text
+    result = response.json()["result"]
+    evidence = result["companyfacts_role_evidence"]
+    assert result["status"] == "abstained"
+    assert evidence["snapshot_manifest_digest"] == snapshot.manifest_digest
+    assert evidence["data_release_manifest_digest"] == manifest.manifest_digest
+    assert evidence["eligibility"] == "not_evaluated"
+    assert evidence["status"] == "refused"
+    assert len(result["preparation_digest"]) == 64
+    assert len(result["base_preparation_digest"]) == 64
+
+    from test_valuation_preparation import _facts, _market_policy, _prepare
+
+    prepared = _prepare(_facts(), market_policy=_market_policy())
+    monkeypatch.setattr(
+        FundamentalApplication, "prepare_valuation", lambda *_args, **_kwargs: prepared
+    )
+    monkeypatch.setattr(
+        FakeSecAcquisition,
+        "capture_companyfacts_role_evidence",
+        lambda *_args, **_kwargs: pytest.fail(
+            "prepared valuations must not capture candidates"
+        ),
+    )
+    prepared_response = TestClient(app).post(
+        "/v1/valuation/prepare",
+        headers=auth_headers(),
+        json=make_internal_envelope(
+            {
+                "contract_version": "fundamental.v1",
+                "snapshot_id": snapshot.snapshot_id,
+                "data_release_manifest_digest": manifest.manifest_digest,
+                "model_id": "fcff_dcf",
+                "include_companyfacts_candidates": True,
+            }
+        ),
+    )
+    assert prepared_response.status_code == 200, prepared_response.text
+    assert (
+        prepared_response.json()["result"]["preparation_digest"]
+        == prepared.preparation_digest
+    )
+    assert "companyfacts_role_evidence" not in prepared_response.json()["result"]
 
 
 def test_valuation_evidence_read_rejects_a_fact_digest_mismatch(tmp_path: Path):

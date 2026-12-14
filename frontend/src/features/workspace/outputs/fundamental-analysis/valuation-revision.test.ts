@@ -29,7 +29,7 @@ describe('source-bound revision draft', () => {
         const state = createValuationRevisionState(context);
         const checked = validateValuationRevisionDraft(context, { ...state.draft, percentage: '8', reason: 'Updated evidence.' });
         if (checked.kind !== 'valid') throw new Error('Expected valid draft.');
-        expect(buildFundamentalRevisionRequest(checked.revision)).toEqual({ contract_version: 'fundamental.v1', revision: {
+        expect(buildFundamentalRevisionRequest(checked.revision)).toEqual({ contract_version: 'fundamental.v1', include_companyfacts_candidates: false, revision: {
             source: context.source, path: 'assumptions.terminal_growth', value: '0.08', reason: 'Updated evidence.',
         } });
     });

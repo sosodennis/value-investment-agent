@@ -6547,6 +6547,565 @@
         "title": "FundamentalCanonicalFactV1",
         "type": "object"
       },
+      "FundamentalCompanyFactsCaptureV1": {
+        "additionalProperties": false,
+        "properties": {
+          "byte_count": {
+            "minimum": 0.0,
+            "title": "Byte Count",
+            "type": "integer"
+          },
+          "captured_at": {
+            "format": "date-time",
+            "title": "Captured At",
+            "type": "string"
+          },
+          "http_status": {
+            "maximum": 599.0,
+            "minimum": 100.0,
+            "title": "Http Status",
+            "type": "integer"
+          },
+          "media_type": {
+            "title": "Media Type",
+            "type": "string"
+          },
+          "response_available_at": {
+            "format": "date-time",
+            "title": "Response Available At",
+            "type": "string"
+          },
+          "source_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Hash",
+            "type": "string"
+          },
+          "source_id": {
+            "const": "sec-companyfacts",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_uri": {
+            "title": "Source Uri",
+            "type": "string"
+          },
+          "terms_reference": {
+            "title": "Terms Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "source_uri",
+          "terms_reference",
+          "source_hash",
+          "http_status",
+          "media_type",
+          "byte_count",
+          "captured_at",
+          "response_available_at"
+        ],
+        "title": "FundamentalCompanyFactsCaptureV1",
+        "type": "object"
+      },
+      "FundamentalCompanyFactsFilingWitnessV1": {
+        "additionalProperties": false,
+        "properties": {
+          "accession_number": {
+            "pattern": "^\\d{10}-\\d{2}-\\d{6}$",
+            "title": "Accession Number",
+            "type": "string"
+          },
+          "available_at": {
+            "format": "date-time",
+            "title": "Available At",
+            "type": "string"
+          },
+          "filed_at": {
+            "format": "date-time",
+            "title": "Filed At",
+            "type": "string"
+          },
+          "filing_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filing Date"
+          },
+          "form": {
+            "title": "Form",
+            "type": "string"
+          },
+          "periods": {
+            "default": [],
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "format": "date",
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "source_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Hash",
+            "type": "string"
+          },
+          "source_uri": {
+            "title": "Source Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accession_number",
+          "form",
+          "source_uri",
+          "source_hash",
+          "filed_at",
+          "available_at",
+          "filing_date"
+        ],
+        "title": "FundamentalCompanyFactsFilingWitnessV1",
+        "type": "object"
+      },
+      "FundamentalCompanyFactsObservationV1": {
+        "additionalProperties": false,
+        "properties": {
+          "accession_number": {
+            "pattern": "^\\d{10}-\\d{2}-\\d{6}$",
+            "title": "Accession Number",
+            "type": "string"
+          },
+          "available_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available At"
+          },
+          "captured_at": {
+            "format": "date-time",
+            "title": "Captured At",
+            "type": "string"
+          },
+          "concept": {
+            "title": "Concept",
+            "type": "string"
+          },
+          "content_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Content Hash",
+            "type": "string"
+          },
+          "context_status": {
+            "const": "not_provided_by_companyfacts",
+            "title": "Context Status",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "cutoff_at": {
+            "format": "date-time",
+            "title": "Cutoff At",
+            "type": "string"
+          },
+          "dimensions_status": {
+            "const": "not_provided_by_companyfacts",
+            "title": "Dimensions Status",
+            "type": "string"
+          },
+          "filed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filed At"
+          },
+          "filing_date": {
+            "format": "date",
+            "title": "Filing Date",
+            "type": "string"
+          },
+          "filing_source_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Filing Source Hash",
+            "type": "string"
+          },
+          "fiscal_period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiscal Period"
+          },
+          "fiscal_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiscal Year"
+          },
+          "form": {
+            "title": "Form",
+            "type": "string"
+          },
+          "frame": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frame"
+          },
+          "instant": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instant"
+          },
+          "issue_codes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Issue Codes",
+            "type": "array"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "mapping_identity": {
+            "title": "Mapping Identity",
+            "type": "string"
+          },
+          "observation_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Observation Id",
+            "type": "string"
+          },
+          "observation_status": {
+            "enum": [
+              "candidate",
+              "nil",
+              "rejected"
+            ],
+            "title": "Observation Status",
+            "type": "string"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "source_occurrence_index": {
+            "minimum": 0.0,
+            "title": "Source Occurrence Index",
+            "type": "integer"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "pattern": "^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "observation_id",
+          "source_occurrence_index",
+          "role",
+          "mapping_identity",
+          "concept",
+          "value",
+          "unit",
+          "period_end",
+          "accession_number",
+          "form",
+          "filing_date",
+          "filed_at",
+          "available_at",
+          "captured_at",
+          "content_hash",
+          "filing_source_hash",
+          "cutoff_at",
+          "context_status",
+          "dimensions_status",
+          "observation_status"
+        ],
+        "title": "FundamentalCompanyFactsObservationV1",
+        "type": "object"
+      },
+      "FundamentalCompanyFactsRoleEvidenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Artifact Digest",
+            "type": "string"
+          },
+          "capture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundamentalCompanyFactsCaptureV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "data_release_manifest_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Data Release Manifest Digest",
+            "type": "string"
+          },
+          "eligibility": {
+            "const": "not_evaluated",
+            "title": "Eligibility",
+            "type": "string"
+          },
+          "filing_witnesses": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FundamentalCompanyFactsFilingWitnessV1"
+            },
+            "title": "Filing Witnesses",
+            "type": "array"
+          },
+          "identity": {
+            "$ref": "#/components/schemas/FundamentalIdentityV1"
+          },
+          "issue_codes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Issue Codes",
+            "type": "array"
+          },
+          "model_id": {
+            "enum": [
+              "fcff_dcf",
+              "transition_fcff_dcf"
+            ],
+            "title": "Model Id",
+            "type": "string"
+          },
+          "observations": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FundamentalCompanyFactsObservationV1"
+            },
+            "title": "Observations",
+            "type": "array"
+          },
+          "profile_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Profile Digest",
+            "type": "string"
+          },
+          "profile_id": {
+            "title": "Profile Id",
+            "type": "string"
+          },
+          "protocol": {
+            "const": "fundamental.sec-companyfacts-role-evidence.v1",
+            "title": "Protocol",
+            "type": "string"
+          },
+          "role_map_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Role Map Digest",
+            "type": "string"
+          },
+          "role_map_version": {
+            "title": "Role Map Version",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/FundamentalCompanyFactsRoleV1"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "snapshot_id": {
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "snapshot_manifest_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Snapshot Manifest Digest",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "partial",
+              "refused"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "valuation_timestamp": {
+            "format": "date-time",
+            "title": "Valuation Timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "protocol",
+          "identity",
+          "model_id",
+          "profile_id",
+          "profile_digest",
+          "snapshot_id",
+          "snapshot_manifest_digest",
+          "data_release_manifest_digest",
+          "valuation_timestamp",
+          "role_map_version",
+          "role_map_digest",
+          "capture",
+          "roles",
+          "status",
+          "eligibility",
+          "artifact_digest"
+        ],
+        "title": "FundamentalCompanyFactsRoleEvidenceV1",
+        "type": "object"
+      },
+      "FundamentalCompanyFactsRoleV1": {
+        "additionalProperties": false,
+        "properties": {
+          "issue_codes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Issue Codes",
+            "type": "array"
+          },
+          "observation_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Observation Ids",
+            "type": "array"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "candidate",
+              "partial",
+              "missing",
+              "conflict",
+              "unsupported"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "status"
+        ],
+        "title": "FundamentalCompanyFactsRoleV1",
+        "type": "object"
+      },
       "FundamentalConditionalQuantileBasisV1": {
         "additionalProperties": false,
         "properties": {
@@ -8705,6 +9264,11 @@
             ],
             "title": "Fiscal Period Selector"
           },
+          "include_companyfacts_candidates": {
+            "default": false,
+            "title": "Include Companyfacts Candidates",
+            "type": "boolean"
+          },
           "model_id": {
             "anyOf": [
               {
@@ -8794,6 +9358,28 @@
             },
             "title": "Assumptions Evidence",
             "type": "array"
+          },
+          "base_preparation_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Preparation Digest"
+          },
+          "companyfacts_role_evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundamentalCompanyFactsRoleEvidenceV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "conditional_capital": {
             "anyOf": [

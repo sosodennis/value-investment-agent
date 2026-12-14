@@ -229,6 +229,99 @@ class FundamentalHistoricalMetricsV1(BaseModel):
     )
 
 
+class FundamentalCompanyFactsCaptureV1(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_id: Literal["sec-companyfacts"]
+    source_uri: str
+    terms_reference: str
+    source_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    http_status: int = Field(ge=100, le=599)
+    media_type: str
+    byte_count: int = Field(ge=0)
+    captured_at: datetime
+    response_available_at: datetime
+
+
+class FundamentalCompanyFactsFilingWitnessV1(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    accession_number: str = Field(pattern=r"^\d{10}-\d{2}-\d{6}$")
+    form: str
+    source_uri: str
+    source_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    filed_at: datetime
+    available_at: datetime
+    filing_date: date | None
+    periods: tuple[tuple[date | None, date], ...] = ()
+
+
+class FundamentalCompanyFactsObservationV1(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    observation_id: str = Field(pattern=r"^[0-9a-f]{64}$")
+    source_occurrence_index: int = Field(ge=0)
+    role: str
+    mapping_identity: str
+    concept: str
+    label: str | None = None
+    value: CanonicalDecimal | None
+    unit: str
+    currency: str | None = None
+    period_start: date | None = None
+    period_end: date
+    instant: date | None = None
+    fiscal_year: int | None = None
+    fiscal_period: str | None = None
+    frame: str | None = None
+    accession_number: str = Field(pattern=r"^\d{10}-\d{2}-\d{6}$")
+    form: str
+    filing_date: date
+    filed_at: datetime | None
+    available_at: datetime | None
+    captured_at: datetime
+    content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    filing_source_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    cutoff_at: datetime
+    context_status: Literal["not_provided_by_companyfacts"]
+    dimensions_status: Literal["not_provided_by_companyfacts"]
+    observation_status: Literal["candidate", "nil", "rejected"]
+    issue_codes: tuple[str, ...] = ()
+
+
+class FundamentalCompanyFactsRoleV1(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    role: str
+    status: Literal["candidate", "partial", "missing", "conflict", "unsupported"]
+    observation_ids: tuple[str, ...] = ()
+    issue_codes: tuple[str, ...] = ()
+
+
+class FundamentalCompanyFactsRoleEvidenceV1(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    protocol: Literal["fundamental.sec-companyfacts-role-evidence.v1"]
+    identity: FundamentalIdentityV1
+    model_id: Literal["fcff_dcf", "transition_fcff_dcf"]
+    profile_id: str
+    profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    snapshot_id: str
+    snapshot_manifest_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    data_release_manifest_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    valuation_timestamp: datetime
+    role_map_version: str
+    role_map_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    capture: FundamentalCompanyFactsCaptureV1 | None
+    filing_witnesses: tuple[FundamentalCompanyFactsFilingWitnessV1, ...] = ()
+    observations: tuple[FundamentalCompanyFactsObservationV1, ...] = ()
+    roles: tuple[FundamentalCompanyFactsRoleV1, ...]
+    status: Literal["partial", "refused"]
+    eligibility: Literal["not_evaluated"]
+    issue_codes: tuple[str, ...] = ()
+    artifact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
 class FundamentalValuationPreparationResultV1(BaseModel):
     """Narrow projection of the service-owned automatic preparation result.
 
@@ -267,6 +360,14 @@ class FundamentalValuationPreparationResultV1(BaseModel):
     conditional_operating: dict[str, JsonValue] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    base_preparation_digest: str | None = Field(
+        default=None,
+        pattern=r"^[0-9a-f]{64}$",
+        exclude_if=lambda value: value is None,
+    )
+    companyfacts_role_evidence: FundamentalCompanyFactsRoleEvidenceV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def status_matches_input(
@@ -274,6 +375,14 @@ class FundamentalValuationPreparationResultV1(BaseModel):
     ) -> FundamentalValuationPreparationResultV1:
         if (self.status == "prepared") != (self.input is not None):
             raise ValueError("prepared status must match the presence of input")
+        if (self.companyfacts_role_evidence is None) != (
+            self.base_preparation_digest is None
+        ):
+            raise ValueError(
+                "CompanyFacts evidence must retain the base preparation digest"
+            )
+        if self.companyfacts_role_evidence is not None and self.status == "prepared":
+            raise ValueError("candidate diagnostics require a blocked preparation")
         return self
 
 
