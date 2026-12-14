@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "issue": 669,
+  "status": "BLOCKED",
+  "branch": "codex/issue-669-companyfacts-source-roles",
+  "commit": "6782edc35ebb333620bf4b3f3d5467f7addae013",
+  "sec_identity_required": true,
+  "runtime": {
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-669-companyfacts-source-roles/value-investment-agent",
+    "browser_session": "Codex IAB session 01a26e7d-8ed9-7ff1-baac-f0013a0dc1d0, tab 7, 1280x720",
+    "allowed_untracked_paths": [],
+    "app": {
+      "compose_project": "value-investment-agent-denniswong-669-app",
+      "compose_files": [
+        "docker-compose.yml",
+        "docker-compose.override.yml",
+        "compose/verification/docker-compose.issue325-app-fundamental.yml",
+        "/tmp/issue669-app-data.overlay.yml"
+      ],
+      "compose_input_sha256": {
+        "docker-compose.yml": "b7089aa7d869bebfe7c9741f7b724c51a45f7aec9c8231a08542f64e02623b92",
+        "docker-compose.override.yml": "7c417d85984d7ff5f300e523cdc42ef942f5352883a579f4934fa3e83fd293ee",
+        "compose/verification/docker-compose.issue325-app-fundamental.yml": "ca735fd3f59e70d68c6e0c2d2d9816d3e4df4ce00d3b031440b4c75fb41464e4",
+        "/tmp/issue669-app-data.overlay.yml": "6047d0040901bb139cd7221ebeaff2807c8ae0fadf5c809938198f583063270f"
+      },
+      "env_file": "/tmp/issue669-runtime-values.env",
+      "env_file_sha256": "695c541f7edbc2c0ef78f0879d6fa52560da0f2d46724a0909406873e53fae31",
+      "service": "backend",
+      "container_id": "29ee2384efad9df2bf60b4f3536d49f4653652970d7050c0fad7c359b50a23a1",
+      "image_id": "sha256:cc934c65dc25992994cb8a09db9442358a1e0abe99bd3b20034c32a567ccbdb8",
+      "container_port": 8000,
+      "published_port": 18530,
+      "url": "http://127.0.0.1:18530",
+      "network": "value-investment-agent-denniswong-669-app_default",
+      "containers": [
+        {
+          "service": "backend",
+          "container_id": "29ee2384efad9df2bf60b4f3536d49f4653652970d7050c0fad7c359b50a23a1",
+          "image_id": "sha256:cc934c65dc25992994cb8a09db9442358a1e0abe99bd3b20034c32a567ccbdb8",
+          "started_at": "2026-12-14T04:38:32.665856799Z",
+          "health": "healthy"
+        },
+        {
+          "service": "frontend",
+          "container_id": "310ec08e143e036d9d18b628cccce02795590e2dd36a9241950b9b10491b858f",
+          "image_id": "sha256:9ac79cbb8bf50482697af56707d0a54cb623a8eb51c6d2b0bbeb272554abc33f",
+          "started_at": "2026-12-14T04:18:30.497308673Z",
+          "health": "healthy"
+        },
+        {
+          "service": "backend-migrations",
+          "container_id": "3ddd315eb4845d59a4166045bcc70a2845f7ac72a4f744a3b8fe44e830eea93d",
+          "image_id": "sha256:d2994825980d447098a408f7354b040def45d4ef833779e64493546994ef7199",
+          "started_at": "2026-12-14T03:05:41.363974929Z",
+          "health": null
+        },
+        {
+          "service": "llm-provider-service",
+          "container_id": "cd61c7f837c24f92a1173d57d03dad472378daad91ee8b7b3da3e852ce05049b",
+          "image_id": "sha256:ab783ce1a0b26b88311f2d1d42277b10099f7d4e53c1cf3007d1c9641c91e6b7",
+          "started_at": "2026-12-14T02:42:53.775340629Z",
+          "health": "healthy"
+        },
+        {
+          "service": "redis",
+          "container_id": "ab671f2f37df8bf3a9e3191bb5f5b1792b9962f41fe46a0c5cf357704d35be19",
+          "image_id": "sha256:49898aa0365c1577275e77a57b9ffa8a6ebd9d13eb981610a679e64185eaf0f2",
+          "started_at": "2026-12-14T02:42:46.665010459Z",
+          "health": "healthy"
+        },
+        {
+          "service": "postgres",
+          "container_id": "39c54dd69532a334335da0ab20746dbdb54959d59a5360dcab5428b300872a93",
+          "image_id": "sha256:c54a696c68013b2f8f42f479e00a2b6ad24c5ef10ee31cdfb8972cec3dad7eb7",
+          "started_at": "2026-12-14T02:42:46.775341293Z",
+          "health": "healthy"
+        }
+      ]
+    },
+    "fundamental": {
+      "compose_project": "value-investment-agent-denniswong-669-acceptance",
+      "compose_files": [
+        "compose/verification/docker-compose.issue280-operations.yml",
+        "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+        "/tmp/issue669-sec-resources.overlay.yml",
+        "compose/verification/issue-500-tesla-fy2023.yml",
+        "/tmp/issue669-fundamental-data.overlay.yml"
+      ],
+      "compose_input_sha256": {
+        "compose/verification/docker-compose.issue280-operations.yml": "9aa39254d0c2dfe4359587fbbae4c7aa527da71e1669ec9719fe5ff9d0fad264",
+        "compose/verification/docker-compose.issue312-sec-ingestion.yml": "80a1d825662d3f39c7c91b9d83c954b1bc818c89d150b3da19f30b3f46a432d9",
+        "/tmp/issue669-sec-resources.overlay.yml": "dd7c1d2a56a9ed8a2ba927d952f3e958176561929771ac732cff06ba2e91dfa6",
+        "compose/verification/issue-500-tesla-fy2023.yml": "f59557e9eeeef82f43e866d806465854c84bbfc02cef6ecfd61379aaf2b30e97",
+        "/tmp/issue669-fundamental-data.overlay.yml": "dbfd28ee16c4ebcc06d08519c10cf329513b332b0597cbfa9fa5aae685c2d96f"
+      },
+      "env_file": "/tmp/issue669-runtime-values.env",
+      "env_file_sha256": "695c541f7edbc2c0ef78f0879d6fa52560da0f2d46724a0909406873e53fae31",
+      "service": "fundamental-service",
+      "container_id": "0d31e2b8f04e1eb73ceaae3c15be699e36d06d7f86132b8b8e1f14c6a36e9ea8",
+      "image_id": "sha256:a12bc08aebdcd3b334c77e999cd339860b19791298fa9c6cb2fa82c79899458a",
+      "container_port": 8080,
+      "published_port": 18690,
+      "url": "http://127.0.0.1:18690",
+      "network": "value-investment-agent-denniswong-669-acceptance_default",
+      "containers": [
+        {
+          "service": "fundamental-service",
+          "container_id": "0d31e2b8f04e1eb73ceaae3c15be699e36d06d7f86132b8b8e1f14c6a36e9ea8",
+          "image_id": "sha256:a12bc08aebdcd3b334c77e999cd339860b19791298fa9c6cb2fa82c79899458a",
+          "started_at": "2026-12-14T04:27:10.895017886Z",
+          "health": "healthy"
+        },
+        {
+          "service": "fundamental-postgres",
+          "container_id": "304c93f3773504e052ba85ad671ee85d9f753a4af75dcca39004d78c334212c5",
+          "image_id": "sha256:c54a696c68013b2f8f42f479e00a2b6ad24c5ef10ee31cdfb8972cec3dad7eb7",
+          "started_at": "2026-12-14T02:15:22.111962795Z",
+          "health": "healthy"
+        }
+      ]
+    }
+  },
+  "readiness": {
+    "status": "ready",
+    "capabilities": {
+      "identity_resolution_configured": true
+    }
+  },
+  "checks": [
+    {
+      "name": "owner_api_preparation",
+      "status": "pass",
+      "command": "uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests/test_companyfacts_observations.py fundamental-service/tests/test_api.py fundamental-service/tests/test_valuation_preparation.py -q",
+      "exit_code": 0,
+      "result": "139 passed; later NCI owner retest 16 passed"
+    },
+    {
+      "name": "core_caller_revision",
+      "status": "pass",
+      "command": "uv run --directory finance-agent-core pytest tests/agents/fundamental/test_service_request_producer.py tests/agents/fundamental/test_valuation_revisions.py tests/agents/fundamental/test_fundamental_service_client.py -q",
+      "exit_code": 0,
+      "result": "115 passed, 1 skipped"
+    },
+    {
+      "name": "frontend",
+      "status": "pass",
+      "command": "npm run lint && npm run typecheck && npm run test -- --run",
+      "exit_code": 0,
+      "result": "660 passed; production image build exited 0"
+    },
+    {
+      "name": "retained_release",
+      "status": "pass",
+      "command": "uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests/test_retained_annual_mapping.py fundamental-service/tests/test_automatic_data_release.py fundamental-service/tests/test_valuation_preparation.py -q",
+      "exit_code": 0,
+      "result": "113 passed"
+    },
+    {
+      "name": "typed_boundary",
+      "status": "pass",
+      "command": "PYTHONPATH=finance-agent-core:fundamental-service/tests uv run --frozen --extra dev --project fundamental-service pytest scripts/tests/test_fundamental_preparation_boundary.py scripts/tests/test_health_client_boundary.py scripts/tests/test_segment_client_boundary.py scripts/tests/test_cash_client_boundary.py scripts/tests/test_check_isolated_storage.py -q",
+      "exit_code": 0,
+      "result": "19 passed, 1 warning"
+    },
+    {
+      "name": "independent_calculator",
+      "status": "pass",
+      "command": "uv run --frozen --extra dev --project fundamental-service python -m fundamental_service.verification_gate --cohort fundamental-service/tests/fixtures/verification/golden_cohort.json --report /tmp/issue669-verification-final.json",
+      "exit_code": 0,
+      "result": "passed"
+    },
+    {
+      "name": "source_oracle",
+      "status": "pass",
+      "command": "python3 /tmp/issue669-source-oracle.py",
+      "exit_code": 0,
+      "result": "50 raw-source amount, concept, accession, period, unit and filing-date matches; unbound timestamps rejected"
+    },
+    {
+      "name": "preflight",
+      "status": "pass",
+      "command": "REQUIRE_EXACT_COMMIT=0 ACCEPTANCE_MANIFEST=docs/acceptance/issue-669-runtime.json scripts/acceptance_preflight.sh",
+      "exit_code": 0,
+      "result": "passed with exact_commit=0; implementation source comparison recorded separately"
+    },
+    {
+      "name": "valuation_eligible_positive",
+      "status": "fail",
+      "command": "Fixed issuer/model/FY2023/cutoff workspace request",
+      "exit_code": null,
+      "result": "Positive acceptance not met. Explicit FY2023 request refused FISCAL_PERIODS_UNAVAILABLE; retained snapshot diagnostic run abstained; no prepared input or per-share value."
+    },
+    {
+      "name": "full_service_postgres_prior_run",
+      "status": "pass",
+      "command": "FUNDAMENTAL_TEST_DATABASE_URL=postgresql+asyncpg://fundamental:fundamental@127.0.0.1:25490/fundamental_test FUNDAMENTAL_TEST_TRACKING_OFF_DATABASE_URL=postgresql+asyncpg://fundamental:fundamental@127.0.0.1:25491/fundamental_tracking_off_test PYTHONHASHSEED=0 uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests -ra",
+      "exit_code": 0,
+      "result": "7272 passed, 875 skipped, 6 warnings; began before final NCI/Core commits; affected owner/typed tests rerun separately"
+    }
+  ],
+  "blockers": [
+    "Canonical admission and valuation-eligible positive case are not established.",
+    "Frozen explicit FY2023 selector refuses FISCAL_PERIODS_UNAVAILABLE; retained snapshot lacks resolved periods and bound filing date."
+  ],
+  "next_step": "Bind exact original context, fiscal period and availability through the source and canonical admission owners; qualify the model-required roles and inputs before positive #500 acceptance.",
+  "evidence": {
+    "issuer_id": "0001318605",
+    "security_id": "TSLA",
+    "model_id": "fcff_dcf",
+    "frozen_period": "FY2023 remains requested but unproved in snapshot",
+    "valuation_timestamp": "2024-03-01T00:00:00Z",
+    "snapshot_id": "snapshot-2c3526d005743b715251256f9e5b8d40",
+    "snapshot_manifest_digest": "6c6b2f89828727c1efb224c5243f22184ae5c067ce29014cd261c1b7095adf68",
+    "data_release_manifest_digest": "d81cbdd6e2a3f91b33bde24d6e06aee84ca2f27d36617ca50d889aeb8656d3ff",
+    "source_response_sha256": "c951e0ae2402dd8cf8f39319928adccc4196b997941fe40b0d4d6b8060802db1",
+    "source_capture_at": "2026-12-14T04:40:16.010682Z",
+    "companyfacts_artifact_digest": "9d110d7c11eb86f38df191a4671ed941323edcdbe5a56988e3d41e5f256b0a4a",
+    "preparation_digest": "44298bb436227009b020d4c573589bf5dfc18c5f1761d04588715bf90872ac4c",
+    "base_preparation_digest": "293692af568ab84c98b1dbbb252521163248c4be6fe3572f3382393f8fcd468b",
+    "workspace_artifact_id": "32e07504-ace2-4deb-8525-2d157216d8cd",
+    "thread_id": "thread_c9deda25-2fb4-47a2-ba3c-107401bca0c9",
+    "run_id": "b06715f9-8736-4895-a4df-dcdce6c654fd",
+    "workspace_report_sha256": "53e43f2daa62d31be87aa293c154f423eec74afeef4a1850ba81dcc5a7f8bc2a",
+    "role_count": 25,
+    "observation_count": 50,
+    "observation_status_counts": {
+      "rejected": 50
+    },
+    "status": "partial",
+    "eligibility": "not_evaluated",
+    "calculation": "withheld"
+  },
+  "installed_source_comparison": {
+    "fundamental": {
+      "app.py": "785ccc9af6fabd5ed753fec00826d896b825dff351bce3de218d5ab49ca552fa",
+      "companyfacts_observations.py": "f549c1662d034f8e822e24679e9fe21e6439644eaa389750e1ec94f7f3987ae7",
+      "source_acquisition.py": "109f2d5e306e2ba79644a51582644a33c4b49e54004c6ccf482ec217aa7a0e41",
+      "valuation_preparation.py": "4148c7601151ac2aab5b28dfd828245a20fd28e21032af7a939f96deefb382ad"
+    },
+    "core": {
+      "src/shared/artifacts/fundamental_contracts.py": "38ebddbbd56815ee345345dc2b6d8dd620a8671c7a7322ee82e3120eec69aac8"
+    },
+    "result": "match",
+    "command": "docker exec <recorded-container> python -c <SHA-256 each changed installed module>; compare against git worktree files",
+    "exit_code": 0
+  },
+  "source_oracle": {
+    "script": "/Users/denniswong/.codex/issue-evidence/669/source-oracle.py",
+    "script_sha256": "8afa807ce9248fa4edd5656ea66940b5dc773797515505fa6c769f1be7e7f007",
+    "result": "/Users/denniswong/.codex/issue-evidence/669/source-oracle-results.json",
+    "result_sha256": "8f30f2165ca6c9d5cdd669a2f111bfe79eb4a58634a072efe0c777b4ad7e2312",
+    "exit_code": 0,
+    "production_helper_imports": false
+  },
+  "cleanup": {
+    "projects": {
+      "value-investment-agent-denniswong-669-app": {
+        "containers": [],
+        "networks": [],
+        "down_exit_code": 0
+      },
+      "value-investment-agent-denniswong-669-acceptance": {
+        "containers": [],
+        "networks": [],
+        "down_exit_code": 0
+      },
+      "value-investment-agent-denniswong-669-tests": {
+        "containers": [],
+        "networks": [],
+        "down_exit_code": 0
+      }
+    },
+    "volumes_preserved": [
+      "value-investment-agent-denniswong-500-acceptance_fundamental-postgres-data",
+      "value-investment-agent-denniswong-500-acceptance_fundamental-service-data",
+      "value-investment-agent-denniswong-500-app_pg_data",
+      "value-investment-agent-denniswong-500-app_redis_data",
+      "value-investment-agent-denniswong-669-tests_fundamental-postgres-data",
+      "value-investment-agent-denniswong-669-tests_fundamental-postgres-without-tracking-data"
+    ],
+    "volume_inspection_exit_code": 0,
+    "images_and_shared_cache": "preserved",
+    "unrelated_projects": "unchanged",
+    "env_removed": true,
+    "temporary_local_credentials_removed": true
+  }
+}
