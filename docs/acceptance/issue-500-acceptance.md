@@ -1,5 +1,196 @@
 # Issue #500 EV-to-equity bridge acceptance
 
+
+## Current continuation, 2026-12-14
+
+Issue #500 is still blocked and is not merged. Draft [PR #671](https://github.com/sosodennis/value-investment-agent/pull/671)
+integrates #668 with `origin/main` at `baefe4c0e798f9fca654e9b1a7cf801c199550d0`.
+The dedicated worktree is
+`/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent`,
+branch `codex/issue-500-qualified-bridge`. The integration commit is
+`d7d7687c250ae9959547782097f07ea191d86023`. Verified implementation commit is
+`ea7d0d536b49714a62c49ccd33fa00a8d6c01473`. PR #671 retains `Refs #500` and
+`Refs #669`. It does not close either issue or claim a positive valuation.
+
+The [current runtime manifest](issue-500-runtime.json) contains the canonical
+runtime tuple, exact source and artifact identities, independent review,
+commands, exit codes, CI receipt, failures and cleanup. Its `prior_receipt`
+retains the earlier #668 record without relabeling those runs. The remainder of
+this document preserves the earlier investigation and acceptance history.
+
+### Formal eligibility now reaches the bridge
+
+Fundamental Application calls the existing `policies.evaluate_eligibility`
+after preparing an input with the installed exact model. The bridge records its
+report, eligibility-policy identity and model-specification digest. Its evidence
+digest enters the input trace before the final input digest is calculated.
+Core carries that typed artifact. The frontend parses and presents the result,
+including its rationale and model/policy provenance in the inspector.
+
+No new financial formula was added. Blocked preparations retain
+`not_evaluated`. Rejected assessments retain `not_eligible` and their missing
+fields, forbidden conditions and issue codes. A source-complete bridge does not
+promote provisional history or a missing release. The independent review found
+that a permissive model quality floor could otherwise mark a provisional input
+eligible. The correction preserves `QUALITY_NOT_VERIFIED`; the counterexample
+and verified unit-only control remain in the owner suite. The latter is not
+product acceptance. `supported_history_threshold` remains null, and deferred
+#376 is not restarted.
+
+### Source recovery corrects the earlier global parser inference
+
+The #507 raw-page EFM refusal remains valid for its original execution. Its
+harness overwrote the archive entrypoint with the captured page containing a
+terminal SEC edge script. Formal ingestion already uses the existing strict
+`sec_integrity.assess_filing_response` owner to prove the raw-to-archive
+representation before parsing normalized and archive bytes.
+
+The recovered #504 FY2023 validation object is
+`63624218c540b397585f7a62c0f39f2129144d650e642ed67b89e578df20405b`.
+Current production integrity owners verified its ten required byte objects,
+`matched` identity, `pass` quality, 1,696 facts and no blocking findings, in a
+network-disabled container. Normalized archive HTML is
+`7118ce954b12dd5f43597f3939f0be4500b23f37086b2bd845653d9fb308f7ed`.
+The raw #504 and #507 captures retain different hashes. Their identical
+normalized bytes do not make their execution or publication identities equal.
+The replay receipt is retained at
+`/Users/denniswong/.codex/issue-evidence/500-qualified/issue504-original-integrity-replay-receipt.json`,
+SHA-256 `02bc869e7c8015e5a8960d458944d2e6b816d2a2f5461500128738a2ac741a92`.
+
+This proves source recovery and integrity feasibility. It is not a current
+parser-action qualification, valuation-purpose preparation or valuation release.
+The supported source owner refuses a statement-purpose preparation reference on
+a valuation request with `ORIGINAL_PREPARATION_PURPOSE_MISMATCH`.
+
+The source-role review also preserves meaningful Tesla limits. Custom debt
+subtotals include finance leases, so deducting those balances again would double
+count. The D&A-like custom concept includes impairment. The options disclosure
+uses an aggregate weighted-average exercise price and plan dimensions, and the
+filing contains convertible-share observations. Existing exact dilution policy
+refuses those unsupported representations. No full awards, conversions or
+multi-class support was added. CompanyFacts candidates remain diagnostic and
+cannot supply canonical facts or override these boundaries.
+
+### Installed workspace partial and refusal controls
+
+The final Service and app images were built from the verified implementation.
+All 278 Service and 834 Core Python source files matched the worktree. The
+Service image is `sha256:bfa54ddaba1ebe83ea09883bab5ce4b150d6f0bb8b7c55dc435a2e97fc4fba24`;
+Core is `sha256:331cf17450e98a5069348b393093589466c9ad18885eb96dd21814ae43888e47`.
+The app project was `value-investment-agent-denniswong-500-qualified-app`.
+The Service project was `value-investment-agent-denniswong-500-qualified-service`.
+The manifest records ordered Compose files, their hashes, the env-file hash,
+ports, container identities and actual bindings. The SEC overlay was included;
+`/readyz` reported `identity_resolution_configured=true`.
+
+Exact-commit `scripts/acceptance_preflight.sh` passed with
+`REQUIRE_SEC_IDENTITY_RESOLUTION=1`. The first workspace run was retained as a
+runtime authorization failure, `IDENTITY_RESOLUTION_NOT_AUTHORIZED`, run
+`7e036e5e-dd4b-4b3f-bc9d-1f7b1b90ee55`. The corrected disposable runtime
+allowlist contains only the actual workspace organization. This configuration
+repair does not grant source or valuation qualification.
+
+Using the normal workspace ticker and Start analysis flow produced:
+
+- Thread `thread_5bc3021c-6d2f-46c8-9ae1-f0b3cf766a14`.
+- Run `9b2c4c43-fcbd-42e9-a3e5-42b5b3545864`.
+- Saved report artifact `fbe1d1b5-b9fe-441b-8d3c-aa894d59a720`.
+- Model `fcff_dcf-v2`, retained snapshot
+  `snapshot-2c3526d005743b715251256f9e5b8d40`, cutoff `2024-03-01T00:00:00Z`.
+- Preparation `ae4c950404b7d6d10c86464ea83f00a5803328831f66ffb6cdb9ce6e4c888b71`.
+- Bridge `99194ab55c4c3de9b60ba72a3959597b5dfdccf95ad321302059b24e582f4e76`.
+
+The official preparation is `abstained`, bridge `partial`, supporting evidence
+`missing`, and eligibility `not_evaluated`. It has 18 capital-role rows. Cash
+is present and ten required capital roles are missing. The UI says calculation
+was skipped and withholds EV, equity, diluted-share and per-share totals.
+The normal ticker flow did not submit an explicit fiscal selector. It is a
+partial reading control, not the frozen positive request.
+
+The user flow inspected cash, selected its filing candidate and expanded
+Technical identity. It displayed accession `0001628280-24-002390`, instant
+`2023-12-31`, unit `iso4217:USD`, availability `2024-01-27T02:00:20Z`, cutoff,
+source hash `44669c793cbd649e0f55fc3e395d5b5a2a2beaa162eb135f807470c12d86ce39`
+and its exact mapping decision. Reopening the saved run URL and selecting
+Fundamental in fresh IAB tab 9 preserved the partial result and artifact.
+
+The separate frozen FY2023 explicit selector returned HTTP 422,
+`FISCAL_PERIODS_UNAVAILABLE`. Its response SHA-256 is
+`de8b835f6c79717e2cc6b70e9330e931f6050eb46bb25d4fcdb6bcd65d4e5248`.
+The retained-snapshot prepare returned HTTP 200 with an abstention, SHA-256
+`941b598539b86f6761db9b9309a9f34f83830084c77c5c00e04cced1ec4f7e1d`.
+These outcomes are not interchangeable. Neither is positive acceptance.
+
+The independent source oracle read the exact retained original, verified its
+hash and matched both cash occurrences without dimensions, `f-41` and `f-619`,
+context `c-5`, to USD 16,398,000,000 using Decimal scale 6. It checked issuer,
+instant, unit, accession, availability and cutoff against the selected bridge
+witness. Every official preparation field equaled the persisted workspace
+report. Missing role values stayed null. There is no official EV or per-share
+arithmetic to compare because calculation was withheld.
+
+The reproducible commands, all exit 0, were:
+
+```sh
+PYTHONPATH=finance-agent-core uv run --frozen --project fundamental-service python /Users/denniswong/.codex/issue-evidence/500-qualified/service-controls.py
+uv run --frozen --project fundamental-service python /Users/denniswong/.codex/issue-evidence/500-qualified/source-and-report-oracle.py
+```
+
+### Verification and cleanup
+
+The final owner/Decimal/revision/retained suite passed 197 tests at the verified
+implementation. Independent review passed 127 owner/API/revision tests, 95
+frontend parser/report tests and a Service-to-Core binding/idempotence probe.
+It reported no remaining findings. Frontend lint/type checks, generated contract
+checks, changed-file formatting/types, Ruff and architecture checks passed.
+The earlier full frontend run passed 670 tests before the final parser
+regression was added. Exact implementation CI includes that regression.
+
+[CI run 49248626508](https://github.com/sosodennis/value-investment-agent/actions/runs/49248626508)
+passed all 14 applicable checks at `ea7d0d53`, including
+`fundamental-service-contract-gate`: 7,294 passed, 872 skipped, six warnings.
+The typed caller boundary passed 19 with one warning. The conditional
+`fundamental-release-gate` was skipped by workflow conditions. A later commit
+contains acceptance metadata only and requires its own final-head CI receipt.
+
+None of the changed Service modules belong to the historical 66-file retained
+execution closure. Its certificate and executing bytes remain unchanged.
+The all-module `automatic_release_suite_digest()` changes. No new mapping,
+parser-action or signer qualification was executed, and no new release is
+claimed. Retained statement publication and read authority do not authorize a
+new valuation publication. Source, parser, mapping, qualification and execution
+closure boundaries remain separate.
+
+The architecture skill maintenance check compared all three project agent
+skills with the implemented transport and Service change. Ownership, topology,
+workflow and runtime boundaries remain current. No skill update was needed.
+
+Both project-specific Compose `down` commands exited 0. Label queries confirmed
+no issue-owned containers or networks remain. All four retained named volumes
+were inspected and preserved. Temporary env and task-specific overlay files
+were removed. Shared images/cache and unrelated projects were preserved.
+The dedicated worktree and branch remain because PR #671 is open. No merge or
+issue closure is reported.
+
+### Remaining gate and restart
+
+The first unproved decision is still a valuation-purpose, qualified source set
+for the frozen issuer/model, with complete applicable operating, capital,
+share-scope, award and quote evidence. Recovering originals or a statement
+profile does not supply that decision. Use the existing original-preparation,
+source-plan, mapping and release owners to bind the smallest required standard
+role slice. Preserve unsupported Tesla awards and convertibles. Do not expand
+#500 into their full inventory or use conditional hypotheses as exact claims.
+
+Restart the positive workspace and Decimal bridge acceptance only when a
+qualified installed release returns an eligible artifact bound to the exact
+input digest. Otherwise keep the partial/refusal evidence and leave #500 open.
+The Apple partial source control was not rerun in this continuation. No new
+parser execution, CompanyFacts admission, valuation release or real-positive
+bridge arithmetic is claimed. Deferred #339, #350 and #376 remain deferred.
+
+## Historical record before this continuation
+
 Status: WIP. No valuation-eligible positive case was found in the latest
 retained Service evidence. This record preserves the first unproven judgment
 and the refusal evidence. It does not claim that the statement-complete Tesla
