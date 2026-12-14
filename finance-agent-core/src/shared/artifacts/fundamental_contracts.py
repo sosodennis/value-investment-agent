@@ -230,7 +230,7 @@ class FundamentalHistoricalMetricsV1(BaseModel):
 
 
 class FundamentalCompanyFactsCaptureV1(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
     source_id: Literal["sec-companyfacts"]
     source_uri: str
@@ -244,7 +244,7 @@ class FundamentalCompanyFactsCaptureV1(BaseModel):
 
 
 class FundamentalCompanyFactsFilingWitnessV1(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
     accession_number: str = Field(pattern=r"^\d{10}-\d{2}-\d{6}$")
     form: str
@@ -257,7 +257,7 @@ class FundamentalCompanyFactsFilingWitnessV1(BaseModel):
 
 
 class FundamentalCompanyFactsObservationV1(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
     observation_id: str = Field(pattern=r"^[0-9a-f]{64}$")
     source_occurrence_index: int = Field(ge=0)
@@ -290,7 +290,7 @@ class FundamentalCompanyFactsObservationV1(BaseModel):
 
 
 class FundamentalCompanyFactsRoleV1(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
     role: str
     status: Literal["candidate", "partial", "missing", "conflict", "unsupported"]
@@ -299,7 +299,7 @@ class FundamentalCompanyFactsRoleV1(BaseModel):
 
 
 class FundamentalCompanyFactsRoleEvidenceV1(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
     protocol: Literal["fundamental.sec-companyfacts-role-evidence.v1"]
     identity: FundamentalIdentityV1

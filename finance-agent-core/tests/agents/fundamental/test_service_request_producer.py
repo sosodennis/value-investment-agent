@@ -377,6 +377,31 @@ def test_partial_companyfacts_evidence_is_carried_with_abstained_preparation():
     assert result.companyfacts_role_evidence is not None
     assert result.companyfacts_role_evidence.eligibility == "not_evaluated"
     assert result.companyfacts_role_evidence.roles[0].status == "missing"
+    from src.shared.artifacts.artifact_data_models import FinancialReportsArtifactData
+
+    stored = FinancialReportsArtifactData.model_validate(
+        {
+            "financial_reports": [],
+            "fundamental_service": {
+                "projection_type": "preparation_outcome",
+                "contract_version": "fundamental.v1",
+                "valuation_status": "abstained",
+                "quality_status": "abstain",
+                "automatic_preparation": result.model_dump(mode="json"),
+                "identity": evidence.identity.model_dump(mode="json"),
+                "snapshot_selector": {},
+            },
+        }
+    )
+    restored = FinancialReportsArtifactData.model_validate(
+        stored.model_dump(mode="json")
+    )
+    assert restored == stored
+    assert (
+        restored.fundamental_service.automatic_preparation.companyfacts_role_evidence
+        == evidence
+    )
+
     with pytest.raises(ValueError, match="candidate diagnostics require"):
         result.model_validate(
             {**result.model_dump(), "status": "prepared", "input": {}}
