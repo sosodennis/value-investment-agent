@@ -272,9 +272,11 @@ def test_companyfacts_filed_date_survives_when_snapshot_witness_date_is_missing(
     cash = next(
         item for item in result.observations if item.role == "cash_and_equivalents"
     )
-    assert cash.observation_status == "candidate"
+    assert cash.observation_status == "rejected"
     assert cash.filing_date == date(2024, 1, 29)
-    assert cash.filed_at == snapshot_available_at
+    assert cash.filed_at is None
+    assert cash.available_at is None
+    assert "COMPANYFACTS_AVAILABILITY_UNBOUND" in cash.issue_codes
     assert "COMPANYFACTS_FILING_DATE_UNBOUND" in cash.issue_codes
     witness = next(
         item for item in result.filing_witnesses if item.accession_number == ACCESSION
@@ -438,3 +440,50 @@ def test_sec_acquisition_owner_retains_the_response_before_returning_evidence():
     assert stored[result.capture.source_hash] == raw
     assert audits[-1]["source_hashes"] == (result.capture.source_hash,)
     assert audits[-1]["outcome"] == "partial"
+
+
+@pytest.mark.parametrize("cutoff", [datetime(2024, 1, 28, tzinfo=UTC), AS_OF])
+def test_unbound_filing_time_cannot_make_a_later_disclosure_available(cutoff):
+    source = snapshot(
+        available_at=datetime(2024, 1, 27, 2, 0, 20, tzinfo=UTC),
+        include_filing_date=False,
+    ).model_copy(update={"valuation_timestamp": cutoff})
+    result = parse(body_with(), source_snapshot=source)
+    assert result.observations
+    assert all(item.observation_status == "rejected" for item in result.observations)
+    assert all(item.available_at is None for item in result.observations)
+
+
+def test_single_nci_concept_is_partial_and_two_observed_concepts_conflict():
+    payload = json.loads(body_with())
+    us_gaap = payload["facts"]["us-gaap"]
+    us_gaap["MinorityInterest"] = {
+        "units": {
+            "USD": [
+                {
+                    "end": "2023-12-31",
+                    "val": 733000000,
+                    "accn": ACCESSION,
+                    "form": "10-K",
+                    "filed": "2024-01-29",
+                }
+            ]
+        }
+    }
+    single = parse(json.dumps(payload).encode())
+    assert role(single, "noncontrolling_interests").status == "partial"
+    us_gaap["RedeemableNoncontrollingInterestEquityCarryingAmount"] = {
+        "units": {
+            "USD": [
+                {
+                    "end": "2023-12-31",
+                    "val": 242000000,
+                    "accn": ACCESSION,
+                    "form": "10-K",
+                    "filed": "2024-01-29",
+                }
+            ]
+        }
+    }
+    both = parse(json.dumps(payload).encode())
+    assert role(both, "noncontrolling_interests").status == "conflict"

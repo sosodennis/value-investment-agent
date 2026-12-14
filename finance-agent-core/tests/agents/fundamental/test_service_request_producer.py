@@ -12,7 +12,6 @@ from src.agents.fundamental.application.fundamental_service_port import (
     FundamentalServiceFailure,
 )
 from src.agents.fundamental.application.workflow_orchestrator.services.service_request_producer import (
-    _include_companyfacts_candidates,
     prepare_service_valuation_request,
 )
 from src.agents.fundamental.interface.fundamental_service_contracts import (
@@ -293,29 +292,18 @@ async def test_configured_automatic_model_binds_implicit_request(model_type):
     assert client.calls[-1][1]["include_companyfacts_candidates"] is False
 
 
-def test_companyfacts_candidate_capture_is_scoped_to_frozen_tesla_case():
-    identity = {
-        "issuer_id": "0001318605",
-        "security_id": "TSLA",
-    }
-    cutoff = datetime(2024, 3, 1, tzinfo=UTC)
+@pytest.mark.parametrize("enabled", [False, True])
+async def test_companyfacts_diagnostics_follow_explicit_caller_intent(enabled):
+    client = _Client(snapshot=_snapshot(), automatic_model=_AUTOMATIC_MODEL)
+    await _prepare(client, {"include_companyfacts_candidates": enabled})
+    assert client.calls[-1][1]["include_companyfacts_candidates"] is enabled
 
-    assert _include_companyfacts_candidates(
-        identity=identity, model_id="fcff_dcf", valuation_timestamp=cutoff
-    )
-    assert not _include_companyfacts_candidates(
-        identity=identity, model_id="transition_fcff_dcf", valuation_timestamp=cutoff
-    )
-    assert not _include_companyfacts_candidates(
-        identity=identity,
-        model_id="fcff_dcf",
-        valuation_timestamp=datetime(2024, 3, 2, tzinfo=UTC),
-    )
-    assert not _include_companyfacts_candidates(
-        identity={**identity, "security_id": "TSLA.B"},
-        model_id="fcff_dcf",
-        valuation_timestamp=cutoff,
-    )
+
+@pytest.mark.parametrize("value", ["true", 1, None])
+async def test_companyfacts_diagnostics_reject_non_boolean_intent(value):
+    client = _Client(snapshot=_snapshot(), automatic_model=_AUTOMATIC_MODEL)
+    with pytest.raises(ValueError, match="include_companyfacts_candidates"):
+        await _prepare(client, {"include_companyfacts_candidates": value})
 
 
 def test_partial_companyfacts_evidence_is_carried_with_abstained_preparation():
@@ -389,6 +377,10 @@ def test_partial_companyfacts_evidence_is_carried_with_abstained_preparation():
     assert result.companyfacts_role_evidence is not None
     assert result.companyfacts_role_evidence.eligibility == "not_evaluated"
     assert result.companyfacts_role_evidence.roles[0].status == "missing"
+    with pytest.raises(ValueError, match="candidate diagnostics require"):
+        result.model_validate(
+            {**result.model_dump(), "status": "prepared", "input": {}}
+        )
 
 
 async def test_explicit_model_matching_configured_release_is_preserved():

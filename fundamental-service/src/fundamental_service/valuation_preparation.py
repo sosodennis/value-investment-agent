@@ -366,6 +366,8 @@ class AutomaticValuationPreparationV1(StrictModel):
                 "CompanyFacts evidence must bind the original preparation digest"
             )
         if self.companyfacts_role_evidence is not None:
+            if self.status == "prepared":
+                raise ValueError("candidate diagnostics require a blocked preparation")
             expected_digest = sha256_digest(
                 self.model_dump(exclude={"preparation_digest"})
             )

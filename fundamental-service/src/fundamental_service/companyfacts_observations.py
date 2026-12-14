@@ -95,8 +95,8 @@ class CompanyFactsObservationV1(StrictModel):
     accession_number: str = Field(pattern=r"^\d{10}-\d{2}-\d{6}$")
     form: str = Field(min_length=1)
     filing_date: date
-    filed_at: datetime
-    available_at: datetime
+    filed_at: datetime | None
+    available_at: datetime | None
     captured_at: datetime
     content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     filing_source_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
@@ -118,14 +118,22 @@ class CompanyFactsObservationV1(StrictModel):
             ("captured_at", self.captured_at),
             ("cutoff_at", self.cutoff_at),
         ):
-            if value.tzinfo is None or value.utcoffset() is None:
+            if value is not None and (
+                value.tzinfo is None or value.utcoffset() is None
+            ):
                 raise ValueError(f"{name} must include a timezone")
-        if self.available_at > self.cutoff_at:
+        if (self.filed_at is None) != (self.available_at is None):
+            raise ValueError(
+                "filing and availability timestamps must be bound together"
+            )
+        if self.available_at is None:
+            if self.observation_status != "rejected" or (
+                "COMPANYFACTS_AVAILABILITY_UNBOUND" not in self.issue_codes
+            ):
+                raise ValueError("unbound availability must remain explicitly rejected")
+        elif self.available_at > self.cutoff_at:
             raise ValueError("candidate source was unavailable at the cutoff")
-        if self.filing_date != self.filed_at.date() and not {
-            "COMPANYFACTS_FILING_DATE_UNBOUND",
-            "COMPANYFACTS_FILING_DATE_MISMATCH",
-        }.intersection(self.issue_codes):
+        if self.filed_at is not None and self.filing_date != self.filed_at.date():
             raise ValueError("filing date differs from its retained source witness")
         if self.instant is not None and self.instant != self.period_end:
             raise ValueError("instant must match period_end")
@@ -663,6 +671,9 @@ def parse_companyfacts_role_evidence(
                         issue_codes.add("COMPANYFACTS_FILING_DATE_UNBOUND")
                     elif filing_date != witness.filing_date:
                         issue_codes.add("COMPANYFACTS_FILING_DATE_MISMATCH")
+                    availability_bound = witness.filing_date == filing_date
+                    if not availability_bound:
+                        issue_codes.add("COMPANYFACTS_AVAILABILITY_UNBOUND")
                     supported_units = _SUPPORTED_UNITS.get(role, frozenset())
                     if unit not in supported_units:
                         issue_codes.add("COMPANYFACTS_UNIT_UNSUPPORTED")
@@ -679,16 +690,14 @@ def parse_companyfacts_role_evidence(
                     observation_status: Literal["candidate", "nil", "rejected"] = (
                         "nil" if value is None else "candidate"
                     )
-                    if (
-                        issue_codes.intersection(
-                            {
-                                "COMPANYFACTS_UNIT_UNSUPPORTED",
-                                "COMPANYFACTS_PERIOD_MISMATCH",
-                                "COMPANYFACTS_NOT_AVAILABLE_AT_CUTOFF",
-                                "COMPANYFACTS_FILING_DATE_MISMATCH",
-                            }
-                        )
-                        and value is not None
+                    if issue_codes.intersection(
+                        {
+                            "COMPANYFACTS_UNIT_UNSUPPORTED",
+                            "COMPANYFACTS_PERIOD_MISMATCH",
+                            "COMPANYFACTS_NOT_AVAILABLE_AT_CUTOFF",
+                            "COMPANYFACTS_FILING_DATE_MISMATCH",
+                            "COMPANYFACTS_AVAILABILITY_UNBOUND",
+                        }
                     ):
                         observation_status = "rejected"
                     raw_fy = raw.get("fy")
@@ -734,8 +743,10 @@ def parse_companyfacts_role_evidence(
                         accession_number=witness.accession_number,
                         form=witness.form,
                         filing_date=filing_date,
-                        filed_at=witness.filed_at,
-                        available_at=witness.available_at,
+                        filed_at=witness.filed_at if availability_bound else None,
+                        available_at=witness.available_at
+                        if availability_bound
+                        else None,
                         captured_at=captured_at,
                         content_hash=source_hash,
                         filing_source_hash=witness.source_hash,
@@ -824,7 +835,7 @@ def parse_companyfacts_role_evidence(
             for item in candidates
         )
         duplicate_candidate = len(candidate_keys) != len(set(candidate_keys))
-        if duplicate_candidate or len(concepts) > 1:
+        if duplicate_candidate or len({item.concept for item in candidates}) > 1:
             role_status: Literal[
                 "candidate", "partial", "missing", "conflict", "unsupported"
             ] = "conflict"

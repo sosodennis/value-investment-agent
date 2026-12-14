@@ -6700,9 +6700,16 @@
             "type": "string"
           },
           "available_at": {
-            "format": "date-time",
-            "title": "Available At",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available At"
           },
           "captured_at": {
             "format": "date-time",
@@ -6745,9 +6752,16 @@
             "type": "string"
           },
           "filed_at": {
-            "format": "date-time",
-            "title": "Filed At",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filed At"
           },
           "filing_date": {
             "format": "date",
@@ -9249,6 +9263,11 @@
               }
             ],
             "title": "Fiscal Period Selector"
+          },
+          "include_companyfacts_candidates": {
+            "default": false,
+            "title": "Include Companyfacts Candidates",
+            "type": "boolean"
           },
           "model_id": {
             "anyOf": [

@@ -2197,6 +2197,7 @@ def test_valuation_evidence_read_uses_profile_roles_and_abstains_on_missing_fact
 
 def test_valuation_preparation_embeds_pinned_companyfacts_role_evidence(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ):
     snapshot = _SnapshotRepository().snapshot
     fact = _canonical_fact("fact-revenue", "revenue")
@@ -2281,6 +2282,39 @@ def test_valuation_preparation_embeds_pinned_companyfacts_role_evidence(
     assert evidence["status"] == "refused"
     assert len(result["preparation_digest"]) == 64
     assert len(result["base_preparation_digest"]) == 64
+
+    from test_valuation_preparation import _facts, _market_policy, _prepare
+
+    prepared = _prepare(_facts(), market_policy=_market_policy())
+    monkeypatch.setattr(
+        FundamentalApplication, "prepare_valuation", lambda *_args, **_kwargs: prepared
+    )
+    monkeypatch.setattr(
+        FakeSecAcquisition,
+        "capture_companyfacts_role_evidence",
+        lambda *_args, **_kwargs: pytest.fail(
+            "prepared valuations must not capture candidates"
+        ),
+    )
+    prepared_response = TestClient(app).post(
+        "/v1/valuation/prepare",
+        headers=auth_headers(),
+        json=make_internal_envelope(
+            {
+                "contract_version": "fundamental.v1",
+                "snapshot_id": snapshot.snapshot_id,
+                "data_release_manifest_digest": manifest.manifest_digest,
+                "model_id": "fcff_dcf",
+                "include_companyfacts_candidates": True,
+            }
+        ),
+    )
+    assert prepared_response.status_code == 200, prepared_response.text
+    assert (
+        prepared_response.json()["result"]["preparation_digest"]
+        == prepared.preparation_digest
+    )
+    assert "companyfacts_role_evidence" not in prepared_response.json()["result"]
 
 
 def test_valuation_evidence_read_rejects_a_fact_digest_mismatch(tmp_path: Path):

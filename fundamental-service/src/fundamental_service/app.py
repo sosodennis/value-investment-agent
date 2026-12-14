@@ -1086,7 +1086,7 @@ def create_app(
             preparation_request,
             deadline_at=request.state.deadline,
         )
-        if value.include_companyfacts_candidates:
+        if value.include_companyfacts_candidates and result.status != "prepared":
             use_case = app.state.sec_acquisition
             if not isinstance(use_case, SecAcquisitionUseCase):
                 raise ServiceError(

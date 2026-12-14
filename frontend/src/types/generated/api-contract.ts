@@ -3289,11 +3289,8 @@ export interface components {
         FundamentalCompanyFactsObservationV1: {
             /** Accession Number */
             accession_number: string;
-            /**
-             * Available At
-             * Format: date-time
-             */
-            available_at: string;
+            /** Available At */
+            available_at: string | null;
             /**
              * Captured At
              * Format: date-time
@@ -3320,11 +3317,8 @@ export interface components {
              * @constant
              */
             dimensions_status: "not_provided_by_companyfacts";
-            /**
-             * Filed At
-             * Format: date-time
-             */
-            filed_at: string;
+            /** Filed At */
+            filed_at: string | null;
             /**
              * Filing Date
              * Format: date
@@ -4424,6 +4418,11 @@ export interface components {
             fiscal_period_selector?: {
                 [key: string]: components["schemas"]["JsonValue"];
             } | null;
+            /**
+             * Include Companyfacts Candidates
+             * @default false
+             */
+            include_companyfacts_candidates: boolean;
             /** Model Id */
             model_id?: ("fcff_dcf" | "transition_fcff_dcf") | null;
             /** Model Version */

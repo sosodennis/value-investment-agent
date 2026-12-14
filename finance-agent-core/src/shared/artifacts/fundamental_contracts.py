@@ -277,8 +277,8 @@ class FundamentalCompanyFactsObservationV1(BaseModel):
     accession_number: str = Field(pattern=r"^\d{10}-\d{2}-\d{6}$")
     form: str
     filing_date: date
-    filed_at: datetime
-    available_at: datetime
+    filed_at: datetime | None
+    available_at: datetime | None
     captured_at: datetime
     content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     filing_source_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
@@ -381,6 +381,8 @@ class FundamentalValuationPreparationResultV1(BaseModel):
             raise ValueError(
                 "CompanyFacts evidence must retain the base preparation digest"
             )
+        if self.companyfacts_role_evidence is not None and self.status == "prepared":
+            raise ValueError("candidate diagnostics require a blocked preparation")
         return self
 
 

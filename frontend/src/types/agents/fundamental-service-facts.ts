@@ -106,7 +106,7 @@ const parseCompanyFactsFilingWitness = object<Contracts['FundamentalCompanyFacts
 
 const parseCompanyFactsObservation = object<Contracts['FundamentalCompanyFactsObservationV1']>({
     accession_number: nonEmpty,
-    available_at: timestamp,
+    available_at: union(timestamp, nullValue),
     captured_at: timestamp,
     concept: nonEmpty,
     content_hash: digest,
@@ -114,7 +114,7 @@ const parseCompanyFactsObservation = object<Contracts['FundamentalCompanyFactsOb
     currency: optionalNullable(text),
     cutoff_at: timestamp,
     dimensions_status: literal('not_provided_by_companyfacts'),
-    filed_at: timestamp,
+    filed_at: union(timestamp, nullValue),
     filing_date: date,
     filing_source_hash: digest,
     fiscal_period: optional(union(text, nullValue)),

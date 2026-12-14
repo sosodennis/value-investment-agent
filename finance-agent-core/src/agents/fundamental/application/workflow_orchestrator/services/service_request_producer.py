@@ -47,26 +47,10 @@ _JSON_OBJECT = TypeAdapter[JSONObject](
     dict[str, JsonValue], config=ConfigDict(allow_inf_nan=False)
 )
 _SUPPORTED_MODELS = {"fcff_dcf", "transition_fcff_dcf"}
-_COMPANYFACTS_CANDIDATE_ISSUER_ID = "0001318605"
-_COMPANYFACTS_CANDIDATE_SECURITY_ID = "TSLA"
-_COMPANYFACTS_CANDIDATE_MODEL_ID = "fcff_dcf"
-_COMPANYFACTS_CANDIDATE_CUTOFF = datetime(2024, 3, 1, tzinfo=UTC)
 _MODEL_BY_SELECTION = {
     "dcf_standard": "fcff_dcf",
     "dcf_growth": "transition_fcff_dcf",
 }
-
-
-def _include_companyfacts_candidates(
-    *, identity: JSONObject, model_id: str, valuation_timestamp: datetime
-) -> bool:
-    """Keep the #500 source observation capture on its frozen consumer only."""
-    return (
-        identity.get("issuer_id") == _COMPANYFACTS_CANDIDATE_ISSUER_ID
-        and identity.get("security_id") == _COMPANYFACTS_CANDIDATE_SECURITY_ID
-        and model_id == _COMPANYFACTS_CANDIDATE_MODEL_ID
-        and valuation_timestamp == _COMPANYFACTS_CANDIDATE_CUTOFF
-    )
 
 
 @dataclass(frozen=True)
@@ -524,10 +508,10 @@ async def prepare_service_valuation_request(
             "snapshot_id": snapshot_id,
             "data_release_manifest_digest": release_digest,
             "model_id": model_id,
-            "include_companyfacts_candidates": _include_companyfacts_candidates(
-                identity=identity,
-                model_id=model_id,
-                valuation_timestamp=valuation_timestamp,
+            "include_companyfacts_candidates": (
+                compact.include_companyfacts_candidates
+                if compact is not None
+                else False
             ),
         },
         principal=principal,

@@ -59,7 +59,7 @@ export function FundamentalReportSources({
                                             <p className="break-all">{item.form} · {item.accession_number} · filed {item.filing_date ?? 'date unavailable in retained filing witness'}</p>
                                             <p className="break-all">{item.source_uri}</p>
                                             <p className="break-all">Filing SHA-256 · {item.source_hash}</p>
-                                            <p>Available {item.available_at} · accepted {item.filed_at}</p>
+                                            <p>Retained availability {item.available_at} · retained filing timestamp {item.filed_at} · {item.filing_date ? 'date bound' : 'date unbound'}</p>
                                         </div>
                                     ))}
                                 </div>
@@ -76,7 +76,7 @@ export function FundamentalReportSources({
                                                         <p>{item.accession_number} · filed {item.filing_date}</p>
                                                         <p>Mapping identity · {item.mapping_identity} · occurrence {item.source_occurrence_index}</p>
                                                         <p className="break-all">CompanyFacts SHA-256 · {item.content_hash}</p>
-                                                        <p>Available {item.available_at} · captured {item.captured_at} · cutoff {item.cutoff_at}</p>
+                                                        <p>Available {item.available_at ?? 'unbound'} · captured {item.captured_at} · cutoff {item.cutoff_at}</p>
                                                         <p>Context and dimensions · {item.context_status} · {item.dimensions_status}</p>
                                                         {item.issue_codes.length > 0 && <p>{item.issue_codes.join(', ')}</p>}
                                                     </dd>
