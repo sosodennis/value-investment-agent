@@ -832,10 +832,10 @@ def parse_companyfacts_role_evidence(
                 item.period_end,
                 item.unit,
             )
-            for item in candidates
+            for item in usable
         )
         duplicate_candidate = len(candidate_keys) != len(set(candidate_keys))
-        if duplicate_candidate or len({item.concept for item in candidates}) > 1:
+        if duplicate_candidate or len({item.concept for item in usable}) > 1:
             role_status: Literal[
                 "candidate", "partial", "missing", "conflict", "unsupported"
             ] = "conflict"

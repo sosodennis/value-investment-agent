@@ -487,3 +487,39 @@ def test_single_nci_concept_is_partial_and_two_observed_concepts_conflict():
     }
     both = parse(json.dumps(payload).encode())
     assert role(both, "noncontrolling_interests").status == "conflict"
+
+
+def test_rejected_prior_nci_concept_does_not_conflict_with_current_observation():
+    payload = json.loads(body_with())
+    for concept, end, value in (
+        ("MinorityInterest", "2023-12-31", 733000000),
+        (
+            "RedeemableNoncontrollingInterestEquityCarryingAmount",
+            "2022-12-31",
+            242000000,
+        ),
+    ):
+        payload["facts"]["us-gaap"][concept] = {
+            "units": {
+                "USD": [
+                    {
+                        "end": end,
+                        "val": value,
+                        "accn": ACCESSION,
+                        "form": "10-K",
+                        "filed": "2024-01-29",
+                    }
+                ]
+            }
+        }
+    result = parse(json.dumps(payload).encode())
+    assert role(result, "noncontrolling_interests").status == "partial"
+    assert (
+        "COMPANYFACTS_MULTIPLE_CANDIDATES"
+        not in role(result, "noncontrolling_interests").issue_codes
+    )
+    rows = [
+        item for item in result.observations if item.role == "noncontrolling_interests"
+    ]
+    assert len(rows) == 2
+    assert {item.observation_status for item in rows} == {"candidate", "rejected"}
