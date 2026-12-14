@@ -200,19 +200,14 @@ implementation removes only the erroneous equality checks. It retains exact
 CompanyFacts row-to-witness comparison and rejects mismatched or unbound dates.
 A regression case accepts this real date pair while rejecting a CompanyFacts
 row whose filing date is Jan 30. The test joined the 75-passed final owner/API
-run. The exact installed image was also run in a network-disabled, CPU/memory-
-bounded container against a diagnostic snapshot built from that retained
-witness. It returned cash USD 16,398,000,000 with the acceptance timestamp and
-filing date distinct, while preserving `partial` status and `not_evaluated`
-eligibility. This diagnostic did not publish a snapshot or release and is not
-product positive acceptance. The image, command, script hash and output are in
-the manifest. The installed image was also run in a network-disabled diagnostic container
-against an unqualified snapshot built from the retained witness. It returned
-cash USD 16,398,000,000 with `filed_at` Jan 27 UTC and `filing_date` Jan 29,
-while eligibility remained `not_evaluated`. The probe published no snapshot or
-release and is not #500 positive product acceptance. Its exact command, image,
-script hash and output are in the runtime manifest. This fix does not admit a
-canonical fact or change valuation eligibility.
+run. The installed image was also run in a network-disabled, CPU- and
+memory-bounded diagnostic container against an unqualified snapshot built from
+that retained witness. It returned cash USD 16,398,000,000 with `filed_at`
+Jan 27 UTC and `filing_date` Jan 29, while eligibility remained
+`not_evaluated`. It published no snapshot or release and is not #500 positive
+product acceptance. The exact command, image, script hash and output are in the
+runtime manifest. This fix does not admit a canonical fact or change valuation
+eligibility.
 
 ## Qualification and restart conditions
 
@@ -253,7 +248,8 @@ acceptance credential files were removed. No unrelated Compose project changed.
 
 The final implementation owner/API retest passed 74 tests, and the typed
 boundary retest passed 19 with one warning. The implementation review at
-`6782edc3` has no remaining findings. Final-head CI is recorded after this
-acceptance metadata commit. The manifest remains `BLOCKED` for #669 admission
+`6782edc3` has no remaining findings. Final-head CI at `dae031f0` passed all
+applicable jobs, including `fundamental-service-contract-gate`. The current
+head adds acceptance metadata only. Its final CI run is pending. The manifest remains `BLOCKED` for #669 admission
 and #500 positive valuation acceptance. This bounded diagnostic uses `Refs`
 and does not close either issue.
