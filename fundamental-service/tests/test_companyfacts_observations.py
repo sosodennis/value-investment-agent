@@ -35,6 +35,7 @@ def snapshot(
     available_at: datetime = FILED_AT,
     include_period: bool = True,
     include_filing_date: bool = True,
+    filing_date: date | None = None,
 ) -> SourceSnapshotV1:
     identity = IdentityV1(
         issuer_id="0001318605",
@@ -62,7 +63,9 @@ def snapshot(
         parser_version="arelle-2.47.4",
         accession_number=ACCESSION,
         form="10-K",
-        filing_date=available_at.date() if include_filing_date else None,
+        filing_date=(filing_date or available_at.date())
+        if include_filing_date
+        else None,
         filed_at=available_at,
         filing_version=ACCESSION,
     )
@@ -523,3 +526,30 @@ def test_rejected_prior_nci_concept_does_not_conflict_with_current_observation()
     ]
     assert len(rows) == 2
     assert {item.observation_status for item in rows} == {"candidate", "rejected"}
+
+
+def test_sec_acceptance_timestamp_and_filing_date_remain_distinct():
+    accepted_at = datetime(2024, 1, 27, 2, 0, 20, tzinfo=UTC)
+    source = snapshot(available_at=accepted_at, filing_date=date(2024, 1, 29))
+    result = parse(body_with(), source_snapshot=source)
+    cash = next(
+        item for item in result.observations if item.role == "cash_and_equivalents"
+    )
+    assert cash.filing_date == date(2024, 1, 29)
+    assert cash.filed_at == accepted_at
+    assert cash.available_at == accepted_at
+    assert cash.observation_status == "candidate"
+    assert result.filing_witnesses[0].filed_at == accepted_at
+    assert result.eligibility == "not_evaluated"
+
+    payload = json.loads(body_with())
+    payload["facts"]["us-gaap"]["CashAndCashEquivalentsAtCarryingValue"]["units"][
+        "USD"
+    ][0]["filed"] = "2024-01-30"
+    rejected = parse(json.dumps(payload).encode(), source_snapshot=source)
+    cash = next(
+        item for item in rejected.observations if item.role == "cash_and_equivalents"
+    )
+    assert cash.observation_status == "rejected"
+    assert cash.available_at is None
+    assert "COMPANYFACTS_FILING_DATE_MISMATCH" in cash.issue_codes

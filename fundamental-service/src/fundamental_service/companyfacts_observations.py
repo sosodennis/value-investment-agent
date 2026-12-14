@@ -67,8 +67,6 @@ class CompanyFactsFilingWitnessV1(StrictModel):
                 raise ValueError(f"{name} must include a timezone")
         if self.available_at > self.filed_at:
             raise ValueError("filing availability cannot follow its accepted time")
-        if self.filing_date is not None and self.filed_at.date() != self.filing_date:
-            raise ValueError("filing date differs from the retained filing timestamp")
         if self.periods != tuple(
             sorted(set(self.periods), key=lambda item: (item[1], item[0] or date.min))
         ):
@@ -133,8 +131,6 @@ class CompanyFactsObservationV1(StrictModel):
                 raise ValueError("unbound availability must remain explicitly rejected")
         elif self.available_at > self.cutoff_at:
             raise ValueError("candidate source was unavailable at the cutoff")
-        if self.filed_at is not None and self.filing_date != self.filed_at.date():
-            raise ValueError("filing date differs from its retained source witness")
         if self.instant is not None and self.instant != self.period_end:
             raise ValueError("instant must match period_end")
         if self.period_start is not None and self.period_start > self.period_end:
