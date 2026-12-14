@@ -1,5 +1,109 @@
 # Issue #500 EV-to-equity bridge acceptance
 
+## Source verification and zero-role correction, 2026-12-14
+
+PR #671 remains draft and #500 remains open. Follow-up implementation
+`8d15d357abb4b8220777ec3eaf40260a5347aa4d` fixes the source-backed false refusal
+tracked in [#672](https://github.com/sosodennis/value-investment-agent/issues/672).
+It does not establish a positive valuation. The original workspace run below
+remains evidence for `ea7d0d53`; it was not rerun or relabeled at this commit.
+
+### Proven zero claims retain their evidence
+
+Current selectors and normalization reproduced four capital roles from each of
+two retained NVE originals, accessions `0001376474-23-000283` and
+`0001376474-24-000214`. Their exact exhaustive liability partitions establish
+zero current/noncurrent debt and finance-lease principal. Independent Decimal
+arithmetic verified all eight period/partition results. For FY2024 these include
+`1211516 - 1035741 - 175775 = 0` and
+`1035741 - 127154 - 729215 - 179372 = 0`, in USD.
+
+The overlap policy mistook their shared positive subtotal proof dependencies
+for repeated economic deductions. Two new selector-to-canonical regression
+cases failed before the fix with two unexpected overlap entries each. The
+policy now omits exact finite Decimal zero contributions when comparing capital
+roles. Source evidence remains intact. Positive, negative and nonzero small
+amounts retain overlap checks; value/sign guards remain separate. The shared
+non-operating-asset overlap helper was not changed. Existing partition guards
+still refuse missing, nonzero, conflicting and unsupported evidence.
+
+The installed Service image
+`sha256:3d12298f8450d70c1f501e70092a78a9133ea8895e6ad49e93ca53533d635452`
+replayed both original-backed cases with the exact committed policy bytes.
+The isolated project was `value-investment-agent-denniswong-500-zero-policy`,
+Service port 18981 and PostgreSQL port 18982. Both containers were healthy;
+`/readyz` returned 200. This retained-source policy check did not acquire SEC
+sources, publish a release or exercise a new workspace valuation. SEC identity
+resolution was not configured for this narrow run.
+
+`zero-runtime.json` retains all commands and exit codes. Compose config, build,
+start, installed-source replay and shutdown exited 0. No project containers or
+networks remain. Two project volumes were preserved; the original four #500
+volumes and shared images/cache remain. Temporary env and overlay files were
+removed. Unrelated running container identities were unchanged.
+
+### External references support bounded decisions
+
+All eight known reference URLs returned HTTP 200. Raw bytes, capture timestamps,
+hashes and the independent oracle are retained under
+`/Users/denniswong/.codex/issue-evidence/500-qualified/research/`.
+The requester identity came from existing authorized runtime configuration.
+Initial local parsing attempts did not send HTTP requests; the corrected parser
+preserved the complete configured User-Agent. No contact was invented.
+
+| Reference | Adopted conclusion and limit |
+| --- | --- |
+| [SEC EDGAR API documentation](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) | CompanyFacts aggregates non-custom, whole-entity facts. Candidate discovery and comparison do not establish custom/dimensional/relationship closure or canonical admission. Frames require exact period checks. |
+| [XBRL Calculations 1.1 guidance](https://www.xbrl.org/guidance/adopting-calc1-1/) and [final specification](https://www.xbrl.org/Specification/calculation-1.1/REC-2023-02-22/calculation-1.1-REC-2023-02-22.html) | Totals, duplicate consistency and rounding checks do not prove completeness. The guidance is a review draft; the linked specification is the final 2023-02-22 Recommendation. |
+| [Tesla FY2023 original](https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm) | Primary debt-and-finance-lease balances include the finance leases. Eight numeric occurrences and two statement-location classifications were independently checked. The current capture has its own identity and does not replace the frozen source or authorize publication. |
+| [Stout ASC 842 valuation discussion](https://www.stout.com/en/insights/article/asc-842-impact-business-valuation) | Lease deductions must agree with FCFF, rent/reinvestment and WACC treatment. This supports inspecting the existing model policy; no formula or policy was imported. |
+| [Damodaran enterprise-value discussion](https://aswathdamodaran.blogspot.com/2013/06/a-tangled-web-of-values-enterprise.html) | Operating/non-operating scope, consolidated claims and measurement basis require consistent treatment. Historical tax and off-balance-sheet commentary was not adopted as current accounting policy. |
+| [IAS 33 official summary](https://www.ifrs.org/issued-standards/list-of-standards/ias-33-earnings-per-share/) | EPS uses period-weighted denominators and reconciles dilution. It does not authorize using diluted EPS shares as the valuation-date denominator. |
+| [Arelle XULE documentation](https://arelle.readthedocs.io/en/2.48.0/plugins/popular/xule.html) | Reuse existing XBRL/DQC owners. Validator success does not grant valuation admission. |
+
+Tesla's source oracle reads primary `f-79`/`f-83`, lease-note
+`f-1171`/`f-1175`/`f-1177` and operating-lease witnesses at context `c-5`,
+2023-12-31, USD scale 6. Finance lease liabilities reconcile to USD 573 million,
+operating leases to USD 4,343 million. Tagged classifications `f-1170` and
+`f-1173` locate finance leases in the inclusive statement debt lines. Current
+automatic debt mapping excludes those inclusive custom concepts. No reachable
+automatic double deduction of those Tesla totals was demonstrated. No new
+containment engine, per-ticker mapping or pure-debt transform was added.
+
+These rules can be reused across supported disclosures; this evidence does not
+establish cross-company positive valuation coverage. Tesla and Microsoft remain
+seen research cases. NVE is a source-backed development regression, not an
+unseen holdout or a qualified positive.
+
+### The positive gate is also blocked by current quality policy
+
+The earlier source/capital refusal remains the first failure for the frozen
+Tesla request. A separate code-path review found that changing issuer cannot
+supply a verified automatic positive under current policy. `annual_history.py`
+returns `HISTORY_THRESHOLD_UNVALIDATED` and provisional quality even with
+complete history. Historical metrics preserve provisional quality, as do the
+input, manual revisions and calculation artifact. The bridge assessment and
+report require verified quality for the complete verified waterfall.
+
+Direct calculation accepts caller quality but does not create a qualified
+automatic preparation or eligible bound bridge. Filling in `verified` would
+assert the missing premise. The real MSFT #361 what-if is also provisional and
+uses conditional capital/award assumptions. Neither is a substitute positive.
+
+Restart requires a qualified source/capital release for the selected consumer
+and a formally supported quality/eligibility path. Source completion alone is
+insufficient. No history threshold, model quality floor or UI gate was relaxed;
+`supported_history_threshold=null` and #376 deferred remain unchanged. This
+records the current blocker; it does not restart #376 or make its fixed-100
+research a newly imposed prerequisite. A different product quality path would
+need an explicit owner decision and its own source and runtime proof.
+
+The historical 66-source execution certificate excludes the changed policy and
+remains unchanged. The all-module automatic release suite digest changes. No
+new signer qualification or release publication is claimed. The runtime
+manifest's `source_verification_followup` records current tests, independent
+review, evidence hashes and final CI separately from the earlier workspace run.
+
 
 ## Current continuation, 2026-12-14
 

@@ -1471,6 +1471,745 @@
       }
     ]
   },
-  "next_step": "Use valuation-purpose original preparation and a qualified release for the frozen issuer/model. Admit only source-backed standard capital roles with disjoint debt/lease/NCI semantics. Preserve unsupported Tesla awards and convertibles. Resume positive workspace and Decimal acceptance only with an installed eligible exact-input artifact. Keep draft PR #671 on Refs #500.",
-  "final_head_receipt_location": "PR #671 conversation after all checks finish. The current commit is evidence metadata only after the verified implementation."
+  "next_step": "Keep PR #671 draft and Refs #500/#669/#672. Resolve the qualified source/capital premise and current supported quality/eligibility path before positive workspace acceptance or merge. Do not restart #376, assert verified input quality, or weaken the bridge gate.",
+  "final_head_receipt_location": "PR #671 conversation after all checks finish. The current commit is evidence metadata only after the verified implementation.",
+  "source_verification_followup": {
+    "implementation_commit": "8d15d357abb4b8220777ec3eaf40260a5347aa4d",
+    "status": "BLOCKED",
+    "scope": "#672 exact-zero capital-role false refusal correction and bounded #500 source/policy verification; no positive valuation or replacement of prior workspace acceptance",
+    "prior_workspace_implementation_commit": "ea7d0d536b49714a62c49ccd33fa00a8d6c01473",
+    "sources": {
+      "requester_identity_source": "/Users/denniswong/.codex/issue-evidence/504/runtime/fundamental.env:FUNDAMENTAL_SEC_USER_AGENT",
+      "sources": [
+        {
+          "id": "sec-api",
+          "requested_url": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+          "captured_at": "2026-12-14T11:31:53.541086+00:00",
+          "status": 200,
+          "final_url": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+          "byte_count": 68758,
+          "sha256": "2e5327cd78c56db71804655546d9d32c21ebcb218a9dba014466883a92aab164",
+          "text_sha256": "ab292ea925a870c193f530051eefdb05250e3fd24c668ef278cc459b4935d39a"
+        },
+        {
+          "id": "xbrl-guidance",
+          "requested_url": "https://www.xbrl.org/guidance/adopting-calc1-1/",
+          "captured_at": "2026-12-14T11:31:54.191613+00:00",
+          "status": 200,
+          "final_url": "https://www.xbrl.org/guidance/adopting-calc1-1/",
+          "byte_count": 81381,
+          "sha256": "81e5083709f530b10f161494e7d344af64bb16331742395eb42c63ef52d69055",
+          "text_sha256": "8d5822b3b47e2498240e4759c0e08d2b5ba5f4d5ab920b4e5bfadb89764d63d0"
+        },
+        {
+          "id": "xbrl-spec",
+          "requested_url": "https://www.xbrl.org/Specification/calculation-1.1/REC-2023-02-22/calculation-1.1-REC-2023-02-22.html",
+          "captured_at": "2026-12-14T11:31:57.745702+00:00",
+          "status": 200,
+          "final_url": "https://www.xbrl.org/Specification/calculation-1.1/REC-2023-02-22/calculation-1.1-REC-2023-02-22.html",
+          "byte_count": 53236,
+          "sha256": "b16efa24b75802f910ed98fb081c64cd06f23b607245eeac2f0e1f90e67a0b47",
+          "text_sha256": "ef7a07f7233e8d8c79ae72dcba992a2fadb46ec4eae623823b36428891bb4afc"
+        },
+        {
+          "id": "tesla-original",
+          "requested_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm",
+          "captured_at": "2026-12-14T11:31:58.045742+00:00",
+          "status": 200,
+          "final_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm",
+          "byte_count": 2672867,
+          "sha256": "230a6d85a05d6c8b6735e5558a4f657a75613b687fb095f57fd5ca3bcf0f283f",
+          "text_sha256": "5ca80770f7d34cdc40bab3c41d843a5b14a16a65fd2661004a79ac74c25788ad"
+        },
+        {
+          "id": "stout-leases",
+          "requested_url": "https://www.stout.com/en/insights/article/asc-842-impact-business-valuation",
+          "captured_at": "2026-12-14T11:31:58.565084+00:00",
+          "status": 200,
+          "final_url": "https://www.stout.com/en/insights/article/asc-842-impact-business-valuation",
+          "byte_count": 125567,
+          "sha256": "2f34cb2cee752c8c12c059d5ecd644d9f98a336bd3612edc7bfcccbe8a81bb68",
+          "text_sha256": "a90d98f1c45f3512f722bf6345cb5b8016b21c2ed023c6856546aef4bfbe242b"
+        },
+        {
+          "id": "damodaran-values",
+          "requested_url": "https://aswathdamodaran.blogspot.com/2013/06/a-tangled-web-of-values-enterprise.html",
+          "captured_at": "2026-12-14T11:31:59.968111+00:00",
+          "status": 200,
+          "final_url": "https://aswathdamodaran.blogspot.com/2013/06/a-tangled-web-of-values-enterprise.html",
+          "byte_count": 286867,
+          "sha256": "3d1d91dc78477cef4b2be5420856d2c9c439061cc496aea32bd52e4ca28b10e5",
+          "text_sha256": "d8513b25ad814ba6ade8e1ee7d21bac726d3fcc3cde2369a9dcad93d19d7f2db"
+        },
+        {
+          "id": "ias33",
+          "requested_url": "https://www.ifrs.org/issued-standards/list-of-standards/ias-33-earnings-per-share/",
+          "captured_at": "2026-12-14T11:32:01.446531+00:00",
+          "status": 200,
+          "final_url": "https://www.ifrs.org/issued-standards/list-of-standards/ias-33-earnings-per-share/",
+          "byte_count": 112193,
+          "sha256": "73aa5281f803b081476a657ed2eae3f83a4ad5a2c6bebbf5269bdaad55dafd81",
+          "text_sha256": "6e4abb32636f953a6b2532207501bddad0163b991a12edc0bde2c7728360e691"
+        },
+        {
+          "id": "arelle-xule",
+          "requested_url": "https://arelle.readthedocs.io/en/2.48.0/plugins/popular/xule.html",
+          "captured_at": "2026-12-14T11:32:02.274043+00:00",
+          "status": 200,
+          "final_url": "https://arelle.readthedocs.io/en/2.48.0/plugins/popular/xule.html",
+          "byte_count": 87321,
+          "sha256": "3ca4c6d8c0199d6801ae18eb44166efc5fd12dd61dcc7c5118cd78edbf2ce386",
+          "text_sha256": "690dcd05943fcf35fe4012cfeafa31dc505e51826faf1c0d6496d8c6018adb9d"
+        }
+      ]
+    },
+    "tesla_source_oracle": {
+      "scope": "source meaning and lease subtotal arithmetic; not a new canonical admission, release or EV valuation",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm",
+      "source_sha256": "230a6d85a05d6c8b6735e5558a4f657a75613b687fb095f57fd5ca3bcf0f283f",
+      "accession": "0001628280-24-002390",
+      "instant": "2023-12-31",
+      "capture_is_distinct_from_retained_frozen_source": true,
+      "observations": {
+        "f-79": {
+          "concept": "tsla:LongTermDebtAndFinanceLeasesCurrent",
+          "context": "c-5",
+          "unit": "iso4217:USD",
+          "value": "2373000000",
+          "scale": "6",
+          "row_label": "Current portion of debt and finance leases2,373 1,502"
+        },
+        "f-83": {
+          "concept": "tsla:LongTermDebtAndFinanceLeasesNoncurrent",
+          "context": "c-5",
+          "unit": "iso4217:USD",
+          "value": "2857000000",
+          "scale": "6",
+          "row_label": "Debt and finance leases, net of current portion2,857 1,597"
+        },
+        "f-1171": {
+          "concept": "us-gaap:FinanceLeaseLiabilityCurrent",
+          "context": "c-5",
+          "unit": "iso4217:USD",
+          "value": "398000000",
+          "scale": "6",
+          "row_label": "Current portion of long-term debt and finance leases$398 $486"
+        },
+        "f-1175": {
+          "concept": "us-gaap:FinanceLeaseLiabilityNoncurrent",
+          "context": "c-5",
+          "unit": "iso4217:USD",
+          "value": "175000000",
+          "scale": "6",
+          "row_label": "Long-term debt and finance leases, net of current portion175 568"
+        },
+        "f-1177": {
+          "concept": "us-gaap:FinanceLeaseLiability",
+          "context": "c-5",
+          "unit": "iso4217:USD",
+          "value": "573000000",
+          "scale": "6",
+          "row_label": "Total finance lease liabilities$573 $1,054"
+        },
+        "f-1153": {
+          "concept": "us-gaap:OperatingLeaseLiabilityCurrent",
+          "context": "c-5",
+          "unit": "iso4217:USD",
+          "value": "672000000",
+          "scale": "6",
+          "row_label": "Accrued liabilities and other$672 $485"
+        },
+        "f-1157": {
+          "concept": "us-gaap:OperatingLeaseLiabilityNoncurrent",
+          "context": "c-5",
+          "unit": "iso4217:USD",
+          "value": "3671000000",
+          "scale": "6",
+          "row_label": "Other long-term liabilities3,671 2,164"
+        },
+        "f-1159": {
+          "concept": "us-gaap:OperatingLeaseLiability",
+          "context": "c-5",
+          "unit": "iso4217:USD",
+          "value": "4343000000",
+          "scale": "6",
+          "row_label": "Total operating lease liabilities$4,343 $2,649"
+        }
+      },
+      "statement_classifications": {
+        "f-1170": {
+          "concept": "us-gaap:FinanceLeaseLiabilityCurrentStatementOfFinancialPositionExtensibleList",
+          "statement_location": "http://www.tesla.com/20231231#LongTermDebtAndFinanceLeasesCurrent"
+        },
+        "f-1173": {
+          "concept": "us-gaap:FinanceLeaseLiabilityNoncurrentStatementOfFinancialPositionExtensibleList",
+          "statement_location": "http://www.tesla.com/20231231#LongTermDebtAndFinanceLeasesNoncurrent"
+        }
+      },
+      "decimal_finance_lease_total": "573000000",
+      "decimal_operating_lease_total": "4343000000",
+      "conclusion": "Finance lease liability components are classified in debt-and-finance-lease statement lines. Deducting those inclusive statement lines and the finance leases would duplicate the lease claims. Operating leases are in separate other-liability lines, whose entire balances are not debt.",
+      "unchanged_limits": [
+        "No ordinary-role admission of the inclusive custom totals",
+        "No new pure-debt transform",
+        "Lease treatment remains model-owned",
+        "No valuation eligibility or shares denominator inferred"
+      ]
+    },
+    "nve_source_probe": {
+      "before_file": "nve-zero-overlap-before-with-oracle.json",
+      "after_file": "nve-zero-overlap-independent-final-commit.json",
+      "before_outcome": "CAPITAL_BRIDGE_ROLE_OVERLAP",
+      "after_outcome": "accepted by owner policy, not valuation eligibility",
+      "original_count": 2,
+      "issuer_clusters": 1,
+      "period_partition_oracles": 8,
+      "all_residuals": "0",
+      "nonzero_source_change_first_refusal": "MAPPING_CURRENT_SOURCE_MISMATCH or MAPPING_NONCURRENT_SOURCE_MISMATCH; not a residual-gate claim"
+    },
+    "local_checks": [
+      {
+        "name": "zero-owner-tests",
+        "command": [
+          "uv",
+          "run",
+          "--frozen",
+          "--project",
+          "fundamental-service",
+          "pytest",
+          "fundamental-service/tests/test_registered_liability_residuals.py",
+          "fundamental-service/tests/test_equity_bridge.py",
+          "fundamental-service/tests/test_valuation_preparation.py",
+          "fundamental-service/tests/test_non_operating_assets.py",
+          "fundamental-service/tests/test_conditional_capital.py",
+          "-q"
+        ],
+        "exit_code": 0,
+        "output_sha256": "ba489e71358c7b51dc61020957d80c6322220931f79a9cf59b782a3a12a7e52d"
+      },
+      {
+        "name": "zero-ruff",
+        "command": [
+          "uvx",
+          "--from",
+          "ruff==0.14.10",
+          "ruff",
+          "check",
+          "fundamental-service/src/fundamental_service/capital_bridge_policy.py",
+          "fundamental-service/tests/test_registered_liability_residuals.py"
+        ],
+        "exit_code": 0,
+        "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      {
+        "name": "zero-types",
+        "command": [
+          "uv",
+          "run",
+          "--frozen",
+          "--project",
+          "fundamental-service",
+          "--with",
+          "mypy==1.19.1",
+          "mypy",
+          "--no-incremental",
+          "--follow-imports=silent",
+          "--ignore-missing-imports",
+          "fundamental-service/src/fundamental_service/capital_bridge_policy.py"
+        ],
+        "exit_code": 0,
+        "output_sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+      },
+      {
+        "command": [
+          "uvx",
+          "--from",
+          "ruff==0.14.10",
+          "ruff",
+          "format",
+          "--check",
+          "fundamental-service/src/fundamental_service/capital_bridge_policy.py",
+          "fundamental-service/tests/test_registered_liability_residuals.py"
+        ],
+        "exit_code": 0,
+        "result": "2 files already formatted"
+      },
+      {
+        "command": [
+          "uv",
+          "run",
+          "--no-project",
+          "--python",
+          "3.12",
+          "python",
+          "fundamental-service/src/fundamental_service/architecture_guard.py"
+        ],
+        "exit_code": 0,
+        "result": "Service architecture guard passed; prior Python3.11 AST parsing failed on pre-existing Python3.12 type-alias syntax"
+      },
+      {
+        "command": [
+          "fundamental-service/.venv/bin/python",
+          "scripts/architecture_guard.py"
+        ],
+        "exit_code": 0,
+        "result": "Architecture guard passed with no boundary violations"
+      },
+      {
+        "command": [
+          "uv",
+          "run",
+          "--frozen",
+          "--project",
+          "fundamental-service",
+          "python",
+          "/Users/denniswong/.codex/issue-evidence/500-qualified/research/source_oracle.py"
+        ],
+        "exit_code": 0,
+        "result": "8 numeric and 2 classification occurrences checked; Decimal lease totals match"
+      },
+      {
+        "command": [
+          "python3",
+          "scripts/validate_acceptance_manifest.py",
+          "--path",
+          "docs/acceptance/issue-500-runtime.json",
+          "--expected-issue",
+          "500"
+        ],
+        "exit_code": 0,
+        "result": "BLOCKED prior runtime tuple valid; followup recorded separately"
+      }
+    ],
+    "independent_review": {
+      "reviewer": "capital_semantics_owner",
+      "reviewed_commit": "8d15d357abb4b8220777ec3eaf40260a5347aa4d",
+      "result": "pass",
+      "content": "# Independent review of the zero-role overlap repair\n\nVerdict: PASS for the two-file repair. No remaining finding in this diff.\n\nReviewer: `capital_semantics_owner`.\nReviewed revision: `8d15d357abb4b8220777ec3eaf40260a5347aa4d`.\nWorktree: `/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent`.\n\nThe reviewer directly inspected the working diff before its commit and checked\nthe same file bytes after the commit. Source SHA-256 values are:\n\n| File | SHA-256 |\n| --- | --- |\n| fundamental-service/src/fundamental_service/capital_bridge_policy.py | 5d834b1cc3807cf94fafed4194886678b94921a035463aeac23a267008511923 |\n| fundamental-service/tests/test_registered_liability_residuals.py | 9736e3bef5b4f1e4f39e2ba71bbebbe3e4da6e3c6dd7c9d74fafe56565bc0e78 |\n\n## Actual changed behavior\n\n`capital_role_overlap_pairs()` now ignores only finite Decimal values that are\nexactly zero when deciding whether capital roles count a positive source claim\ntwice. It retains the canonical facts and their full accounting evidence. The\nsource observation key helper is unchanged. The separate nonoperating-assets\ncheck against cash and operating working capital is unchanged.\n\nThe regression exercises both registered liability partitions through existing\nsource-shaped selector, mapping evaluation, normalizer and canonical selection.\nIt requires approved decisions, exact zero values, derived evidence and the full\ncomponent count before checking that the pair shares no economic contribution.\nThe real retained-original run below provides separate evidence. The unit\nregression is not used as a product positive.\n\nThe narrow exception preserves nonzero observations, signs, units, original pins,\nmapping qualification and scope checks. Zero is not inferred from a missing tag.\nThe registered residual owner still requires an exact zero from nonnegative,\ncomplete original-bound partitions. Nonzero residuals remain refused. It does\nnot add ticker-specific policy or an economic-containment subsystem.\n\n## Directly executed checks\n\nAll commands ran from the worktree above.\n\n| Command | Exit | Observed result |\n| --- | --- | --- |\n| `uv run --frozen --project fundamental-service pytest fundamental-service/tests/test_registered_liability_residuals.py fundamental-service/tests/test_valuation_preparation.py fundamental-service/tests/test_conditional_capital.py -q` | 0 | 162 passed in 9.27s |\n| `uvx ruff==0.14.10 check fundamental-service/src/fundamental_service/capital_bridge_policy.py fundamental-service/tests/test_registered_liability_residuals.py` | 0 | All checks passed |\n| `git diff --check` | 0 | No output |\n| `uv run --frozen --project fundamental-service python /Users/denniswong/.codex/issue-evidence/500-qualified/research/probe_nve_zero_overlap.py` | 0 | Both retained originals accepted with empty overlaps |\n| `uv run --frozen --project fundamental-service pytest fundamental-service/tests/test_annual_history.py fundamental-service/tests/test_calculator.py -q` | 0 | 9 passed in 1.53s |\n\nThe 162-test run includes existing positive-observation alias refusal, invalid\ncapital unit/sign, nonzero residual, incomplete component, source tamper and\nconditional-capital guards. The reviewer ran an additional helper scope probe\nusing the existing test fact constructor. Only Decimal `0`, `-0` and `0.000`\nskip overlap. Decimal `1`, `-1`, `1E-100`, string `\"0\"`, Boolean `False`, NaN and\nInfinity retain overlap. Existing value/sign checks reject the invalid,\nnonfinite and negative capital inputs. The probe is explicitly helper evidence,\nnot a source or product case. Its first attempt failed to import `src` because a\nstandalone Python invocation did not include pytest's configured\n`../finance-agent-core` path. Adding that exact configured path made the\nauxiliary probe pass. No production or test code was changed for the probe.\n\nThe final-commit original replay output is\n`nve-zero-overlap-independent-final-commit.json`, SHA-256\n`b7dae5ec1b6b9808d4bdde02900a703c7bfeb0af4db7753798df8f858054ebd8`.\nIt binds HEAD `8d15d357abb4b8220777ec3eaf40260a5347aa4d` and the policy SHA above.\nThe previous before output retains the actual `CAPITAL_BRIDGE_ROLE_OVERLAP`\nfailure under the earlier policy. The same original bytes, mappings, exact\nsource-based rules and normalized facts are used after the repair.\n\nFor both NVE accessions, all four canonical zero roles are accepted. All eight\nindependent original partition-period Decimal residuals remain zero. Each\npositive or negative one-unit changed-source control still refuses at\n`MAPPING_CURRENT_SOURCE_MISMATCH` or `MAPPING_NONCURRENT_SOURCE_MISMATCH`, before\nresidual classification. The owner tests separately exercise later nonzero\nresidual refusal. These are not interchangeable claims.\n\nOther evidence outputs are `zero-overlap-independent-tests.log`,\n`provisional-independent-tests.log` and `zero-overlap-independent-scope.json`.\n\n## Independent assessment of the remaining positive blocker\n\nThe all-issuer finding is valid for the current automatic FCFF and transition\nFCFF preparation path. It must not be stated as a claim that no other product,\nmodel or manually supplied numerical input can ever calculate.\n\n`annual_history.py` returns `PROVISIONAL` and\n`HISTORY_THRESHOLD_UNVALIDATED` even when sufficient complete periods exist.\n`valuation_preparation.py` independently initializes historical metrics to\n`PROVISIONAL` and only downgrades to `ABSTAIN`. That status becomes the exact\nprepared input's quality and preparation quality. There is no issuer-specific\nexception that can make it verified. The current requirements profiles retain\n`supported_history_threshold=null`.\n\n`FundamentalApplication.prepare_valuation` calls `assess_prepared_valuation`\nagainst the installed model and exact input. The ordinary model quality gate\nrequires verified quality. Even a permissive model quality floor cannot promote\nthe prepared bridge, because `assess_prepared_valuation` independently refuses a\nverified eligibility result for an input whose quality is not verified. Thus a\ndifferent issuer with complete original capital facts still cannot establish\nthe requested verified automatic positive through this path.\n\nCalling the low-level calculator directly is not a substitute. By default it\nrefuses provisional quality. Passing `allow_provisional=True` proves arithmetic\nunder that explicit relaxation. It does not evaluate or create the installed\nmodel's bridge eligibility. The released service has explicit conditional and\nuncertainty paths that can permit provisional arithmetic; those paths preserve\ntheir provisional meaning. `CalculationArtifactV1` does not itself create the\npreparation's role and eligibility evidence. A verified test fixture, a caller\nquality edit or a direct numerical result cannot supply the missing original\nworkspace acceptance.\n\n## Closure and limits\n\nThe policy module remains outside the active 66-file retained source/parser\nexecution closure. Its repair changes the all-module automatic release suite\ndigest. No historical qualification should be relabeled or a new release\nclaimed without its own affected checks.\n\nThis independent review directly exercised the real retained-source policy\nreplay and owning tests. It did not start Docker, run the browser, repeat the full\nService suite or inspect final-head CI. Those gates belong to the parent task.\nIt does not mark #500 complete, establish an eligible product positive, or\nauthorize issue closure. No repository file was edited by this reviewer.\n"
+    },
+    "installed_runtime": {
+      "scope": "installed source/selector/normalizer policy verification, not new release or workspace-positive acceptance",
+      "implementation_commit": "8d15d357abb4b8220777ec3eaf40260a5347aa4d",
+      "worktree": "/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent",
+      "compose_project": "value-investment-agent-denniswong-500-zero-policy",
+      "compose_files": [
+        "/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent/compose/verification/docker-compose.issue280-operations.yml",
+        "/tmp/issue500-zero-runtime.yml"
+      ],
+      "env_path": "/tmp/issue500-zero-runtime.env",
+      "env_sha256": "5c37b658edb44ba3f25aef9a268a841c28cc530ab7826a94c39cfc6c1cd27752",
+      "ports": {
+        "service": 18981,
+        "postgres": 18982
+      },
+      "checks": [
+        {
+          "name": "zero-runtime-before-containers",
+          "command": [
+            "docker",
+            "ps",
+            "--format",
+            "{{.ID}} {{.Image}} {{.Names}} {{.RunningFor}}"
+          ],
+          "exit_code": 0,
+          "log_sha256": "d4d0cfa84b2f777cece2803188410fcad73440ac2719e83b1a33e875d00cf40d"
+        },
+        {
+          "name": "zero-runtime-config",
+          "command": [
+            "docker",
+            "compose",
+            "--env-file",
+            "/tmp/issue500-zero-runtime.env",
+            "-p",
+            "value-investment-agent-denniswong-500-zero-policy",
+            "-f",
+            "compose/verification/docker-compose.issue280-operations.yml",
+            "-f",
+            "/tmp/issue500-zero-runtime.yml",
+            "config",
+            "--quiet"
+          ],
+          "exit_code": 0,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "zero-runtime-build",
+          "command": [
+            "docker",
+            "compose",
+            "--env-file",
+            "/tmp/issue500-zero-runtime.env",
+            "-p",
+            "value-investment-agent-denniswong-500-zero-policy",
+            "-f",
+            "compose/verification/docker-compose.issue280-operations.yml",
+            "-f",
+            "/tmp/issue500-zero-runtime.yml",
+            "build",
+            "fundamental-service"
+          ],
+          "exit_code": 0,
+          "log_sha256": "789d461e38d7e1461af4c6d7ee0ba29bd8b0b840d826d22b95859e5cc1b6e97a"
+        },
+        {
+          "name": "zero-runtime-start",
+          "command": [
+            "docker",
+            "compose",
+            "--env-file",
+            "/tmp/issue500-zero-runtime.env",
+            "-p",
+            "value-investment-agent-denniswong-500-zero-policy",
+            "-f",
+            "compose/verification/docker-compose.issue280-operations.yml",
+            "-f",
+            "/tmp/issue500-zero-runtime.yml",
+            "up",
+            "-d",
+            "--wait",
+            "--wait-timeout",
+            "90"
+          ],
+          "exit_code": 0,
+          "log_sha256": "6adbea101a7ce3733366aa8dd47a56ef6f87793fb37ab0c8796fbd4feae23e9d"
+        },
+        {
+          "name": "zero-runtime-containers",
+          "command": [
+            "docker",
+            "compose",
+            "--env-file",
+            "/tmp/issue500-zero-runtime.env",
+            "-p",
+            "value-investment-agent-denniswong-500-zero-policy",
+            "-f",
+            "compose/verification/docker-compose.issue280-operations.yml",
+            "-f",
+            "/tmp/issue500-zero-runtime.yml",
+            "ps",
+            "--format",
+            "json"
+          ],
+          "exit_code": 0,
+          "log_sha256": "4c10829060439ea35c3c794ea5fd381fa2af1e47939d76f46562017fd05d62d7"
+        },
+        {
+          "name": "zero-runtime-source-replay",
+          "command": [
+            "docker",
+            "compose",
+            "--env-file",
+            "/tmp/issue500-zero-runtime.env",
+            "-p",
+            "value-investment-agent-denniswong-500-zero-policy",
+            "-f",
+            "compose/verification/docker-compose.issue280-operations.yml",
+            "-f",
+            "/tmp/issue500-zero-runtime.yml",
+            "exec",
+            "-T",
+            "-e",
+            "ISSUE500_IMPLEMENTATION_COMMIT=8d15d357abb4b8220777ec3eaf40260a5347aa4d",
+            "fundamental-service",
+            "python",
+            "/evidence/probe_nve_zero_overlap_installed.py"
+          ],
+          "exit_code": 0,
+          "log_sha256": "b7dae5ec1b6b9808d4bdde02900a703c7bfeb0af4db7753798df8f858054ebd8"
+        },
+        {
+          "name": "zero-runtime-stop",
+          "command": [
+            "docker",
+            "compose",
+            "--env-file",
+            "/tmp/issue500-zero-runtime.env",
+            "-p",
+            "value-investment-agent-denniswong-500-zero-policy",
+            "-f",
+            "compose/verification/docker-compose.issue280-operations.yml",
+            "-f",
+            "/tmp/issue500-zero-runtime.yml",
+            "down"
+          ],
+          "exit_code": 0,
+          "log_sha256": "11757cf05aaa3800d306ca4ada4a8bb752f27355d8da79ed79271868a3f05412"
+        },
+        {
+          "name": "zero-runtime-clean-containers",
+          "command": [
+            "docker",
+            "ps",
+            "-a",
+            "--filter",
+            "label=com.docker.compose.project=value-investment-agent-denniswong-500-zero-policy",
+            "--format",
+            "{{.ID}}"
+          ],
+          "exit_code": 0,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "zero-runtime-clean-networks",
+          "command": [
+            "docker",
+            "network",
+            "ls",
+            "--filter",
+            "label=com.docker.compose.project=value-investment-agent-denniswong-500-zero-policy",
+            "--format",
+            "{{.ID}}"
+          ],
+          "exit_code": 0,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "zero-runtime-volumes",
+          "command": [
+            "docker",
+            "volume",
+            "ls",
+            "--filter",
+            "label=com.docker.compose.project=value-investment-agent-denniswong-500-zero-policy",
+            "--format",
+            "{{.Name}}"
+          ],
+          "exit_code": 0,
+          "log_sha256": "5b14f31d2d5714fdbd70d1b6d155091bf0010ffcb9d643611fda265486988db7"
+        },
+        {
+          "name": "zero-runtime-after-containers",
+          "command": [
+            "docker",
+            "ps",
+            "--format",
+            "{{.ID}} {{.Image}} {{.Names}} {{.RunningFor}}"
+          ],
+          "exit_code": 0,
+          "log_sha256": "d4d0cfa84b2f777cece2803188410fcad73440ac2719e83b1a33e875d00cf40d"
+        }
+      ],
+      "containers": "{\"Command\":\"\\\"docker-entrypoint.s…\\\"\",\"CreatedAt\":\"2026-12-14 19:37:01 +0800 HKT\",\"ExitCode\":0,\"Health\":\"healthy\",\"ID\":\"5a5752a960ca\",\"Image\":\"postgres:16-alpine\",\"Labels\":\"com.docker.compose.oneoff=False,com.docker.compose.project.config_files=/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent/compose/verification/docker-compose.issue280-operations.yml,/tmp/issue500-zero-runtime.yml,com.docker.compose.project.working_dir=/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent/compose/verification,com.docker.compose.service=fundamental-postgres,com.docker.compose.version=5.3.0,com.docker.compose.image=sha256:c54a696c68013b2f8f42f479e00a2b6ad24c5ef10ee31cdfb8972cec3dad7eb7,com.docker.compose.project=value-investment-agent-denniswong-500-zero-policy,com.docker.compose.project.environment_file=/tmp/issue500-zero-runtime.env,desktop.docker.io/ports.scheme=v2,desktop.docker.io/ports/5432/tcp=:18982,com.docker.compose.config-hash=86f7e468bf0cd7c1b1f05e641b6751f178137ca75c5a9e971f504f148402a895,com.docker.compose.container-number=1,com.docker.compose.depends_on=\",\"LocalVolumes\":\"1\",\"Mounts\":\"value-investme…\",\"Name\":\"value-investment-agent-denniswong-500-zero-policy-fundamental-postgres-1\",\"Names\":\"value-investment-agent-denniswong-500-zero-policy-fundamental-postgres-1\",\"Networks\":\"value-investment-agent-denniswong-500-zero-policy_default\",\"Ports\":\"0.0.0.0:18982-\\u003e5432/tcp, [::]:18982-\\u003e5432/tcp\",\"Project\":\"value-investment-agent-denniswong-500-zero-policy\",\"Publishers\":[{\"URL\":\"0.0.0.0\",\"TargetPort\":5432,\"PublishedPort\":18982,\"Protocol\":\"tcp\"},{\"URL\":\"::\",\"TargetPort\":5432,\"PublishedPort\":18982,\"Protocol\":\"tcp\"}],\"RunningFor\":\"21 seconds ago\",\"Service\":\"fundamental-postgres\",\"Size\":\"0B\",\"State\":\"running\",\"Status\":\"Up 19 seconds (healthy)\"}\n{\"Command\":\"\\\"uvicorn fundamental…\\\"\",\"CreatedAt\":\"2026-12-14 19:37:02 +0800 HKT\",\"ExitCode\":0,\"Health\":\"healthy\",\"ID\":\"961f865c0fe3\",\"Image\":\"value-investment-agent-denniswong-500-zero-policy-fundamental-service\",\"Labels\":\"com.docker.compose.depends_on=fundamental-postgres:service_healthy:false,com.docker.compose.project.config_files=/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent/compose/verification/docker-compose.issue280-operations.yml,/tmp/issue500-zero-runtime.yml,com.docker.compose.project.working_dir=/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent/compose/verification,desktop.docker.io/binds/2/Target=/run/fundamental/data-release-trust-roots.json,desktop.docker.io/binds/3/Source=/Users/denniswong/Desktop/Project/value-investment-agent-issue-361-replay-evidence/.audit/issue-361-current-liability-scope/backup,desktop.docker.io/binds/4/Target=/evidence,desktop.docker.io/binds/1/Target=/run/fundamental/model-trust-roots.json,com.docker.compose.container-number=1,com.docker.compose.project=value-investment-agent-denniswong-500-zero-policy,com.docker.compose.project.environment_file=/tmp/issue500-zero-runtime.env,com.docker.compose.service=fundamental-service,com.docker.compose.version=5.3.0,desktop.docker.io/binds/3/SourceKind=hostFile,desktop.docker.io/binds/4/Source=/Users/denniswong/.codex/issue-evidence/500-qualified/research,com.docker.compose.image=sha256:3d12298f8450d70c1f501e70092a78a9133ea8895e6ad49e93ca53533d635452,desktop.docker.io/binds/1/Source=/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent/fundamental-service/tests/fixtures/development/model-trust-roots.json,desktop.docker.io/binds/4/SourceKind=hostFile,desktop.docker.io/ports.scheme=v2,com.docker.compose.config-hash=b7897fcffdbb5fac90f780d5dce9c66f21c07a063f69dc96011f89a08e856a0b,com.docker.compose.oneoff=False,desktop.docker.io/binds/1/SourceKind=hostFile,desktop.docker.io/binds/2/Source=/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent/fundamental-service/tests/fixtures/development/data-release-trust-roots.json,desktop.docker.io/binds/2/SourceKind=hostFile,desktop.docker.io/binds/3/Target=/Users/denniswong/Desktop/Project/value-investment-agent-issue-361-replay-evidence/.audit/issue-361-current-liability-scope/backup,desktop.docker.io/ports/8080/tcp=:18981\",\"LocalVolumes\":\"1\",\"Mounts\":\"/host_mnt/User…,/host_mnt/User…,/host_mnt/User…,/host_mnt/User…,value-investme…\",\"Name\":\"value-investment-agent-denniswong-500-zero-policy-fundamental-service-1\",\"Names\":\"value-investment-agent-denniswong-500-zero-policy-fundamental-service-1\",\"Networks\":\"value-investment-agent-denniswong-500-zero-policy_default\",\"Ports\":\"0.0.0.0:18981-\\u003e8080/tcp, [::]:18981-\\u003e8080/tcp\",\"Project\":\"value-investment-agent-denniswong-500-zero-policy\",\"Publishers\":[{\"URL\":\"0.0.0.0\",\"TargetPort\":8080,\"PublishedPort\":18981,\"Protocol\":\"tcp\"},{\"URL\":\"::\",\"TargetPort\":8080,\"PublishedPort\":18981,\"Protocol\":\"tcp\"}],\"RunningFor\":\"20 seconds ago\",\"Service\":\"fundamental-service\",\"Size\":\"0B\",\"State\":\"running\",\"Status\":\"Up 13 seconds (healthy)\"}\n",
+      "readiness": {
+        "status": "ready",
+        "contract_version": "internal.v1",
+        "capabilities": {
+          "identity_resolution_configured": false
+        }
+      },
+      "replayed_originals": [
+        "ad3146d06738d6cda5fa5099e9cb52572333801c1103f31b257ca7bb7069d014",
+        "afc91e4ac17d48dcc56f07a829234a695f471d2ee527a623d18ea64bff6bd962"
+      ],
+      "policy_sha256": "5d834b1cc3807cf94fafed4194886678b94921a035463aeac23a267008511923",
+      "preserved_volumes": [
+        "value-investment-agent-denniswong-500-zero-policy_fundamental-postgres-data",
+        "value-investment-agent-denniswong-500-zero-policy_fundamental-service-data"
+      ],
+      "temporary_runtime_files_removed": true,
+      "image_id": "sha256:3d12298f8450d70c1f501e70092a78a9133ea8895e6ad49e93ca53533d635452"
+    },
+    "qualification": {
+      "historical_66_source_execution_closure_changed": false,
+      "source_parser_mapping_qualification_changed": false,
+      "automatic_release_suite_digest_changed": true,
+      "new_signer_qualification_executed": false,
+      "new_publication_authorized": false
+    },
+    "changed_input_dependencies": [
+      {
+        "input": "exact-zero contribution handling in capital_role_overlap_pairs",
+        "revalidated": "registered selector-to-canonical regression, retained NVE original replay, nonzero/refusal guards, owner suites, installed source hash and Service/PostgreSQL readiness"
+      },
+      {
+        "input": "new source verification captures",
+        "revalidated": "eight public HTTP200 identities, eight Tesla numeric witnesses, two statement classifications and independent Decimal lease totals; not admitted as canonical facts"
+      },
+      {
+        "input": "unchanged UI, client, schemas, formulas and existing Tesla source/control",
+        "reused": "ea7d0d53 formal partial/refusal workspace and reload evidence, with original commit identities; not executed again or relabeled at 8d15d357"
+      }
+    ],
+    "first_unproved_premises": [
+      "Frozen Tesla request first refuses fiscal periods/source preparation; capital, award/share-scope and model inputs remain unresolved.",
+      "Complete automatic FCFF/transition history and metrics remain provisional for every issuer. No currently sanctioned route produces the verified preparation/eligible bridge required for a complete verified waterfall."
+    ],
+    "restart_conditions": [
+      "Qualified valuation-purpose source/capital release for a named issuer/model and exact cutoff/input.",
+      "A supported owner-approved quality/eligibility path; a different issuer or caller-asserted verified flag does not supply it. No deferred #376 research or threshold change is authorized by this record.",
+      "Then freeze the real positive and run official workspace, independent EV/equity/share/per-share Decimal comparison, qualification/review and final CI."
+    ],
+    "not_executed": [
+      "new full workspace rerun at 8d15d357",
+      "valuation-eligible positive",
+      "new release/signer qualification",
+      "canonical CompanyFacts admission",
+      "cross-company positive capability cohort",
+      "deferred #376 fixed-100 history research"
+    ],
+    "final_head_ci_receipt": "PR #671 and issue #500 final-head receipt comment; earlier run 49260003253 remains tied to 25e41c37",
+    "evidence_files": {
+      "capital-semantics-review.md": {
+        "sha256": "e820b291a95520aeecf04e3f5af32fbc95dd497fb57da8ec81fb4ea30f966e40",
+        "bytes": 7881
+      },
+      "capture_sources.py": {
+        "sha256": "fa5d71f905591982c056d6e563e3417de30068aabab287d70626089d5c1dcf1a",
+        "bytes": 2645
+      },
+      "nve-zero-overlap-after.json": {
+        "sha256": "eb12747c65a42bc008919b20a7b39b7ddb3184c6c9d6a661cf3d802bd9874b97",
+        "bytes": 16450
+      },
+      "nve-zero-overlap-before-with-oracle.json": {
+        "sha256": "b2a221e793f9cf1d944c0aa5a1b9c10b3221f6f18ee5c85924e065a07bd6ae14",
+        "bytes": 18128
+      },
+      "nve-zero-overlap-before.json": {
+        "sha256": "9a202d78018b1adfb85a1b929860b18d05423561f23a4c57a1199c8f7b9e95db",
+        "bytes": 12389
+      },
+      "nve-zero-overlap-independent-after.json": {
+        "sha256": "eb12747c65a42bc008919b20a7b39b7ddb3184c6c9d6a661cf3d802bd9874b97",
+        "bytes": 16450
+      },
+      "nve-zero-overlap-independent-final-commit.json": {
+        "sha256": "b7dae5ec1b6b9808d4bdde02900a703c7bfeb0af4db7753798df8f858054ebd8",
+        "bytes": 16450
+      },
+      "nve-zero-overlap-review.md": {
+        "sha256": "70003fdf0fb7ece669eb64b7e78eaa6b2784cd4ee3125e606e4438ea26ed7947",
+        "bytes": 3557
+      },
+      "nve-zero-overlap-reviewer-before.json": {
+        "sha256": "b2a221e793f9cf1d944c0aa5a1b9c10b3221f6f18ee5c85924e065a07bd6ae14",
+        "bytes": 18128
+      },
+      "probe_nve_zero_overlap.py": {
+        "sha256": "4b92b3d040cbe68baf1993fadf886c09d602797c30dcc093f27e533af7dc420d",
+        "bytes": 7878
+      },
+      "probe_nve_zero_overlap_installed.py": {
+        "sha256": "da3d4f4d19b8af140c719df780e8de9fd78757c56b2be8e38f9d2cc626b09cfe",
+        "bytes": 7884
+      },
+      "provisional-independent-tests.log": {
+        "sha256": "d97c995e05f24bfb1db25242101b0eefee5b2646bfcae0ad923e10e158d8bbea",
+        "bytes": 98
+      },
+      "run_zero_checks.py": {
+        "sha256": "6dd5c4cc577da3dd51726e00fb321968e9dac0084f3696d7407dff62aea8d199",
+        "bytes": 1414
+      },
+      "scope-freeze.json": {
+        "sha256": "750438109989a0ed74fc45d7b13817decdf0631e8043fe094e5dcac2a7183039",
+        "bytes": 1487
+      },
+      "source-capture.json": {
+        "sha256": "60852cab5f8fbeca204b4082c236e79a1fcd58420b3a5b32989e8dc138826c7d",
+        "bytes": 4317
+      },
+      "source_oracle.py": {
+        "sha256": "c95387fb7ca643daf80aed910ac2766facdf7876bf4b457b562c22fb160c3924",
+        "bytes": 3847
+      },
+      "tesla-source-oracle.json": {
+        "sha256": "d3285ed7248000d5faa2ab8106d6cc272c1f843b2754b61d7648f05cf38b0c21",
+        "bytes": 3601
+      },
+      "zero-local-checks.json": {
+        "sha256": "5e88fd017aab4dc556e220ef50f397989701d2ab28251b923aa4f6854742476e",
+        "bytes": 1495
+      },
+      "zero-overlap-independent-review.md": {
+        "sha256": "f02eeb6fb6760a67a9c58b620f62bfc29d150ad5ff64360a369aca5d66e4ec9a",
+        "bytes": 7525
+      },
+      "zero-overlap-independent-scope.json": {
+        "sha256": "089ff404f2f3fb1568d5a93937d895bd987464fd96073d58fc98357dd8719463",
+        "bytes": 2869
+      },
+      "zero-overlap-independent-tests.log": {
+        "sha256": "9294259330b9ecebf03e916d7f5941c70edbd323759a254af430f24f5e1cfedd",
+        "bytes": 260
+      },
+      "zero-overlap-issue.md": {
+        "sha256": "d707307246d80ac0d2d25b3b9ef5912550881516a64e578455511a97bded4b26",
+        "bytes": 2490
+      },
+      "zero-owner-tests.log": {
+        "sha256": "ba489e71358c7b51dc61020957d80c6322220931f79a9cf59b782a3a12a7e52d",
+        "bytes": 261
+      },
+      "zero-regression-before-command.json": {
+        "sha256": "023d7b09f88b3027b6356401de0a8870aab3b27435f15bd92a50afd6ae74c887",
+        "bytes": 212
+      },
+      "zero-regression-before.log": {
+        "sha256": "a0d9ab557dce373739b944ea5513f71e9c26ef2f2ba3db33699a5f08c1f0ee38",
+        "bytes": 5247
+      },
+      "zero-ruff.log": {
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "bytes": 19
+      },
+      "zero-runtime-after-containers.log": {
+        "sha256": "d4d0cfa84b2f777cece2803188410fcad73440ac2719e83b1a33e875d00cf40d",
+        "bytes": 2347
+      },
+      "zero-runtime-before-containers.log": {
+        "sha256": "d4d0cfa84b2f777cece2803188410fcad73440ac2719e83b1a33e875d00cf40d",
+        "bytes": 2347
+      },
+      "zero-runtime-build.log": {
+        "sha256": "789d461e38d7e1461af4c6d7ee0ba29bd8b0b840d826d22b95859e5cc1b6e97a",
+        "bytes": 2958
+      },
+      "zero-runtime-clean-containers.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "zero-runtime-clean-networks.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "zero-runtime-config.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "zero-runtime-containers.log": {
+        "sha256": "4c10829060439ea35c3c794ea5fd381fa2af1e47939d76f46562017fd05d62d7",
+        "bytes": 5026
+      },
+      "zero-runtime-source-replay.log": {
+        "sha256": "b7dae5ec1b6b9808d4bdde02900a703c7bfeb0af4db7753798df8f858054ebd8",
+        "bytes": 16450
+      },
+      "zero-runtime-start.log": {
+        "sha256": "6adbea101a7ce3733366aa8dd47a56ef6f87793fb37ab0c8796fbd4feae23e9d",
+        "bytes": 1825
+      },
+      "zero-runtime-stop.log": {
+        "sha256": "11757cf05aaa3800d306ca4ada4a8bb752f27355d8da79ed79271868a3f05412",
+        "bytes": 897
+      },
+      "zero-runtime-volumes.log": {
+        "sha256": "5b14f31d2d5714fdbd70d1b6d155091bf0010ffcb9d643611fda265486988db7",
+        "bytes": 151
+      },
+      "zero-runtime.json": {
+        "sha256": "dc8ba740fd2f312d556d5e34821f7e49a0559340b6f453f905b1c5f6ee394561",
+        "bytes": 12029
+      },
+      "zero-runtime.py": {
+        "sha256": "21ad05ed22f19add4e08ba46809ec0d4a7218227d7ef15d56cffbacf277ee1bd",
+        "bytes": 5195
+      },
+      "zero-types.log": {
+        "sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e",
+        "bytes": 42
+      }
+    }
+  }
 }
