@@ -30,7 +30,9 @@ FILING_HASH = "a" * 64
 COMPANYFACTS_URI = "https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json"
 
 
-def snapshot(*, available_at: datetime = FILED_AT) -> SourceSnapshotV1:
+def snapshot(
+    *, available_at: datetime = FILED_AT, include_period: bool = True
+) -> SourceSnapshotV1:
     identity = IdentityV1(
         issuer_id="0001318605",
         issuer_name="Tesla, Inc.",
@@ -72,7 +74,7 @@ def snapshot(*, available_at: datetime = FILED_AT) -> SourceSnapshotV1:
         "snapshot_id": "snapshot-tesla-fy2023",
         "identity": identity,
         "valuation_timestamp": AS_OF,
-        "resolved_fiscal_periods": (period,),
+        "resolved_fiscal_periods": (period,) if include_period else (),
         "captured_at": datetime(2026, 12, 14, tzinfo=UTC),
         "source_records": (source_record,),
         "parser_version": "arelle-2.47.4",
@@ -233,6 +235,24 @@ def test_companyfacts_rows_remain_partial_source_candidates_with_exact_provenanc
     assert missing_contract_assets.status == "missing"
     assert "COMPANYFACTS_OBSERVATION_NOT_FOUND" in missing_contract_assets.issue_codes
     assert not any(item.role == "contract_assets" for item in result.observations)
+
+
+def test_companyfacts_candidates_survive_when_snapshot_periods_are_unresolved():
+    result = parse(body_with(), source_snapshot=snapshot(include_period=False))
+
+    assert result.status == "partial"
+    assert result.eligibility == "not_evaluated"
+    assert "COMPANYFACTS_SNAPSHOT_PERIOD_UNAVAILABLE" in result.issue_codes
+    assert result.filing_witnesses[0].periods == ()
+    cash_role = role(result, "cash_and_equivalents")
+    assert cash_role.status == "partial"
+    assert "COMPANYFACTS_SNAPSHOT_PERIOD_UNAVAILABLE" in cash_role.issue_codes
+    cash = next(
+        item for item in result.observations if item.role == "cash_and_equivalents"
+    )
+    assert cash.period_end == date(2023, 12, 31)
+    assert cash.observation_status == "candidate"
+    assert "COMPANYFACTS_SNAPSHOT_PERIOD_UNAVAILABLE" in cash.issue_codes
 
 
 def test_companyfacts_duplicate_observations_are_retained_as_a_conflict():

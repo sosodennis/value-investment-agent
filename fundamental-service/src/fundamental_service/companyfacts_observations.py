@@ -510,7 +510,6 @@ def parse_companyfacts_role_evidence(
         or media_type.split(";", maxsplit=1)[0].strip().lower() != "application/json"
         or hashlib.sha256(body).hexdigest() != source_hash
         or not filing_records
-        or not permitted_periods
     ):
         refusal_codes = []
         if identity != snapshot.identity:
@@ -525,8 +524,6 @@ def parse_companyfacts_role_evidence(
             refusal_codes.append("COMPANYFACTS_SOURCE_HASH_MISMATCH")
         if not filing_records:
             refusal_codes.append("COMPANYFACTS_FILING_WITNESS_UNAVAILABLE")
-        if not permitted_periods:
-            refusal_codes.append("COMPANYFACTS_FILING_PERIODS_UNAVAILABLE")
         return _build_artifact(
             common,
             status="refused",
@@ -612,6 +609,8 @@ def parse_companyfacts_role_evidence(
     for role in sorted(profile.required_fact_fields):
         candidates: list[CompanyFactsObservationV1] = []
         role_issue_codes: set[str] = {"COMPANYFACTS_CONTEXT_UNAVAILABLE"}
+        if not permitted_periods:
+            role_issue_codes.add("COMPANYFACTS_SNAPSHOT_PERIOD_UNAVAILABLE")
         concepts = _ROLE_CONCEPTS.get(role)
         if concepts is None:
             roles.append(
@@ -663,18 +662,28 @@ def parse_companyfacts_role_evidence(
                     if unit not in supported_units:
                         issue_codes.add("COMPANYFACTS_UNIT_UNSUPPORTED")
                     role_is_duration = role in profile.annual_duration_fields
-                    period_fits = (
-                        role_is_duration == (start is not None)
-                        and (start, end) in witness.periods
-                    )
-                    if not period_fits:
+                    period_shape_fits = role_is_duration == (start is not None)
+                    if not period_shape_fits:
                         issue_codes.add("COMPANYFACTS_PERIOD_MISMATCH")
+                    elif witness.periods and (start, end) not in witness.periods:
+                        issue_codes.add("COMPANYFACTS_PERIOD_MISMATCH")
+                    elif not witness.periods:
+                        issue_codes.add("COMPANYFACTS_SNAPSHOT_PERIOD_UNAVAILABLE")
                     if witness.available_at > snapshot.valuation_timestamp:
                         issue_codes.add("COMPANYFACTS_NOT_AVAILABLE_AT_CUTOFF")
                     observation_status: Literal["candidate", "nil", "rejected"] = (
                         "nil" if value is None else "candidate"
                     )
-                    if issue_codes and value is not None:
+                    if (
+                        issue_codes.intersection(
+                            {
+                                "COMPANYFACTS_UNIT_UNSUPPORTED",
+                                "COMPANYFACTS_PERIOD_MISMATCH",
+                                "COMPANYFACTS_NOT_AVAILABLE_AT_CUTOFF",
+                            }
+                        )
+                        and value is not None
+                    ):
                         observation_status = "rejected"
                     raw_fy = raw.get("fy")
                     raw_fp = raw.get("fp")
@@ -842,9 +851,18 @@ def parse_companyfacts_role_evidence(
     return _build_artifact(
         {**common, "capture": capture},
         status="partial",
-        issue_codes=(
-            "COMPANYFACTS_NOT_CANONICAL_FACTS",
-            "COMPANYFACTS_CONTEXT_UNAVAILABLE",
+        issue_codes=tuple(
+            sorted(
+                {
+                    "COMPANYFACTS_NOT_CANONICAL_FACTS",
+                    "COMPANYFACTS_CONTEXT_UNAVAILABLE",
+                    *(
+                        ("COMPANYFACTS_SNAPSHOT_PERIOD_UNAVAILABLE",)
+                        if not permitted_periods
+                        else ()
+                    ),
+                }
+            )
         ),
         observations=tuple(observations),
         roles=tuple(roles),
