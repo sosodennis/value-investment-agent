@@ -133,6 +133,21 @@ JSON fix; tests affected by that fix ran again. The full local Service suite
 began before the final NCI and Core fixes and is retained under its original
 scope. Final-head CI and focused retests supply the final revision checks.
 
+The exact changed-source mypy command was:
+
+```sh
+MYPYPATH=finance-agent-core uv run --frozen --project fundamental-service --with mypy==1.19.1 mypy --no-incremental --follow-imports=silent --ignore-missing-imports fundamental-service/src/fundamental_service/app.py fundamental-service/src/fundamental_service/companyfacts_observations.py fundamental-service/src/fundamental_service/source_acquisition.py fundamental-service/src/fundamental_service/valuation_preparation.py
+uv run --frozen --extra dev --project fundamental-service python -m fundamental_service.architecture_guard
+uvx --from ruff==0.14.10 ruff check fundamental-service
+uvx --from ruff==0.14.10 ruff format --check fundamental-service/src/fundamental_service/app.py fundamental-service/src/fundamental_service/companyfacts_observations.py fundamental-service/src/fundamental_service/source_acquisition.py fundamental-service/src/fundamental_service/valuation_preparation.py fundamental-service/tests/test_api.py fundamental-service/tests/test_companyfacts_observations.py fundamental-service/tests/test_valuation_preparation.py
+```
+
+Each exited 0. The installed-source comparison's exact Docker argument lists
+are in the runtime manifest. Its retained replay script is
+`/Users/denniswong/.codex/issue-evidence/669/compare-installed-source.py`.
+The original equivalent inline comparison ran before cleanup. The retained
+script was not rerun after the containers were removed.
+
 | Command | Result |
 | --- | --- |
 | `uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests/test_companyfacts_observations.py fundamental-service/tests/test_api.py fundamental-service/tests/test_valuation_preparation.py -q` | 139 passed before final NCI retest |
