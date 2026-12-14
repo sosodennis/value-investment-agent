@@ -18,6 +18,11 @@ BridgeEvidenceStatus = Literal[
 BridgeStatus = Literal[
     "complete", "partial", "missing", "conflict", "unsupported", "refused"
 ]
+CalculationReadiness = Literal["not_evaluated", "verified", "provisional", "refused"]
+
+PROVISIONAL_CALCULATION_LIMITATIONS = frozenset(
+    {"HISTORY_THRESHOLD_UNVALIDATED", "HISTORY_WINDOW_PARTIALLY_UNAVAILABLE"}
+)
 BridgeMovement = Literal["add", "subtract", "denominator", "memo"]
 FCFF_EQUITY_BRIDGE_REQUIRED_ROLES = (
     "cash_and_equivalents",
@@ -189,6 +194,8 @@ class CapitalBridgeEvidenceV1(StrictModel):
     valuation_eligibility: Literal["eligible", "not_evaluated", "not_eligible"] = (
         "not_evaluated"
     )
+    calculation_readiness: CalculationReadiness = "not_evaluated"
+    calculation_limitations: tuple[str, ...] = ()
     eligibility_report: EligibilityReportV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -286,6 +293,49 @@ class CapitalBridgeEvidenceV1(StrictModel):
                 raise ValueError(
                     "eligible valuation requires complete capital evidence"
                 )
+        if self.calculation_readiness == "not_evaluated":
+            if self.calculation_limitations:
+                raise ValueError(
+                    "unevaluated calculation readiness cannot carry limitations"
+                )
+        else:
+            if self.valuation_eligibility == "not_evaluated":
+                raise ValueError(
+                    "calculation readiness requires a bound eligibility assessment"
+                )
+            if self.status != "complete" or self.supporting_status != "complete":
+                raise ValueError(
+                    "calculable bridge requires complete required and supporting roles"
+                )
+            if self.calculation_readiness == "verified":
+                if (
+                    self.valuation_eligibility != "eligible"
+                    or self.calculation_limitations
+                ):
+                    raise ValueError(
+                        "verified calculation readiness requires eligible, limitation-free evidence"
+                    )
+            elif self.calculation_readiness == "provisional":
+                if (
+                    self.valuation_eligibility != "not_eligible"
+                    or self.eligibility_report is None
+                    or self.eligibility_report.status is not QualityStatus.ABSTAIN
+                    or self.eligibility_report.selected_model is not None
+                    or self.eligibility_report.missing_fields
+                    or self.eligibility_report.forbidden_conditions
+                    or self.eligibility_report.issue_codes != ("INSUFFICIENT_QUALITY",)
+                    or not self.calculation_limitations
+                    or not set(self.calculation_limitations)
+                    <= PROVISIONAL_CALCULATION_LIMITATIONS
+                    or "HISTORY_THRESHOLD_UNVALIDATED"
+                    not in self.calculation_limitations
+                ):
+                    raise ValueError(
+                        "provisional calculation readiness requires only declared history limitations"
+                    )
+            elif self.calculation_readiness == "refused":
+                if not self.calculation_limitations:
+                    raise ValueError("refused calculation readiness requires a reason")
         return self
 
     @staticmethod

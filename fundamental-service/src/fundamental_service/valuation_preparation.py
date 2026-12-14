@@ -89,6 +89,7 @@ from .equity_bridge import (
     BridgeSourceWitnessV1,
     CapitalBridgeEvidenceV1,
     CapitalBridgeRoleV1,
+    PROVISIONAL_CALCULATION_LIMITATIONS,
     FCFF_EQUITY_BRIDGE_REQUIRED_ROLES,
     bridge_status_for_roles,
 )
@@ -1553,6 +1554,36 @@ def assess_prepared_valuation(
             issue_codes=("CAPITAL_BRIDGE_INCOMPLETE",),
             rationale="capital evidence required by this input remains unresolved",
         )
+    calculation_readiness = "refused"
+    calculation_limitations: tuple[str, ...] = ()
+    if report.status is QualityStatus.VERIFIED:
+        calculation_readiness = "verified"
+    elif (
+        report.status is QualityStatus.ABSTAIN
+        and report.issue_codes == ("INSUFFICIENT_QUALITY",)
+        and value.quality.status is QualityStatus.PROVISIONAL
+        and not value.quality.missing_evidence
+        and not release_issue_codes
+        and bridge.status == "complete"
+        and bridge.supporting_status == "complete"
+        and value.quality.issue_codes
+        and set(value.quality.issue_codes) <= PROVISIONAL_CALCULATION_LIMITATIONS
+        and "HISTORY_THRESHOLD_UNVALIDATED" in value.quality.issue_codes
+    ):
+        calculation_readiness = "provisional"
+        calculation_limitations = tuple(sorted(set(value.quality.issue_codes)))
+    else:
+        calculation_limitations = tuple(
+            sorted(
+                set(
+                    (
+                        *report.issue_codes,
+                        *report.missing_fields,
+                        *report.forbidden_conditions,
+                    )
+                )
+            )
+        ) or ("CALCULATION_NOT_ELIGIBLE",)
     assessed = bridge.model_copy(
         update={
             "valuation_eligibility": "eligible"
@@ -1561,6 +1592,8 @@ def assess_prepared_valuation(
             "eligibility_report": report,
             "eligibility_policy_id": model.eligibility_policy,
             "model_spec_digest": sha256_digest(model),
+            "calculation_readiness": calculation_readiness,
+            "calculation_limitations": calculation_limitations,
             "input_digest": None,
         }
     )

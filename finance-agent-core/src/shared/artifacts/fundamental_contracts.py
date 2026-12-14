@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import (
     BaseModel,
@@ -472,6 +472,10 @@ class FundamentalCapitalBridgeEvidenceV1(BaseModel):
         "complete", "partial", "missing", "conflict", "unsupported", "refused"
     ]
     valuation_eligibility: Literal["eligible", "not_evaluated", "not_eligible"]
+    calculation_readiness: Literal[
+        "verified", "provisional", "refused", "not_evaluated"
+    ]
+    calculation_limitations: tuple[str, ...]
     eligibility_report: FundamentalBridgeEligibilityReportV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -506,6 +510,27 @@ class FundamentalCapitalBridgeEvidenceV1(BaseModel):
     missing_evidence: tuple[str, ...] = ()
     evidence_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     input_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+
+    @model_validator(mode="before")
+    @classmethod
+    def migrate_legacy_calculation_readiness(cls, value: Any) -> Any:
+        if not isinstance(value, dict):
+            return value
+        has_readiness = "calculation_readiness" in value
+        has_limitations = "calculation_limitations" in value
+        if has_readiness or has_limitations:
+            return value
+
+        # Older persisted equity-bridge.v1 artifacts predate these two fields.
+        # Their readiness cannot be established from the nested bridge alone.
+        migrated = dict(value)
+        eligibility = migrated.get("valuation_eligibility")
+        readiness = "not_evaluated" if eligibility == "not_evaluated" else "refused"
+        migrated["calculation_readiness"] = readiness
+        migrated["calculation_limitations"] = (
+            ("CALCULATION_READINESS_UNAVAILABLE",) if readiness == "refused" else ()
+        )
+        return migrated
 
     @model_validator(mode="after")
     def identity_and_role_set(self) -> FundamentalCapitalBridgeEvidenceV1:
@@ -542,6 +567,13 @@ class FundamentalCapitalBridgeEvidenceV1(BaseModel):
                 )
             ):
                 raise ValueError("unevaluated eligibility cannot carry an assessment")
+            if (
+                self.calculation_readiness != "not_evaluated"
+                or self.calculation_limitations
+            ):
+                raise ValueError(
+                    "unevaluated bridge cannot carry calculation readiness"
+                )
         else:
             report = self.eligibility_report
             if (
@@ -556,6 +588,47 @@ class FundamentalCapitalBridgeEvidenceV1(BaseModel):
                 report.status == "verified" and report.selected_model == self.model_id
             ):
                 raise ValueError("eligibility must match its formal assessment")
+            if self.calculation_readiness == "verified":
+                if (
+                    self.valuation_eligibility != "eligible"
+                    or self.calculation_limitations
+                    or self.status != "complete"
+                    or self.supporting_status != "complete"
+                ):
+                    raise ValueError(
+                        "verified calculation readiness requires complete eligible evidence"
+                    )
+            elif self.calculation_readiness == "provisional":
+                allowed_limitations = {
+                    "HISTORY_THRESHOLD_UNVALIDATED",
+                    "HISTORY_WINDOW_PARTIALLY_UNAVAILABLE",
+                }
+                if (
+                    self.valuation_eligibility != "not_eligible"
+                    or report.status != "abstain"
+                    or report.selected_model is not None
+                    or report.missing_fields
+                    or report.forbidden_conditions
+                    or report.issue_codes != ("INSUFFICIENT_QUALITY",)
+                    or self.status != "complete"
+                    or self.supporting_status != "complete"
+                    or not self.calculation_limitations
+                    or not set(self.calculation_limitations) <= allowed_limitations
+                    or "HISTORY_THRESHOLD_UNVALIDATED"
+                    not in self.calculation_limitations
+                ):
+                    raise ValueError(
+                        "provisional calculation readiness requires complete source roles and only declared history limitations"
+                    )
+            elif self.calculation_readiness == "refused":
+                if not self.calculation_limitations:
+                    raise ValueError(
+                        "refused calculation readiness requires an explicit reason"
+                    )
+            else:
+                raise ValueError(
+                    "evaluated bridge requires a calculation-readiness decision"
+                )
         return self
 
 

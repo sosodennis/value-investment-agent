@@ -87,6 +87,8 @@ export type CapitalBridgeModel = {
     status: CapitalBridgeEvidence['status'];
     supportingStatus: CapitalBridgeEvidence['supporting_status'];
     valuationEligibility: CapitalBridgeEvidence['valuation_eligibility'];
+    calculationReadiness: CapitalBridgeEvidence['calculation_readiness'];
+    calculationLimitations: string[];
     issuerId: string;
     securityId: string;
     modelId: string;
@@ -105,6 +107,7 @@ export type CapitalBridgeModel = {
     displayEquity: boolean;
     displayPerShare: boolean;
     displayAsComplete: boolean;
+    displayVerified: boolean;
     issueCodes: string[];
     missingEvidence: string[];
     supportingRoles: string[];
@@ -568,13 +571,38 @@ function capitalBridgeModel(
     const preparedDilutedShares = typeof capitalAssumptions === 'object' && capitalAssumptions !== null && !Array.isArray(capitalAssumptions)
         ? (capitalAssumptions as Record<string, unknown>).diluted_shares
         : undefined;
+    const legacyReadiness = bridge.calculation_readiness == null
+        || bridge.calculation_readiness === 'refused'
+        && bridge.calculation_limitations.length === 1
+        && bridge.calculation_limitations[0] === 'CALCULATION_READINESS_UNAVAILABLE';
+    const legacyVerifiedReadiness = legacyReadiness
+        && bridge.valuation_eligibility === 'eligible'
+        && preparation.quality_status === 'verified'
+        && result?.quality_status === 'verified';
+    const calculationReadiness = legacyVerifiedReadiness
+        ? 'verified'
+        : bridge.calculation_readiness ?? (bridge.valuation_eligibility === 'eligible'
+            ? 'refused'
+            : bridge.valuation_eligibility === 'not_eligible' ? 'refused' : 'not_evaluated');
+    const calculationLimitations = legacyVerifiedReadiness
+        ? []
+        : bridge.calculation_limitations ?? (calculationReadiness === 'refused'
+            ? ['CALCULATION_READINESS_UNAVAILABLE']
+            : []);
+    const verifiedReadiness = calculationReadiness === 'verified'
+        && bridge.valuation_eligibility === 'eligible'
+        && preparation.quality_status === 'verified'
+        && result?.quality_status === 'verified';
+    const provisionalReadiness = calculationReadiness === 'provisional'
+        && bridge.valuation_eligibility === 'not_eligible'
+        && preparation.quality_status === 'provisional'
+        && result?.quality_status === 'provisional'
+        && calculationLimitations.length > 0;
     const displayEquity = boundToCalculation
         && bridge.status === 'complete'
         && !hasMaterialSupportingGap
-        && bridge.valuation_eligibility === 'eligible'
-        && preparation.quality_status === 'verified'
+        && (verifiedReadiness || provisionalReadiness)
         && result?.calculation_status === 'completed'
-        && result.quality_status === 'verified'
         && enterpriseValueNode?.value != null
         && moneyUnitMatches(enterpriseValueNode.unit)
         && equityValueNode?.value != null
@@ -592,6 +620,7 @@ function capitalBridgeModel(
         && perShareNode.inputs[1] === 'diluted_shares'
         && result?.per_share_value === perShareNode.value;
     const displayAsComplete = displayEquity && displayPerShare;
+    const displayVerified = displayAsComplete && verifiedReadiness;
     const requiredRoles = new Set(bridge.required_roles);
     const rows = bridge.roles.map((role) => {
         const witnesses = role.fact_candidates.map((witness) => bridgeWitnessEvidence(witness, role, bridge, identity, result));
@@ -657,6 +686,8 @@ function capitalBridgeModel(
         status: bridge.status,
         supportingStatus: bridge.supporting_status,
         valuationEligibility: bridge.valuation_eligibility,
+        calculationReadiness,
+        calculationLimitations,
         issuerId: bridge.issuer_id,
         securityId: bridge.security_id,
         modelId: bridge.model_id,
@@ -675,6 +706,7 @@ function capitalBridgeModel(
         displayEquity,
         displayPerShare,
         displayAsComplete,
+        displayVerified,
         issueCodes: [...new Set([...bridge.issue_codes, ...(bridge.eligibility_report?.issue_codes ?? [])])],
         missingEvidence: [...new Set([...bridge.missing_evidence, ...(bridge.eligibility_report?.missing_fields ?? [])])],
         supportingRoles: bridge.supporting_roles,

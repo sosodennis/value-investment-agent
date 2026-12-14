@@ -87,6 +87,8 @@ def test_formal_eligibility_rejects_provisional_history_and_binds_the_assessment
     bridge = assessed.capital_bridge_evidence
     assert bridge.valuation_eligibility == "not_eligible"
     assert bridge.eligibility_report.issue_codes == ("INSUFFICIENT_QUALITY",)
+    assert bridge.calculation_readiness == "provisional"
+    assert bridge.calculation_limitations == ("HISTORY_THRESHOLD_UNVALIDATED",)
     assert bridge.model_spec_digest == sha256_digest(model)
     assert assessed.quality_status is QualityStatus.PROVISIONAL
     assert "HISTORY_THRESHOLD_UNVALIDATED" in assessed.issue_codes
@@ -138,6 +140,8 @@ def test_a_permissive_model_cannot_promote_provisional_input_to_eligible():
     assert bridge.eligibility_report.issue_codes == ("QUALITY_NOT_VERIFIED",)
     assert assessed.quality_status is QualityStatus.PROVISIONAL
     assert assessed.input.quality.status is QualityStatus.PROVISIONAL
+    assert bridge.calculation_readiness == "refused"
+    assert "QUALITY_NOT_VERIFIED" in bridge.calculation_limitations
     assert bridge.model_spec_digest == sha256_digest(model)
     assert bridge.input_digest == assessed.input.input_digest
 
@@ -165,11 +169,44 @@ def test_eligibility_binds_an_explicit_verified_unit_control():
     assessed = assess_prepared_valuation(preparation, model=model, facts=_facts())
     bridge = assessed.capital_bridge_evidence
     assert bridge.valuation_eligibility == "eligible"
+    assert bridge.calculation_readiness == "verified"
     assert bridge.eligibility_report.selected_model == model.model_id
     assert bridge.input_digest == assessed.input.input_digest
     assert bridge.is_bound_to_input(
         assessed.input.input_digest, assessed.input.assumptions.trace.source_refs
     )
+
+
+def test_provisional_quality_with_unapproved_limitations_is_not_calculable():
+    preparation = _prepare(_facts(), market_policy=_market_policy())
+    value = preparation.input.model_copy(
+        update={
+            "quality": preparation.input.quality.model_copy(
+                update={
+                    "issue_codes": ("HISTORY_THRESHOLD_UNVALIDATED", "OTHER_WARNING")
+                }
+            ),
+            "input_digest": None,
+        }
+    ).with_digest()
+    altered = preparation.model_copy(
+        update={
+            "input": value,
+            "quality_status": QualityStatus.PROVISIONAL,
+            "issue_codes": value.quality.issue_codes,
+            "preparation_digest": "0" * 64,
+        }
+    )
+    model = initial_model_specs()[0].model_copy(
+        update={"profile_id": value.valuation_context.coverage_profile}
+    )
+
+    assessed = assess_prepared_valuation(altered, model=model, facts=_facts())
+
+    bridge = assessed.capital_bridge_evidence
+    assert bridge.valuation_eligibility == "not_eligible"
+    assert bridge.calculation_readiness == "refused"
+    assert bridge.calculation_limitations == ("INSUFFICIENT_QUALITY",)
 
 
 def test_base_revenue_calculation_node_links_its_exact_source_assumption():

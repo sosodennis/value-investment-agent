@@ -7081,6 +7081,23 @@
       "FundamentalCapitalBridgeEvidenceV1": {
         "additionalProperties": false,
         "properties": {
+          "calculation_limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Calculation Limitations",
+            "type": "array"
+          },
+          "calculation_readiness": {
+            "enum": [
+              "verified",
+              "provisional",
+              "refused",
+              "not_evaluated"
+            ],
+            "title": "Calculation Readiness",
+            "type": "string"
+          },
           "contract_version": {
             "const": "equity-bridge.v1",
             "title": "Contract Version",
@@ -7295,6 +7312,8 @@
           "contract_version",
           "status",
           "valuation_eligibility",
+          "calculation_readiness",
+          "calculation_limitations",
           "issuer_id",
           "security_id",
           "currency",

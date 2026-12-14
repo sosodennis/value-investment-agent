@@ -27,6 +27,48 @@ describe('Fundamental report projection', () => {
         expect(buildFundamentalEvidenceInventory(report).items.map((item) => item.id)).toContain(bridge?.rows[0]?.witnesses[0]?.id);
         expect(report.base.perShare?.raw).toBe('25.1234567890123456789');
     });
+    it.each([
+        ['eligible', 'verified', true],
+        ['not_eligible', 'refused', false],
+        ['not_evaluated', 'not_evaluated', false],
+    ] as const)('keeps legacy %s report display behavior', (eligibility, readiness, displaysValues) => {
+        const legacyBridge = { ...capitalBridge({ valuation_eligibility: eligibility }) } as Record<string, unknown>;
+        delete legacyBridge.calculation_readiness;
+        delete legacyBridge.calculation_limitations;
+        const automatic = preparation({
+            capital_bridge_evidence: legacyBridge as unknown as components['schemas']['FundamentalCapitalBridgeEvidenceV1'],
+        });
+        const report = project(valuationReport({ automatic_preparation: automatic }));
+        if (report.kind !== 'valuation') throw new Error('Expected valuation.');
+        expect(report.preparationSummary?.capitalBridge).toMatchObject({
+            calculationReadiness: readiness,
+            calculationLimitations: eligibility === 'not_eligible' ? ['CALCULATION_READINESS_UNAVAILABLE'] : [],
+            displayEquity: displaysValues,
+            displayPerShare: displaysValues,
+        });
+    });
+    it('withholds a legacy eligible bridge when its preparation and result quality are provisional', () => {
+        const legacyBridge = { ...capitalBridge({ valuation_eligibility: 'eligible' }) } as Record<string, unknown>;
+        delete legacyBridge.calculation_readiness;
+        delete legacyBridge.calculation_limitations;
+        const automatic = preparation({
+            quality_status: 'provisional',
+            issue_codes: ['HISTORY_THRESHOLD_UNVALIDATED'],
+            capital_bridge_evidence: legacyBridge as unknown as components['schemas']['FundamentalCapitalBridgeEvidenceV1'],
+        });
+        const result = calculation({ quality_status: 'provisional' });
+        const report = project(valuationReport({ automatic_preparation: automatic, service_result: result }));
+        if (report.kind !== 'valuation') throw new Error('Expected valuation.');
+
+        expect(report.preparationSummary?.capitalBridge).toMatchObject({
+            calculationReadiness: 'refused',
+            calculationLimitations: ['CALCULATION_READINESS_UNAVAILABLE'],
+            displayEquity: false,
+            displayPerShare: false,
+        });
+        expect(report.base.equity).toBeNull();
+        expect(report.base.perShare).toBeNull();
+    });
     it.each(['not_evaluated', 'not_eligible'] as const)('withholds equity and per-share outputs when Service eligibility is %s', (eligibility) => {
         const automatic = preparation({ capital_bridge_evidence: capitalBridge({ valuation_eligibility: eligibility }) });
         const report = project(valuationReport({ automatic_preparation: automatic }));
@@ -40,13 +82,40 @@ describe('Fundamental report projection', () => {
         expect(report.base.nodes.find((node) => node.id === 'equity_value')?.value).toBeNull();
         expect(report.base.nodes.find((node) => node.id === 'per_share_value')?.evidence.displayValue).toBe('Withheld until eligible capital evidence is bound to this calculation');
     });
+    it('shows a complete provisional estimate when only declared history limitations remain', () => {
+        const bridge = capitalBridge({
+            valuation_eligibility: 'not_eligible',
+            calculation_readiness: 'provisional',
+            calculation_limitations: ['HISTORY_THRESHOLD_UNVALIDATED'],
+        });
+        const automatic = preparation({
+            quality_status: 'provisional',
+            issue_codes: ['HISTORY_THRESHOLD_UNVALIDATED'],
+            capital_bridge_evidence: bridge,
+        });
+        const result = calculation({ quality_status: 'provisional' });
+        const report = project(valuationReport({ automatic_preparation: automatic, service_result: result }));
+        if (report.kind !== 'valuation') throw new Error('Expected valuation.');
+        expect(report.preparationSummary?.capitalBridge).toMatchObject({
+            calculationReadiness: 'provisional',
+            calculationLimitations: ['HISTORY_THRESHOLD_UNVALIDATED'],
+            displayEquity: true,
+            displayPerShare: true,
+            displayAsComplete: true,
+            displayVerified: false,
+        });
+        expect(report.preparationSummary?.capitalBridge?.valuationEligibility).toBe('not_eligible');
+        expect(report.base.quality).toBe('provisional');
+        expect(report.base.perShare?.raw).toBe('25.1234567890123456789');
+    });
     it('keeps long-tail role gaps in supporting evidence without expanding required bridge roles', () => {
         const supportingRole: components['schemas']['FundamentalCapitalBridgeRoleV1'] = {
             role: 'other_share_classes', calculation_path: 'assumptions.capital_bridge.diluted_shares', movement: 'denominator', status: 'missing',
             fact_candidates: [], assumption: null, issue_codes: ['OTHER_SHARE_CLASS_EVIDENCE_MISSING'],
         };
         const bridge = capitalBridge({
-            status: 'complete', valuation_eligibility: 'eligible',
+            status: 'complete', valuation_eligibility: 'not_eligible',
+            calculation_readiness: 'refused', calculation_limitations: ['CAPITAL_BRIDGE_INCOMPLETE'],
             required_roles: ['cash_and_equivalents'], supporting_roles: ['other_share_classes'],
             roles: [...capitalBridge().roles, supportingRole], supporting_status: 'missing',
             supporting_issue_codes: ['OTHER_SHARE_CLASS_EVIDENCE_MISSING'], supporting_missing_evidence: ['other_share_classes'],

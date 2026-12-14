@@ -314,11 +314,24 @@ const parseFundamentalCapitalBridgeEvidenceFields = object<Contracts['Fundamenta
     supporting_roles: array(nonEmpty),
     supporting_status: literal('complete', 'partial', 'missing', 'conflict', 'unsupported', 'refused'),
     valuation_eligibility: literal('eligible', 'not_evaluated', 'not_eligible'),
+    calculation_readiness: literal('verified', 'provisional', 'refused', 'not_evaluated'),
+    calculation_limitations: array(text),
     valuation_timestamp: timestamp,
 });
 
 const parseFundamentalCapitalBridgeEvidence: Parser<Contracts['FundamentalCapitalBridgeEvidenceV1']> = (value, context) => {
-    const evidence = parseFundamentalCapitalBridgeEvidenceFields(value, context);
+    const raw = record(value, context);
+    const legacy = raw.calculation_readiness === undefined && raw.calculation_limitations === undefined;
+    const normalized = legacy
+        ? {
+            ...raw,
+            calculation_readiness: raw.valuation_eligibility === 'not_evaluated' ? 'not_evaluated' : 'refused',
+            calculation_limitations: raw.valuation_eligibility !== 'not_evaluated'
+                ? ['CALCULATION_READINESS_UNAVAILABLE']
+                : [],
+        }
+        : raw;
+    const evidence = parseFundamentalCapitalBridgeEvidenceFields(normalized, context);
     const required = new Set(evidence.required_roles);
     const supporting = new Set(evidence.supporting_roles);
     const roles = new Set(evidence.roles.map((role) => role.role));
@@ -343,6 +356,9 @@ const parseFundamentalCapitalBridgeEvidence: Parser<Contracts['FundamentalCapita
         if (evidence.eligibility_report || evidence.eligibility_policy_id || evidence.model_spec_digest) {
             throw new TypeError(`${context} unevaluated eligibility cannot carry an assessment.`);
         }
+        if (evidence.calculation_readiness !== 'not_evaluated' || evidence.calculation_limitations.length > 0) {
+            throw new TypeError(`${context} unevaluated bridge cannot carry calculation readiness.`);
+        }
     } else {
         const report = evidence.eligibility_report;
         if (!report || !evidence.eligibility_policy_id || !evidence.model_spec_digest) {
@@ -350,6 +366,28 @@ const parseFundamentalCapitalBridgeEvidence: Parser<Contracts['FundamentalCapita
         }
         if ((evidence.valuation_eligibility === 'eligible') !== (report.status === 'verified' && report.selected_model === evidence.model_id)) {
             throw new TypeError(`${context} eligibility does not match its formal assessment.`);
+        }
+        if (evidence.calculation_readiness === 'verified') {
+            if (evidence.valuation_eligibility !== 'eligible' || evidence.calculation_limitations.length > 0
+                || evidence.status !== 'complete' || evidence.supporting_status !== 'complete') {
+                throw new TypeError(`${context} verified calculation readiness requires complete eligible evidence.`);
+            }
+        } else if (evidence.calculation_readiness === 'provisional') {
+            const allowed = new Set(['HISTORY_THRESHOLD_UNVALIDATED', 'HISTORY_WINDOW_PARTIALLY_UNAVAILABLE']);
+            if (evidence.valuation_eligibility !== 'not_eligible' || report.status !== 'abstain'
+                || report.selected_model !== null || report.missing_fields.length > 0
+                || report.forbidden_conditions.length > 0
+                || report.issue_codes.length !== 1 || report.issue_codes[0] !== 'INSUFFICIENT_QUALITY'
+                || evidence.status !== 'complete' || evidence.supporting_status !== 'complete'
+                || evidence.calculation_limitations.length === 0
+                || evidence.calculation_limitations.some((issue) => !allowed.has(issue))
+                || !evidence.calculation_limitations.includes('HISTORY_THRESHOLD_UNVALIDATED')) {
+                throw new TypeError(`${context} provisional calculation readiness requires complete roles and only declared history limitations.`);
+            }
+        } else if (evidence.calculation_readiness === 'refused') {
+            if (evidence.calculation_limitations.length === 0) throw new TypeError(`${context} refused calculation readiness requires a reason.`);
+        } else {
+            throw new TypeError(`${context} evaluated bridge requires a calculation-readiness decision.`);
         }
     }
     return evidence;

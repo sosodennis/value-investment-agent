@@ -7,6 +7,7 @@ import { ExactValue, InspectionValue, type EvidenceActionProps } from './report-
 export function ValuationSummary({ report, onSelectEvidence }: EvidenceActionProps & { report: FundamentalValuationModel }) {
     const bridge = report.preparationSummary?.capitalBridge ?? null;
     const complete = bridge?.displayAsComplete === true;
+    const verified = bridge?.displayVerified === true;
     const enterpriseValue = report.base.nodes.find((node) => node.id === 'enterprise_value');
     const equityValue = report.base.nodes.find((node) => node.id === 'equity_value');
     const dilutedShares = report.base.nodes.find((node) => node.id === 'diluted_shares');
@@ -15,7 +16,7 @@ export function ValuationSummary({ report, onSelectEvidence }: EvidenceActionPro
         <section aria-label="Valuation result" className="space-y-4 border-b pb-5">
             <div className="grid gap-4 @min-[36rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                 <div className="min-w-0 rounded-md border bg-card p-4">
-                    <h3 className="text-sm text-muted-foreground">{complete ? 'Verified per-share value' : 'Per-share value · withheld'}</h3>
+                    <h3 className="text-sm text-muted-foreground">{verified ? 'Verified per-share value' : complete ? 'Provisional per-share estimate' : 'Per-share value · withheld'}</h3>
                     <p className="mt-2 text-xl font-semibold @min-[36rem]:text-2xl">
                         <ExactValue amount={report.base.perShare} onSelectEvidence={onSelectEvidence} />
                     </p>
@@ -59,6 +60,7 @@ export function ValuationSummary({ report, onSelectEvidence }: EvidenceActionPro
                         <Badge variant={bridge.status === 'complete' ? 'success' : 'warning'}>Required bridge roles · {bridge.status}</Badge>
                         <Badge variant={bridge.supportingStatus === 'complete' ? 'outline' : 'warning'}>Supporting evidence · {bridge.supportingStatus}</Badge>
                         <Badge variant={bridge.valuationEligibility === 'eligible' ? 'success' : 'warning'}>Eligibility · {bridge.valuationEligibility.replaceAll('_', ' ')}</Badge>
+                        <Badge variant={bridge.calculationReadiness === 'verified' ? 'success' : bridge.calculationReadiness === 'provisional' ? 'warning' : 'outline'}>Calculation readiness · {bridge.calculationReadiness.replaceAll('_', ' ')}</Badge>
                     </>}
                 </div>
                 {!bridge ? (
@@ -68,10 +70,17 @@ export function ValuationSummary({ report, onSelectEvidence }: EvidenceActionPro
                     </Alert>
                 ) : (
                     <>
+                        {complete && !verified && <Alert variant="warning">
+                            <AlertTitle>Provisional estimate</AlertTitle>
+                            <AlertDescription>
+                                The Service completed every required and supporting bridge role. The annual history rule remains unvalidated, so this estimate is not verified or calibrated.
+                                {bridge.calculationLimitations.length > 0 && <span className="mt-1 block">Limitations · {bridge.calculationLimitations.join(', ')}</span>}
+                            </AlertDescription>
+                        </Alert>}
                         {!complete && <Alert variant="warning">
                             <AlertTitle>Partial valuation output</AlertTitle>
                             <AlertDescription>
-                                {bridge.displayEquity ? 'Diluted shares and per-share value are withheld until the Service supplies a bound, eligible share calculation.' : 'Equity value, diluted shares, and per-share value are withheld until every required role is bound to this calculation and the Service marks the valuation eligible.'}
+                                {bridge.displayEquity ? 'Diluted shares and per-share value are withheld until the Service supplies a bound, calculation-ready share result.' : 'Equity value, diluted shares, and per-share value are withheld until required and supporting role evidence is complete and bound to this calculation.'}
                                 {bridge.missingEvidence.length > 0 && <span className="mt-1 block">Missing evidence · {bridge.missingEvidence.join(', ')}</span>}
                                 {bridge.issueCodes.length > 0 && <span className="mt-1 block">Issues · {bridge.issueCodes.join(', ')}</span>}
                                 {bridge.supportingMissingEvidence.length > 0 && <span className="mt-1 block">Supporting evidence not established · {bridge.supportingMissingEvidence.join(', ')}</span>}
@@ -82,9 +91,9 @@ export function ValuationSummary({ report, onSelectEvidence }: EvidenceActionPro
                         <dl className="divide-y rounded-md border text-sm">
                             <BridgeValueRow label="Enterprise value" movement="calculated" evidence={enterpriseValue?.evidence} onSelectEvidence={onSelectEvidence} />
                             <CapitalBridgeRows bridge={bridge} onSelectEvidence={onSelectEvidence} />
-                            <BridgeValueRow label="Equity value" movement="calculated" status={bridge.displayEquity ? 'eligible' : 'withheld'} evidence={bridge.displayEquity ? equityValue?.evidence : undefined} onSelectEvidence={onSelectEvidence} />
-                            <BridgeValueRow label="Diluted shares" movement="denominator" status={bridge.displayPerShare ? 'eligible' : 'withheld'} evidence={bridge.displayPerShare ? dilutedShares?.evidence : undefined} onSelectEvidence={onSelectEvidence} />
-                            <BridgeValueRow label="Per-share value" movement="calculated" status={bridge.displayPerShare ? 'eligible' : 'withheld'} evidence={bridge.displayPerShare ? perShareValue?.evidence : undefined} onSelectEvidence={onSelectEvidence} />
+                            <BridgeValueRow label="Equity value" movement="calculated" status={bridge.displayVerified ? 'verified' : bridge.displayEquity ? 'provisional' : 'withheld'} evidence={bridge.displayEquity ? equityValue?.evidence : undefined} onSelectEvidence={onSelectEvidence} />
+                            <BridgeValueRow label="Diluted shares" movement="denominator" status={bridge.displayVerified ? 'verified' : bridge.displayPerShare ? 'provisional' : 'withheld'} evidence={bridge.displayPerShare ? dilutedShares?.evidence : undefined} onSelectEvidence={onSelectEvidence} />
+                            <BridgeValueRow label="Per-share value" movement="calculated" status={bridge.displayVerified ? 'verified' : bridge.displayPerShare ? 'provisional' : 'withheld'} evidence={bridge.displayPerShare ? perShareValue?.evidence : undefined} onSelectEvidence={onSelectEvidence} />
                         </dl>
                         <p className="text-xs text-muted-foreground">Model · {bridge.modelId} · {bridge.modelVersion} · Valuation cutoff · {bridge.valuationTimestamp}</p>
                     </>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseFundamentalAutomaticPreparation, parseFundamentalServiceArtifact } from './fundamental-service-facts';
+import { parseFundamentalAutomaticPreparation, parseFundamentalServiceArtifact, type FundamentalAutomaticPreparation } from './fundamental-service-facts';
 import { baseDigest, boundFacts, calculation, canonicalFact, capitalBridge, companyFactsRoleEvidence, factsOnlyReport, preparation, preparationOutcome, rootDigest, rootHash, sourceHash, timestamp, uncertaintyReport, valuationReport } from '@/features/workspace/outputs/fundamental-analysis/fundamental-report.test-fixtures';
 
 describe('Fundamental artifact boundary', () => {
@@ -63,6 +63,16 @@ describe('Fundamental artifact boundary', () => {
                 ...capitalBridge().eligibility_report!, status: 'abstain', selected_model: null,
             } }),
         }))).toThrow(/does not match its formal assessment/);
+    });
+    it.each(['eligible', 'not_eligible', 'not_evaluated'] as const)('validates legacy %s bridge artifacts without rewriting their saved payload', (eligibility) => {
+        const legacyBridge = { ...capitalBridge({ valuation_eligibility: eligibility }) } as Record<string, unknown>;
+        delete legacyBridge.calculation_readiness;
+        delete legacyBridge.calculation_limitations;
+        const legacy = preparation({
+            capital_bridge_evidence: legacyBridge as unknown as FundamentalAutomaticPreparation['capital_bridge_evidence'],
+        });
+
+        expect(parseFundamentalAutomaticPreparation(legacy)).toEqual(legacy);
     });
     it.each(['0', '-0.25', '1e400', '123456789012345678901234567890.123456789'])('preserves canonical Decimal %s without numeric coercion', (value) => {
         const source = valuationReport({ service_result: calculation({ intrinsic_value: value, per_share_value: value }) });

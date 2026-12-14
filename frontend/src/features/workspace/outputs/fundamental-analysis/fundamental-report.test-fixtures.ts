@@ -115,8 +115,11 @@ export function calculation(overrides: Partial<Contracts['FundamentalCalculation
 }
 export function capitalBridge(overrides: Partial<Contracts['FundamentalCapitalBridgeEvidenceV1']> = {}): Contracts['FundamentalCapitalBridgeEvidenceV1'] {
     const eligibility = overrides.valuation_eligibility ?? 'eligible';
+    const readiness = overrides.calculation_readiness ?? (eligibility === 'eligible' ? 'verified' : eligibility === 'not_evaluated' ? 'not_evaluated' : 'refused');
     return {
         contract_version: 'equity-bridge.v1', status: 'complete', valuation_eligibility: 'eligible',
+        calculation_readiness: readiness,
+        calculation_limitations: overrides.calculation_limitations ?? (readiness === 'refused' ? ['CALCULATION_NOT_ELIGIBLE'] : []),
         ...(eligibility === 'not_evaluated' ? {} : {
             eligibility_report: {
                 contract_version: 'fundamental.v1', status: eligibility === 'eligible' ? 'verified' : 'abstain',

@@ -1655,28 +1655,48 @@ preparation evidence retains the selected source fact identity and hash.
 Capital-role completeness and valuation eligibility are separate results. The
 bridge uses `complete`, `partial`, `missing`, `conflict`, `unsupported`, and
 `refused` states. It also carries an explicit valuation-eligibility state. A
-complete source-role profile does not set valuation eligibility by itself. The
-report may show a complete waterfall only when the bridge evidence is complete,
-the formal eligibility result is `eligible`, and all calculation identity
-bindings match. Otherwise it shows known rows and the refusal or limitation.
-It withholds the full waterfall and the per-share summary. Statement quality
-or completeness, equal amounts, and engineering fixtures do not grant
-valuation eligibility.
+complete source-role profile does not set valuation eligibility by itself. A
+verified waterfall may show only when the formal eligibility result is
+`eligible`, the bridge and supporting roles are complete, and all calculation
+identity bindings match.
+
+The report may also show a provisional estimate when the exact automatic
+preparation has every required operating, capital, and share input; complete
+required and supporting roles; and a passing candidate history rule. Its only
+limitations may be `HISTORY_THRESHOLD_UNVALIDATED` and
+`HISTORY_WINDOW_PARTIALLY_UNAVAILABLE`, and the first is required. The Service
+must reprepare the exact snapshot, release, model, and policy at calculation
+time. It must match the
+prepared input digest before it allows provisional arithmetic. The result keeps
+provisional quality and the report labels the per-share value as provisional. It
+must not call that value verified or calibrated. A caller quality flag,
+caller-supplied uncertainty provenance, or a manually edited input cannot grant
+this readiness.
+
+For either display, the bridge and supporting roles must be complete and all
+calculation identity bindings must match. Otherwise the report shows known rows
+and the refusal or limitation, and withholds equity value, diluted shares, and
+per-share value. A missing role never becomes zero. Statement quality or
+completeness, equal amounts, and engineering fixtures do not grant valuation
+eligibility or provisional calculation readiness.
 
 The application evaluates a prepared input through the installed model's
 `evaluate_eligibility` policy. The bridge retains the complete report, eligibility
 policy identity and model-specification digest. Its evidence digest binds those
 records into the input trace before computing the final input digest. Missing
 inputs remain `not_evaluated`. A rejected assessment is `not_eligible` and keeps
-its missing fields, forbidden conditions and issue codes. A permissive model
+its missing fields, forbidden conditions, and issue codes. A permissive model
 quality floor cannot promote provisional input into a verified per-share result.
-The unvalidated history threshold remains null and its quality remains provisional.
-A
-positive product case requires an installed Service result for one issuer,
-security, model, snapshot, period and cutoff, with every profile role and an
-eligible decision bound to the same input digest. The #625 Tesla FY2023
-statement publication remains an ineligible control because its publication is
-inactive and valuation eligibility is `not_evaluated`.
+The unvalidated history threshold remains null and its quality remains
+provisional.
+
+A verified product case requires an installed Service result for one issuer,
+security, model, snapshot, period, and cutoff, with every profile role and an
+eligible decision bound to the same input digest. A provisional product case
+requires the same identities and complete source roles, plus the exact
+Service-bound calculation-readiness decision described above. The #625 Tesla
+FY2023 statement publication remains an ineligible control because its
+publication is inactive and valuation eligibility is `not_evaluated`.
 
 The diluted-share row may use only the exact admitted `EquityAwardInventoryV1`,
 treasury-stock policy and point-in-time quote already accepted by the Service.
@@ -1689,9 +1709,9 @@ not relabel operating leases as finance leases.
 Independent Decimal checks compare the reported EV, every signed bridge input,
 the Service equity value, diluted-share count, and per-share value. They check
 source identities and units as well as arithmetic. Missing, conflicting,
-overlapping, unsupported, mismatched-share, and ineligible inputs remain
-negative controls. A completed calculation artifact with no matching bridge
-evidence is not displayed as a verified per-share valuation.
+overlapping, unsupported, and mismatched-share inputs remain negative controls.
+A completed calculation artifact with no matching bridge evidence is not
+displayed as a per-share value.
 
 ## 26. Isolated service architecture decision
 

@@ -3393,6 +3393,13 @@ export interface components {
         };
         /** FundamentalCapitalBridgeEvidenceV1 */
         FundamentalCapitalBridgeEvidenceV1: {
+            /** Calculation Limitations */
+            calculation_limitations: string[];
+            /**
+             * Calculation Readiness
+             * @enum {string}
+             */
+            calculation_readiness: "verified" | "provisional" | "refused" | "not_evaluated";
             /**
              * Contract Version
              * @constant
