@@ -181,6 +181,39 @@ the candidate-only diff. It explicitly withheld canonical admission and
 positive valuation claims. The comment review found no suppressions or required
 removals; the redundant issuer-switch docstring disappeared with that function.
 
+## Independent original date check
+
+A read-only follow-up compared the retained original and SEC submissions index.
+The source identities and field values were:
+
+- Original `submission.txt`, accession `0001628280-24-002390`, SHA-256
+  `3de152d6410563c8e1d94e4457a3e50b9dbb6f6359f14ce31489e7321130c176`:
+  `ACCEPTANCE-DATETIME: 20240126210020`, `FILED AS OF DATE: 20240129`.
+- Retained SEC submissions response, SHA-256
+  `bc12dadffa2195acf1e6ecfbe88d657d923bd256115cdc776de559dd3b540cb5`:
+  the same accession has `acceptanceDateTime=2024-01-27T02:00:20.000Z` and
+  `filingDate=2024-01-29`.
+
+The source contract binds `filed_at` to the UTC acceptance timestamp and
+`filing_date` to the separately reported SEC date. They may differ. The final
+implementation removes only the erroneous equality checks. It retains exact
+CompanyFacts row-to-witness comparison and rejects mismatched or unbound dates.
+A regression case accepts this real date pair while rejecting a CompanyFacts
+row whose filing date is Jan 30. The test joined the 75-passed final owner/API
+run. The exact installed image was also run in a network-disabled, CPU/memory-
+bounded container against a diagnostic snapshot built from that retained
+witness. It returned cash USD 16,398,000,000 with the acceptance timestamp and
+filing date distinct, while preserving `partial` status and `not_evaluated`
+eligibility. This diagnostic did not publish a snapshot or release and is not
+product positive acceptance. The image, command, script hash and output are in
+the manifest. The installed image was also run in a network-disabled diagnostic container
+against an unqualified snapshot built from the retained witness. It returned
+cash USD 16,398,000,000 with `filed_at` Jan 27 UTC and `filing_date` Jan 29,
+while eligibility remained `not_evaluated`. The probe published no snapshot or
+release and is not #500 positive product acceptance. Its exact command, image,
+script hash and output are in the runtime manifest. This fix does not admit a
+canonical fact or change valuation eligibility.
+
 ## Qualification and restart conditions
 
 No changed Service module belongs to the retained 66-file execution closure in
