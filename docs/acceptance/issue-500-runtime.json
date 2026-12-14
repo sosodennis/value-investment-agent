@@ -1471,10 +1471,10 @@
       }
     ]
   },
-  "next_step": "Keep PR #671 draft and Refs #500/#669/#672. Resolve the qualified source/capital premise and current supported quality/eligibility path before positive workspace acceptance or merge. Do not restart #376, assert verified input quality, or weaken the bridge gate.",
-  "final_head_receipt_location": "PR #671 conversation after all checks finish. The current commit is evidence metadata only after the verified implementation.",
+  "next_step": "Keep PR #671 draft and Refs #500/#669/#672/#673. Obtain a real source-complete issuer/model artifact, run the formal workspace provisional flow, and compare every official bridge total with an independent Decimal oracle before merge.",
+  "final_head_receipt_location": "PR #671 final-head CI receipt after pushing implementation and acceptance metadata commits.",
   "source_verification_followup": {
-    "implementation_commit": "8d15d357abb4b8220777ec3eaf40260a5347aa4d",
+    "implementation_commit": "337866d7935e1d9bf236c8cbfe765aaeda8f50b9",
     "status": "BLOCKED",
     "scope": "#672 exact-zero capital-role false refusal correction and bounded #500 source/policy verification; no positive valuation or replacement of prior workspace acceptance",
     "prior_workspace_implementation_commit": "ea7d0d536b49714a62c49ccd33fa00a8d6c01473",
@@ -2032,18 +2032,20 @@
       }
     ],
     "first_unproved_premises": [
-      "Frozen Tesla request first refuses fiscal periods/source preparation; capital, award/share-scope and model inputs remain unresolved.",
-      "Complete automatic FCFF/transition history and metrics remain provisional for every issuer. No currently sanctioned route produces the verified preparation/eligible bridge required for a complete verified waterfall."
+      "No real source-complete issuer/model workspace result is installed for the provisional calculation-readiness path.",
+      "Tesla FY2023 first refuses FISCAL_PERIODS_UNAVAILABLE and its retained preparation has ten missing required capital roles.",
+      "A complete independent Decimal bridge oracle remains unexecuted because no official source-positive artifact exists."
     ],
     "restart_conditions": [
       "Qualified valuation-purpose source/capital release for a named issuer/model and exact cutoff/input.",
-      "A supported owner-approved quality/eligibility path; a different issuer or caller-asserted verified flag does not supply it. No deferred #376 research or threshold change is authorized by this record.",
-      "Then freeze the real positive and run official workspace, independent EV/equity/share/per-share Decimal comparison, qualification/review and final CI."
+      "Run the exact Service-bound provisional preparation through the real workspace and inspect every role provenance and limitation.",
+      "Compare the official EV, bridge rows, equity value, diluted shares, and per-share value with an independent Decimal oracle, then rerun qualification, review, and final CI."
     ],
     "not_executed": [
-      "new full workspace rerun at 8d15d357",
-      "valuation-eligible positive",
-      "new release/signer qualification",
+      "real source-complete provisional workspace positive",
+      "valuation-eligible verified positive",
+      "independent Decimal EV/equity/share/per-share comparison against an official positive artifact",
+      "new source or release qualification",
       "canonical CompanyFacts admission",
       "cross-company positive capability cohort",
       "deferred #376 fixed-100 history research"
@@ -2209,6 +2211,76 @@
       "zero-types.log": {
         "sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e",
         "bytes": 42
+      }
+    },
+    "provisional_contract_followup": {
+      "implementation_commit": "337866d7935e1d9bf236c8cbfe765aaeda8f50b9",
+      "status": "CONTRACT_IMPLEMENTED_POSITIVE_UNPROVEN",
+      "owner_decision": "#500 provisional result owner decision, 2026-12-14T22:01:46Z",
+      "scope": [
+        "Service-owned calculation_readiness is separate from valuation_eligibility.",
+        "Exact automatic reprepare and input-digest comparison authorize provisional arithmetic.",
+        "Monte Carlo and calculate_with_policy caller provenance cannot bypass the gate.",
+        "Core and frontend preserve explicit limitations and conservative legacy defaults."
+      ],
+      "checks": [
+        {
+          "name": "fundamental-owner-tests",
+          "status": "pass",
+          "exit_code": 0,
+          "result": "31 passed"
+        },
+        {
+          "name": "core-bridge-migration-and-client-tests",
+          "status": "pass",
+          "exit_code": 0,
+          "result": "66 passed"
+        },
+        {
+          "name": "frontend-bridge-parser-and-report-tests",
+          "status": "pass",
+          "exit_code": 0,
+          "result": "103 passed"
+        },
+        {
+          "name": "frontend-lint-typecheck",
+          "status": "pass",
+          "exit_code": 0
+        },
+        {
+          "name": "ruff-check-and-format",
+          "status": "pass",
+          "exit_code": 0
+        },
+        {
+          "name": "architecture-guard",
+          "status": "pass",
+          "exit_code": 0
+        },
+        {
+          "name": "contract-codegen",
+          "status": "pass",
+          "exit_code": 0
+        },
+        {
+          "name": "acceptance-manifest",
+          "status": "pass",
+          "exit_code": 0
+        },
+        {
+          "name": "fundamental-architecture-test-host-python",
+          "status": "fail",
+          "exit_code": 1,
+          "result": "Python 3.11 cannot parse unrelated Python 3.12 type-alias syntax; retained as environment failure"
+        }
+      ],
+      "product_acceptance": {
+        "status": "not_run",
+        "reason": "No real source-complete issuer/model positive is installed. Tesla FY2023 refusal and prior partial workspace evidence remain unchanged."
+      },
+      "review": {
+        "status": "pending",
+        "required": "independent review of the updated Service authorization and legacy artifact handling"
       }
     }
   }

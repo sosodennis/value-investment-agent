@@ -914,3 +914,61 @@ above. Their named volumes remain.
 The issue worktree remains attached to draft PR #668 for review. Keep the PR on
 `Refs #500`, leave issue #500 open, and do not claim the positive valuation or
 per-share UI acceptance until the restart condition above is met.
+
+## Provisional calculation-readiness slice — 2026-12-15
+
+The owner decision in #500 now allows a source-complete provisional estimate
+when the candidate history rule is the only remaining limitation. This slice
+implements that decision at the Fundamental Service contract and application
+owners.
+
+`FundamentalCapitalBridgeEvidenceV1` now separates `calculation_readiness` from
+`valuation_eligibility`. The Service marks a bridge `provisional` only when all
+required and supporting roles are complete, the model assessment is an explicit
+`INSUFFICIENT_QUALITY` abstention, the input remains provisional, and the only
+quality limitations are `HISTORY_THRESHOLD_UNVALIDATED` and the declared
+history-window limitation. The exact automatic preparation is loaded again at
+calculation time and its input digest, model, policy, release, bridge evidence,
+and trace are compared before provisional arithmetic is allowed. Monte Carlo
+calculation uses the same authorization. `calculate_with_policy` cannot use a
+caller override to authorize provisional arithmetic.
+
+Core and the frontend carry the new fields. The report labels this result
+`Provisional per-share estimate` and shows its limitations. It keeps equity,
+diluted shares, and per-share values withheld for incomplete, conflicting,
+unsupported, refused, unevaluated, or legacy artifacts whose outer quality does
+not prove verified readiness. Legacy bridge payloads receive conservative
+readiness defaults and are not rewritten in the persisted artifact.
+
+The implementation commit is
+`337866d7935e1d9bf236c8cbfe765aaeda8f50b9`. The changed-owner checks exited 0:
+
+```text
+uv run --frozen --project fundamental-service python -m pytest -q fundamental-service/tests/test_equity_bridge.py fundamental-service/tests/test_provisional_preparation_gate.py fundamental-service/tests/test_valuation_execution.py  # 31 passed
+uv run --frozen --project finance-agent-core python -m pytest -q tests/test_fundamental_bridge_artifact_migration.py tests/agents/fundamental/test_fundamental_service_client.py tests/agents/fundamental/test_service_request_producer.py  # 66 passed
+npm exec -- vitest run ...  # 103 passed
+npm run lint && npm run typecheck
+uvx --from ruff==0.14.10 ruff check ...
+uvx --from ruff==0.14.10 ruff format --check ...
+python3 scripts/architecture_guard.py --exceptions-dir scripts/architecture_guard_exceptions
+bash scripts/generate-contracts.sh
+git diff --check
+python scripts/validate_acceptance_manifest.py --path docs/acceptance/issue-500-runtime.json --expected-issue 500
+```
+
+The isolated Fundamental architecture test was also run. It retained one
+environment failure because the host Python 3.11 parser cannot read the
+repository's Python 3.12 `type` alias syntax in an unrelated registry script;
+the architecture guard itself passed, and the CI runtime uses the supported
+Python version. The earlier formal workspace and refusal controls were not
+rerun under this contract-only change.
+
+This slice still has no real source-complete issuer/model workspace positive.
+Tesla FY2023 remains the retained refusal control. Its explicit request first
+returns `FISCAL_PERIODS_UNAVAILABLE`, and the retained preparation has ten
+missing required capital roles. The CompanyFacts observations remain
+candidate diagnostics, not a canonical release. MSFT #361 remains a
+conditional, incomplete what-if and cannot satisfy this slice's source-complete
+role requirement. Therefore PR #671 remains draft with `Refs #500`; the issue
+stays open. A positive restart still requires a qualified source/capital
+release, a real workspace result, and an independent Decimal bridge oracle.
