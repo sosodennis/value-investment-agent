@@ -249,7 +249,7 @@
     },
     {
       "name": "exact_commit_preflight",
-      "command": "scripts/acceptance_preflight.sh with canonical runtime tuple, REQUIRE_SEC_IDENTITY_RESOLUTION=1",
+      "command": "EXPECTED_WORKTREE=/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent EXPECTED_ISSUE=500 EXPECTED_BRANCH=codex/issue-500-qualified-bridge EXPECTED_COMMIT=ea7d0d536b49714a62c49ccd33fa00a8d6c01473 APP_COMPOSE_PROJECT=value-investment-agent-denniswong-500-qualified-app APP_COMPOSE_FILES=docker-compose.yml:docker-compose.override.yml:compose/verification/docker-compose.issue325-app-fundamental.yml:/tmp/issue500-qualified-app-data.yml APP_ENV_FILE=/tmp/issue500-qualified-runtime.env APP_ENV_FILE_SHA256=8a9c6888416d61192bced766360e246091fc5011f596465a5fa9063eb3d2093c APP_URL=http://127.0.0.1:18680 APP_EXPECTED_PORT=18680 FUNDAMENTAL_COMPOSE_PROJECT=value-investment-agent-denniswong-500-qualified-service FUNDAMENTAL_COMPOSE_FILES=compose/verification/docker-compose.issue280-operations.yml:compose/verification/docker-compose.issue312-sec-ingestion.yml:/tmp/issue669-sec-resources.overlay.yml:compose/verification/issue-500-tesla-fy2023.yml:/tmp/issue500-qualified-service-data.yml FUNDAMENTAL_ENV_FILE=/tmp/issue500-qualified-runtime.env FUNDAMENTAL_ENV_FILE_SHA256=8a9c6888416d61192bced766360e246091fc5011f596465a5fa9063eb3d2093c FUNDAMENTAL_URL=http://127.0.0.1:18691 FUNDAMENTAL_EXPECTED_PORT=18691 REQUIRE_SEC_IDENTITY_RESOLUTION=1 scripts/acceptance_preflight.sh",
       "exit_code": 0,
       "status": "pass"
     },
@@ -285,8 +285,110 @@
     {
       "name": "runtime_cleanup",
       "status": "pass",
-      "command": "docker compose --env-file /tmp/issue500-qualified-runtime.env -p <recorded-project> <ordered recorded -f arguments> down; project label queries; docker volume inspect <four recorded volumes>",
-      "exit_code": 0
+      "command": "project-specific Compose down and exact label/volume inspections listed in commands",
+      "exit_code": 0,
+      "commands": [
+        {
+          "argv": [
+            "docker",
+            "compose",
+            "--env-file",
+            "/tmp/issue500-qualified-runtime.env",
+            "-p",
+            "value-investment-agent-denniswong-500-qualified-app",
+            "-f",
+            "docker-compose.yml",
+            "-f",
+            "docker-compose.override.yml",
+            "-f",
+            "compose/verification/docker-compose.issue325-app-fundamental.yml",
+            "-f",
+            "/tmp/issue500-qualified-app-data.yml",
+            "down"
+          ],
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "docker",
+            "ps",
+            "-aq",
+            "--filter",
+            "label=com.docker.compose.project=value-investment-agent-denniswong-500-qualified-app"
+          ],
+          "exit_code": 0,
+          "result": []
+        },
+        {
+          "argv": [
+            "docker",
+            "network",
+            "ls",
+            "-q",
+            "--filter",
+            "label=com.docker.compose.project=value-investment-agent-denniswong-500-qualified-app"
+          ],
+          "exit_code": 0,
+          "result": []
+        },
+        {
+          "argv": [
+            "docker",
+            "compose",
+            "--env-file",
+            "/tmp/issue500-qualified-runtime.env",
+            "-p",
+            "value-investment-agent-denniswong-500-qualified-service",
+            "-f",
+            "compose/verification/docker-compose.issue280-operations.yml",
+            "-f",
+            "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+            "-f",
+            "/tmp/issue669-sec-resources.overlay.yml",
+            "-f",
+            "compose/verification/issue-500-tesla-fy2023.yml",
+            "-f",
+            "/tmp/issue500-qualified-service-data.yml",
+            "down"
+          ],
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "docker",
+            "ps",
+            "-aq",
+            "--filter",
+            "label=com.docker.compose.project=value-investment-agent-denniswong-500-qualified-service"
+          ],
+          "exit_code": 0,
+          "result": []
+        },
+        {
+          "argv": [
+            "docker",
+            "network",
+            "ls",
+            "-q",
+            "--filter",
+            "label=com.docker.compose.project=value-investment-agent-denniswong-500-qualified-service"
+          ],
+          "exit_code": 0,
+          "result": []
+        },
+        {
+          "argv": [
+            "docker",
+            "volume",
+            "inspect",
+            "value-investment-agent-denniswong-500-app_pg_data",
+            "value-investment-agent-denniswong-500-app_redis_data",
+            "value-investment-agent-denniswong-500-acceptance_fundamental-postgres-data",
+            "value-investment-agent-denniswong-500-acceptance_fundamental-service-data"
+          ],
+          "exit_code": 0
+        }
+      ]
     }
   ],
   "workspace_acceptance": {
@@ -1369,5 +1471,6 @@
       }
     ]
   },
-  "next_step": "Use valuation-purpose original preparation and a qualified release for the frozen issuer/model. Admit only source-backed standard capital roles with disjoint debt/lease/NCI semantics. Preserve unsupported Tesla awards and convertibles. Resume positive workspace and Decimal acceptance only with an installed eligible exact-input artifact. Keep draft PR #671 on Refs #500."
+  "next_step": "Use valuation-purpose original preparation and a qualified release for the frozen issuer/model. Admit only source-backed standard capital roles with disjoint debt/lease/NCI semantics. Preserve unsupported Tesla awards and convertibles. Resume positive workspace and Decimal acceptance only with an installed eligible exact-input artifact. Keep draft PR #671 on Refs #500.",
+  "final_head_receipt_location": "PR #671 conversation after all checks finish. The current commit is evidence metadata only after the verified implementation."
 }
