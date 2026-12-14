@@ -4,7 +4,7 @@ import { SWRConfig } from 'swr';
 import { FundamentalAnalysisOutput, FundamentalReport } from './fundamental-analysis-output';
 import { parseFundamentalServiceArtifact } from '@/types/agents/fundamental-service-facts';
 import { projectFundamentalReport } from './fundamental-report-model';
-import { calculation, conditionalQuantileBasis, factsOnlyReport, preparationOutcome, reference, uncertaintyReport, valuationReport } from './fundamental-report.test-fixtures';
+import { baseDigest, calculation, companyFactsRoleEvidence, conditionalQuantileBasis, factsOnlyReport, preparation, preparationOutcome, reference, sourceHash, uncertaintyReport, valuationReport } from './fundamental-report.test-fixtures';
 import { editableReport } from './valuation-revision.test-fixtures';
 
 function model(artifact: unknown) {
@@ -56,6 +56,28 @@ describe('Fundamental report', () => {
         expect(screen.getByText('Missing evidence · preferred_claims').closest('details')).toBeNull();
         expect(screen.getByText('All assumptions (1)').closest('details')?.open).toBe(false);
         expect(screen.getByText('All financial facts (1)').closest('details')?.open).toBe(false);
+    });
+    it('shows CompanyFacts role state and source provenance without creating valuation values', () => {
+        const source = valuationReport({
+            automatic_preparation: preparation({
+                status: 'abstained', input: null,
+                base_preparation_digest: baseDigest,
+                companyfacts_role_evidence: companyFactsRoleEvidence(),
+            }),
+        });
+        const report = model(source);
+        if (report.kind !== 'valuation') throw new Error('Expected valuation report.');
+        expect(report.preparationSummary?.companyFactsRoleEvidence?.eligibility).toBe('not_evaluated');
+        render(<FundamentalReport report={report} />);
+        fireEvent.click(screen.getByText('Sources & method', { selector: 'summary' }));
+        screen.getByText('SEC CompanyFacts observations · partial · eligibility not_evaluated');
+        expect(screen.getAllByText(sourceHash)).toHaveLength(2);
+        screen.getByText('contract_assets · missing');
+        screen.getByText(/Cash and Cash Equivalents, at Carrying Value · us-gaap:CashAndCashEquivalentsAtCarryingValue/);
+        expect(screen.getAllByText(/0001628280-24-002390 · filed 2024-01-29/)).toHaveLength(2);
+        screen.getByText(/Context and dimensions · not_provided_by_companyfacts · not_provided_by_companyfacts/);
+        expect(screen.queryByText('USD 16.40B')).toBeNull();
+        expect(report.base.nodes.some((node) => node.id.includes('cash_and_equivalents'))).toBe(false);
     });
     it.each(['history', 'revised'] as const)('keeps the %s report read-only even when the service field is editable', async (mode) => {
         const source = editableReport();

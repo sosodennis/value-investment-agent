@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseFundamentalAutomaticPreparation, parseFundamentalServiceArtifact } from './fundamental-service-facts';
-import { boundFacts, calculation, canonicalFact, factsOnlyReport, preparation, preparationOutcome, rootDigest, rootHash, sourceHash, timestamp, uncertaintyReport, valuationReport } from '@/features/workspace/outputs/fundamental-analysis/fundamental-report.test-fixtures';
+import { baseDigest, boundFacts, calculation, canonicalFact, companyFactsRoleEvidence, factsOnlyReport, preparation, preparationOutcome, rootDigest, rootHash, sourceHash, timestamp, uncertaintyReport, valuationReport } from '@/features/workspace/outputs/fundamental-analysis/fundamental-report.test-fixtures';
 
 describe('Fundamental artifact boundary', () => {
     it('retains the complete MC result, distinct root/base scopes and exact preparation', () => {
@@ -24,6 +24,14 @@ describe('Fundamental artifact boundary', () => {
         delete source.historical_metrics.working_capital_inputs;
         expect(parseFundamentalAutomaticPreparation(source)).toEqual(source);
         expect(parseFundamentalAutomaticPreparation(source).historical_metrics).not.toHaveProperty('working_capital_inputs');
+    });
+    it('accepts and preserves partial CompanyFacts provenance while keeping eligibility unevaluated', () => {
+        const source = preparation({ base_preparation_digest: baseDigest, companyfacts_role_evidence: companyFactsRoleEvidence() });
+        expect(parseFundamentalAutomaticPreparation(source)).toEqual(source);
+        const altered = { ...source, companyfacts_role_evidence: { ...source.companyfacts_role_evidence!, eligibility: 'verified' } };
+        expect(() => parseFundamentalAutomaticPreparation(altered)).toThrow();
+        const missingSourceHash = { ...source, companyfacts_role_evidence: { ...source.companyfacts_role_evidence!, capture: { ...source.companyfacts_role_evidence!.capture!, source_hash: 'bad' } } };
+        expect(() => parseFundamentalAutomaticPreparation(missingSourceHash)).toThrow();
     });
     it.each(['0', '-0.25', '1e400', '123456789012345678901234567890.123456789'])('preserves canonical Decimal %s without numeric coercion', (value) => {
         const source = valuationReport({ service_result: calculation({ intrinsic_value: value, per_share_value: value }) });

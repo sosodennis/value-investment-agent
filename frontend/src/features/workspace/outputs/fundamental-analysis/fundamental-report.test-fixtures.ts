@@ -41,6 +41,31 @@ export function canonicalFact(overrides: Partial<Contracts['FundamentalCanonical
         ...overrides,
     };
 }
+export function companyFactsRoleEvidence(overrides: Partial<Contracts['FundamentalCompanyFactsRoleEvidenceV1']> = {}): Contracts['FundamentalCompanyFactsRoleEvidenceV1'] {
+    return {
+        protocol: 'fundamental.sec-companyfacts-role-evidence.v1', identity: {
+            issuer_id: '0001318605', issuer_name: 'Tesla, Inc.', domicile: 'US', reporting_basis: 'us-gaap', security_id: 'TSLA', share_class: 'TSLA', currency: 'USD',
+        }, model_id: 'fcff_dcf', profile_id: 'fcff-valuation-requirements-v4', profile_digest: snapshotDigest,
+        snapshot_id: 'snapshot-tesla-fy2023', snapshot_manifest_digest: baseDigest, data_release_manifest_digest: sourceHash,
+        valuation_timestamp: '2024-03-01T00:00:00Z', role_map_version: 'sec-companyfacts-role-candidates-v1', role_map_digest: rootDigest,
+        capture: {
+            source_id: 'sec-companyfacts', source_uri: 'https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json', source_hash: sourceHash,
+            terms_reference: 'https://www.sec.gov/submit-filings/about-edgar-filer-access', http_status: 200, media_type: 'application/json', byte_count: 3700279, captured_at: timestamp, response_available_at: timestamp,
+        },
+        filing_witnesses: [{ accession_number: '0001628280-24-002390', form: '10-K', source_uri: 'https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm', source_hash: baseHash, filed_at: '2024-01-29T21:34:42Z', available_at: '2024-01-29T21:34:42Z', filing_date: '2024-01-29', periods: [[null, '2023-12-31'], ['2023-01-01', '2023-12-31']] }],
+        observations: [{
+            observation_id: rootHash, source_occurrence_index: 0, role: 'cash_and_equivalents', mapping_identity: 'sec-companyfacts-role-candidates-v1:cash_and_equivalents:us-gaap:CashAndCashEquivalentsAtCarryingValue',
+            concept: 'us-gaap:CashAndCashEquivalentsAtCarryingValue', label: 'Cash and Cash Equivalents, at Carrying Value', value: '16398000000', unit: 'USD', currency: 'USD', period_end: '2023-12-31', instant: '2023-12-31',
+            fiscal_year: 2023, fiscal_period: 'FY', form: '10-K', accession_number: '0001628280-24-002390', filing_date: '2024-01-29', filed_at: '2024-01-29T21:34:42Z', available_at: '2024-01-29T21:34:42Z', captured_at: timestamp,
+            content_hash: sourceHash, filing_source_hash: baseHash, cutoff_at: '2024-03-01T00:00:00Z', context_status: 'not_provided_by_companyfacts', dimensions_status: 'not_provided_by_companyfacts', observation_status: 'candidate', issue_codes: ['COMPANYFACTS_CONTEXT_UNAVAILABLE'],
+        }],
+        roles: [
+            { role: 'cash_and_equivalents', status: 'partial', observation_ids: [rootHash], issue_codes: ['COMPANYFACTS_CONTEXT_UNAVAILABLE'] },
+            { role: 'contract_assets', status: 'missing', observation_ids: [], issue_codes: ['COMPANYFACTS_OBSERVATION_NOT_FOUND'] },
+        ],
+        status: 'partial', eligibility: 'not_evaluated', issue_codes: ['COMPANYFACTS_CONTEXT_UNAVAILABLE'], artifact_digest: '9'.repeat(64), ...overrides,
+    };
+}
 export function boundFacts(): Contracts['FundamentalBoundFactsV1'] {
     return {
         contract_version: 'fundamental.v1', snapshot_id: 'snapshot-1', snapshot_manifest_digest: snapshotDigest,

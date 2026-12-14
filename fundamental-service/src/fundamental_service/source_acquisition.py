@@ -30,6 +30,11 @@ from .arelle_parser import (
 )
 from .annual_discovery_service import AnnualDiscovery
 from .annual_discovery import AnnualFilingV1
+from .companyfacts_observations import (
+    CompanyFactsRoleEvidenceV1,
+    parse_companyfacts_role_evidence,
+    refused_companyfacts_role_evidence,
+)
 from .dqc_rulesets import DQC_V18_PROFILE_ID, DqcRulesetCatalogV1
 from .dqc_applicability import dqc_applicability_policy_digest
 from .automatic_source_mapping import (
@@ -56,6 +61,7 @@ from .contracts import (
     SecIngestionResponseV1,
     SecIngestionSourceV1,
     SecSourceRequestV1,
+    SourceSnapshotV1,
     Severity,
     SourceRole,
 )
@@ -102,7 +108,7 @@ from .metadata import (
     PostgresMetadataStore,
     metadata_operation_budget,
 )
-from .operations import ServiceError
+from .operations import ServiceError, guard_execution_deadline
 from .original_preparation import (
     OriginalPreparation,
     OriginalPreparationReads,
@@ -121,6 +127,7 @@ from .sec_capture import (
 from .sec_taxonomy_namespace import package_us_gaap_namespace
 from .sec_submissions import SecRecentFilingsV1, SecSubmissionsV1
 from .sec_source import (
+    SEC_TERMS,
     sec_deadline_exceeded,
     SecEdgarSourceAdapter,
     SecRequestPolicy,
@@ -1311,6 +1318,147 @@ class SecAcquisitionUseCase:
             with self.evidence_operation():
                 return self._retained_acquisition(request)
         return self._retained_acquisition(request)
+
+    def capture_companyfacts_role_evidence(
+        self,
+        *,
+        snapshot: SourceSnapshotV1,
+        data_release_manifest_digest: str,
+        model_id: Literal["fcff_dcf", "transition_fcff_dcf"],
+        caller_principal: str,
+        organization_id: str,
+        correlation_id: str,
+        deadline_at: datetime,
+    ) -> CompanyFactsRoleEvidenceV1:
+        """Capture and retain CompanyFacts candidates for one pinned valuation release."""
+        acquisition_key = sha256_digest(
+            {
+                "operation": "companyfacts-role-candidates-v1",
+                "snapshot_id": snapshot.snapshot_id,
+                "snapshot_manifest_digest": snapshot.manifest_digest,
+                "data_release_manifest_digest": data_release_manifest_digest,
+                "model_id": model_id,
+                "valuation_timestamp": snapshot.valuation_timestamp,
+            }
+        )
+        captured: tuple[CapturedSource, ...] = ()
+        if organization_id not in self.authorized_organizations:
+            self.metadata.publish_source_audit(
+                acquisition_key=acquisition_key,
+                caller_principal=caller_principal,
+                organization_id=organization_id,
+                correlation_id=correlation_id,
+                source_hashes=(),
+                outcome="COMPANYFACTS_ROLE_EVIDENCE_NOT_AUTHORIZED",
+            )
+            raise ServiceError(
+                "COMPANYFACTS_ROLE_EVIDENCE_NOT_AUTHORIZED",
+                "organization is not authorized for SEC CompanyFacts capture",
+                status_code=403,
+                retryable=False,
+            )
+        try:
+            guard_execution_deadline(deadline_at)
+            cik = snapshot.identity.issuer_id
+            if not cik.isdigit() or len(cik) > 10:
+                raise ServiceError(
+                    "COMPANYFACTS_ISSUER_ID_INVALID",
+                    "CompanyFacts capture requires the snapshot CIK identity",
+                    status_code=422,
+                    retryable=False,
+                )
+            source = self.adapter.capture_company_facts(
+                cik,
+                captured_at=datetime.now(UTC),
+                deadline_at=deadline_at,
+            )
+            captured = (source,)
+            expected_hash = hashlib.sha256(source.content).hexdigest()
+            normalized_media_type = (
+                source.media_type.split(";", maxsplit=1)[0].strip().lower()
+            )
+            stored_hash = self.content_store.put(
+                source.content, media_type=normalized_media_type
+            )
+            if stored_hash != expected_hash:
+                raise SnapshotError(
+                    "SOURCE_HASH_MISMATCH",
+                    "SEC CompanyFacts bytes differ from the content address",
+                )
+            result = parse_companyfacts_role_evidence(
+                source.content,
+                source_uri=source.uri,
+                source_hash=stored_hash,
+                http_status=source.http_status,
+                media_type=source.media_type,
+                captured_at=source.captured_at or source.available_at,
+                response_available_at=source.available_at,
+                terms_reference=SEC_TERMS,
+                identity=snapshot.identity,
+                snapshot=snapshot,
+                data_release_manifest_digest=data_release_manifest_digest,
+                model_id=model_id,
+            )
+            guard_execution_deadline(deadline_at)
+            self.metadata.publish_source_audit(
+                acquisition_key=acquisition_key,
+                caller_principal=caller_principal,
+                organization_id=organization_id,
+                correlation_id=correlation_id,
+                source_hashes=(stored_hash,),
+                outcome=result.status,
+            )
+            return result
+        except SecSourceError as error:
+            result = refused_companyfacts_role_evidence(
+                identity=snapshot.identity,
+                snapshot=snapshot,
+                data_release_manifest_digest=data_release_manifest_digest,
+                model_id=model_id,
+                issue_code=error.code,
+            )
+            self.metadata.publish_source_audit(
+                acquisition_key=acquisition_key,
+                caller_principal=caller_principal,
+                organization_id=organization_id,
+                correlation_id=correlation_id,
+                source_hashes=tuple(
+                    hashlib.sha256(item.content).hexdigest() for item in captured
+                ),
+                outcome=error.code,
+            )
+            return result
+        except SnapshotError as error:
+            result = refused_companyfacts_role_evidence(
+                identity=snapshot.identity,
+                snapshot=snapshot,
+                data_release_manifest_digest=data_release_manifest_digest,
+                model_id=model_id,
+                issue_code=error.code,
+            )
+            self.metadata.publish_source_audit(
+                acquisition_key=acquisition_key,
+                caller_principal=caller_principal,
+                organization_id=organization_id,
+                correlation_id=correlation_id,
+                source_hashes=tuple(
+                    hashlib.sha256(item.content).hexdigest() for item in captured
+                ),
+                outcome=error.code,
+            )
+            return result
+        except Exception:
+            self.metadata.publish_source_audit(
+                acquisition_key=acquisition_key,
+                caller_principal=caller_principal,
+                organization_id=organization_id,
+                correlation_id=correlation_id,
+                source_hashes=tuple(
+                    hashlib.sha256(item.content).hexdigest() for item in captured
+                ),
+                outcome="COMPANYFACTS_ROLE_EVIDENCE_FAILED",
+            )
+            raise
 
     def _retained_acquisition(
         self, request: SecIngestionRequestV1 | AutomaticSourceRequestV1

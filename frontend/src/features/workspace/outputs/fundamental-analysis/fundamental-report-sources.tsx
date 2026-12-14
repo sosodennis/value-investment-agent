@@ -21,11 +21,76 @@ export function FundamentalReportSources({
                     {preparation.capitalCompleteness.limitations.map((limitation) => <p key={limitation} className="text-xs text-muted-foreground">{limitation}</p>)}
                 </div>}
                 {preparation && (
-                    <dl className="grid gap-3 border-t pt-3 @min-[36rem]:grid-cols-2">
-                        <Metadata label="Prepared model" value={`${preparation.modelId} · ${preparation.modelVersion}`} />
-                        <Metadata label="Preparation policy" value={`${preparation.policyId} · ${preparation.policyVersion}`} />
-                        <Metadata label="Preparation status" value={preparation.status} />
-                    </dl>
+                    <div className="space-y-3 border-t pt-3">
+                        <dl className="grid gap-3 @min-[36rem]:grid-cols-2">
+                            <Metadata label="Prepared model" value={`${preparation.modelId} · ${preparation.modelVersion}`} />
+                            <Metadata label="Preparation policy" value={`${preparation.policyId} · ${preparation.policyVersion}`} />
+                            <Metadata label="Preparation status" value={preparation.status} />
+                        </dl>
+                        {preparation.companyFactsRoleEvidence && (
+                            <div className="col-span-full space-y-3 border-t pt-3">
+                                <h3 className="text-sm font-semibold">
+                                    SEC CompanyFacts observations · {preparation.companyFactsRoleEvidence.status} · eligibility {preparation.companyFactsRoleEvidence.eligibility}
+                                </h3>
+                                <dl className="grid gap-3 @min-[36rem]:grid-cols-2">
+                                    <Metadata label="Base preparation digest" value={preparation.basePreparationDigest} />
+                                    <Metadata label="CompanyFacts response SHA-256" value={preparation.companyFactsRoleEvidence.capture?.source_hash ?? null} />
+                                    <Metadata label="CompanyFacts source URI" value={preparation.companyFactsRoleEvidence.capture?.source_uri ?? null} />
+                                    <Metadata label="SEC source terms" value={preparation.companyFactsRoleEvidence.capture?.terms_reference ?? null} />
+                                    <Metadata label="Role map" value={`${preparation.companyFactsRoleEvidence.role_map_version} · ${preparation.companyFactsRoleEvidence.role_map_digest}`} />
+                                    <Metadata label="Source capture time" value={preparation.companyFactsRoleEvidence.capture?.captured_at ?? null} />
+                                    <Metadata label="Valuation cutoff" value={preparation.companyFactsRoleEvidence.valuation_timestamp} />
+                                </dl>
+                                <div className="space-y-2">
+                                    <h4 className="text-xs font-semibold">Required role results</h4>
+                                    <dl className="grid gap-2 @min-[36rem]:grid-cols-2">
+                                        {preparation.companyFactsRoleEvidence.roles.map((item) => (
+                                            <div key={item.role} className="rounded border p-2">
+                                                <dt className="text-xs font-medium">{item.role} · {item.status}</dt>
+                                                <dd className="mt-1 text-xs text-muted-foreground">{item.issue_codes.join(', ') || 'No role issues recorded'}</dd>
+                                            </div>
+                                        ))}
+                                    </dl>
+                                </div>
+                                <div className="space-y-2">
+                                    <h4 className="text-xs font-semibold">Original filing witnesses</h4>
+                                    {preparation.companyFactsRoleEvidence.filing_witnesses.map((item) => (
+                                        <div key={`${item.accession_number}:${item.source_hash}`} className="space-y-1 rounded border p-2 text-xs text-muted-foreground">
+                                            <p className="break-all">{item.form} · {item.accession_number} · filed {item.filing_date}</p>
+                                            <p className="break-all">{item.source_uri}</p>
+                                            <p className="break-all">Filing SHA-256 · {item.source_hash}</p>
+                                            <p>Available {item.available_at} · accepted {item.filed_at}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="space-y-2">
+                                    <h4 className="text-xs font-semibold">Source observations</h4>
+                                    {preparation.companyFactsRoleEvidence.observations.length > 0 ? (
+                                        <dl className="divide-y">
+                                            {preparation.companyFactsRoleEvidence.observations.map((item) => (
+                                                <div key={item.observation_id} className="grid gap-2 py-2 @min-[36rem]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+                                                    <dt className="break-words text-xs font-medium">{item.role} · {item.observation_status}</dt>
+                                                    <dd className="space-y-1 text-xs text-muted-foreground">
+                                                        <p>{item.value ?? 'Nil value'} {item.unit} · {item.period_start ?? 'Instant'} → {item.period_end}</p>
+                                                        <p className="break-all">{item.label ?? item.concept} · {item.concept}</p>
+                                                        <p>{item.accession_number} · filed {item.filing_date}</p>
+                                                        <p>Mapping identity · {item.mapping_identity} · occurrence {item.source_occurrence_index}</p>
+                                                        <p className="break-all">CompanyFacts SHA-256 · {item.content_hash}</p>
+                                                        <p>Available {item.available_at} · captured {item.captured_at} · cutoff {item.cutoff_at}</p>
+                                                        <p>Context and dimensions · {item.context_status} · {item.dimensions_status}</p>
+                                                        {item.issue_codes.length > 0 && <p>{item.issue_codes.join(', ')}</p>}
+                                                    </dd>
+                                                </div>
+                                            ))}
+                                        </dl>
+                                    ) : (
+                                        <p className="text-xs text-muted-foreground">No CompanyFacts observations were admitted to the candidate artifact.</p>
+                                    )}
+                                </div>
+                                <p className="text-xs text-muted-foreground">{preparation.companyFactsRoleEvidence.issue_codes.join(', ') || 'No artifact issue codes recorded'}</p>
+                            </div>
+                        )}
+                    </div>
                 )}
                 {report.kind === 'facts-only' && (
                     <dl className="grid gap-3 border-t pt-3 @min-[36rem]:grid-cols-2">

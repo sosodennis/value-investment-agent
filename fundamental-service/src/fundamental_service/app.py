@@ -44,6 +44,7 @@ from .application import (
 from .application.service import normalize_uncertainty_payload
 from .original_preparation import OriginalPreparation
 from .retained_annual_mapping import retained_annual_mapping_policy
+from .companyfacts_observations import CompanyFactsRoleEvidenceRequestV1
 from .parser_action_contracts import ParserBuildIdentityV1
 from .statement_contracts import (
     AnnualStatementsReadRequestV1,
@@ -158,6 +159,7 @@ from .uncertainty import UncertaintyReportV1
 from .valuation_preparation import (
     AutomaticValuationPreparationV1,
     ManualValuationOverrideRequestV1,
+    bind_companyfacts_role_evidence,
 )
 from .forward_evidence import (
     ForwardEvidenceReviewRequestV1,
@@ -1074,13 +1076,46 @@ def create_app(
         },
     )
     async def prepare_valuation(request: Request) -> JSONResponse:
-        value = decode_input(request, ValuationEvidenceReadRequestV1)
+        value = decode_input(request, CompanyFactsRoleEvidenceRequestV1)
+        preparation_request = ValuationEvidenceReadRequestV1.model_validate(
+            value.model_dump(exclude={"include_companyfacts_candidates"})
+        )
         result = await run_valuation_operation(
             request,
             application.prepare_valuation,
-            value,
+            preparation_request,
             deadline_at=request.state.deadline,
         )
+        if value.include_companyfacts_candidates:
+            use_case = app.state.sec_acquisition
+            if not isinstance(use_case, SecAcquisitionUseCase):
+                raise ServiceError(
+                    "COMPANYFACTS_ROLE_EVIDENCE_UNAVAILABLE",
+                    "SEC CompanyFacts capture is not configured for this deployment",
+                    status_code=503,
+                    retryable=True,
+                )
+            context = request.state.context
+            organization_id = context.principal.organization_id
+            if not sec_acquisition_limiter.allow(organization_id or "unscoped"):
+                raise ServiceError(
+                    "COMPANYFACTS_ROLE_EVIDENCE_RATE_LIMITED",
+                    "organization CompanyFacts evidence quota is exhausted",
+                    status_code=429,
+                    retryable=True,
+                    retry_after_ms=60_000,
+                )
+            evidence = await run_in_threadpool(
+                use_case.capture_companyfacts_role_evidence,
+                snapshot=application.snapshot(value.snapshot_id),
+                data_release_manifest_digest=value.data_release_manifest_digest,
+                model_id=value.model_id,
+                caller_principal=context.principal.subject_id,
+                organization_id=organization_id,
+                correlation_id=context.correlation_id,
+                deadline_at=request.state.deadline,
+            )
+            result = bind_companyfacts_role_evidence(result, evidence)
         return success_response(request, result)
 
     @app.post(
@@ -1558,7 +1593,7 @@ def create_app(
             ),
             (
                 "FundamentalValuationPreparationRequestEnvelopeV1",
-                TypedFundamentalRequestEnvelopeV1[ValuationEvidenceReadRequestV1],
+                TypedFundamentalRequestEnvelopeV1[CompanyFactsRoleEvidenceRequestV1],
             ),
             (
                 "FundamentalManualValuationOverrideRequestEnvelopeV1",
