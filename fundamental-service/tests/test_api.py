@@ -2188,6 +2188,16 @@ def test_valuation_evidence_read_uses_profile_roles_and_abstains_on_missing_fact
     assert preparation_result["quality_status"] == "abstain"
     assert preparation_result["input"] is None
     assert len(preparation_result["preparation_digest"]) == 64
+    bridge = preparation_result["capital_bridge_evidence"]
+    assert bridge["status"] == "missing"
+    assert bridge["supporting_status"] == "missing"
+    assert "equity_award_inventory" in bridge["supporting_roles"]
+    assert "equity_award_inventory" not in bridge["required_roles"]
+    assert bridge["valuation_eligibility"] == "not_evaluated"
+    assert "cash_and_equivalents" in bridge["missing_evidence"]
+    assert {row["role"] for row in bridge["roles"]} == (
+        set(bridge["required_roles"]) | set(bridge["supporting_roles"])
+    )
     operation = app.openapi()["paths"]["/v1/valuation/prepare"]["post"]
     assert operation["requestBody"]["content"]["application/json"]["schema"][
         "$ref"

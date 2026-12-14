@@ -29,6 +29,7 @@ from .valuation_preparation import (
     ManualProvenanceV1,
     ManualValuationOverrideRequestV1,
     apply_conditional_terminal_growth_revision,
+    rebind_capital_bridge_evidence,
 )
 
 REVISION_PREFIX = "conditional-revision-v1-"
@@ -294,6 +295,9 @@ def bind_revision(
     ).with_digest()
     payload = revised.model_dump(exclude={"preparation_digest"})
     payload["input"] = value
+    payload["capital_bridge_evidence"] = rebind_capital_bridge_evidence(
+        revised.capital_bridge_evidence, value
+    )
     return AutomaticValuationPreparationV1.model_validate(
         {
             **payload,

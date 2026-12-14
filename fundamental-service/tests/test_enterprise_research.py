@@ -132,8 +132,9 @@ def test_shared_enterprise_stage_matches_full_calculator_nodes(model):
         wacc=assumptions.wacc,
         terminal_growth=assumptions.terminal_growth,
         historical_fact_ids=tuple(full_input.historical_facts),
+        base_revenue_inputs=("assumptions.forecast.base_revenue",),
     )
-    assert full.nodes[:-2] == shared
+    assert full.nodes[:-3] == shared
     research = research_enterprise_value(
         request(
             facts=(*operating_facts(), *extra),

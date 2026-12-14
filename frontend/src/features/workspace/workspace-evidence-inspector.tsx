@@ -31,8 +31,24 @@ export interface EvidenceSelection {
     displayValue?: string;
     dataQuality?: string;
     assumptionMethod?: string;
+    assumptionId?: string;
+    transformId?: string;
+    policyVersion?: string;
+    calculationVersion?: string;
+    policyId?: string;
+    policyDigest?: string;
+    sourceSelectionPolicy?: string;
+    sourceSelectionPolicyVersion?: string;
+    dataReleaseManifestDigest?: string;
     sourceUrl?: string;
     source?: string;
+    sourceId?: string;
+    sourceKind?: string;
+    sourceVersion?: string;
+    sourceVersions?: string[];
+    sourceIds?: string[];
+    sourceHashes?: string[];
+    termsReference?: string;
     citation?: string;
     licenseReference?: string;
     author?: string;
@@ -56,12 +72,28 @@ export interface EvidenceSelection {
     accessionNumber?: string;
     capturedAt?: string;
     availableAt?: string;
+    asOf?: string;
+    availabilityCutoff?: string;
     filedAt?: string;
     parserVersion?: string;
     taxonomyVersion?: string;
     taxonomyManifestDigest?: string;
     mappingVersion?: string;
     sourceHash?: string;
+    candidateStatus?: string;
+    rejectionReason?: string;
+    mappingDecisionId?: string;
+    mappingConfidence?: string;
+    selectionReason?: string;
+    pointInTimePolicy?: string;
+    issuerId?: string;
+    securityId?: string;
+    currency?: string;
+    valuationEligibility?: string;
+    bridgeEvidenceDigest?: string;
+    profileId?: string;
+    profileDigest?: string;
+    releaseDigest?: string;
     snapshotId?: string;
     snapshotManifestDigest?: string;
     unit?: string;
@@ -195,7 +227,13 @@ const EVIDENCE_FILTERS = [{ id: 'all', label: 'All' }, ...EVIDENCE_CATEGORIES] s
 function searchableEvidence(item: EvidenceSelection): string {
     return [item.title, item.value, item.displayValue, item.source, item.sourceUrl, item.citation,
         item.period, item.formula, item.rationale, item.factId, item.concept, item.accessionNumber,
-        item.unit, item.dataQuality, item.assumptionMethod, item.rowId, item.selectionKind,
+        item.unit, item.dataQuality, item.assumptionMethod, item.assumptionId, item.transformId,
+        item.sourceId, item.sourceKind, item.sourceVersion, item.candidateStatus, item.rejectionReason,
+        item.issuerId, item.securityId, item.currency, item.rowId, item.selectionKind,
+        item.bridgeEvidenceDigest, item.profileId, item.profileDigest, item.releaseDigest,
+        item.calculationVersion, item.policyId, item.policyDigest,
+        item.sourceSelectionPolicy, item.sourceSelectionPolicyVersion, item.dataReleaseManifestDigest,
+        ...(item.sourceIds ?? []), ...(item.sourceVersions ?? []), ...(item.sourceHashes ?? []),
         ...(item.inputs ?? []), ...(item.issueCodes ?? []), ...(item.dimensions ?? [])].filter(Boolean).join(' ').toLowerCase();
 }
 
@@ -295,8 +333,40 @@ function EvidenceDetail({ item, items, onSelect }: { item: EvidenceSelection; it
                     <EvidenceField label="Modified" value={item.modifiedAt} />
                     <EvidenceField label="Reason" value={item.rationale} />
                     <EvidenceField label="Period" value={item.period} />
+                    <EvidenceField label="Availability cutoff" value={item.availabilityCutoff} />
                     <EvidenceField label="Formula" value={item.formula} />
                     <EvidenceField label="Formula version" value={item.formulaVersion} />
+                    <EvidenceField label="Assumption identity" value={item.assumptionId} />
+                    <EvidenceField label="Transform identity" value={item.transformId} />
+                    <EvidenceField label="Policy version" value={item.policyVersion} />
+                    <EvidenceField label="Calculation version" value={item.calculationVersion} />
+                    <EvidenceField label="Policy identity" value={item.policyId} />
+                    <EvidenceField label="Policy digest" value={item.policyDigest} />
+                    <EvidenceField label="Source selection policy" value={item.sourceSelectionPolicy} />
+                    <EvidenceField label="Source selection policy version" value={item.sourceSelectionPolicyVersion} />
+                    <EvidenceField label="Data release manifest digest" value={item.dataReleaseManifestDigest} />
+                    <EvidenceField label="Source identity" value={item.sourceId} />
+                    <EvidenceField label="Source kind" value={item.sourceKind} />
+                    <EvidenceField label="Source version" value={item.sourceVersion} />
+                    <EvidenceField label="Source identities" value={item.sourceIds?.join(', ')} />
+                    <EvidenceField label="Source versions" value={item.sourceVersions?.join(', ')} />
+                    <EvidenceField label="Source hashes" value={item.sourceHashes?.join(', ')} />
+                    <EvidenceField label="Source terms" value={item.termsReference} />
+                    <EvidenceField label="Source as of" value={item.asOf} />
+                    <EvidenceField label="Candidate status" value={item.candidateStatus} />
+                    <EvidenceField label="Rejection reason" value={item.rejectionReason} />
+                    <EvidenceField label="Mapping decision" value={item.mappingDecisionId} />
+                    <EvidenceField label="Mapping confidence" value={item.mappingConfidence} />
+                    <EvidenceField label="Selection reason" value={item.selectionReason} />
+                    <EvidenceField label="Point-in-time policy" value={item.pointInTimePolicy} />
+                    <EvidenceField label="Issuer" value={item.issuerId} />
+                    <EvidenceField label="Security" value={item.securityId} />
+                    <EvidenceField label="Currency" value={item.currency} />
+                    <EvidenceField label="Valuation eligibility" value={item.valuationEligibility} />
+                    <EvidenceField label="Bridge evidence digest" value={item.bridgeEvidenceDigest} />
+                    <EvidenceField label="Requirements profile" value={item.profileId} />
+                    <EvidenceField label="Requirements profile digest" value={item.profileDigest} />
+                    <EvidenceField label="Data release digest" value={item.releaseDigest} />
                     <EvidenceField label="Health policy" value={item.healthPolicy} />
                     <EvidenceField label="Reported raw text" value={item.rawText} />
                     <EvidenceField label="Reported sign" value={item.sign} />
@@ -366,6 +436,7 @@ function EvidenceDetail({ item, items, onSelect }: { item: EvidenceSelection; it
                     <EvidenceField label="Taxonomy manifest" value={factMetadataValue(item, item.taxonomyManifestDigest)} />
                     <EvidenceField label="Mapping" value={factMetadataValue(item, item.mappingVersion)} />
                     <EvidenceField label="Source hash" value={factMetadataValue(item, item.sourceHash)} />
+                    <EvidenceField label="Availability cutoff" value={item.availabilityCutoff} />
                     <EvidenceField label="Snapshot" value={factMetadataValue(item, item.snapshotId)} />
                     <EvidenceField label="Snapshot manifest" value={factMetadataValue(item, item.snapshotManifestDigest)} />
                     </dl>

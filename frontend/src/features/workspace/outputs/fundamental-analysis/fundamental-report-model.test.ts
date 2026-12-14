@@ -1,13 +1,164 @@
 import { describe, expect, it } from 'vitest';
 import { parseFundamentalServiceArtifact } from '@/types/agents/fundamental-service-facts';
 import { buildFundamentalEvidenceInventory, fundamentalReportSourceKey, projectFundamentalReport } from './fundamental-report-model';
-import { baseDigest, baseHash, calculation, canonicalFact, conditionalQuantileBasis, factsOnlyReport, preparation, preparationOutcome, reference, rootDigest, rootHash, uncertaintyReport, valuationReport } from './fundamental-report.test-fixtures';
+import { baseDigest, baseHash, calculation, canonicalFact, capitalBridge, conditionalQuantileBasis, factsOnlyReport, preparation, preparationOutcome, reference, rootDigest, rootHash, snapshotDigest, sourceHash, timestamp, uncertaintyReport, valuationReport } from './fundamental-report.test-fixtures';
+import type { components } from '@/types/generated/api-contract';
 
 function project(artifact: unknown) {
     return projectFundamentalReport({ artifact: parseFundamentalServiceArtifact(artifact), reference, threadId: 'thread-1', ticker: 'EXAMPLE' });
 }
 
 describe('Fundamental report projection', () => {
+    it('projects each capital role to its retained source and shows complete totals only for an eligible bound result', () => {
+        const report = project(valuationReport());
+        if (report.kind !== 'valuation') throw new Error('Expected valuation.');
+        const bridge = report.preparationSummary?.capitalBridge;
+        expect(bridge).toMatchObject({ status: 'complete', valuationEligibility: 'eligible', boundToCalculation: true, displayEquity: true, displayPerShare: true, displayAsComplete: true });
+        expect(bridge?.rows[0]?.evidence).toMatchObject({
+            title: 'Capital bridge · cash_and_equivalents', value: '100', unit: 'USD', currency: 'USD',
+            assumptionId: 'assumptions.capital_bridge.cash', transformId: 'cash-selection-v1',
+            bridgeEvidenceDigest: rootDigest, inputDigest: baseDigest,
+        });
+        expect(bridge?.rows[0]?.witnesses[0]).toMatchObject({
+            sourceId: 'accession-1', accessionNumber: 'accession-1', sourceHash: 'f'.repeat(64),
+            period: 'Instant · 2026-11-23', unit: 'USD', availableAt: '2026-11-23T00:00:00Z',
+            availabilityCutoff: '2026-11-23T00:00:00Z', mappingDecisionId: 'map-1', sourceVersion: 'sec-resource-v1',
+        });
+        expect(buildFundamentalEvidenceInventory(report).items.map((item) => item.id)).toContain(bridge?.rows[0]?.witnesses[0]?.id);
+        expect(report.base.perShare?.raw).toBe('25.1234567890123456789');
+    });
+    it.each(['not_evaluated', 'not_eligible'] as const)('withholds equity and per-share outputs when Service eligibility is %s', (eligibility) => {
+        const automatic = preparation({ capital_bridge_evidence: capitalBridge({ valuation_eligibility: eligibility }) });
+        const report = project(valuationReport({ automatic_preparation: automatic }));
+        if (report.kind !== 'valuation') throw new Error('Expected valuation.');
+        expect(report.preparationSummary?.capitalBridge).toMatchObject({
+            status: 'complete', valuationEligibility: eligibility, boundToCalculation: true, displayEquity: false, displayPerShare: false, displayAsComplete: false,
+        });
+        expect(report.base.equity).toBeNull();
+        expect(report.base.perShare).toBeNull();
+        expect(report.base.nodes.find((node) => node.id === 'enterprise_value')?.value?.raw).toBe('3000000000');
+        expect(report.base.nodes.find((node) => node.id === 'equity_value')?.value).toBeNull();
+        expect(report.base.nodes.find((node) => node.id === 'per_share_value')?.evidence.displayValue).toBe('Withheld until eligible capital evidence is bound to this calculation');
+    });
+    it('keeps long-tail role gaps in supporting evidence without expanding required bridge roles', () => {
+        const supportingRole: components['schemas']['FundamentalCapitalBridgeRoleV1'] = {
+            role: 'other_share_classes', calculation_path: 'assumptions.capital_bridge.diluted_shares', movement: 'denominator', status: 'missing',
+            fact_candidates: [], assumption: null, issue_codes: ['OTHER_SHARE_CLASS_EVIDENCE_MISSING'],
+        };
+        const bridge = capitalBridge({
+            status: 'complete', valuation_eligibility: 'eligible',
+            required_roles: ['cash_and_equivalents'], supporting_roles: ['other_share_classes'],
+            roles: [...capitalBridge().roles, supportingRole], supporting_status: 'missing',
+            supporting_issue_codes: ['OTHER_SHARE_CLASS_EVIDENCE_MISSING'], supporting_missing_evidence: ['other_share_classes'],
+        });
+        const report = project(valuationReport({ automatic_preparation: preparation({ capital_bridge_evidence: bridge }) }));
+        if (report.kind !== 'valuation') throw new Error('Expected valuation.');
+        expect(report.preparationSummary?.capitalBridge).toMatchObject({
+            status: 'complete', supportingStatus: 'missing',
+            supportingMissingEvidence: ['other_share_classes'], displayAsComplete: false,
+        });
+        expect(report.preparationSummary?.capitalBridge?.rows.find((row) => row.role === 'other_share_classes')?.requiredForOutput).toBe(false);
+        expect(report.base.equity).toBeNull();
+        expect(report.base.perShare).toBeNull();
+    });
+    it('links the enterprise base-revenue node through its assumption to the exact source fact', () => {
+        const automatic = preparation({
+            assumptions_evidence: [
+                ...preparation().assumptions_evidence,
+                {
+                    path: 'assumptions.forecast.base_revenue', value: '1000000.00000000000001',
+                    method: 'derived', formula: 'latest annual revenue fact', fact_ids: ['revenue-1'],
+                    source_refs: [sourceHash], policy_version: 'policy-v1', as_of: timestamp, editable: false,
+                },
+            ],
+        });
+        const result = calculation({
+            nodes: [
+                { node_id: 'base_revenue', value: '1000000.00000000000001', unit: 'USD', formula: 'historical revenue fact', inputs: ['assumptions.forecast.base_revenue'], trace: { source_refs: [], source_ids: [], source_uris: [], source_versions: [], terms_references: [], inputs: ['assumptions.forecast.base_revenue'] } },
+                ...calculation().nodes,
+            ],
+        });
+        const report = project(valuationReport({ automatic_preparation: automatic, service_result: result }));
+        if (report.kind !== 'valuation') throw new Error('Expected valuation.');
+        const baseRevenue = report.base.nodes.find((node) => node.id === 'base_revenue');
+        const assumption = report.preparationSummary?.assumptions.find((item) => item.path === 'assumptions.forecast.base_revenue');
+        expect(baseRevenue?.evidence.evidenceLinks?.map((link) => link.label)).toEqual(['assumptions.forecast.base_revenue']);
+        expect(assumption?.evidence.evidenceLinks?.map((link) => link.label)).toEqual(['revenue-1']);
+        expect(buildFundamentalEvidenceInventory(report).items.map((item) => item.id)).toContain(assumption?.evidence.evidenceLinks?.[0]?.id);
+    });
+    it('keeps bridge values unavailable when the Service evidence belongs to another calculation input', () => {
+        const automatic = preparation({ capital_bridge_evidence: capitalBridge({ input_digest: rootDigest }) });
+        const report = project(valuationReport({ automatic_preparation: automatic }));
+        if (report.kind !== 'valuation') throw new Error('Expected valuation.');
+        expect(report.preparationSummary?.capitalBridge).toMatchObject({ boundToCalculation: false, displayEquity: false, displayPerShare: false });
+    });
+    it('withholds full output when the release identity is absent or share units disagree', () => {
+        const withoutRelease = valuationReport();
+        const bound = withoutRelease.facts;
+        const noReleaseFacts = { ...bound, data_release_manifest_digest: null };
+        const noRelease = project(valuationReport({
+            facts: noReleaseFacts,
+            hashes: { ...withoutRelease.hashes, data_release_manifest_digest: null },
+        }));
+        if (noRelease.kind !== 'valuation') throw new Error('Expected valuation.');
+        expect(noRelease.preparationSummary?.capitalBridge).toMatchObject({ boundToCalculation: false, displayAsComplete: false });
+
+        const mismatchedUnits = calculation();
+        mismatchedUnits.nodes = mismatchedUnits.nodes.map((node) => node.node_id === 'diluted_shares' ? { ...node, unit: 'USD' } : node);
+        const wrongUnit = project(valuationReport({ service_result: mismatchedUnits }));
+        if (wrongUnit.kind !== 'valuation') throw new Error('Expected valuation.');
+        expect(wrongUnit.preparationSummary?.capitalBridge).toMatchObject({ displayEquity: true, displayPerShare: false, displayAsComplete: false });
+        expect(wrongUnit.base.perShare).toBeNull();
+    });
+    it('links enterprise value through discount nodes to each WACC and terminal assumption', () => {
+        const automatic = preparation();
+        const baseAssumption = automatic.assumptions_evidence[0];
+        if (!baseAssumption) throw new Error('Expected assumption fixture.');
+        const paths = [
+            ['assumptions.wacc.risk_free_rate', '0.04'],
+            ['assumptions.wacc.beta', '1.1'],
+            ['assumptions.wacc.equity_risk_premium', '0.05'],
+            ['assumptions.wacc.pre_tax_cost_of_debt', '0.05'],
+            ['assumptions.wacc.tax_rate', '0.1'],
+            ['assumptions.wacc.equity_weight', '0.8'],
+            ['assumptions.wacc.debt_weight', '0.2'],
+            ['assumptions.terminal_growth', '0.02'],
+        ] as const;
+        automatic.assumptions_evidence.push(...paths.map(([path, value]) => ({ ...baseAssumption, path, value })));
+        const result = calculation();
+        const sourceNode = result.nodes[0]!;
+        const nodes = result.nodes.filter((node) => node.node_id !== 'enterprise_value');
+        result.nodes = [
+            ...nodes,
+            { ...sourceNode, node_id: 'cost_of_equity', value: '0.095', unit: 'rate', formula: 'risk_free_rate + beta * equity_risk_premium', inputs: ['assumptions.wacc.risk_free_rate', 'assumptions.wacc.beta', 'assumptions.wacc.equity_risk_premium'] },
+            { ...sourceNode, node_id: 'after_tax_debt', value: '0.045', unit: 'rate', formula: 'pre_tax_cost_of_debt * (1 - tax_rate)', inputs: ['assumptions.wacc.pre_tax_cost_of_debt', 'assumptions.wacc.tax_rate'] },
+            { ...sourceNode, node_id: 'wacc', value: '0.085', unit: 'rate', formula: 'equity_weight * cost_of_equity + debt_weight * after_tax_debt', inputs: ['cost_of_equity', 'after_tax_debt', 'assumptions.wacc.equity_weight', 'assumptions.wacc.debt_weight'] },
+            { ...sourceNode, node_id: 'fcff_1', value: '1000000000', unit: 'currency', formula: 'service FCFF', inputs: ['assumptions.forecast.operating_margin[0]'] },
+            { ...sourceNode, node_id: 'terminal_value', value: '2000000000', unit: 'currency', formula: 'last_fcff * (1 + terminal_growth) / (wacc - terminal_growth)', inputs: ['fcff_1', 'assumptions.terminal_growth', 'wacc'] },
+            { ...sourceNode, node_id: 'discounted_fcff_1', value: '1000000000', unit: 'currency', formula: 'fcff / (1 + wacc)^period', inputs: ['fcff_1', 'wacc'] },
+            { ...sourceNode, node_id: 'discounted_terminal_value', value: '2000000000', unit: 'currency', formula: 'terminal_value / (1 + wacc)^forecast_periods', inputs: ['terminal_value', 'wacc'] },
+            { ...sourceNode, node_id: 'enterprise_value', value: '3000000000', unit: 'currency', formula: 'sum(discounted_fcff) + discounted_terminal_value', inputs: ['discounted_fcff_1', 'discounted_terminal_value'] },
+        ];
+        const report = project(valuationReport({ automatic_preparation: automatic, service_result: result }));
+        if (report.kind !== 'valuation') throw new Error('Expected valuation.');
+        const inventory = buildFundamentalEvidenceInventory(report).items;
+        const byId = new Map(inventory.map((item) => [item.id, item]));
+        const enterprise = report.base.nodes.find((node) => node.id === 'enterprise_value');
+        expect(enterprise?.evidence.evidenceLinks?.map((link) => link.label)).toEqual(['discounted_fcff_1', 'discounted_terminal_value']);
+        const terminal = report.base.nodes.find((node) => node.id === 'terminal_value');
+        expect(terminal?.evidence.evidenceLinks?.map((link) => link.label)).toContain('assumptions.terminal_growth');
+        const cost = report.base.nodes.find((node) => node.id === 'cost_of_equity');
+        const sourceLinks = cost?.evidence.evidenceLinks ?? [];
+        expect(sourceLinks.map((link) => link.label)).toEqual(paths.slice(0, 3).map(([path]) => path));
+        expect(sourceLinks.every((link) => byId.has(link.id))).toBe(true);
+        const dilutedShares = report.base.nodes.find((node) => node.id === 'diluted_shares');
+        expect(dilutedShares?.evidence.sourceIds).not.toContain('revenue-1');
+        expect(dilutedShares?.evidence.sourceHashes).not.toContain(sourceHash);
+        expect(enterprise?.evidence).toMatchObject({
+            policyId: 'policy-1', policyDigest: snapshotDigest, dataReleaseManifestDigest: sourceHash,
+            sourceSelectionPolicy: 'pit-v1', availabilityCutoff: timestamp,
+        });
+    });
     it('retains typed missing values and the metadata needed to assess historical comparability', () => {
         const source = factsOnlyReport();
         source.facts.facts = [canonicalFact({ value: { status: 'not_applicable', reason: 'No inventory for this issuer.' }, filing_version: 'original', accession_number: 'accession-1' })];
@@ -43,8 +194,8 @@ describe('Fundamental report projection', () => {
         expect(report.facts.every((fact) => fact.evidence.category === 'fact')).toBe(true);
         expect(report.preparationSummary?.assumptions[0]?.evidence.category).toBe('assumption');
         expect(report.uncertainty.scenarios[0]?.nodes.every((node) => node.evidence.category === 'scenario')).toBe(true);
-        expect(report.uncertainty.scenarios[0]?.perShare?.evidence.category).toBe('scenario');
-        expect(report.uncertainty.scenarios[0]?.perShare?.evidence).toMatchObject({ title: 'Service scenario 1 per share', inputDigest: rootDigest, resultHash: rootHash });
+        expect(report.uncertainty.scenarios[0]?.perShare).toBeNull();
+        expect(report.uncertainty.scenarios[0]?.nodes.find((node) => node.id === 'per_share_value')?.evidence.displayValue).toBe('Withheld until eligible capital evidence is bound to this calculation');
         expect(report.base.perShare?.evidence.id).not.toBe(report.uncertainty.scenarios[0]?.perShare?.evidence.id);
         expect(report.preparationSummary?.assumptions[0]?.originalPreparationDigest).toBe(baseDigest);
     });
@@ -122,9 +273,9 @@ describe('Fundamental report projection', () => {
         expect(new Set(inventory.items.map((item) => item.id)).size).toBe(inventory.items.length);
         expect(inventory.items.filter((item) => item.title.startsWith('Assumption'))).toHaveLength(2);
         expect(inventory.items.find((item) => item.author === 'user-1')).toMatchObject({ source: 'https://source.example/outlook', sourceHash: rootHash, citation: 'The exact retained passage used for this revision.', licenseReference: 'issuer-terms-v1', rationale: 'Updated expectation.' });
-        expect(inventory.items.filter((item) => item.title.startsWith('Calculation'))).toHaveLength(3);
-        expect(inventory.items.find((item) => item.title.startsWith('Calculation'))).toMatchObject({
-            inputs: ['enterprise_value', 'cash', 'debt'], source: 'revenue-1', inputDigest: baseDigest, resultHash: baseHash,
+        expect(inventory.items.filter((item) => item.title.startsWith('Calculation'))).toHaveLength(12);
+        expect(inventory.items.find((item) => item.title === 'Calculation · equity_value')).toMatchObject({
+            inputs: ['enterprise_value', 'assumptions.capital_bridge.cash', 'assumptions.capital_bridge.non_operating_assets', 'assumptions.capital_bridge.debt', 'assumptions.capital_bridge.lease_liabilities', 'assumptions.capital_bridge.preferred_stock', 'assumptions.capital_bridge.non_controlling_interest'], source: '', inputDigest: baseDigest, resultHash: baseHash,
         });
         expect(inventory.items.find((item) => item.title === 'Model quantile · p50')).toMatchObject({ value: '26.1234567890123456789', inputDigest: rootDigest, resultHash: rootHash });
         expect(inventory.items.every((item) => item.threadId === 'thread-1' && item.runId === 'run-1' && item.artifactId === 'report-1')).toBe(true);

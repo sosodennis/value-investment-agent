@@ -1621,6 +1621,72 @@ zero assumptions in engineering fixtures do not approve an actual issuer's
 classification or absence. #381 and #361 require real-source completion and
 independent review before closure.
 
+### 25.11 EV-to-equity report evidence v1
+
+`fundamental.equity-bridge.v1` is a report projection of the selected
+`fcff_dcf` or `transition_fcff_dcf` calculation. It does not own or repeat
+financial formulas. The Fundamental Service remains the owner of enterprise
+value, capital assumptions, equity value, diluted shares, and per-share value.
+The caller and frontend format the Service output and preserve its status.
+
+The bridge evidence records the exact issuer and security, model and model
+version, valuation timestamp, source snapshot and release, and the requirements
+profile ID and digest used by automatic preparation. Its required source roles
+come from that profile. A second handwritten list of required capital roles is
+not permitted. Each source row retains the canonical fact ID, source URI and
+content hash, accession when the source has one, concept and mapping identity,
+period and dimensions, unit, currency and scale, availability and capture times,
+parser and taxonomy versions, and the point-in-time selection rule. Derived
+rows retain the assumption path, expression, policy version, input fact IDs,
+and quote identity where applicable. Unknown or rejected candidates retain
+their reason and available source references. A missing value never becomes
+zero.
+
+The bridge role evidence is returned with the existing automatic preparation
+projection. Its content digest is included in the prepared input's existing
+trace references before `input_digest` is calculated. A `CalculationArtifactV1`
+therefore binds the bridge evidence through its `input_digest` and result hash.
+The calculation nodes list every capital assumption used by the equity node,
+and the diluted-share assumption used by the per-share node. These links expose
+the existing calculation dependencies without adding a second calculation.
+The base-revenue node points to `assumptions.forecast.base_revenue`, whose
+preparation evidence retains the selected source fact identity and hash.
+
+Capital-role completeness and valuation eligibility are separate results. The
+bridge uses `complete`, `partial`, `missing`, `conflict`, `unsupported`, and
+`refused` states. It also carries an explicit valuation-eligibility state. A
+complete source-role profile does not set valuation eligibility by itself. The
+report may show a complete waterfall only when the bridge evidence is complete,
+the formal eligibility result is `eligible`, and all calculation identity
+bindings match. Otherwise it shows known rows and the refusal or limitation.
+It withholds the full waterfall and the per-share summary. Statement quality
+or completeness, equal amounts, and engineering fixtures do not grant
+valuation eligibility.
+
+The current calculation artifact does not expose a digest-bound valuation
+eligibility report. Until the eligibility owner supplies that result, the
+bridge reports `not_evaluated` and the report stays partial or refused. A
+positive product case requires an installed Service result for one issuer,
+security, model, snapshot, period and cutoff, with every profile role and an
+eligible decision bound to the same input digest. The #625 Tesla FY2023
+statement publication remains an ineligible control because its publication is
+inactive and valuation eligibility is `not_evaluated`.
+
+The diluted-share row may use only the exact admitted `EquityAwardInventoryV1`,
+treasury-stock policy and point-in-time quote already accepted by the Service.
+It does not claim support for all award forms, complex conversions, or every
+share class. A supported inventory does not imply complete capital-claims
+coverage beyond that inventory. Operating and finance lease roles remain
+separate. The report identifies the Service's treatment for each role and does
+not relabel operating leases as finance leases.
+
+Independent Decimal checks compare the reported EV, every signed bridge input,
+the Service equity value, diluted-share count, and per-share value. They check
+source identities and units as well as arithmetic. Missing, conflicting,
+overlapping, unsupported, mismatched-share, and ineligible inputs remain
+negative controls. A completed calculation artifact with no matching bridge
+evidence is not displayed as a verified per-share valuation.
+
 ## 26. Isolated service architecture decision
 
 ### 26.1 Decision

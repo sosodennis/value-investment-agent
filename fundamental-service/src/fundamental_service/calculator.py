@@ -59,7 +59,13 @@ def _artifact_digests(
 
 
 def _node(
-    node_id: str, formula: str, value: Decimal, unit: str, inputs: tuple[str, ...]
+    node_id: str,
+    formula: str,
+    value: Decimal,
+    unit: str,
+    inputs: tuple[str, ...],
+    *,
+    source_refs: tuple[str, ...] = (),
 ) -> CalculationNodeV1:
     return CalculationNodeV1(
         node_id=node_id,
@@ -67,7 +73,7 @@ def _node(
         inputs=inputs,
         value=value,
         unit=unit,
-        trace=TraceV1(expression=formula, inputs=inputs),
+        trace=TraceV1(expression=formula, inputs=inputs, source_refs=source_refs),
     )
 
 
@@ -150,6 +156,7 @@ def calculate(
                 wacc=wacc,
                 terminal_growth=growth,
                 historical_fact_ids=tuple(request.historical_facts),
+                base_revenue_inputs=("assumptions.forecast.base_revenue",),
             )
         )
     except OperatingProjectionError as error:
@@ -166,21 +173,51 @@ def calculate(
         - bridge.non_controlling_interest
     )
     per_share = equity / bridge.diluted_shares
+    bridge_refs = tuple(
+        ref
+        for ref in (
+            request.assumptions.trace.source_refs if request.assumptions.trace else ()
+        )
+        if ref.startswith("equity-bridge.v1:")
+    )
+    if len(bridge_refs) > 1:
+        raise CalculationRefusal(
+            "CAPITAL_BRIDGE_EVIDENCE_AMBIGUOUS",
+            "calculation input has multiple capital bridge evidence digests",
+        )
     nodes.extend(
         (
+            _node(
+                "diluted_shares",
+                "as-of diluted shares from capital bridge assumptions",
+                bridge.diluted_shares,
+                "shares",
+                ("assumptions.capital_bridge.diluted_shares",),
+                source_refs=bridge_refs,
+            ),
             _node(
                 "equity_value",
                 "enterprise_value + cash + non_operating_assets - debt - preferred - leases - NCI",
                 equity,
                 "currency",
-                ("enterprise_value",),
+                (
+                    "enterprise_value",
+                    "assumptions.capital_bridge.cash",
+                    "assumptions.capital_bridge.non_operating_assets",
+                    "assumptions.capital_bridge.debt",
+                    "assumptions.capital_bridge.lease_liabilities",
+                    "assumptions.capital_bridge.preferred_stock",
+                    "assumptions.capital_bridge.non_controlling_interest",
+                ),
+                source_refs=bridge_refs,
             ),
             _node(
                 "per_share_value",
                 "equity_value / diluted_shares",
                 per_share,
                 "currency/share",
-                ("equity_value",),
+                ("equity_value", "diluted_shares"),
+                source_refs=bridge_refs,
             ),
         )
     )

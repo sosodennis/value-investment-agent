@@ -41,7 +41,10 @@ from .conditional_reinvestment_contracts import (
 )
 from .capital_bridge_policy import (
     CapitalBridgePolicyError,
+    capital_role_overlap_pairs,
+    require_capital_fact_units,
     require_disjoint_non_operating_assets,
+    require_disjoint_capital_roles,
 )
 from .contracts import (
     AssumptionsV1,
@@ -70,11 +73,23 @@ from .equity_award_evidence import (
 )
 from .forecast_timeline import ForecastTimelineError, build_forecast_timeline
 from .equity_dilution import (
+    AWARD_FACT_FIELDS,
     DilutionError,
     CommonShareQuoteV1,
     require_eligible_common_share_quote,
     TreasuryStockResultV1,
     compute_treasury_stock_dilution,
+)
+from .equity_bridge import (
+    BridgeEvidenceStatus,
+    BridgeAssumptionV1,
+    BridgeDimensionV1,
+    BridgeMovement,
+    BridgeSourceWitnessV1,
+    CapitalBridgeEvidenceV1,
+    CapitalBridgeRoleV1,
+    FCFF_EQUITY_BRIDGE_REQUIRED_ROLES,
+    bridge_status_for_roles,
 )
 from .operating_scenario_policy import (
     BASELINE_SCENARIO_POLICY,
@@ -327,6 +342,7 @@ class AutomaticValuationPreparationV1(StrictModel):
     missing_evidence: tuple[str, ...] = ()
     historical_metrics: HistoricalMetricsV1
     assumptions_evidence: tuple[AssumptionEvidenceV1, ...] = ()
+    capital_bridge_evidence: CapitalBridgeEvidenceV1 | None = None
     input: ValuationInputV1 | None = None
     equity_dilution: TreasuryStockResultV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -354,6 +370,27 @@ class AutomaticValuationPreparationV1(StrictModel):
     def status_matches_input(self) -> AutomaticValuationPreparationV1:
         if (self.status == "prepared") != (self.input is not None):
             raise ValueError("prepared status must match the presence of input")
+        bridge = self.capital_bridge_evidence
+        if bridge is not None and self.input is not None:
+            trace = self.input.assumptions.trace
+            if (
+                trace is None
+                or self.input.input_digest is None
+                or not bridge.is_bound_to_input(
+                    self.input.input_digest, trace.source_refs
+                )
+            ):
+                raise ValueError(
+                    "capital bridge evidence must bind to the prepared input digest"
+                )
+        if (
+            bridge is not None
+            and self.input is None
+            and bridge.input_digest is not None
+        ):
+            raise ValueError(
+                "blocked preparation cannot bind bridge evidence to an input"
+            )
         if (
             self.quality_status is QualityStatus.VERIFIED
             and "HISTORY_THRESHOLD_UNVALIDATED" in self.issue_codes
@@ -764,6 +801,700 @@ def _latest_fact(
     return min(latest, key=lambda fact: fact.fact_id)
 
 
+_BRIDGE_MOVEMENT_BY_ROLE: dict[str, BridgeMovement] = {
+    "cash_and_equivalents": "add",
+    "non_operating_assets": "add",
+    "current_interest_bearing_debt": "subtract",
+    "long_term_interest_bearing_debt": "subtract",
+    "convertible_instruments": "subtract",
+    "current_operating_lease_liabilities": "memo",
+    "long_term_operating_lease_liabilities": "memo",
+    "current_finance_lease_liabilities": "subtract",
+    "long_term_finance_lease_liabilities": "subtract",
+    "preferred_claims": "subtract",
+    "noncontrolling_interests": "subtract",
+    "common_shares_outstanding": "denominator",
+    "other_share_classes": "denominator",
+    "equity_award_quantity": "memo",
+    "equity_award_unrecognized_compensation": "memo",
+    "equity_award_exercise_price": "memo",
+    "equity_award_inventory": "memo",
+    "valuation_date_common_share_quote": "memo",
+}
+
+_BRIDGE_CALCULATION_PATH_BY_ROLE = {
+    "cash_and_equivalents": "assumptions.capital_bridge.cash",
+    "non_operating_assets": "assumptions.capital_bridge.non_operating_assets",
+    "current_interest_bearing_debt": "assumptions.capital_bridge.debt",
+    "long_term_interest_bearing_debt": "assumptions.capital_bridge.debt",
+    "convertible_instruments": "assumptions.capital_bridge.debt",
+    "current_finance_lease_liabilities": "assumptions.capital_bridge.lease_liabilities",
+    "long_term_finance_lease_liabilities": "assumptions.capital_bridge.lease_liabilities",
+    "preferred_claims": "assumptions.capital_bridge.preferred_stock",
+    "noncontrolling_interests": "assumptions.capital_bridge.non_controlling_interest",
+    "common_shares_outstanding": "assumptions.capital_bridge.diluted_shares",
+    "other_share_classes": "assumptions.capital_bridge.diluted_shares",
+    "equity_award_quantity": "assumptions.capital_bridge.diluted_shares",
+    "equity_award_unrecognized_compensation": "assumptions.capital_bridge.diluted_shares",
+    "equity_award_exercise_price": "assumptions.capital_bridge.diluted_shares",
+    "equity_award_inventory": "assumptions.capital_bridge.diluted_shares",
+    "valuation_date_common_share_quote": "assumptions.capital_bridge.diluted_shares",
+}
+
+
+def _bridge_fact_witness(
+    fact: CanonicalFactV1,
+    *,
+    candidate_status: Literal["selected", "rejected", "conflicting"],
+    rejection_reason: str | None = None,
+) -> BridgeSourceWitnessV1:
+    return BridgeSourceWitnessV1(
+        source_kind="filing",
+        source_id=fact.accession_number or fact.source.source_url,
+        source_uri=fact.source.source_url,
+        content_hash=fact.source.content_hash,
+        fact_id=fact.fact_id,
+        accession_number=fact.accession_number or fact.source.accession_number,
+        concept=fact.concept,
+        normalized_field=fact.normalized_field,
+        mapping_decision_id=fact.mapping_decision_id,
+        mapping_confidence=fact.mapping_confidence,
+        selection_reason=fact.selection_reason,
+        point_in_time_policy=fact.point_in_time_policy,
+        issuer_id=fact.issuer_id,
+        security_id=fact.security_id,
+        period_type=fact.context.period_type.value,
+        period_start=fact.period_start,
+        period_end=fact.period_end,
+        instant=fact.instant,
+        unit=fact.unit,
+        currency=fact.currency,
+        scale=fact.scale,
+        dimensions=tuple(
+            BridgeDimensionV1(
+                name=(
+                    dimension["name"] if isinstance(dimension, dict) else dimension.name
+                ),
+                member=(
+                    dimension["member"]
+                    if isinstance(dimension, dict)
+                    else dimension.member
+                ),
+            )
+            for dimension in fact.context.dimensions
+        ),
+        available_at=fact.available_at,
+        captured_at=fact.captured_at,
+        filed_at=fact.filed_at or fact.source.filed_at,
+        parser_version=fact.source.parser_version,
+        taxonomy_version=fact.taxonomy_version,
+        value=fact.value if isinstance(fact.value, Decimal) else None,
+        candidate_status=candidate_status,
+        rejection_reason=rejection_reason,
+    )
+
+
+def _bridge_source_rejection(
+    fact: CanonicalFactV1, *, snapshot: SourceSnapshotV1
+) -> str:
+    if fact.issuer_id != snapshot.identity.issuer_id:
+        return "FACT_ISSUER_MISMATCH"
+    if fact.security_id not in {None, snapshot.identity.security_id}:
+        return "FACT_SECURITY_MISMATCH"
+    if fact.source.content_hash not in {
+        source.content_hash for source in snapshot.source_records
+    }:
+        return "FACT_SOURCE_NOT_IN_SNAPSHOT"
+    if fact.available_at > snapshot.valuation_timestamp:
+        return "FACT_AFTER_AVAILABILITY_CUTOFF"
+    if fact.quality is not QualityStatus.VERIFIED:
+        return "FACT_QUALITY_NOT_VERIFIED"
+    if not isinstance(fact.value, Decimal):
+        return "FACT_VALUE_NOT_NUMERIC"
+    return "FACT_NOT_SELECTED_BY_REQUIREMENTS_PROFILE"
+
+
+def _bridge_assumption(
+    path: str | None,
+    evidence: tuple[AssumptionEvidenceV1, ...],
+    *,
+    role: str,
+    fact_ids: tuple[str, ...],
+    source_refs: tuple[str, ...],
+    as_of: datetime,
+) -> BridgeAssumptionV1 | None:
+    if role in {
+        "current_operating_lease_liabilities",
+        "long_term_operating_lease_liabilities",
+    }:
+        related = tuple(
+            sorted(
+                {
+                    fact_id
+                    for item in evidence
+                    if item.path == "assumptions.capital_bridge.lease_liabilities"
+                    for fact_id in item.fact_ids
+                }
+            )
+        )
+        return BridgeAssumptionV1(
+            assumption_path="policy.lease-treatment-v1",
+            method="approved_policy",
+            transform_id="lease-treatment-v1",
+            expression=(
+                "operating lease expense remains in operating cash flow; do not "
+                "deduct operating lease liabilities again as debt"
+            ),
+            fact_ids=tuple(sorted(set((*fact_ids, *related)))),
+            source_refs=tuple(sorted(set(source_refs))),
+            policy_version="lease-treatment-v1",
+            as_of=as_of,
+        )
+    if path is None:
+        return None
+    matches = tuple(item for item in evidence if item.path == path)
+    if len(matches) != 1:
+        return None
+    item = matches[0]
+    provenance = item.manual_provenance
+    return BridgeAssumptionV1(
+        assumption_path=item.path,
+        method=item.method,
+        transform_id=item.policy_version,
+        expression=item.formula,
+        fact_ids=item.fact_ids,
+        source_refs=item.source_refs,
+        policy_version=item.policy_version,
+        as_of=item.as_of,
+        manual_author=provenance.author if provenance else None,
+        manual_reason=provenance.reason if provenance else None,
+        manual_modified_at=provenance.modified_at if provenance else None,
+    )
+
+
+def _build_capital_bridge_evidence(
+    *,
+    preparation: AutomaticValuationPreparationV1,
+    facts: tuple[CanonicalFactV1, ...],
+    snapshot: SourceSnapshotV1,
+    data_release_manifest_digest: str,
+    dilution: EquityDilutionEvidenceV1 | None,
+) -> CapitalBridgeEvidenceV1:
+    profile = valuation_requirements_profile(preparation.model_id)
+    selection = select_released_facts(
+        facts,
+        profile=profile,
+        snapshot=snapshot,
+        valuation_timestamp=snapshot.valuation_timestamp,
+    )
+    selected_by_id = {fact.fact_id: fact for fact in selection.facts}
+    assumption_evidence = preparation.assumptions_evidence
+    fields = tuple(profile.point_in_time_fact_fields)
+    award_fields = tuple(
+        field for field in profile.supporting_fact_fields if field in AWARD_FACT_FIELDS
+    )
+    all_roles = (
+        *fields,
+        *award_fields,
+        "equity_award_inventory",
+        "valuation_date_common_share_quote",
+    )
+    required_roles = tuple(
+        role for role in FCFF_EQUITY_BRIDGE_REQUIRED_ROLES if role in all_roles
+    )
+    supporting_roles = tuple(role for role in all_roles if role not in required_roles)
+    rows: list[CapitalBridgeRoleV1] = []
+    source_hashes = {record.content_hash: record for record in snapshot.source_records}
+    applicable_award_fields = (
+        {fact.normalized_field for fact in dilution.facts}
+        if dilution is not None
+        else set()
+    )
+    role_facts = {
+        role: tuple(
+            selected_by_id[fact.fact_id]
+            for fact in facts
+            if fact.normalized_field == role and fact.fact_id in selected_by_id
+        )
+        for role in (*fields, *award_fields)
+        if role
+        not in {
+            "current_operating_lease_liabilities",
+            "long_term_operating_lease_liabilities",
+        }
+    }
+    overlaps = capital_role_overlap_pairs(role_facts)
+    role_rejections = {
+        role: code
+        for code in ("CAPITAL_FACT_UNIT_MISMATCH", "CAPITAL_FACT_SIGN_INVALID")
+        if code in preparation.issue_codes
+        for role in preparation.missing_evidence
+    }
+    if "DILUTION_SHARE_PERIOD_MISMATCH" in preparation.issue_codes:
+        role_rejections.update(
+            {
+                "common_shares_outstanding": "DILUTION_SHARE_PERIOD_MISMATCH",
+                "other_share_classes": "DILUTION_SHARE_PERIOD_MISMATCH",
+            }
+        )
+
+    for role in (*fields, *award_fields):
+        if (
+            role in award_fields
+            and dilution is not None
+            and dilution.inventory.complete_inventory
+            and role not in applicable_award_fields
+        ):
+            coverage_sources = tuple(
+                source_hashes[content_hash]
+                for content_hash in dilution.inventory.coverage_evidence.source_refs
+                if content_hash in source_hashes
+            )
+            witnesses = tuple(
+                BridgeSourceWitnessV1(
+                    source_kind="filing",
+                    source_id=record.source_id,
+                    source_uri=record.uri,
+                    content_hash=record.content_hash,
+                    accession_number=record.accession_number,
+                    issuer_id=snapshot.identity.issuer_id,
+                    security_id=snapshot.identity.security_id,
+                    period_type="observation",
+                    unit="evidence",
+                    currency=snapshot.identity.currency,
+                    available_at=record.available_at,
+                    captured_at=record.captured_at,
+                    filed_at=record.filed_at or record.publication_at,
+                    parser_version=record.parser_version,
+                    source_version=record.taxonomy_manifest_id,
+                    terms_reference=record.terms_reference,
+                )
+                for record in coverage_sources
+            )
+            rows.append(
+                CapitalBridgeRoleV1(
+                    role=role,
+                    calculation_path="assumptions.capital_bridge.diluted_shares",
+                    movement="memo",
+                    status="not_applicable",
+                    fact_candidates=witnesses,
+                    assumption=BridgeAssumptionV1(
+                        assumption_path="EquityAwardInventoryV1",
+                        method="approved_policy",
+                        transform_id="equity-award-inventory-v1",
+                        expression=(
+                            f"complete admitted award inventory contains no {role} "
+                            "role for the selected instrument types"
+                        ),
+                        fact_ids=tuple(fact.fact_id for fact in dilution.facts),
+                        source_refs=tuple(
+                            sorted(dilution.inventory.coverage_evidence.source_refs)
+                        ),
+                        policy_version=dilution.policy.policy_version,
+                        as_of=snapshot.valuation_timestamp,
+                    ),
+                    issue_codes=("AWARD_ROLE_NOT_APPLICABLE",),
+                )
+            )
+            continue
+        candidates = tuple(
+            sorted(
+                (fact for fact in facts if fact.normalized_field == role),
+                key=lambda fact: fact.fact_id,
+            )
+        )
+        selected_candidates = tuple(
+            selected_by_id[fact.fact_id]
+            for fact in candidates
+            if fact.fact_id in selected_by_id
+        )
+        issue_codes: tuple[str, ...] = ()
+        chosen: CanonicalFactV1 | None = None
+        conflict = False
+        preparation_rejection = role_rejections.get(role)
+        if selected_candidates and preparation_rejection is not None:
+            issue_codes = (preparation_rejection,)
+        elif selected_candidates:
+            if role in overlaps:
+                conflict = True
+                issue_codes = ("CAPITAL_BRIDGE_ROLE_OVERLAP",)
+            else:
+                try:
+                    chosen = _latest_fact(selected_candidates, role)
+                except PreparationError as error:
+                    conflict = error.code == "CAPITAL_FACT_CONFLICT"
+                    issue_codes = (error.code,)
+        candidate_witnesses: list[BridgeSourceWitnessV1] = []
+        for fact in candidates:
+            if preparation_rejection is not None:
+                candidate_witnesses.append(
+                    _bridge_fact_witness(
+                        fact,
+                        candidate_status="rejected",
+                        rejection_reason=preparation_rejection,
+                    )
+                )
+            elif conflict:
+                candidate_witnesses.append(
+                    _bridge_fact_witness(
+                        fact,
+                        candidate_status="conflicting",
+                        rejection_reason=(
+                            "CAPITAL_BRIDGE_ROLE_OVERLAP"
+                            if role in overlaps
+                            else "CAPITAL_FACT_CONFLICT"
+                        ),
+                    )
+                )
+            elif chosen is not None and fact.fact_id == chosen.fact_id:
+                candidate_witnesses.append(
+                    _bridge_fact_witness(fact, candidate_status="selected")
+                )
+            else:
+                candidate_witnesses.append(
+                    _bridge_fact_witness(
+                        fact,
+                        candidate_status="rejected",
+                        rejection_reason=_bridge_source_rejection(
+                            fact, snapshot=snapshot
+                        )
+                        if fact.fact_id not in selected_by_id
+                        else "FACT_SUPERSEDED_BY_POINT_IN_TIME_SELECTION",
+                    )
+                )
+        path = _BRIDGE_CALCULATION_PATH_BY_ROLE.get(role)
+        source_ids = tuple(
+            witness.fact_id
+            for witness in candidate_witnesses
+            if witness.candidate_status == "selected" and witness.fact_id
+        )
+        source_refs = tuple(
+            witness.content_hash
+            for witness in candidate_witnesses
+            if witness.candidate_status == "selected"
+        )
+        as_of = (
+            chosen.available_at if chosen is not None else snapshot.valuation_timestamp
+        )
+        if role in {
+            "current_operating_lease_liabilities",
+            "long_term_operating_lease_liabilities",
+        }:
+            operating_lease_costs = tuple(
+                fact
+                for fact in selection.facts
+                if fact.normalized_field == "operating_lease_cost"
+            )
+            source_ids = tuple(
+                sorted(
+                    set(source_ids).union(
+                        fact.fact_id for fact in operating_lease_costs
+                    )
+                )
+            )
+            source_refs = tuple(
+                sorted(
+                    set(
+                        (
+                            *source_refs,
+                            *(
+                                fact.source.content_hash
+                                for fact in operating_lease_costs
+                            ),
+                        )
+                    )
+                )
+            )
+            if operating_lease_costs:
+                as_of = max(
+                    as_of, *(fact.available_at for fact in operating_lease_costs)
+                )
+        assumption = _bridge_assumption(
+            path,
+            assumption_evidence,
+            role=role,
+            fact_ids=source_ids,
+            source_refs=source_refs,
+            as_of=as_of,
+        )
+        if conflict:
+            status: BridgeEvidenceStatus = "conflict"
+        elif chosen is not None:
+            status = "present"
+        elif candidates:
+            status = "refused"
+            issue_codes = issue_codes or ("CAPITAL_FACT_NOT_ADMITTED",)
+        else:
+            status = "missing"
+            issue_codes = ("CAPITAL_FACT_MISSING",)
+        chosen_value: Decimal | None = None
+        if chosen is not None:
+            if not isinstance(chosen.value, Decimal) or not chosen.value.is_finite():
+                raise PreparationError(
+                    "CAPITAL_FACT_VALUE_INVALID",
+                    f"{role} requires a finite numeric source value",
+                    missing=(role,),
+                )
+            chosen_value = chosen.value
+        rows.append(
+            CapitalBridgeRoleV1(
+                role=role,
+                calculation_path=path,
+                movement=_BRIDGE_MOVEMENT_BY_ROLE[role],
+                status=status,
+                value=chosen_value,
+                unit=chosen.unit if chosen is not None else None,
+                currency=chosen.currency if chosen is not None else None,
+                fact_candidates=tuple(candidate_witnesses),
+                assumption=assumption,
+                issue_codes=issue_codes,
+            )
+        )
+
+    inventory_refs: list[BridgeSourceWitnessV1] = []
+    if dilution is not None:
+        for content_hash in dilution.inventory.coverage_evidence.source_refs:
+            record = source_hashes.get(content_hash)
+            if record is None:
+                continue
+            inventory_refs.append(
+                BridgeSourceWitnessV1(
+                    source_kind="filing",
+                    source_id=record.source_id,
+                    source_uri=record.uri,
+                    content_hash=record.content_hash,
+                    accession_number=record.accession_number,
+                    issuer_id=snapshot.identity.issuer_id,
+                    security_id=snapshot.identity.security_id,
+                    period_type="observation",
+                    unit="evidence",
+                    currency=snapshot.identity.currency,
+                    available_at=record.available_at,
+                    captured_at=record.captured_at,
+                    filed_at=record.filed_at or record.publication_at,
+                    parser_version=record.parser_version,
+                    source_version=record.taxonomy_manifest_id,
+                    terms_reference=record.terms_reference,
+                )
+            )
+        for fact in dilution.facts:
+            inventory_refs.append(
+                _bridge_fact_witness(fact, candidate_status="selected")
+            )
+    conditional_inventory = preparation.conditional_capital is not None
+    award_overlap = set(overlaps).intersection(award_fields)
+    inventory_status: BridgeEvidenceStatus = (
+        "refused"
+        if "DILUTION_SHARE_PERIOD_MISMATCH" in preparation.issue_codes
+        else "conflict"
+        if award_overlap
+        else "unsupported"
+        if conditional_inventory
+        else "present"
+        if dilution is not None and dilution.inventory.complete_inventory
+        else "missing"
+    )
+    rows.append(
+        CapitalBridgeRoleV1(
+            role="equity_award_inventory",
+            calculation_path="assumptions.capital_bridge.diluted_shares",
+            movement="memo",
+            status=inventory_status,
+            fact_candidates=tuple(inventory_refs),
+            assumption=_bridge_assumption(
+                "assumptions.capital_bridge.diluted_shares",
+                assumption_evidence,
+                role="equity_award_inventory",
+                fact_ids=tuple(
+                    witness.fact_id
+                    for witness in inventory_refs
+                    if witness.fact_id is not None
+                ),
+                source_refs=tuple(witness.content_hash for witness in inventory_refs),
+                as_of=snapshot.valuation_timestamp,
+            ),
+            issue_codes=(
+                ("DILUTION_SHARE_PERIOD_MISMATCH",)
+                if "DILUTION_SHARE_PERIOD_MISMATCH" in preparation.issue_codes
+                else ("CAPITAL_BRIDGE_ROLE_OVERLAP",)
+                if award_overlap
+                else ("CONDITIONAL_CAPITAL_HYPOTHESES",)
+                if conditional_inventory
+                else (("EQUITY_AWARD_INVENTORY_MISSING",) if dilution is None else ())
+            ),
+        )
+    )
+    quote = dilution.quote if dilution is not None else preparation.conditional_quote
+    quote_witness = (
+        BridgeSourceWitnessV1(
+            source_kind="market",
+            source_id=quote.source_id,
+            source_uri=quote.source_uri,
+            content_hash=quote.content_hash,
+            issuer_id=quote.issuer_id,
+            security_id=quote.security_id,
+            period_type="observation",
+            period_end=quote.as_of.date(),
+            unit=f"{quote.currency}/share",
+            currency=quote.currency,
+            available_at=quote.available_at,
+            captured_at=quote.captured_at,
+            source_version=quote.source_version,
+            terms_reference=quote.terms_reference,
+            value=quote.price,
+        )
+        if quote is not None
+        else None
+    )
+    rows.append(
+        CapitalBridgeRoleV1(
+            role="valuation_date_common_share_quote",
+            calculation_path="assumptions.capital_bridge.diluted_shares",
+            movement="memo",
+            status="present" if quote_witness is not None else "missing",
+            value=quote.price if quote is not None else None,
+            unit=f"{quote.currency}/share" if quote is not None else None,
+            currency=quote.currency if quote is not None else None,
+            fact_candidates=(quote_witness,) if quote_witness else (),
+            assumption=_bridge_assumption(
+                "assumptions.capital_bridge.diluted_shares",
+                assumption_evidence,
+                role="valuation_date_common_share_quote",
+                fact_ids=(),
+                source_refs=(quote.content_hash,) if quote is not None else (),
+                as_of=quote.as_of
+                if quote is not None
+                else snapshot.valuation_timestamp,
+            ),
+            issue_codes=(
+                () if quote is not None else ("VALUATION_DATE_QUOTE_MISSING",)
+            ),
+        )
+    )
+
+    bridge_status = bridge_status_for_roles(required_roles, tuple(rows))
+    supporting_status = bridge_status_for_roles(supporting_roles, tuple(rows))
+    required_rows = tuple(row for row in rows if row.role in required_roles)
+    supporting_rows = tuple(row for row in rows if row.role in supporting_roles)
+    issue_codes = tuple(
+        sorted({code for row in required_rows for code in row.issue_codes})
+    )
+    supporting_issue_codes = tuple(
+        sorted({code for row in supporting_rows for code in row.issue_codes})
+    )
+    missing_evidence = tuple(
+        sorted(
+            row.role
+            for row in required_rows
+            if row.status not in {"present", "not_applicable"}
+        )
+    )
+    supporting_missing_evidence = tuple(
+        sorted(
+            row.role
+            for row in supporting_rows
+            if row.status not in {"present", "not_applicable"}
+        )
+    )
+    return CapitalBridgeEvidenceV1.create(
+        status=bridge_status,
+        valuation_eligibility="not_evaluated",
+        issuer_id=snapshot.identity.issuer_id,
+        security_id=snapshot.identity.security_id,
+        currency=snapshot.identity.currency,
+        model_id=preparation.model_id,
+        model_version=preparation.model_version,
+        profile_id=profile.profile_id,
+        profile_digest=profile.digest,
+        preparation_profile_id=preparation.profile_id,
+        preparation_profile_digest=preparation.profile_digest,
+        snapshot_id=snapshot.snapshot_id,
+        snapshot_manifest_digest=snapshot.manifest_digest,
+        data_release_manifest_digest=data_release_manifest_digest,
+        valuation_timestamp=snapshot.valuation_timestamp,
+        required_roles=required_roles,
+        supporting_roles=supporting_roles,
+        roles=tuple(sorted(rows, key=lambda item: item.role)),
+        supporting_status=supporting_status,
+        supporting_issue_codes=supporting_issue_codes,
+        supporting_missing_evidence=supporting_missing_evidence,
+        issue_codes=issue_codes,
+        missing_evidence=missing_evidence,
+        input_digest=None,
+    )
+
+
+def _bind_bridge_evidence_to_preparation(
+    preparation: AutomaticValuationPreparationV1,
+    *,
+    facts: tuple[CanonicalFactV1, ...],
+    snapshot: SourceSnapshotV1,
+    data_release_manifest_digest: str,
+    dilution: EquityDilutionEvidenceV1 | None,
+) -> AutomaticValuationPreparationV1:
+    bridge = _build_capital_bridge_evidence(
+        preparation=preparation,
+        facts=facts,
+        snapshot=snapshot,
+        data_release_manifest_digest=data_release_manifest_digest,
+        dilution=dilution,
+    )
+    input_value = preparation.input
+    if input_value is not None:
+        trace = input_value.assumptions.trace
+        if trace is None:
+            raise PreparationError(
+                "CAPITAL_BRIDGE_TRACE_MISSING",
+                "prepared valuation input must contain an assumption trace",
+            )
+        bridge_ref = f"equity-bridge.v1:{bridge.evidence_digest}"
+        source_refs = tuple(sorted(set((*trace.source_refs, bridge_ref))))
+        assumptions = input_value.assumptions.model_copy(
+            update={"trace": trace.model_copy(update={"source_refs": source_refs})}
+        )
+        input_value = input_value.model_copy(
+            update={"assumptions": assumptions, "input_digest": None}
+        ).with_digest()
+        bridge = CapitalBridgeEvidenceV1.model_validate(
+            {
+                **bridge.model_dump(mode="python"),
+                "input_digest": input_value.input_digest,
+            }
+        )
+    payload = {
+        **preparation.model_dump(mode="python", exclude={"preparation_digest"}),
+        "input": input_value,
+        "capital_bridge_evidence": bridge,
+    }
+    return AutomaticValuationPreparationV1.model_validate(
+        {**payload, "preparation_digest": sha256_digest(payload)}
+    )
+
+
+def rebind_capital_bridge_evidence(
+    bridge: CapitalBridgeEvidenceV1 | None,
+    input_value: ValuationInputV1,
+) -> CapitalBridgeEvidenceV1 | None:
+    if bridge is None:
+        return None
+    trace = input_value.assumptions.trace
+    if (
+        trace is None
+        or input_value.input_digest is None
+        or f"equity-bridge.v1:{bridge.evidence_digest}" not in trace.source_refs
+    ):
+        raise PreparationError(
+            "CAPITAL_BRIDGE_BINDING_MISMATCH",
+            "revised input does not retain the original bridge evidence identity",
+        )
+    return CapitalBridgeEvidenceV1.model_validate(
+        {
+            **bridge.model_dump(mode="python"),
+            "input_digest": input_value.input_digest,
+        }
+    )
+
+
 def _assumption_evidence(
     path: str,
     value: Decimal,
@@ -972,6 +1703,9 @@ def apply_manual_override(
         "missing_evidence": preparation.missing_evidence,
         "historical_metrics": preparation.historical_metrics,
         "assumptions_evidence": updated_evidence,
+        "capital_bridge_evidence": rebind_capital_bridge_evidence(
+            preparation.capital_bridge_evidence, updated_input
+        ),
         "input": updated_input,
     }
     return AutomaticValuationPreparationV1.model_validate(
@@ -1535,7 +2269,12 @@ def _prepare_automatic_valuation(
                 equity_dilution_evidence.policy,
                 valuation_timestamp=snapshot.valuation_timestamp,
             )
-            capital = _capital_bridge(selected.facts, snapshot, dilution)
+            capital = _capital_bridge(
+                selected.facts,
+                snapshot,
+                dilution,
+                equity_dilution_evidence.facts,
+            )
     except (PreparationError, TypeError, ValueError) as error:
         code = (
             error.code
@@ -1915,8 +2654,20 @@ def _prepare_automatic_valuation(
                 ),
             ),
         )
+    capital_evidence = tuple(
+        item.model_copy(update={"editable": False}) for item in capital_evidence
+    )
     assumptions_evidence = (
         *evidence,
+        _assumption_evidence(
+            "assumptions.forecast.base_revenue",
+            latest_revenue.value,
+            "derived",
+            "latest admitted annual revenue fact",
+            facts=(latest_revenue,),
+            policy_version=policy_version,
+            as_of=latest_revenue.available_at,
+        ),
         *tuple(
             _assumption_evidence(
                 f"assumptions.forecast.revenue_growth[{index}]",
@@ -2060,8 +2811,9 @@ def prepare_automatic_valuation(
     """Compose exact or explicitly versioned composite inputs; retain all refusals."""
 
     inputs = canonical_working_capital_inputs(working_capital_inputs)
+    fact_items = tuple(facts)
     result = _prepare_automatic_valuation(
-        facts,
+        fact_items,
         snapshot=snapshot,
         model_id=model_id,
         model_version=model_version,
@@ -2076,17 +2828,23 @@ def prepare_automatic_valuation(
         conditional_quote=conditional_quote,
         conditional_reinvestment_policy=conditional_reinvestment_policy,
     )
-    if not inputs:
-        return result
-    metrics = result.historical_metrics.model_copy(
-        update={"working_capital_inputs": inputs}
-    )
-    payload = {
-        **result.model_dump(exclude={"preparation_digest"}),
-        "historical_metrics": metrics,
-    }
-    return AutomaticValuationPreparationV1.model_validate(
-        {**payload, "preparation_digest": sha256_digest(payload)}
+    if inputs:
+        metrics = result.historical_metrics.model_copy(
+            update={"working_capital_inputs": inputs}
+        )
+        payload = {
+            **result.model_dump(exclude={"preparation_digest"}),
+            "historical_metrics": metrics,
+        }
+        result = AutomaticValuationPreparationV1.model_validate(
+            {**payload, "preparation_digest": sha256_digest(payload)}
+        )
+    return _bind_bridge_evidence_to_preparation(
+        result,
+        facts=fact_items,
+        snapshot=snapshot,
+        data_release_manifest_digest=data_release_manifest_digest,
+        dilution=equity_dilution_evidence,
     )
 
 
@@ -2150,13 +2908,38 @@ def _capital_bridge(
     facts: Iterable[CanonicalFactV1],
     snapshot: SourceSnapshotV1,
     dilution: TreasuryStockResultV1,
+    award_facts: tuple[CanonicalFactV1, ...],
 ) -> CapitalBridgeAssumptionsV1:
     facts = tuple(facts)
     facts_by_field = _capital_bridge_facts(facts, snapshot=snapshot)
     try:
         require_disjoint_non_operating_assets(facts_by_field, facts, snapshot)
+        require_capital_fact_units(facts_by_field, currency=snapshot.identity.currency)
+        role_facts: dict[str, tuple[CanonicalFactV1, ...]] = {
+            field: (fact,)
+            for field, fact in facts_by_field.items()
+            if field
+            not in {
+                "current_operating_lease_liabilities",
+                "long_term_operating_lease_liabilities",
+            }
+        }
+        role_facts.update(
+            {
+                field: tuple(
+                    fact for fact in award_facts if fact.normalized_field == field
+                )
+                for field in AWARD_FACT_FIELDS
+                if any(fact.normalized_field == field for fact in award_facts)
+            }
+        )
+        require_disjoint_capital_roles(role_facts)
     except CapitalBridgePolicyError as error:
-        raise PreparationError(error.code, str(error)) from error
+        raise PreparationError(
+            error.code,
+            str(error),
+            missing=(error.field,) if error.field is not None else (),
+        ) from error
     values = {
         name: fact.value
         for name, fact in facts_by_field.items()
@@ -2386,6 +3169,9 @@ def apply_conditional_terminal_growth_revision(
     payload = automatic.model_dump(exclude={"preparation_digest"})
     payload.update(
         input=updated_input,
+        capital_bridge_evidence=rebind_capital_bridge_evidence(
+            automatic.capital_bridge_evidence, updated_input
+        ),
         assumptions_evidence=tuple(
             item.model_copy(update={"editable": False})
             for item in automatic.assumptions_evidence

@@ -4,7 +4,7 @@ import { SWRConfig } from 'swr';
 import { FundamentalAnalysisOutput, FundamentalReport } from './fundamental-analysis-output';
 import { parseFundamentalServiceArtifact } from '@/types/agents/fundamental-service-facts';
 import { projectFundamentalReport } from './fundamental-report-model';
-import { baseDigest, calculation, companyFactsRoleEvidence, conditionalQuantileBasis, factsOnlyReport, preparation, preparationOutcome, reference, sourceHash, uncertaintyReport, valuationReport } from './fundamental-report.test-fixtures';
+import { baseDigest, calculation, capitalBridge, companyFactsRoleEvidence, conditionalQuantileBasis, factsOnlyReport, preparation, preparationOutcome, reference, rootDigest, sourceHash, uncertaintyReport, valuationReport } from './fundamental-report.test-fixtures';
 import { editableReport } from './valuation-revision.test-fixtures';
 
 function model(artifact: unknown) {
@@ -19,7 +19,14 @@ describe('Fundamental report', () => {
         if (!automatic) throw new Error('Expected preparation fixture.');
         const original = automatic.assumptions_evidence[0];
         if (!original) throw new Error('Expected assumption fixture.');
-        automatic.input = confirmed ? { assumptions: { terminal_growth: '0.025' } } : {};
+        const bridge = automatic.capital_bridge_evidence;
+        automatic.input = {
+            input_digest: bridge?.input_digest ?? null,
+            assumptions: {
+                ...(confirmed ? { terminal_growth: '0.025' } : {}),
+                trace: { source_refs: bridge ? [`equity-bridge.v1:${bridge.evidence_digest}`] : [] },
+            },
+        };
         automatic.assumptions_evidence = [
             { ...original, value: '0.0492' },
             { ...original, value: '0.025', method: 'manual', manual_provenance: { author: 'user-1', automatic_preparation_digest: automatic.preparation_digest, modified_at: original.as_of, reason: 'Updated outlook.' } },
@@ -100,9 +107,28 @@ describe('Fundamental report', () => {
     });
     it('announces the readable financial value with each source action', () => {
         render(<FundamentalReport report={model(uncertaintyReport())} onSelectEvidence={() => undefined} />);
-        const source = screen.getByRole('button', { name: 'Inspect Deterministic base per share' });
+        const summary = within(screen.getByRole('region', { name: 'Valuation result' }));
+        const source = summary.getByRole('button', { name: 'Inspect Deterministic base per share' });
         const descriptionId = source.getAttribute('aria-describedby');
         expect(descriptionId && document.getElementById(descriptionId)?.textContent).toBe('USD 25.12 / share');
+    });
+    it('shows source roles while withholding a full waterfall when eligibility is not evaluated', () => {
+        const automatic = preparation({ capital_bridge_evidence: capitalBridge({ valuation_eligibility: 'not_evaluated' }) });
+        const report = model(valuationReport({ automatic_preparation: automatic }));
+        const selectEvidence = vi.fn();
+        render(<FundamentalReport report={report} onSelectEvidence={selectEvidence} />);
+        screen.getByText('Required bridge roles · complete');
+        screen.getByText('Supporting evidence · complete');
+        screen.getByText('Eligibility · not evaluated');
+        screen.getByText('Partial valuation output');
+        screen.getByText('cash and equivalents');
+        expect(screen.getByText('Per-share value · withheld')).toBeTruthy();
+        expect(screen.queryByText('USD 25.12 / share')).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: 'Inspect Capital bridge · cash_and_equivalents' }));
+        expect(selectEvidence).toHaveBeenCalledWith(expect.objectContaining({
+            sourceBindingDigest: rootDigest, assumptionId: 'assumptions.capital_bridge.cash',
+            evidenceLinks: [expect.objectContaining({ label: 'selected', relationship: 'candidate' })],
+        }));
     });
     it('formats retained historical ratios and money while preserving their exact evidence', () => {
         const source = valuationReport();
@@ -129,10 +155,11 @@ describe('Fundamental report', () => {
     });
     it('shows canonical MC values and a distinct deterministic base without a synthetic price curve', () => {
         render(<FundamentalReport report={model(uncertaintyReport())} />);
-        screen.getByText('Deterministic base per share');
-        screen.getByText('USD 25.12 / share');
-        screen.getByText('USD 26.12 / share');
-        expect(screen.getAllByText('USD 2.50B')).toHaveLength(2);
+        const valuation = within(screen.getByRole('region', { name: 'Valuation result' }));
+        valuation.getByText('Verified per-share value');
+        expect(valuation.getAllByText('USD 25.12 / share').length).toBeGreaterThanOrEqual(1);
+        valuation.getByText('USD 26.12 / share');
+        expect(valuation.getAllByText('USD 2.50B').length).toBeGreaterThanOrEqual(1);
         screen.getByText('Samples requested 100 · valid 98 · invalid 2');
         screen.getByText(/minimum valid samples 10/);
         screen.getByText('OUT_OF_BOUNDS · 2');
@@ -152,29 +179,33 @@ describe('Fundamental report', () => {
             quantile_basis: conditionalQuantileBasis,
         });
         const { rerender } = render(<FundamentalReport report={model(source)} />);
-        screen.getByText('USD 229.88 / share');
-        screen.getByText('USD 173.10 / share');
+        const valuation = within(screen.getByRole('region', { name: 'Valuation result' }));
+        expect(valuation.getAllByText('USD 229.88 / share').length).toBeGreaterThanOrEqual(1);
+        expect(valuation.getAllByText('USD 173.10 / share').length).toBeGreaterThanOrEqual(1);
         const markers = screen.getByRole('figure', { name: 'Service quantile markers' });
         expect(within(markers).getAllByRole('button')).toHaveLength(4);
         within(markers).getByRole('button', { name: 'Read P95 · USD 198.00 / share' });
         within(markers).getByRole('button', { name: 'Read Deterministic base · USD 229.88 / share' });
         expect(screen.queryByText('Model quantile LOWER')).toBeNull();
         rerender(<FundamentalReport report={model(uncertaintyReport({ quantiles: { p05: '20', p50: '20', p95: '20' } }))} />);
-        screen.getByText('Model quantile P05');
-        screen.getByText('Monte Carlo median · P50');
-        screen.getByText('Model quantile P95');
-        expect(screen.getAllByText('USD 20.00 / share')).toHaveLength(3);
+        const repeatedValuation = within(screen.getByRole('region', { name: 'Valuation result' }));
+        repeatedValuation.getByText('Model quantile P05');
+        repeatedValuation.getByText('Monte Carlo median · P50');
+        repeatedValuation.getByText('Model quantile P95');
+        expect(repeatedValuation.getAllByText('USD 20.00 / share')).toHaveLength(3);
     });
     it('displays huge canonical values and missing per-share values honestly', () => {
         render(<FundamentalReport report={model(valuationReport({ service_result: calculation({ intrinsic_value: '1e400', per_share_value: null }) }))} />);
-        screen.getByText('USD 1.00e+400');
+        const valuation = within(screen.getByRole('region', { name: 'Valuation result' }));
+        expect(valuation.getAllByText('USD 1.00e+400').length).toBeGreaterThanOrEqual(1);
         screen.getAllByText('Unavailable');
         expect(screen.queryByText('Infinity')).toBeNull();
     });
     it('keeps a valid base visible with a partial abstaining uncertainty result and no inferred markers', () => {
         render(<FundamentalReport report={model(uncertaintyReport({ status: 'abstain', quantiles: { p05: '1e400' } }))} />);
-        screen.getByText('USD 25.12 / share');
-        screen.getByText('USD 1.00e+400 / share');
+        const valuation = within(screen.getByRole('region', { name: 'Valuation result' }));
+        expect(valuation.getAllByText('USD 25.12 / share').length).toBeGreaterThanOrEqual(1);
+        expect(valuation.getAllByText('USD 1.00e+400 / share').length).toBeGreaterThanOrEqual(1);
         screen.getAllByText('abstain');
         const chart = within(screen.getByRole('figure', { name: 'Service quantile markers' }));
         chart.getByRole('button', { name: 'Read P05 · USD 1.00e+400 / share' });
@@ -184,7 +215,7 @@ describe('Fundamental report', () => {
     it('renders zero-sample scenarios without labeling the result Monte Carlo', () => {
         render(<FundamentalReport report={model(uncertaintyReport({ requested_samples: 0, valid_samples: 0, invalid_samples: 0, quantiles: {}, scenario_results: [calculation()] }))} />);
         screen.getByText('Scenario and sensitivity results · no Monte Carlo samples requested in this result');
-        screen.getByText('Scenario 1 · completed · provisional');
+        screen.getByText('Scenario 1 · completed · verified');
         expect(screen.queryByRole('figure')).toBeNull();
         expect(screen.queryByText('Monte Carlo sampling')).toBeNull();
     });

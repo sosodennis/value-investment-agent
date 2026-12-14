@@ -51,11 +51,20 @@ def _fact(
     period_start = None if instant else datetime(year, 1, 1).date()
     period_end = datetime(year, 12, 31).date()
     base = _canonical_fact(fact_id or f"{field}-{year}", field)
+    share_fields = {
+        "basic_weighted_average_shares",
+        "diluted_weighted_average_shares",
+        "common_shares_outstanding",
+        "other_share_classes",
+    }
+    unit = "xbrli:shares" if field in share_fields else "iso4217:USD"
     return base.model_copy(
         update={
             "issuer_id": "0000000001",
             "concept": f"us-gaap:{field}",
             "value": Decimal(value),
+            "unit": unit,
+            "currency": None if field in share_fields else "USD",
             "period_start": period_start,
             "period_end": period_end,
             "instant": period_end if instant else None,
@@ -71,6 +80,10 @@ def _fact(
                     "start_date": period_start,
                     "end_date": None if instant else period_end,
                     "instant": period_end if instant else None,
+                    "entity_scope": "0000000001",
+                    "consolidation_scope": "consolidated",
+                    "unit_qname": unit,
+                    "measure": unit,
                 }
             ),
         }
@@ -602,6 +615,111 @@ def test_point_in_time_conflict_abstains_instead_of_picking_a_winner() -> None:
 
     assert result.status == "abstained"
     assert "CAPITAL_FACT_CONFLICT" in result.issue_codes
+
+
+def test_overlapping_capital_roles_refuse_instead_of_counting_one_observation_twice() -> (
+    None
+):
+    debt = next(
+        fact
+        for fact in _facts()
+        if fact.normalized_field == "current_interest_bearing_debt"
+    )
+    lease_alias = debt.model_copy(
+        update={
+            "fact_id": "current-finance-lease-alias",
+            "normalized_field": "current_finance_lease_liabilities",
+        }
+    )
+
+    result = _prepare((*_facts(), lease_alias), market_policy=_market_policy())
+
+    assert result.status == "abstained"
+    assert result.input is None
+    assert "CAPITAL_BRIDGE_ROLE_OVERLAP" in result.issue_codes
+    evidence = result.capital_bridge_evidence
+    assert evidence is not None
+    assert evidence.status == "conflict"
+    assert evidence.valuation_eligibility == "not_evaluated"
+    for role in ("current_interest_bearing_debt", "current_finance_lease_liabilities"):
+        row = next(item for item in evidence.roles if item.role == role)
+        assert row.status == "conflict"
+        assert row.value is None
+        assert row.issue_codes == ("CAPITAL_BRIDGE_ROLE_OVERLAP",)
+
+
+def test_diluted_share_inputs_refuse_when_common_share_period_differs_from_award_inventory() -> (
+    None
+):
+    facts = tuple(
+        fact
+        for fact in _facts()
+        if fact.normalized_field != "common_shares_outstanding"
+    )
+    prior_common_shares = _fact("common_shares_outstanding", 2024, "100", instant=True)
+
+    result = _prepare((*facts, prior_common_shares), market_policy=_market_policy())
+
+    assert result.status == "abstained"
+    assert result.input is None
+    assert "DILUTION_SHARE_PERIOD_MISMATCH" in result.issue_codes
+    evidence = result.capital_bridge_evidence
+    assert evidence is not None
+    assert evidence.status == "refused"
+    for role in ("common_shares_outstanding", "equity_award_inventory"):
+        row = next(item for item in evidence.roles if item.role == role)
+        assert row.status == "refused"
+        assert row.issue_codes == ("DILUTION_SHARE_PERIOD_MISMATCH",)
+
+
+def test_capital_bridge_refuses_a_currency_amount_with_a_share_unit() -> None:
+    facts = list(_facts())
+    index = next(
+        index
+        for index, fact in enumerate(facts)
+        if fact.normalized_field == "cash_and_equivalents"
+    )
+    facts[index] = facts[index].model_copy(
+        update={
+            "unit": "xbrli:shares",
+            "currency": None,
+            "context": facts[index].context.model_copy(
+                update={"unit_qname": "xbrli:shares", "measure": "xbrli:shares"}
+            ),
+        }
+    )
+
+    result = _prepare(tuple(facts), market_policy=_market_policy())
+
+    assert result.status == "abstained"
+    assert "CAPITAL_FACT_UNIT_MISMATCH" in result.issue_codes
+    evidence = result.capital_bridge_evidence
+    assert evidence is not None and evidence.status == "refused"
+    cash = next(row for row in evidence.roles if row.role == "cash_and_equivalents")
+    assert cash.status == "refused"
+    assert cash.value is None
+
+
+def test_capital_bridge_refuses_negative_debt_instead_of_reversing_its_sign() -> None:
+    facts = list(_facts())
+    index = next(
+        index
+        for index, fact in enumerate(facts)
+        if fact.normalized_field == "current_interest_bearing_debt"
+    )
+    facts[index] = facts[index].model_copy(update={"value": Decimal("-10")})
+
+    result = _prepare(tuple(facts), market_policy=_market_policy())
+
+    assert result.status == "abstained"
+    assert "CAPITAL_FACT_SIGN_INVALID" in result.issue_codes
+    evidence = result.capital_bridge_evidence
+    assert evidence is not None and evidence.status == "refused"
+    debt = next(
+        row for row in evidence.roles if row.role == "current_interest_bearing_debt"
+    )
+    assert debt.status == "refused"
+    assert debt.value is None
 
 
 def test_transition_filing_evidence_can_be_non_numeric_but_remains_release_bound() -> (

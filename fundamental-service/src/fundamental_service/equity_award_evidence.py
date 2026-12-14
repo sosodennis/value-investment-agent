@@ -113,6 +113,43 @@ def verify_dilution_fact_bindings(
         if source.role is SourceRole.FILING
         and source.available_at <= snapshot.valuation_timestamp
     }
+    for role in ("common_shares_outstanding", "other_share_classes"):
+        candidates = tuple(
+            fact
+            for fact in declared.values()
+            if fact.normalized_field == role
+            and fact.issuer_id == identity.issuer_id
+            and fact.security_id in {None, identity.security_id}
+            and fact.source.content_hash in sources
+            and fact.available_at <= snapshot.valuation_timestamp
+            and fact.quality is QualityStatus.VERIFIED
+            and fact.instant is not None
+            and fact.context.period_type.value == "instant"
+            and fact.context.entity_scope.lstrip("0") == identity.issuer_id.lstrip("0")
+            and fact.context.consolidation_scope == "consolidated"
+        )
+        if not candidates:
+            continue
+        latest_instant = max(
+            fact.instant for fact in candidates if fact.instant is not None
+        )
+        latest_candidates = tuple(
+            fact for fact in candidates if fact.instant == latest_instant
+        )
+        latest_available = max(fact.available_at for fact in latest_candidates)
+        latest = tuple(
+            fact for fact in latest_candidates if fact.available_at == latest_available
+        )
+        if latest_instant != evidence.inventory.period_end:
+            raise DilutionError(
+                "DILUTION_SHARE_PERIOD_MISMATCH",
+                f"{role} must use the same balance date as the reviewed award inventory",
+            )
+        if len({(fact.value, fact.period_end, fact.instant) for fact in latest}) != 1:
+            raise DilutionError(
+                "DILUTION_SHARE_PERIOD_CONFLICT",
+                f"{role} has conflicting latest observations at the award inventory date",
+            )
     traces = (
         evidence.inventory.coverage_evidence,
         *(
