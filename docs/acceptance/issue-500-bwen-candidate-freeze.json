@@ -1,0 +1,76 @@
+{
+  "schema": "issue-500-positive-candidate-freeze-v1",
+  "frozen_at": "2026-12-15",
+  "freeze_time_precision": "date; the record was created before the source capture at 2026-12-15T05:57:56Z. The originally entered 06:00 time was an imprecise label and is not an execution timestamp.",
+  "criteria_freeze_sha256": "ab1a4833fce617bdf1430ce0505ff302fe290eba31e8bf62be744f7c1ac2849c",
+  "selection": {
+    "search_id": "sec-efts-no-stock-options-were-outstanding",
+    "search_url": "https://efts.sec.gov/LATEST/search-index?q=%22no+stock+options+were+outstanding%22&forms=10-K&dateRange=custom&startdt=2023-01-01&enddt=2026-12-15",
+    "search_response_path": "/Users/denniswong/.codex/issue-evidence/500-qualified/research/refresh-20261215/efts-8190c6e9f58f.json",
+    "search_response_sha256": "34dee356d289dc6720db6ef5455fc1ebfd9cba3e7fac43f0067bc6ec9263bb78",
+    "ordering_rule": "Select the earliest filing-date issuer in the frozen query results with at least two consecutive annual 10-K hits that has not had its financial original inspected. Select using only filing metadata, issuer identity, and the query hit; do not rank by financial values or reported valuation outcomes.",
+    "prior_attempts_preserved": [
+      {
+        "issuer": "NWPX",
+        "case_manifest": "/Users/denniswong/.codex/issue-evidence/500-qualified/research/nwpx-current-case-freeze.json",
+        "outcome": "failed source discovery because the FY2025 original reports 229797 unvested RSUs and PSAs, including approximately 172000 target PSAs with a 0-200 percent payout range"
+      }
+    ],
+    "selection_correction": "The earlier NWPX selection was not the earliest repeated issuer in filing-date order. Keep that attempt and its result. This corrected selection uses the earliest eligible repeated issuer whose financial original had not been inspected."
+  },
+  "issuer": {
+    "cik": "0001120370",
+    "ticker": "BWEN",
+    "name": "BROADWIND, INC.",
+    "sic": "3360",
+    "sic_description": "Nonferrous Foundries (Castings)",
+    "entity_type": "operating",
+    "exchange": "Nasdaq",
+    "security_id": "BWEN"
+  },
+  "issuer_metadata_source": {
+    "url": "https://data.sec.gov/submissions/CIK0001120370.json",
+    "response_path": "/Users/denniswong/.codex/issue-evidence/500-qualified/research/bwen-candidate/submissions.json",
+    "decoded_sha256": "d813375c05800c618312baf68cdcb1e2865a760f8e8bf10f4b6f6dcd119a5bcc",
+    "capture_metadata_sha256": "0d9b57a824023deb5101cd123e67465ead1fc932cb33697f15c688682055cb98"
+  },
+  "model": {
+    "model_id": "fcff_dcf",
+    "model_version": "fcff_dcf-v2",
+    "requirements_profile_id": "fcff-valuation-requirements-v4"
+  },
+  "filing": {
+    "form": "10-K",
+    "accession": "0001437749-26-007742",
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "filing_date": "2026-03-11",
+    "primary_document": "bwen20251231_10k.htm",
+    "source_uri": "https://www.sec.gov/Archives/edgar/data/1120370/000143774926007742/bwen20251231_10k.htm"
+  },
+  "valuation_timestamp": "2026-12-14T21:54:00Z",
+  "availability_cutoff": "2026-12-14T21:54:00Z",
+  "quote_source_policy": "Use only the existing authorized quote admission path for BWEN at the frozen valuation timestamp. If the path cannot provide a point-in-time eligible common-share quote, preserve refusal.",
+  "positive_acceptance": {
+    "source": "Hash-verified SEC 10-K original with exact concept, context, dimensions, period, and cutoff.",
+    "capital_roles": "Every role selected by the installed Service profile must have original-backed source or owner-approved assumption provenance. Missing, duplicate, conflicting, unsupported, or economically overlapping claims remain partial or refused.",
+    "security_scope": "One resolved common equity security with a valuation-date common-share denominator. EPS weighted-average diluted shares cannot substitute.",
+    "dilution": "A complete supported award and convertible inventory, or original evidence supporting a formal not-applicable result. No-options text alone does not establish no-awards or no-convertibles.",
+    "quality": "The calculation may be provisional only for the declared annual-history threshold limitation. It must expose that limitation and must not be labeled verified.",
+    "arithmetic": "Use only official Service calculation and artifact values. Independently check signs, units, bridge total, denominator, and per-share output with Decimal arithmetic."
+  },
+  "controls": {
+    "tesla_fy2023_selector_refusal": "FISCAL_PERIODS_UNAVAILABLE; preserve the exact prior refusal identity",
+    "tesla_fy2023_partial": "Preserve the prior official partial artifact with ten missing required capital roles",
+    "nwpx_fy2025": "Preserve as a failed development/source screen. Do not relabel it as a positive or remove its award finding."
+  },
+  "expected_positive_status": "unproven until source integrity/parser, source-use, canonical role admission, capital overlap, security/share and award scope, release, Service calculation, workspace, and independent Decimal checks pass",
+  "rejection_rules": [
+    "Do not use a test fixture or inactive statement publication as product acceptance.",
+    "Do not treat CompanyFacts candidates or query phrases as canonical facts.",
+    "Do not infer zero awards or convertibles from missing tags or a no-options phrase.",
+    "Do not use an aggregate option strike as exact dilution evidence.",
+    "Do not add issuer-specific code or use an unapproved financial assumption.",
+    "If a required source, role, eligibility, or workspace judgment fails, retain the failed case and use Refs #500."
+  ]
+}

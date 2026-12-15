@@ -7,3 +7,11 @@ Deployment composition loads this single reviewed certificate into annual read d
 The loader checks certificate integrity and exact executing source hashes. The annual request checks the closure at opening and successful closing. A changed source requires a reviewed certificate update. Unknown policy, manifest, source, profile or protocol refuses. The reader still enforces current authorization, retained metadata, parser evidence, full byte hashes, original source identity and deadlines. The certificate grants no publication or historical permission.
 
 The resource lives outside the historical 51-file policy descriptor and its executing source closure to avoid a hash cycle. Its loader is bound by reviewed deployed code and the full image proof. Include the JSON resource in full package COPY and build identity evidence. Do not replace old evidence or change a retained policy digest to the current value.
+
+The #500 bridge readiness change updates `preparation_runner.py` in that execution
+closure. The separate `issue500-original31b-execution-v1` resource follows the
+#662 qualification and preserves every predecessor. Its candidate and deployed
+loader replay the same 500 decisions, four saved publications and 20
+classifications. The [#500 qualification receipt](../../docs/acceptance/issue-500-evidence/retained-execution/summary.json)
+records exact sources, commands and limits. It grants no new publication or
+valuation authority.

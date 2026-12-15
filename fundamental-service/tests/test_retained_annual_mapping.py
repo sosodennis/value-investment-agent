@@ -55,7 +55,17 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     assert set(primary["executing_sources"]) <= set(
         typed_dimension["executing_sources"]
     )
-    assert policy._executing_sources == typed_dimension["executing_sources"]
+    bridge_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500.json"
+    ).read_bytes()
+    assert (
+        hashlib.sha256(bridge_raw).hexdigest()
+        == "b1980666218f1e58c25f541f95b7e3d98574c29df04d139ceb502da1f1581134"
+    )
+    bridge = json.loads(bridge_raw)
+    assert bridge["qualification_id"] == "issue500-original31b-execution-v1"
+    assert set(typed_dimension["executing_sources"]) <= set(bridge["executing_sources"])
+    assert policy._executing_sources == bridge["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
@@ -128,8 +138,12 @@ def test_only_deployment_loader_can_issue_retained_capability():
         )
 
 
+@pytest.mark.parametrize(
+    "source", ["primary_statement_scope.py", "preparation_runner.py"]
+)
 def test_execution_qualification_preserves_original_certificate_and_refuses_new_dependency_drift(
     monkeypatch,
+    source,
 ):
     root = Path(__file__).parent.parent / "src/fundamental_service"
     original = root / "resources/retained-annual-mapping-31b.json"
@@ -142,7 +156,7 @@ def test_execution_qualification_preserves_original_certificate_and_refuses_new_
 
     def changed(path):
         raw = read(path)
-        return raw + b"\n" if path.name == "primary_statement_scope.py" else raw
+        return raw + b"\n" if path.name == source else raw
 
     monkeypatch.setattr(Path, "read_bytes", changed)
     with pytest.raises(DataReleaseError):
@@ -160,6 +174,7 @@ def test_execution_qualification_preserves_original_certificate_and_refuses_new_
         "retained-annual-mapping-31b-execution-639.json",
         "retained-annual-mapping-31b-execution-632.json",
         "retained-annual-mapping-31b-execution-662.json",
+        "retained-annual-mapping-31b-execution-500.json",
     ],
 )
 def test_execution_qualification_cannot_be_changed_by_untrusted_resource_bytes(

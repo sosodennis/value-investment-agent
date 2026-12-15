@@ -1471,7 +1471,7 @@
       }
     ]
   },
-  "next_step": "Keep PR #671 draft and Refs #500/#669/#672/#673. Obtain a real source-complete issuer/model artifact, run the formal workspace provisional flow, and compare every official bridge total with an independent Decimal oracle before merge.",
+  "next_step": "Complete frozen-head checks and changed-contract actual workspace refusal, then implement the #674 minimum source-owned coverage slice on a real qualified case before positive bridge acceptance or merge. Keep PR #671 draft with Refs #500/#669/#672/#673/#674 until all #500 criteria pass.",
   "final_head_receipt_location": "PR #671 final-head CI receipt after all checks finish for the pushed implementation and acceptance metadata head.",
   "source_verification_followup": {
     "implementation_commit": "d67a5630ed076fc4be633f8643cdcd6f2612bc3f",
@@ -2301,5 +2301,139 @@
         "affected_regression_pack_result": "149 passed"
       }
     }
+  },
+  "continuation_20261215": {
+    "implementation_commit": "6b3905c5b097fed72b9c2cbbe303fb0c7b6bf47a",
+    "status": "BLOCKED_PRODUCT_POSITIVE_UNPROVED",
+    "retained_qualification": {
+      "protocol": "issue500-retained-annual-replay-receipt-v1",
+      "implementation_commit": "6b3905c5b097fed72b9c2cbbe303fb0c7b6bf47a",
+      "executing_source_count": 66,
+      "executing_closure_digest": "09a61fd3dd0504de05b405ed6b179b5703015b181f9136b0613f39fbc291d7de",
+      "changed_executing_sources": {
+        "preparation_runner.py": {
+          "candidate": "0728934c4cf64ffcf1ddaa14a6c7b8174459ca2113531f612f495c5a6b2ece66",
+          "previous": "1d4d11da95b01e177b669d3d90168e5095849c93f76be6e6e571c2a3623f90a3"
+        }
+      },
+      "qualification_resource_sha256": "b1980666218f1e58c25f541f95b7e3d98574c29df04d139ceb502da1f1581134",
+      "current_loader_sha256": "84275c524af088aebde574e1841e0aa5918644ad31943e7b34800c3f5e705cf8",
+      "mapping_decisions": 500,
+      "mapping_statuses": {
+        "approved": 490,
+        "abstain": 10
+      },
+      "mapping_matches_662_bytewise": true,
+      "historical_publications": 4,
+      "classifications": 20,
+      "historical_matches_662_except_execution_identity": true,
+      "current_live_authorization": false,
+      "candidate_commands": [
+        {
+          "argv": [
+            "uv",
+            "run",
+            "--python",
+            "3.12",
+            "--frozen",
+            "--project",
+            "fundamental-service",
+            "--extra",
+            "dev",
+            "python",
+            "/Users/denniswong/.codex/issue-evidence/500/qualification/candidate-replay.py"
+          ],
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "uv",
+            "run",
+            "--python",
+            "3.12",
+            "--frozen",
+            "--project",
+            "fundamental-service",
+            "--extra",
+            "dev",
+            "python",
+            "/Users/denniswong/.codex/issue-evidence/500/qualification/candidate-historical.py"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "official_commands": [
+        {
+          "argv": [
+            "uv",
+            "run",
+            "--python",
+            "3.12",
+            "--frozen",
+            "--project",
+            "fundamental-service",
+            "--extra",
+            "dev",
+            "python",
+            "/Users/denniswong/.codex/issue-evidence/500/qualification/candidate-replay.py",
+            "--official"
+          ],
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "uv",
+            "run",
+            "--python",
+            "3.12",
+            "--frozen",
+            "--project",
+            "fundamental-service",
+            "--extra",
+            "dev",
+            "python",
+            "/Users/denniswong/.codex/issue-evidence/500/qualification/candidate-historical.py",
+            "--official"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "environment": {
+        "ISSUE500_QUALIFICATION_ROOT": "/Users/denniswong/.codex/issue-evidence/500/qualification/6b3905c5"
+      },
+      "limits": [
+        "No new filing admission, source permission, statement publication, valuation release, or positive numerical acceptance is authorized.",
+        "The original 500 decisions, 4 publication responses and 20 classifications remain unchanged."
+      ],
+      "prior_resource_count": 9
+    },
+    "independent_implementation_review": {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution/implementation-review.md",
+      "sha256": "ed011f64efd521c443f8bac294ad3b078b3bdcba2fff85e5d81322656708093b",
+      "reviewed_commit": "6b3905c5b097fed72b9c2cbbe303fb0c7b6bf47a",
+      "result": "Implementation boundary pass; observed retained closure drift now requires qualification and final checks",
+      "service_tests_passed": 159,
+      "service_tests_skipped": 5,
+      "ui_tests_passed": 23
+    },
+    "positive_discovery_results": {
+      "path": "docs/acceptance/issue-500-positive-discovery-results.json",
+      "sha256": "d891ab9abc17f41dfb270ce01b9d035308d21ce2c2129fe702ae9cb355bf90a6",
+      "screened_issuers": 2,
+      "product_positive_issuers": 0,
+      "scope": "Source screening only; no parser/canonical/release qualification for those rejected candidates"
+    },
+    "source_coverage_blocker": "https://github.com/sosodennis/value-investment-agent/issues/674",
+    "first_unproved_judgment": "source-owned complete award/capital absence scope for a named issuer, model, security, share instant and cutoff",
+    "history_policy": "Only declared history limitations may support provisional readiness; supported_history_threshold=null; #376 remains deferred",
+    "not_executed": [
+      "Real source-complete Service calculation",
+      "Positive actual workspace flow",
+      "Independent Decimal arithmetic against complete real official EV/equity/share/per-share totals",
+      "Final-head complete Service suite and CI after qualification update"
+    ],
+    "previous_complete_suite": "Not adopted for final head because implementation files changed during execution",
+    "runtime": "No new product runtime in this continuation yet; prior tuples remain bound to their recorded commits",
+    "cleanup": "Prior runtime cleanup remains historical; issue-owned test PostgreSQL projects are still active for pending frozen-head checks"
   }
 }

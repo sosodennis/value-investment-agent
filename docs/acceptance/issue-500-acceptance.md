@@ -1,5 +1,98 @@
 # Issue #500 EV-to-equity bridge acceptance
 
+## Current continuation status, 2026-12-15
+
+The implementation revision is `6b3905c5b097fed72b9c2cbbe303fb0c7b6bf47a`.
+PR #671 remains draft and uses `Refs #500`. A real source-complete calculation
+and positive workspace result remain unproved. The current owner decision permits
+a complete provisional estimate when the declared history limitation is the only
+remaining limitation. Verified history is not a global prerequisite. #376 remains
+deferred and `supported_history_threshold=null` is unchanged.
+
+The latest implementation fixes the installed ModelSpec/profile binding and
+keeps public provisional calculation behind exact Service re-preparation and
+readiness checks. The runner's existing Service-owned scenario route has one
+private production caller. The independent implementation review passed 159
+Service tests with 5 skips, 23 UI tests, lint, formatting, types and architecture.
+The [review and direct observations](issue-500-evidence/retained-execution/implementation-review.md)
+also retain the closure failure described below. This is code review and focused
+verification, not positive product acceptance.
+
+### Retained execution qualification
+
+`preparation_runner.py` is one of the 66 retained annual execution sources.
+Changing its private scenario call changed its SHA-256 from `1d4d11da...3f90a3`
+to `0728934c...2ece66`. The existing #662 loader correctly refused
+`RETAINED_ANNUAL_MAPPING_POLICY_UNAVAILABLE`. Earlier reports that the historical
+closure was unchanged apply to their recorded revisions, not this implementation.
+
+The separate `issue500-original31b-execution-v1` qualification pins the new
+66-source closure `09a61fd3dd0504de05b405ed6b179b5703015b181f9136b0613f39fbc291d7de`.
+Its resource SHA-256 is
+`b1980666218f1e58c25f541f95b7e3d98574c29df04d139ceb502da1f1581134`.
+The original certificate and all nine predecessor resources remain unchanged.
+The candidate and actual deployment-loader replays each reproduced all 500
+mapping decisions, including 490 approved and 10 abstained, four saved annual
+publications, and 20 classifications. Mapping output bytes equal the committed
+#662 output. Saved statement and classification bytes also match, with only the
+declared replay execution identity differing.
+
+All four replay commands exited 0. The exact commands, environment, frozen source
+hashes, input/output digests, compressed replay tools and logs are retained in
+the [qualification receipt](issue-500-evidence/retained-execution/summary.json)
+and its integrity manifest. Ordinary saved reads forbade network, parser, current
+policy, classification reproduction and full release-membership work. The replay
+grants no authority to new sources, filings, publications or valuation releases.
+The owning retained mapping/transfer tests passed 45 tests. Formatting initially
+reported one test file requiring reformatting; it was formatted and rechecked.
+The prior drift refusal and this repair remain distinct evidence.
+
+The earlier full Service run was performed while implementation files changed.
+It cannot qualify the final head, regardless of its test count. A complete suite
+and final-head CI must run on the frozen delivered revision after this
+qualification update.
+
+### Positive discovery and the first unproved judgment
+
+The [discovery results](issue-500-positive-discovery-results.json) retain two
+source-screen failures. SEC responses were decoded before text inspection, and
+the record distinguishes compressed wire hashes from decoded original hashes.
+The first Python text-inspection attempt lacked its optional parser package.
+It made no source judgment. The corrected standard-library reader inspected
+decoded bytes and retained the resulting observations.
+
+NWPX FY2025 discloses 229,797 unvested RSUs/PSAs, including approximately 172,000
+PSAs at target with a 0-200 percent payout range. BWEN FY2025 says no options are
+outstanding but discloses 717,266 pooled RSUs/PSUs. BWEN's USD 2.28 grant-date fair
+value is not an exercise price. Neither case proves a complete exact inventory
+at the frozen common-share date. The BWEN case was [frozen](issue-500-bwen-candidate-freeze.json)
+before fetching its original and retains the correction to the earlier NWPX
+selection order. No source-screen rejection is relabeled as a formal parser,
+mapping, release or calculation result. No filing-wide absence is inferred.
+
+Independent source-owner review also confirms that retained NVE has nonzero
+options and only aggregate strikes. Its zero-debt-role evidence does not establish
+award absence. The current dilution owner refuses unresolved aggregate strikes
+and performance conditions. The source files, relevant notes and identities are
+recorded in [#674](https://github.com/sosodennis/value-investment-agent/issues/674).
+
+The first unproved judgment is source-owned completeness and admitted absence
+for the required award, convertible and other-share scope. Existing typed
+inventory validation, mapping signers and release loaders validate supplied
+evidence but do not create that missing semantic judgment. Setting
+`complete_inventory=True`, reusing EPS weighted-average shares, or treating a
+no-options phrase as no-awards would assert the missing premise. #674 records the
+minimum source-owner slice under #499; #669 remains the separate CompanyFacts
+canonical-admission issue. This continuation does not implement the complete
+#499 inventory or claim all-company support.
+
+Restart with a named issuer/model/cutoff whose qualified original scope supports
+the required roles, source-owned coverage decision and exact share date. Then
+produce the official Service calculation, inspect it in the actual workspace,
+compare every bridge total with an independent Decimal oracle, review the
+result, and pass the final head checks. Until then positive calculation,
+positive workspace, and its complete numerical oracle remain unexecuted.
+
 ## Source verification and zero-role correction, 2026-12-14
 
 PR #671 remains draft and #500 remains open. Follow-up implementation
