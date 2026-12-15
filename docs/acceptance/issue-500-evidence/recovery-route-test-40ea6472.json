@@ -1,0 +1,37 @@
+{
+  "schema": "issue500-postgres-recovery-route-test-v1",
+  "issue": 500,
+  "implementation_commit": "40ea6472c809f4c44af814fbc5b1e14a376c1fbf",
+  "branch": "codex/issue-500-qualified-bridge",
+  "worktree": "/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent",
+  "command": "uv run --frozen --project . --extra dev pytest tests/test_preparation_runner.py::test_preparation_and_calculation_reuse_postgres_artifacts_after_restart_and_restore -q",
+  "working_directory": "fundamental-service",
+  "database_environment": "FUNDAMENTAL_TEST_DATABASE_URL was derived in-process from the task-owned PostgreSQL container; credentials are not retained",
+  "runtime": {
+    "compose_project": "value-investment-agent-denniswong-500-acceptance",
+    "compose_files": [
+      "compose/verification/docker-compose.issue280-operations.yml",
+      "compose/verification/issue-500-tesla-fy2023.yml"
+    ],
+    "postgres_container": "value-investment-agent-denniswong-500-acceptance-fundamental-postgres-1",
+    "host": "127.0.0.1",
+    "port": 18992
+  },
+  "result": {
+    "exit_code": 0,
+    "passed": 4,
+    "skipped": 0,
+    "failed": 0,
+    "duration_seconds": 93.07
+  },
+  "cleanup_check": {
+    "queries": [
+      "SELECT datname FROM pg_database WHERE datname LIKE 'issue361_recovery_%'",
+      "SELECT rolname FROM pg_roles WHERE rolname LIKE 'issue532_runtime_%'"
+    ],
+    "recovery_databases_remaining": 0,
+    "runtime_roles_remaining": 0,
+    "exit_code": 0
+  },
+  "scope": "This receipt covers the focused owner regression. The final-head fundamental-service-contract-gate remains required."
+}

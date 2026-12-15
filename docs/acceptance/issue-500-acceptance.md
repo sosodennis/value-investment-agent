@@ -1234,28 +1234,20 @@ the private evidence root
 `manual-plan-producer-independent-review.md`, and
 `coverage-owner-policy-review.md`.
 
-Alpha Vantage was researched as a free daily-quote candidate. Its published
-daily response documentation does not identify listing currency or exchange;
-the official search/listing documentation reviewed here does not publish those
-response field schemas. Its key flow also requires accepting the provider's
-terms. No account, key or quote request was created. No Alpha adapter was kept
-in the Service because the quote identity contract is unproven. The original
-exclusion of Twelve Data remains in force; Yahoo and Nasdaq automated capture
-are not used as substitutes. See the captured official-source review and the
-precise authorization/restart condition in the same private evidence root
-under `alpha-vantage-source-review/`.
+The project already has Core `YahooFinanceProvider` and Fundamental Service
+`YahooDailyCloseProvider`. The BRID FY2024 source review found an empty modeled
+award inventory. The Service's quote-free dilution path supports a
+`not_applicable` quote role for a signed coverage artifact, so a new quote
+vendor or API key is not required for this case.
 
-This slice has not run against a real BRID release/workspace calculation and
-has no lawful current quote, valuation-eligible result or independent Decimal
-EV-to-equity-to-share/per-share oracle. PR #671 therefore stays draft with
-`Refs #500` (and the related source/coverage blockers), and #500 remains open.
-Restart the positive run only when a permitted quote source has independently
-reproducible US listing identity and currency, required use permission and a
-capture available at the frozen current cutoff; the reviewer-authorized
-coverage statement and exact source-backed capital mappings are installed in
-the isolated Service; and the selected financial period is explicitly
-compatible with the valuation date. Then run the official preparation,
-candidate/canary, calculation, workspace flow and independent Decimal oracle.
+The candidate has not run through a real BRID release and workspace
+calculation. It has no official valuation result or independent Decimal
+EV-to-equity-to-share/per-share oracle. PR #671 stays draft with `Refs #500`
+while the signed source coverage, source-backed capital/model roles and real
+workspace positive remain incomplete. After the exact coverage statement is
+signed by a configured human reviewer, publish and activate the release through
+the owning canary, then run the official calculation, workspace flow and
+independent Decimal oracle.
 
 ## Architecture decision: quote-free reviewed empty awards
 
@@ -1280,7 +1272,7 @@ path. Invalid scope, signature, source bytes, or nonempty awards without a quote
 fail closed. Owner tests cover quote-free empty inventory, nonempty quote
 refusal, release production, activation, and the `not_applicable` report row.
 
-## Yahoo and yfinance source check — 2026-12-15
+## Yahoo and yfinance source check for 2026-12-15
 
 At the user's direction, the existing Core `YahooFinanceProvider` was called
 once for BRID. It returned `current_price`, `shares_outstanding`, and
@@ -1291,16 +1283,53 @@ cannot serve as source-qualified Service bridge inputs.
 
 Fundamental Service already has a bounded `YahooDailyCloseProvider` that
 reproduces the raw chart response and binds security identity, currency,
-observation date, capture time, and content hash. The existing
-`personal-local-source-use-v1` policy permits that source for the owner's
-personal, noncommercial local research and derived valuations. Its local scope
-does not authorize third-party redistribution. The frozen BRID FY2024 case has
-a source-reviewed empty modeled award inventory, so the official dilution
-artifact can mark its quote `not_applicable`. A 2026 yfinance observation also
-cannot be backdated to the frozen 2025 cutoff. No Yahoo chart capture or
+observation date, capture time, and content hash. The frozen BRID FY2024 case
+has a source-reviewed empty modeled award inventory, so the official dilution
+artifact can mark its quote `not_applicable`. No Yahoo chart capture or
 yfinance datum was added to the bridge artifact.
 
-## Human review authority remains unavailable — 2026-12-16
+## Historical yfinance share count probe for 2026-12-16
+
+I called the installed yfinance `0.2.58` `Ticker.get_shares_full` method for
+the retained Tesla and BRID source periods. The probe received HTTP 200 from
+Yahoo's `fundamentals-timeseries` endpoint. The raw response hashes, byte counts,
+request ranges, and parsed result identities are in the
+[yfinance share history receipt](issue-500-evidence/yfinance-share-history-probe.json).
+I captured the bytes with
+`uv run --project finance-agent-core python docs/acceptance/issue-500-evidence/capture_yfinance_share_history_probe.py`
+(exit 0), then ran
+`uv run --project finance-agent-core python docs/acceptance/issue-500-evidence/validate_yfinance_share_history_probe.py`
+(exit 0). The capture script confirms that `get_shares_full` returns the same
+dated values as each retained raw response.
+
+The BRID response reports `shares_out=9,076,830` on `2024-11-01`. The retained
+FY2024 10-K, accession `0001493152-25-004182`, reports `9,076,832` common shares
+issued and outstanding on its consolidated balance sheet for the same instant.
+The filing was available by the frozen `2025-03-01T00:00:00Z` cutoff. The two
+share conflict remains unresolved. The Tesla response has ten local dates with
+duplicate `shares_out` observations; on `2024-02-01` it returns both
+`3,257,910,016` and `3,184,790,016`. Its `2024-03-01` point is `3,184,790,016`.
+
+The timeseries exposes common `shares_out`, without an SEC accession, filing
+context, disclosure availability time, or diluted-share meaning. The existing
+Core `.info` provider still records a request-time float without retaining its
+response bytes or the exact share measurement date. These observations can be
+shown as candidate comparisons, but they cannot qualify the formal diluted
+share denominator or replace source-bound Service evidence. The exact raw
+responses and SEC filing identity are retained in the [yfinance share history
+receipt](issue-500-evidence/yfinance-share-history-probe.json). Run the
+[independent response verifier](issue-500-evidence/validate_yfinance_share_history_probe.py)
+to check both response hashes and reproduce the dated values. The verifier
+compares the BRID amounts with Decimal arithmetic, exits 0, and writes
+`yfinance-share-history-verification.json`. None of these observations is in a
+valuation artifact.
+
+An independent review found that the initial receipt did not contain Tesla's
+March 1 observation. I retained the raw timeseries response and added the
+verifier before making that dated claim. The verifier now reproduces the value
+from the retained bytes.
+
+## Human review authority remains unavailable for 2026-12-16
 
 The BRID FY2024 original, proxy, and S-8 POS passages were independently
 reviewed and bind an empty inventory for the modeled option, RSU, and PSU scope.
@@ -1407,3 +1436,109 @@ release, or valuation.
 
 The exact submitted commit, deployed-loader revision, command exit codes, hashes,
 and CI receipts are in the [v3 qualification receipt](issue-500-evidence/retained-execution-v3/summary.json).
+
+## Exact-head retained refusal and workspace report for 2026-12-15
+
+At commit `e9bfb90d7bdd92722192db0124eefd1e4abf2f82`, I rebuilt the official
+Fundamental Service and app containers from this worktree. The runtime used the
+retained #625 Tesla snapshot and release from its original project volumes.
+The release is profile
+`annual-statements:0d3630cc13f229a73eabb1fa9bedc5f8fd8e22fc1b83ad23b4f02e63d0e146a9`,
+manifest `d81cbdd6e2a3f91b33bde24d6e06aee84ca2f27d36617ca50d889aeb8656d3ff`,
+snapshot `snapshot-2c3526d005743b715251256f9e5b8d40`, and snapshot manifest
+`6c6b2f89828727c1efb224c5243f22184ae5c067ce29014cd261c1b7095adf68`.
+
+The workspace route was `/workspace` at 1280 by 720. I entered `TSLA`, started
+the analysis, waited for all workflow branches to complete, opened Fundamental,
+and inspected the cash source row. The run is `8edac045-7cc0-4327-ade0-3e2b478f1170`
+in thread `thread_faf18f41-393c-4e8c-9d87-3ac1e0e66c3c`. Its official Service
+preparation artifact is `56df76a8-265a-4479-90c4-07554e8b68a7` with SHA-256
+`6d2e3554a81868826477e1501dd558378707b3804be1b0eede2645dbe455da12`.
+
+The report shows `status=abstained`, `quality_status=abstain`, bridge status
+`partial`, `calculation_readiness=not_evaluated`, and
+`valuation_eligibility=not_evaluated`. All 18 bridge roles remain visible. Ten
+required roles are missing, and seven supporting roles remain unestablished.
+The report explicitly skips calculation and shows no equity value, diluted
+share total, or per-share value.
+
+The cash row is `USD 16,398,000,000`, concept
+`us-gaap:CashAndCashEquivalentsAtCarryingValue`, from Tesla FY2023 accession
+`0001628280-24-002390`, instant `2023-12-31`, using unit `iso4217:USD`. The
+original filing content hash is
+`44669c793cbd649e0f55fc3e395d5b5a2a2beaa162eb135f807470c12d86ce39`. The
+parser input hash is
+`7118ce954b12dd5f43597f3939f0be4500b23f37086b2bd845653d9fb308f7ed`. The
+source was available at `2024-01-27T02:00:20Z`, before the valuation cutoff
+`2024-03-01T00:00:00Z`. The report links the SEC original, selected mapping
+decision `automatic-mapping-429f9d1c3d004ac7885bdd82db5c44b3dbeae2e349143ae498089048be0b4971`,
+parser version `2.47.4`, taxonomy `us-gaap-2020-2026`, and selection reason
+`latest_available_then_highest_xbrl_decimals`. It also shows that the older
+`2022-12-31` cash candidate is rejected as superseded.
+
+The independent Decimal check compared the source value with the official
+artifact value: `Decimal("16398000000") == Decimal("16398000000")`. No EV to
+equity or equity to per-share arithmetic ran because the required inputs are
+missing. This is a real formal partial control, not a positive valuation.
+
+The workspace artifact, exact runtime tuple, container identities, Compose
+inputs, active release, user actions, provenance, and preserved failed attempts
+are in the [workspace receipt](issue-500-evidence/workspace-e9bfb90d/receipt.json)
+and [saved official artifact](issue-500-evidence/workspace-e9bfb90d/official-preparation-artifact.json).
+The run's market/news branches completed with degraded results because the
+configured LLM provider returned `502 Bad Gateway`. Fundamental preparation
+and refusal remained source-bound and available.
+
+The first workspace attempts remain preserved. An empty ticker showed a
+disconnected badge and did not start. One run was refused because the test
+organization was not in the Service identity-resolution allowlist. Another
+used `sec-pit-v1`, while the snapshot contract requires `pit-v1`; the Service
+returned `invalid_request`. I corrected the local runtime to the contract value
+and limited the disposable Service identity allowlist to the exact Personal
+organization ID used by the test account. The release publish and activation
+allowlists stayed unchanged. No product contract or eligibility rule changed.
+
+The existing Core yfinance provider and Service Yahoo daily-close provider were
+rechecked. Core's yfinance `info` values are floating-point `MarketDatum` values
+with request time, without retained response bytes or a precise shares
+measurement date. They cannot replace source-qualified historical share or
+capital facts. The Service Yahoo capture can retain a raw chart response and
+reproduce its exact traded day, but a 2026 quote cannot satisfy the frozen
+2024 valuation cutoff. The Tesla case remains a refusal without requiring any
+quote; this uses the existing Yahoo integration without inventing a new data
+path.
+
+The preserved local full Service attempt on implementation
+`e9bfb90d7bdd92722192db0124eefd1e4abf2f82` reported 7,336 passed, 876 skipped
+and two failures in
+`test_preparation_and_calculation_reuse_postgres_artifacts_after_restart_and_restore`
+for `[False-True]` and `[True-True]`. Both failures came from the test fixture
+routing new award-coverage artifacts through the release-evidence store. The
+recovery test now routes v2 dilution, reviewed empty-award coverage and its
+original to the fixture artifact store. The original full-run command output
+was not retained in this worktree, so that attempt remains a documented failure
+and is not counted as validation.
+
+At exact test commit `40ea6472c809f4c44af814fbc5b1e14a376c1fbf`, the focused recovery command
+`uv run --frozen --project . --extra dev pytest tests/test_preparation_runner.py::test_preparation_and_calculation_reuse_postgres_artifacts_after_restart_and_restore -q`
+ran from `fundamental-service` against the task-owned PostgreSQL service on
+`127.0.0.1:18992`. It passed all four parameter combinations in 93.07 seconds.
+The test cleanup check found zero `issue361_recovery_*` databases and zero
+`issue532_runtime_*` roles. The [recovery receipt](issue-500-evidence/recovery-route-test-40ea6472.json)
+records the runtime and exit codes. The original full-suite failure remains
+preserved; the corrected exact head still needs its complete
+`fundamental-service-contract-gate` run.
+
+After the workspace control, I stopped the five #500 Compose projects and
+removed their containers and networks. I preserved 11 named volumes and removed
+the temporary env and overlay files. The [cleanup receipt](issue-500-evidence/compose-cleanup-40ea6472.json)
+records the exact commands and remaining resource counts. The cleanup commands
+did not request volume removal.
+
+The v3 retained-execution qualification now has a committed exact-head receipt.
+Owner tests pass 17 tests. Service Ruff, formatting, seven changed-file mypy,
+and both architecture guards pass. The full Service suite and final-head CI
+results are recorded below before delivery. A valuation-eligible positive
+remains unproved. PR #671 stays draft with `Refs #500`; the related source and
+reviewer blockers remain open until their owning evidence and the positive
+workspace case are complete.

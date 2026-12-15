@@ -1,0 +1,578 @@
+{
+  "created_at": "2026-12-15T17:40:40+00:00",
+  "data": {
+    "company_name": "Tesla, Inc.",
+    "financial_reports": [],
+    "fundamental_service": {
+      "automatic_preparation": {
+        "assumptions_evidence": [],
+        "capital_bridge_evidence": {
+          "calculation_limitations": [],
+          "calculation_readiness": "not_evaluated",
+          "contract_version": "equity-bridge.v1",
+          "currency": "USD",
+          "data_release_manifest_digest": "d81cbdd6e2a3f91b33bde24d6e06aee84ca2f27d36617ca50d889aeb8656d3ff",
+          "evidence_digest": "5a1fa4a43db8b9981bbce77c0555f0f2c7b4049fa3d652748823680a954e25c2",
+          "input_digest": null,
+          "issue_codes": [
+            "CAPITAL_FACT_MISSING"
+          ],
+          "issuer_id": "0001318605",
+          "missing_evidence": [
+            "common_shares_outstanding",
+            "current_finance_lease_liabilities",
+            "current_interest_bearing_debt",
+            "current_operating_lease_liabilities",
+            "long_term_finance_lease_liabilities",
+            "long_term_interest_bearing_debt",
+            "long_term_operating_lease_liabilities",
+            "non_operating_assets",
+            "noncontrolling_interests",
+            "preferred_claims"
+          ],
+          "model_id": "fcff_dcf",
+          "model_version": "fcff_dcf-v2",
+          "preparation_profile_digest": "f4d9740276b4fa5461bf799ca4738a306c7170ee3d536fc8f3b9e61f35cbe626",
+          "preparation_profile_id": "fcff-valuation-requirements-v4",
+          "profile_digest": "f4d9740276b4fa5461bf799ca4738a306c7170ee3d536fc8f3b9e61f35cbe626",
+          "profile_id": "fcff-valuation-requirements-v4",
+          "required_roles": [
+            "cash_and_equivalents",
+            "non_operating_assets",
+            "current_interest_bearing_debt",
+            "long_term_interest_bearing_debt",
+            "current_operating_lease_liabilities",
+            "long_term_operating_lease_liabilities",
+            "current_finance_lease_liabilities",
+            "long_term_finance_lease_liabilities",
+            "preferred_claims",
+            "noncontrolling_interests",
+            "common_shares_outstanding"
+          ],
+          "roles": [
+            {
+              "assumption": null,
+              "calculation_path": "assumptions.capital_bridge.cash",
+              "currency": "USD",
+              "fact_candidates": [
+                {
+                  "accession_number": "0001628280-24-002390",
+                  "available_at": "2024-01-27T02:00:20Z",
+                  "candidate_status": "rejected",
+                  "captured_at": "2026-12-07T11:48:53.336362Z",
+                  "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+                  "content_hash": "44669c793cbd649e0f55fc3e395d5b5a2a2beaa162eb135f807470c12d86ce39",
+                  "currency": "USD",
+                  "dimensions": [],
+                  "fact_id": "sec-fact-6ba63e837b306fe5e4bfda15",
+                  "filed_at": "2024-01-27T02:00:20Z",
+                  "instant": "2022-12-31",
+                  "issuer_id": "0001318605",
+                  "mapping_confidence": "high",
+                  "mapping_decision_id": "automatic-mapping-429f9d1c3d004ac7885bdd82db5c44b3dbeae2e349143ae498089048be0b4971",
+                  "normalized_field": "cash_and_equivalents",
+                  "parser_version": "2.47.4",
+                  "period_end": "2022-12-31",
+                  "period_start": null,
+                  "period_type": "instant",
+                  "point_in_time_policy": "pit-v1",
+                  "rejection_reason": "FACT_SUPERSEDED_BY_POINT_IN_TIME_SELECTION",
+                  "scale": 6,
+                  "security_id": "TSLA",
+                  "selection_reason": "latest_available_then_highest_xbrl_decimals",
+                  "source_id": "0001628280-24-002390",
+                  "source_kind": "filing",
+                  "source_uri": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm",
+                  "source_version": null,
+                  "taxonomy_version": "us-gaap-2020-2026",
+                  "terms_reference": null,
+                  "unit": "iso4217:USD",
+                  "value": "16253000000"
+                },
+                {
+                  "accession_number": "0001628280-24-002390",
+                  "available_at": "2024-01-27T02:00:20Z",
+                  "candidate_status": "selected",
+                  "captured_at": "2026-12-07T11:48:53.336362Z",
+                  "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+                  "content_hash": "44669c793cbd649e0f55fc3e395d5b5a2a2beaa162eb135f807470c12d86ce39",
+                  "currency": "USD",
+                  "dimensions": [],
+                  "fact_id": "sec-fact-ff50b39703e64e80787087ff",
+                  "filed_at": "2024-01-27T02:00:20Z",
+                  "instant": "2023-12-31",
+                  "issuer_id": "0001318605",
+                  "mapping_confidence": "high",
+                  "mapping_decision_id": "automatic-mapping-429f9d1c3d004ac7885bdd82db5c44b3dbeae2e349143ae498089048be0b4971",
+                  "normalized_field": "cash_and_equivalents",
+                  "parser_version": "2.47.4",
+                  "period_end": "2023-12-31",
+                  "period_start": null,
+                  "period_type": "instant",
+                  "point_in_time_policy": "pit-v1",
+                  "rejection_reason": null,
+                  "scale": 6,
+                  "security_id": "TSLA",
+                  "selection_reason": "latest_available_then_highest_xbrl_decimals",
+                  "source_id": "0001628280-24-002390",
+                  "source_kind": "filing",
+                  "source_uri": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm",
+                  "source_version": null,
+                  "taxonomy_version": "us-gaap-2020-2026",
+                  "terms_reference": null,
+                  "unit": "iso4217:USD",
+                  "value": "16398000000"
+                }
+              ],
+              "issue_codes": [],
+              "movement": "add",
+              "role": "cash_and_equivalents",
+              "status": "present",
+              "unit": "iso4217:USD",
+              "value": "16398000000"
+            },
+            {
+              "assumption": null,
+              "calculation_path": "assumptions.capital_bridge.diluted_shares",
+              "currency": null,
+              "fact_candidates": [],
+              "issue_codes": [
+                "CAPITAL_FACT_MISSING"
+              ],
+              "movement": "denominator",
+              "role": "common_shares_outstanding",
+              "status": "missing",
+              "unit": null,
+              "value": null
+            },
+            {
+              "assumption": null,
+              "calculation_path": "assumptions.capital_bridge.debt",
+              "currency": null,
+              "fact_candidates": [],
+              "issue_codes": [
+                "CAPITAL_FACT_MISSING"
+              ],
+              "movement": "subtract",
+              "role": "convertible_instruments",
+              "status": "missing",
+              "unit": null,
+              "value": null
+            },
+            {
+              "assumption": null,
+              "calculation_path": "assumptions.capital_bridge.lease_liabilities",
+              "currency": null,
+              "fact_candidates": [],
+              "issue_codes": [
+                "CAPITAL_FACT_MISSING"
+              ],
+              "movement": "subtract",
+              "role": "current_finance_lease_liabilities",
+              "status": "missing",
+              "unit": null,
+              "value": null
+            },
+            {
+              "assumption": null,
+              "calculation_path": "assumptions.capital_bridge.debt",
+              "currency": null,
+              "fact_candidates": [],
+              "issue_codes": [
+                "CAPITAL_FACT_MISSING"
+              ],
+              "movement": "subtract",
+              "role": "current_interest_bearing_debt",
+              "status": "missing",
+              "unit": null,
+              "value": null
+            },
+            {
+              "assumption": {
+                "as_of": "2024-03-01T00:00:00Z",
+                "assumption_path": "policy.lease-treatment-v1",
+                "expression": "operating lease expense remains in operating cash flow; do not deduct operating lease liabilities again as debt",
+                "fact_ids": [],
+                "manual_author": null,
+                "manual_modified_at": null,
+                "manual_reason": null,
+                "method": "approved_policy",
+                "policy_version": "lease-treatment-v1",
+                "source_refs": [],
+                "transform_id": "lease-treatment-v1"
+              },
+              "calculation_path": null,
+              "currency": null,
+              "fact_candidates": [],
+              "issue_codes": [
+                "CAPITAL_FACT_MISSING"
+              ],
+              "movement": "memo",
+              "role": "current_operating_lease_liabilities",
+              "status": "missing",
+              "unit": null,
+              "value": null
+            },
+            {
+              "assumption": null,
+              "calculation_path": "assumptions.capital_bridge.diluted_shares",
+              "currency": null,
+              "fact_candidates": [],
+              "issue_codes": [
+                "CAPITAL_FACT_MISSING"
+              ],
+              "movement": "memo",
+              "role": "equity_award_exercise_price",
+              "status": "missing",
+              "unit": null,
+              "value": null
+            },
+            {
+              "assumption": null,
+              "calculation_path": "assumptions.capital_bridge.diluted_shares",
+              "currency": null,
+              "fact_candidates": [],
+              "issue_codes": [
+                "EQUITY_AWARD_INVENTORY_MISSING"
+              ],
+              "movement": "memo",
+              "role": "equity_award_inventory",
+              "status": "missing",
+              "unit": null,
+              "value": null
+            },
+            {
+              "assumption": null,
+              "calculation_path": "assumptions.capital_bridge.diluted_shares",
+              "currency": null,
+              "fact_candidates": [],
+              "issue_codes": [
+                "CAPITAL_FACT_MISSING"
+              ],
+              "movement": "memo",
+              "role": "equity_award_quantity",
+              "status": "missing",
+              "unit": null,
+              "value": null
+            },
+            {
+              "assumption": null,
+              "calculation_path": "assumptions.capital_bridge.diluted_shares",
+              "currency": null,
+              "fact_candidates": [],
+              "issue_codes": [
+                "CAPITAL_FACT_MISSING"
+              ],
+              "movement": "memo",
+              "role": "equity_award_unrecognized_compensation",
+              "status": "missing",
+              "unit": null,
+              "value": null
+            },
+            {
+              "assumption": null,
+              "calculation_path": "assumptions.capital_bridge.lease_liabilities",
+              "currency": null,
+              "fact_candidates": [],
+              "issue_codes": [
+                "CAPITAL_FACT_MISSING"
+              ],
+              "movement": "subtract",
+              "role": "long_term_finance_lease_liabilities",
+              "status": "missing",
+              "unit": null,
+              "value": null
+            },
+            {
+              "assumption": null,
+              "calculation_path": "assumptions.capital_bridge.debt",
+              "currency": null,
+              "fact_candidates": [],
+              "issue_codes": [
+                "CAPITAL_FACT_MISSING"
+              ],
+              "movement": "subtract",
+              "role": "long_term_interest_bearing_debt",
+              "status": "missing",
+              "unit": null,
+              "value": null
+            },
+            {
+              "assumption": {
+                "as_of": "2024-03-01T00:00:00Z",
+                "assumption_path": "policy.lease-treatment-v1",
+                "expression": "operating lease expense remains in operating cash flow; do not deduct operating lease liabilities again as debt",
+                "fact_ids": [],
+                "manual_author": null,
+                "manual_modified_at": null,
+                "manual_reason": null,
+                "method": "approved_policy",
+                "policy_version": "lease-treatment-v1",
+                "source_refs": [],
+                "transform_id": "lease-treatment-v1"
+              },
+              "calculation_path": null,
+              "currency": null,
+              "fact_candidates": [],
+              "issue_codes": [
+                "CAPITAL_FACT_MISSING"
+              ],
+              "movement": "memo",
+              "role": "long_term_operating_lease_liabilities",
+              "status": "missing",
+              "unit": null,
+              "value": null
+            },
+            {
+              "assumption": null,
+              "calculation_path": "assumptions.capital_bridge.non_operating_assets",
+              "currency": null,
+              "fact_candidates": [],
+              "issue_codes": [
+                "CAPITAL_FACT_MISSING"
+              ],
+              "movement": "add",
+              "role": "non_operating_assets",
+              "status": "missing",
+              "unit": null,
+              "value": null
+            },
+            {
+              "assumption": null,
+              "calculation_path": "assumptions.capital_bridge.non_controlling_interest",
+              "currency": null,
+              "fact_candidates": [],
+              "issue_codes": [
+                "CAPITAL_FACT_MISSING"
+              ],
+              "movement": "subtract",
+              "role": "noncontrolling_interests",
+              "status": "missing",
+              "unit": null,
+              "value": null
+            },
+            {
+              "assumption": null,
+              "calculation_path": "assumptions.capital_bridge.diluted_shares",
+              "currency": null,
+              "fact_candidates": [],
+              "issue_codes": [
+                "CAPITAL_FACT_MISSING"
+              ],
+              "movement": "denominator",
+              "role": "other_share_classes",
+              "status": "missing",
+              "unit": null,
+              "value": null
+            },
+            {
+              "assumption": null,
+              "calculation_path": "assumptions.capital_bridge.preferred_stock",
+              "currency": null,
+              "fact_candidates": [],
+              "issue_codes": [
+                "CAPITAL_FACT_MISSING"
+              ],
+              "movement": "subtract",
+              "role": "preferred_claims",
+              "status": "missing",
+              "unit": null,
+              "value": null
+            },
+            {
+              "assumption": null,
+              "calculation_path": "assumptions.capital_bridge.diluted_shares",
+              "currency": null,
+              "fact_candidates": [],
+              "issue_codes": [
+                "VALUATION_DATE_QUOTE_MISSING"
+              ],
+              "movement": "memo",
+              "role": "valuation_date_common_share_quote",
+              "status": "missing",
+              "unit": null,
+              "value": null
+            }
+          ],
+          "security_id": "TSLA",
+          "snapshot_id": "snapshot-2c3526d005743b715251256f9e5b8d40",
+          "snapshot_manifest_digest": "6c6b2f89828727c1efb224c5243f22184ae5c067ce29014cd261c1b7095adf68",
+          "status": "partial",
+          "supporting_issue_codes": [
+            "CAPITAL_FACT_MISSING",
+            "EQUITY_AWARD_INVENTORY_MISSING",
+            "VALUATION_DATE_QUOTE_MISSING"
+          ],
+          "supporting_missing_evidence": [
+            "convertible_instruments",
+            "equity_award_exercise_price",
+            "equity_award_inventory",
+            "equity_award_quantity",
+            "equity_award_unrecognized_compensation",
+            "other_share_classes",
+            "valuation_date_common_share_quote"
+          ],
+          "supporting_roles": [
+            "convertible_instruments",
+            "other_share_classes",
+            "equity_award_quantity",
+            "equity_award_unrecognized_compensation",
+            "equity_award_exercise_price",
+            "equity_award_inventory",
+            "valuation_date_common_share_quote"
+          ],
+          "supporting_status": "missing",
+          "valuation_eligibility": "not_evaluated",
+          "valuation_timestamp": "2024-03-01T00:00:00Z"
+        },
+        "contract_version": "fundamental.v1",
+        "historical_metrics": {
+          "issue_codes": [
+            "VALUATION_REQUIRED_FACTS_MISSING"
+          ],
+          "metrics": [],
+          "missing_evidence": [
+            "accrued_operating_liabilities",
+            "capital_expenditure",
+            "common_shares_outstanding",
+            "contract_assets",
+            "convertible_instruments",
+            "current_finance_lease_liabilities",
+            "current_interest_bearing_debt",
+            "current_operating_lease_liabilities",
+            "deferred_revenue",
+            "depreciation_and_amortization",
+            "long_term_finance_lease_liabilities",
+            "long_term_interest_bearing_debt",
+            "long_term_operating_lease_liabilities",
+            "non_operating_assets",
+            "noncontrolling_interests",
+            "other_share_classes",
+            "preferred_claims"
+          ],
+          "profile_digest": "f4d9740276b4fa5461bf799ca4738a306c7170ee3d536fc8f3b9e61f35cbe626",
+          "profile_id": "fcff-valuation-requirements-v4",
+          "quality_status": "abstain"
+        },
+        "input": null,
+        "issue_codes": [
+          "VALUATION_REQUIRED_FACTS_MISSING"
+        ],
+        "missing_evidence": [
+          "accrued_operating_liabilities",
+          "capital_expenditure",
+          "common_shares_outstanding",
+          "contract_assets",
+          "convertible_instruments",
+          "current_finance_lease_liabilities",
+          "current_interest_bearing_debt",
+          "current_operating_lease_liabilities",
+          "deferred_revenue",
+          "depreciation_and_amortization",
+          "long_term_finance_lease_liabilities",
+          "long_term_interest_bearing_debt",
+          "long_term_operating_lease_liabilities",
+          "non_operating_assets",
+          "noncontrolling_interests",
+          "other_share_classes",
+          "preferred_claims"
+        ],
+        "model_id": "fcff_dcf",
+        "model_version": "fcff_dcf-v2",
+        "policy_id": "fcff_dcf-us-gaap-public-v3",
+        "policy_version": "fcff_dcf-v2-quality-v2",
+        "preparation_digest": "8fb0e7a817143aeef546c49f26592ad792767bbbeffe271517a7876325c48b08",
+        "profile_digest": "f4d9740276b4fa5461bf799ca4738a306c7170ee3d536fc8f3b9e61f35cbe626",
+        "profile_id": "fcff-valuation-requirements-v4",
+        "quality_status": "abstain",
+        "status": "abstained"
+      },
+      "contract_version": "fundamental.v1",
+      "identity": {
+        "currency": "USD",
+        "domicile": "US",
+        "issuer_id": "0001318605",
+        "issuer_name": "Tesla, Inc.",
+        "reporting_basis": "us-gaap",
+        "security_id": "TSLA",
+        "share_class": "Common stock"
+      },
+      "issue_codes": [
+        "VALUATION_REQUIRED_FACTS_MISSING"
+      ],
+      "missing_evidence": [
+        "accrued_operating_liabilities",
+        "capital_expenditure",
+        "common_shares_outstanding",
+        "contract_assets",
+        "convertible_instruments",
+        "current_finance_lease_liabilities",
+        "current_interest_bearing_debt",
+        "current_operating_lease_liabilities",
+        "deferred_revenue",
+        "depreciation_and_amortization",
+        "long_term_finance_lease_liabilities",
+        "long_term_interest_bearing_debt",
+        "long_term_operating_lease_liabilities",
+        "non_operating_assets",
+        "noncontrolling_interests",
+        "other_share_classes",
+        "preferred_claims"
+      ],
+      "projection_type": "preparation_outcome",
+      "quality_status": "abstain",
+      "reason": "abstained",
+      "snapshot_selector": {
+        "contract_version": "fundamental.v1",
+        "coverage_profile": "fcff-valuation-requirements-v4",
+        "identity": {
+          "currency": "USD",
+          "domicile": "US",
+          "issuer_id": "0001318605",
+          "issuer_name": "Tesla, Inc.",
+          "reporting_basis": "us-gaap",
+          "security_id": "TSLA",
+          "share_class": "TSLA"
+        },
+        "identity_selection_policy": "sec-ticker-series-v1",
+        "release_profile_id": "annual-statements:0d3630cc13f229a73eabb1fa9bedc5f8fd8e22fc1b83ad23b4f02e63d0e146a9",
+        "required_fields": [
+          "cash_and_equivalents",
+          "cash_flow_beginning_balance",
+          "cash_flow_ending_balance",
+          "cost_of_revenue",
+          "current_assets",
+          "current_liabilities",
+          "effect_of_exchange_rates_on_cash",
+          "financing_cash_flow",
+          "gross_profit",
+          "income_before_tax",
+          "income_tax_expense",
+          "inventory",
+          "investing_cash_flow",
+          "liabilities_and_equity",
+          "net_change_in_cash",
+          "net_income",
+          "operating_cash_flow",
+          "operating_current_payables",
+          "operating_current_receivables",
+          "operating_income",
+          "property_plant_and_equipment",
+          "revenue",
+          "total_assets",
+          "total_equity",
+          "total_liabilities"
+        ],
+        "source_selection_policy": "pit-v1",
+        "valuation_timestamp": "2026-12-15T17:40:33.013107Z"
+      },
+      "valuation_status": "abstained"
+    },
+    "model_type": "fcff_dcf",
+    "status": "done",
+    "ticker": "TSLA"
+  },
+  "kind": "financial_reports",
+  "produced_by": "fundamental_analysis.service_preparation_outcome",
+  "version": "v1"
+}

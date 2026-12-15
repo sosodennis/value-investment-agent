@@ -1,0 +1,115 @@
+{
+  "candidate_commit": "eeea6496c6ff66315b588fbeb2020e5672f71b77",
+  "changed_executing_sources": {
+    "preparation_runner.py": {
+      "current": "4b29dfa5b27bbda5c4d382bc5c23e9d91912029bee3a2c90e117e0ed4a35c421",
+      "previous": "f098df811a849084cc3a24561ce638d21d89f801f8696e534025d9875da4e053"
+    }
+  },
+  "executing_closure_digest": "7a0f2d27fb565a7f8381f284a8d99aeb78da8c12fc7c90991f5ede803dd8e294",
+  "executing_source_count": 66,
+  "files": {
+    "candidate--historical-output.json.xz": "a296eadb2d0c8c30669ffa32e35bb63aa9435b6470bce0b363291442dd532cab",
+    "candidate--qualification-input.json.xz": "d3538cd3587c56211aab3ac1393d98518809b13bc399c6beec5a5767c5816db6",
+    "candidate--qualification-output.json.xz": "b4a095d50e7b4c46a4d4aee278921f30ea7ee8b97f15c22b2a6f6fa7664225ab",
+    "changed-executing-sources.json.xz": "4ca67739c5623ea98ed5b037ea32c19c01de8f3dd23c393bfe49ad4815e1af57",
+    "executing-sources-frozen.json.xz": "458ff4b683ef1d66aabeb340800f9ce74a87be3b6feb955066df8bf760d7ecdc",
+    "final-resource.json.xz": "6db222911c2e3f7ff3ee1de8c5c3860bc364747a6fd4cc6029c364d51cea68d3",
+    "official-at-e9bfb90d--code-identity.json.xz": "d07351c4e0c3c8b6545bf7800b0a82c94a86c6a2b43690ffe0f79574298ed394",
+    "official-at-e9bfb90d--historical-output.json.xz": "010345c28fe171e6847d801ddc6aced910dc8dd4e4ec867f191a8abd1c536174",
+    "official-at-e9bfb90d--qualification-input.json.xz": "d3538cd3587c56211aab3ac1393d98518809b13bc399c6beec5a5767c5816db6",
+    "official-at-e9bfb90d--qualification-output.json.xz": "b4a095d50e7b4c46a4d4aee278921f30ea7ee8b97f15c22b2a6f6fa7664225ab",
+    "replay-scripts--candidate-historical.py.xz": "7fd2feda6b0dd3e4b2d9b314de4a83c8a9b0539bf50a9ee31861044d299388ae",
+    "replay-scripts--candidate-replay.py.xz": "6d2d2a75afe81b065ced647991b2a73d2695932e0e97b774f1626f97bba02c4d",
+    "replay-scripts--qualification_setup.py.xz": "44e8547e26a153ef99a9ff21590e65481004cded3f9f059fa4951eb4b8da5a34",
+    "source-freeze.json.xz": "573f12a565b54b7a367a042e2c10ca6b79d0a98fc83d424cf2d73f04704fc504"
+  },
+  "historical": {
+    "candidate_deployed_equal_except_replay_identity": true,
+    "candidate_output_sha256": "b31249a542dbdb7769f06653c57664346ae33900db7216dfaa253d140c511b74",
+    "classifications": 20,
+    "deployed_output_sha256": "d8823adcefe7402d7f7b4f2f40b6f5904f2ef6ef13735bb601f3b68ebc256974",
+    "publications": 4
+  },
+  "installed_loader_commit": "e9bfb90d7bdd92722192db0124eefd1e4abf2f82",
+  "limits": [
+    "No new filing admission, statement publication, or valuation authority.",
+    "Original v1 and v2 resources remain preserved."
+  ],
+  "main_base_commit": "baefe4c0e798f9fca654e9b1a7cf801c199550d0",
+  "mapping": {
+    "abstain": 10,
+    "approved": 490,
+    "candidate_deployed_byte_identical": true,
+    "candidate_output_sha256": "61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4",
+    "decisions": 500,
+    "deployed_output_sha256": "61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4"
+  },
+  "official_commands": [
+    {
+      "argv": [
+        "ISSUE500_QUALIFICATION_ROOT=<private-run-root>",
+        "uv",
+        "run",
+        "--frozen",
+        "--project",
+        "fundamental-service",
+        "--extra",
+        "dev",
+        "python",
+        "<candidate-replay.py>",
+        "--official"
+      ],
+      "exit_code": 0,
+      "status": "PASS_SAVED_CANONICAL_500"
+    },
+    {
+      "argv": [
+        "ISSUE500_QUALIFICATION_ROOT=<private-run-root>",
+        "uv",
+        "run",
+        "--frozen",
+        "--project",
+        "fundamental-service",
+        "--extra",
+        "dev",
+        "python",
+        "<candidate-historical.py>",
+        "--official"
+      ],
+      "exit_code": 0,
+      "status": "PASS"
+    }
+  ],
+  "predecessor_resource_sha256": "4d315a42c1ed0918e9036ff4ef943427dcb48a4b0d9736557f471b36969944ff",
+  "preserved_failures": [
+    {
+      "command": "uv run --frozen --project fundamental-service --extra dev pytest fundamental-service/tests/test_retained_annual_mapping.py -q",
+      "exit_code": 1,
+      "result": "5 failed, 12 passed; v2 closure refused the changed preparation_runner.py"
+    },
+    {
+      "command": "candidate-replay.py first temporary-root invocation",
+      "exit_code": 1,
+      "result": "all 500 decisions replayed; receipt writer used a wrong private-fixture relative path"
+    },
+    {
+      "command": "candidate-replay.py --official before harness resource selection update",
+      "exit_code": 1,
+      "result": "temporary harness required the v2 resource after v3 was installed"
+    }
+  ],
+  "protocol": "issue500-retained-annual-replay-receipt-v3",
+  "qualification": {
+    "id": "issue500-original31b-execution-v3",
+    "input_digest": "449831eec96536851fcd9da569230c488ef5e2e592e66d90214f0ff0cf66cfd3",
+    "output_digest": "33f16b51e10373364b33b3c007f968dd0642c1e7e64000ca3bdd1b6665bb278d",
+    "resource_sha256": "d47b3410219186692ea51a94a58dd6d3f3f1b42b9aff9e3e19d26269be1b3843"
+  },
+  "status": "PASS_EXACT_HEAD_CANDIDATE_AND_DEPLOYED_LOADER",
+  "tests": {
+    "command": "uv run --frozen --project fundamental-service --extra dev pytest fundamental-service/tests/test_retained_annual_mapping.py -q",
+    "exit_code": 0,
+    "result": "17 passed"
+  }
+}
