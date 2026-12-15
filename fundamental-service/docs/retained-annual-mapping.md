@@ -25,3 +25,12 @@ classifications before deployment may load the retained policy. The [successor
 receipt](../../docs/acceptance/issue-500-evidence/retained-execution-v2/summary.json)
 records the exact closure and replay identities. This qualification grants no
 new filing admission, publication, or valuation authority.
+
+The empty-award producer then changed `preparation_runner.py` again. The v2
+loader refused the changed 66-file closure. The
+`issue500-original31b-execution-v3` resource preserves v1 and v2 and adds the
+current hash for `preparation_runner.py`. Candidate and installed-loader replays
+must reproduce the same 500 decisions, four saved publications, and 20
+classifications. The [v3 receipt](../../docs/acceptance/issue-500-evidence/retained-execution-v3/summary.json)
+records the exact source closure, replays, failures, and authority limits. V3
+grants no new filing admission, publication, or valuation authority.

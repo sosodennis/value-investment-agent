@@ -1372,3 +1372,38 @@ commands exited 0, and the retained-loader owner test exited 0 with 17 passed.
 Exact-head command logs, outputs and hashes are in the same receipt. The earlier
 08bf59f5 installed replay remains preserved under
 `official-at-08bf59f5/`; it is not evidence for this head.
+
+## Retained execution successor v3 after the empty-award producer change
+
+The first `test_retained_annual_mapping.py` run at candidate revision
+`eeea6496c6ff66315b588fbeb2020e5672f71b77` exited 1 with 5 failed and 12
+passed. The installed v2 policy rejected the updated `preparation_runner.py`
+hash. I preserved that failure and the v1 and v2 resources.
+
+The owner froze the same 66-file execution closure. Its digest is
+`7a0f2d27fb565a7f8381f284a8d99aeb78da8c12fc7c90991f5ede803dd8e294`. Only
+`preparation_runner.py` changed from v2. Its prior SHA-256 was
+`f098df811a849084cc3a24561ce638d21d89f801f8696e534025d9875da4e053`; its
+current SHA-256 is
+`4b29dfa5b27bbda5c4d382bc5c23e9d91912029bee3a2c90e117e0ed4a35c421`. The
+v3 resource has SHA-256
+`d47b3410219186692ea51a94a58dd6d3f3f1b42b9aff9e3e19d26269be1b3843`.
+
+Candidate and installed-loader replays each reproduced 500 decisions, with 490
+approved and 10 abstained. The output SHA-256 is
+`61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4`. Both
+historical replays reproduced four saved Apple and Microsoft publications and
+20 submission-header classifications. The historical output SHA-256 is
+`b31249a542dbdb7769f06653c57664346ae33900db7216dfaa253d140c511b74`. The
+candidate and deployed-loader outputs match byte for byte.
+
+The owner test `uv run --frozen --project fundamental-service --extra dev
+pytest fundamental-service/tests/test_retained_annual_mapping.py -q` now exits 0
+with 17 passed. Candidate and installed replay commands also exit 0. The first
+candidate harness attempt and first installed replay against the stale v2
+resource name exited 1. Both failures are retained in the v3 receipt with the
+corrected private harness identity. No replay grants authority to a new filing,
+release, or valuation.
+
+The exact submitted commit, deployed-loader revision, command exit codes, hashes,
+and CI receipts are in the [v3 qualification receipt](issue-500-evidence/retained-execution-v3/summary.json).
