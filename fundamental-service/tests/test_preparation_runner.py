@@ -1485,9 +1485,12 @@ def test_preparation_and_calculation_reuse_postgres_artifacts_after_restart_and_
                 if reference.role
                 in {
                     EQUITY_DILUTION_ARTIFACT_ROLE,
+                    EQUITY_DILUTION_ARTIFACT_ROLE_V2,
                     EQUITY_QUOTE_SOURCE_ROLE,
                     QUOTE_ADMISSION_ROLE,
                     QUOTE_TERMS_ROLE,
+                    "reviewed-empty-equity-award-coverage-v1",
+                    "empty-award-original-v1",
                 }
                 else review_artifacts
             ).read(reference.artifact_id)
