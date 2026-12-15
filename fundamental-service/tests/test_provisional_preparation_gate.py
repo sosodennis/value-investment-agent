@@ -2,16 +2,25 @@ from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
+from fastapi.testclient import TestClient
 
+from fundamental_service.app import create_app
 from fundamental_service.application.service import (
     FundamentalApplication,
     UncertaintyRequestV1,
     _is_exact_provisional_preparation,
 )
-from fundamental_service.contracts import PolicyValuationInputV1, QualityStatus
+from fundamental_service.contracts import (
+    PolicyValuationInputV1,
+    QualityStatus,
+)
 from fundamental_service.operations import ServiceError
 from fundamental_service.policies import initial_model_specs
-from fundamental_service.valuation_preparation import assess_prepared_valuation
+from fundamental_service.testsupport import auth_headers, make_internal_envelope
+from fundamental_service.valuation_preparation import (
+    assess_prepared_valuation,
+    rebind_capital_bridge_evidence,
+)
 from test_valuation_preparation import _facts, _market_policy, _prepare
 
 
@@ -20,6 +29,36 @@ def _prepared():
     preparation = _prepare(facts, market_policy=_market_policy())
     model = initial_model_specs()[0].model_copy(
         update={"profile_id": preparation.input.valuation_context.coverage_profile}
+    )
+    return assess_prepared_valuation(preparation, model=model, facts=facts)
+
+
+def _service_owned_scenario_preparation():
+    facts = _facts()
+    preparation = _prepare(facts, market_policy=_market_policy())
+    value = preparation.input.model_copy(
+        update={
+            "quality": preparation.input.quality.model_copy(
+                update={
+                    "issue_codes": (
+                        *preparation.input.quality.issue_codes,
+                        "WORKING_CAPITAL_INPUT_ESTIMATED",
+                    )
+                }
+            ),
+            "input_digest": None,
+        }
+    ).with_digest()
+    preparation = preparation.model_copy(
+        update={
+            "input": value,
+            "capital_bridge_evidence": rebind_capital_bridge_evidence(
+                preparation.capital_bridge_evidence, value
+            ),
+        }
+    )
+    model = initial_model_specs()[0].model_copy(
+        update={"profile_id": value.valuation_context.coverage_profile}
     )
     return assess_prepared_valuation(preparation, model=model, facts=facts)
 
@@ -177,6 +216,47 @@ def test_monte_carlo_provenance_cannot_replace_the_prepared_input_digest(monkeyp
 
     assert error.value.code == "PROVISIONAL_CALCULATION_NOT_PREPARED"
     assert reached_calculator == []
+
+
+def test_public_calculate_refuses_service_scenario_when_bridge_readiness_is_refused(
+    monkeypatch,
+):
+    preparation = _service_owned_scenario_preparation()
+    assert preparation.capital_bridge_evidence.calculation_readiness == "refused"
+    calls = []
+    monkeypatch.setattr(
+        FundamentalApplication,
+        "_require_released_calculator_model",
+        lambda self, value: None,
+    )
+    monkeypatch.setattr(
+        FundamentalApplication, "_data_release_manifest", lambda self, digest: None
+    )
+    monkeypatch.setattr(
+        FundamentalApplication,
+        "prepare_valuation",
+        lambda self, *args, **kwargs: preparation,
+    )
+    monkeypatch.setattr(
+        FundamentalApplication,
+        "_resolve_policy",
+        lambda self, value: (value, SimpleNamespace(input_digest=value.input_digest)),
+    )
+    monkeypatch.setattr(
+        FundamentalApplication,
+        "_calculate_resolved",
+        lambda self, *args, **kwargs: calls.append("calculator"),
+    )
+
+    response = TestClient(create_app()).post(
+        "/v1/valuation/calculate",
+        headers=auth_headers(),
+        json=make_internal_envelope(preparation.input.model_dump(mode="json")),
+    )
+
+    assert response.status_code == 422, response.text
+    assert response.json()["error"]["code"] == "PROVISIONAL_CALCULATION_NOT_PREPARED"
+    assert calls == []
 
 
 def test_calculate_refuses_provisional_input_without_a_release_identity(monkeypatch):

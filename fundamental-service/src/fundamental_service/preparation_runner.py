@@ -2549,8 +2549,8 @@ class SourcePreparationRunner:
                 prepared_facts=prepared_facts,
             )
         self._verify_original_boundary(plan)
-        calculation = self._application.calculate_valuation(
-            preparation.input,
+        calculation = self._application._calculate_prepared_scenario(
+            preparation,
             correlation_id=correlation_id,
             deadline_at=deadline_at,
         )

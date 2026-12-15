@@ -6,6 +6,7 @@ import { parseFundamentalServiceArtifact } from '@/types/agents/fundamental-serv
 import { projectFundamentalReport } from './fundamental-report-model';
 import { baseDigest, calculation, capitalBridge, companyFactsRoleEvidence, conditionalQuantileBasis, factsOnlyReport, preparation, preparationOutcome, reference, rootDigest, sourceHash, uncertaintyReport, valuationReport } from './fundamental-report.test-fixtures';
 import { editableReport } from './valuation-revision.test-fixtures';
+import type { components } from '@/types/generated/api-contract';
 
 function model(artifact: unknown) {
     return projectFundamentalReport({ artifact: parseFundamentalServiceArtifact(artifact), reference, threadId: 'thread-1', ticker: 'EXAMPLE' });
@@ -63,6 +64,50 @@ describe('Fundamental report', () => {
         expect(screen.getByText('Missing evidence · preferred_claims').closest('details')).toBeNull();
         expect(screen.getByText('All assumptions (1)').closest('details')?.open).toBe(false);
         expect(screen.getByText('All financial facts (1)').closest('details')?.open).toBe(false);
+    });
+    it('shows conditional capital limits and withholds outputs when bridge readiness is refused', () => {
+        const supportingRole: components['schemas']['FundamentalCapitalBridgeRoleV1'] = {
+            role: 'equity_award_inventory', calculation_path: null, movement: 'memo', status: 'unsupported', value: null, unit: null, currency: null,
+            issue_codes: ['AWARD_INVENTORY_INCOMPLETE'], fact_candidates: [], assumption: null,
+        };
+        const bridge = capitalBridge({
+            valuation_eligibility: 'not_eligible', calculation_readiness: 'refused',
+            calculation_limitations: ['CONDITIONAL_CAPITAL_HYPOTHESES'],
+            supporting_roles: ['equity_award_inventory'], supporting_status: 'unsupported',
+            supporting_issue_codes: ['AWARD_INVENTORY_INCOMPLETE'], supporting_missing_evidence: ['equity_award_inventory'],
+            input_digest: rootDigest,
+            roles: [...capitalBridge().roles, supportingRole],
+        });
+        const automatic = preparation({
+            quality_status: 'provisional', issue_codes: ['CONDITIONAL_CAPITAL_HYPOTHESES'],
+            missing_evidence: ['equity_award_inventory'],
+            conditional_capital: { policy: { complete_capital_claims: false, complete_award_inventory: false, unknowns: ['equity_award_inventory'] } },
+            capital_bridge_evidence: bridge,
+        });
+        const conditional = uncertaintyReport({
+            base: calculation({ quality_status: 'provisional', input_digest: rootDigest }), quantile_basis: conditionalQuantileBasis,
+        });
+        const report = model(valuationReport({
+            automatic_preparation: automatic, service_result: conditional.service_result, quality_status: 'provisional',
+        }));
+        if (report.kind !== 'valuation') throw new Error('Expected valuation.');
+
+        expect(report.preparationSummary?.capitalBridge).toMatchObject({
+            calculationReadiness: 'refused', displayEquity: false, displayPerShare: false, displayAsComplete: false,
+        });
+        expect(report.base.equity).toBeNull();
+        expect(report.base.perShare).toBeNull();
+        expect(report.base.nodes.find((node) => node.id === 'diluted_shares')?.value).toBeNull();
+        expect(report.uncertainty.kind === 'provided' ? report.uncertainty.quantiles : []).toEqual([]);
+
+        render(<FundamentalReport report={report} />);
+        screen.getByText('Partial valuation output');
+        screen.getByText(/Capital claims or award inventory are incomplete/);
+        const dilutedSharesLabel = screen.getByText('Diluted shares', { exact: true });
+        expect(dilutedSharesLabel.parentElement?.textContent).toContain('withheld');
+        expect(dilutedSharesLabel.parentElement?.textContent).toContain('denominator');
+        screen.getByText('Per-share value · withheld');
+        expect(screen.queryByText('USD 25.12 / share')).toBeNull();
     });
     it('shows CompanyFacts role state and source provenance without creating valuation values', () => {
         const source = valuationReport({

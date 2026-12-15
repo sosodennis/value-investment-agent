@@ -10,7 +10,10 @@ from fundamental_service.equity_bridge import (
 )
 from fundamental_service.policies import initial_model_specs
 from fundamental_service.serialization import sha256_digest
-from fundamental_service.valuation_preparation import assess_prepared_valuation
+from fundamental_service.valuation_preparation import (
+    assess_prepared_valuation,
+    rebind_capital_bridge_evidence,
+)
 from fundamental_service.verification import compare_artifact, independent_calculate
 
 
@@ -105,6 +108,55 @@ def test_formal_eligibility_rejects_provisional_history_and_binds_the_assessment
         f"equity-bridge.v1:{preparation.capital_bridge_evidence.evidence_digest}"
         not in assessed.input.assumptions.trace.source_refs
     )
+
+
+def test_assessment_binds_automatic_role_profile_to_installed_model_profile():
+    preparation = _prepare(_facts(), market_policy=_market_policy())
+    model = initial_model_specs()[0]
+    assert preparation.input.valuation_context.coverage_profile == (
+        "fcff-valuation-requirements-v4"
+    )
+    assert model.profile_id == "us-gaap-public-v1"
+
+    assessed = assess_prepared_valuation(preparation, model=model, facts=_facts())
+    bridge = assessed.capital_bridge_evidence
+
+    assert assessed.input.valuation_context.coverage_profile == model.profile_id
+    assert assessed.input.input_digest != preparation.input.input_digest
+    assert bridge.eligibility_report.issue_codes == ("INSUFFICIENT_QUALITY",)
+    assert bridge.calculation_readiness == "provisional"
+    assert bridge.calculation_limitations == ("HISTORY_THRESHOLD_UNVALIDATED",)
+    assert bridge.input_digest == assessed.input.input_digest
+
+
+def test_assessment_does_not_normalize_an_unrecognized_input_profile():
+    preparation = _prepare(_facts(), market_policy=_market_policy())
+    input_value = preparation.input.model_copy(
+        update={
+            "valuation_context": preparation.input.valuation_context.model_copy(
+                update={"coverage_profile": "unrecognized-profile"}
+            ),
+            "input_digest": None,
+        }
+    ).with_digest()
+    preparation = preparation.model_copy(
+        update={
+            "input": input_value,
+            "capital_bridge_evidence": rebind_capital_bridge_evidence(
+                preparation.capital_bridge_evidence, input_value
+            ),
+        }
+    )
+
+    assessed = assess_prepared_valuation(
+        preparation, model=initial_model_specs()[0], facts=_facts()
+    )
+
+    assert (
+        "UNSUPPORTED_PROFILE"
+        in assessed.capital_bridge_evidence.eligibility_report.issue_codes
+    )
+    assert assessed.capital_bridge_evidence.calculation_readiness == "refused"
 
 
 def test_formal_eligibility_preserves_an_unreleased_model_refusal():

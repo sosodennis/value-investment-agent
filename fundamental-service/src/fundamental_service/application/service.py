@@ -3059,6 +3059,38 @@ class FundamentalApplication:
             revision_actor=revision_actor,
         )
 
+    def _calculate_prepared_scenario(
+        self,
+        preparation: AutomaticValuationPreparationV1,
+        *,
+        correlation_id: str,
+        deadline_at: datetime | None = None,
+        revision_actor: RevisionActor | None = None,
+    ) -> CalculationArtifactV1 | UncertaintyReportV1:
+        """Run runner-owned Monte Carlo after exact source re-preparation."""
+        value = preparation.input
+        if preparation.status != "prepared" or value is None:
+            raise ServiceError(
+                "PROVISIONAL_CALCULATION_NOT_PREPARED",
+                "service scenarios require a prepared automatic valuation",
+                status_code=422,
+                retryable=False,
+            )
+        if not is_service_owned_monte_carlo(value):
+            return self.calculate_valuation(
+                value,
+                correlation_id=correlation_id,
+                deadline_at=deadline_at,
+                revision_actor=revision_actor,
+            )
+        return self._calculate_valuation(
+            value,
+            correlation_id=correlation_id,
+            deadline_at=deadline_at,
+            revision_actor=revision_actor,
+            allow_service_owned_scenario=True,
+        )
+
     def _calculate_valuation(
         self,
         value: ValuationInputV1,
@@ -3066,6 +3098,7 @@ class FundamentalApplication:
         correlation_id: str,
         deadline_at: datetime | None = None,
         revision_actor: RevisionActor | None = None,
+        allow_service_owned_scenario: bool = False,
     ) -> CalculationArtifactV1 | UncertaintyReportV1:
         guard_execution_deadline(deadline_at)
         self._require_released_calculator_model(value)
@@ -3090,6 +3123,9 @@ class FundamentalApplication:
                 or release_manifest.conditional_reinvestment_policies
             )
         )
+        # Released conditional compositions and retained revisions use the separate
+        # exact recomposition gate in _is_released_conditional_input. Their refused
+        # bridge state remains visible so the workspace withholds equity and shares.
         if (
             value.quality.status is QualityStatus.PROVISIONAL
             and value.provenance.conditional_revision_ref is None
@@ -3124,15 +3160,13 @@ class FundamentalApplication:
             )
             exact_preparation = _is_exact_service_preparation(value, preparation)
             provisional_bridge = _is_exact_provisional_preparation(value, preparation)
-            service_owned_scenario = (
-                value.uncertainty.mode != "none" and is_service_owned_monte_carlo(value)
+            runner_scenario = (
+                allow_service_owned_scenario and is_service_owned_monte_carlo(value)
             )
-            if not exact_preparation or not (
-                provisional_bridge or service_owned_scenario
-            ):
+            if not exact_preparation or not (provisional_bridge or runner_scenario):
                 raise ServiceError(
                     "PROVISIONAL_CALCULATION_NOT_PREPARED",
-                    "provisional arithmetic requires an exact Service preparation and supported bridge readiness or Service-owned scenarios",
+                    "provisional arithmetic requires an exact Service preparation and supported bridge readiness",
                     status_code=422,
                     retryable=False,
                 )

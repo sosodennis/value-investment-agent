@@ -1504,6 +1504,31 @@ def assess_prepared_valuation(
         raise PreparationError(
             "MODEL_MISMATCH", "eligibility requires the prepared model version"
         )
+    requirements_profile = valuation_requirements_profile(model.model_id)
+    if (
+        value.valuation_context.coverage_profile == requirements_profile.profile_id
+        and value.valuation_context.coverage_profile != model.profile_id
+    ):
+        # Automatic preparation records its role-selection profile in this field.
+        # Eligibility requires the installed model's broader support profile.
+        # Rebind only this exact known profile pair; unknown caller profiles remain
+        # unsupported by evaluate_eligibility below.
+        context = value.valuation_context.model_copy(
+            update={"coverage_profile": model.profile_id}
+        )
+        value = value.model_copy(
+            update={"valuation_context": context, "input_digest": None}
+        ).with_digest()
+        bridge = rebind_capital_bridge_evidence(bridge, value)
+        assert bridge is not None
+        payload = {
+            **preparation.model_dump(mode="python", exclude={"preparation_digest"}),
+            "input": value,
+            "capital_bridge_evidence": bridge,
+        }
+        preparation = AutomaticValuationPreparationV1.model_validate(
+            {**payload, "preparation_digest": sha256_digest(payload)}
+        )
     available_fields = {
         fact.normalized_field
         for fact in facts
