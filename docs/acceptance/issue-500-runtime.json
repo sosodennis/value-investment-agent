@@ -2304,7 +2304,7 @@
   },
   "continuation_20261215": {
     "implementation_commit": "6b3905c5b097fed72b9c2cbbe303fb0c7b6bf47a",
-    "status": "BLOCKED_PRODUCT_POSITIVE_UNPROVED",
+    "status": "FORMAL_PARTIAL_VERIFIED_PRODUCT_POSITIVE_BLOCKED",
     "retained_qualification": {
       "protocol": "issue500-retained-annual-replay-receipt-v1",
       "implementation_commit": "6b3905c5b097fed72b9c2cbbe303fb0c7b6bf47a",
@@ -2430,10 +2430,1676 @@
       "Real source-complete Service calculation",
       "Positive actual workspace flow",
       "Independent Decimal arithmetic against complete real official EV/equity/share/per-share totals",
-      "Final-head complete Service suite and CI after qualification update"
+      "Main merge and issue closure"
     ],
     "previous_complete_suite": "Not adopted for final head because implementation files changed during execution",
-    "runtime": "No new product runtime in this continuation yet; prior tuples remain bound to their recorded commits",
-    "cleanup": "Prior runtime cleanup remains historical; issue-owned test PostgreSQL projects are still active for pending frozen-head checks"
+    "runtime": {
+      "issue": 500,
+      "worktree": "/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent",
+      "branch": "codex/issue-500-qualified-bridge",
+      "commit": "0ddaa20cf6f4005d51cdc0286ab8c30e32959018",
+      "status": "workspace_partial_verified_product_positive_unproved",
+      "scope": "Actual workspace partial/refusal acceptance at the changed readiness contract; no source-complete positive",
+      "env_file": "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+      "env_file_sha256": "edcb274fe24b04121200c31bcb24570ab1d302cf3b25cda62b109a30c8df1d0c",
+      "sec_requester_identity_source": "/Users/denniswong/Desktop/Project/value-investment-agent/.env:FUNDAMENTAL_SEC_USER_AGENT",
+      "state_scope": "Reuse only the four retained issue500 local volumes; all old containers are stopped; preserve volumes at cleanup",
+      "runtime": {
+        "app": {
+          "compose_project": "value-investment-agent-denniswong-500-final-app",
+          "compose_files": [
+            "docker-compose.yml",
+            "docker-compose.override.yml",
+            "compose/verification/docker-compose.issue325-app-fundamental.yml",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/app-data.yml"
+          ],
+          "compose_sha256": {
+            "docker-compose.yml": "b7089aa7d869bebfe7c9741f7b724c51a45f7aec9c8231a08542f64e02623b92",
+            "docker-compose.override.yml": "7c417d85984d7ff5f300e523cdc42ef942f5352883a579f4934fa3e83fd293ee",
+            "compose/verification/docker-compose.issue325-app-fundamental.yml": "ca735fd3f59e70d68c6e0c2d2d9816d3e4df4ce00d3b031440b4c75fb41464e4",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/app-data.yml": "6047d0040901bb139cd7221ebeaff2807c8ae0fadf5c809938198f583063270f"
+          },
+          "command": [
+            "docker",
+            "compose",
+            "--env-file",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+            "-p",
+            "value-investment-agent-denniswong-500-final-app",
+            "-f",
+            "docker-compose.yml",
+            "-f",
+            "docker-compose.override.yml",
+            "-f",
+            "compose/verification/docker-compose.issue325-app-fundamental.yml",
+            "-f",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/app-data.yml"
+          ],
+          "ports": {
+            "backend": 18780,
+            "frontend": 18781,
+            "postgres": 18782,
+            "redis": 18783,
+            "llm": 18784,
+            "search": 18785
+          },
+          "env_file": "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+          "env_file_sha256": "edcb274fe24b04121200c31bcb24570ab1d302cf3b25cda62b109a30c8df1d0c",
+          "containers": [
+            {
+              "container_id": "def6033138481c8781afe911527852450f7473523a5c7b081af326c095d1988b",
+              "service": "backend",
+              "image_id": "sha256:18b0d1eedb36032645d29a0b30bfcb90e64c81334e0e676bf44846a739e480b9",
+              "started_at": "2026-12-15T07:03:54.439384675Z",
+              "health": "healthy",
+              "ports": {
+                "8000/tcp": [
+                  {
+                    "HostIp": "127.0.0.1",
+                    "HostPort": "18780"
+                  }
+                ]
+              }
+            },
+            {
+              "container_id": "9f9fa930db23e3a13ff5d12e3a39334269374db6cc3b423161fb99000e29d4df",
+              "service": "frontend",
+              "image_id": "sha256:e7bf17333b718397bd268edc7fec3d549ee19964a339b592538ffcb478e8b9c9",
+              "started_at": "2026-12-15T06:53:48.417902256Z",
+              "health": "healthy",
+              "ports": {
+                "3000/tcp": [
+                  {
+                    "HostIp": "127.0.0.1",
+                    "HostPort": "18781"
+                  }
+                ]
+              }
+            },
+            {
+              "container_id": "69ed0257e73bc5a7d1e995c73183fef01c8b88adc45d727589771ce0c63c0332",
+              "service": "llm-provider-service",
+              "image_id": "sha256:90b3f5709b42a7ce77527b81ac5cd9217973e545eb84b2e39d86720de4118a13",
+              "started_at": "2026-12-15T06:52:33.367700846Z",
+              "health": "healthy",
+              "ports": {
+                "8002/tcp": [
+                  {
+                    "HostIp": "127.0.0.1",
+                    "HostPort": "18784"
+                  }
+                ]
+              }
+            },
+            {
+              "container_id": "18d1e2d2a6ec7562a1703e424682f427ff9b81444ad4026aad2e02f3b33297f0",
+              "service": "backend-migrations",
+              "image_id": "sha256:18b0d1eedb36032645d29a0b30bfcb90e64c81334e0e676bf44846a739e480b9",
+              "started_at": "2026-12-15T07:03:51.858732965Z",
+              "health": null,
+              "ports": {}
+            },
+            {
+              "container_id": "6ae72d6ef2e20f90d93a1eb5edcd3dfceb8be8b946e4bd97cc3aa8461ef45432",
+              "service": "postgres",
+              "image_id": "sha256:c54a696c68013b2f8f42f479e00a2b6ad24c5ef10ee31cdfb8972cec3dad7eb7",
+              "started_at": "2026-12-15T06:52:23.408361508Z",
+              "health": "healthy",
+              "ports": {
+                "5432/tcp": [
+                  {
+                    "HostIp": "127.0.0.1",
+                    "HostPort": "18782"
+                  }
+                ]
+              }
+            },
+            {
+              "container_id": "59ab436d0188247d53306e46e06f51a3e609e0e76d6ecb49f631a34b4242422c",
+              "service": "redis",
+              "image_id": "sha256:49898aa0365c1577275e77a57b9ffa8a6ebd9d13eb981610a679e64185eaf0f2",
+              "started_at": "2026-12-15T06:52:23.662994008Z",
+              "health": "healthy",
+              "ports": {
+                "6379/tcp": [
+                  {
+                    "HostIp": "127.0.0.1",
+                    "HostPort": "18783"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "fundamental": {
+          "compose_project": "value-investment-agent-denniswong-500-final-service",
+          "compose_files": [
+            "compose/verification/docker-compose.issue280-operations.yml",
+            "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/resources.yml",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/tesla.yml",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/service-data.yml"
+          ],
+          "compose_sha256": {
+            "compose/verification/docker-compose.issue280-operations.yml": "9aa39254d0c2dfe4359587fbbae4c7aa527da71e1669ec9719fe5ff9d0fad264",
+            "compose/verification/docker-compose.issue312-sec-ingestion.yml": "80a1d825662d3f39c7c91b9d83c954b1bc818c89d150b3da19f30b3f46a432d9",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/resources.yml": "dd7c1d2a56a9ed8a2ba927d952f3e958176561929771ac732cff06ba2e91dfa6",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/tesla.yml": "f59557e9eeeef82f43e866d806465854c84bbfc02cef6ecfd61379aaf2b30e97",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/service-data.yml": "dbfd28ee16c4ebcc06d08519c10cf329513b332b0597cbfa9fa5aae685c2d96f"
+          },
+          "command": [
+            "docker",
+            "compose",
+            "--env-file",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+            "-p",
+            "value-investment-agent-denniswong-500-final-service",
+            "-f",
+            "compose/verification/docker-compose.issue280-operations.yml",
+            "-f",
+            "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+            "-f",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/resources.yml",
+            "-f",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/tesla.yml",
+            "-f",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/service-data.yml"
+          ],
+          "ports": {
+            "service": 18791,
+            "postgres": 18792
+          },
+          "env_file": "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+          "env_file_sha256": "edcb274fe24b04121200c31bcb24570ab1d302cf3b25cda62b109a30c8df1d0c",
+          "containers": [
+            {
+              "container_id": "6cbf132a9291ed12cfd865a2610785ee8619225b144e1dc9f2e75e41fd6f7ac1",
+              "service": "fundamental-service",
+              "image_id": "sha256:ff30d25889ff77d79870dc7aafba687930f9fb2f8a541d2b0f6a082dcaebe3b9",
+              "started_at": "2026-12-15T06:54:26.738630926Z",
+              "health": "healthy",
+              "ports": {
+                "8080/tcp": [
+                  {
+                    "HostIp": "0.0.0.0",
+                    "HostPort": "18791"
+                  },
+                  {
+                    "HostIp": "::",
+                    "HostPort": "18791"
+                  }
+                ]
+              }
+            },
+            {
+              "container_id": "961778f04d12d0b949ae6c307024dadc3641638f992b9a705b3e758c8eeebbc9",
+              "service": "fundamental-postgres",
+              "image_id": "sha256:c54a696c68013b2f8f42f479e00a2b6ad24c5ef10ee31cdfb8972cec3dad7eb7",
+              "started_at": "2026-12-15T06:46:00.869908554Z",
+              "health": "healthy",
+              "ports": {
+                "5432/tcp": [
+                  {
+                    "HostIp": "0.0.0.0",
+                    "HostPort": "18792"
+                  },
+                  {
+                    "HostIp": "::",
+                    "HostPort": "18792"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "prior_attempt": {
+        "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime-attempt1.json",
+        "result": "pinned SEC taxonomy cache hash does not match",
+        "cause": "Initial composition combined current root-env taxonomy path with earlier resource identity metadata; corrected to the complete durable issue612 resource tuple. No source/parser policy or hash was relaxed."
+      },
+      "prior_prepare_attempt": {
+        "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/installed-prepare.json",
+        "result": "408 REQUEST_DEADLINE_EXCEEDED under initial 5000ms runtime maximum",
+        "next_step": "Use explicit 120000ms Service request maximum; preserve input and source scope"
+      },
+      "first_workspace_attempt": {
+        "thread_id": "thread_9cafdce7-d9db-47d5-b2bd-e25380a19f8b",
+        "run_id": "5479c3f3-d655-40e3-83f4-6cc52b9f461d",
+        "result": "SERVICE_NOT_CONFIGURED",
+        "first_unproved_runtime_judgment": "Core release selector was not configured",
+        "correction": "Use the same retained annual release profile, coverage and source-selection policy from the prior formal selector record. No release or facts are modified."
+      },
+      "browser": {
+        "session": "Codex IAB 01a26e7d-8ed9-7ff1-baac-f0013a0dc1d0",
+        "new_configured_tab": "11",
+        "artifact_read_tab": "12",
+        "url": "http://127.0.0.1:18781/workspace?thread_id=thread_b76242da-2960-47cf-aa65-e0a665668516&run_id=fab77f70-dd24-4489-a03f-532dbe875eb5"
+      },
+      "workspace_acceptance": {
+        "account": "issue669-ui-acceptance@example.test",
+        "organization_id": "1fd24a0e-6a3d-4e3e-b9fc-2c7a56e0b0f0",
+        "thread_id": "thread_b76242da-2960-47cf-aa65-e0a665668516",
+        "run_id": "fab77f70-dd24-4489-a03f-532dbe875eb5",
+        "artifact_id": "be010693-4210-4254-959b-8491226bf1e9",
+        "status": "completed",
+        "service_status": "abstained",
+        "bridge_status": "partial",
+        "calculation_readiness": "not_evaluated",
+        "valuation_eligibility": "not_evaluated",
+        "required_roles": 11,
+        "missing_required_roles": 10,
+        "total_roles": 18,
+        "cash": "16398000000",
+        "currency": "USD",
+        "cash_display": "USD 16.40B",
+        "cash_source_sha256": "44669c793cbd649e0f55fc3e395d5b5a2a2beaa162eb135f807470c12d86ce39",
+        "cash_source_instant": "2023-12-31",
+        "source_available_at": "2024-01-27T02:00:20Z",
+        "bridge_valuation_timestamp": "2024-03-01T00:00:00Z",
+        "selector_request_timestamp": "2026-12-15T07:07:14.351789Z",
+        "selector_time_limit": "UI Start analysis uses current request time and resolves the retained historical snapshot; do not relabel it as an explicit frozen-date request. Direct formal preparation uses the fixed historical snapshot and cutoff.",
+        "calculation_skipped": true,
+        "waterfall_rendered": false,
+        "per_share_value_rendered": false,
+        "source_inspection": true,
+        "saved_url_reload_preserves_partial": true,
+        "preparation_digest": "8fb0e7a817143aeef546c49f26592ad792767bbbeffe271517a7876325c48b08",
+        "bridge_evidence_digest": "5a1fa4a43db8b9981bbce77c0555f0f2c7b4049fa3d652748823680a954e25c2",
+        "positive": false,
+        "actions": [
+          "New workspace tab after corrected runtime selector",
+          "Enter TSLA",
+          "Start analysis",
+          "Fundamental tab",
+          "Inspect cash",
+          "Select selected source",
+          "Expand Technical identity",
+          "Open actual artifact GET",
+          "Reload saved workspace URL",
+          "Fundamental tab after completed run"
+        ]
+      }
+    },
+    "cleanup": {
+      "commands": [
+        {
+          "command": [
+            "docker",
+            "compose",
+            "--env-file",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+            "-p",
+            "value-investment-agent-denniswong-500-final-app",
+            "-f",
+            "docker-compose.yml",
+            "-f",
+            "docker-compose.override.yml",
+            "-f",
+            "compose/verification/docker-compose.issue325-app-fundamental.yml",
+            "-f",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/app-data.yml",
+            "down"
+          ],
+          "exit_code": 0,
+          "duration_seconds": 213.24180021137,
+          "log_sha256": "dcd9e9fdcf3f86215b2d6de8cf174698c80b06943bd783d287e881b0231f4e1a"
+        },
+        {
+          "command": [
+            "docker",
+            "compose",
+            "--env-file",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+            "-p",
+            "value-investment-agent-denniswong-500-final-service",
+            "-f",
+            "compose/verification/docker-compose.issue280-operations.yml",
+            "-f",
+            "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+            "-f",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/resources.yml",
+            "-f",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/tesla.yml",
+            "-f",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/service-data.yml",
+            "down"
+          ],
+          "exit_code": 0,
+          "duration_seconds": 62.57474324665964,
+          "log_sha256": "6c2ac28683196ef39739d54a61fb24917b0571c15447d0f7ba4198f8654cd921"
+        },
+        {
+          "command": [
+            "docker",
+            "compose",
+            "-p",
+            "value-investment-agent-denniswong-500-testdb",
+            "-f",
+            "compose/verification/docker-compose.issue280-operations.yml",
+            "down"
+          ],
+          "exit_code": 0,
+          "duration_seconds": 28.229040499776602,
+          "environment": {
+            "FUNDAMENTAL_POSTGRES_HOST_PORT": "19581"
+          },
+          "log_sha256": "98e0f3d1aab2ae50f7f92e285023081d09f2ea5475c1b11c03cc0423baff0705"
+        },
+        {
+          "command": [
+            "docker",
+            "compose",
+            "-p",
+            "value-investment-agent-denniswong-500-testdb-tracking-on",
+            "-f",
+            "compose/verification/docker-compose.issue280-operations.yml",
+            "-f",
+            "/tmp/issue500-postgres-tracking-on.yml",
+            "down"
+          ],
+          "exit_code": 0,
+          "duration_seconds": 38.60397525317967,
+          "environment": {
+            "FUNDAMENTAL_POSTGRES_HOST_PORT": "19582"
+          },
+          "log_sha256": "85be9cecbb6aad77e031da39ffa7b859b647f827ab719b967f2326128a754fa9"
+        }
+      ],
+      "projects": {
+        "value-investment-agent-denniswong-500-final-app": {
+          "containers": [],
+          "networks": []
+        },
+        "value-investment-agent-denniswong-500-final-service": {
+          "containers": [],
+          "networks": []
+        },
+        "value-investment-agent-denniswong-500-testdb": {
+          "containers": [],
+          "networks": []
+        },
+        "value-investment-agent-denniswong-500-testdb-tracking-on": {
+          "containers": [],
+          "networks": []
+        }
+      },
+      "preserved_volumes": [
+        "value-investment-agent-denniswong-500-app_pg_data",
+        "value-investment-agent-denniswong-500-app_redis_data",
+        "value-investment-agent-denniswong-500-acceptance_fundamental-postgres-data",
+        "value-investment-agent-denniswong-500-acceptance_fundamental-service-data",
+        "value-investment-agent-denniswong-500-testdb_fundamental-postgres-data",
+        "value-investment-agent-denniswong-500-testdb-tracking-on_fundamental-postgres-data"
+      ],
+      "no_image_or_cache_deleted": true,
+      "unrelated_projects_untouched": true,
+      "inventory_scope": "Exact issue500 project containers only; complete daemon census was interrupted and is not claimed.",
+      "temporary_runtime_files_removed": true,
+      "receipt_sha256": "41bd4defb7b20026df5ba75e32a6cf431ffa6e571a9bcd4e5974948eb60fd1ba",
+      "worktree_retained_for_open_draft": true
+    },
+    "qualified_implementation_commit": "0ddaa20cf6f4005d51cdc0286ab8c30e32959018",
+    "formal_partial_oracle": {
+      "scope": "independent retained source and persisted formal refusal comparison",
+      "original_sha256": "44669c793cbd649e0f55fc3e395d5b5a2a2beaa162eb135f807470c12d86ce39",
+      "source_path": "/Users/denniswong/.codex/issue-evidence/625/recovery/fac6c9bb-3b01-4128-8588-62e9e13c3a4d/extracted/service-data/issue625/issue625_tesla_fy2023_c6252906/content/44/44669c793cbd649e0f55fc3e395d5b5a2a2beaa162eb135f807470c12d86ce39.bin",
+      "source_occurrences": [
+        {
+          "id": "f-41",
+          "context": "c-5",
+          "value": "16398000000",
+          "scale": "6",
+          "unit": "iso4217:USD",
+          "instant": "2023-12-31"
+        },
+        {
+          "id": "f-619",
+          "context": "c-5",
+          "value": "16398000000",
+          "scale": "6",
+          "unit": "iso4217:USD",
+          "instant": "2023-12-31"
+        }
+      ],
+      "cash": "16398000000",
+      "all_service_preparation_fields_equal_saved_report": true,
+      "preparation_digest": "8fb0e7a817143aeef546c49f26592ad792767bbbeffe271517a7876325c48b08",
+      "bridge_evidence_digest": "5a1fa4a43db8b9981bbce77c0555f0f2c7b4049fa3d652748823680a954e25c2",
+      "roles": 18,
+      "missing_required_roles": [
+        "common_shares_outstanding",
+        "current_finance_lease_liabilities",
+        "current_interest_bearing_debt",
+        "current_operating_lease_liabilities",
+        "long_term_finance_lease_liabilities",
+        "long_term_interest_bearing_debt",
+        "long_term_operating_lease_liabilities",
+        "non_operating_assets",
+        "noncontrolling_interests",
+        "preferred_claims"
+      ],
+      "valuation_eligible_positive": false,
+      "ev_equity_per_share_arithmetic": "not executed because official artifact has no calculation input or totals",
+      "fixture_arithmetic_evidence": "fundamental-service/tests/test_equity_bridge.py independent Decimal precision 50 controls; not product acceptance"
+    },
+    "independent_qualification_review": {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/research/review-qualification-500.md",
+      "sha256": "da33fa2dd3112f75db7fa80a998259032c7f30c3c365a589f9db6245fb38e736",
+      "content": "# Independent review of the #500 retained execution qualification\n\n## Revision and verdict\n\nReviewer: `/root/review_scenario_gate_fix`, independent read-only review.\n\nThe review began on the uncommitted qualification diff above implementation `6b3905c5b097fed72b9c2cbbe303fb0c7b6bf47a`. The owner committed the same reviewed loader, resource, tests and evidence bytes during review as `0ddaa20cf6f4005d51cdc0286ab8c30e32959018`. I checked those hashes against that commit.\n\nVerdict: **PASS for the bounded retained execution qualification**. The new resource restores the existing retained policy loader for the changed `preparation_runner.py` bytes. It does not authorize a new source, filing, statement publication, valuation release, or numerical positive. #500's source-complete positive and formal workspace result remain unproved, so this report does not authorize merging or closing #500.\n\nNo repository, GitHub, Compose, runtime, certificate or qualification file was changed by this reviewer. Only this requested external report was written. I did not rerun the complete Service suite or the full mapping/publication replay. The owner executed those four replay commands; I independently checked their exact retained outputs, input bindings, logs, scripts and hashes, and directly exercised the current official loader and owner tests.\n\n## Loader and source boundary\n\nThe loader still opens and checks the original `issue556-annual31b-v1` certificate, its original policy digest, source revision, manifest whitelist, profile, mapping version, original protocol and parser-action identity. It checks every predecessor resource hash before the new `issue500-original31b-execution-v1` resource. The new resource must reference the original certificate, retain the complete predecessor source set, carry its own valid closure digest, and match its hardcoded SHA-256. The returned policy checks current executing bytes at opening and at `finish()`.\n\nThe source set remains 66 files. Only `preparation_runner.py` differs from #662. All nine previous retained resource files, including the original certificate and eight execution qualifications, are byte-identical to the committed predecessor. No original evidence, manifest whitelist, publication identity or policy digest was rewritten. The mapping evaluator remains the current public evaluator; the retained capability remains deployment-owned and cannot be constructed with an untrusted approval object.\n\nI directly loaded `retained_annual_mapping_policy()` and called `finish()`. Both succeeded. The returned source closure is `09a61fd3dd0504de05b405ed6b179b5703015b181f9136b0613f39fbc291d7de`; the original policy remains `0889a4c5a45d7215fb8650a2301f1bdfba803bb15456a0f0c59bbe03b0d94bd4`.\n\nThe owner tests cover the new resource pin and chain, changes to the new resource bytes, and post-opening drift in `preparation_runner.py`. The existing unknown policy/context and untrusted capability checks remain intact. The prior implementation review's loader refusal at `6b3905c5` is preserved separately. This new result does not relabel that failure.\n\n## Evidence integrity and result comparison\n\nI checked all 22 files listed by `integrity-manifest.json`; every compressed-byte hash matches. All XZ streams decode. The directory has exactly those files plus the integrity manifest itself. The resource's input/output digests match canonical hashes of the retained qualification input and output. Its installed bytes equal the compressed final-resource copy. The complete 66-file source map matches the current installed source bytes and the frozen map. The prior resource hashes and replay-tool hashes match the frozen witnesses, and the lock-file hash matches.\n\nCandidate and official mapping input bytes are equal. Both output byte streams equal the committed #662 final installed-loader output, SHA-256 `61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4`. The output contains exactly 500 unique decision artifact identities; every actual digest equals its expected digest. Status counts remain 490 approved and 10 abstained. These are retained mapping decisions, not new company capability evidence.\n\nCandidate, official and committed #662 historical output objects are equal after removing only the declared `retained_reprojection` execution label. They cover the same four named Apple/Microsoft current/historical publication cases and 20 classifications. Each saved statement hash equals the expected and reproduced envelope statement hash. `current_live_authorization=false` remains explicit.\n\nThe mapping replay script reads the exact retained batch and artifact inventory, derives proposals under the retained capability, compares every canonical decision byte stream with its retained original, and calls `finish()`. The historical script reads persisted statements and reproduces the exact retained envelope/classification evidence. Ordinary saved reads forbid network, parser, current-policy mapping, classification reproduction and full release-membership calls. These scripts write only their external evidence outputs. They do not publish or activate anything.\n\nThe candidate and official logs end with their respective terminal success records, and the owner's receipt records exit 0 for all four commands. Both recorded code identities bind the `6b3905c5` executing freeze. The loader itself is outside the cycle-prone 66-file closure; the retained summary separately records its hash, which I verified against current and committed bytes.\n\n## Reviewed byte identities\n\n| File | SHA-256 |\n| --- | --- |\n| `retained_annual_mapping.py` | `84275c524af088aebde574e1841e0aa5918644ad31943e7b34800c3f5e705cf8` |\n| `test_retained_annual_mapping.py` | `3fd822c98c14b4a1a6fa534533ca772e8786a19437ba641848645fce8dd16bac` |\n| `retained-annual-mapping-31b-execution-500.json` | `b1980666218f1e58c25f541f95b7e3d98574c29df04d139ceb502da1f1581134` |\n| `retained-execution/integrity-manifest.json` | `a5e464ff4b6de9de0d5f4d77323c578a812570fde9b3d3fa747bfca4523514ff` |\n| `retained-execution/summary.json` | `d4bf32bf2832f971d0c1e7545683f9c7365bf0e45971c7f2d56351de5e902bd7` |\n\nQualification input digest: `51f0c135972bcd85db0e07a46d6a54c6069dae7c8e7299411b8ff3adb96ed7a5`.\n\nQualification output digest: `69cce05db3e34eb32618fcd38a55825d7e5b1651dca06a83fa6ac72e3e53c89b`.\n\n## Direct commands and exits\n\nCommands ran from `/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent`.\n\n| Command | Exit | Observed result |\n| --- | ---: | --- |\n| `git diff --check` and `git diff --check 6b3905c5..0ddaa20c` | 0 | No whitespace errors |\n| `git diff -- fundamental-service/src/fundamental_service/retained_annual_mapping.py fundamental-service/tests/test_retained_annual_mapping.py` | 0 | Reviewed loader chain and tests before owner commit |\n| `git diff 6b3905c5..0ddaa20c -- fundamental-service/src/fundamental_service/retained_annual_mapping.py fundamental-service/tests/test_retained_annual_mapping.py` | 0 | Committed diff matches reviewed code |\n| `PYTHONPATH=finance-agent-core:fundamental-service/tests uv run --python 3.12 --frozen --project fundamental-service python -` with the official loader probe below | 0 | Official loader and `finish()` succeed; 66 sources, expected closure and original policy |\n| `uv run --python 3.12 --frozen --extra dev --project fundamental-service pytest -q fundamental-service/tests/test_retained_annual_mapping.py fundamental-service/tests/test_retained_annual_transfer.py` | 0 | 45 passed |\n| `uvx --from ruff==0.14.10 ruff format --check fundamental-service/src/fundamental_service/retained_annual_mapping.py fundamental-service/tests/test_retained_annual_mapping.py` | 0 | Two files already formatted |\n| `uvx --from ruff==0.14.10 ruff check fundamental-service/src/fundamental_service/retained_annual_mapping.py fundamental-service/tests/test_retained_annual_mapping.py` | 0 | All checks passed |\n| `uv run --python 3.12 --frozen --project fundamental-service --with mypy==1.19.1 mypy --follow-imports=skip --ignore-missing-imports --no-incremental fundamental-service/src/fundamental_service/retained_annual_mapping.py` | 0 | No issues in one source file |\n| `PYTHONPATH=finance-agent-core:fundamental-service/tests uv run --python 3.12 --frozen --project fundamental-service python -` with independent integrity, source, canonical digest and predecessor comparisons | 0 | All 22 evidence files and 66 executing sources match; nine prior resources unchanged; 500 decisions and four publications/20 classifications match #662 |\n| `git show 0ddaa20c:<reviewed-file> \\| shasum -a 256` for loader, tests and resource | 0 | Committed hashes match the table above |\n| `git rev-parse HEAD` and `git status --short --branch` after owner commit | 0 | `0ddaa20cf6f4005d51cdc0286ab8c30e32959018`; clean worktree |\n\nOfficial loader probe source:\n\n```python\nfrom fundamental_service.retained_annual_mapping import retained_annual_mapping_policy\nfrom fundamental_service.serialization import sha256_digest\np = retained_annual_mapping_policy()\np.finish()\nprint({\"source_count\": len(p._executing_sources), \"closure\": sha256_digest(p._executing_sources), \"policy\": p.policy_digest})\n```\n\nThe independent evidence comparison asserted the exact manifest membership and hashes, XZ decoding, canonical input/output digests, installed resource equality, all source hashes, all predecessor byte streams, each replay-tool hash, candidate/official equality, all 500 unique decision identities and expected/actual digests, every named historical case, all classification identities, and the declared no-authority flags. Its terminal output was `PASS` with the counts and byte identities recorded above.\n\n## Remaining delivery scope\n\nThe complete frozen-head Service suite, final-head CI, installed runtime checks and workspace acceptance are owned by the root continuation and were not rerun here. The qualified retained replay does not supply missing capital/share source completeness or a valuation-positive artifact. Keep #674's source-owned coverage gap and the original refused cases distinct from this replay result.\n\nOne documentation count correction was reported to the owner: the initial new acceptance paragraph said the original certificate plus nine predecessor resources; the verified count is nine total retained resource files, including the original certificate and eight predecessor execution qualification resources. This is a wording correction, not an execution qualification failure.\n"
+    },
+    "implementation_ci": {
+      "head_sha": "0ddaa20cf6f4005d51cdc0286ab8c30e32959018",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/sosodennis/value-investment-agent/actions/runs/49481365520",
+      "checks": [
+        {
+          "name": "llm-provider-contract-gate",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/sosodennis/value-investment-agent/actions/runs/49481365520/job/152325403541"
+        },
+        {
+          "name": "production-compose-secret-contract",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/sosodennis/value-investment-agent/actions/runs/49481365520/job/152325403760"
+        },
+        {
+          "name": "contract-policy",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/sosodennis/value-investment-agent/actions/runs/49481365520/job/152325403783"
+        },
+        {
+          "name": "fundamental-service-contract-gate",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/sosodennis/value-investment-agent/actions/runs/49481365520/job/152325403801"
+        },
+        {
+          "name": "contract-codegen-check",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/sosodennis/value-investment-agent/actions/runs/49481365520/job/152325403812"
+        },
+        {
+          "name": "llm-provider-service-contract-gate",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/sosodennis/value-investment-agent/actions/runs/49481365520/job/152325403830"
+        },
+        {
+          "name": "backend-lint-test",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/sosodennis/value-investment-agent/actions/runs/49481365520/job/152325403883"
+        },
+        {
+          "name": "search-service-contract-gate",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/sosodennis/value-investment-agent/actions/runs/49481365520/job/152325403885"
+        },
+        {
+          "name": "frontend-lint-type-test",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/sosodennis/value-investment-agent/actions/runs/49481365520/job/152325403891"
+        },
+        {
+          "name": "notification-postgres-integration",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/sosodennis/value-investment-agent/actions/runs/49481365520/job/152325403922"
+        },
+        {
+          "name": "fundamental-service-release-gate",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/sosodennis/value-investment-agent/actions/runs/49481365520/job/152325403964"
+        },
+        {
+          "name": "model-inference-service-contract-gate",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/sosodennis/value-investment-agent/actions/runs/49481365520/job/152325403971"
+        },
+        {
+          "name": "fundamental-offline-fixture-contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/sosodennis/value-investment-agent/actions/runs/49481365520/job/152325404017"
+        },
+        {
+          "name": "fundamental-release-gate",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/sosodennis/value-investment-agent/actions/runs/49481365520/job/152325405556"
+        }
+      ],
+      "service_tests": {
+        "passed": 7312,
+        "skipped": 872,
+        "warnings": 6
+      },
+      "typed_caller_tests": {
+        "passed": 19,
+        "warnings": 1
+      },
+      "mypy_source_files": 12,
+      "conditional_release_gate": "skipped",
+      "service_log_sha256": "565e6836219904faec70cab5306214d8752e937a7dfa43218498a604ed72bc6c",
+      "engineering_runbooks": {
+        "head_sha": "0ddaa20cf6f4005d51cdc0286ab8c30e32959018",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/sosodennis/value-investment-agent/actions/runs/49481365511",
+        "receipt_sha256": "96c593783ff27de186c4e6c5c2f7274f7a5d359030ec63ecb3c9c0538772b90d"
+      }
+    },
+    "static_checks": [
+      {
+        "name": "service-lint",
+        "command": [
+          "uvx",
+          "--from",
+          "ruff==0.14.10",
+          "ruff",
+          "check",
+          "fundamental-service"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 0.19171812385320663,
+        "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      {
+        "name": "service-format",
+        "command": [
+          "uvx",
+          "--from",
+          "ruff==0.14.10",
+          "ruff",
+          "format",
+          "--check",
+          "fundamental-service/src/fundamental_service/application/service.py",
+          "fundamental-service/src/fundamental_service/calculator.py",
+          "fundamental-service/src/fundamental_service/capital_bridge_policy.py",
+          "fundamental-service/src/fundamental_service/conditional_revision.py",
+          "fundamental-service/src/fundamental_service/enterprise_projection.py",
+          "fundamental-service/src/fundamental_service/equity_award_evidence.py",
+          "fundamental-service/src/fundamental_service/equity_bridge.py",
+          "fundamental-service/src/fundamental_service/operating_projection.py",
+          "fundamental-service/src/fundamental_service/preparation_runner.py",
+          "fundamental-service/src/fundamental_service/retained_annual_mapping.py",
+          "fundamental-service/src/fundamental_service/valuation_preparation.py",
+          "fundamental-service/src/fundamental_service/verification.py",
+          "fundamental-service/tests/test_api.py",
+          "fundamental-service/tests/test_conditional_capital_composer.py",
+          "fundamental-service/tests/test_conditional_revision.py",
+          "fundamental-service/tests/test_decimal_context.py",
+          "fundamental-service/tests/test_enterprise_research.py",
+          "fundamental-service/tests/test_equity_bridge.py",
+          "fundamental-service/tests/test_provisional_preparation_gate.py",
+          "fundamental-service/tests/test_public_admission.py",
+          "fundamental-service/tests/test_registered_liability_residuals.py",
+          "fundamental-service/tests/test_retained_annual_mapping.py",
+          "fundamental-service/tests/test_uncertainty.py",
+          "fundamental-service/tests/test_valuation_preparation.py"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 0.07886608317494392,
+        "log_sha256": "19c2e88957b1c3c58a4a7ed24fc196278e5a0541d48dc9f317a488583e59f74e"
+      },
+      {
+        "name": "service-types",
+        "command": [
+          "uv",
+          "run",
+          "--python",
+          "3.12",
+          "--frozen",
+          "--project",
+          "fundamental-service",
+          "--with",
+          "mypy==1.19.1",
+          "mypy",
+          "--no-incremental",
+          "--follow-imports=silent",
+          "--ignore-missing-imports",
+          "fundamental-service/src/fundamental_service/application/service.py",
+          "fundamental-service/src/fundamental_service/calculator.py",
+          "fundamental-service/src/fundamental_service/capital_bridge_policy.py",
+          "fundamental-service/src/fundamental_service/conditional_revision.py",
+          "fundamental-service/src/fundamental_service/enterprise_projection.py",
+          "fundamental-service/src/fundamental_service/equity_award_evidence.py",
+          "fundamental-service/src/fundamental_service/equity_bridge.py",
+          "fundamental-service/src/fundamental_service/operating_projection.py",
+          "fundamental-service/src/fundamental_service/preparation_runner.py",
+          "fundamental-service/src/fundamental_service/retained_annual_mapping.py",
+          "fundamental-service/src/fundamental_service/valuation_preparation.py",
+          "fundamental-service/src/fundamental_service/verification.py"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 23.31807000003755,
+        "log_sha256": "8b88f6d12bd312c1b024b66d07a7f7619a68482ac4d64e475759b1823199faa5"
+      },
+      {
+        "name": "architecture",
+        "command": [
+          "python3",
+          "scripts/architecture_guard.py",
+          "--exceptions-dir",
+          "scripts/architecture_guard_exceptions"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 2.8266785014420748,
+        "log_sha256": "6c8e024ff94859e9781de1f4a3201c70e338bc90774702d8ac83afc8a9a15ab9"
+      },
+      {
+        "name": "manifest",
+        "command": [
+          "python3",
+          "scripts/validate_acceptance_manifest.py",
+          "--path",
+          "docs/acceptance/issue-500-runtime.json",
+          "--expected-issue",
+          "500"
+        ],
+        "exit_code": 0,
+        "duration_seconds": 0.1074400395154953,
+        "log_sha256": "34aeb86546fc906bc28242f09b85594ff1287b24e1476965f408fcc83c6d93d1"
+      }
+    ],
+    "local_complete_suite": {
+      "commit": "0ddaa20cf6f4005d51cdc0286ab8c30e32959018",
+      "end_commit": "0ddaa20cf6f4005d51cdc0286ab8c30e32959018",
+      "start_clean": true,
+      "end_status": "",
+      "command": [
+        "uv",
+        "run",
+        "--python",
+        "3.12",
+        "--frozen",
+        "--extra",
+        "dev",
+        "--project",
+        "fundamental-service",
+        "pytest",
+        "fundamental-service/tests",
+        "-ra"
+      ],
+      "exit_code": 1,
+      "duration_seconds": 2418.327816752717,
+      "pythonhashseed": "0",
+      "test_postgres_projects": [
+        "value-investment-agent-denniswong-500-testdb-tracking-on",
+        "value-investment-agent-denniswong-500-testdb"
+      ],
+      "tracking_on_port": 19582,
+      "tracking_off_port": 19581,
+      "log_sha256": "f6bc739862cd7db0a308697c082b31b113177edd705199458b9e2e300efc0e6b",
+      "exact_head_valid": true,
+      "status": "interrupted_failed",
+      "diagnosis_sha256": "174229c018e38fd8de298af03b1500ca7a306fc472ed2e273f2fb48ca19fa772",
+      "diagnosis_scope": "Independent child import4.1567s exceeded unchanged parent2.5s; FIFO owner refused0.000356s after import. Original registry setup root cause remains unproved."
+    },
+    "commands_and_receipts": {
+      "build-receipts.json": {
+        "sha256": "d901087d143efd599b50367f10e2de2c7aa5f3af5dace9359a2461b685a41989",
+        "record": [
+          {
+            "name": "before-containers",
+            "command": [
+              "docker",
+              "ps",
+              "--format",
+              "{{.ID}} {{.Names}} {{.Image}} {{.Status}}"
+            ],
+            "exit_code": 0,
+            "duration_seconds": 0.0673343762755394,
+            "log_sha256": "1e5f21973e29691d01834f3c3c9d88efe5cc616a2fdf211194143bb04fd2d3c4"
+          },
+          {
+            "name": "fundamental-config",
+            "command": [
+              "docker",
+              "compose",
+              "--env-file",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+              "-p",
+              "value-investment-agent-denniswong-500-final-service",
+              "-f",
+              "compose/verification/docker-compose.issue280-operations.yml",
+              "-f",
+              "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/resources.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/tesla.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/service-data.yml",
+              "config",
+              "--quiet"
+            ],
+            "exit_code": 0,
+            "duration_seconds": 0.4348868764936924,
+            "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "app-config",
+            "command": [
+              "docker",
+              "compose",
+              "--env-file",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+              "-p",
+              "value-investment-agent-denniswong-500-final-app",
+              "-f",
+              "docker-compose.yml",
+              "-f",
+              "docker-compose.override.yml",
+              "-f",
+              "compose/verification/docker-compose.issue325-app-fundamental.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/app-data.yml",
+              "config",
+              "--quiet"
+            ],
+            "exit_code": 0,
+            "duration_seconds": 0.17088916711509228,
+            "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "service-build",
+            "command": [
+              "docker",
+              "compose",
+              "--env-file",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+              "-p",
+              "value-investment-agent-denniswong-500-final-service",
+              "-f",
+              "compose/verification/docker-compose.issue280-operations.yml",
+              "-f",
+              "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/resources.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/tesla.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/service-data.yml",
+              "build",
+              "fundamental-service"
+            ],
+            "exit_code": 0,
+            "duration_seconds": 13.880243081599474,
+            "log_sha256": "9496a6ef18b2c673ca0c64353dfeb28d1e01b8f6494ac54fba091e379b9103f8"
+          },
+          {
+            "name": "app-build",
+            "command": [
+              "docker",
+              "compose",
+              "--env-file",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+              "-p",
+              "value-investment-agent-denniswong-500-final-app",
+              "-f",
+              "docker-compose.yml",
+              "-f",
+              "docker-compose.override.yml",
+              "-f",
+              "compose/verification/docker-compose.issue325-app-fundamental.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/app-data.yml",
+              "build",
+              "backend",
+              "frontend"
+            ],
+            "exit_code": 0,
+            "duration_seconds": 448.88508983142674,
+            "log_sha256": "4c7bd119de09499d074a11e1542c6cefa63e3b8352e7486606d5bb5669e777f8"
+          }
+        ]
+      },
+      "service-up-receipt.json": {
+        "sha256": "7927e5a57161b6a5b0ba74f76b9d7a505eeefe50eef6c96c2f335e93e4fb30b0",
+        "record": {
+          "command": [
+            "docker",
+            "compose",
+            "--env-file",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+            "-p",
+            "value-investment-agent-denniswong-500-final-service",
+            "-f",
+            "compose/verification/docker-compose.issue280-operations.yml",
+            "-f",
+            "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+            "-f",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/resources.yml",
+            "-f",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/tesla.yml",
+            "-f",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/service-data.yml",
+            "up",
+            "-d",
+            "--wait",
+            "--wait-timeout",
+            "90"
+          ],
+          "exit_code": 1,
+          "duration_seconds": 51.73389524966478,
+          "log_sha256": "86bb689b611dc40242ecaa487115e6945396f8c8d52cf20033dd0f6cfe92c8e4"
+        }
+      },
+      "service-attempt2-receipts.json": {
+        "sha256": "d4f3135b308646524f966f7cef1a9ba400758f1073c2e3010ad85decb34b15cb",
+        "record": [
+          {
+            "name": "service-config-attempt2",
+            "command": [
+              "docker",
+              "compose",
+              "--env-file",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+              "-p",
+              "value-investment-agent-denniswong-500-final-service",
+              "-f",
+              "compose/verification/docker-compose.issue280-operations.yml",
+              "-f",
+              "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/resources.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/tesla.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/service-data.yml",
+              "config",
+              "--quiet"
+            ],
+            "exit_code": 0,
+            "duration_seconds": 0.31038966961205006,
+            "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "env_sha256": "a1a00ced9951cef67dc460b11c1d947596e66557c66487116a22b6b4d7a08e9a"
+          },
+          {
+            "name": "service-up-attempt2",
+            "command": [
+              "docker",
+              "compose",
+              "--env-file",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+              "-p",
+              "value-investment-agent-denniswong-500-final-service",
+              "-f",
+              "compose/verification/docker-compose.issue280-operations.yml",
+              "-f",
+              "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/resources.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/tesla.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/service-data.yml",
+              "up",
+              "-d",
+              "--wait",
+              "--wait-timeout",
+              "90"
+            ],
+            "exit_code": 1,
+            "duration_seconds": 82.86308600008488,
+            "log_sha256": "67c11d45a5b68e2ea6b001f897143eb607fc2be04a9a42863673aad4ca799821",
+            "env_sha256": "a1a00ced9951cef67dc460b11c1d947596e66557c66487116a22b6b4d7a08e9a"
+          }
+        ]
+      },
+      "service-up-attempt3-receipt.json": {
+        "sha256": "8a126315fdb2fd682a6c8f336c33907be9e9a151df0e1ace4e91e1cb32bb5469",
+        "record": {
+          "command": [
+            "docker",
+            "compose",
+            "--env-file",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+            "-p",
+            "value-investment-agent-denniswong-500-final-service",
+            "-f",
+            "compose/verification/docker-compose.issue280-operations.yml",
+            "-f",
+            "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+            "-f",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/resources.yml",
+            "-f",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/tesla.yml",
+            "-f",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/service-data.yml",
+            "up",
+            "-d",
+            "--wait",
+            "--wait-timeout",
+            "30"
+          ],
+          "exit_code": 0,
+          "duration_seconds": 2.5962114986032248,
+          "log_sha256": "0781feaf7c3bf10a2bddaa4d82c209ee946c67354abdf26a8e67c08a10ce38cd"
+        }
+      },
+      "service-attempt4-receipts.json": {
+        "sha256": "4a14bbc0a0a30442b7cfb981084b68472b9c28bbb40cd156a7bb051c49fb3827",
+        "record": [
+          {
+            "name": "service-config-attempt4",
+            "command": [
+              "docker",
+              "compose",
+              "--env-file",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+              "-p",
+              "value-investment-agent-denniswong-500-final-service",
+              "-f",
+              "compose/verification/docker-compose.issue280-operations.yml",
+              "-f",
+              "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/resources.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/tesla.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/service-data.yml",
+              "config",
+              "--quiet"
+            ],
+            "exit_code": 0,
+            "duration_seconds": 0.13419679179787636,
+            "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "service-up-attempt4",
+            "command": [
+              "docker",
+              "compose",
+              "--env-file",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+              "-p",
+              "value-investment-agent-denniswong-500-final-service",
+              "-f",
+              "compose/verification/docker-compose.issue280-operations.yml",
+              "-f",
+              "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/resources.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/tesla.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/service-data.yml",
+              "up",
+              "-d",
+              "--wait",
+              "--wait-timeout",
+              "180"
+            ],
+            "exit_code": 0,
+            "duration_seconds": 56.22556654177606,
+            "log_sha256": "a119d46070b457c6fbeb049d4e9168a79c4cf98ead3f2bd5225151702ae37992"
+          }
+        ]
+      },
+      "app-up-receipts.json": {
+        "sha256": "f78d6b9380bb5103dbd17686a77c95f8dca6a5d6ab04219b97cd62145ffc6391",
+        "record": [
+          {
+            "name": "app-config-attempt2",
+            "command": [
+              "docker",
+              "compose",
+              "--env-file",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+              "-p",
+              "value-investment-agent-denniswong-500-final-app",
+              "-f",
+              "docker-compose.yml",
+              "-f",
+              "docker-compose.override.yml",
+              "-f",
+              "compose/verification/docker-compose.issue325-app-fundamental.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/app-data.yml",
+              "config",
+              "--quiet"
+            ],
+            "exit_code": 0,
+            "duration_seconds": 0.505260918289423,
+            "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "env_sha256": "a1a00ced9951cef67dc460b11c1d947596e66557c66487116a22b6b4d7a08e9a"
+          },
+          {
+            "name": "app-up",
+            "command": [
+              "docker",
+              "compose",
+              "--env-file",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+              "-p",
+              "value-investment-agent-denniswong-500-final-app",
+              "-f",
+              "docker-compose.yml",
+              "-f",
+              "docker-compose.override.yml",
+              "-f",
+              "compose/verification/docker-compose.issue325-app-fundamental.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/app-data.yml",
+              "up",
+              "-d",
+              "--no-build",
+              "--wait",
+              "--wait-timeout",
+              "90",
+              "backend",
+              "frontend",
+              "llm-provider-service"
+            ],
+            "exit_code": 1,
+            "duration_seconds": 5.445474499836564,
+            "log_sha256": "2ac60ca50b7caf6155daa0fb57f5944e77c6d04cc51aa8f09c0799b86e59e35d",
+            "env_sha256": "a1a00ced9951cef67dc460b11c1d947596e66557c66487116a22b6b4d7a08e9a"
+          }
+        ]
+      },
+      "llm-build-receipt.json": {
+        "sha256": "c18dedbd86cae73a41f12791540fc7413e9ed93c87d2b84a6f8f561e974824e7",
+        "record": {
+          "command": [
+            "docker",
+            "compose",
+            "--env-file",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+            "-p",
+            "value-investment-agent-denniswong-500-final-app",
+            "-f",
+            "docker-compose.yml",
+            "-f",
+            "docker-compose.override.yml",
+            "-f",
+            "compose/verification/docker-compose.issue325-app-fundamental.yml",
+            "-f",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/app-data.yml",
+            "build",
+            "llm-provider-service"
+          ],
+          "exit_code": 0,
+          "duration_seconds": 1.9227749593555927,
+          "log_sha256": "194c5953b39b2d4a0698522ff92aa5a2db3dfb73fe31cbbb4893b46a9e385aad"
+        }
+      },
+      "app-up-attempt2-receipt.json": {
+        "sha256": "3c2b04df2a65bfe3307596da230a25b969f67dde503416e58cfd535deefbb938",
+        "record": {
+          "command": [
+            "docker",
+            "compose",
+            "--env-file",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+            "-p",
+            "value-investment-agent-denniswong-500-final-app",
+            "-f",
+            "docker-compose.yml",
+            "-f",
+            "docker-compose.override.yml",
+            "-f",
+            "compose/verification/docker-compose.issue325-app-fundamental.yml",
+            "-f",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/app-data.yml",
+            "up",
+            "-d",
+            "--no-build",
+            "--wait",
+            "--wait-timeout",
+            "120",
+            "backend",
+            "frontend",
+            "llm-provider-service"
+          ],
+          "exit_code": 0,
+          "duration_seconds": 134.4769274983555,
+          "log_sha256": "d58c71f9b6028d1e96fa9a6042097266c05b9373c5a3e51a5f463f1074af79d1",
+          "env_sha256": "a1a00ced9951cef67dc460b11c1d947596e66557c66487116a22b6b4d7a08e9a"
+        }
+      },
+      "app-attempt3-receipts.json": {
+        "sha256": "9c2f83a79458d0ad6dd486d58d59b0bf5181168997417b7901813d1590a34b0a",
+        "record": [
+          {
+            "name": "app-config-attempt3",
+            "command": [
+              "docker",
+              "compose",
+              "--env-file",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+              "-p",
+              "value-investment-agent-denniswong-500-final-app",
+              "-f",
+              "docker-compose.yml",
+              "-f",
+              "docker-compose.override.yml",
+              "-f",
+              "compose/verification/docker-compose.issue325-app-fundamental.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/app-data.yml",
+              "config",
+              "--quiet"
+            ],
+            "exit_code": 0,
+            "duration_seconds": 0.45850720815360546,
+            "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "app-up-attempt3",
+            "command": [
+              "docker",
+              "compose",
+              "--env-file",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+              "-p",
+              "value-investment-agent-denniswong-500-final-app",
+              "-f",
+              "docker-compose.yml",
+              "-f",
+              "docker-compose.override.yml",
+              "-f",
+              "compose/verification/docker-compose.issue325-app-fundamental.yml",
+              "-f",
+              "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/app-data.yml",
+              "up",
+              "-d",
+              "--no-build",
+              "--wait",
+              "--wait-timeout",
+              "90",
+              "backend",
+              "frontend",
+              "llm-provider-service"
+            ],
+            "exit_code": 0,
+            "duration_seconds": 34.07827491685748,
+            "log_sha256": "6080c5df938f9e352fd00893fce3d827c1434bfbee8a1b37a4b70067360e49e5"
+          }
+        ]
+      },
+      "preflight-receipt.json": {
+        "sha256": "a837d682767779e52e7b44e66da57ea78d612cf1af0186999a3817df06ee7941",
+        "record": {
+          "command": [
+            "scripts/acceptance_preflight.sh"
+          ],
+          "environment": {
+            "EXPECTED_WORKTREE": "/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent",
+            "EXPECTED_ISSUE": "500",
+            "EXPECTED_BRANCH": "codex/issue-500-qualified-bridge",
+            "EXPECTED_COMMIT": "0ddaa20cf6f4005d51cdc0286ab8c30e32959018",
+            "APP_COMPOSE_PROJECT": "value-investment-agent-denniswong-500-final-app",
+            "APP_COMPOSE_FILES": "docker-compose.yml:docker-compose.override.yml:compose/verification/docker-compose.issue325-app-fundamental.yml:/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/app-data.yml",
+            "APP_ENV_FILE": "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+            "APP_ENV_FILE_SHA256": "8bb65dcf8f0e74b65ce055c2bea8efb231aa0750949c3d99c37747a1e9af63ce",
+            "APP_URL": "http://127.0.0.1:18780",
+            "APP_EXPECTED_PORT": "18780",
+            "FUNDAMENTAL_COMPOSE_PROJECT": "value-investment-agent-denniswong-500-final-service",
+            "FUNDAMENTAL_COMPOSE_FILES": "compose/verification/docker-compose.issue280-operations.yml:compose/verification/docker-compose.issue312-sec-ingestion.yml:/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/resources.yml:/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/tesla.yml:/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/service-data.yml",
+            "FUNDAMENTAL_ENV_FILE": "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+            "FUNDAMENTAL_ENV_FILE_SHA256": "8bb65dcf8f0e74b65ce055c2bea8efb231aa0750949c3d99c37747a1e9af63ce",
+            "FUNDAMENTAL_URL": "http://127.0.0.1:18791",
+            "FUNDAMENTAL_EXPECTED_PORT": "18791",
+            "REQUIRE_EXACT_COMMIT": "1",
+            "REQUIRE_SEC_IDENTITY_RESOLUTION": "1"
+          },
+          "exit_code": 0,
+          "log_sha256": "b22b0006015dc5c735726adf92a8a923b256db3e9daea4a58735d8f8932fcf9b"
+        }
+      },
+      "preflight-attempt2-receipt.json": {
+        "sha256": "330d54f9c94ebe4a7409479f6b4b6a91556fbc5dc8960495abbeb0a742ed03cb",
+        "record": {
+          "command": [
+            "scripts/acceptance_preflight.sh"
+          ],
+          "environment": {
+            "EXPECTED_WORKTREE": "/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent",
+            "EXPECTED_ISSUE": "500",
+            "EXPECTED_BRANCH": "codex/issue-500-qualified-bridge",
+            "EXPECTED_COMMIT": "0ddaa20cf6f4005d51cdc0286ab8c30e32959018",
+            "APP_COMPOSE_PROJECT": "value-investment-agent-denniswong-500-final-app",
+            "APP_COMPOSE_FILES": "docker-compose.yml:docker-compose.override.yml:compose/verification/docker-compose.issue325-app-fundamental.yml:/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/app-data.yml",
+            "APP_ENV_FILE": "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+            "APP_ENV_FILE_SHA256": "edcb274fe24b04121200c31bcb24570ab1d302cf3b25cda62b109a30c8df1d0c",
+            "APP_URL": "http://127.0.0.1:18780",
+            "APP_EXPECTED_PORT": "18780",
+            "FUNDAMENTAL_COMPOSE_PROJECT": "value-investment-agent-denniswong-500-final-service",
+            "FUNDAMENTAL_COMPOSE_FILES": "compose/verification/docker-compose.issue280-operations.yml:compose/verification/docker-compose.issue312-sec-ingestion.yml:/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/resources.yml:/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/tesla.yml:/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/service-data.yml",
+            "FUNDAMENTAL_ENV_FILE": "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/runtime.env",
+            "FUNDAMENTAL_ENV_FILE_SHA256": "edcb274fe24b04121200c31bcb24570ab1d302cf3b25cda62b109a30c8df1d0c",
+            "FUNDAMENTAL_URL": "http://127.0.0.1:18791",
+            "FUNDAMENTAL_EXPECTED_PORT": "18791",
+            "REQUIRE_EXACT_COMMIT": "1",
+            "REQUIRE_SEC_IDENTITY_RESOLUTION": "1"
+          },
+          "exit_code": 0,
+          "log_sha256": "b22b0006015dc5c735726adf92a8a923b256db3e9daea4a58735d8f8932fcf9b"
+        }
+      },
+      "read-persisted-artifact-receipt.json": {
+        "sha256": "fee35f6b4eb7826b25bf27c2614aecb079a24723909e4d1f621571f768c2f06c",
+        "record": {
+          "command": [
+            "docker",
+            "exec",
+            "-i",
+            "value-investment-agent-denniswong-500-final-app-backend-1",
+            "python",
+            "-"
+          ],
+          "script_sha256": "9eb5db14bcb02e3d67a70f56212dd21764399ec491ebac256d92b564df5c6d62",
+          "exit_code": 0,
+          "result_sha256": "17eb831cc1c188467ef9b07841eb2a8e2b605c76a8a92f6a6bfa6f6145c83a23",
+          "scope": "Read-only existing ArtifactService factory readback after authenticated browser GET and source inspection. No fact, artifact or publication writes."
+        }
+      },
+      "source-and-report-oracle-receipt.json": {
+        "sha256": "d9547563c08cf4a504573fbfc6afdb2a09020be0eeac6f9fb1a0b236df12aa6f",
+        "record": {
+          "command": [
+            "uv",
+            "run",
+            "--python",
+            "3.12",
+            "--frozen",
+            "--project",
+            "fundamental-service",
+            "python",
+            "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/source-and-report-oracle.py"
+          ],
+          "exit_code": 0,
+          "script_sha256": "13808ad391036e6a5e5d9cb1284e49f0db6cf5e38900bb1bb6e257a302fe1e94",
+          "stdout_sha256": "694bddcedbdb476007abbbb3f311e80e1a2f1b9aa4d89626f4c6a5d1a687e1da"
+        }
+      },
+      "mount-inventory-interruption.json": {
+        "sha256": "7aff9a1f1bd655ed253bd8e4453570963c8e3c0d081e1827840569657f1f25e8",
+        "record": {
+          "scanner_pid": 56328,
+          "parent_pid": 56218,
+          "command": "python3 scripts/docker/inspect_project_mounts.py --project value-investment-agent-denniswong-500-final-app",
+          "result": "Interrupted after scan traversed thousands of unrelated stopped containers. No runtime shutdown or volume deletion had occurred.",
+          "next_step": "Read actual mounts only for the named issue500 project containers, preserve named volumes, then stop only those projects. This narrower inventory does not establish global absence of other mount references."
+        }
+      }
+    },
+    "installed_source_equality": [
+      {
+        "role": "fundamental",
+        "container": "value-investment-agent-denniswong-500-final-service-fundamental-service-1",
+        "container_id": "846b28ecd4071880c684ea6cd62a8fbff2fb331ad945e812f1b40261e8635bf2",
+        "image_id": "sha256:ff30d25889ff77d79870dc7aafba687930f9fb2f8a541d2b0f6a082dcaebe3b9",
+        "started_at": "2026-12-15T06:49:42.38458142Z",
+        "matching_python_sources": 278,
+        "mismatches": [],
+        "expected_source_manifest_sha256": "d0848201b6eb872f4885bcb28c2759f3b6dead876d457f26f7760c5b85d745da"
+      },
+      {
+        "role": "backend",
+        "container": "value-investment-agent-denniswong-500-final-app-backend-1",
+        "container_id": "b1f1523f8fa479e3c076a990008a2fe348dcc583985918d0613ea045bd7e70f6",
+        "image_id": "sha256:18b0d1eedb36032645d29a0b30bfcb90e64c81334e0e676bf44846a739e480b9",
+        "started_at": "2026-12-15T06:52:53.180270383Z",
+        "matching_python_sources": 836,
+        "mismatches": [],
+        "expected_source_manifest_sha256": "28ce438a1112a754207c643035ab472dde9703e30789a192f353dbd43e0d2010"
+      }
+    ],
+    "installed_source_equality_scope": "Source scan used earlier container IDs before runtime recreation. Final containers use the same recorded immutable image IDs. This is not a fresh source scan of the later container IDs.",
+    "final_head_ci": "Required after this acceptance-only update; the implementation CI above remains bound to0ddaa20c",
+    "private_evidence_directory": "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c",
+    "evidence_files": {
+      "app-attempt3-receipts.json": {
+        "sha256": "9c2f83a79458d0ad6dd486d58d59b0bf5181168997417b7901813d1590a34b0a",
+        "bytes": 1605
+      },
+      "app-build.log": {
+        "sha256": "4c7bd119de09499d074a11e1542c6cefa63e3b8352e7486606d5bb5669e777f8",
+        "bytes": 8246
+      },
+      "app-cleanup.log": {
+        "sha256": "dcd9e9fdcf3f86215b2d6de8cf174698c80b06943bd783d287e881b0231f4e1a",
+        "bytes": 2129
+      },
+      "app-config-attempt2.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "app-config-attempt3.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "app-config.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "app-up-attempt2-receipt.json": {
+        "sha256": "3c2b04df2a65bfe3307596da230a25b969f67dde503416e58cfd535deefbb938",
+        "bytes": 855
+      },
+      "app-up-attempt2.log": {
+        "sha256": "d58c71f9b6028d1e96fa9a6042097266c05b9373c5a3e51a5f463f1074af79d1",
+        "bytes": 3765
+      },
+      "app-up-attempt3.log": {
+        "sha256": "6080c5df938f9e352fd00893fce3d827c1434bfbee8a1b37a4b70067360e49e5",
+        "bytes": 3096
+      },
+      "app-up-receipts.json": {
+        "sha256": "f78d6b9380bb5103dbd17686a77c95f8dca6a5d6ab04219b97cd62145ffc6391",
+        "bytes": 1766
+      },
+      "app-up.log": {
+        "sha256": "2ac60ca50b7caf6155daa0fb57f5944e77c6d04cc51aa8f09c0799b86e59e35d",
+        "bytes": 914
+      },
+      "architecture.log": {
+        "sha256": "6c8e024ff94859e9781de1f4a3201c70e338bc90774702d8ac83afc8a9a15ab9",
+        "bytes": 55
+      },
+      "before-containers.log": {
+        "sha256": "1e5f21973e29691d01834f3c3c9d88efe5cc616a2fdf211194143bb04fd2d3c4",
+        "bytes": 2762
+      },
+      "build-receipts.json": {
+        "sha256": "d901087d143efd599b50367f10e2de2c7aa5f3af5dace9359a2461b685a41989",
+        "bytes": 3677
+      },
+      "ci-run.json": {
+        "sha256": "21a45b75f1b29511a12e7bf3dd2864259eacfb0ffda1a81217a374f9a7ce34d5",
+        "bytes": 30519
+      },
+      "ci-service.log": {
+        "sha256": "565e6836219904faec70cab5306214d8752e937a7dfa43218498a604ed72bc6c",
+        "bytes": 732480
+      },
+      "cleanup-receipt.json": {
+        "sha256": "41bd4defb7b20026df5ba75e32a6cf431ffa6e571a9bcd4e5974948eb60fd1ba",
+        "bytes": 3914
+      },
+      "filesystem-failure-probe.log": {
+        "sha256": "f86ca332017c299dae6e3e156720a7742bc9b9dbb157948ec0859a81328f2877",
+        "bytes": 6716
+      },
+      "final-evidence-review.md": {
+        "sha256": "14d0133523ea6946b877b23de83b7d4e8bae71162b97e6764f58195ed07620e4",
+        "bytes": 11761
+      },
+      "frozen-fy2023-selector-attempt2-request.json": {
+        "sha256": "8795c72bf185a0a0e2aa679b360ca557093efd74643204bb9b4268d81c79a8b4",
+        "bytes": 1594
+      },
+      "frozen-fy2023-selector-attempt2.json": {
+        "sha256": "09da7ddd1b1c799cfa459b603e2a94c738c50b768391c0359a8e681dd6d55dce",
+        "bytes": 271
+      },
+      "frozen-fy2023-selector-request.json": {
+        "sha256": "8795c72bf185a0a0e2aa679b360ca557093efd74643204bb9b4268d81c79a8b4",
+        "bytes": 1594
+      },
+      "frozen-fy2023-selector.json": {
+        "sha256": "de8b835f6c79717e2cc6b70e9330e931f6050eb46bb25d4fcdb6bcd65d4e5248",
+        "bytes": 262
+      },
+      "fundamental-cleanup.log": {
+        "sha256": "6c2ac28683196ef39739d54a61fb24917b0571c15447d0f7ba4198f8654cd921",
+        "bytes": 917
+      },
+      "fundamental-config.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "installed-prepare-attempt2-request.json": {
+        "sha256": "ad229729d1602f54a186443fdd4e17d7fa606735852f87e28733facdf6586980",
+        "bytes": 293
+      },
+      "installed-prepare-attempt2.json": {
+        "sha256": "f5ec131081090f9b6e2b566e74fb5ce9f405d0858ea8757672de8015fc70b42a",
+        "bytes": 12040
+      },
+      "installed-prepare-request.json": {
+        "sha256": "ad229729d1602f54a186443fdd4e17d7fa606735852f87e28733facdf6586980",
+        "bytes": 293
+      },
+      "installed-prepare.json": {
+        "sha256": "273adcbb6ed78ea811cf8d5c1fb3862080e584e3558630c04310673a676fa508",
+        "bytes": 205
+      },
+      "llm-build-receipt.json": {
+        "sha256": "c18dedbd86cae73a41f12791540fc7413e9ed93c87d2b84a6f8f561e974824e7",
+        "bytes": 669
+      },
+      "llm-build.log": {
+        "sha256": "194c5953b39b2d4a0698522ff92aa5a2db3dfb73fe31cbbb4893b46a9e385aad",
+        "bytes": 2354
+      },
+      "local-suite-diagnosis.md": {
+        "sha256": "174229c018e38fd8de298af03b1500ca7a306fc472ed2e273f2fb48ca19fa772",
+        "bytes": 6476
+      },
+      "manifest.log": {
+        "sha256": "34aeb86546fc906bc28242f09b85594ff1287b24e1476965f408fcc83c6d93d1",
+        "bytes": 99
+      },
+      "mount-inventory-interruption.json": {
+        "sha256": "7aff9a1f1bd655ed253bd8e4453570963c8e3c0d081e1827840569657f1f25e8",
+        "bytes": 542
+      },
+      "preflight-attempt2-receipt.json": {
+        "sha256": "330d54f9c94ebe4a7409479f6b4b6a91556fbc5dc8960495abbeb0a742ed03cb",
+        "bytes": 1908
+      },
+      "preflight-attempt2.log": {
+        "sha256": "b22b0006015dc5c735726adf92a8a923b256db3e9daea4a58735d8f8932fcf9b",
+        "bytes": 663
+      },
+      "preflight-receipt.json": {
+        "sha256": "a837d682767779e52e7b44e66da57ea78d612cf1af0186999a3817df06ee7941",
+        "bytes": 1908
+      },
+      "preflight.log": {
+        "sha256": "b22b0006015dc5c735726adf92a8a923b256db3e9daea4a58735d8f8932fcf9b",
+        "bytes": 663
+      },
+      "read-persisted-artifact-receipt.json": {
+        "sha256": "fee35f6b4eb7826b25bf27c2614aecb079a24723909e4d1f621571f768c2f06c",
+        "bytes": 500
+      },
+      "read-persisted-artifact.py": {
+        "sha256": "9eb5db14bcb02e3d67a70f56212dd21764399ec491ebac256d92b564df5c6d62",
+        "bytes": 602
+      },
+      "read-persisted-artifact.stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "runtime-attempt1.json": {
+        "sha256": "accdf4ad4d06c31922f24f6dab56e24387ec8f348e20c23f28e357d9fd14d425",
+        "bytes": 5061
+      },
+      "runtime-attempt2.json": {
+        "sha256": "e52dc3c5c1d20cc65e6d7b14f771d715a157b27e4618ee0dd0e24565c5fffd51",
+        "bytes": 5501
+      },
+      "runtime-attempt3.json": {
+        "sha256": "2adc7fcffbdcaadb59442794b9b656d34683112dc86f489a006b65aa1be6fcd4",
+        "bytes": 5824
+      },
+      "runtime-source-equality.json": {
+        "sha256": "65de6069788a990b0c5e4f5ea39b476d5636107d7c68ef2697f69c9910a7380b",
+        "bytes": 1032
+      },
+      "runtime-tuple.json": {
+        "sha256": "b0374f8a761f8378b3914ec912de2c5ad783d3a1c1ff1c4f8b976415654b407f",
+        "bytes": 12818
+      },
+      "service-attempt2-receipts.json": {
+        "sha256": "d4f3135b308646524f966f7cef1a9ba400758f1073c2e3010ad85decb34b15cb",
+        "bytes": 2104
+      },
+      "service-attempt4-receipts.json": {
+        "sha256": "4a14bbc0a0a30442b7cfb981084b68472b9c28bbb40cd156a7bb051c49fb3827",
+        "bytes": 1933
+      },
+      "service-build.log": {
+        "sha256": "9496a6ef18b2c673ca0c64353dfeb28d1e01b8f6494ac54fba091e379b9103f8",
+        "bytes": 2980
+      },
+      "service-config-attempt2.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "service-config-attempt4.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "service-containers.jsonl": {
+        "sha256": "f3319efc4b6fce15e45b4a8b5804ab294b1967ff5c190de7f8f72a7ddbe6e2ce",
+        "bytes": 2264
+      },
+      "service-controls-attempt2.py": {
+        "sha256": "723d1446e533337b14f9a1ece21e3bf06189b68ad2e4ee36c6d66d0f1fe12abd",
+        "bytes": 3063
+      },
+      "service-controls.py": {
+        "sha256": "5800d831f594f39f0f21a024e547a3fc37e26f8b0f7ec7152dccdc307e59b283",
+        "bytes": 3043
+      },
+      "service-format.log": {
+        "sha256": "19c2e88957b1c3c58a4a7ed24fc196278e5a0541d48dc9f317a488583e59f74e",
+        "bytes": 27
+      },
+      "service-lint.log": {
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "bytes": 19
+      },
+      "service-readiness-attempt3.json": {
+        "sha256": "9fdd0f2e32bdced0c4645a4fb116f57ea19c633421d5f0d7a6ca8f18d1096b22",
+        "bytes": 473
+      },
+      "service-readiness.json": {
+        "sha256": "5cd9d8f12dbe2813e549804fe7785acb0f35f10b256c20e64f818ff7f75dc95e",
+        "bytes": 235
+      },
+      "service-suite-receipt.json": {
+        "sha256": "9794056e7c99c307653a7baecc3021fa3b1ff6f76ebfc276f599362406c5dc8a",
+        "bytes": 779
+      },
+      "service-suite.log": {
+        "sha256": "f6bc739862cd7db0a308697c082b31b113177edd705199458b9e2e300efc0e6b",
+        "bytes": 29435
+      },
+      "service-types.log": {
+        "sha256": "8b88f6d12bd312c1b024b66d07a7f7619a68482ac4d64e475759b1823199faa5",
+        "bytes": 44
+      },
+      "service-up-attempt2.log": {
+        "sha256": "67c11d45a5b68e2ea6b001f897143eb607fc2be04a9a42863673aad4ca799821",
+        "bytes": 1046
+      },
+      "service-up-attempt3-receipt.json": {
+        "sha256": "8a126315fdb2fd682a6c8f336c33907be9e9a151df0e1ace4e91e1cb32bb5469",
+        "bytes": 892
+      },
+      "service-up-attempt3.log": {
+        "sha256": "0781feaf7c3bf10a2bddaa4d82c209ee946c67354abdf26a8e67c08a10ce38cd",
+        "bytes": 757
+      },
+      "service-up-attempt4.log": {
+        "sha256": "a119d46070b457c6fbeb049d4e9168a79c4cf98ead3f2bd5225151702ae37992",
+        "bytes": 1043
+      },
+      "service-up-receipt.json": {
+        "sha256": "7927e5a57161b6a5b0ba74f76b9d7a505eeefe50eef6c96c2f335e93e4fb30b0",
+        "bytes": 891
+      },
+      "service-up.log": {
+        "sha256": "86bb689b611dc40242ecaa487115e6945396f8c8d52cf20033dd0f6cfe92c8e4",
+        "bytes": 1486
+      },
+      "source-and-report-oracle-receipt.json": {
+        "sha256": "d9547563c08cf4a504573fbfc6afdb2a09020be0eeac6f9fb1a0b236df12aa6f",
+        "bytes": 441
+      },
+      "source-and-report-oracle-results.json": {
+        "sha256": "694bddcedbdb476007abbbb3f311e80e1a2f1b9aa4d89626f4c6a5d1a687e1da",
+        "bytes": 1781
+      },
+      "source-and-report-oracle.py": {
+        "sha256": "13808ad391036e6a5e5d9cb1284e49f0db6cf5e38900bb1bb6e257a302fe1e94",
+        "bytes": 4341
+      },
+      "source-and-report-oracle.stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "source-and-report-oracle.stdout": {
+        "sha256": "694bddcedbdb476007abbbb3f311e80e1a2f1b9aa4d89626f4c6a5d1a687e1da",
+        "bytes": 1781
+      },
+      "static-checks.json": {
+        "sha256": "9f062483dc482e1148091aa1ac70d9987e4d3a6475a26d4783911f878f5e5d2a",
+        "bytes": 4384
+      },
+      "value-investment-agent-denniswong-500-final-app-scoped-mounts.json": {
+        "sha256": "76897dde042c9e85b6298845de1bf0b8f3ca6fa666b1a5476d0ecb9300cd19a9",
+        "bytes": 3036
+      },
+      "value-investment-agent-denniswong-500-final-service-scoped-mounts.json": {
+        "sha256": "2c51d1084ef32ce25b2d2f8801a1bcfc02df6f45407a638534e116bec2d4427b",
+        "bytes": 3428
+      },
+      "value-investment-agent-denniswong-500-testdb-cleanup.log": {
+        "sha256": "98e0f3d1aab2ae50f7f92e285023081d09f2ea5475c1b11c03cc0423baff0705",
+        "bytes": 497
+      },
+      "value-investment-agent-denniswong-500-testdb-scoped-mounts.json": {
+        "sha256": "b14becf2f9c2090ed01f9741e4e1c759c27a25eef5257723748a0ebdf8b4fe75",
+        "bytes": 917
+      },
+      "value-investment-agent-denniswong-500-testdb-tracking-on-cleanup.log": {
+        "sha256": "85be9cecbb6aad77e031da39ffa7b859b647f827ab719b967f2326128a754fa9",
+        "bytes": 569
+      },
+      "value-investment-agent-denniswong-500-testdb-tracking-on-scoped-mounts.json": {
+        "sha256": "d1f853a3e7604580e8830731a061c03e56e75599e3691bc36cc0d015bce75819",
+        "bytes": 965
+      },
+      "workspace-report-persisted.json": {
+        "sha256": "17eb831cc1c188467ef9b07841eb2a8e2b605c76a8a92f6a6bfa6f6145c83a23",
+        "bytes": 14179
+      },
+      "engineering-runbooks-ci.json": {
+        "sha256": "96c593783ff27de186c4e6c5c2f7274f7a5d359030ec63ecb3c9c0538772b90d",
+        "bytes": 2172
+      }
+    },
+    "independent_final_evidence_review": {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/final-evidence-review.md",
+      "sha256": "14d0133523ea6946b877b23de83b7d4e8bae71162b97e6764f58195ed07620e4",
+      "content": "# Independent evidence review at 0ddaa20c\n\nReviewer: `/root/review_scenario_gate_fix`.\n\nReviewed implementation: `0ddaa20cf6f4005d51cdc0286ab8c30e32959018`.\nScope: retained formal Service preparation, persisted workspace artifact, source and Decimal cash oracle, runtime/preflight identity, completed CI receipt, and preservation of original failures. This was a read-only evidence review. I made no browser, DB, network or runtime calls, ran no tests, and did not modify the repository. Only this external report was written.\n\n## Verdict and remaining scope\n\nThe retained evidence passes for the **partial/refusal control**. The persisted workspace artifact contains exactly the same preparation as the installed formal Service response. Its capital bridge is partial, supporting evidence is missing, calculation readiness and valuation eligibility are both `not_evaluated`, and calculation input is null. Cash matches the exact retained original and its selected provenance. The actual complete CI receipt is bound to the reviewed implementation.\n\nThis is not a source-complete positive, a complete waterfall, or per-share numerical acceptance. NWPX and BWEN remain rejected at source discovery; #674's source-owned coverage judgment remains a blocker. EV/equity/share/per-share arithmetic is unexecuted for this official control because the artifact has no calculation input or totals. **Do not merge or close #500 on this evidence.**\n\nCleanup was still pending during this review. There was no completed cleanup receipt; `mount-inventory-interruption.json` alone does not establish resource removal. I did not infer cleanup success from earlier runs or the runtime tuple.\n\n## Directly inspected artifact and Service result\n\nThe persisted ArtifactService readback is `workspace-report-persisted.json`, SHA-256 `17eb831cc1c188467ef9b07841eb2a8e2b605c76a8a92f6a6bfa6f6145c83a23`. The read-only readback script checks that artifact `be010693-4210-4254-959b-8491226bf1e9` belongs to thread `thread_b76242da-2960-47cf-aa65-e0a665668516` and run `fab77f70-dd24-4489-a03f-532dbe875eb5`, then calls the normal ArtifactService envelope reader. The retained receipt records exit 0 and binds the script and output hashes. I checked those hashes and inspected the script; I did not repeat the DB read or authenticated browser GET.\n\nThe envelope is `financial_reports/v1`, produced by `fundamental_analysis.service_preparation_outcome`. Its `data.fundamental_service.automatic_preparation` equals the complete `result` object in `installed-prepare-attempt2.json`, with no omitted or differing preparation fields.\n\nDirect comparisons confirmed:\n\n- Preparation `status=abstained`, `quality_status=abstain`, input null, and `VALUATION_REQUIRED_FACTS_MISSING` retained.\n- Bridge `status=partial`, `supporting_status=missing`, `calculation_readiness=not_evaluated`, `valuation_eligibility=not_evaluated`, no input digest and no readiness limitations.\n- 18 role rows: 11 required roles, ten missing required roles, and seven supporting roles. Missing role values remain null.\n- Preparation digest `8fb0e7a817143aeef546c49f26592ad792767bbbeffe271517a7876325c48b08` and bridge digest `5a1fa4a43db8b9981bbce77c0555f0f2c7b4049fa3d652748823680a954e25c2` independently recompute from the persisted payloads.\n- Snapshot `snapshot-2c3526d005743b715251256f9e5b8d40`, snapshot manifest `6c6b2f89828727c1efb224c5243f22184ae5c067ce29014cd261c1b7095adf68`, release `d81cbdd6e2a3f91b33bde24d6e06aee84ca2f27d36617ca50d889aeb8656d3ff`, and model `fcff_dcf-v2` are retained.\n\nThe workspace Start analysis selector used request time `2026-12-15T07:07:14.351789Z`; it resolved the retained snapshot with valuation cutoff `2024-03-01T00:00:00Z`. The runtime tuple correctly distinguishes these times. This UI run is not relabeled as the separate explicit frozen FY2023 request.\n\n## Independent original and Decimal inspection\n\nI directly read the retained original bytes at the path in `source-and-report-oracle-results.json`. SHA-256 equals `44669c793cbd649e0f55fc3e395d5b5a2a2beaa162eb135f807470c12d86ce39`. Using standard-library XML parsing and a separate Decimal context with precision 50, I selected exact whole-entity instant cash occurrences and applied the original Inline XBRL scale and sign.\n\nBoth `f-41` and `f-619`, context `c-5`, independently produce `16398000000` from scale 6, unit `iso4217:USD`, instant `2023-12-31`, no dimensions, issuer `1318605`. One dimensional candidate of the same concept/date is excluded from the whole-entity role; it is not silently merged with these occurrences.\n\nThe selected bridge witness matches the source hash, accession `0001628280-24-002390`, concept `us-gaap:CashAndCashEquivalentsAtCarryingValue`, instant, currency, unit and value. It records `available_at=2024-01-27T02:00:20Z` before the `2024-03-01T00:00:00Z` cutoff, mapping decision `automatic-mapping-429f9d1c3d004ac7885bdd82db5c44b3dbeae2e349143ae498089048be0b4971`, and point-in-time policy `pit-v1`. The FY2022 cash candidate is explicitly rejected as superseded. Unavailable source-version and terms-reference fields remain null; I did not fabricate them.\n\nThe retained source-oracle stdout exactly equals its result JSON. Its script hash and stdout hash match the exit-0 receipt. I did not rerun the author's writing script; my independent comparison was read-only.\n\nMy first independent XML comparison incorrectly asserted that every same-concept/same-date occurrence had no dimensions. It exited 1 at that assertion before any product verdict. I corrected the comparison to select whole-entity occurrences, preserving the dimensional exclusion, and the full offline comparison exited 0. No source, expected amount, artifact or application behavior changed.\n\n## Runtime identity and author UI observations\n\nI inspected `runtime-tuple.json`, the ordered Compose file hashes, exact-commit preflight receipt/log, Service readiness receipt, image identities, and source-equality receipt. All nine listed Compose file hash entries match their current retained files. The final env-file hash at review was `edcb274fe24b04121200c31bcb24570ab1d302cf3b25cda62b109a30c8df1d0c`, matching the final tuple and preflight. I read no secret values.\n\nPreflight exited 0 with exact commit required, SEC identity resolution required, app project `value-investment-agent-denniswong-500-final-app` at port 18780 and Fundamental project `value-investment-agent-denniswong-500-final-service` at port 18791. The direct readiness receipt is HTTP 200 and records `identity_resolution_configured=true`.\n\nThe source-equality receipt records 278 Service Python sources and 836 Core Python sources matching the worktree, with no mismatches. It scans earlier container identities than the final runtime tuple, but uses the same immutable image IDs: Service `sha256:ff30d25889ff77d79870dc7aafba687930f9fb2f8a541d2b0f6a082dcaebe3b9` and Core `sha256:18b0d1eedb36032645d29a0b30bfcb90e64c81334e0e676bf44846a739e480b9`. I retain that distinction; this report does not claim I scanned the final recreated containers or inspected current liveness.\n\nThe following UI results are the author's direct observations in the retained runtime tuple and handoff, not actions repeated by this reviewer: entering TSLA, Start analysis, selecting Fundamental, inspecting cash, selecting its source, expanding Technical identity, opening the authenticated artifact GET, reopening the saved workspace URL and selecting Fundamental after reload. The author reports partial output, no complete waterfall or per-share value, and preserved saved-run/source-inspector behavior. Those observations are consistent with the exact Service preparation and persisted envelope I inspected. They remain author-observed product evidence; my direct inspection establishes saved payload/source integrity and cannot alone prove browser layout or interaction.\n\n## Exact-head CI and local failures\n\nThe saved GitHub run receipt is complete and successful for `0ddaa20cf6f4005d51cdc0286ab8c30e32959018`, run `49481365520`. `fundamental-service-contract-gate` is successful. Its log records **7,312 passed, 872 skipped, six warnings**, plus **19 passed, one warning** for the typed Service/caller boundary and mypy success on 12 changed source files. The receipt has 13 successful jobs in that workflow. The conditional `fundamental-release-gate` is skipped and is not counted as passed. I made no new GitHub request; these conclusions come from the retained run JSON and actual job log.\n\nThe local complete-suite receipt remains exit 1, duration 2,418.327816752717 seconds, interrupted after failures. `local-suite-diagnosis.md` and the original log retain the import latency, shared load and incomplete registry error diagnosis. The separate completed CI result does not replace or relabel that local attempt.\n\nOther distinct failures remain separate:\n\n- Initial taxonomy-cache/resource identity mismatch at startup, repaired by using the complete durable resource tuple; no hash or parser policy relaxed.\n- Initial formal prepare returned `REQUEST_DEADLINE_EXCEEDED` under a 5,000 ms runtime maximum. The successful second preparation used the explicit 120,000 ms Service request maximum. This is a changed runtime budget, not a faster repeat or proof of meeting the original 5-second limit.\n- The first workspace attempt reported `SERVICE_NOT_CONFIGURED` because Core's release selector was absent. The corrected workspace uses the retained selector; this did not change facts or qualify a new release.\n- The separate explicit frozen FY2023 selector still returns `FISCAL_PERIODS_UNAVAILABLE`. It is not the same operation as the successful partial preparation.\n\nNo one of these failures is used as evidence of a positive valuation or erased by a later successful partial control.\n\n## Evidence identities and direct checks\n\n| Evidence file | SHA-256 |\n| --- | --- |\n| `workspace-report-persisted.json` | `17eb831cc1c188467ef9b07841eb2a8e2b605c76a8a92f6a6bfa6f6145c83a23` |\n| `installed-prepare-attempt2.json` | `f5ec131081090f9b6e2b566e74fb5ce9f405d0858ea8757672de8015fc70b42a` |\n| `source-and-report-oracle-results.json` and stdout | `694bddcedbdb476007abbbb3f311e80e1a2f1b9aa4d89626f4c6a5d1a687e1da` |\n| `runtime-tuple.json` | `b0374f8a761f8378b3914ec912de2c5ad783d3a1c1ff1c4f8b976415654b407f` |\n| `runtime-source-equality.json` | `65de6069788a990b0c5e4f5ea39b476d5636107d7c68ef2697f69c9910a7380b` |\n| `preflight-attempt2.log` | `b22b0006015dc5c735726adf92a8a923b256db3e9daea4a58735d8f8932fcf9b` |\n| `ci-run.json` | `21a45b75f1b29511a12e7bf3dd2864259eacfb0ffda1a81217a374f9a7ce34d5` |\n| `ci-service.log` | `565e6836219904faec70cab5306214d8752e937a7dfa43218498a604ed72bc6c` |\n| `service-suite.log` | `f6bc739862cd7db0a308697c082b31b113177edd705199458b9e2e300efc0e6b` |\n| `local-suite-diagnosis.md` | `174229c018e38fd8de298af03b1500ca7a306fc472ed2e273f2fb48ca19fa772` |\n\nDirect read-only commands were `rg --files`, `cat`, `sed`, `tail`, `jq`, `git rev-parse HEAD`, `git status --short --branch`, and Python JSON/hash/XML/Decimal comparisons under `PYTHONPATH=finance-agent-core:fundamental-service/tests uv run --python 3.12 --frozen --project fundamental-service python -`. The corrected complete independent comparison exited 0 and printed `PASS_READONLY_EVIDENCE_CHECK`, partial/not_evaluated state, ten missing required roles, both cash occurrences, exact CI head, 13 successful workflow jobs, `positive=false` and `cleanup=pending`. No tests, browser, DB or network operations were run by this review.\n\nOnly the acceptance Markdown count correction was uncommitted while I reviewed the implementation and evidence. Any later metadata head requires its own CI receipt; these implementation, runtime and CI results remain bound to `0ddaa20c`.\n"
+    },
+    "local_suite_diagnosis": {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/final-0ddaa20c/local-suite-diagnosis.md",
+      "sha256": "174229c018e38fd8de298af03b1500ca7a306fc472ed2e273f2fb48ca19fa772",
+      "content": "# Read-only diagnosis of the interrupted local Service suite\n\nReviewed revision: `0ddaa20cf6f4005d51cdc0286ab8c30e32959018`.\nReviewer: `/root/review_scenario_gate_fix`.\n\nThe local complete-suite attempt remains **interrupted and failed**. This diagnosis does not convert it into a pass. The owner reported that exact-head GitHub CI completed separately; I did not use that report to change the local verdict.\n\n## What is directly proved\n\nThe first visible failing module in `service-suite.log` is `test_fiscal_recovery_filesystem.py`, with six failures. Its following two direct descriptor-boundary tests passed in the same suite. The subsequent registry module contains setup-error and failure markers. At approximately 32 percent, the owner interrupted the recorded pytest PID after about 39 minutes. The final log does not contain the original six filesystem or registry fixture tracebacks or a test summary.\n\nThe separate `filesystem-failure-probe.log` has a full failure for `test_row_and_hash_reader_refuse_fifo_at_their_descriptor_boundary[rows]`. The parent times out in `Popen.communicate(timeout=2.5)` with empty stdout/stderr. Its child imports `fundamental_service.persistence_recovery` before creating the FIFO and before installing the 250 ms recovery operation deadline. Therefore that timeout alone does not prove that the filesystem owner blocked on a FIFO.\n\nI ran one bounded diagnostic child under the same project Python. It printed a marker before import, imported `persistence_recovery`, created only a temporary synthetic FIFO, and exercised `_rows` with the existing 250 ms owner deadline. The import took **4.156722500920296 seconds**, longer than the test parent's 2.5-second allowance. After import, `_rows` refused the FIFO in **0.0003564991056919098 seconds** with `backup entries must be regular files`. The child returned 0. Total child wall time was **4.869197914376855 seconds**.\n\nMarkers were:\n\n- Before import: `2026-12-15T07:18:22.865919+00:00`.\n- After import: `2026-12-15T07:18:27.022656+00:00`.\n- Owner refusal: `backup entries must be regular files`.\n\nThis proves an import/startup bottleneck sufficient to explain the isolated parent's timeout under the observed conditions. It does not prove the root cause of every failed DB-dependent case in the interrupted suite. No timeout was modified. The diagnostic's outer 20-second bound only allowed observation of the original import and existing 250 ms owner check; it was not a passing rerun of the original 2.5-second test.\n\nThe owner implementation uses `os.open(..., O_RDONLY | O_NOFOLLOW | O_NONBLOCK)` in `_open_regular_file`, then checks `stat.S_ISREG` and rejects nonregular files. Neither the persistence recovery owner, the filesystem tests, the fiscal registry runtime/tests, fiscal admission history, nor `metadata.py` has a diff between `50d98a1b` and `0ddaa20c`.\n\n## Shared-load evidence and registry limits\n\nThe host snapshot at `2026-12-15T07:16:45Z` had 10 online CPUs and load averages **44.52, 41.35, 34.92**. Several unrelated Codex renderer processes were each near 100 percent CPU. `fseventsd` was near 92 percent CPU and 23.3 percent RAM; the Docker VM process was near 82 percent CPU. Docker's read-only snapshot showed the #500 acceptance stacks, both #500 test DB containers, and older unrelated stacks running concurrently. The full pytest process itself was near 0.3 percent CPU at that instant. These observations support resource pressure; they do not independently prove which resource limited each DB fixture.\n\nRegistry fixtures construct auto-migrating `PostgresMetadataStore` instances. The existing `_AsyncRunner.run` uses `future.result(timeout=15)` without a supplied publication budget; registry setup's history reads use the existing 20-second deadline. The interrupted log's tail contains pending `_startup` tasks at `metadata.py:783` / `_apply_migration` at line 816, followed by `ConnectionDoesNotExistError`, destroyed tasks and `no running event loop` after interruption. Those tail errors are shutdown evidence and cannot replace the original setup-error traceback. The first registry deadline or DB root cause remains unproved in this log.\n\n## Evidence and commands\n\nEvidence hashes after interruption:\n\n| File | SHA-256 |\n| --- | --- |\n| `service-suite.log` | `f6bc739862cd7db0a308697c082b31b113177edd705199458b9e2e300efc0e6b` |\n| `filesystem-failure-probe.log` | `f86ca332017c299dae6e3e156720a7742bc9b9dbb157948ec0859a81328f2877` |\n\nDirect commands all exited 0 except the noted path lookup:\n\n- Read the logs with `rg` and `tail`, and read the owning source/test files with `sed`.\n- `git diff 50d98a1b..0ddaa20c -- fundamental-service/src/fundamental_service/persistence_recovery.py fundamental-service/tests/test_fiscal_recovery_filesystem.py fundamental-service/src/fundamental_service/fiscal_registry_runtime.py fundamental-service/tests/test_fiscal_registry_runtime.py fundamental-service/src/fundamental_service/fiscal_admission_history.py fundamental-service/src/fundamental_service/metadata.py` produced no diff.\n- `date -u`, `uptime`, `getconf _NPROCESSORS_ONLN`, `vm_stat`, `ps` and `docker stats --no-stream` provided the read-only load snapshot.\n- `PYTHONPATH=finance-agent-core:fundamental-service/tests uv run --python 3.12 --frozen --project fundamental-service python -` ran the one bounded child probe described above. Exit 0, original owner refusal observed. No DB connection was made by the probe.\n- An initial read of `fundamental-service/src/fundamental_service/persistence_owner.py` exited 1 because no such module exists. I located and read the actual owner `persistence_recovery.py`; no code or dependency change followed.\n\nI did not rerun a full DB suite, alter limits, stop services, change runtime configuration, or modify the repository. No additional load probe was run after the owner asked to stop probing.\n\n## Appropriate continuation\n\nPreserve the interrupted local attempt and isolated timeout failure under their original identities. Use the separately completed exact-head CI result only within its own recorded environment and commit. After the task-owned acceptance runtime is clean and resource pressure is reduced, rerun only the failed modules with the original source and timeout settings if a local confirmation is needed. Capture the first actual setup traceback if registry errors recur. Do not increase the parent timeout or infer a persistence defect from a timeout that expired during import.\n"
+    },
+    "delivery_receipt_url": "https://github.com/sosodennis/value-investment-agent/issues/500#issuecomment-7727371003",
+    "final_head_receipt_policy": "Final acceptance-only head CI and cleanup results are recorded in this durable issue receipt after observing them. They do not change #500 product-positive coverage or authorize merge."
   }
 }

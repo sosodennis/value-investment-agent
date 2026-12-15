@@ -2,6 +2,96 @@
 
 ## Current continuation status, 2026-12-15
 
+The qualified implementation is `0ddaa20cf6f4005d51cdc0286ab8c30e32959018`.
+Its [CI run](https://github.com/sosodennis/value-investment-agent/actions/runs/49481365520)
+passed every applicable check, including `fundamental-service-contract-gate`.
+The complete Service/PostgreSQL suite passed 7,312 tests with 872 skips and
+6 warnings. The typed caller boundary passed 19 tests with one warning. Lint,
+changed-file formatting, mypy over all 12 changed Service modules, contract
+code generation, frontend checks, backend checks and the independent calculator
+release gate passed. The conditional `fundamental-release-gate` was skipped.
+The separate engineering-runbooks workflow passed at the same commit.
+
+The actual workspace partial/refusal control was rerun on images built from
+`0ddaa20c`. The configured run `fab77f70-dd24-4489-a03f-532dbe875eb5` in thread
+`thread_b76242da-2960-47cf-aa65-e0a665668516` completed and saved artifact
+`be010693-4210-4254-959b-8491226bf1e9`. It exposes 18 capital roles, ten missing
+required roles, cash USD 16,398,000,000, `partial`, `supporting_status=missing`,
+and both readiness and eligibility `not_evaluated`. It skips calculation and
+shows no complete waterfall, equity, diluted-share total or per-share value.
+The cash inspector displays the selected accession, original source URL, instant,
+unit, currency, availability, cutoff, mapping decision and source hash. The
+saved workspace URL reloads the same result. The root verifier directly
+operated those browser controls and opened the authenticated artifact GET.
+
+The existing ArtifactService then read the saved artifact without writing it.
+Every automatic-preparation field equals the direct official Service response.
+An independent Decimal check against the retained original confirms cash
+occurrences `f-41` and `f-619`, instant 2023-12-31, USD, scale 6 and exact value
+16,398,000,000. Preparation digest is
+`8fb0e7a817143aeef546c49f26592ad792767bbbeffe271517a7876325c48b08`;
+bridge evidence digest is
+`5a1fa4a43db8b9981bbce77c0555f0f2c7b4049fa3d652748823680a954e25c2`.
+The direct fixed FY2023 selector still refuses `FISCAL_PERIODS_UNAVAILABLE`.
+The workspace Start analysis request uses its actual current timestamp and
+resolves the retained historical snapshot whose own cutoff is 2024-03-01.
+It is not relabeled as an explicit frozen-date request or a new valuation release.
+
+The runtime tuple uses projects
+`value-investment-agent-denniswong-500-final-app` and
+`value-investment-agent-denniswong-500-final-service`, app ports 18780-18785,
+and Service/PostgreSQL ports 18791/18792. It reuses only the four retained #500
+local data volumes. Exact-commit preflight passed with SEC identity resolution
+required. Installed source comparisons matched 278 Service and 836 backend
+Python files. Service image is
+`sha256:ff30d25889ff77d79870dc7aafba687930f9fb2f8a541d2b0f6a082dcaebe3b9`;
+backend image is
+`sha256:18b0d1eedb36032645d29a0b30bfcb90e64c81334e0e676bf44846a739e480b9`.
+The browser was Codex IAB session
+`01a26e7d-8ed9-7ff1-baac-f0013a0dc1d0`, configured workspace tab 11 and artifact
+tab 12, at `http://127.0.0.1:18781/workspace`.
+
+Runtime attempts remain separate. The first Service startup mixed a taxonomy
+path and a different pin and correctly refused. The corrected tuple uses the
+durable #612 resource paths and their matching pins. An early startup health
+timeout preceded successful direct readiness and a passing Compose retry.
+The app initially lacked its new project-specific LLM image, which was built.
+The first workspace run `5479c3f3-d655-40e3-83f4-6cc52b9f461d` reported
+`SERVICE_NOT_CONFIGURED`; the corrected runtime loads the prior recorded
+release profile, coverage and source-selection policy. The initial direct
+prepare request exceeded the default 5,000 ms Service budget. A separate retry
+used the explicit 120,000 ms runtime maximum and returned the unchanged
+abstention. These changes affect runtime configuration, not financial facts,
+source permissions, parser policy or the Git implementation.
+
+The frozen local complete-suite attempt stayed on clean `0ddaa20c` but failed
+and was interrupted after 2,418 seconds at approximately 32 percent. It is not
+a full-suite pass. A separate probe that preserved the owner operation deadline demonstrated a 4.16-second
+child import before the test's operation deadline, beyond its 2.5-second parent
+allowance. After import, the FIFO owner refused in 0.00036 seconds. The host had
+load average 44.52 on 10 CPUs. Registry setup errors did not emit their original
+tracebacks before interruption, so their root cause remains unproved. The
+recovery, registry, metadata and related test modules have no #500 diff. No test
+timeout was increased. The complete CI success above is a separate result in
+its recorded Linux environment.
+
+The exact commands, exit codes, runtime inputs, artifact identities, preserved
+failures, independent reviews and cleanup are in the continuation entry of the
+[runtime record](issue-500-runtime.json). The complete positive Service result,
+positive workspace and its EV/equity/per-share Decimal oracle remain unexecuted.
+PR #671 remains draft with `Refs #500`, `Refs #674`, and the other open blockers.
+The four task-owned Compose `down` commands each exited 0. Follow-up queries
+returned no containers or networks for the app, Service, tracking-on test DB
+or tracking-off test DB projects. Six named volumes remain, verified by
+`docker volume inspect`; no image or cache was deleted. Task runtime env files
+and overlays were removed. The general daemon-wide mount scan was interrupted
+because it traversed thousands of unrelated stopped containers. The retained
+replacement inventory covers the ten exact project containers and makes no
+global claim about other mount references. Volumes were preserved throughout.
+The branch and worktree remain available for the open draft.
+
+This report does not authorize merge or issue closure. The [durable continuation receipt](https://github.com/sosodennis/value-investment-agent/issues/500#issuecomment-7727371003) records final acceptance-only head checks and cleanup after they complete.
+
 The implementation revision is `6b3905c5b097fed72b9c2cbbe303fb0c7b6bf47a`.
 PR #671 remains draft and uses `Refs #500`. A real source-complete calculation
 and positive workspace result remain unproved. The current owner decision permits
@@ -30,7 +120,7 @@ The separate `issue500-original31b-execution-v1` qualification pins the new
 66-source closure `09a61fd3dd0504de05b405ed6b179b5703015b181f9136b0613f39fbc291d7de`.
 Its resource SHA-256 is
 `b1980666218f1e58c25f541f95b7e3d98574c29df04d139ceb502da1f1581134`.
-The original certificate and all nine predecessor resources remain unchanged.
+All nine retained resource files, including the original certificate, remain unchanged.
 The candidate and actual deployment-loader replays each reproduced all 500
 mapping decisions, including 490 approved and 10 abstained, four saved annual
 publications, and 20 classifications. Mapping output bytes equal the committed
