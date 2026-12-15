@@ -930,8 +930,12 @@ quality limitations are `HISTORY_THRESHOLD_UNVALIDATED` and the declared
 history-window limitation. The exact automatic preparation is loaded again at
 calculation time and its input digest, model, policy, release, bridge evidence,
 and trace are compared before provisional arithmetic is allowed. Monte Carlo
-calculation uses the same authorization. `calculate_with_policy` cannot use a
-caller override to authorize provisional arithmetic.
+calculation uses the same exact-preparation digest check. `calculate_with_policy`
+cannot use a caller override to authorize provisional arithmetic. Existing
+Service-owned provisional scenario runs remain available only when their full
+input exactly matches a fresh Service preparation. Their bridge stays refused
+when capital evidence is incomplete, so the #500 workspace still withholds
+equity, shares, and per-share output.
 
 The uncertainty endpoint refuses provisional caller controls. Its provisional
 MC, scenario, and sensitivity inputs are not promoted by caller provenance. The
@@ -947,11 +951,14 @@ unsupported, refused, unevaluated, or legacy artifacts whose outer quality does
 not prove verified readiness. Legacy bridge payloads receive conservative
 readiness defaults and are not rewritten in the persisted artifact.
 
-The implementation commit is
-`337866d7935e1d9bf236c8cbfe765aaeda8f50b9`. The changed-owner checks exited 0:
+The contract implementation is in
+`337866d7935e1d9bf236c8cbfe765aaeda8f50b9`, the authorization hardening in
+`a73ea93a1abaf5b130209c34fc15deece947a292`, and the partial-refusal
+preservation fix in `d67a5630ed076fc4be633f8643cdcd6f2612bc3f`. The changed-owner
+checks exited 0:
 
 ```text
-uv run --frozen --project fundamental-service python -m pytest -q fundamental-service/tests/test_equity_bridge.py fundamental-service/tests/test_provisional_preparation_gate.py fundamental-service/tests/test_valuation_execution.py  # 32 passed
+uv run --frozen --project fundamental-service python -m pytest -q fundamental-service/tests/test_equity_bridge.py fundamental-service/tests/test_provisional_preparation_gate.py fundamental-service/tests/test_valuation_execution.py fundamental-service/tests/test_automatic_release_model.py fundamental-service/tests/test_composite_source_preparation.py fundamental-service/tests/test_terminal_forward_review.py fundamental-service/tests/test_release_artifact_validity.py fundamental-service/tests/test_working_capital_preparation.py  # 149 passed
 uv run --frozen --project finance-agent-core python -m pytest -q tests/test_fundamental_bridge_artifact_migration.py tests/agents/fundamental/test_fundamental_service_client.py tests/agents/fundamental/test_service_request_producer.py  # 66 passed
 npm exec -- vitest run src/types/agents/fundamental-service-facts.test.ts src/features/workspace/outputs/fundamental-analysis/fundamental-report-model.test.ts src/features/workspace/outputs/fundamental-analysis/fundamental-analysis-output.test.tsx  # 103 passed
 npm run lint && npm run typecheck
@@ -963,12 +970,13 @@ git diff --check
 python scripts/validate_acceptance_manifest.py --path docs/acceptance/issue-500-runtime.json --expected-issue 500
 ```
 
-The isolated Fundamental architecture test was also run. It retained one
-environment failure because the host Python 3.11 parser cannot read the
-repository's Python 3.12 `type` alias syntax in an unrelated registry script;
-the architecture guard itself passed, and the CI runtime uses the supported
-Python version. The earlier formal workspace and refusal controls were not
-rerun under this contract-only change.
+Final-head CI run 49419955516 exposed 154 Service failures. The new readiness
+validator rejected partial bridges marked `refused` because it required every
+role to be complete. The change now applies the completeness requirement only
+to `verified` and `provisional`; refusal retains incomplete roles and its reason.
+The affected Service regression set above passes 149 tests after the fix.
+Final-head CI must rerun on the updated head. The earlier formal workspace and
+Tesla refusal controls were not rerun under this contract change.
 
 This slice still has no real source-complete issuer/model workspace positive.
 Tesla FY2023 remains the retained refusal control. Its explicit request first

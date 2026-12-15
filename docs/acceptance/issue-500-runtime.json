@@ -1472,9 +1472,9 @@
     ]
   },
   "next_step": "Keep PR #671 draft and Refs #500/#669/#672/#673. Obtain a real source-complete issuer/model artifact, run the formal workspace provisional flow, and compare every official bridge total with an independent Decimal oracle before merge.",
-  "final_head_receipt_location": "PR #671 final-head CI receipt after pushing implementation and acceptance metadata commits.",
+  "final_head_receipt_location": "PR #671 final-head CI receipt after all checks finish for the pushed implementation and acceptance metadata head.",
   "source_verification_followup": {
-    "implementation_commit": "a73ea93a1abaf5b130209c34fc15deece947a292",
+    "implementation_commit": "d67a5630ed076fc4be633f8643cdcd6f2612bc3f",
     "status": "BLOCKED",
     "scope": "#672 exact-zero capital-role false refusal correction and bounded #500 source/policy verification; no positive valuation or replacement of prior workspace acceptance",
     "prior_workspace_implementation_commit": "ea7d0d536b49714a62c49ccd33fa00a8d6c01473",
@@ -2214,7 +2214,7 @@
       }
     },
     "provisional_contract_followup": {
-      "implementation_commit": "a73ea93a1abaf5b130209c34fc15deece947a292",
+      "implementation_commit": "d67a5630ed076fc4be633f8643cdcd6f2612bc3f",
       "status": "CONTRACT_IMPLEMENTED_POSITIVE_UNPROVEN",
       "owner_decision": "#500 provisional result owner decision, 2026-12-14T22:01:46Z",
       "scope": [
@@ -2225,12 +2225,6 @@
         "The uncertainty endpoint refuses provisional caller controls; legacy eligible bridge payloads remain withheld in the workspace."
       ],
       "checks": [
-        {
-          "name": "fundamental-owner-tests",
-          "status": "pass",
-          "exit_code": 0,
-          "result": "32 passed"
-        },
         {
           "name": "core-bridge-migration-and-client-tests",
           "status": "pass",
@@ -2273,6 +2267,18 @@
           "status": "fail",
           "exit_code": 1,
           "result": "Python 3.11 cannot parse unrelated Python 3.12 type-alias syntax; retained as environment failure"
+        },
+        {
+          "name": "fundamental-owner-regression-pack",
+          "status": "pass",
+          "exit_code": 0,
+          "result": "149 passed; includes all affected historical CI failures and partial refusal serialization"
+        },
+        {
+          "name": "service-ruff-mypy",
+          "status": "pass",
+          "exit_code": 0,
+          "result": "Ruff check and format, mypy on changed Service modules"
         }
       ],
       "product_acceptance": {
@@ -2281,7 +2287,18 @@
       },
       "review": {
         "status": "pending",
-        "required": "independent review of the updated Service authorization and legacy artifact handling"
+        "required": "independent review of the final Service readiness gate and partial-refusal preservation at d67a5630"
+      },
+      "initial_final_head_ci_failure": {
+        "head": "e56ea11e03413ee0312c15339d8fa480e35b116c",
+        "run_id": 49419955516,
+        "fundamental_service_contract_gate": "failure",
+        "result": "154 failed, 7152 passed, 872 skipped, 6 warnings",
+        "root_cause": "Service CapitalBridgeEvidenceV1 required complete required and supporting roles for every evaluated calculation_readiness, including refused partial bridges. This rejected the existing partial/refusal behavior during serialization.",
+        "repair_commit": "d67a5630ed076fc4be633f8643cdcd6f2612bc3f",
+        "repair": "Require complete roles for verified/provisional readiness. Refused readiness keeps an explicit reason and preserves incomplete role states.",
+        "affected_regression_pack": "fundamental-service/tests/test_equity_bridge.py fundamental-service/tests/test_provisional_preparation_gate.py fundamental-service/tests/test_valuation_execution.py fundamental-service/tests/test_automatic_release_model.py fundamental-service/tests/test_composite_source_preparation.py fundamental-service/tests/test_terminal_forward_review.py fundamental-service/tests/test_release_artifact_validity.py fundamental-service/tests/test_working_capital_preparation.py",
+        "affected_regression_pack_result": "149 passed"
       }
     }
   }
