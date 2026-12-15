@@ -46,7 +46,11 @@ from .preparation_release import (
 from .application import FundamentalApplication
 from .equity_award_evidence import (
     EQUITY_DILUTION_ARTIFACT_ROLE,
+    EQUITY_DILUTION_ARTIFACT_ROLE_V2,
+    EQUITY_DILUTION_ARTIFACT_ROLES,
+    EquityDilutionEvidence,
     EquityDilutionEvidenceV1,
+    EquityDilutionEvidenceV2,
     verify_dilution_fact_bindings,
 )
 from .equity_coverage import read_empty_award_coverage, verify_empty_award_coverage
@@ -338,22 +342,22 @@ class SourcePreparationEvidenceV1(StrictModel):
         if self.prepared_release_refs:
             roles = tuple(ref.role for ref in self.prepared_release_refs)
             if (
-                roles.count(EQUITY_DILUTION_ARTIFACT_ROLE) != 1
+                sum(role in EQUITY_DILUTION_ARTIFACT_ROLES for role in roles) != 1
                 or roles.count("reviewed-empty-equity-award-coverage-v1") != 1
-                or roles.count("equity-quote-source-admission-v1") != 1
+                or roles.count("equity-quote-source-admission-v1") > 1
                 or any(
                     ref.media_type != "application/json"
                     for ref in self.prepared_release_refs
                     if ref.role
                     in {
-                        EQUITY_DILUTION_ARTIFACT_ROLE,
+                        *EQUITY_DILUTION_ARTIFACT_ROLES,
                         "reviewed-empty-equity-award-coverage-v1",
                         "equity-quote-source-admission-v1",
                     }
                 )
             ):
                 raise ValueError(
-                    "empty-award release bundle requires one reviewed coverage, quote admission, and dilution artifact"
+                    "empty-award release bundle requires one reviewed coverage and dilution artifact with at most one quote admission"
                 )
         if self.preparation is not None and (
             self.snapshot_id is None or self.data_release_manifest_digest is None
@@ -618,10 +622,14 @@ class SourcePreparationRunner:
         matching = tuple(
             evidence
             for ref in manifest.artifact_refs
-            if ref.role == EQUITY_DILUTION_ARTIFACT_ROLE
+            if ref.role in EQUITY_DILUTION_ARTIFACT_ROLES
             and (
                 evidence := read_preparation_release_artifact(
-                    self._application.artifact_store, ref, EquityDilutionEvidenceV1
+                    self._application.artifact_store,
+                    ref,
+                    EquityDilutionEvidenceV1
+                    if ref.role == EQUITY_DILUTION_ARTIFACT_ROLE
+                    else EquityDilutionEvidenceV2,
                 )
             ).snapshot_manifest_digest
             in declarations
@@ -1857,22 +1865,34 @@ class SourcePreparationRunner:
                     snapshot.identity.currency,
                 )
             )
-        if not quotes:
-            return ()
-        if len(quotes) != 1:
+        if len(quotes) > 1:
             raise DataReleaseError(
                 "DILUTION_QUOTE_ADMISSION_AMBIGUOUS",
                 "reviewed empty awards require one admitted valuation quote",
             )
+        if not quotes and review.statement.inventory.instruments:
+            return ()
         assert plan.equity_dilution_policy is not None
-        quote = quotes[0].request.quote
-        evidence = EquityDilutionEvidenceV1(
-            snapshot_manifest_digest=snapshot.manifest_digest,
-            inventory=review.statement.inventory,
-            quote=quote,
-            policy=plan.equity_dilution_policy,
-            empty_award_coverage_ref=ref,
-        )
+        quote = quotes[0].request.quote if quotes else None
+        evidence: EquityDilutionEvidence
+        artifact_role: str = EQUITY_DILUTION_ARTIFACT_ROLE
+        if quote is None:
+            evidence = EquityDilutionEvidenceV2(
+                snapshot_manifest_digest=snapshot.manifest_digest,
+                inventory=review.statement.inventory,
+                quote=None,
+                policy=plan.equity_dilution_policy,
+                empty_award_coverage_ref=ref,
+            )
+            artifact_role = EQUITY_DILUTION_ARTIFACT_ROLE_V2
+        else:
+            evidence = EquityDilutionEvidenceV1(
+                snapshot_manifest_digest=snapshot.manifest_digest,
+                inventory=review.statement.inventory,
+                quote=quote,
+                policy=plan.equity_dilution_policy,
+                empty_award_coverage_ref=ref,
+            )
         verify_dilution_fact_bindings(evidence, snapshot=snapshot, released_facts=facts)
         publication = artifacts.put_with_receipt(
             "equity-dilution-" + evidence.digest,
@@ -1880,8 +1900,11 @@ class SourcePreparationRunner:
             (
                 snapshot.manifest_digest,
                 ref.content_hash,
-                quote.content_hash,
-                quotes[0].output_digest,
+                *(
+                    (quote.content_hash, quotes[0].output_digest)
+                    if quote is not None
+                    else ()
+                ),
             ),
         )
         record = publication.artifact
@@ -1893,7 +1916,7 @@ class SourcePreparationRunner:
                 artifact_id=record.artifact_id,
                 content_hash=record.content_hash,
                 media_type=record.media_type,
-                role=EQUITY_DILUTION_ARTIFACT_ROLE,
+                role=artifact_role,
             ),
         )
 

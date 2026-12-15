@@ -7,9 +7,12 @@ from pydantic import ValidationError
 
 from fundamental_service.contracts import QualityStatus
 from fundamental_service.equity_award_evidence import verify_dilution_fact_bindings
+from fundamental_service.equity_award_evidence import EquityDilutionEvidenceV2
 from fundamental_service.equity_dilution import (
     DilutionError,
     EquityAwardInventoryV1,
+    TreasuryStockResultV1,
+    TreasuryStockResultV2,
     compute_treasury_stock_dilution,
 )
 from fundamental_service.serialization import canonical_bytes
@@ -40,6 +43,65 @@ def test_explicit_complete_empty_inventory_round_trips_and_repeats():
     assert canonical_bytes(first) == canonical_bytes(repeated)
     assert first.input_digest == repeated.input_digest
     assert first.quote_content_hash == quote.content_hash
+    assert isinstance(first, TreasuryStockResultV1)
+
+
+def test_reviewed_empty_inventory_has_zero_dilution_without_a_quote():
+    inventory, _, policy = _inputs()
+    empty = EquityAwardInventoryV1.model_validate(
+        {**inventory.model_dump(), "instruments": ()}
+    )
+    result = compute_treasury_stock_dilution(
+        empty, None, policy, valuation_timestamp=VALUATION
+    )
+    assert result.incremental_shares == Decimal(0)
+    assert result.instruments == ()
+    assert result.quote_content_hash is None
+    assert isinstance(result, TreasuryStockResultV2)
+    assert result.protocol == "treasury-stock-empty-inventory-v2"
+
+
+def test_v1_result_contract_rejects_missing_quote_hash():
+    with pytest.raises(ValidationError):
+        TreasuryStockResultV1.model_validate(
+            {
+                "input_digest": "0" * 64,
+                "policy_version": "treasury-stock-v1",
+                "incremental_shares": Decimal(0),
+                "instruments": (),
+                "quote_content_hash": None,
+            }
+        )
+
+
+def test_openapi_distinguishes_quote_backed_and_quote_free_dilution_results():
+    from fundamental_service.app import create_app
+
+    schemas = create_app().openapi()["components"]["schemas"]
+    v1 = schemas["TreasuryStockResultV1"]
+    v2 = schemas["TreasuryStockResultV2"]
+    assert "quote_content_hash" in v1["required"]
+    assert v1["properties"]["protocol"]["const"] == "treasury-stock-v1"
+    assert v2["properties"]["protocol"]["const"] == (
+        "treasury-stock-empty-inventory-v2"
+    )
+    assert v2["properties"]["quote_content_hash"]["type"] == "null"
+    dilution = schemas["AutomaticValuationPreparationV1"]["properties"][
+        "equity_dilution"
+    ]
+    refs = {
+        item["$ref"].rsplit("/", 1)[-1] for item in dilution["anyOf"] if "$ref" in item
+    }
+    assert refs == {"TreasuryStockResultV1", "TreasuryStockResultV2"}
+
+
+def test_nonempty_inventory_refuses_without_a_quote():
+    inventory, _, policy = _inputs()
+    with pytest.raises(DilutionError) as error:
+        compute_treasury_stock_dilution(
+            inventory, None, policy, valuation_timestamp=VALUATION
+        )
+    assert error.value.code == "DILUTION_QUOTE_ADMISSION_MISSING"
 
 
 @pytest.mark.parametrize("case", ["missing", "null", "incomplete"])
@@ -84,6 +146,18 @@ def test_empty_inventory_cannot_hide_released_award_observations(tmp_path):
             released_facts=fixture.facts.list(),
         )
     assert error.value.code == "DILUTION_INVENTORY_INCOMPLETE"
+
+
+def test_nonempty_award_evidence_cannot_omit_its_quote(tmp_path):
+    fixture = _fixture(tmp_path)
+    with pytest.raises(ValidationError, match="requires an empty inventory"):
+        EquityDilutionEvidenceV2.model_validate(
+            {
+                **fixture.dilution.model_dump(),
+                "protocol": "equity-dilution-evidence-v2",
+                "quote": None,
+            }
+        )
 
 
 def test_empty_inventory_cannot_cite_an_unknown_original(tmp_path):

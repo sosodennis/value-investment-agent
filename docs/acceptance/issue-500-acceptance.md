@@ -1257,6 +1257,75 @@ the isolated Service; and the selected financial period is explicitly
 compatible with the valuation date. Then run the official preparation,
 candidate/canary, calculation, workspace flow and independent Decimal oracle.
 
+## Architecture decision: quote-free reviewed empty awards
+
+The Fundamental Service owns `EquityDilutionEvidenceV1` production and the
+treasury-stock consumer. It now emits the versioned
+`equity-dilution-evidence-v2` artifact only when a signed, source-bound coverage
+artifact proves the exact modeled award inventory is empty and no quote applies.
+The existing v1 schema, artifact role, and quote-required reader path remain
+valid for retained releases. Nonempty inventories still require an eligible
+quote before the calculator can produce dilution evidence. The valuation bridge
+marks the quote role `not_applicable` only for the reviewed empty case and cites
+the coverage artifact and its filing originals. Missing or unresolved
+inventories remain partial or refused.
+
+The dependency path is source acquisition and original validation, independent
+award coverage review, the immutable dilution artifact, valuation preparation,
+and the existing bridge report. Core and the frontend keep consuming the
+existing official bridge roles and statuses. No new HTTP route, shared
+cross-service contract, UI calculation, or financial formula was added. The
+Service persists coverage and dilution artifacts through the existing release
+path. Invalid scope, signature, source bytes, or nonempty awards without a quote
+fail closed. Owner tests cover quote-free empty inventory, nonempty quote
+refusal, release production, activation, and the `not_applicable` report row.
+
+## Yahoo and yfinance source check — 2026-12-15
+
+At the user's direction, the existing Core `YahooFinanceProvider` was called
+once for BRID. It returned `current_price`, `shares_outstanding`, and
+`market_cap` as `yfinance` `MarketDatum` values. The provider exposes floats and
+sets `as_of` to request time. It does not retain the response bytes, a content
+hash, or the exact measurement date for `shares_outstanding`, so these values
+cannot serve as source-qualified Service bridge inputs.
+
+Fundamental Service already has a bounded `YahooDailyCloseProvider` that
+reproduces the raw chart response and binds security identity, currency,
+observation date, capture time, and content hash. The existing
+`personal-local-source-use-v1` policy permits that source for the owner's
+personal, noncommercial local research and derived valuations. Its local scope
+does not authorize third-party redistribution. The frozen BRID FY2024 case has
+a source-reviewed empty modeled award inventory, so the official dilution
+artifact can mark its quote `not_applicable`. A 2026 yfinance observation also
+cannot be backdated to the frozen 2025 cutoff. No Yahoo chart capture or
+yfinance datum was added to the bridge artifact.
+
+## Human review authority remains unavailable — 2026-12-16
+
+The BRID FY2024 original, proxy, and S-8 POS passages were independently
+reviewed and bind an empty inventory for the modeled option, RSU, and PSU scope.
+The production Service producer and quote-free dilution result pass the owner
+tests. The official source coverage still requires a signature by an identity
+configured in `mapping_reviewers`.
+
+The retained issue-612 trust roots contain the `issue612-mapping-machine`
+automatic evaluator and the statement verifier. The available `mapping.pem`
+matches the automatic evaluator. The operations runbook prohibits using that
+machine identity to attest a human review. The retained task runtime has no
+private key matching a configured human reviewer, so source coverage cannot be
+published through the formal Service release path. Development fixture keys do
+not satisfy product acceptance.
+
+This is the first unproved judgment in the positive path. No BRID coverage
+artifact, release candidate, official positive calculation, workspace positive,
+or real-data Decimal oracle was produced. The earlier Tesla partial/refusal and
+BRID parser refusal remain unchanged. Restart when an authorized human mapping
+reviewer identity and matching private key are configured outside Git. Then
+sign the exact source-backed BRID coverage statement, publish and activate its
+release through the owning canary, run the official calculation and workspace
+flow, and compare each bridge amount and per-share result with the independent
+Decimal oracle.
+
 ## Retained execution successor after source-plan producer changes — 2026-12-15
 
 Before the source-owned coverage work was replayed, the formal retained annual
@@ -1291,3 +1360,15 @@ and its compressed replay evidence. The focused owner suite exited 0 with 17
 passed. Ruff check and formatting, changed-file mypy, and `git diff --check`
 passed. This repairs the retained-loader gap; it does not change the blocked
 positive valuation finding below.
+
+The installed-loader replay was then rerun from exact worktree HEAD
+`93d95bb6c3c35812e8b8a32acd3b87e7106a90dd`. Its generated code identity binds
+that revision and the unchanged 66-file execution closure. All 500 mapping
+decisions passed with 490 approved and 10 abstained. The four saved Apple and
+Microsoft publications and 20 filing classifications passed again. Candidate
+and installed mapping outputs are byte-identical. Historical output matches
+apart from the explicit candidate-versus-deployment replay mode. Both official
+commands exited 0, and the retained-loader owner test exited 0 with 17 passed.
+Exact-head command logs, outputs and hashes are in the same receipt. The earlier
+08bf59f5 installed replay remains preserved under
+`official-at-08bf59f5/`; it is not evidence for this head.

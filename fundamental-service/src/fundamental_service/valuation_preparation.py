@@ -69,7 +69,7 @@ from .contracts import (
 )
 from .numerical_policy import VALUATION_NUMERICAL_POLICY, using_valuation_context
 from .equity_award_evidence import (
-    EquityDilutionEvidenceV1,
+    EquityDilutionEvidence,
     verify_dilution_fact_bindings,
 )
 from .forecast_timeline import ForecastTimelineError, build_forecast_timeline
@@ -78,7 +78,7 @@ from .equity_dilution import (
     DilutionError,
     CommonShareQuoteV1,
     require_eligible_common_share_quote,
-    TreasuryStockResultV1,
+    TreasuryStockResult,
     compute_treasury_stock_dilution,
 )
 from .equity_bridge import (
@@ -347,7 +347,7 @@ class AutomaticValuationPreparationV1(StrictModel):
     assumptions_evidence: tuple[AssumptionEvidenceV1, ...] = ()
     capital_bridge_evidence: CapitalBridgeEvidenceV1 | None = None
     input: ValuationInputV1 | None = None
-    equity_dilution: TreasuryStockResultV1 | None = Field(
+    equity_dilution: TreasuryStockResult | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     conditional_capital: ConditionalCapitalAssessmentV1 | None = Field(
@@ -981,7 +981,7 @@ def _build_capital_bridge_evidence(
     facts: tuple[CanonicalFactV1, ...],
     snapshot: SourceSnapshotV1,
     data_release_manifest_digest: str,
-    dilution: EquityDilutionEvidenceV1 | None,
+    dilution: EquityDilutionEvidence | None,
 ) -> CapitalBridgeEvidenceV1:
     profile = valuation_requirements_profile(preparation.model_id)
     selection = select_released_facts(
@@ -1328,6 +1328,36 @@ def _build_capital_bridge_evidence(
         )
     )
     quote = dilution.quote if dilution is not None else preparation.conditional_quote
+    quote_not_applicable = (
+        dilution is not None and not dilution.inventory.instruments and quote is None
+    )
+    quote_assumption = (
+        BridgeAssumptionV1(
+            assumption_path="policy.empty-award-inventory-no-quote-v1",
+            method="approved_policy",
+            transform_id="empty-award-inventory-no-quote-v1",
+            expression=(
+                "a source-reviewed complete empty award inventory contributes no "
+                "treasury-stock shares, so no valuation quote is required"
+            ),
+            source_refs=tuple(
+                sorted(
+                    {
+                        *(dilution.inventory.coverage_evidence.source_refs),
+                        *(
+                            (dilution.empty_award_coverage_ref.content_hash,)
+                            if dilution.empty_award_coverage_ref is not None
+                            else ()
+                        ),
+                    }
+                )
+            ),
+            policy_version="empty-award-inventory-no-quote-v1",
+            as_of=snapshot.valuation_timestamp,
+        )
+        if quote_not_applicable and dilution is not None
+        else None
+    )
     quote_witness = (
         BridgeSourceWitnessV1(
             source_kind="market",
@@ -1354,12 +1384,19 @@ def _build_capital_bridge_evidence(
             role="valuation_date_common_share_quote",
             calculation_path="assumptions.capital_bridge.diluted_shares",
             movement="memo",
-            status="present" if quote_witness is not None else "missing",
+            status=(
+                "present"
+                if quote_witness is not None
+                else "not_applicable"
+                if quote_not_applicable
+                else "missing"
+            ),
             value=quote.price if quote is not None else None,
             unit=f"{quote.currency}/share" if quote is not None else None,
             currency=quote.currency if quote is not None else None,
             fact_candidates=(quote_witness,) if quote_witness else (),
-            assumption=_bridge_assumption(
+            assumption=quote_assumption
+            or _bridge_assumption(
                 "assumptions.capital_bridge.diluted_shares",
                 assumption_evidence,
                 role="valuation_date_common_share_quote",
@@ -1370,7 +1407,11 @@ def _build_capital_bridge_evidence(
                 else snapshot.valuation_timestamp,
             ),
             issue_codes=(
-                () if quote is not None else ("VALUATION_DATE_QUOTE_MISSING",)
+                ()
+                if quote is not None
+                else ("AWARD_INVENTORY_EMPTY_QUOTE_NOT_REQUIRED",)
+                if quote_not_applicable
+                else ("VALUATION_DATE_QUOTE_MISSING",)
             ),
         )
     )
@@ -1433,7 +1474,7 @@ def _bind_bridge_evidence_to_preparation(
     facts: tuple[CanonicalFactV1, ...],
     snapshot: SourceSnapshotV1,
     data_release_manifest_digest: str,
-    dilution: EquityDilutionEvidenceV1 | None,
+    dilution: EquityDilutionEvidence | None,
 ) -> AutomaticValuationPreparationV1:
     bridge = _build_capital_bridge_evidence(
         preparation=preparation,
@@ -2100,7 +2141,7 @@ def _prepare_automatic_valuation(
     data_release_manifest_digest: str,
     market_policy: ApprovedMarketPolicyInputsV1 | None = None,
     mapping_version: str = "sec-canonical-mapping-v1",
-    equity_dilution_evidence: EquityDilutionEvidenceV1 | None = None,
+    equity_dilution_evidence: EquityDilutionEvidence | None = None,
     working_capital_inputs: tuple[CompositeWorkingCapitalInputV1, ...] = (),
     conditional_capital_policy: ConditionalCapitalPolicyV1 | None = None,
     conditional_quote: CommonShareQuoteV1 | None = None,
@@ -2796,13 +2837,30 @@ def _prepare_automatic_valuation(
                 "assumptions.capital_bridge.diluted_shares",
                 capital.diluted_shares,
                 "derived",
-                "common_shares_outstanding + sum(max(0, award_quantity - (exercise_proceeds + unrecognized_compensation) / valuation_date_quote)) + other_share_classes",
+                (
+                    "common_shares_outstanding + zero incremental shares from "
+                    "a source-reviewed empty award inventory + other_share_classes"
+                    if equity_dilution_evidence.quote is None
+                    else "common_shares_outstanding + sum(max(0, award_quantity - (exercise_proceeds + unrecognized_compensation) / valuation_date_quote)) + other_share_classes"
+                ),
                 facts=share_facts,
                 trace=TraceV1(
                     source_refs=tuple(
                         sorted(
                             {
-                                equity_dilution_evidence.quote.content_hash,
+                                *(
+                                    (equity_dilution_evidence.quote.content_hash,)
+                                    if equity_dilution_evidence.quote is not None
+                                    else ()
+                                ),
+                                *(
+                                    (
+                                        equity_dilution_evidence.empty_award_coverage_ref.content_hash,
+                                    )
+                                    if equity_dilution_evidence.empty_award_coverage_ref
+                                    is not None
+                                    else ()
+                                ),
                                 *(fact.source.content_hash for fact in share_facts),
                             }
                         )
@@ -2810,7 +2868,10 @@ def _prepare_automatic_valuation(
                 ),
                 policy_version=equity_dilution_evidence.policy.policy_version,
                 as_of=max(
-                    latest_fact_time(share_facts), equity_dilution_evidence.quote.as_of
+                    latest_fact_time(share_facts),
+                    equity_dilution_evidence.quote.as_of
+                    if equity_dilution_evidence.quote is not None
+                    else snapshot.valuation_timestamp,
                 ),
             ),
         )
@@ -2962,7 +3023,7 @@ def prepare_automatic_valuation(
     data_release_manifest_digest: str,
     market_policy: ApprovedMarketPolicyInputsV1 | None = None,
     mapping_version: str = "sec-canonical-mapping-v1",
-    equity_dilution_evidence: EquityDilutionEvidenceV1 | None = None,
+    equity_dilution_evidence: EquityDilutionEvidence | None = None,
     working_capital_inputs: tuple[CompositeWorkingCapitalInputV1, ...] = (),
     conditional_capital_policy: ConditionalCapitalPolicyV1 | None = None,
     conditional_quote: CommonShareQuoteV1 | None = None,
@@ -3067,7 +3128,7 @@ def _conditional_capital_assumptions_evidence(
 def _capital_bridge(
     facts: Iterable[CanonicalFactV1],
     snapshot: SourceSnapshotV1,
-    dilution: TreasuryStockResultV1,
+    dilution: TreasuryStockResult,
     award_facts: tuple[CanonicalFactV1, ...],
 ) -> CapitalBridgeAssumptionsV1:
     facts = tuple(facts)

@@ -155,18 +155,37 @@ class InstrumentDilutionV1(DilutionModel):
     input_evidence_digests: tuple[str, ...]
 
 
-class TreasuryStockResultV1(DilutionModel):
-    protocol: Literal["treasury-stock-v1"] = "treasury-stock-v1"
+class _TreasuryStockResult(DilutionModel):
     input_digest: str
     policy_version: str
     numerical_policy: str = VALUATION_NUMERICAL_POLICY
     incremental_shares: Decimal
     instruments: tuple[InstrumentDilutionV1, ...]
-    quote_content_hash: str
 
     @property
     def digest(self) -> str:
         return sha256_digest(self)
+
+
+class TreasuryStockResultV1(_TreasuryStockResult):
+    protocol: Literal["treasury-stock-v1"] = "treasury-stock-v1"
+    quote_content_hash: str
+
+
+class TreasuryStockResultV2(_TreasuryStockResult):
+    protocol: Literal["treasury-stock-empty-inventory-v2"] = (
+        "treasury-stock-empty-inventory-v2"
+    )
+    quote_content_hash: Literal[None] = None
+
+    @model_validator(mode="after")
+    def requires_empty_inventory_result(self) -> TreasuryStockResultV2:
+        if self.incremental_shares != 0 or self.instruments:
+            raise ValueError("v2 treasury-stock result requires an empty inventory")
+        return self
+
+
+TreasuryStockResult = TreasuryStockResultV1 | TreasuryStockResultV2
 
 
 def _award_facts(award: AwardV1) -> tuple[CanonicalFactV1, ...]:
@@ -236,22 +255,29 @@ def require_eligible_common_share_quote(
 @using_valuation_context
 def compute_treasury_stock_dilution(
     inventory: EquityAwardInventoryV1,
-    quote: CommonShareQuoteV1,
+    quote: CommonShareQuoteV1 | None,
     policy: TreasuryStockPolicyV1,
     *,
     valuation_timestamp: datetime,
-) -> TreasuryStockResultV1:
+) -> TreasuryStockResult:
     """Compute only arithmetic; completeness/review/release are owning caller gates."""
 
-    require_eligible_common_share_quote(
-        quote,
-        issuer_id=inventory.issuer_id,
-        security_id=inventory.security_id,
-        currency=inventory.currency,
-        period_end=inventory.period_end,
-        valuation_timestamp=valuation_timestamp,
-        max_quote_age_seconds=policy.max_quote_age_seconds,
-    )
+    if quote is None:
+        if inventory.instruments:
+            raise DilutionError(
+                "DILUTION_QUOTE_ADMISSION_MISSING",
+                "nonempty award inventories require an eligible valuation quote",
+            )
+    else:
+        require_eligible_common_share_quote(
+            quote,
+            issuer_id=inventory.issuer_id,
+            security_id=inventory.security_id,
+            currency=inventory.currency,
+            period_end=inventory.period_end,
+            valuation_timestamp=valuation_timestamp,
+            max_quote_age_seconds=policy.max_quote_age_seconds,
+        )
     _validate_trace(
         inventory.coverage_evidence, inventory=inventory, cutoff=valuation_timestamp
     )
@@ -374,6 +400,7 @@ def compute_treasury_stock_dilution(
                 )
             assert isinstance(award.exercise_price.value, Decimal)
             exercise = quantity * award.exercise_price.value
+        assert quote is not None
         repurchased = (exercise + compensation) / quote.price
         rows.append(
             InstrumentDilutionV1(
@@ -396,10 +423,21 @@ def compute_treasury_stock_dilution(
         "valuation_timestamp": valuation_timestamp,
         "numerical_policy": VALUATION_NUMERICAL_POLICY,
     }
+    input_digest = sha256_digest(inputs)
+    policy_version = policy.policy_version
+    incremental_shares = sum((row.incremental_shares for row in rows), Decimal(0))
+    instruments = tuple(rows)
+    if quote is None:
+        return TreasuryStockResultV2(
+            input_digest=input_digest,
+            policy_version=policy_version,
+            incremental_shares=incremental_shares,
+            instruments=instruments,
+        )
     return TreasuryStockResultV1(
-        input_digest=sha256_digest(inputs),
-        policy_version=policy.policy_version,
-        incremental_shares=sum((row.incremental_shares for row in rows), Decimal(0)),
-        instruments=tuple(rows),
+        input_digest=input_digest,
+        policy_version=policy_version,
+        incremental_shares=incremental_shares,
+        instruments=instruments,
         quote_content_hash=quote.content_hash,
     )

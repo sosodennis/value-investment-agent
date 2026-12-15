@@ -85,6 +85,7 @@ def setup_case(tmp_path, *, files=True, mutate=None):
         valuation_timestamp=AT,
         source_selection_policy="sec-pit-v1",
         supplemental_filing_policy="sec-equity-award-proxy.v2",
+        supplemental_filing_accessions=(),
     )
     return use_case, request, SecSubmissionsV1.model_validate(data), calls
 

@@ -1,0 +1,25 @@
+{
+  "protocol": "issue500-retained-execution-v2-integrity-v1",
+  "files": {
+    "candidate/code-identity.json.xz": "e9d8772b3b458d7c26f316495fd9dca3f26a83728600ea07ac14cc3169bd90cc",
+    "candidate/historical-output.json.xz": "9f6ee73afa30eae1eee9bf699e471f29951d40f4b5200d3fe13f63831beb2685",
+    "candidate/qualification-input.json.xz": "1c8d55be483c259cab37bee7610348f53ff820b2716ddea18050209c075c23b6",
+    "candidate/qualification-output.json.xz": "52ecac1e74acdf4c2f96d67853bd2adc241b635025305736de9e01492c0a9746",
+    "official/code-identity.json.xz": "0c38744b9bd85ed4d7eef14556cd82cd66f5d3fbe34c33778407104ce486242d",
+    "official/historical-output.json.xz": "010345c28fe171e6847d801ddc6aced910dc8dd4e4ec867f191a8abd1c536174",
+    "official/official-historical.log.xz": "696af280f20106a0d8190eb8972430b14ed40966d1c2510a99822ab8948466d3",
+    "official/official-mapping.log.xz": "3a45a7241d0593f105d56171289994c7acbe316cf8c8472c24dc0e2b9a0c1e57",
+    "official/qualification-input.json.xz": "7de6604ba41fc33c42b67253be44ac4fa3f316af3b847a6a3d39e18c9e006881",
+    "official/qualification-output.json.xz": "b4a095d50e7b4c46a4d4aee278921f30ea7ee8b97f15c22b2a6f6fa7664225ab",
+    "official-at-08bf59f5/code-identity.json.xz": "e9d8772b3b458d7c26f316495fd9dca3f26a83728600ea07ac14cc3169bd90cc",
+    "official-at-08bf59f5/historical-output.json.xz": "f3afa69b3e0f71265de13cff3438b192460a44c74266d90caac5f24600038712",
+    "official-at-08bf59f5/qualification-input.json.xz": "1c8d55be483c259cab37bee7610348f53ff820b2716ddea18050209c075c23b6",
+    "official-at-08bf59f5/qualification-output.json.xz": "52ecac1e74acdf4c2f96d67853bd2adc241b635025305736de9e01492c0a9746",
+    "qualification-witnesses.json.xz": "f63701cf664a08db12760b8c484a2ed73f33504ef23ed48a0801fdb9919a0cdb",
+    "replay-scripts/candidate-historical.py.xz": "d5c1582eccb93a5e131e2f8421e812273bc6d0561fe5ef62214eea21a2d46e59",
+    "replay-scripts/candidate-replay.py.xz": "f26695385d56954731e2f766a95c683e3cf1685c73f4fe804b37e6d26409bfd3",
+    "replay-scripts/qualification_setup.py.xz": "8172caba1da99c506e2967bab9eb86753658357b465a58a5d39c116785d9cb1e",
+    "source-freeze.json.xz": "b453bdf8e487185f9d2e725471302462f9b1cac48608c45d2c417e17d74ffe47",
+    "summary.json": "9f37dbf3a9d704458e6c1e730fd9f3f6c36f6c5debb309a16cb0125229795a42"
+  }
+}

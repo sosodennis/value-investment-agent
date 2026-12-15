@@ -73,8 +73,10 @@ from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import FilesystemSnapshotRepository, SnapshotError
 from fundamental_service.equity_award_evidence import (
     EQUITY_DILUTION_ARTIFACT_ROLE,
+    EQUITY_DILUTION_ARTIFACT_ROLE_V2,
     EQUITY_QUOTE_SOURCE_ROLE,
     EquityDilutionEvidenceV1,
+    EquityDilutionEvidenceV2,
 )
 from equity_award_fixtures import (
     award_evidence,
@@ -546,6 +548,7 @@ def _reviewed_candidate(fixture, *, quote_providers=None):
                 if ref.role
                 in {
                     EQUITY_DILUTION_ARTIFACT_ROLE,
+                    EQUITY_DILUTION_ARTIFACT_ROLE_V2,
                     EQUITY_QUOTE_SOURCE_ROLE,
                     QUOTE_ADMISSION_ROLE,
                     QUOTE_TERMS_ROLE,
@@ -975,27 +978,76 @@ def test_manual_source_plan_builds_empty_award_release_bundle_from_service_input
     assert fixture.state.publications == 1
 
 
-def test_manual_empty_award_plan_without_admitted_quote_keeps_release_partial(
-    tmp_path,
-):
+def test_manual_source_plan_publishes_reviewed_empty_awards_without_quote(tmp_path):
     fixture = _fixture(
         tmp_path,
         released=False,
         empty_awards=True,
         preseed_dilution=False,
     )
-
-    receipt = _run(
-        _runner(fixture, acquisition=_acquisition(fixture)),
-        fixture.plan,
-    )
+    runner = _runner(fixture, acquisition=_acquisition(fixture))
+    receipt = _run(runner, fixture.plan)
     evidence = _reader(fixture, receipt)
 
     assert evidence.status == "release_required"
     assert evidence.issue_codes == ("DATA_RELEASE_REQUIRED",)
-    assert evidence.prepared_release_refs == ()
+    assert evidence.prepared_release_refs
+    assert {ref.role for ref in evidence.prepared_release_refs} == {
+        EQUITY_DILUTION_ARTIFACT_ROLE_V2,
+        "reviewed-empty-equity-award-coverage-v1",
+        "empty-award-original-v1",
+    }
     assert evidence.calculation is None
     assert fixture.state.publications == 0
+    assert "equity-quote-source-admission-v1" not in {
+        ref.role for ref in evidence.prepared_release_refs
+    }
+    dilution_ref = next(
+        ref
+        for ref in evidence.prepared_release_refs
+        if ref.role == EQUITY_DILUTION_ARTIFACT_ROLE_V2
+    )
+    dilution = EquityDilutionEvidenceV2.model_validate_json(
+        fixture.artifacts.read(dilution_ref.artifact_id)
+    )
+    assert dilution.inventory.instruments == ()
+    assert dilution.quote is None
+    assert dilution.empty_award_coverage_ref == fixture.plan.empty_award_coverage_ref
+    record = fixture.artifacts.get(dilution_ref.artifact_id)
+    assert record.status == "valid"
+    assert fixture.snapshot.manifest_digest in record.dependency_hashes
+    assert (
+        fixture.plan.empty_award_coverage_ref.content_hash in record.dependency_hashes
+    )
+
+    manifest_payload = fixture.manifest.model_dump(exclude={"manifest_digest"})
+    manifest_payload["artifact_refs"] = (
+        *fixture.manifest.artifact_refs,
+        *evidence.prepared_release_refs,
+    )
+    fixture.manifest = DataReleaseManifestV1(
+        **manifest_payload, manifest_digest=sha256_digest(manifest_payload)
+    )
+    candidate, canary = _reviewed_candidate(fixture)
+    activated = _run(
+        _runner(fixture, acquisition=_acquisition(fixture), canary=canary),
+        fixture.plan,
+        candidate=candidate,
+        correlation="activate-reviewed-empty-without-quote",
+    )
+    prepared = _reader(fixture, activated).preparation
+    assert prepared.status == "prepared"
+    assert prepared.equity_dilution.incremental_shares == 0
+    assert prepared.input.assumptions.capital_bridge.diluted_shares == Decimal(110)
+    assert prepared.capital_bridge_evidence is not None
+    quote_row = next(
+        row
+        for row in prepared.capital_bridge_evidence.roles
+        if row.role == "valuation_date_common_share_quote"
+    )
+    assert quote_row.status == "not_applicable"
+    assert quote_row.assumption is not None
+    assert quote_row.assumption.transform_id == "empty-award-inventory-no-quote-v1"
 
 
 def test_untrusted_candidate_cannot_publish_or_activate(tmp_path):
