@@ -17,7 +17,9 @@ from .contracts import (
     SnapshotResolutionRequestV1,
     StrictModel,
 )
-from .data_releases import DataReleaseError
+from .data_releases import ArtifactRefV1, DataReleaseError
+from .equity_dilution import TreasuryStockPolicyV1
+from .equity_coverage import EMPTY_AWARD_COVERAGE_ROLE
 from .issuer_market_preparation import IssuerMarketPreparationRequestV1
 from .public_acquisition import PublicSourceAcquisitionRequestV1, PublicSourceCutoffV1
 from .public_admission import PublicSourceAdmissionRequestV1
@@ -65,6 +67,12 @@ class _SourcePreparationPlan(StrictModel, Generic[SourceRequestT]):
     conditional_reinvestment_recipe: ConditionalReinvestmentRecipeV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    empty_award_coverage_ref: ArtifactRefV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    equity_dilution_policy: TreasuryStockPolicyV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @property
     def working_capital_spec(
@@ -91,6 +99,18 @@ class _SourcePreparationPlan(StrictModel, Generic[SourceRequestT]):
 
     @model_validator(mode="after")
     def requirements_match(self) -> _SourcePreparationPlan[SourceRequestT]:
+        coverage = self.empty_award_coverage_ref
+        if (coverage is None) != (self.equity_dilution_policy is None) or (
+            coverage is not None
+            and (
+                coverage.role != EMPTY_AWARD_COVERAGE_ROLE
+                or coverage.media_type != "application/json"
+                or self.conditional_capital_recipe is not None
+            )
+        ):
+            raise ValueError(
+                "exact empty coverage requires its review, dilution policy and unconditioned capital scope"
+            )
         profile = self.requirements_profile
         recipe = self.valuation_working_capital_recipe
         for conditional in (

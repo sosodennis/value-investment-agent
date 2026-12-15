@@ -44,6 +44,13 @@ from .preparation_release import (
 )
 
 from .application import FundamentalApplication
+from .equity_award_evidence import (
+    EQUITY_DILUTION_ARTIFACT_ROLE,
+    EquityDilutionEvidenceV1,
+    verify_dilution_fact_bindings,
+)
+from .equity_coverage import read_empty_award_coverage, verify_empty_award_coverage
+from .quote_admission import QuoteAdmissionV1
 from .annual_history import AnnualHistoryError, resolve_annual_history
 from .contracts import (
     CanonicalFactV1,
@@ -210,6 +217,9 @@ class SourcePreparationEvidenceV1(StrictModel):
     source_admission_outcomes: tuple[PublicSourceAdmissionEvidenceV1, ...] = Field(
         default=(), max_length=32, exclude_if=lambda value: not value
     )
+    prepared_release_refs: tuple[ArtifactRefV1, ...] = Field(
+        default=(), max_length=64, exclude_if=lambda value: not value
+    )
     public_source_cutoff: PublicSourceCutoffV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -312,6 +322,39 @@ class SourcePreparationEvidenceV1(StrictModel):
             raise ValueError("unavailable source integrity requires a blocked outcome")
         if (self.snapshot_id is None) != (self.snapshot_manifest_digest is None):
             raise ValueError("snapshot identity and digest must be paired")
+        if self.prepared_release_refs and (
+            self.status != "release_required"
+            or self.snapshot_id is None
+            or self.prepared_release_refs
+            != tuple(
+                sorted(self.prepared_release_refs, key=lambda ref: ref.artifact_id)
+            )
+            or len({ref.artifact_id for ref in self.prepared_release_refs})
+            != len(self.prepared_release_refs)
+        ):
+            raise ValueError(
+                "prebuilt release evidence must be canonical and bind an unreleased snapshot"
+            )
+        if self.prepared_release_refs:
+            roles = tuple(ref.role for ref in self.prepared_release_refs)
+            if (
+                roles.count(EQUITY_DILUTION_ARTIFACT_ROLE) != 1
+                or roles.count("reviewed-empty-equity-award-coverage-v1") != 1
+                or roles.count("equity-quote-source-admission-v1") != 1
+                or any(
+                    ref.media_type != "application/json"
+                    for ref in self.prepared_release_refs
+                    if ref.role
+                    in {
+                        EQUITY_DILUTION_ARTIFACT_ROLE,
+                        "reviewed-empty-equity-award-coverage-v1",
+                        "equity-quote-source-admission-v1",
+                    }
+                )
+            ):
+                raise ValueError(
+                    "empty-award release bundle requires one reviewed coverage, quote admission, and dilution artifact"
+                )
         if self.preparation is not None and (
             self.snapshot_id is None or self.data_release_manifest_digest is None
         ):
@@ -561,6 +604,37 @@ class SourcePreparationRunner:
                 return None
         return resolution
 
+    def _matches_empty_award_coverage(
+        self,
+        plan: SourcePreparationPlan,
+        manifest: DataReleaseManifestV1,
+        snapshot_digest: str | None = None,
+    ) -> bool:
+        if plan.empty_award_coverage_ref is None:
+            return True
+        if plan.empty_award_coverage_ref not in manifest.artifact_refs:
+            return False
+        declarations = {item.manifest_digest for item in manifest.snapshot_refs}
+        matching = tuple(
+            evidence
+            for ref in manifest.artifact_refs
+            if ref.role == EQUITY_DILUTION_ARTIFACT_ROLE
+            and (
+                evidence := read_preparation_release_artifact(
+                    self._application.artifact_store, ref, EquityDilutionEvidenceV1
+                )
+            ).snapshot_manifest_digest
+            in declarations
+            and (
+                snapshot_digest is None
+                or evidence.snapshot_manifest_digest == snapshot_digest
+            )
+        )
+        return len(matching) == 1 and (
+            matching[0].empty_award_coverage_ref == plan.empty_award_coverage_ref
+            and matching[0].policy == plan.equity_dilution_policy
+        )
+
     def _matches_release_mappings(
         self,
         plan: SourcePreparationPlan,
@@ -571,6 +645,8 @@ class SourcePreparationRunner:
     ) -> bool:
         if prepared_facts is not None and prepared_facts.plan_digest != plan.digest:
             raise ValueError("prepared facts differ from the exact plan and snapshot")
+        if not self._matches_empty_award_coverage(plan, manifest):
+            return False
         policy = manifest.valuation_working_capital_policy
         recipe = plan.valuation_working_capital_recipe
         if recipe is None:
@@ -719,6 +795,10 @@ class SourcePreparationRunner:
         facts = self._application.fact_repository
         if declared is None or facts is None:
             return False
+        if not self._matches_empty_award_coverage(
+            plan, manifest, snapshot.manifest_digest
+        ):
+            return False
         try:
             prepared_facts = self._facts_for_snapshot(plan, snapshot, prepared_facts)
         except SnapshotError as error:
@@ -794,6 +874,19 @@ class SourcePreparationRunner:
     @staticmethod
     def _matches_plan(plan: SourcePreparationPlan, snapshot: SourceSnapshotV1) -> bool:
         first = plan.ingestions[0]
+        required_supplementals = {
+            accession
+            for request in plan.ingestions
+            for accession in request.supplemental_filing_accessions
+        }
+        if not required_supplementals <= {
+            source.accession_number
+            for source in snapshot.source_records
+            if source.source_id == "sec-supplemental-filing"
+            and source.role is SourceRole.FILING
+            and source.available_at <= snapshot.valuation_timestamp
+        }:
+            return False
         if any(
             getattr(snapshot, field) != getattr(first, field)
             for field in (
@@ -1249,6 +1342,9 @@ class SourcePreparationRunner:
             dependencies += (evidence.automatic_release_ref.content_hash,)
         if evidence.snapshot_manifest_digest is not None:
             dependencies += (evidence.snapshot_manifest_digest,)
+        dependencies += tuple(
+            ref.content_hash for ref in evidence.prepared_release_refs
+        )
         if evidence.data_release_manifest_digest is not None:
             dependencies += (evidence.data_release_manifest_digest,)
         dependencies += tuple(
@@ -1686,6 +1782,121 @@ class SourcePreparationRunner:
                         )
         return tuple(refusals)
 
+    def _prepare_empty_award_dilution(
+        self,
+        plan: SourcePreparationPlan,
+        snapshot: SourceSnapshotV1,
+        *,
+        facts: tuple[CanonicalFactV1, ...],
+        admissions: tuple[PublicSourceAdmissionEvidenceV1, ...] = (),
+        prepared_refs: tuple[ArtifactRefV1, ...] = (),
+    ) -> tuple[ArtifactRefV1, ...]:
+        ref = plan.empty_award_coverage_ref
+        if ref is None:
+            return ()
+        artifacts = self._application.artifact_store
+        review = read_empty_award_coverage(ref, artifacts=artifacts)
+        verify_empty_award_coverage(
+            review,
+            inventory=review.statement.inventory,
+            snapshot=snapshot,
+            artifacts=artifacts,
+            trust_roots=self._application.data_release_trust_roots,
+        )
+        admitted_quote_outcomes = tuple(
+            item
+            for item in admissions
+            if item.request.kind == "quote"
+            and isinstance(item.admission, QuoteAdmissionV1)
+            and not item.issue_codes
+            and item.admission.status == "admitted"
+            and item.admission.request.valuation_at == snapshot.valuation_timestamp
+            and item.admission.request.intended_use == "valuation_preparation"
+            and (
+                item.admission.request.quote.issuer_id,
+                item.admission.request.quote.security_id,
+                item.admission.request.quote.currency,
+            )
+            == (
+                snapshot.identity.issuer_id,
+                snapshot.identity.security_id,
+                snapshot.identity.currency,
+            )
+        )
+        quote_release_refs = (
+            admitted_quote_outcomes[0].release_refs
+            if len(admitted_quote_outcomes) == 1
+            else ()
+        )
+        quotes = tuple(
+            item.admission
+            for item in admitted_quote_outcomes
+            if isinstance(item.admission, QuoteAdmissionV1)
+        )
+        if not quotes and prepared_refs:
+            quotes = tuple(
+                item
+                for ref in prepared_refs
+                if ref.role == "equity-quote-source-admission-v1"
+                and (
+                    item := read_preparation_release_artifact(
+                        artifacts, ref, QuoteAdmissionV1
+                    )
+                ).status
+                == "admitted"
+                and item.request.valuation_at == snapshot.valuation_timestamp
+                and item.request.intended_use == "valuation_preparation"
+                and (
+                    item.request.quote.issuer_id,
+                    item.request.quote.security_id,
+                    item.request.quote.currency,
+                )
+                == (
+                    snapshot.identity.issuer_id,
+                    snapshot.identity.security_id,
+                    snapshot.identity.currency,
+                )
+            )
+        if not quotes:
+            return ()
+        if len(quotes) != 1:
+            raise DataReleaseError(
+                "DILUTION_QUOTE_ADMISSION_AMBIGUOUS",
+                "reviewed empty awards require one admitted valuation quote",
+            )
+        assert plan.equity_dilution_policy is not None
+        quote = quotes[0].request.quote
+        evidence = EquityDilutionEvidenceV1(
+            snapshot_manifest_digest=snapshot.manifest_digest,
+            inventory=review.statement.inventory,
+            quote=quote,
+            policy=plan.equity_dilution_policy,
+            empty_award_coverage_ref=ref,
+        )
+        verify_dilution_fact_bindings(evidence, snapshot=snapshot, released_facts=facts)
+        publication = artifacts.put_with_receipt(
+            "equity-dilution-" + evidence.digest,
+            evidence,
+            (
+                snapshot.manifest_digest,
+                ref.content_hash,
+                quote.content_hash,
+                quotes[0].output_digest,
+            ),
+        )
+        record = publication.artifact
+        return (
+            ref,
+            *review.statement.source_refs,
+            *quote_release_refs,
+            ArtifactRefV1(
+                artifact_id=record.artifact_id,
+                content_hash=record.content_hash,
+                media_type=record.media_type,
+                role=EQUITY_DILUTION_ARTIFACT_ROLE,
+            ),
+        )
+
     def _automatic_candidate(
         self,
         plan: AutomaticSourcePreparationPlanV1,
@@ -1716,6 +1927,13 @@ class SourcePreparationRunner:
                     ",".join(market.issue_codes),
                 )
             refs += market.release_refs
+        refs += self._prepare_empty_award_dilution(
+            plan,
+            snapshot,
+            facts=facts,
+            admissions=admissions,
+            prepared_refs=refs,
+        )
         request = assemble_preparation_release(
             plan=plan,
             snapshot=snapshot,
@@ -2222,6 +2440,22 @@ class SourcePreparationRunner:
                 and resolution is None
                 and self._automatic_release is None
             ):
+                prepared_release_refs: tuple[ArtifactRefV1, ...] = ()
+                if plan.empty_award_coverage_ref is not None:
+                    facts_for_release = self._facts_for_snapshot(
+                        plan, snapshot, prepared_facts
+                    )
+                    prepared_release_refs = tuple(
+                        sorted(
+                            self._prepare_empty_award_dilution(
+                                plan,
+                                snapshot,
+                                facts=facts_for_release.facts,
+                                admissions=admission_outcomes,
+                            ),
+                            key=lambda ref: ref.artifact_id,
+                        )
+                    )
                 return self._persist(
                     plan,
                     SourcePreparationEvidenceV1(
@@ -2233,6 +2467,7 @@ class SourcePreparationRunner:
                         status="release_required",
                         snapshot_id=snapshot.snapshot_id,
                         snapshot_manifest_digest=snapshot.manifest_digest,
+                        prepared_release_refs=prepared_release_refs,
                         issue_codes=("DATA_RELEASE_REQUIRED",),
                         source_outcomes=outcomes,
                     ),

@@ -2498,6 +2498,76 @@ class SecAcquisitionUseCase:
             )
         return selected, ()
 
+    @staticmethod
+    def _select_explicit_supplemental_filings(
+        submissions: SecSubmissionsV1,
+        valuation_timestamp: datetime,
+        *,
+        accessions: tuple[str, ...],
+        history_rows: tuple[SecRecentFilingsV1, ...] = (),
+    ) -> tuple[_SelectedFiling, ...]:
+        selected = []
+        for accession in accessions:
+            matches = []
+            for rows in (submissions.filings.recent, *history_rows):
+                rows.require_aligned_columns()
+                for index, value in enumerate(rows.accessionNumber):
+                    if value != accession:
+                        continue
+                    try:
+                        form = rows.form[index]
+                        accepted_raw = rows.acceptanceDateTime[index]
+                        if accepted_raw is None:
+                            raise ValueError("missing acceptance timestamp")
+                        accepted = datetime.fromisoformat(
+                            accepted_raw.replace("Z", "+00:00")
+                        )
+                        filed = date.fromisoformat(rows.filingDate[index])
+                        document = rows.primaryDocument[index]
+                    except (IndexError, ValueError, TypeError) as error:
+                        raise ServiceError(
+                            "EQUITY_COVERAGE_SOURCE_SCOPE_INVALID",
+                            "supplemental disclosure metadata is incomplete",
+                            status_code=422,
+                            retryable=False,
+                        ) from error
+                    if (
+                        form
+                        not in {
+                            "S-8",
+                            "S-8 POS",
+                            "10-K",
+                            "10-K/A",
+                            "DEF 14A",
+                            "DEFA14A",
+                            "8-K",
+                            "8-K/A",
+                        }
+                        or accepted.tzinfo is None
+                        or accepted > valuation_timestamp
+                        or filed > valuation_timestamp.date()
+                        or not re.fullmatch(r"[A-Za-z0-9_.-]{1,200}", document)
+                        or document in {".", ".."}
+                    ):
+                        raise ServiceError(
+                            "EQUITY_COVERAGE_SOURCE_SCOPE_INVALID",
+                            "supplemental disclosure metadata is outside the declared source scope",
+                            status_code=422,
+                            retryable=False,
+                        )
+                    matches.append(
+                        _SelectedFiling(accession, form, filed, accepted, document)
+                    )
+            if not matches or any(item != matches[0] for item in matches):
+                raise ServiceError(
+                    "EQUITY_COVERAGE_SOURCE_UNRESOLVED",
+                    "supplemental disclosure requires unambiguous issuer submission metadata",
+                    status_code=422,
+                    retryable=False,
+                )
+            selected.append(matches[0])
+        return tuple(selected)
+
     def _capture_award_proxy_sources(
         self,
         request: SecSourceRequestV1,
@@ -2520,6 +2590,24 @@ class SecAcquisitionUseCase:
             sources.extend(history_sources)
         selected, issues = self._select_award_proxy_filings(
             submissions, request.valuation_timestamp, history_rows=history_rows
+        )
+        selected_by_accession = {item.accession_number: item for item in selected}
+        for item in self._select_explicit_supplemental_filings(
+            submissions,
+            request.valuation_timestamp,
+            accessions=request.supplemental_filing_accessions,
+            history_rows=history_rows,
+        ):
+            prior = selected_by_accession.setdefault(item.accession_number, item)
+            if prior != item:
+                raise ServiceError(
+                    "EQUITY_COVERAGE_SOURCE_UNRESOLVED",
+                    "supplemental disclosure conflicts with selected proxy metadata",
+                    status_code=422,
+                    retryable=False,
+                )
+        selected = tuple(
+            selected_by_accession[key] for key in sorted(selected_by_accession)
         )
         if not selected:
             return tuple(sources), issues

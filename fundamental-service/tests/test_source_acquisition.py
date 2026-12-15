@@ -1306,3 +1306,72 @@ def test_v3_acquisition_binds_its_own_official_package_and_runtime_key():
     use_case.settings.historical_dqc_sha256 = OFFICIAL_SOURCE_SHA256
     with pytest.raises(ValueError, match="pinned official package"):
         use_case._validation_profile(request)
+
+
+def _explicit_disclosure_metadata(**changes):
+    from fundamental_service.sec_submissions import SecRecentFilingsV1
+
+    row = {
+        "accession": "0001437749-10-000622",
+        "filing_date": "2010-03-10",
+        "accepted_at": "2010-03-10T21:52:57Z",
+        "form": "S-8 POS",
+        "primary_document": "plan-termination.htm",
+    }
+    row.update(changes)
+    source = _submissions_with_filings(row)
+    source.filings.recent = SecRecentFilingsV1.model_validate(
+        vars(source.filings.recent)
+    )
+    return source
+
+
+def test_explicit_historical_plan_source_uses_issuer_metadata_and_cutoff():
+    selected = SecAcquisitionUseCase._select_explicit_supplemental_filings(
+        _explicit_disclosure_metadata(),
+        datetime(2025, 3, 1, tzinfo=UTC),
+        accessions=("0001437749-10-000622",),
+    )
+    assert len(selected) == 1
+    assert selected[0].form == "S-8 POS"
+    assert selected[0].primary_document == "plan-termination.htm"
+    assert selected[0].accepted_at == datetime(2010, 3, 10, 21, 52, 57, tzinfo=UTC)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"accepted_at": "2025-03-02T00:00:00Z"},
+        {"filing_date": "2025-03-02"},
+        {"accepted_at": None},
+        {"primary_document": "../different-issuer.htm"},
+        {"form": "UNSUPPORTED"},
+    ],
+)
+def test_explicit_plan_source_refuses_invalid_or_future_metadata(changes):
+    with pytest.raises(ServiceError) as error:
+        SecAcquisitionUseCase._select_explicit_supplemental_filings(
+            _explicit_disclosure_metadata(**changes),
+            datetime(2025, 3, 1, tzinfo=UTC),
+            accessions=("0001437749-10-000622",),
+        )
+    assert error.value.code == "EQUITY_COVERAGE_SOURCE_SCOPE_INVALID"
+
+
+def test_explicit_plan_source_refuses_unavailable_or_conflicting_records():
+    source = _explicit_disclosure_metadata()
+    conflicting = _explicit_disclosure_metadata(
+        primary_document="different.htm"
+    ).filings.recent
+    for accessions, history in [
+        (("0000000001-25-123456",), ()),
+        (("0001437749-10-000622",), (conflicting,)),
+    ]:
+        with pytest.raises(ServiceError) as error:
+            SecAcquisitionUseCase._select_explicit_supplemental_filings(
+                source,
+                datetime(2025, 3, 1, tzinfo=UTC),
+                accessions=accessions,
+                history_rows=history,
+            )
+        assert error.value.code == "EQUITY_COVERAGE_SOURCE_UNRESOLVED"

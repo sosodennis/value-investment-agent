@@ -15,6 +15,7 @@ from fundamental_service.contracts import (
     QualityStatus,
     SecIngestionResponseV1,
     SecMappingReferenceV1,
+    SourceRole,
 )
 from fundamental_service.data_releases import (
     ArtifactRefV1,
@@ -50,19 +51,36 @@ from fundamental_service.preparation_runner import (
 from fundamental_service.source_plan_contracts import SourcePreparationPlanV2
 from fundamental_service.release_runner import DataReleaseCanaryRunner
 from fundamental_service.quote_sources import default_quote_providers
-from fundamental_service.quote_admission import QUOTE_ADMISSION_ROLE, QUOTE_TERMS_ROLE
-from quote_provider_fixtures import publish_synthetic_quote_admission
+from fundamental_service.quote_admission import (
+    QUOTE_ADMISSION_ROLE,
+    QUOTE_TERMS_ROLE,
+    QUOTE_METRIC,
+)
+from fundamental_service.public_acquisition import PublicSourceAcquisitionRequestV1
+from fundamental_service.public_admission import (
+    PublicQuoteSelectionV1,
+    PublicSourceAdmission,
+    PublicSourceAdmissionRequestV1,
+)
+from fundamental_service.source_capture import SourceCaptureRequest
+from fundamental_service.snapshots import CapturedSource
+from quote_provider_fixtures import (
+    SyntheticQuoteProvider,
+    publish_synthetic_quote_admission,
+)
 from fundamental_service.replay import ArtifactRecordV1, ArtifactStore
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import FilesystemSnapshotRepository, SnapshotError
 from fundamental_service.equity_award_evidence import (
     EQUITY_DILUTION_ARTIFACT_ROLE,
     EQUITY_QUOTE_SOURCE_ROLE,
+    EquityDilutionEvidenceV1,
 )
 from equity_award_fixtures import (
     award_evidence,
     quote_source_bytes,
     quote_source_payload,
+    publish_empty_award_review,
 )
 from fundamental_service.valuation_requirements import valuation_requirements_profile
 from test_api import _release_manifest_for, _release_verification_for
@@ -84,11 +102,17 @@ def _fixture(
     released: bool = True,
     namespace: str = "runner",
     empty_awards: bool = False,
+    preseed_dilution: bool = True,
     misaligned_history: bool = False,
     base_source_policy=None,
     option_price_concept=None,
 ):
-    source_bytes = b'{"source":"synthetic original filing fixture"}'
+    source_bytes = (
+        b'{"source":"synthetic original filing fixture",'
+        b'"plan":"Synthetic 1999 Stock Incentive Plan"}'
+        if empty_awards
+        else b'{"source":"synthetic original filing fixture"}'
+    )
     source_hash = hashlib.sha256(source_bytes).hexdigest()
     profile = valuation_requirements_profile("fcff_dcf")
     required = (
@@ -146,6 +170,17 @@ def _fixture(
     )
     payload = snapshot.model_dump(exclude={"manifest_digest"})
     payload["source_records"] = sources
+    if empty_awards:
+        integrity = _original(2025).sec_integrity_evidence
+        payload["sec_integrity_evidence"] = integrity.model_copy(
+            update={
+                "accession_number": base.filing.accession_number,
+                "raw_content_hash": source_hash,
+                "normalized_content_hash": source_hash,
+                "parser_input_hash": source_hash,
+                "archive_member_hash": source_hash,
+            }
+        )
     payload["manifest_digest"] = sha256_digest(
         {key: value for key, value in payload.items() if key != "snapshot_id"}
     )
@@ -215,6 +250,18 @@ def _fixture(
     for fact in stored:
         facts.publish(fact)
     artifacts = ArtifactStore(tmp_path / "artifacts")
+    coverage_refs = ()
+    if empty_awards:
+        dilution, coverage_refs = publish_empty_award_review(
+            dilution, snapshot, source_bytes, artifacts
+        )
+        plan = SourcePreparationPlanV2.model_validate(
+            {
+                **plan.model_dump(),
+                "empty_award_coverage_ref": dilution.empty_award_coverage_ref,
+                "equity_dilution_policy": dilution.policy,
+            }
+        )
     source_use_policy, quote_refs = publish_synthetic_quote_admission(
         dilution.quote,
         quote_source_bytes(snapshot),
@@ -233,18 +280,27 @@ def _fixture(
         ),
         artifact_refs=(
             *manifest.artifact_refs,
-            *quote_refs,
-            ArtifactRefV1(
-                artifact_id=f"equity-dilution:{dilution.digest}",
-                content_hash=dilution.digest,
-                media_type="application/json",
-                role=EQUITY_DILUTION_ARTIFACT_ROLE,
-            ),
-            ArtifactRefV1(
-                artifact_id="synthetic-quote",
-                content_hash=hashlib.sha256(quote_source_bytes(snapshot)).hexdigest(),
-                media_type="application/json",
-                role=EQUITY_QUOTE_SOURCE_ROLE,
+            *(
+                (
+                    *coverage_refs,
+                    *quote_refs,
+                    ArtifactRefV1(
+                        artifact_id=f"equity-dilution:{dilution.digest}",
+                        content_hash=dilution.digest,
+                        media_type="application/json",
+                        role=EQUITY_DILUTION_ARTIFACT_ROLE,
+                    ),
+                    ArtifactRefV1(
+                        artifact_id="synthetic-quote",
+                        content_hash=hashlib.sha256(
+                            quote_source_bytes(snapshot)
+                        ).hexdigest(),
+                        media_type="application/json",
+                        role=EQUITY_QUOTE_SOURCE_ROLE,
+                    ),
+                )
+                if not empty_awards or preseed_dilution
+                else ()
             ),
         ),
     )
@@ -269,8 +325,9 @@ def _fixture(
         else None,
         get_mapping=mappings.__getitem__,
     )
-    artifacts.put_with_receipt(f"equity-dilution:{dilution.digest}", dilution)
-    artifacts.put_with_receipt("synthetic-quote", quote_source_payload(snapshot))
+    if not empty_awards or preseed_dilution:
+        artifacts.put_with_receipt(f"equity-dilution:{dilution.digest}", dilution)
+        artifacts.put_with_receipt("synthetic-quote", quote_source_payload(snapshot))
     config = replace(
         OperationsConfig.testing(),
         release_publish_authorized_organizations=frozenset({"operators"}),
@@ -284,6 +341,7 @@ def _fixture(
         config=config,
         policy_registry=synthetic_policy_registry(),
         source_use_policy=source_use_policy,
+        data_release_trust_roots=_candidate()[-1],
     ).state.application
     return SimpleNamespace(
         plan=plan,
@@ -296,6 +354,7 @@ def _fixture(
         facts=facts,
         artifacts=artifacts,
         dilution=dilution,
+        quote_refs=quote_refs,
         active=active,
         state=state,
         source_bytes=source_bytes,
@@ -337,6 +396,107 @@ def _runner(
         public_acquisition=public_acquisition,
         public_admission=public_admission,
     )
+
+
+def _manual_empty_award_quote_flow(fixture, tmp_path):
+    from contextlib import nullcontext
+
+    from fundamental_service.public_acquisition import PublicSourceAcquisition
+    from fundamental_service.snapshots import FilesystemContentStore
+
+    quote = fixture.dilution.quote
+    raw_quote = quote_source_bytes(fixture.snapshot)
+    quote_terms_ref = next(
+        ref for ref in fixture.quote_refs if ref.role == QUOTE_TERMS_ROLE
+    )
+    raw_terms = fixture.artifacts.read(quote_terms_ref.artifact_id)
+    source_rule = next(
+        item
+        for item in fixture.application.source_use_policy.rules
+        if item.source_id == quote.source_id
+    )
+    terms = source_rule.terms[0]
+    quote_request = PublicSourceAcquisitionRequestV1(
+        source_id=quote.source_id,
+        uri=quote.source_uri,
+        source_profile=quote.source_version,
+        terms_reference=quote.terms_reference,
+        valuation_timestamp=fixture.snapshot.valuation_timestamp,
+    )
+    terms_request = PublicSourceAcquisitionRequestV1(
+        source_id="synthetic-quote-terms",
+        uri=terms.uri,
+        source_profile="synthetic-quote-terms-v1",
+        terms_reference=quote.terms_reference,
+        valuation_timestamp=fixture.snapshot.valuation_timestamp,
+    )
+    source_admission_request = PublicSourceAdmissionRequestV1(
+        kind="quote",
+        provider_id=quote.source_id,
+        metric_id=QUOTE_METRIC,
+        valuation_at=fixture.snapshot.valuation_timestamp,
+        policy_version=fixture.application.source_use_policy.policy_version,
+        policy_digest=fixture.application.source_use_policy.digest,
+        source_request_digests=(quote_request.digest,),
+        terms_request_digests=(terms_request.digest,),
+        quote_selection=PublicQuoteSelectionV1(
+            issuer_id=quote.issuer_id,
+            security_id=quote.security_id,
+            as_of=quote.as_of,
+        ),
+    )
+    plan = SourcePreparationPlanV2.model_validate(
+        {
+            **fixture.plan.model_dump(),
+            "public_sources": (quote_request, terms_request),
+            "source_admissions": (source_admission_request,),
+        }
+    )
+
+    class CaptureProvider:
+        def __init__(self):
+            self.calls = []
+
+        def validate_capture(self, source_id, uri):
+            request = next(
+                item for item in (quote_request, terms_request) if item.uri == uri
+            )
+            return SourceCaptureRequest(source_id, uri, request.terms_reference)
+
+        def capture(self, source_id, uri):
+            self.calls.append((source_id, uri))
+            content, media_type = (
+                (raw_quote, "application/json")
+                if uri == quote_request.uri
+                else (raw_terms, "text/plain")
+            )
+            available = fixture.snapshot.valuation_timestamp - timedelta(minutes=1)
+            return CapturedSource(
+                source_id=source_id,
+                uri=uri,
+                role=SourceRole.REFERENCE,
+                content=content,
+                media_type=media_type,
+                http_status=200,
+                captured_at=available,
+                available_at=available,
+                publication_at=available,
+            )
+
+    provider = CaptureProvider()
+    public_acquisition = PublicSourceAcquisition(
+        provider=provider,
+        artifacts=fixture.artifacts,
+        content=FilesystemContentStore(tmp_path / "public-content"),
+        capture_lock=lambda _: nullcontext(),
+    )
+    public_admission = PublicSourceAdmission(
+        acquisitions=public_acquisition,
+        artifacts=fixture.artifacts,
+        policy=fixture.application.source_use_policy,
+        quote_providers=(*default_quote_providers(), SyntheticQuoteProvider()),
+    )
+    return plan, public_acquisition, public_admission, provider
 
 
 def _acquisition(fixture, *, quality=QualityStatus.VERIFIED):
@@ -390,6 +550,8 @@ def _reviewed_candidate(fixture, *, quote_providers=None):
                     QUOTE_ADMISSION_ROLE,
                     QUOTE_TERMS_ROLE,
                     "conditional-reinvestment-assumptions-v1",
+                    "reviewed-empty-equity-award-coverage-v1",
+                    "empty-award-original-v1",
                 }
             ),
         ),
@@ -729,6 +891,111 @@ def test_reviewed_candidate_reuses_retained_snapshot_before_activation(tmp_path)
     assert fixture.state.publications == 1
     assert repeated.wrote is False
     assert repeated.artifact == first.artifact
+
+
+def test_manual_source_plan_builds_empty_award_release_bundle_from_service_inputs(
+    tmp_path,
+):
+    fixture = _fixture(
+        tmp_path,
+        released=False,
+        empty_awards=True,
+        preseed_dilution=False,
+    )
+    plan, public_acquisition, public_admission, capture_provider = (
+        _manual_empty_award_quote_flow(fixture, tmp_path)
+    )
+    runner = _runner(
+        fixture,
+        acquisition=_acquisition(fixture),
+        public_acquisition=public_acquisition,
+        public_admission=public_admission,
+    )
+
+    receipt = _run(runner, plan)
+    evidence = _reader(fixture, receipt)
+
+    assert evidence.status == "release_required"
+    assert evidence.calculation is None
+    assert evidence.snapshot_manifest_digest == fixture.snapshot.manifest_digest
+    assert len(capture_provider.calls) == 2
+    assert len(evidence.source_admission_outcomes) == 1
+    assert evidence.source_admission_outcomes[0].admission.status == "admitted"
+    assert {ref.role for ref in evidence.prepared_release_refs} >= {
+        EQUITY_DILUTION_ARTIFACT_ROLE,
+        "reviewed-empty-equity-award-coverage-v1",
+        QUOTE_ADMISSION_ROLE,
+        EQUITY_QUOTE_SOURCE_ROLE,
+        QUOTE_TERMS_ROLE,
+    }
+    dilution_ref = next(
+        ref
+        for ref in evidence.prepared_release_refs
+        if ref.role == EQUITY_DILUTION_ARTIFACT_ROLE
+    )
+    dilution = EquityDilutionEvidenceV1.model_validate_json(
+        fixture.artifacts.read(dilution_ref.artifact_id)
+    )
+    assert dilution.inventory.instruments == ()
+    assert dilution.empty_award_coverage_ref == plan.empty_award_coverage_ref
+    assert dilution.policy == plan.equity_dilution_policy
+    record = fixture.artifacts.get(dilution_ref.artifact_id)
+    assert record.status == "valid"
+    assert fixture.snapshot.manifest_digest in record.dependency_hashes
+    assert plan.empty_award_coverage_ref.content_hash in record.dependency_hashes
+    assert dilution.quote.content_hash in record.dependency_hashes
+
+    manifest_payload = fixture.manifest.model_dump(exclude={"manifest_digest"})
+    manifest_payload["artifact_refs"] = (
+        *fixture.manifest.artifact_refs,
+        *evidence.prepared_release_refs,
+    )
+    fixture.manifest = DataReleaseManifestV1(
+        **manifest_payload, manifest_digest=sha256_digest(manifest_payload)
+    )
+    candidate, canary = _reviewed_candidate(fixture)
+    activated = _run(
+        _runner(
+            fixture,
+            acquisition=_acquisition(fixture),
+            canary=canary,
+            public_acquisition=public_acquisition,
+            public_admission=public_admission,
+        ),
+        plan,
+        candidate=candidate,
+        correlation="activate-reviewed-manual-release",
+    )
+    activated_evidence = _reader(fixture, activated)
+    assert activated_evidence.status == "prepared"
+    assert (
+        activated_evidence.data_release_manifest_digest
+        == candidate.manifest.manifest_digest
+    )
+    assert fixture.state.publications == 1
+
+
+def test_manual_empty_award_plan_without_admitted_quote_keeps_release_partial(
+    tmp_path,
+):
+    fixture = _fixture(
+        tmp_path,
+        released=False,
+        empty_awards=True,
+        preseed_dilution=False,
+    )
+
+    receipt = _run(
+        _runner(fixture, acquisition=_acquisition(fixture)),
+        fixture.plan,
+    )
+    evidence = _reader(fixture, receipt)
+
+    assert evidence.status == "release_required"
+    assert evidence.issue_codes == ("DATA_RELEASE_REQUIRED",)
+    assert evidence.prepared_release_refs == ()
+    assert evidence.calculation is None
+    assert fixture.state.publications == 0
 
 
 def test_untrusted_candidate_cannot_publish_or_activate(tmp_path):
@@ -1114,6 +1381,7 @@ def test_preparation_and_calculation_reuse_postgres_artifacts_after_restart_and_
             config=fixture.application.config,
             policy_registry=synthetic_policy_registry(),
             source_use_policy=fixture.application.source_use_policy,
+            data_release_trust_roots=roots,
         ).state.application
         runner = SourcePreparationRunner(
             application=application,

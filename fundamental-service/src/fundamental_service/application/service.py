@@ -72,6 +72,7 @@ from ..data_releases import (
     DataReleaseCandidateReceiptV1,
     DataReleaseError,
     DataReleaseManifestV1,
+    DataReleaseTrustRootsV1,
     DataReleaseVerificationV1,
     ReleaseResolutionCacheKeyV1,
 )
@@ -558,6 +559,7 @@ class FundamentalApplication:
     macro_providers: tuple[MacroSeriesProviderPort, ...] = ()
     reference_providers: tuple[MarketReferenceProviderPort, ...] = ()
     source_use_policy: SourceUsePolicyV1 | None = None
+    data_release_trust_roots: DataReleaseTrustRootsV1 | None = None
     statement_originals: OriginalPreparation | None = None
     annual_reads: Callable[[], AnnualReadDependencies] | None = None
     fiscal_reads: FiscalStatementsReaderPort | None = None
@@ -2300,6 +2302,7 @@ class FundamentalApplication:
                     released_facts=evidence.facts,
                     quote_providers=self.quote_providers,
                     source_use_policy=self.source_use_policy,
+                    trust_roots=self.data_release_trust_roots,
                 )
         except (DataReleaseError, DilutionError, SnapshotError, ValueError) as error:
             raise ServiceError(

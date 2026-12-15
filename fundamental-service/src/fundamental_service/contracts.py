@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from enum import Enum
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import (
     BaseModel,
@@ -1193,6 +1193,9 @@ class SecSourceRequestV1(StrictModel):
     supplemental_filing_policy: (
         Literal["sec-equity-award-proxy.v1", "sec-equity-award-proxy.v2"] | None
     ) = None
+    supplemental_filing_accessions: tuple[
+        Annotated[str, Field(pattern=r"^\d{10}-\d{2}-\d{6}$")], ...
+    ] = Field(default=(), max_length=16, exclude_if=lambda value: not value)
     coverage_profile: str = Field(min_length=1, max_length=128)
     legal_use_profile: Literal["sec-public-us-v1"]
     filing: SecFilingSelectorV1
@@ -1215,6 +1218,14 @@ class SecSourceRequestV1(StrictModel):
 
     @model_validator(mode="after")
     def source_is_canonical(self) -> "SecSourceRequestV1":
+        if self.supplemental_filing_accessions and (
+            self.supplemental_filing_policy != "sec-equity-award-proxy.v2"
+            or self.supplemental_filing_accessions
+            != tuple(sorted(set(self.supplemental_filing_accessions)))
+        ):
+            raise ValueError(
+                "explicit supplemental filings require canonical accessions and the history-aware source policy"
+            )
         if self.identity_basis == "original-filing-dei-v1" and (
             self.filing.accession_number is None or self.filing.forms != ("10-K",)
         ):

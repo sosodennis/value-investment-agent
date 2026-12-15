@@ -24,6 +24,97 @@ from fundamental_service.quote_sources import select_nasdaq_historical_close
 from fundamental_service.serialization import canonical_bytes
 
 
+def publish_empty_award_review(dilution, snapshot, source_bytes, artifacts):
+    """Synthetic independent review used only by owner boundary tests."""
+    from hashlib import sha256
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from fundamental_service.data_releases import ArtifactRefV1
+    from fundamental_service.equity_coverage import (
+        CoverageDisclosureV1,
+        EMPTY_AWARD_COVERAGE_ROLE,
+        EmptyAwardCoverageStatementV1,
+        ReviewedAwardPlanV1,
+        sign_empty_award_coverage,
+        visible_disclosure_text,
+    )
+    from fundamental_service.serialization import sha256_digest
+    from test_release_runner import _candidate
+
+    roots = _candidate()[-1]
+    original = artifacts.put_bytes_with_receipt(
+        "synthetic-empty-award-original", source_bytes, media_type="text/html"
+    ).artifact
+    original_ref = ArtifactRefV1(
+        artifact_id=original.artifact_id,
+        content_hash=original.content_hash,
+        media_type=original.media_type,
+        role="empty-award-original-v1",
+    )
+    passage = visible_disclosure_text(source_bytes)
+    disclosures = tuple(
+        CoverageDisclosureV1(
+            source=original_ref,
+            section=section,
+            start=0,
+            end=len(passage),
+            passage_sha256=sha256(passage.encode()).hexdigest(),
+            original_location="Synthetic test disclosure, no real issuer evidence",
+        )
+        for section in (
+            "capitalization",
+            "equity_compensation",
+            "award_terms",
+            "subsequent_events",
+            "exhibit_inventory",
+        )
+    )
+    statement = EmptyAwardCoverageStatementV1(
+        inventory=dilution.inventory,
+        valuation_timestamp=snapshot.valuation_timestamp,
+        original_integrity_digests=(sha256_digest(snapshot.sec_integrity_evidence),),
+        source_refs=(original_ref,),
+        disclosures=disclosures,
+        issuer_wide_scope_disclosure=next(
+            item for item in disclosures if item.section == "equity_compensation"
+        ),
+        reviewed_plans=(
+            ReviewedAwardPlanV1(
+                plan_id="Synthetic 1999 Stock Incentive Plan",
+                disposition="no_outstanding_modeled_awards",
+                citations=(
+                    next(item for item in disclosures if item.section == "award_terms"),
+                ),
+            ),
+        ),
+        reviewed_amendment_accessions=(),
+        disposition="confirmed_empty",
+        rationale="Synthetic complete empty inventory fixture",
+        author_id="fixture-author",
+        reviewer_id="mapping-reviewer",
+        reviewed_at=snapshot.captured_at,
+    )
+    review = sign_empty_award_coverage(
+        statement,
+        private_key=Ed25519PrivateKey.from_private_bytes(
+            b"reviewer-key".ljust(32, b"0")
+        ),
+        trust_roots=roots,
+    )
+    record = artifacts.put_with_receipt(
+        "synthetic-empty-review-" + sha256_digest(review), review
+    ).artifact
+    ref = ArtifactRefV1(
+        artifact_id=record.artifact_id,
+        content_hash=record.content_hash,
+        media_type=record.media_type,
+        role=EMPTY_AWARD_COVERAGE_ROLE,
+    )
+    return dilution.model_copy(update={"empty_award_coverage_ref": ref}), (
+        ref,
+        original_ref,
+    )
+
+
 def quote_source_payload(snapshot):
     day = snapshot.valuation_timestamp.astimezone(
         ZoneInfo("America/New_York")

@@ -1170,3 +1170,89 @@ conditional, incomplete what-if and cannot satisfy this slice's source-complete
 role requirement. Therefore PR #671 remains draft with `Refs #500`; the issue
 stays open. A positive restart still requires a qualified source/capital
 release, a real workspace result, and an independent Decimal bridge oracle.
+
+## Source-owned empty-award coverage and manual-plan producer — 2026-12-15
+
+This change closes the producer gap recorded in #674 for a narrowly reviewed
+empty inventory. The Service now accepts a signed coverage statement only when
+it binds the exact issuer, security, currency, inventory instant, valuation
+cutoff, parser/integrity identities, every retained filing original and
+amendment, and source-hashed visible disclosure passages. A named plan must
+occur in its cited award-term or exhibit passage, and an issuer-wide
+compensation-scope passage is required. The review identity is authenticated
+through configured reviewer trust roots. Nonempty awards, unresolved terms,
+convertibles and other share classes remain outside this coverage statement.
+
+The existing manual `SourcePreparationPlanV2` runner now produces the official
+`EquityDilutionEvidenceV1` bundle after it verifies that review against the
+exact snapshot and fact set and replays one admitted quote. The preparation
+artifact exposes the coverage, original, quote admission, quote source, terms
+and dilution references for the existing signed release candidate flow. A
+candidate that omits any required evidence still fails source-plan matching or
+the release canary. If an admitted quote is absent, the manual plan remains
+`release_required` and publishes no dilution bundle. The existing automatic
+release producer uses the same owner function.
+
+The real SEC source screen selected Bridgford Foods (`CIK 0000014177`, `BRID`)
+for FY2024, accession `0001493152-25-004182`, period end **2024-11-01**, with a
+historical valuation cutoff **2025-03-01T00:00:00Z**. Those identities were
+frozen before examining its filing and proxy. The FY2024 10-K SHA-256 is
+`50cc3fb40fabd5eb8682544bc522e4dc75feac9a58058a2dcd069e276c14fce9`; the proxy
+accession `0001493152-25-008406` SHA-256 is
+`c014a283802808b83dede2c326b09d72a31633efd08b8c55a6890abdac99000e`; the S-8
+post-effective amendment accession `0001437749-10-000622` SHA-256 is
+`31494aeb88b2f3ee8fb9279703af760c08ba601e9ac25dea03559eb08c751e11`. The
+source review supports 9,076,832 common shares at 2024-11-01 and a reviewed
+empty inventory for the modeled option/RSU/PSU scope at that same instant,
+based on the 10-K's issuer-wide compensation disclosure, its no-new-agreements
+statement, the proxy and the S-8 POS's explicit no-future-shares-reserved and
+plan-termination language. It does not establish absence of convertibles,
+warrants or every possible capital claim.
+
+The historical case does not have a quote available by its 2025 cutoff. A
+separate current BRID screen found FY2025 accession `0001493152-26-004079`,
+accepted `2026-01-28T22:27:59Z`, but the issuer's original XSD binds
+`xbrldt:hypercubeItem` without importing the XBRL Dimensions namespace. The
+official offline parser therefore retains `PARSER_VALIDATION_BLOCKED`. Its
+source archive SHA-256 is
+`720c9548efeff8561647e26cfbc4982fdc85cd0e257e1d0decaf3f354d125572`; the exact
+XSD SHA-256 is `695939fe75c8df848e5d8bde386caad481790972373f204d73bfed0d9f480c28`;
+the parser report SHA-256 is
+`a67d2f48e27170c5293d9482f80eb0a70fb2cbe77747b2a007b878769ef88867`. The
+parser's pinned taxonomy cache contains the standard XBRL Dimensions schema;
+this refusal is caused by the original filing taxonomy, not a missing local
+parser resource. No local XSD patch or waiver is admitted.
+
+The new owner tests use synthetic fixture bytes to exercise signing, manual
+plan production, quote replay, release candidate canary and activation. They
+prove the Service path and refusal controls; they do not count as a product
+positive. Independent review instantiated the signed plan/citation contract
+with the retained BRID 10-K, proxy and S-8 passages. Its scope and hashes are in
+the private evidence root
+`/Users/denniswong/.codex/issue-evidence/500-qualified/coverage-closure/`:
+`empty-award-independent-review-final.md`,
+`manual-plan-producer-independent-review.md`, and
+`coverage-owner-policy-review.md`.
+
+Alpha Vantage was researched as a free daily-quote candidate. Its published
+daily response documentation does not identify listing currency or exchange;
+the official search/listing documentation reviewed here does not publish those
+response field schemas. Its key flow also requires accepting the provider's
+terms. No account, key or quote request was created. No Alpha adapter was kept
+in the Service because the quote identity contract is unproven. The original
+exclusion of Twelve Data remains in force; Yahoo and Nasdaq automated capture
+are not used as substitutes. See the captured official-source review and the
+precise authorization/restart condition in the same private evidence root
+under `alpha-vantage-source-review/`.
+
+This slice has not run against a real BRID release/workspace calculation and
+has no lawful current quote, valuation-eligible result or independent Decimal
+EV-to-equity-to-share/per-share oracle. PR #671 therefore stays draft with
+`Refs #500` (and the related source/coverage blockers), and #500 remains open.
+Restart the positive run only when a permitted quote source has independently
+reproducible US listing identity and currency, required use permission and a
+capture available at the frozen current cutoff; the reviewer-authorized
+coverage statement and exact source-backed capital mappings are installed in
+the isolated Service; and the selected financial period is explicitly
+compatible with the valuation date. Then run the official preparation,
+candidate/canary, calculation, workspace flow and independent Decimal oracle.

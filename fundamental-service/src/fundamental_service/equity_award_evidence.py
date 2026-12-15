@@ -10,7 +10,8 @@ from .artifact_evidence import read_retained_artifact
 from .replay import ArtifactRecordV1
 from .contracts import CanonicalFactV1, QualityStatus, SourceRole, SourceSnapshotV1
 from .conditional_capital_contracts import ConditionalCapitalPolicyV1
-from .data_releases import DataReleaseManifestV1
+from .data_releases import ArtifactRefV1, DataReleaseManifestV1, DataReleaseTrustRootsV1
+from .equity_coverage import read_empty_award_coverage, verify_empty_award_coverage
 from .equity_dilution import (
     AWARD_FACT_FIELDS,
     CommonShareQuoteV1,
@@ -46,6 +47,9 @@ class EquityDilutionEvidenceV1(DilutionModel):
     inventory: EquityAwardInventoryV1
     quote: CommonShareQuoteV1
     policy: TreasuryStockPolicyV1
+    empty_award_coverage_ref: ArtifactRefV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @property
     def digest(self) -> str:
@@ -197,6 +201,7 @@ def load_release_dilution_evidence(
     released_facts: Iterable[CanonicalFactV1],
     quote_providers: tuple[QuoteSourceProviderPort, ...],
     source_use_policy: SourceUsePolicyV1 | None,
+    trust_roots: DataReleaseTrustRootsV1 | None = None,
 ) -> EquityDilutionEvidenceV1 | None:
     """Read immutable signed-release artifacts; never obtain external evidence."""
     matches = []
@@ -231,6 +236,28 @@ def load_release_dilution_evidence(
     verify_dilution_fact_bindings(
         evidence, snapshot=snapshot, released_facts=released_facts
     )
+    if not evidence.inventory.instruments:
+        ref = evidence.empty_award_coverage_ref
+        if ref is None or ref not in manifest.artifact_refs:
+            raise DilutionError(
+                "DILUTION_COVERAGE_REVIEW_MISSING",
+                "empty award inventory requires a released independent source review",
+            )
+        review = read_empty_award_coverage(ref, artifacts=artifacts)
+        if any(
+            item not in manifest.artifact_refs for item in review.statement.source_refs
+        ):
+            raise DilutionError(
+                "DILUTION_COVERAGE_SOURCE_SCOPE_MISMATCH",
+                "coverage originals must be in the signed release",
+            )
+        verify_empty_award_coverage(
+            review,
+            inventory=evidence.inventory,
+            snapshot=snapshot,
+            artifacts=artifacts,
+            trust_roots=trust_roots,
+        )
     verify_release_quote(
         evidence.quote,
         manifest=manifest,
