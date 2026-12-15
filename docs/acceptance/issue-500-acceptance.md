@@ -1337,23 +1337,27 @@ The production Service producer and quote-free dilution result pass the owner
 tests. The official source coverage still requires a signature by an identity
 configured in `mapping_reviewers`.
 
-The retained issue-612 trust roots contain the `issue612-mapping-machine`
-automatic evaluator and the statement verifier. The available `mapping.pem`
-matches the automatic evaluator. The operations runbook prohibits using that
-machine identity to attest a human review. The retained task runtime has no
-private key matching a configured human reviewer, so source coverage cannot be
-published through the formal Service release path. Development fixture keys do
-not satisfy product acceptance.
+The deployed issue-612 and issue-625 trust roots have no IDs in
+`mapping_reviewers`. The issue-625 root used by the workspace has SHA-256
+`83a2b0a69f2ebf95252d0d946073377e21a485e00e4f480f41c9a14b560068fa`. The
+issue-612 root has SHA-256
+`7ee25f1b8104e08b38d15309bd9d667676e1fbc58531a0dc4a29f5355117ee44`. The
+available `mapping.pem` matches the automatic mapping evaluator. The operations
+runbook prohibits using that machine identity to attest a human review.
+`sign_empty_award_coverage` therefore refuses with
+`DILUTION_COVERAGE_REVIEWER_UNTRUSTED` before signing. Development fixture keys
+do not satisfy product acceptance.
 
 This is the first unproved judgment in the positive path. No BRID coverage
 artifact, release candidate, official positive calculation, workspace positive,
 or real-data Decimal oracle was produced. The earlier Tesla partial/refusal and
-BRID parser refusal remain unchanged. Restart when an authorized human mapping
-reviewer identity and matching private key are configured outside Git. Then
-sign the exact source-backed BRID coverage statement, publish and activate its
-release through the owning canary, run the official calculation and workspace
-flow, and compare each bridge amount and per-share result with the independent
-Decimal oracle.
+BRID parser refusal remain unchanged. Restart after an authorized human reviewer
+completes the independent source review, their public key is added to the
+deployment trust root under `mapping_reviewers`, and their private key is
+available outside Git. Then sign the exact source-backed BRID coverage
+statement, publish and activate its release through the owning canary, run the
+official calculation and workspace flow, and compare each bridge amount and
+per-share result with the independent Decimal oracle.
 
 ## Retained execution successor after source-plan producer changes — 2026-12-15
 
