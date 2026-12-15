@@ -303,14 +303,12 @@ class CapitalBridgeEvidenceV1(StrictModel):
                 raise ValueError(
                     "calculation readiness requires a bound eligibility assessment"
                 )
-            if self.status != "complete" or self.supporting_status != "complete":
-                raise ValueError(
-                    "calculable bridge requires complete required and supporting roles"
-                )
             if self.calculation_readiness == "verified":
                 if (
                     self.valuation_eligibility != "eligible"
                     or self.calculation_limitations
+                    or self.status != "complete"
+                    or self.supporting_status != "complete"
                 ):
                     raise ValueError(
                         "verified calculation readiness requires eligible, limitation-free evidence"
@@ -318,6 +316,8 @@ class CapitalBridgeEvidenceV1(StrictModel):
             elif self.calculation_readiness == "provisional":
                 if (
                     self.valuation_eligibility != "not_eligible"
+                    or self.status != "complete"
+                    or self.supporting_status != "complete"
                     or self.eligibility_report is None
                     or self.eligibility_report.status is not QualityStatus.ABSTAIN
                     or self.eligibility_report.selected_model is not None

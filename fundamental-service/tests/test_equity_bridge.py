@@ -4,6 +4,10 @@ from decimal import Decimal, localcontext
 from test_valuation_preparation import _facts, _market_policy, _prepare
 from fundamental_service.calculator import calculate
 from fundamental_service.contracts import QualityStatus, UncertaintyV1
+from fundamental_service.equity_bridge import (
+    CapitalBridgeEvidenceV1,
+    bridge_status_for_roles,
+)
 from fundamental_service.policies import initial_model_specs
 from fundamental_service.serialization import sha256_digest
 from fundamental_service.valuation_preparation import assess_prepared_valuation
@@ -207,6 +211,46 @@ def test_provisional_quality_with_unapproved_limitations_is_not_calculable():
     assert bridge.valuation_eligibility == "not_eligible"
     assert bridge.calculation_readiness == "refused"
     assert bridge.calculation_limitations == ("INSUFFICIENT_QUALITY",)
+
+
+def test_refused_readiness_preserves_partial_supporting_roles():
+    facts = _facts()
+    preparation = _prepare(facts, market_policy=_market_policy())
+    model = initial_model_specs()[0].model_copy(
+        update={"profile_id": preparation.input.valuation_context.coverage_profile}
+    )
+    assessed = assess_prepared_valuation(preparation, model=model, facts=facts)
+    bridge = assessed.capital_bridge_evidence
+    roles = tuple(
+        role.model_copy(update={"status": "missing", "value": None})
+        if role.role == "convertible_instruments"
+        else role
+        for role in bridge.roles
+    )
+    draft = bridge.model_copy(
+        update=dict(
+            roles=roles,
+            supporting_status=bridge_status_for_roles(bridge.supporting_roles, roles),
+            supporting_missing_evidence=("convertible_instruments",),
+            supporting_issue_codes=("CAPITAL_FACT_MISSING",),
+            calculation_readiness="refused",
+            calculation_limitations=("CAPITAL_BRIDGE_INCOMPLETE",),
+            input_digest=None,
+            evidence_digest="0" * 64,
+        )
+    )
+
+    refused = CapitalBridgeEvidenceV1.model_validate(
+        {
+            **draft.model_dump(mode="python"),
+            "evidence_digest": CapitalBridgeEvidenceV1.digest_for(draft),
+        }
+    )
+
+    assert refused.status == "complete"
+    assert refused.supporting_status == "partial"
+    assert refused.calculation_readiness == "refused"
+    assert "convertible_instruments" in refused.supporting_missing_evidence
 
 
 def test_base_revenue_calculation_node_links_its_exact_source_assumption():

@@ -76,6 +76,9 @@ def test_calculate_reprepares_the_exact_service_input_before_allowing_provisiona
         "_require_released_calculator_model",
         lambda self, value: None,
     )
+    monkeypatch.setattr(
+        FundamentalApplication, "_data_release_manifest", lambda self, digest: None
+    )
     monkeypatch.setattr(FundamentalApplication, "prepare_valuation", prepare)
     monkeypatch.setattr(
         FundamentalApplication,
@@ -109,6 +112,9 @@ def test_calculate_refuses_a_preparation_with_changed_top_level_quality(monkeypa
         FundamentalApplication,
         "_require_released_calculator_model",
         lambda self, value: None,
+    )
+    monkeypatch.setattr(
+        FundamentalApplication, "_data_release_manifest", lambda self, digest: None
     )
     monkeypatch.setattr(
         FundamentalApplication,
@@ -148,6 +154,9 @@ def test_monte_carlo_provenance_cannot_replace_the_prepared_input_digest(monkeyp
         FundamentalApplication,
         "_require_released_calculator_model",
         lambda self, value: None,
+    )
+    monkeypatch.setattr(
+        FundamentalApplication, "_data_release_manifest", lambda self, digest: None
     )
     monkeypatch.setattr(
         FundamentalApplication,

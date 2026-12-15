@@ -479,7 +479,7 @@ def _data_release_error(error: DataReleaseError) -> ServiceError:
     )
 
 
-def _is_exact_provisional_preparation(
+def _is_exact_service_preparation(
     value: ValuationInputV1,
     preparation: AutomaticValuationPreparationV1,
 ) -> bool:
@@ -495,25 +495,40 @@ def _is_exact_provisional_preparation(
         or preparation.policy_id != value.policy_id
         or preparation.quality_status is not QualityStatus.PROVISIONAL
         or preparation.missing_evidence
-        or not set(preparation.issue_codes) <= PROVISIONAL_CALCULATION_LIMITATIONS
-        or "HISTORY_THRESHOLD_UNVALIDATED" not in preparation.issue_codes
         or prepared.input_digest is None
         or value.input_digest != prepared.input_digest
         or value.model_id != prepared.model_id
         or value.model_version != prepared.model_version
         or value.policy_id != prepared.policy_id
         or value.quality.status is not QualityStatus.PROVISIONAL
-        or bridge.calculation_readiness != "provisional"
-        or bridge.valuation_eligibility != "not_eligible"
         or bridge.status != "complete"
         or bridge.supporting_status != "complete"
-        or set(bridge.calculation_limitations) != set(preparation.issue_codes)
         or bridge.input_digest != prepared.input_digest
         or prepared.assumptions.trace is None
     ):
         return False
     return bridge.is_bound_to_input(
         prepared.input_digest, prepared.assumptions.trace.source_refs
+    )
+
+
+def _is_exact_provisional_preparation(
+    value: ValuationInputV1,
+    preparation: AutomaticValuationPreparationV1,
+) -> bool:
+    bridge = preparation.capital_bridge_evidence
+    return (
+        _is_exact_service_preparation(value, preparation)
+        and bridge is not None
+        and bridge.calculation_readiness == "provisional"
+        and bridge.valuation_eligibility == "not_eligible"
+        and bridge.status == "complete"
+        and bridge.supporting_status == "complete"
+        and set(bridge.calculation_limitations) == set(preparation.issue_codes)
+        and not preparation.missing_evidence
+        and bool(preparation.issue_codes)
+        and set(preparation.issue_codes) <= PROVISIONAL_CALCULATION_LIMITATIONS
+        and "HISTORY_THRESHOLD_UNVALIDATED" in preparation.issue_codes
     )
 
 
@@ -3062,9 +3077,23 @@ class FundamentalApplication:
                 retryable=False,
             )
         allow_assessed_provisional = False
+        valuation_context = value.valuation_context
+        release_manifest = (
+            self._data_release_manifest(valuation_context.data_release_manifest_digest)
+            if valuation_context.data_release_manifest_digest is not None
+            else None
+        )
+        released_conditional_path = bool(
+            release_manifest
+            and (
+                release_manifest.conditional_capital_policies
+                or release_manifest.conditional_reinvestment_policies
+            )
+        )
         if (
             value.quality.status is QualityStatus.PROVISIONAL
             and value.provenance.conditional_revision_ref is None
+            and not released_conditional_path
         ):
             context = value.valuation_context
             if context.data_release_manifest_digest is None:
@@ -3093,10 +3122,17 @@ class FundamentalApplication:
                 policy_id=value.policy_id,
                 deadline_at=deadline_at,
             )
-            if not _is_exact_provisional_preparation(value, preparation):
+            exact_preparation = _is_exact_service_preparation(value, preparation)
+            provisional_bridge = _is_exact_provisional_preparation(value, preparation)
+            service_owned_scenario = (
+                value.uncertainty.mode != "none" and is_service_owned_monte_carlo(value)
+            )
+            if not exact_preparation or not (
+                provisional_bridge or service_owned_scenario
+            ):
                 raise ServiceError(
                     "PROVISIONAL_CALCULATION_NOT_PREPARED",
-                    "provisional arithmetic requires the exact source-complete Service preparation",
+                    "provisional arithmetic requires an exact Service preparation and supported bridge readiness or Service-owned scenarios",
                     status_code=422,
                     retryable=False,
                 )
