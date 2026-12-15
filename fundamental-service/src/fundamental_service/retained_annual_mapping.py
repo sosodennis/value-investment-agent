@@ -47,6 +47,9 @@ _TYPED_DIMENSION_QUALIFICATION_SHA256 = (
 _BRIDGE_READINESS_QUALIFICATION_SHA256 = (
     "b1980666218f1e58c25f541f95b7e3d98574c29df04d139ceb502da1f1581134"
 )
+_BRIDGE_SUCCESSOR_QUALIFICATION_SHA256 = (
+    "4d315a42c1ed0918e9036ff4ef943427dcb48a4b0d9736557f471b36969944ff"
+)
 _APPROVED = object()
 
 
@@ -80,6 +83,7 @@ class RetainedAnnualExecutionQualificationV1(BaseModel):
         "issue632-original31b-execution-v1",
         "issue662-original31b-execution-v1",
         "issue500-original31b-execution-v1",
+        "issue500-original31b-execution-v2",
     ]
     original_certificate_sha256: str
     executing_sources: dict[str, str]
@@ -345,10 +349,29 @@ def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
         != bridge_readiness.executing_closure_digest
     ):
         raise _unavailable()
+    successor_path = path.with_name("retained-annual-mapping-31b-execution-500-v2.json")
+    successor_raw = successor_path.read_bytes()
+    if (
+        hashlib.sha256(successor_raw).hexdigest()
+        != _BRIDGE_SUCCESSOR_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    successor = RetainedAnnualExecutionQualificationV1.model_validate_json(
+        successor_raw
+    )
+    if (
+        successor.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or successor.qualification_id != "issue500-original31b-execution-v2"
+        or not set(bridge_readiness.executing_sources)
+        <= set(successor.executing_sources)
+        or sha256_digest(successor.executing_sources)
+        != successor.executing_closure_digest
+    ):
+        raise _unavailable()
     policy = RetainedAnnualMappingPolicy(
         certificate,
         approval=_APPROVED,
-        executing_sources=bridge_readiness.executing_sources,
+        executing_sources=successor.executing_sources,
     )
     policy._require_current()
     return policy

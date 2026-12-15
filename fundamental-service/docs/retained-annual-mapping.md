@@ -15,3 +15,13 @@ loader replay the same 500 decisions, four saved publications and 20
 classifications. The [#500 qualification receipt](../../docs/acceptance/issue-500-evidence/retained-execution/summary.json)
 records exact sources, commands and limits. It grants no new publication or
 valuation authority.
+
+The source-plan and manual award-coverage producer changed `contracts.py`,
+`preparation_runner.py`, and `source_plan_contracts.py` after that qualification.
+The `issue500-original31b-execution-v2` successor preserves v1 and replays the
+same retained set against the updated 66-file source closure. Its candidate and
+deployed loader must reproduce all 500 decisions, four publications, and 20
+classifications before deployment may load the retained policy. The [successor
+receipt](../../docs/acceptance/issue-500-evidence/retained-execution-v2/summary.json)
+records the exact closure and replay identities. This qualification grants no
+new filing admission, publication, or valuation authority.

@@ -1256,3 +1256,38 @@ coverage statement and exact source-backed capital mappings are installed in
 the isolated Service; and the selected financial period is explicitly
 compatible with the valuation date. Then run the official preparation,
 candidate/canary, calculation, workspace flow and independent Decimal oracle.
+
+## Retained execution successor after source-plan producer changes — 2026-12-15
+
+Before the source-owned coverage work was replayed, the formal retained annual
+mapping loader refused its installed certificate. The earlier qualification
+did not include the current bytes of `contracts.py`, `preparation_runner.py`,
+and `source_plan_contracts.py`. Its retained-execution test run exited 1 with
+5 failed and 11 passed. That failure is preserved as the trigger for this
+successor.
+
+The source owner froze the 66-file execution closure at candidate commit
+`08bf59f5603cb2a8151f8aef116b821b156dad6e`, based on `origin/main`
+`baefe4c0e798f9fca654e9b1a7cf801c199550d0`. The closure digest is
+`6f6572c197127fd11b4fd010119220032fc95167b7a587fb997fdf4f743a991a`. It adds
+the current hashes for the three changed owner files while preserving the
+earlier issue 500 qualification resource unchanged. The versioned successor
+`issue500-original31b-execution-v2` has resource SHA-256
+`4d315a42c1ed0918e9036ff4ef943427dcb48a4b0d9736557f471b36969944ff`.
+
+The candidate and deployed loader each replayed the same 500 mapping decisions:
+490 approved and 10 abstained. The candidate output SHA-256
+`61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4` is
+byte-identical to the deployed-loader output. The historical replay reproduced
+the four Apple and Microsoft current and historical publications plus all 20
+submission-header classifications. Candidate and official results matched
+except for the replay identity field. These runs do not authorize a new filing,
+release, or valuation.
+
+Exact candidate and official commands, code identity, closure inputs and
+outputs, original failure, and SHA-256 manifests are retained in the
+[execution successor receipt](issue-500-evidence/retained-execution-v2/summary.json)
+and its compressed replay evidence. The focused owner suite exited 0 with 17
+passed. Ruff check and formatting, changed-file mypy, and `git diff --check`
+passed. This repairs the retained-loader gap; it does not change the blocked
+positive valuation finding below.
