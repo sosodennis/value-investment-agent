@@ -1530,8 +1530,14 @@ ran from `fundamental-service` against the task-owned PostgreSQL service on
 The test cleanup check found zero `issue361_recovery_*` databases and zero
 `issue532_runtime_*` roles. The [recovery receipt](issue-500-evidence/recovery-route-test-40ea6472.json)
 records the runtime and exit codes. The original full-suite failure remains
-preserved; the corrected exact head still needs its complete
-`fundamental-service-contract-gate` run.
+preserved separately from CI. At final implementation head
+`0597a5c99a2471e52de2398713d98954dd56c7c1`, the complete
+`fundamental-service-contract-gate` passed: 7,342 passed, 872 skipped, and six
+warnings. The typed caller boundary passed 19 tests with one warning, and mypy
+reported no issues in 19 changed Service source files. All 14 applicable
+Monorepo Contract Gates and Engineering runbooks passed. The conditional
+`fundamental-release-gate` was skipped. The [final-head CI receipt](issue-500-evidence/final-head-ci-0597a5c9.json)
+records the exact runs and commands.
 
 After the workspace control, I stopped the five #500 Compose projects and
 removed their containers and networks. I preserved 11 named volumes and removed
@@ -1539,10 +1545,10 @@ the temporary env and overlay files. The [cleanup receipt](issue-500-evidence/co
 records the exact commands and remaining resource counts. The cleanup commands
 did not request volume removal.
 
-The v3 retained-execution qualification now has a committed exact-head receipt.
-Owner tests pass 17 tests. Service Ruff, formatting, seven changed-file mypy,
-and both architecture guards pass. The full Service suite and final-head CI
-results are recorded below before delivery. A valuation-eligible positive
-remains unproved. PR #671 stays draft with `Refs #500`; the related source and
-reviewer blockers remain open until their owning evidence and the positive
-workspace case are complete.
+The v3 retained-execution qualification has a committed exact-head receipt.
+Owner tests passed 17 tests. A valuation-eligible positive remains unproved.
+The deployed trust roots lack an authorized human reviewer identity, so BRID
+coverage cannot yet be signed and released. PR #671 stays draft with `Refs #500`.
+Issues #500, #669, #672, #673 and #674 remain open until their owner evidence is
+complete and a real source-complete workspace positive passes its Decimal
+oracle.

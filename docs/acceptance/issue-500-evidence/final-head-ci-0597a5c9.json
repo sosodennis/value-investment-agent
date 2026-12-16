@@ -1,0 +1,48 @@
+{
+  "schema": "issue500-final-head-ci-receipt-v1",
+  "issue": 500,
+  "pull_request": 671,
+  "head_sha": "0597a5c99a2471e52de2398713d98954dd56c7c1",
+  "base_sha": "baefe4c0e798f9fca654e9b1a7cf801c199550d0",
+  "workflows": [
+    {
+      "name": "Monorepo Contract Gates",
+      "run_id": 49675868166,
+      "url": "https://github.com/sosodennis/value-investment-agent/actions/runs/49675868166",
+      "status": "completed",
+      "conclusion": "success",
+      "applicable_checks": 14,
+      "conditional_skipped": ["fundamental-release-gate"]
+    },
+    {
+      "name": "Engineering runbooks",
+      "run_id": 49675868489,
+      "url": "https://github.com/sosodennis/value-investment-agent/actions/runs/49675868489",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "fundamental_service": {
+    "command": "uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests -ra",
+    "exit_code": 0,
+    "result": "7342 passed, 872 skipped, 6 warnings in 1573.19s (0:26:13)"
+  },
+  "typed_caller_boundary": {
+    "command": "uv run --frozen --extra dev --project fundamental-service pytest scripts/tests/test_fundamental_preparation_boundary.py -q scripts/tests/test_health_client_boundary.py scripts/tests/test_segment_client_boundary.py scripts/tests/test_cash_client_boundary.py scripts/tests/test_check_isolated_storage.py",
+    "exit_code": 0,
+    "result": "19 passed, 1 warning in 6.05s"
+  },
+  "lint_and_types": {
+    "ruff_command": "uvx --from ruff==0.14.10 ruff check fundamental-service",
+    "ruff_exit_code": 0,
+    "format_exit_code": 0,
+    "mypy_command": "uv run --frozen --project fundamental-service --with mypy==1.19.1 mypy --no-incremental --follow-imports=silent --ignore-missing-imports <19 changed source files>",
+    "mypy_exit_code": 0,
+    "mypy_result": "Success: no issues found in 19 source files"
+  },
+  "warnings": [
+    "PydanticDeprecatedSince214: MISSING sentinel import",
+    "GitHub Actions Node.js 20 deprecation notices"
+  ],
+  "scope": "This is a final-head CI receipt. It does not establish a valuation-eligible positive or authorize closing issue 500."
+}
