@@ -1406,7 +1406,6 @@ def test_explicit_historical_plan_source_uses_issuer_metadata_and_cutoff():
     "changes",
     [
         {"accepted_at": "2025-03-02T00:00:00Z"},
-        {"filing_date": "2025-03-02"},
         {"accepted_at": None},
         {"primary_document": "../different-issuer.htm"},
         {"form": "UNSUPPORTED"},
@@ -1420,6 +1419,17 @@ def test_explicit_plan_source_refuses_invalid_or_future_metadata(changes):
             accessions=("0001437749-10-000622",),
         )
     assert error.value.code == "EQUITY_COVERAGE_SOURCE_SCOPE_INVALID"
+
+
+def test_explicit_plan_source_uses_acceptance_cutoff_not_later_filing_date():
+    selected = SecAcquisitionUseCase._select_explicit_supplemental_filings(
+        _explicit_disclosure_metadata(
+            filing_date="2025-03-02", accepted_at="2025-03-01T00:00:00Z"
+        ),
+        datetime(2025, 3, 1, tzinfo=UTC),
+        accessions=("0001437749-10-000622",),
+    )
+    assert selected[0].accepted_at == datetime(2025, 3, 1, tzinfo=UTC)
 
 
 def test_explicit_plan_source_refuses_unavailable_or_conflicting_records():

@@ -213,6 +213,8 @@ def test_original_text_locator_excludes_inline_xbrl_hidden_content():
         b'<html><body><p style="display:none">No equity awards remain outstanding</p></body></html>',
         b"<html><body><p hidden>No stock options remain outstanding</p></body></html>",
         b"<html><body><ix:hidden>No restricted stock units remain</ix:hidden></body></html>",
+        b'<html><head><style>.hidden { display:none }</style></head><body><p class="hidden">No equity awards remain outstanding</p></body></html>',
+        b'<html><head><link rel="stylesheet" href="/styles.css"></head><body><p>No equity awards remain outstanding</p></body></html>',
     ],
 )
 def test_automatic_absence_refuses_hidden_award_scope(raw):
@@ -222,6 +224,44 @@ def test_automatic_absence_refuses_hidden_award_scope(raw):
         require_no_hidden_award_disclosures(raw)
 
     assert error.value.code == "DILUTION_COVERAGE_HIDDEN_DISCLOSURE_UNSUPPORTED"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "No equity awards remain outstanding, except 5,000 stock options remain outstanding.",
+        "No stock options were granted, but 5,000 stock options remain outstanding.",
+        "No restricted stock units were issued; 5,000 stock options remain outstanding.",
+        "No stock options except 5,000 remain outstanding.",
+        "No equity awards other than 5,000 remain outstanding.",
+    ],
+)
+def test_automatic_absence_refuses_positive_awards_after_unrelated_negation(text):
+    from fundamental_service.equity_coverage import (
+        _require_no_positive_award_occurrence,
+    )
+
+    with pytest.raises(DilutionError) as error:
+        _require_no_positive_award_occurrence((text,))
+
+    assert error.value.code == "DILUTION_COVERAGE_AUTO_AWARD_CONFLICT"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "No stock options remain outstanding.",
+        "No equity awards remain outstanding.",
+        "No additional stock options or restricted stock may be granted thereunder.",
+        "We have not issued, awarded, granted, or entered into any stock-based payment agreements since April 29, 1999, and no such expense was recognized in fiscal years 2024 and 2023.",
+    ],
+)
+def test_supported_negative_award_statements_preserve_their_own_scope(text):
+    from fundamental_service.equity_coverage import (
+        _require_no_positive_award_occurrence,
+    )
+
+    _require_no_positive_award_occurrence((text,))
 
 
 @pytest.mark.parametrize("change", ["coverage", "policy", "supplemental"])

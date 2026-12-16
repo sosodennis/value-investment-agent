@@ -102,6 +102,21 @@ def require_no_hidden_award_disclosures(raw: bytes) -> None:
         r"performance stock awards?|share-based compensation|stock-based payment agreements?)\b",
         re.IGNORECASE,
     )
+    if award_term.search(" ".join(document.itertext())) and any(
+        isinstance(node.tag, str)
+        and (
+            node.tag.rsplit("}", 1)[-1].rsplit(":", 1)[-1].lower() == "style"
+            or (
+                node.tag.rsplit("}", 1)[-1].rsplit(":", 1)[-1].lower() == "link"
+                and "stylesheet" in node.get("rel", "").casefold().split()
+            )
+        )
+        for node in document.iter()
+    ):
+        raise DilutionError(
+            "DILUTION_COVERAGE_HIDDEN_DISCLOSURE_UNSUPPORTED",
+            "automatic empty-award coverage cannot resolve stylesheet visibility",
+        )
     for node in document.iter():
         if not isinstance(node.tag, str):
             continue
@@ -615,9 +630,32 @@ def _plan_names(text: str) -> tuple[tuple[str, str], ...]:
 
 
 def _award_mention_is_explicitly_negative(text: str, match: re.Match[str]) -> bool:
-    prefix = text[max(0, match.start() - 80) : match.start()].casefold()
+    if re.search(
+        r"\b(?:but|except|however|unless|excluding|other than|save for)\b",
+        match.group(0),
+        re.IGNORECASE,
+    ):
+        return False
+    prefix = text[max(0, match.start() - 80) : match.start()]
+    clause = re.split(
+        r"[.;,:]|\b(?:but|except|however|although)\b", prefix, flags=re.I
+    )[-1]
     return (
-        re.search(r"\b(?:no|not|none|never|without)\b[^.;]{0,80}$", prefix) is not None
+        re.search(r"\b(?:no(?: additional)?|without)\s*$", clause, re.IGNORECASE)
+        is not None
+        or re.search(
+            r"\bWe have not issued,\s*awarded,\s*granted,\s*or entered into any\s*$",
+            prefix,
+            re.IGNORECASE,
+        )
+        is not None
+        or re.search(
+            r"\b(?:have|has|had)\s+not\s+(?:issued|awarded|granted|entered)"
+            r"(?:\s+(?:into|any))?\s*$",
+            clause,
+            re.IGNORECASE,
+        )
+        is not None
     )
 
 
@@ -625,7 +663,7 @@ def _require_no_positive_award_occurrence(texts: tuple[str, ...]) -> None:
     pattern = re.compile(
         r"\b(?:stock options?|equity awards?|restricted stock(?: units?)?|"
         r"performance stock awards?|share-based compensation|stock-based payment agreements?)\b"
-        r"[^.;]{0,90}\b(?:outstanding|unvested|granted|issued|awarded|recognized)\b",
+        r"[^.;]{0,90}?\b(?:outstanding|unvested|granted|issued|awarded|recognized)\b",
         re.IGNORECASE,
     )
     for text in texts:
@@ -1078,6 +1116,8 @@ def produce_automatic_empty_award_coverage(
         try:
             require_no_hidden_award_disclosures(raw)
             source_texts[record.content_hash] = visible_disclosure_text(raw)
+        except DilutionError:
+            raise
         except (etree.ParserError, ValueError, TypeError, UnicodeError) as error:
             raise DilutionError(
                 "DILUTION_COVERAGE_SOURCE_INVALID",
@@ -1354,13 +1394,7 @@ def _verify_automatic_submission_scope(
         for source in history_sources
     }
     references = submissions.filings.files
-    expected_names = tuple(
-        sorted(
-            reference.name
-            for reference in references or ()
-            if reference.filingFrom <= snapshot.valuation_timestamp.date()
-        )
-    )
+    expected_names = tuple(sorted(reference.name for reference in references or ()))
     if tuple(sorted(history_by_name)) != expected_names:
         raise DilutionError(
             "DILUTION_COVERAGE_HISTORY_SHARDS_INCOMPLETE",
@@ -1528,6 +1562,8 @@ def _verify_automatic_empty_award_coverage(
         try:
             require_no_hidden_award_disclosures(raw)
             texts[source.source.content_hash] = visible_disclosure_text(raw)
+        except DilutionError:
+            raise
         except (etree.ParserError, ValueError, TypeError, UnicodeError) as error:
             raise DilutionError(
                 "DILUTION_COVERAGE_SOURCE_INVALID",

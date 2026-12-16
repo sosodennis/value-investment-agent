@@ -2391,7 +2391,7 @@ class SecAcquisitionUseCase:
             ],
             isXBRL=[value for rows in row_sets for value in rows.isXBRL],
         )
-        cutoff_date = valuation_timestamp.date() - timedelta(
+        cutoff_date = valuation_timestamp.astimezone(UTC).date() - timedelta(
             days=_AWARD_PROXY_LOOKBACK_DAYS
         )
         eligible: list[_SelectedFiling] = []
@@ -2403,10 +2403,7 @@ class SecAcquisitionUseCase:
                 continue
             try:
                 filing_date = date.fromisoformat(recent.filingDate[index])
-                if (
-                    filing_date < cutoff_date
-                    or filing_date > valuation_timestamp.date()
-                ):
+                if filing_date < cutoff_date:
                     continue
                 accession = recent.accessionNumber[index]
                 accepted_raw = recent.acceptanceDateTime[index]
@@ -2575,7 +2572,6 @@ class SecAcquisitionUseCase:
         filed_on_or_after: date | None = None,
     ) -> tuple[_SelectedFiling, ...]:
         selected: dict[str, _SelectedFiling] = {}
-        cutoff_date = valuation_timestamp.date()
         for rows in source_rows:
             require_aligned = getattr(rows, "require_aligned_columns", None)
             if require_aligned is not None:
@@ -2630,13 +2626,8 @@ class SecAcquisitionUseCase:
                         status_code=502,
                         retryable=False,
                     )
-                if (
-                    filing_date > cutoff_date
-                    or accepted_at > valuation_timestamp
-                    or (
-                        filed_on_or_after is not None
-                        and filing_date < filed_on_or_after
-                    )
+                if accepted_at > valuation_timestamp or (
+                    filed_on_or_after is not None and filing_date < filed_on_or_after
                 ):
                     continue
                 candidate = _SelectedFiling(
@@ -2708,7 +2699,6 @@ class SecAcquisitionUseCase:
                         }
                         or accepted.tzinfo is None
                         or accepted > valuation_timestamp
-                        or filed > valuation_timestamp.date()
                         or not re.fullmatch(r"[A-Za-z0-9_.-]{1,200}", document)
                         or document in {".", ".."}
                     ):
@@ -2916,7 +2906,7 @@ class SecAcquisitionUseCase:
         deadline_at: datetime,
         include_full_history: bool = False,
     ) -> tuple[tuple[CapturedSource, ...], tuple[SecRecentFilingsV1, ...]]:
-        cutoff = request.valuation_timestamp.date() - timedelta(
+        cutoff = request.valuation_timestamp.astimezone(UTC).date() - timedelta(
             days=_AWARD_PROXY_LOOKBACK_DAYS
         )
         try:
@@ -2963,8 +2953,7 @@ class SecAcquisitionUseCase:
             (
                 item
                 for item in references
-                if item.filingFrom <= request.valuation_timestamp.date()
-                and (include_full_history or item.filingTo >= cutoff)
+                if include_full_history or item.filingTo >= cutoff
             ),
             key=lambda item: (item.filingFrom, item.filingTo, item.name),
         )

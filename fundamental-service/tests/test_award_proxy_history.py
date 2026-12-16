@@ -311,3 +311,65 @@ def test_automatic_coverage_refuses_when_historical_plan_index_is_missing(tmp_pa
 
     assert error.value.code == "EQUITY_AWARD_PROXY_HISTORY_INCOMPLETE"
     assert calls == []
+
+
+def test_award_source_cutoff_uses_acceptance_instant_for_equivalent_timezones():
+    source_rows = SimpleNamespace(
+        **rows(day="2025-01-02", form="8-K", document="event.htm")
+    )
+    source_rows.acceptanceDateTime = ["2025-01-02T05:15:00Z"]
+    cutoff = datetime.fromisoformat("2025-01-01T17:30:00-12:00")
+
+    selected = SecAcquisitionUseCase._select_scoped_award_filings(
+        (source_rows,), valuation_timestamp=cutoff, forms=frozenset({"8-K"})
+    )
+    equivalent = SecAcquisitionUseCase._select_scoped_award_filings(
+        (source_rows,),
+        valuation_timestamp=cutoff.astimezone(UTC),
+        forms=frozenset({"8-K"}),
+    )
+
+    assert len(selected) == 1
+    assert selected == equivalent
+
+
+def test_proxy_selection_uses_acceptance_not_future_filing_date():
+    source_rows = rows(day="2025-01-06")
+    source_rows["acceptanceDateTime"] = ["2025-01-04T02:00:00Z"]
+    submissions = SecSubmissionsV1.model_validate(
+        {"cik": CIK, "filings": {"recent": source_rows}}
+    )
+    cutoff = datetime.fromisoformat("2025-01-03T17:30:00-12:00")
+
+    selected, issues = SecAcquisitionUseCase._select_award_proxy_filings(
+        submissions, cutoff
+    )
+
+    assert not issues
+    assert len(selected) == 1
+    assert selected[0].accepted_at < cutoff
+
+
+@pytest.mark.parametrize("include_full_history", [False, True])
+def test_history_does_not_omit_shard_with_later_filing_date(
+    tmp_path, include_full_history
+):
+    def mutate(data, history):
+        data["filings"]["files"][0].update(
+            filingFrom="2026-11-16", filingTo="2026-11-16"
+        )
+        history["filingDate"] = ["2026-11-16"]
+        history["acceptanceDateTime"] = ["2026-11-13T01:00:00Z"]
+
+    use_case, request, submissions, calls = setup_case(tmp_path, mutate=mutate)
+
+    sources, history_rows = use_case._capture_award_proxy_history(
+        request,
+        submissions,
+        annual_accession=ANNUAL,
+        deadline_at=datetime.now(UTC) + timedelta(minutes=1),
+        include_full_history=include_full_history,
+    )
+
+    assert len(sources) == len(history_rows) == 1
+    assert len(calls) == 1 and calls[0].endswith(FILENAME)

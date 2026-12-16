@@ -1,0 +1,205 @@
+"""Synthetic owner-boundary controls, never product acceptance evidence."""
+
+from datetime import UTC, datetime
+from hashlib import sha256
+from types import SimpleNamespace
+
+import pytest
+
+from fundamental_service.contracts import SourceRole
+from fundamental_service.equity_coverage import (
+    produce_automatic_empty_award_coverage,
+    verify_empty_award_coverage,
+)
+from fundamental_service.equity_dilution import DilutionError
+from fundamental_service.replay import ArtifactStore
+from fundamental_service.serialization import canonical_bytes
+from fundamental_service.snapshots import FilesystemContentStore
+from test_history_composition import _changed, _original
+from test_valuation_preparation import _fact
+
+
+def _automatic_fixture(tmp_path, *, annual_suffix="", proxy_suffix=""):
+    snapshot = _original(2025)
+    content = FilesystemContentStore(tmp_path / "content")
+    artifacts = ArtifactStore(tmp_path / "artifacts")
+    annual_text = (
+        "Not applicable, as we do not have any compensation plans under which "
+        "our equity securities are authorized for issuance. "
+        "We have not issued, awarded, granted, or entered into any stock-based "
+        "payment agreements since April 29, 1999, and no such expense was "
+        "recognized in fiscal years 2025 and 2024. "
+        "No equity awards remain outstanding. " + annual_suffix
+    )
+    proxy_text = (
+        "As of December 31, 2025. "
+        "The 1999 Stock Incentive Plan expired by its own terms. "
+        "No stock options remain outstanding and no additional stock options "
+        "or restricted stock may be granted thereunder. " + proxy_suffix
+    )
+    plan_text = (
+        "1999 Stock Incentive Plan. The plan has terminated by its terms. "
+        "No shares of Common Stock are reserved for future issuance under the plan."
+    )
+    rows = (
+        (
+            snapshot.sec_integrity_evidence.accession_number,
+            "10-K",
+            "2026-02-01",
+            annual_text,
+        ),
+        ("0000000001-26-000002", "DEF 14A", "2026-02-15", proxy_text),
+        ("0000000001-10-000001", "S-8 POS", "2010-03-10", plan_text),
+    )
+    records = []
+    for accession, form, day, text in rows:
+        raw = ("<html><body>" + text + "</body></html>").encode()
+        digest = content.put(raw, media_type="text/html")
+        available = datetime.fromisoformat(day).replace(tzinfo=UTC)
+        record = snapshot.source_records[0].model_copy(
+            update={
+                "source_id": "sec-filing"
+                if form == "10-K"
+                else "sec-equity-award-coverage-v3",
+                "uri": f"https://www.sec.gov/Archives/edgar/data/1/{accession.replace('-', '')}/original.htm",
+                "accession_number": accession,
+                "form": form,
+                "media_type": "text/html",
+                "content_hash": digest,
+                "filed_at": available,
+                "available_at": available,
+            }
+        )
+        records.append(record)
+    submissions = {
+        "cik": "0000000001",
+        "filings": {
+            "files": [],
+            "recent": {
+                "accessionNumber": [row[0] for row in rows],
+                "form": [row[1] for row in rows],
+                "filingDate": [row[2] for row in rows],
+                "acceptanceDateTime": [row[2] + "T00:00:00Z" for row in rows],
+                "primaryDocument": ["original.htm"] * 3,
+                "isXBRL": [1, 0, 0],
+            },
+        },
+    }
+    submission_hash = content.put(
+        canonical_bytes(submissions), media_type="application/json"
+    )
+    records.append(
+        records[0].model_copy(
+            update={
+                "source_id": "sec-submissions",
+                "role": SourceRole.ACQUISITION,
+                "uri": "https://data.sec.gov/submissions/CIK0000000001.json",
+                "content_hash": submission_hash,
+                "media_type": "application/json",
+            }
+        )
+    )
+    integrity = snapshot.sec_integrity_evidence.model_copy(
+        update={
+            "raw_content_hash": records[0].content_hash,
+            "normalized_content_hash": records[0].content_hash,
+            "parser_input_hash": records[0].content_hash,
+            "archive_member_hash": records[0].content_hash,
+        }
+    )
+    snapshot = _changed(
+        snapshot, source_records=tuple(records), sec_integrity_evidence=integrity
+    )
+    fact = _fact("common_shares_outstanding", 2025, "100", instant=True)
+    fact = fact.model_copy(
+        update={
+            "security_id": snapshot.identity.security_id,
+            "source": fact.source.model_copy(
+                update={
+                    "content_hash": records[0].content_hash,
+                    "accession_number": records[0].accession_number,
+                }
+            ),
+        }
+    )
+    return SimpleNamespace(
+        snapshot=snapshot, facts=(fact,), content=content, artifacts=artifacts
+    )
+
+
+def _produce(fixture):
+    return produce_automatic_empty_award_coverage(
+        fixture.snapshot,
+        facts=fixture.facts,
+        artifacts=fixture.artifacts,
+        content=fixture.content,
+    )
+
+
+def test_automatic_producer_and_release_verifier_reproduce_same_source_rules(tmp_path):
+    fixture = _automatic_fixture(tmp_path)
+    ref, inventory, coverage = _produce(fixture)
+    assert inventory.instruments == ()
+    assert (
+        sha256(fixture.artifacts.read(ref.artifact_id)).hexdigest() == ref.content_hash
+    )
+    verify_empty_award_coverage(
+        coverage,
+        inventory=inventory,
+        snapshot=fixture.snapshot,
+        artifacts=fixture.artifacts,
+        trust_roots=None,
+        released_facts=fixture.facts,
+    )
+    assert _produce(fixture) == (ref, inventory, coverage)
+
+
+@pytest.mark.parametrize(
+    "suffix,code",
+    [
+        (
+            '<style>.hidden{display:none}</style><p class="hidden">No equity awards remain outstanding.</p>',
+            "DILUTION_COVERAGE_HIDDEN_DISCLOSURE_UNSUPPORTED",
+        ),
+        (
+            "No stock options except 5,000 remain outstanding.",
+            "DILUTION_COVERAGE_AUTO_AWARD_CONFLICT",
+        ),
+    ],
+)
+def test_producer_refuses_hidden_or_excepted_awards(tmp_path, suffix, code):
+    fixture = _automatic_fixture(tmp_path, proxy_suffix=suffix)
+    with pytest.raises(DilutionError) as error:
+        _produce(fixture)
+    assert error.value.code == code
+
+
+@pytest.mark.parametrize("change", ["plan", "submissions", "cutoff"])
+def test_release_verifier_refuses_incomplete_or_shifted_automatic_scope(
+    tmp_path, change
+):
+    fixture = _automatic_fixture(tmp_path)
+    _, inventory, coverage = _produce(fixture)
+    if change == "plan":
+        coverage = coverage.model_copy(
+            update={"source_scope": coverage.source_scope[1:]}
+        )
+        expected = "DILUTION_COVERAGE_SOURCE_SCOPE_MISMATCH"
+    elif change == "submissions":
+        coverage = coverage.model_copy(update={"submission_scope_sources": ()})
+        expected = "DILUTION_COVERAGE_SUBMISSIONS_SCOPE_MISMATCH"
+    else:
+        coverage = coverage.model_copy(
+            update={"valuation_timestamp": datetime(2026, 3, 2, tzinfo=UTC)}
+        )
+        expected = "DILUTION_COVERAGE_SCOPE_MISMATCH"
+    with pytest.raises(DilutionError) as error:
+        verify_empty_award_coverage(
+            coverage,
+            inventory=inventory,
+            snapshot=fixture.snapshot,
+            artifacts=fixture.artifacts,
+            trust_roots=None,
+            released_facts=fixture.facts,
+        )
+    assert error.value.code == expected
