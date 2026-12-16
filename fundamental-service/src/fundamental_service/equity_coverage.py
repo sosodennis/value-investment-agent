@@ -220,6 +220,7 @@ class AwardSubmissionScopeSourceV1(StrictModel):
 
 class AutomaticAwardCoverageEvidenceV1(StrictModel):
     rule_id: Literal[
+        "issuer-wide-no-equity-compensation-arrangements-v1",
         "issuer-wide-no-current-equity-plan-v1",
         "no-stock-based-agreements-v1",
         "no-current-stock-compensation-expense-v1",
@@ -267,16 +268,16 @@ class AutomaticEmptyAwardCoverageV1(StrictModel):
     valuation_timestamp: AwareDatetime
     original_integrity_digests: tuple[str, ...] = Field(min_length=1, max_length=6)
     source_scope: tuple[AutomaticAwardCoverageSourceV1, ...] = Field(
-        min_length=3, max_length=32
+        min_length=2, max_length=32
     )
     submission_scope_sources: tuple[AwardSubmissionScopeSourceV1, ...] = Field(
         min_length=1, max_length=33
     )
     evidence: tuple[AutomaticAwardCoverageEvidenceV1, ...] = Field(
-        min_length=7, max_length=32
+        min_length=1, max_length=32
     )
     covered_plans: tuple[AutomaticallyCoveredAwardPlanV1, ...] = Field(
-        min_length=1, max_length=16
+        min_length=0, max_length=16
     )
     covered_award_classes: tuple[AutomaticAwardClass, ...] = (
         AUTOMATIC_EMPTY_AWARD_CLASSES
@@ -325,6 +326,18 @@ class AutomaticEmptyAwardCoverageV1(StrictModel):
         if self.covered_award_classes != AUTOMATIC_EMPTY_AWARD_CLASSES:
             raise ValueError(
                 "automatic coverage must use its exact modeled award scope"
+            )
+        direct = tuple(
+            item
+            for item in self.evidence
+            if item.rule_id == "issuer-wide-no-equity-compensation-arrangements-v1"
+        )
+        if direct:
+            if len(self.evidence) != 1 or self.covered_plans:
+                raise ValueError("direct absence cannot mix plan-closure evidence")
+        elif len(self.evidence) < 7 or not self.covered_plans:
+            raise ValueError(
+                "plan-closure coverage requires its complete rule set and plans"
             )
         plan_ids = tuple(item.plan_id for item in self.covered_plans)
         if plan_ids != tuple(sorted(set(plan_ids))):
@@ -675,6 +688,79 @@ def _require_no_positive_award_occurrence(texts: tuple[str, ...]) -> None:
                 )
 
 
+def _require_no_conflicting_award_scope(
+    *,
+    inventory: EquityAwardInventoryV1,
+    annual: AutomaticAwardCoverageSourceV1,
+    source_scope: tuple[AutomaticAwardCoverageSourceV1, ...],
+    texts: dict[str, str],
+    facts: tuple[CanonicalFactV1, ...],
+) -> None:
+    for fact in facts:
+        if (
+            fact.issuer_id == inventory.issuer_id
+            and fact.security_id in {None, inventory.security_id}
+            and fact.instant == inventory.period_end
+            and fact.normalized_field
+            in {
+                "equity_award_quantity",
+                "equity_award_unrecognized_compensation",
+                "equity_award_exercise_price",
+            }
+            and (
+                not isinstance(fact.value, Decimal)
+                or not fact.value.is_finite()
+                or fact.value != 0
+            )
+        ):
+            raise DilutionError(
+                "DILUTION_COVERAGE_AUTO_AWARD_CONFLICT",
+                "retained canonical facts include nonzero award evidence at the inventory instant",
+            )
+        if (
+            fact.issuer_id == inventory.issuer_id
+            and fact.source.content_hash == annual.source.content_hash
+            and fact.normalized_field == "stock_based_compensation"
+            and fact.period_end == inventory.period_end
+            and (
+                not isinstance(fact.value, Decimal)
+                or not fact.value.is_finite()
+                or fact.value > 0
+            )
+        ):
+            raise DilutionError(
+                "DILUTION_COVERAGE_AUTO_AWARD_CONFLICT",
+                "retained canonical facts include positive stock-based compensation for the inventory year",
+            )
+
+    for source in source_scope:
+        if (
+            source.form
+            not in {"8-K", "8-K/A", "10-Q", "10-Q/A", "10-K/A", "DEFA14A", "DEF 14A/A"}
+            or source.available_at <= annual.available_at
+        ):
+            continue
+        text = texts[source.source.content_hash]
+        if re.search(
+            r"\b(stock options?|equity awards?|restricted stock(?: units?)?|"
+            r"performance stock awards?|share-based compensation|stock-based payment agreements?)\b",
+            text,
+            re.IGNORECASE,
+        ) and not re.search(
+            r"\b(?:no stock options remain outstanding|no such expense was recognized|"
+            r"no stock-based payment agreements|no additional stock options or restricted stock may be granted)\b",
+            text,
+            re.IGNORECASE,
+        ):
+            raise DilutionError(
+                "DILUTION_COVERAGE_AUTO_SUBSEQUENT_AWARD_UNRESOLVED",
+                "a post-period filing mentions equity compensation without a supported absence statement",
+            )
+
+    texts_to_check = tuple(texts.values())
+    _require_no_positive_award_occurrence(texts_to_check)
+
+
 def _automatic_coverage_assertions(
     *,
     inventory: EquityAwardInventoryV1,
@@ -701,6 +787,81 @@ def _automatic_coverage_assertions(
         )
     annual = period_sources[0]
     annual_text = texts[annual.source.content_hash]
+    direct_absence = re.search(
+        r"(?:^|(?<=[.!?])\s+)(The Company does not have any equity compensation plans or arrangements)\.",
+        annual_text,
+        re.IGNORECASE,
+    )
+    if direct_absence is not None:
+        section_start = annual_text.lower().rfind("item 12", 0, direct_absence.start(1))
+        section_end = annual_text.lower().find("item 13", direct_absence.end(1))
+        if section_start < 0 or section_end < 0 or section_end - section_start > 40000:
+            raise DilutionError(
+                "DILUTION_COVERAGE_AUTO_SCOPE_UNRESOLVED",
+                "direct no-arrangements disclosure requires the annual Item 12 section",
+            )
+        if any(source.form in {"S-8", "S-8/A", "S-8 POS"} for source in source_scope):
+            raise DilutionError(
+                "DILUTION_COVERAGE_PLAN_CLOSURE_UNRESOLVED",
+                "direct no-arrangements coverage cannot resolve retained registered-plan evidence",
+            )
+        if not any(source.form == "DEF 14A" for source in source_scope):
+            raise DilutionError(
+                "DILUTION_COVERAGE_PROXY_UNAVAILABLE",
+                "direct coverage requires the current retained definitive proxy",
+            )
+        for digest, text in texts.items():
+            if digest == annual.source.content_hash:
+                text = text[: direct_absence.start(1)] + text[direct_absence.end() :]
+            for sentence in re.split(r"(?<=[.!?])\s+", text):
+                if not re.search(
+                    r"\b(?:stock options?|stock awards?|option awards?|equity awards?|"
+                    r"equity compensation|equity incentive|stock incentive|"
+                    r"stock-based compensation|(?:stock|share) purchase plans?|"
+                    r"restricted stock(?: units?)?|performance stock awards?|"
+                    r"RSUs?|PSUs?|PSAs?|"
+                    r"share-based compensation|stock-based payment agreements?)\b",
+                    sentence,
+                    re.IGNORECASE,
+                ):
+                    continue
+                if re.fullmatch(
+                    r"The Company does not provide stock awards, option awards, "
+                    r"other long-term incentive plan awards or defined benefit pension "
+                    r"or non-qualified deferred compensation to its (?:executive officers|directors)\.",
+                    sentence.strip(),
+                    re.IGNORECASE,
+                ):
+                    continue
+                raise DilutionError(
+                    "DILUTION_COVERAGE_AUTO_AWARD_CONFLICT",
+                    "direct no-arrangements coverage found unresolved award disclosure",
+                )
+        _require_no_conflicting_award_scope(
+            inventory=inventory,
+            annual=annual,
+            source_scope=source_scope,
+            texts=texts,
+            facts=facts,
+        )
+        start, end = direct_absence.span(1)
+        return (
+            AutomaticAwardCoverageEvidenceV1(
+                rule_id="issuer-wide-no-equity-compensation-arrangements-v1",
+                disclosures=(
+                    CoverageDisclosureV1(
+                        source=annual.source,
+                        section="equity_compensation",
+                        start=start,
+                        end=end,
+                        passage_sha256=sha256(
+                            annual_text[start:end].encode()
+                        ).hexdigest(),
+                        original_location="Annual report, Item 12, issuer-wide equity compensation arrangements",
+                    ),
+                ),
+            ),
+        ), ()
     item12 = _coverage_disclosure(
         source=annual.source,
         text=annual_text,
@@ -939,69 +1100,13 @@ def _automatic_coverage_assertions(
             "the current proxy does not identify the registered plan",
         )
 
-    for fact in facts:
-        if (
-            fact.issuer_id == inventory.issuer_id
-            and fact.security_id in {None, inventory.security_id}
-            and fact.instant == inventory.period_end
-            and fact.normalized_field
-            in {
-                "equity_award_quantity",
-                "equity_award_unrecognized_compensation",
-                "equity_award_exercise_price",
-            }
-            and (
-                not isinstance(fact.value, Decimal)
-                or not fact.value.is_finite()
-                or fact.value != 0
-            )
-        ):
-            raise DilutionError(
-                "DILUTION_COVERAGE_AUTO_AWARD_CONFLICT",
-                "retained canonical facts include nonzero award evidence at the inventory instant",
-            )
-        if (
-            fact.issuer_id == inventory.issuer_id
-            and fact.source.content_hash == annual.source.content_hash
-            and fact.normalized_field == "stock_based_compensation"
-            and fact.period_end == inventory.period_end
-            and (
-                not isinstance(fact.value, Decimal)
-                or not fact.value.is_finite()
-                or fact.value > 0
-            )
-        ):
-            raise DilutionError(
-                "DILUTION_COVERAGE_AUTO_AWARD_CONFLICT",
-                "retained canonical facts include positive stock-based compensation for the inventory year",
-            )
-
-    for source in source_scope:
-        if (
-            source.form
-            not in {"8-K", "8-K/A", "10-Q", "10-Q/A", "10-K/A", "DEFA14A", "DEF 14A/A"}
-            or source.available_at <= annual.available_at
-        ):
-            continue
-        text = texts[source.source.content_hash]
-        if re.search(
-            r"\b(stock options?|equity awards?|restricted stock(?: units?)?|"
-            r"performance stock awards?|share-based compensation|stock-based payment agreements?)\b",
-            text,
-            re.IGNORECASE,
-        ) and not re.search(
-            r"\b(?:no stock options remain outstanding|no such expense was recognized|"
-            r"no stock-based payment agreements|no additional stock options or restricted stock may be granted)\b",
-            text,
-            re.IGNORECASE,
-        ):
-            raise DilutionError(
-                "DILUTION_COVERAGE_AUTO_SUBSEQUENT_AWARD_UNRESOLVED",
-                "a post-period filing mentions equity compensation without a supported absence statement",
-            )
-
-    texts_to_check = tuple(texts.values())
-    _require_no_positive_award_occurrence(texts_to_check)
+    _require_no_conflicting_award_scope(
+        inventory=inventory,
+        annual=annual,
+        source_scope=source_scope,
+        texts=texts,
+        facts=facts,
+    )
     evidence = (
         AutomaticAwardCoverageEvidenceV1(
             rule_id="issuer-wide-no-current-equity-plan-v1",
