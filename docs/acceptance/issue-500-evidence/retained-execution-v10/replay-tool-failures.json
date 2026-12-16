@@ -14,6 +14,22 @@
         "root_cause": "The replay used the legacy worktree-local input path after successfully reading the retained batch inputs through the locator."
       },
       "disposition": "The first attempt is retained. The replay now resolves the fixture report through the same hash-verified locator as the other external inputs; candidate qualification output was not accepted from this failed attempt."
+    },
+    {
+      "attempt_id": "candidate-historical-replay-baseline-binding-v10-1",
+      "candidate_tool_commit": "b94e05e2eeafac1b81ab354e1d70d3d23dcb3f9f",
+      "command": "uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v10/tools/replay-scripts/candidate-historical.py",
+      "exit_code": 1,
+      "failure": {
+        "type": "KeyError",
+        "missing_field": "historical_expected_inputs",
+        "root_cause": "The #621 frozen qualification input contains retained mapping batch identities only; it has no historical publication inventory. The replay incorrectly treated it as the historical baseline."
+      },
+      "preflight_code_identity": {
+        "path": "failed-attempts/candidate-code-identity-b94e05e2.json",
+        "sha256": "0ed63ba87a3a70e068a2ea4fe84d1443ecf94c8a5e7b093418be084b875c1ad9"
+      },
+      "disposition": "The first attempt is retained. The corrected replay binds each publication and expected result to the previously retained #500 v5 historical output, while #621 remains the mapping batch baseline."
     }
   ]
 }

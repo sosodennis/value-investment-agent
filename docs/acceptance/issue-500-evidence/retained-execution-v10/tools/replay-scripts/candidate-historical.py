@@ -39,8 +39,8 @@ from qualification_setup import (
     artifact_content_root,
     artifact_content,
     artifact_reader,
-    baseline_input_path,
     data_release_manifests_path,
+    input_path,
     output_dir,
     policy_inputs,
     read_json,
@@ -162,17 +162,30 @@ def replay(*, official: bool) -> dict[str, Any]:
         for line in manifests_path.read_text().splitlines()
         if (row := json.loads(line))
     }
-    expected_inputs = read_json(baseline_input_path())["historical_expected_inputs"]
+    expected_history = read_json(
+        input_path("issue500-v5", "candidate-historical-output.json")
+    )
+    if (
+        expected_history.get("status") != "PASS"
+        or len(expected_history.get("cases", [])) != 4
+    ):
+        raise AssertionError("retained #500 v5 historical baseline is incomplete")
+    expected_cases = {case["case"]: case for case in expected_history["cases"]}
+    if len(expected_cases) != 4:
+        raise AssertionError("retained #500 v5 historical baseline repeats a case")
+    expected_inputs = {
+        case: {"manifest_digest": value["manifest_digest"]}
+        for case, value in expected_cases.items()
+    }
     observed_inputs = {
-        case["case"]: {
-            "manifest_digest": case["manifest"],
-            "operator_sha256": case["operator_sha256"],
-        }
+        case["case"]: {"manifest_digest": case["manifest"]}
         for case in inventory["cases"]
     }
+    if len(inventory["cases"]) != 4 or len(observed_inputs) != 4:
+        raise AssertionError("retained #495 historical case set repeats or omits cases")
     if observed_inputs != expected_inputs:
         raise AssertionError(
-            "retained #495 publication and operator set differs from #621"
+            "retained #495 publication set differs from the #500 v5 baseline"
         )
 
     checked: list[dict[str, Any]] = []
@@ -196,6 +209,13 @@ def replay(*, official: bool) -> dict[str, Any]:
         if sha256_file(operator_path) != case["operator_sha256"]:
             raise AssertionError(f"retained operator input changed for {case['case']}")
         expected_result = read_json(operator_path)["response"]["statements"]
+        if (
+            sha256_digest(expected_result)
+            != expected_cases[case["case"]]["expected_result_sha256"]
+        ):
+            raise AssertionError(
+                f"retained operator result differs from #500 v5 for {case['case']}"
+            )
         manifest = manifests[case["manifest"]]
         reader = artifact_reader(recordmap, content_root=content_root)
 
