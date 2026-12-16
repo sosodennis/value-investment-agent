@@ -44,3 +44,41 @@ The repaired verifier and original bundle pass with 72 files, 500 mapping
 decisions, four publications, and 20 classifications. The selected Service
 owner suite passes 152 tests. The exact commands and final-head CI receipt are
 recorded in the #500 acceptance record and issue receipt.
+
+## Follow-up review of the fix
+
+- Reviewed commit: `174ebfcf`
+- Reviewer: Codex CLI `codex review --commit 174ebfcf`
+- Review runtime: model `gpt-6.1-sol`, provider `tokenrouter`, session `01a2813c-9008-7ff2-a173-41f0a98b6cf8`
+- Result: two P2 findings about bypasses in the first remediation
+
+Reviewer output:
+
+> [P2] Require the recorded module to be the invoked runner. If `probe.command`
+> is edited and the integrity manifest rebuilt, the verifier finds the runner
+> token anywhere in the command and checks the tokens after it, without
+> confirming it follows `python -m`. A command such as
+> `python -m unrelated_module fundamental_service.issuer_preparation_runner`
+> followed by the expected options could pass while invoking another module.
+>
+> [P2] Reject overridden or abbreviated command options. A rebuilt bundle
+> could append `--source-revision=<other>` after the expected value. The loose
+> option lookup used only the exact `--source-revision` token and returned its
+> first value, while `argparse` accepts equals form and uses the later value.
+
+The verifier now requires the exact Docker exec, container, Python module
+invocation prefix. It parses the runner options once, rejects unknown,
+abbreviated, equals-form, duplicate, missing, or valueless options, and binds
+the complete allowed option set and request identity to the runtime receipt.
+The committed
+[`verify_source_reprobe_negative_controls.py`](../tools/verify_source_reprobe_negative_controls.py)
+rebuilds each tampered bundle manifest and checks three cases:
+
+- A mismatched nested source revision fails with
+  `v10_probe_source_revision_and_request_binding`.
+- A substituted Python module fails with `v10_probe_runner_command`.
+- An equals-form source revision override fails with
+  `v10_probe_runner_options`.
+
+All three negative controls passed. The untampered verifier passes the
+74-file bundle, and the selected Service owner suite passes 152 tests.

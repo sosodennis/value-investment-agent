@@ -1,11 +1,11 @@
 {
   "candidate_commit": "e6fa46816ac924a2dc1276eb3c7da81b7e7589fe",
-  "created_at": "2026-12-16T23:42:04.180288Z",
+  "created_at": "2026-12-16T23:52:10.019368Z",
   "files": [
     {
       "path": "README.md",
-      "sha256": "13630bbd43230200e990862567591a31162b5af459e14a5bba803c45a185594c",
-      "size": 5291
+      "sha256": "b683a50dc32fdedec5bc1ed5dabf724adbe212676ec8ae1d17da2797bd2bd216",
+      "size": 5283
     },
     {
       "path": "candidate/historical-output.json",
@@ -309,8 +309,8 @@
     },
     {
       "path": "reviews/source-revision-binding-c196511a.md",
-      "sha256": "93d9d702dd0fca5c7ae535268c988ba4a5d3586b3df09596859e844074c35de0",
-      "size": 2297
+      "sha256": "b5386d7560e4dbd27da4bee25fbe25984cd5c486a40b21e13af90cac35c58d93",
+      "size": 4235
     },
     {
       "path": "runtime/source-reprobe-v10.json",
@@ -359,13 +359,18 @@
     },
     {
       "path": "tools/verify-qualification-bundle.py",
-      "sha256": "6b02850ecde0da301b5cd1267648de66e37bb7ee48eb11c4ac628e13f159bf98",
-      "size": 26317
+      "sha256": "b403e4910ef577057dfa35b39eaada2ab3f1245bb9551618fe9f97d67ef7cf3d",
+      "size": 27485
     },
     {
       "path": "tools/verify_market_source_availability.py",
       "sha256": "66defb6c3928f00f1f4f27046af67d10207506cfe7dd6fd8141296e9e4d97aa0",
       "size": 2549
+    },
+    {
+      "path": "tools/verify_source_reprobe_negative_controls.py",
+      "sha256": "ee5ca0d95e138f15ecb25366ef1c37b9a84ff3291efd5bc5d3d155f76a0454e0",
+      "size": 3447
     }
   ],
   "protocol": "issue500-retained-execution-integrity-manifest-v1",

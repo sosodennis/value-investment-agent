@@ -78,7 +78,7 @@ control changed the nested revision, rebuilt the bundle manifest, and confirmed
 that verification failed with
 `v10_probe_source_revision_and_request_binding`. The full review output, fix,
 and negative-control result are in
-[`reviews/source-revision-binding-c196511a.md`](reviews/source-revision-binding-c196511a.md).
+[`source-revision-binding-c196511a.md`](reviews/source-revision-binding-c196511a.md).
 
 Set `ISSUE500_QUALIFICATION_ROOT` to this checkout's v10 bundle and
 `ISSUE500_REPLAY_INPUT_LOCATOR` to a private locator that follows

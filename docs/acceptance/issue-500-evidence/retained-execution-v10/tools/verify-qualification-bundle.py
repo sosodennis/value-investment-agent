@@ -378,19 +378,53 @@ except ValueError:
     command_tokens = []
     errors.append("v10_probe_command_parse")
 runner_module = "fundamental_service.issuer_preparation_runner"
-try:
-    runner_position = command_tokens.index(runner_module)
-    runner_arguments = command_tokens[runner_position + 1 :]
-except ValueError:
-    runner_arguments = []
+expected_command_prefix = [
+    "docker",
+    "exec",
+    runtime_probe.get("container", {}).get("name"),
+    "python",
+    "-m",
+    runner_module,
+]
+if command_tokens[: len(expected_command_prefix)] != expected_command_prefix:
     errors.append("v10_probe_runner_command")
-
-
-def command_option(flag: str) -> str | None:
-    positions = [index for index, item in enumerate(runner_arguments) if item == flag]
-    if len(positions) != 1 or positions[0] + 1 >= len(runner_arguments):
-        return None
-    return runner_arguments[positions[0] + 1]
+runner_arguments = command_tokens[len(expected_command_prefix) :]
+value_options = {
+    "--cik",
+    "--valuation-timestamp",
+    "--source-revision",
+    "--source-plan-configuration",
+    "--configuration-digest",
+    "--original-count",
+    "--timeout-seconds",
+    "--ticker",
+    "--validation-profile-id",
+    "--actor",
+    "--organization",
+    "--machine-private-key",
+}
+flag_options = {"--current", "--prepare-only"}
+expected_options = value_options | flag_options
+parsed_runner_options: dict[str, str | bool] = {}
+option_index = 0
+while option_index < len(runner_arguments):
+    option = runner_arguments[option_index]
+    if option not in expected_options or option in parsed_runner_options:
+        errors.append("v10_probe_runner_options")
+        break
+    if option in flag_options:
+        parsed_runner_options[option] = True
+        option_index += 1
+        continue
+    if option_index + 1 >= len(runner_arguments) or runner_arguments[
+        option_index + 1
+    ].startswith("--"):
+        errors.append("v10_probe_runner_options")
+        break
+    parsed_runner_options[option] = runner_arguments[option_index + 1]
+    option_index += 2
+if set(parsed_runner_options) != expected_options:
+    errors.append("v10_probe_runner_options")
 
 
 probe_request = probe.get("request", {})
@@ -407,17 +441,18 @@ expected_probe_options = {
     "--validation-profile-id": probe_request.get("validation_profile"),
     "--actor": probe_request.get("actor"),
     "--organization": probe_request.get("organization"),
+    "--machine-private-key": "/tmp/issue500-automatic-mapping-machine-key.pem",
 }
 if (
     probe_source_revision != runtime_probe.get("commit")
     or probe.get("source_plan_configuration_sha256")
     != probe.get("source_plan_configuration_digest")
     or any(
-        not isinstance(expected, str) or command_option(flag) != expected
+        not isinstance(expected, str) or parsed_runner_options.get(flag) != expected
         for flag, expected in expected_probe_options.items()
     )
-    or "--current" not in runner_arguments
-    or "--prepare-only" not in runner_arguments
+    or parsed_runner_options.get("--current") is not True
+    or parsed_runner_options.get("--prepare-only") is not True
     or probe_request.get("current") is not True
     or probe_request.get("prepare_only") is not True
     or probe_request.get("original_count") != 2

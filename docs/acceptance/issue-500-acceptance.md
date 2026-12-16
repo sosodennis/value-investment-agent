@@ -2070,14 +2070,19 @@ the runtime receipt's outer commit but did not bind the nested probe
 review identity, and remediation are retained in
 [`source-revision-binding-c196511a.md`](issue-500-evidence/retained-execution-v10/reviews/source-revision-binding-c196511a.md).
 
-The verifier now parses the runner argv and binds its identity-bearing options,
-the nested source revision, and request fields to the recorded commit and
-frozen CVR request. It requires one occurrence of each checked command option.
-A negative control changed the nested revision, rebuilt the 72-file integrity
-manifest successfully, and confirmed that the copied bundle verifier exited 1
-with `v10_probe_source_revision_and_request_binding`.
+The first fix in commit `174ebfcf` parsed the runner argv and bound its
+identity-bearing options, nested source revision, and request fields to the
+recorded commit and frozen CVR request. A second independent review found that
+the module invocation shape and equals-form duplicate option were still
+bypassable. The verifier now requires the exact Docker exec and Python module
+prefix, parses the full allowed option set, and rejects missing, duplicate,
+abbreviated, equals-form, and unknown options. Both review rounds and the
+remediation are recorded in
+[`source-revision-binding-c196511a.md`](issue-500-evidence/retained-execution-v10/reviews/source-revision-binding-c196511a.md).
 
-After the fix, the normal v10 bundle verifier passed with 500 mapping
+The negative-control tool copies the bundle, applies each attack, rebuilds the
+integrity manifest, and confirms that all three cases fail with their expected
+verifier codes. The normal v10 verifier passes with 74 files, 500 mapping
 decisions, 490 approved, ten abstained, four publications, and 20
 classifications. The focused owner command
 `uv run --frozen --project fundamental-service python -m pytest -q fundamental-service/tests/test_equity_bridge.py fundamental-service/tests/test_provisional_preparation_gate.py fundamental-service/tests/test_valuation_execution.py fundamental-service/tests/test_automatic_release_model.py fundamental-service/tests/test_composite_source_preparation.py fundamental-service/tests/test_terminal_forward_review.py fundamental-service/tests/test_release_artifact_validity.py fundamental-service/tests/test_working_capital_preparation.py`
