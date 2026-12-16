@@ -1679,3 +1679,60 @@ official complete EV/equity/share/per-share artifact and no Decimal oracle
 against a real complete result. PR #671 remains draft with `Refs #500`; #500
 and blockers #669, #672, #673, and #674 remain open until their owning gates
 and the original product acceptance pass.
+
+
+## Automatic coverage review and v5 qualification, 2026-12-16
+
+Owner fix `de7fceaee1cdd5255209e7a1b05c64ad523f4337` preserves source scope
+through the automatic empty-award producer and release verifier. Independent
+review reproduced hidden stylesheet text, an unrelated negative clause hiding a
+positive award exception, and an absolute-cutoff filing omitted by local date
+filtering. The Service now refuses unresolved stylesheet visibility, recognizes
+only the supported negative clause, preserves exception conflicts and specific
+refusal codes, and selects availability by SEC acceptance instant. Both v2 proxy
+history and v3 complete-history acquisition retain potentially eligible shards.
+Synthetic producer/verifier controls cover accepted scope and hidden/excepted,
+omitted-plan, omitted-submission and changed-cutoff refusals. These controls do
+not establish a product positive.
+
+The focused source/award suite passed 192 tests before the final three verifier
+controls. Those three plus the producer controls separately passed all six
+cases. Service Ruff, source mypy, architecture guard and diff checks passed.
+The first regression bracket remains five failures and 31 passes. The first
+broader rerun retained one failure because the old test used filing date as the
+availability cutoff. Its replacement asserts eligible acceptance with a later
+filing date; future acceptance remains refused.
+
+The committed v4 resource remains unchanged. New v5 resource SHA-256 is
+`633db66a70484f2541cc17aa4a5b33fe86ad571738e167c36aacdf3391a287e1`;
+its 69-source closure is
+`f2e784cc604f7008c1833ac524401f7238049af332d7be66316e5c4a8fc41a6d`.
+Candidate and installed-loader mapping replays each passed 500 exact decisions
+(490 approved, 10 abstain), with identical output SHA-256
+`61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4`.
+Both historical replays passed four publications and 20 classifications. Their
+outputs differ only in the declared replay mode. The loader suite passed 20
+tests. Initial installation omitted v5 from the qualification Literal and failed
+five tests; the initial official replay refusals and corrected results remain
+separate. This qualification grants no new filing or valuation authority.
+
+Exact private replay commands use
+`ISSUE500_QUALIFICATION_ROOT=/Users/denniswong/.codex/issue-evidence/500-qualified/retained-v5`
+with `uv run --frozen --project fundamental-service --extra dev python` and the
+retained `candidate-replay.py` or `candidate-historical.py`, with `--official` for
+the installed loader. Each corrected command exited 0. The source freeze, input,
+output, scripts and logs are packaged in the [v5 manifest](issue-500-evidence/retained-execution-v5/integrity-manifest.json).
+
+The BRID 1999 S-8 was separately fetched from accession
+`0000892569-99-001617`, SHA-256
+`4bc7e8b38583087fc8aa2cb1f08783f5cd0fe572f747c0ec86e80d7f1e6c40ca`.
+Its ten-year option term does not establish issuer-wide RSU/PSA absence. The
+existing BRID refusal remains. New bounded GENC, MAYS, UG, TAYD, CVR and ULH
+screens retain every scope outcome. GENC has multiple common classes; TAYD and
+ULH disclose actual nonempty instruments; MAYS and UG have unresolved all-holder
+scope. The first attempted CVR CIK was Bandag and was excluded before financial
+adoption; corrected issuer `0000019871` comes from retained SEC ticker data.
+Corrected CVR annual and proxy evidence is under independent scope review and
+actual Service original validation. No screen is a canonical admission or a
+valuation result. Full positive release, workspace and complete Decimal bridge
+acceptance remain unexecuted. PR #671 remains draft with `Refs #500`.

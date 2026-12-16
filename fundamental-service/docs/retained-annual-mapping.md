@@ -44,3 +44,11 @@ The [v4 integrity manifest](../../docs/acceptance/issue-500-evidence/retained-ex
 pins the frozen sources, replay tools, qualification input/output, and saved
 results. This successor authorizes only that retained replay; it does not
 resolve capital coverage or authorize a new valuation release.
+
+The source-cutoff and award-disclosure review changed `equity_coverage.py` and
+`source_acquisition.py`. The `issue500-original31b-execution-v5` successor keeps
+v4 intact and qualifies those final 69 executing sources. Candidate and installed
+loader replays reproduce all 500 decisions, four saved publications, and 20
+classifications. The [v5 integrity manifest](../../docs/acceptance/issue-500-evidence/retained-execution-v5/integrity-manifest.json)
+retains the frozen source map, replay tools, qualification input/output, and
+results. It does not admit a new issuer, capital inventory, or valuation release.

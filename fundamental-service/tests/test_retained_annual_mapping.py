@@ -84,7 +84,17 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     final = json.loads(final_raw)
     assert final["qualification_id"] == "issue500-original31b-execution-v4"
     assert set(successor["executing_sources"]) <= set(final["executing_sources"])
-    assert policy._executing_sources == final["executing_sources"]
+    reviewed_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v5.json"
+    ).read_bytes()
+    assert (
+        hashlib.sha256(reviewed_raw).hexdigest()
+        == retained._BRIDGE_COVERAGE_REVIEW_QUALIFICATION_SHA256
+    )
+    reviewed = json.loads(reviewed_raw)
+    assert reviewed["qualification_id"] == "issue500-original31b-execution-v5"
+    assert set(final["executing_sources"]) <= set(reviewed["executing_sources"])
+    assert policy._executing_sources == reviewed["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
@@ -197,6 +207,7 @@ def test_execution_qualification_preserves_original_certificate_and_refuses_new_
         "retained-annual-mapping-31b-execution-500-v2.json",
         "retained-annual-mapping-31b-execution-500-v3.json",
         "retained-annual-mapping-31b-execution-500-v4.json",
+        "retained-annual-mapping-31b-execution-500-v5.json",
     ],
 )
 def test_execution_qualification_cannot_be_changed_by_untrusted_resource_bytes(
