@@ -1619,22 +1619,63 @@ does not resolve the scope, keep the Service result partial or refused.
 
 ## Current qualification and delivery state
 
-The current branch changes the retained automatic source-acquisition and
-preparation dependencies after qualification v3. Qualification v3 correctly
-refuses this source closure. A v4 successor is in progress and must replay all
-500 retained mapping decisions, four saved publications, and 20
-classifications, preserving v1, v2, and v3. The first full Service run at the
-pre-qualification working revision reported 7,333 passed, 875 skipped, and 10
-failed. Nine failures were retained annual mapping and transfer cases blocked
-by the old v3 closure. One API test failed for the same closure refusal. Those
-failures are preserved; the new Service suite must pass after the v4 resource
-is installed and its owner tests rerun.
+The #602/#605 decision makes deterministic source-owned admission the normal
+path when retained evidence and reusable rules prove the required scope. The
+v4 implementation does not require a configured human reviewer key for the
+empty-award path. Ambiguous source scope still produces a classified refusal.
 
-The current direct source replay did not produce a formal BRID release, a
-valuation artifact, an authenticated product workspace positive, or an
-EV-to-equity-to-per-share Decimal oracle. The retained Tesla FY2023 workspace
-run remains the partial/refusal control and does not count as a positive. PR
-#671 stays draft with `Refs #500`. Keep #500 open until a valuation-eligible
-real issuer/model result passes the formal Service, workspace, and complete
-Decimal-oracle acceptance. #669, #672, #673, and #674 also remain open until
-their owning delivery and verification criteria pass.
+The v4 retained execution qualification is installed at
+`fundamental-service/src/fundamental_service/resources/retained-annual-mapping-31b-execution-500-v4.json`,
+SHA-256 `01bf078c597833c6f3cede2f372aed31b846d23aff1139cab8cb4b1095a80eb3`.
+It binds 69 executing Service sources to closure digest
+`2b03beeb1486b06143e08cadc8af046accc45d1bb9122940d165627b5f82dd9e` and
+preserves the v3 qualification. Candidate replay produced the same 500 saved
+mapping decisions as the retained qualified output, 490 approved and 10
+abstained, with output SHA-256
+`61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4`.
+The deployment loader replay independently passed those same 500 decisions.
+Both candidate and deployment-loader historical replays passed for four saved
+publications and 20 classifications; historical output SHA-256 is
+`b31249a542dbdb7769f06653c57664346ae33900db7216dfaa253d140c511b74`. These
+retained results grant no authority to new filings, statement publications,
+valuation releases, or calculations.
+
+The packaged evidence and integrity manifest are in
+[retained execution v4](issue-500-evidence/retained-execution-v4/integrity-manifest.json).
+The qualification builder exited 0. The official commands
+`ISSUE500_QUALIFICATION_ROOT=/Users/denniswong/.codex/issue-evidence/500-qualified/retained-v4 uv run --frozen --project fundamental-service --extra dev python /Users/denniswong/.codex/issue-evidence/500-qualified/retained-v4/replay-scripts/candidate-replay.py --official`
+and the equivalent `candidate-historical.py --official` command both exited 0.
+They loaded the installed deployment policy; the mapping replay ended with
+`PASS_SAVED_CANONICAL_500`, and historical replay ended with `PASS`.
+
+The targeted command
+`uv run --frozen --project fundamental-service --extra dev pytest fundamental-service/tests/test_retained_annual_mapping.py fundamental-service/tests/test_retained_annual_transfer.py fundamental-service/tests/test_source_acquisition.py fundamental-service/tests/test_award_proxy_history.py fundamental-service/tests/test_empty_award_coverage.py -q`
+passed 174 tests. The loader-only 19-test rerun also passed. Ruff check,
+format, mypy for the changed loader, and `git diff --check` passed. The previous
+full-suite attempt on the pre-qualification revision remains preserved at
+7,333 passed, 875 skipped, and 10 failed: nine retained mapping/transfer tests
+and one API test refused the obsolete v3 execution closure. That attempt is not
+relabeled as a pass.
+
+No valuation-eligible positive has been produced. The BRID FY2024 automatic
+source-policy replay retains `DILUTION_COVERAGE_AUTO_SCOPE_UNRESOLVED`: the
+10-K's no-agreement statement and terminated-plan evidence do not prove that
+all modeled stock award classes are absent for every holder at the common-share
+date. The proxy's no-award statement covers NEOs. The refusal receipt and
+source-rule script are preserved in the v4 evidence package. The existing
+Tesla FY2023 workspace run remains the real partial/refusal control and does
+not count as a positive.
+
+The full Fundamental Service/PostgreSQL suite after v4 installation exited 0:
+7,347 passed, 876 skipped, and six warnings in 2,773.69 seconds. The command was
+`FUNDAMENTAL_TEST_DATABASE_URL=postgresql://fundamental:fundamental@127.0.0.1:24991/fundamental_test uv run --frozen --project fundamental-service --extra dev pytest fundamental-service/tests -q`.
+This run used the tracking-on #500 database; the tracking-off control is run
+separately with both database URLs. The branch head was `11fc005a` with the
+resource, loader digest, two resource-mutation controls, and acceptance-only
+changes described above uncommitted. It is a frozen-source local run, not a
+final-head CI receipt. Final-head CI, an independent review, and fresh workspace
+verification remain required before delivery. There is no
+official complete EV/equity/share/per-share artifact and no Decimal oracle
+against a real complete result. PR #671 remains draft with `Refs #500`; #500
+and blockers #669, #672, #673, and #674 remain open until their owning gates
+and the original product acceptance pass.

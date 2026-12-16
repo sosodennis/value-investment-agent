@@ -34,3 +34,13 @@ must reproduce the same 500 decisions, four saved publications, and 20
 classifications. The [v3 receipt](../../docs/acceptance/issue-500-evidence/retained-execution-v3/summary.json)
 records the exact source closure, replays, failures, and authority limits. V3
 grants no new filing admission, publication, or valuation authority.
+
+The automatic award-coverage producer and SEC source selector changed that
+closure again. The `issue500-original31b-execution-v4` successor preserves v3
+and binds 69 sources, including `equity_award_evidence.py`, `equity_coverage.py`,
+and `source_acquisition.py`. Candidate and installed-loader replays each
+reproduced the same 500 decisions, four publications, and 20 classifications.
+The [v4 integrity manifest](../../docs/acceptance/issue-500-evidence/retained-execution-v4/integrity-manifest.json)
+pins the frozen sources, replay tools, qualification input/output, and saved
+results. This successor authorizes only that retained replay; it does not
+resolve capital coverage or authorize a new valuation release.
