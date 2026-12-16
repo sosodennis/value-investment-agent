@@ -1938,3 +1938,86 @@ still no source-complete positive, complete EV/equity/share/per-share oracle,
 positive workspace result, independent review of this continuation, or
 final-head CI for this continuation. Do not merge or close #500 on retained
 replay success or a classified refusal.
+
+## V10 retained replay and market-source refusal, 2026-12-17
+
+V10 repairs the replay contract and requalifies the deployment-owned annual
+mapping loader from the canonical v9 resource. The original v10 source freeze
+uses candidate commit `e6fa46816ac924a2dc1276eb3c7da81b7e7589fe` and main base
+`31ea98590c0b4675e60f1499bc30a51491ec2ebd`. Its execution source map contains
+69 files with closure digest
+`e039d5a85acc46783ef17111007d68fe1a51a2a3854a0e74ecc2d0279bbf6ebf`, unchanged
+from the v9 predecessor resource SHA-256
+`81f6616d9678837052d60d608f32634bcb4955723c4567516f8a80dd3f33054e`.
+
+The source map excludes `retained_annual_mapping.py` by design. The owner loader
+checks the v10 qualification resource SHA-256
+`5abca02b40217addf99397b56517b887fa9e4da052f85b27733f8591d35c47d5`, preserves
+the canonical v9 predecessor, and returns a policy bound to all 69 source
+hashes. `finish()` rechecks the complete source map. The package image identity
+must bind both the loader and resource bytes. The new qualification authorizes
+only reproduction of the prior retained annual evidence. It grants no new
+filing, mapping, publication, release, or valuation authority.
+
+Portable replay input checks now bind 27 external files and 78 retained content
+objects totalling 438,214,264 bytes. They validate fixture report, record map,
+release-manifest table, all 20 mapping batches, all four operator inputs, and
+each read content object before the replay starts. The private locator is outside
+Git and its SHA-256 is recorded in the command receipts. Earlier replay failures
+remain in [the v10 failure receipts](issue-500-evidence/retained-execution-v10/replay-tool-failures.json).
+
+The candidate replay reproduced 500 mapping decisions, 490 approved and 10
+abstained. Its mapping output SHA-256 is
+`61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4`. The
+candidate historical replay reproduced four saved publications and 20 source
+classifications. Each saved result, release envelope, and classification matched
+the retained predecessor. The official deployment loader repeated both runs.
+The official mapping result is byte-identical to the candidate. The historical
+outputs match apart from their explicit identity field
+`candidate_execution_source_snapshot` versus `deployment_loader`. All four
+commands exited 0; stdout hashes, sizes, and exact scripts are in
+`issue-500-evidence/retained-execution-v10/replay-command-receipts.json`.
+
+The verifier binds the retained formal Service probe to CIK `0000019871`,
+security `CVR`, model `fcff_dcf-v2`, valuation timestamp
+`2026-12-16T13:02:47Z`, source-plan digest
+`15d1963dacc864faca801c9d58b5d6ab1a67a1a49ed8b4af84f08bb31b15acc3`, and the
+corresponding source-acquisition artifact. The outcome remains `blocked` with
+`SOURCE_UNAVAILABLE`. The three Damodaran ERP, industry-capital, and terms
+captures have no availability timestamp or content hash. BEA, Treasury, and
+terms evidence captured after the cutoff remain refused as
+`SOURCE_NOT_AVAILABLE_AT_VALUATION`. This probe is not the separately screened
+historical CVR candidate at `2026-04-15T00:00:00Z`.
+
+The [source and bridge policy assessment](issue-500-evidence/retained-execution-v10/source-policy-assessment.md)
+records the SEC CompanyFacts, XBRL calculation, original Tesla lease, Damodaran,
+IAS 33, Arelle, and yfinance findings. It adopts source-occurrence identity,
+accession and cutoff binding, overlap evidence, and model-consistent lease
+treatment. It rejects statement completeness, calculation consistency, Yahoo
+equity prices, and EPS weighted-average shares as substitutes for valuation
+eligibility or source-backed role admission.
+
+## Current product gate
+
+V10 completed a retained execution qualification. It did not produce a positive
+EV-to-equity calculation. The latest real source screening still identifies no
+valuation-eligible positive issuer. The prior official Tesla workspace report
+remains a partial/refusal control, with ten missing required capital roles and
+no calculation input. The exact runtime, Service result, and independent source
+oracle remain in [the acceptance runtime record](issue-500-runtime.json).
+
+The first unproved judgment is that an admitted named issuer, model, security,
+share instant, and cutoff can obtain complete source-owned capital coverage and
+eligible market inputs. The current CVR Service attempt stops at required market
+source acquisition before release, preparation, calculation, or workspace
+publication. No real artifact contains complete EV, equity, diluted shares, or
+per-share totals for a Decimal oracle to check. Fixture arithmetic tests do not
+satisfy this acceptance criterion.
+
+Resume #500 when the Service can retain and admit, by automatic source-owned
+rules, the required accounting evidence and every selected model input at a
+prospectively frozen cutoff. Then publish an eligible official calculation,
+inspect its rows and source provenance in the workspace, and compare every
+bridge total and per-share value with an independent Decimal oracle. Keep the
+PR draft and use `Refs #500` until those product gates, an independent review,
+and exact-final-head CI all pass. The open PR and issue remain open.

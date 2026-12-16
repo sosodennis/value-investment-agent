@@ -96,3 +96,14 @@ each reproduce 500 decisions, four saved publications, and 20 classifications.
 The [v9 integrity manifest](../../docs/acceptance/issue-500-evidence/retained-execution-v9/integrity-manifest.json)
 binds their input identities, output hashes, and replay tools. V9 grants no
 authority to a new filing, publication, mapping approval, or valuation release.
+
+The #500 `issue500-original31b-execution-v10` successor preserves the canonical
+v9 resource and the same 69-file execution closure. The source map does not
+include `retained_annual_mapping.py`, which selects the packaged qualification
+resource. The deployment loader pins the v10 resource SHA-256
+`5abca02b40217addf99397b56517b887fa9e4da052f85b27733f8591d35c47d5` and checks
+that its closure extends v9. The package image proof binds the loader and
+resource bytes together. Candidate and installed-loader replays must still
+reproduce the 500 decisions, four saved publications, and 20 classifications.
+V10 grants no authority to a new filing, publication, mapping approval, or
+valuation release.

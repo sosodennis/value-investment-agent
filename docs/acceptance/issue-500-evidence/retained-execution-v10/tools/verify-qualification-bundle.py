@@ -92,6 +92,32 @@ if [case["saved_result_sha256"] for case in candidate_history["cases"]] != [
     case["saved_result_sha256"] for case in official_history["cases"]
 ]:
     errors.append("candidate_official_historical_results")
+if (
+    candidate_history | {"retained_reprojection": "deployment_loader"}
+    != official_history
+):
+    errors.append("candidate_official_historical_output")
+receipts = json.loads((root / "replay-command-receipts.json").read_bytes())
+receipt_names = {item["name"] for item in receipts["commands"]}
+if receipt_names != {
+    "candidate-mapping",
+    "candidate-historical",
+    "official-mapping",
+    "official-historical",
+}:
+    errors.append("replay_command_receipt_set")
+for receipt in receipts["commands"]:
+    log_path = root / receipt["log"]
+    if not log_path.is_file():
+        errors.append(f"replay_command_log_missing:{receipt['name']}")
+        continue
+    log_raw = log_path.read_bytes()
+    if (
+        receipt["exit_code"] != 0
+        or len(log_raw) != receipt["stdout_bytes"]
+        or hashlib.sha256(log_raw).hexdigest() != receipt["stdout_sha256"]
+    ):
+        errors.append(f"replay_command_receipt_mismatch:{receipt['name']}")
 
 formal = json.loads((root / "market-source-formal-service-refusal.json").read_bytes())
 identity = json.loads((root / "formal-source-probe-identity.json").read_bytes())
@@ -111,20 +137,20 @@ def service_capture_receipt(capture: dict[str, object]) -> dict[str, object]:
     return {field: capture.get(field) for field in capture_fields}
 
 
-for key in (
-    "issuer_cik",
-    "security",
-    "model",
-    "valuation_timestamp",
-    "current_source_attempt_id",
-    "source_plan_artifact_id",
-    "source_plan_compilation_digest",
-    "source_acquisition_artifact_id",
-    "source_acquisition_digest",
-    "runner_exit_code",
+for result_key, identity_key in (
+    ("issuer_cik", "issuer_cik"),
+    ("security", "security_id"),
+    ("model", "model"),
+    ("valuation_timestamp", "valuation_timestamp"),
+    ("current_source_attempt_id", "current_source_attempt_id"),
+    ("source_plan_artifact_id", "source_plan_artifact_id"),
+    ("source_plan_compilation_digest", "source_plan_compilation_digest"),
+    ("source_acquisition_artifact_id", "source_acquisition_artifact_id"),
+    ("source_acquisition_digest", "source_acquisition_digest"),
+    ("runner_exit_code", "runner_exit_code"),
 ):
-    if result.get(key) != identity.get(key):
-        errors.append(f"formal_probe_identity:{key}")
+    if result.get(result_key) != identity.get(identity_key):
+        errors.append(f"formal_probe_identity:{result_key}")
 if result.get("status") != "blocked":
     errors.append("formal_source_outcome")
 if result.get("current_source_issue_codes") != identity["current_source_issue_codes"]:

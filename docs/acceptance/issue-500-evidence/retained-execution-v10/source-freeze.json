@@ -1,0 +1,12 @@
+{
+  "branch_base_revision": "31ea98590c0b4675e60f1499bc30a51491ec2ebd",
+  "candidate_revision": "e6fa46816ac924a2dc1276eb3c7da81b7e7589fe",
+  "changed_executing_sources": {},
+  "executing_closure_digest": "e039d5a85acc46783ef17111007d68fe1a51a2a3854a0e74ecc2d0279bbf6ebf",
+  "executing_source_count": 69,
+  "predecessor_qualification_id": "issue500-original31b-execution-v9",
+  "predecessor_resource": "predecessors/v9/retained-annual-mapping-31b-execution-500-v9.json",
+  "predecessor_resource_sha256": "81f6616d9678837052d60d608f32634bcb4955723c4567516f8a80dd3f33054e",
+  "protocol": "issue500-retained-annual-source-freeze-v10",
+  "scope": "Requalify the installed retained-mapping loader from the canonical v9 resource after confirming the exact source closure and portable retained inputs."
+}

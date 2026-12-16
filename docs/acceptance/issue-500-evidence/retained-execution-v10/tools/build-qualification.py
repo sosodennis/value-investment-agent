@@ -30,6 +30,12 @@ mapping = json.loads(mapping_raw)
 mapping_log = (root / "logs/candidate-mapping.log").read_text().splitlines()
 mapping_summary = json.loads(mapping_log[-1])
 historical = json.loads((root / "candidate/historical-output.json").read_bytes())
+official_mapping = json.loads(
+    (root / "official/qualification-output.json").read_bytes()
+)
+official_historical = json.loads(
+    (root / "official/historical-output.json").read_bytes()
+)
 assert mapping["count"] == 500 and mapping["statuses"] == {
     "approved": 490,
     "abstain": 10,
@@ -41,6 +47,10 @@ assert mapping_summary["decisions"] == 500 and mapping_summary["counts"] == {
 assert mapping_summary["status"] == "PASS_SAVED_CANONICAL_500"
 assert historical["status"] == "PASS" and len(historical["cases"]) == 4
 assert sum(len(case["v1_classifications"]) for case in historical["cases"]) == 20
+assert official_mapping == mapping
+assert official_historical == historical | {
+    "retained_reprojection": "deployment_loader"
+}
 scripts = {
     p.name: hashlib.sha256(p.read_bytes()).hexdigest()
     for p in sorted((root / "tools/replay-scripts").glob("*.py"))
@@ -132,6 +142,10 @@ summary = {
     "candidate_command_receipts": [
         json.loads((root / "candidate-mapping-receipt.json").read_bytes()),
         json.loads((root / "candidate-historical-receipt.json").read_bytes()),
+    ],
+    "official_command_receipts": [
+        json.loads((root / "official-mapping-receipt.json").read_bytes()),
+        json.loads((root / "official-historical-receipt.json").read_bytes()),
     ],
     "preserved_predecessor_failures": [
         {

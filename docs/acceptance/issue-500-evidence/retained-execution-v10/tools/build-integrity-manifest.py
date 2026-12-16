@@ -9,7 +9,11 @@ root = Path(__file__).resolve().parents[1]
 summary = json.loads((root / "candidate/summary.json").read_bytes())
 resource = root / "retained-annual-mapping-31b-execution-500-v10.json"
 files = []
-for path in sorted(item for item in root.rglob("*") if item.is_file()):
+for path in sorted(
+    item
+    for item in root.rglob("*")
+    if item.is_file() and "__pycache__" not in item.parts and item.suffix != ".pyc"
+):
     relative = path.relative_to(root).as_posix()
     if relative == "integrity-manifest.json":
         continue
