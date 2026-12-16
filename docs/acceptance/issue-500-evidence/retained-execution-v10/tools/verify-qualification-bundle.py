@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import shlex
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -369,6 +370,68 @@ if (
     != runtime_probe.get("container", {}).get("image_id")
 ):
     errors.append("v10_runtime_probe_identity")
+
+probe_command = probe.get("command", "")
+try:
+    command_tokens = shlex.split(probe_command)
+except ValueError:
+    command_tokens = []
+    errors.append("v10_probe_command_parse")
+runner_module = "fundamental_service.issuer_preparation_runner"
+try:
+    runner_position = command_tokens.index(runner_module)
+    runner_arguments = command_tokens[runner_position + 1 :]
+except ValueError:
+    runner_arguments = []
+    errors.append("v10_probe_runner_command")
+
+
+def command_option(flag: str) -> str | None:
+    positions = [index for index, item in enumerate(runner_arguments) if item == flag]
+    if len(positions) != 1 or positions[0] + 1 >= len(runner_arguments):
+        return None
+    return runner_arguments[positions[0] + 1]
+
+
+probe_request = probe.get("request", {})
+probe_source_revision = probe.get("source_revision")
+expected_probe_options = {
+    "--cik": probe_request.get("cik"),
+    "--valuation-timestamp": probe_request.get("valuation_timestamp"),
+    "--source-revision": runtime_probe.get("commit"),
+    "--source-plan-configuration": "/tmp/issue500-automatic-source-plan-v2.json",
+    "--configuration-digest": "277f7def767133c3da19820163bed3e90e356694b183355990b562728a36d401",
+    "--original-count": str(probe_request.get("original_count")),
+    "--timeout-seconds": "900",
+    "--ticker": probe_request.get("security"),
+    "--validation-profile-id": probe_request.get("validation_profile"),
+    "--actor": probe_request.get("actor"),
+    "--organization": probe_request.get("organization"),
+}
+if (
+    probe_source_revision != runtime_probe.get("commit")
+    or probe.get("source_plan_configuration_sha256")
+    != probe.get("source_plan_configuration_digest")
+    or any(
+        not isinstance(expected, str) or command_option(flag) != expected
+        for flag, expected in expected_probe_options.items()
+    )
+    or "--current" not in runner_arguments
+    or "--prepare-only" not in runner_arguments
+    or probe_request.get("current") is not True
+    or probe_request.get("prepare_only") is not True
+    or probe_request.get("original_count") != 2
+    or probe_request.get("cik") != "0000019871"
+    or probe_request.get("issuer_name") != "Chicago Rivet & Machine Co."
+    or probe_request.get("model_id") != "fcff_dcf"
+    or probe_request.get("security") != "CVR"
+    or probe_request.get("model_version") != "fcff_dcf-v2"
+    or probe_request.get("actor") != "issue500-v10-source-probe"
+    or probe_request.get("organization") != "issue500-cvr"
+    or probe_request.get("validation_profile") != "sec-efm-us-dqc-v31.0.3"
+    or probe_request.get("valuation_timestamp") != "2026-12-16T17:37:00Z"
+):
+    errors.append("v10_probe_source_revision_and_request_binding")
 
 
 def verify_probe_bytes(

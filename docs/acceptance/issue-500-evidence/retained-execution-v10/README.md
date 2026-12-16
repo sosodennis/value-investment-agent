@@ -70,6 +70,15 @@ source-plan identity, commands, output hashes, and classified outcomes. The
 v16 command exited 0 because the Service returned a classified `blocked`
 response. A zero runner exit does not mean preparation, release, or valuation
 succeeded. The bundle verifier checks the v12 and v16 outcomes separately.
+An independent Codex CLI review of commit `c196511a48e56f29a63780cac1f8aeb4ab629a4e`
+found that the verifier did not bind the recorded runner `--source-revision` to
+the outer runtime commit. The verifier now checks the parsed runner arguments,
+the nested source revision, and the frozen CVR request identity. A negative
+control changed the nested revision, rebuilt the bundle manifest, and confirmed
+that verification failed with
+`v10_probe_source_revision_and_request_binding`. The full review output, fix,
+and negative-control result are in
+[`reviews/source-revision-binding-c196511a.md`](reviews/source-revision-binding-c196511a.md).
 
 Set `ISSUE500_QUALIFICATION_ROOT` to this checkout's v10 bundle and
 `ISSUE500_REPLAY_INPUT_LOCATOR` to a private locator that follows

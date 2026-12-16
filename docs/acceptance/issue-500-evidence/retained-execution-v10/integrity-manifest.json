@@ -1,11 +1,11 @@
 {
   "candidate_commit": "e6fa46816ac924a2dc1276eb3c7da81b7e7589fe",
-  "created_at": "2026-12-16T19:57:47.603081Z",
+  "created_at": "2026-12-16T23:42:04.180288Z",
   "files": [
     {
       "path": "README.md",
-      "sha256": "b3d55b5d260e8dbbc5349608e275ef07161a08f6ee1af13b029911650374645b",
-      "size": 4654
+      "sha256": "13630bbd43230200e990862567591a31162b5af459e14a5bba803c45a185594c",
+      "size": 5291
     },
     {
       "path": "candidate/historical-output.json",
@@ -308,6 +308,11 @@
       "size": 6967
     },
     {
+      "path": "reviews/source-revision-binding-c196511a.md",
+      "sha256": "93d9d702dd0fca5c7ae535268c988ba4a5d3586b3df09596859e844074c35de0",
+      "size": 2297
+    },
+    {
       "path": "runtime/source-reprobe-v10.json",
       "sha256": "4112eb735b488a700221a02b6537b13a897ab2567fac9da1931b373877942116",
       "size": 15844
@@ -354,8 +359,8 @@
     },
     {
       "path": "tools/verify-qualification-bundle.py",
-      "sha256": "6789974587956b6110952bb02e6ff5d916edd9badc92cebea8594125d0c7cfe4",
-      "size": 23602
+      "sha256": "6b02850ecde0da301b5cd1267648de66e37bb7ee48eb11c4ac628e13f159bf98",
+      "size": 26317
     },
     {
       "path": "tools/verify_market_source_availability.py",

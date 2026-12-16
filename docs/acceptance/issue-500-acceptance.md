@@ -2060,3 +2060,28 @@ PR #671 remains draft with `Refs #500`; issue #500 and blockers #673/#674 remain
 open. The current positive, workspace, independent oracle, independent review,
 and exact-final-head acceptance gates have not passed. Do not merge or close
 #500 on retained replay success or a classified refusal.
+
+### Verifier review and source identity control
+
+Independent Codex CLI review of commit
+`c196511a48e56f29a63780cac1f8aeb4ab629a4e` found that the v10 verifier checked
+the runtime receipt's outer commit but did not bind the nested probe
+`source_revision` or the runner command's `--source-revision`. The finding,
+review identity, and remediation are retained in
+[`source-revision-binding-c196511a.md`](issue-500-evidence/retained-execution-v10/reviews/source-revision-binding-c196511a.md).
+
+The verifier now parses the runner argv and binds its identity-bearing options,
+the nested source revision, and request fields to the recorded commit and
+frozen CVR request. It requires one occurrence of each checked command option.
+A negative control changed the nested revision, rebuilt the 72-file integrity
+manifest successfully, and confirmed that the copied bundle verifier exited 1
+with `v10_probe_source_revision_and_request_binding`.
+
+After the fix, the normal v10 bundle verifier passed with 500 mapping
+decisions, 490 approved, ten abstained, four publications, and 20
+classifications. The focused owner command
+`uv run --frozen --project fundamental-service python -m pytest -q fundamental-service/tests/test_equity_bridge.py fundamental-service/tests/test_provisional_preparation_gate.py fundamental-service/tests/test_valuation_execution.py fundamental-service/tests/test_automatic_release_model.py fundamental-service/tests/test_composite_source_preparation.py fundamental-service/tests/test_terminal_forward_review.py fundamental-service/tests/test_release_artifact_validity.py fundamental-service/tests/test_working_capital_preparation.py`
+passed 152 tests. Ruff lint, format, `git diff --check`, and commit hooks also
+passed. Final-head CI must rerun after this verifier correction; the prior
+`c196511a` final-head run is retained as the preceding result, not attributed to
+the corrected head.
