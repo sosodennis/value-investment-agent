@@ -17,6 +17,8 @@ Use pstack for exploration, design, implementation, and review. Load only guidan
 ## Required boundaries
 
 - Keep agent reasoning separate from deterministic financial calculations. Use approved data tools and providers for facts. Preserve provenance and explicit failures; model knowledge is not source evidence.
+- Use deterministic machine policies for supported source mapping and release checks by default. Caller choices are separate from release approval.
+- Use human review only for material ambiguity that automation cannot resolve. Human review cannot replace missing evidence or waive a failed gate.
 - Before expanding scope, making a finding a delivery blocker, or removing robustness code or tests, apply [finding impact assessment](docs/issue-worktree-lifecycle.md#assess-findings-before-expanding-scope). Synthetic cases alone do not establish production impact; rare severe risks still require protection.
 - Immediately record compromises against acceptance criteria, canonical contracts, security, ownership, or architecture in a linked issue labeled `blocker`. Resolve them at the owning layer; a workaround or UI concealment does not resolve them.
 - Do not mark blocked work `VERIFIED`, merge, or close its issue until the actual diff and applicable checks pass, including Docker health and end-to-end behavior when required by the change.

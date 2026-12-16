@@ -402,10 +402,11 @@ reference and quote providers and trusted source-use policy into `PublicSourceAd
 Exact permission pages have separate registrations: `damodaran-use-terms`,
 `bea-citation-terms`, `us-government-works-terms` and `new-york-fed-use-terms`.
 Each permits its registered URL only and records actual capture availability.
-These pages supply permission evidence, never numerical ERP. The existing policy
-still requires exact reviewed terms hashes; changed pages refuse until the policy
-is reviewed and versioned. A fresh download does not grant historical permission
-or data availability.
+These pages supply permission evidence, never numerical ERP. The source-use
+policy checks exact registered terms hashes; changed pages refuse until the
+policy is versioned with a supported rights determination. A fresh download does
+not grant historical permission or data availability. Use human legal review
+only when source terms are materially ambiguous.
 
 `source_admission_outcomes` retains every requested decision, acquisition refs,
 original/terms refs and stable refusal codes. Reproduction/schema failures,

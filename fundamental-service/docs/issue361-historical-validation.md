@@ -1,5 +1,12 @@
 # Historical SEC validation for issue 361
 
+This file records historical issue #361 validation and review procedures. For
+new data releases, the automatic-admission decision in
+[issue #602](../../docs/acceptance/issue-602-acceptance.md) and the current
+[Fundamental target state](fundamental-enterprise-grade-target-state.md) apply.
+Use machine mapping and release checks by default. Retained human mapping review
+is an exceptional path for material ambiguity that source evidence can resolve.
+
 ## Original 2012 taxonomy configuration
 
 The separately selected `sec-efm-us-dqc-v3.6.2-gaap2012-config-v1` profile uses

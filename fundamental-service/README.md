@@ -435,11 +435,14 @@ filing. Its digest is SHA-256 over the service's
 canonical serialization. The command first resolves released evidence. On a miss,
 it uses existing SEC acquisition and retention; an already stored snapshot can be
 used with `--candidate <trusted-candidate.json>` without another acquisition.
-Candidate publication and activation require the configured organizations, release
-verification and trusted automatic mapping approval or retained human review.
-The manual plan uses existing mapping decisions. Automatic plans evaluate new
-mappings through the deployment's trusted machine authority; release approval
-remains a separate operation.
+Candidate publication and activation require the configured organizations,
+release verification, and trusted mapping approval. The service uses automatic
+machine approval for supported mappings by default. Retained human review is an
+exception path for genuinely ambiguous mappings and cannot replace missing source
+evidence or waive release checks. The manual plan uses existing mapping decisions.
+Automatic plans evaluate new mappings through the deployment's trusted machine
+authority. Release verification remains a separate service operation; it does not
+require routine per-filing human sign-off.
 
 Reuse also checks the plan's mapping decision IDs, versions and financial roles
 against the immutable release, and each declared fact against the mapping pinned
@@ -455,9 +458,9 @@ Repeating composition reuses the same snapshot without provider I/O. History
 sufficiency remains the formal #352 composer's decision.
 
 [Accounting role evidence](docs/accounting-role-evidence.md) distinguishes direct
-observations, source-bound accounting classifications, explicitly reviewed absence
-and unresolved roles. It preserves the original observations and existing release
-review/approval boundaries.
+observations, source-bound accounting classifications, source-proved absence and
+unresolved roles. It preserves original observations and the separate release
+verification boundary.
 
 `fundamental-approve-mapping` evaluates retained SEC originals using the
 versioned machine policy and a deployment-owned Ed25519 key. A complete
