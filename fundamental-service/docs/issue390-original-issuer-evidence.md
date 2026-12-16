@@ -46,8 +46,9 @@ Only the exact operating requirements profile accepts this source view. The
 existing annual resolver, historical metrics, forecast composer and operating
 projection implement the calculations; this change adds no formula. Canonical
 facts must retain the issuer scope, original source hash/URL/role, accession,
-availability and non-amendment status. Security-bound, unreviewed or mismatched
-inputs are rejected or yield abstention. Full automatic valuation continues to
+availability and non-amendment status. Security-bound inputs that have not passed
+mapping admission, or that do not match the issuer evidence, are rejected or yield
+abstention. Full automatic valuation continues to
 require its security snapshot and full requirements profile. Every prepared
 operating result stays provisional with `supported_history_threshold=null`.
 
@@ -70,8 +71,10 @@ release schemas preserve their canonical bytes and security requirements.
 
 `IssuerOperatingReleaseService` publishes an immutable bundle only after the
 existing `DataReleaseCanaryRunner` verifies deployment-owned Ed25519 verifier,
-workflow and suite trust roots, independent signed mapping reviews, artifact
-hashes and the exact original sources. Each original requires retained HTTP200
+workflow and suite trust roots, trusted automatic mapping approvals, artifact
+hashes and the exact original sources. Retained independent mapping review
+evidence remains available for exceptional ambiguous mappings and historical
+records. Each original requires retained HTTP200
 source metadata, completed offline SEC EFM/DQC validation, a passing bound
 integrity artifact, taxonomy manifest and retained raw/parser/index/ZIP bytes.
 The same ingestion byte-integrity policy replays those bytes and checks sizes,
@@ -88,8 +91,10 @@ members, and conflicting eligible observations still fail shared selection.
 Changing an amount fails even if the candidate is signed again. Unknown and
 unsupported accounting rules retain their dispositions without generating a
 numeric placeholder. Complete parser reports retain missing, invalid,
-conflicting and excluded observations. Accounting review still belongs to the
-trusted independent mapping reviewer.
+conflicting and excluded observations. The service policy evaluates accounting
+evidence automatically by default. Retain an independent human mapping review
+only when source evidence leaves a material semantic ambiguity that the policy
+cannot resolve; the review cannot replace missing or conflicting evidence.
 
 Publication uses the existing atomic content-addressed artifact store. Reading
 requires the exact immutable artifact/manifest pins and reruns current trust,
