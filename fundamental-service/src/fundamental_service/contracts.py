@@ -1191,7 +1191,12 @@ class SecSourceRequestV1(StrictModel):
     required_fields: tuple[str, ...] = Field(min_length=1, max_length=64)
     source_selection_policy: Literal["sec-pit-v1"]
     supplemental_filing_policy: (
-        Literal["sec-equity-award-proxy.v1", "sec-equity-award-proxy.v2"] | None
+        Literal[
+            "sec-equity-award-proxy.v1",
+            "sec-equity-award-proxy.v2",
+            "sec-equity-award-coverage.v3",
+        ]
+        | None
     ) = None
     supplemental_filing_accessions: tuple[
         Annotated[str, Field(pattern=r"^\d{10}-\d{2}-\d{6}$")], ...
@@ -1225,6 +1230,12 @@ class SecSourceRequestV1(StrictModel):
         ):
             raise ValueError(
                 "explicit supplemental filings require canonical accessions and the history-aware source policy"
+            )
+        if self.supplemental_filing_policy == "sec-equity-award-coverage.v3" and (
+            self.supplemental_filing_accessions
+        ):
+            raise ValueError(
+                "automatic award coverage source selection cannot use caller accession lists"
             )
         if self.identity_basis == "original-filing-dei-v1" and (
             self.filing.accession_number is None or self.filing.forms != ("10-K",)

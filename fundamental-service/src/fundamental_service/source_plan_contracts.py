@@ -100,7 +100,17 @@ class _SourcePreparationPlan(StrictModel, Generic[SourceRequestT]):
     @model_validator(mode="after")
     def requirements_match(self) -> _SourcePreparationPlan[SourceRequestT]:
         coverage = self.empty_award_coverage_ref
-        if (coverage is None) != (self.equity_dilution_policy is None) or (
+        automatic_source_coverage = (
+            isinstance(self, AutomaticSourcePreparationPlanV1)
+            and coverage is None
+            and self.equity_dilution_policy is not None
+            and getattr(self.ingestions[0], "supplemental_filing_policy", None)
+            == "sec-equity-award-coverage.v3"
+        )
+        if (
+            not automatic_source_coverage
+            and (coverage is None) != (self.equity_dilution_policy is None)
+        ) or (
             coverage is not None
             and (
                 coverage.role != EMPTY_AWARD_COVERAGE_ROLE

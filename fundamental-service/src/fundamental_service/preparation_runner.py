@@ -53,7 +53,14 @@ from .equity_award_evidence import (
     EquityDilutionEvidenceV2,
     verify_dilution_fact_bindings,
 )
-from .equity_coverage import read_empty_award_coverage, verify_empty_award_coverage
+from .equity_coverage import (
+    AUTOMATIC_EMPTY_AWARD_COVERAGE_ROLE,
+    AutomaticEmptyAwardCoverageV1,
+    SignedEmptyAwardCoverageV1,
+    read_empty_award_coverage,
+    produce_automatic_empty_award_coverage,
+    verify_empty_award_coverage,
+)
 from .quote_admission import QuoteAdmissionV1
 from .annual_history import AnnualHistoryError, resolve_annual_history
 from .contracts import (
@@ -614,9 +621,18 @@ class SourcePreparationRunner:
         manifest: DataReleaseManifestV1,
         snapshot_digest: str | None = None,
     ) -> bool:
-        if plan.empty_award_coverage_ref is None:
+        automatic_coverage_required = (
+            isinstance(plan, AutomaticSourcePreparationPlanV1)
+            and plan.ingestions[0].supplemental_filing_policy
+            == "sec-equity-award-coverage.v3"
+        )
+        if plan.empty_award_coverage_ref is None and not automatic_coverage_required:
             return True
-        if plan.empty_award_coverage_ref not in manifest.artifact_refs:
+        expected_coverage_ref = plan.empty_award_coverage_ref
+        if (
+            expected_coverage_ref is not None
+            and expected_coverage_ref not in manifest.artifact_refs
+        ):
             return False
         declarations = {item.manifest_digest for item in manifest.snapshot_refs}
         matching = tuple(
@@ -638,10 +654,35 @@ class SourcePreparationRunner:
                 or evidence.snapshot_manifest_digest == snapshot_digest
             )
         )
-        return len(matching) == 1 and (
-            matching[0].empty_award_coverage_ref == plan.empty_award_coverage_ref
-            and matching[0].policy == plan.equity_dilution_policy
-        )
+        if len(matching) != 1 or matching[0].policy != plan.equity_dilution_policy:
+            return False
+        coverage_ref = matching[0].empty_award_coverage_ref
+        if coverage_ref is None or coverage_ref not in manifest.artifact_refs:
+            return False
+        if expected_coverage_ref is not None and coverage_ref != expected_coverage_ref:
+            return False
+        try:
+            coverage = read_empty_award_coverage(
+                coverage_ref, artifacts=self._application.artifact_store
+            )
+        except (DataReleaseError, SnapshotError, ValueError):
+            return False
+        if automatic_coverage_required:
+            if (
+                not isinstance(coverage, AutomaticEmptyAwardCoverageV1)
+                or coverage_ref.role != AUTOMATIC_EMPTY_AWARD_COVERAGE_ROLE
+                or coverage.snapshot_manifest_digest
+                != matching[0].snapshot_manifest_digest
+            ):
+                return False
+            source_refs = tuple(item.source for item in coverage.source_scope) + tuple(
+                item.source for item in coverage.submission_scope_sources
+            )
+        else:
+            if not isinstance(coverage, SignedEmptyAwardCoverageV1):
+                return False
+            source_refs = coverage.statement.source_refs
+        return all(ref in manifest.artifact_refs for ref in source_refs)
 
     def _matches_release_mappings(
         self,
@@ -1799,17 +1840,45 @@ class SourcePreparationRunner:
         admissions: tuple[PublicSourceAdmissionEvidenceV1, ...] = (),
         prepared_refs: tuple[ArtifactRefV1, ...] = (),
     ) -> tuple[ArtifactRefV1, ...]:
+        artifacts = self._application.artifact_store
         ref = plan.empty_award_coverage_ref
+        inventory = None
+        automatic_coverage = (
+            ref is None
+            and isinstance(plan, AutomaticSourcePreparationPlanV1)
+            and plan.ingestions[0].supplemental_filing_policy
+            == "sec-equity-award-coverage.v3"
+        )
+        if ref is None and automatic_coverage:
+            if self._application.content_store is None:
+                raise DataReleaseError(
+                    "DILUTION_COVERAGE_SOURCE_UNAVAILABLE",
+                    "automatic award coverage requires the Service retained content store",
+                )
+            ref, inventory, _ = produce_automatic_empty_award_coverage(
+                snapshot,
+                facts=facts,
+                artifacts=artifacts,
+                content=self._application.content_store,
+            )
         if ref is None:
             return ()
-        artifacts = self._application.artifact_store
         review = read_empty_award_coverage(ref, artifacts=artifacts)
+        if isinstance(review, AutomaticEmptyAwardCoverageV1):
+            covered_inventory = inventory or review.inventory
+            coverage_source_refs = tuple(
+                item.source for item in review.source_scope
+            ) + tuple(item.source for item in review.submission_scope_sources)
+        else:
+            covered_inventory = inventory or review.statement.inventory
+            coverage_source_refs = review.statement.source_refs
         verify_empty_award_coverage(
             review,
-            inventory=review.statement.inventory,
+            inventory=covered_inventory,
             snapshot=snapshot,
             artifacts=artifacts,
             trust_roots=self._application.data_release_trust_roots,
+            released_facts=facts,
         )
         admitted_quote_outcomes = tuple(
             item
@@ -1870,7 +1939,7 @@ class SourcePreparationRunner:
                 "DILUTION_QUOTE_ADMISSION_AMBIGUOUS",
                 "reviewed empty awards require one admitted valuation quote",
             )
-        if not quotes and review.statement.inventory.instruments:
+        if not quotes and covered_inventory.instruments:
             return ()
         assert plan.equity_dilution_policy is not None
         quote = quotes[0].request.quote if quotes else None
@@ -1879,7 +1948,7 @@ class SourcePreparationRunner:
         if quote is None:
             evidence = EquityDilutionEvidenceV2(
                 snapshot_manifest_digest=snapshot.manifest_digest,
-                inventory=review.statement.inventory,
+                inventory=covered_inventory,
                 quote=None,
                 policy=plan.equity_dilution_policy,
                 empty_award_coverage_ref=ref,
@@ -1888,7 +1957,7 @@ class SourcePreparationRunner:
         else:
             evidence = EquityDilutionEvidenceV1(
                 snapshot_manifest_digest=snapshot.manifest_digest,
-                inventory=review.statement.inventory,
+                inventory=covered_inventory,
                 quote=quote,
                 policy=plan.equity_dilution_policy,
                 empty_award_coverage_ref=ref,
@@ -1910,7 +1979,7 @@ class SourcePreparationRunner:
         record = publication.artifact
         return (
             ref,
-            *review.statement.source_refs,
+            *coverage_source_refs,
             *quote_release_refs,
             ArtifactRefV1(
                 artifact_id=record.artifact_id,
@@ -2464,7 +2533,12 @@ class SourcePreparationRunner:
                 and self._automatic_release is None
             ):
                 prepared_release_refs: tuple[ArtifactRefV1, ...] = ()
-                if plan.empty_award_coverage_ref is not None:
+                if (
+                    plan.empty_award_coverage_ref is not None
+                    or isinstance(plan, AutomaticSourcePreparationPlanV1)
+                    and plan.ingestions[0].supplemental_filing_policy
+                    == "sec-equity-award-coverage.v3"
+                ):
                     facts_for_release = self._facts_for_snapshot(
                         plan, snapshot, prepared_facts
                     )

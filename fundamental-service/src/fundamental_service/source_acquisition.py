@@ -2499,6 +2499,169 @@ class SecAcquisitionUseCase:
         return selected, ()
 
     @staticmethod
+    def _report_period_end_from_submissions(
+        source_rows: tuple[SecRecentFilingsV1, ...], accession_number: str
+    ) -> date:
+        values: set[date] = set()
+        for rows in source_rows:
+            require_aligned = getattr(rows, "require_aligned_columns", None)
+            if require_aligned is not None:
+                require_aligned()
+            if rows.reportDate is None:
+                continue
+            for index, accession in enumerate(rows.accessionNumber):
+                if accession != accession_number:
+                    continue
+                try:
+                    raw_date = rows.reportDate[index]
+                    if not raw_date:
+                        raise ValueError("reportDate is missing")
+                    values.add(date.fromisoformat(raw_date))
+                except (IndexError, ValueError, TypeError) as error:
+                    raise ServiceError(
+                        "EQUITY_COVERAGE_SOURCE_UNRESOLVED",
+                        "SEC annual filing does not declare one exact report period",
+                        status_code=422,
+                        retryable=False,
+                    ) from error
+        if len(values) != 1:
+            raise ServiceError(
+                "EQUITY_COVERAGE_SOURCE_UNRESOLVED",
+                "SEC annual filing period is missing or conflicting in submission history",
+                status_code=422,
+                retryable=False,
+            )
+        return next(iter(values))
+
+    @staticmethod
+    def _select_award_plan_filings(
+        source_rows: tuple[SecRecentFilingsV1, ...],
+        valuation_timestamp: datetime,
+    ) -> tuple[_SelectedFiling, ...]:
+        """Select every registered equity plan through the valuation cutoff."""
+        return SecAcquisitionUseCase._select_scoped_award_filings(
+            source_rows,
+            valuation_timestamp=valuation_timestamp,
+            forms=frozenset({"S-8", "S-8/A", "S-8 POS"}),
+        )
+
+    @staticmethod
+    def _select_award_followup_filings(
+        source_rows: tuple[SecRecentFilingsV1, ...],
+        period_end: date | None,
+        valuation_timestamp: datetime,
+    ) -> tuple[_SelectedFiling, ...]:
+        """Select quarterly, current-event and amendment evidence after a 10-K."""
+        if period_end is None:
+            raise ServiceError(
+                "EQUITY_COVERAGE_SOURCE_UNRESOLVED",
+                "automatic award coverage requires the exact annual period end",
+                status_code=422,
+                retryable=False,
+            )
+        return SecAcquisitionUseCase._select_scoped_award_filings(
+            source_rows,
+            valuation_timestamp=valuation_timestamp,
+            forms=frozenset({"10-K/A", "10-Q", "10-Q/A", "8-K", "8-K/A"}),
+            filed_on_or_after=period_end,
+        )
+
+    @staticmethod
+    def _select_scoped_award_filings(
+        source_rows: tuple[SecRecentFilingsV1, ...],
+        *,
+        valuation_timestamp: datetime,
+        forms: frozenset[str],
+        filed_on_or_after: date | None = None,
+    ) -> tuple[_SelectedFiling, ...]:
+        selected: dict[str, _SelectedFiling] = {}
+        cutoff_date = valuation_timestamp.date()
+        for rows in source_rows:
+            require_aligned = getattr(rows, "require_aligned_columns", None)
+            if require_aligned is not None:
+                require_aligned()
+            elif (
+                len(
+                    {
+                        len(rows.accessionNumber),
+                        len(rows.filingDate),
+                        len(rows.acceptanceDateTime),
+                        len(rows.form),
+                        len(rows.primaryDocument),
+                    }
+                )
+                != 1
+            ):
+                raise ServiceError(
+                    "SOURCE_PAYLOAD_INVALID",
+                    "SEC filing metadata columns are not aligned",
+                    status_code=502,
+                    retryable=False,
+                )
+            for index, form in enumerate(rows.form):
+                if form not in forms:
+                    continue
+                try:
+                    filing_date = date.fromisoformat(rows.filingDate[index])
+                    accession = rows.accessionNumber[index]
+                    accepted_raw = rows.acceptanceDateTime[index]
+                    if accepted_raw is None:
+                        raise ValueError("acceptanceDateTime is missing")
+                    accepted_at = datetime.fromisoformat(
+                        accepted_raw.replace("Z", "+00:00")
+                    )
+                    primary_document = rows.primaryDocument[index]
+                except (IndexError, ValueError, TypeError) as error:
+                    raise ServiceError(
+                        "FILING_METADATA_INVALID",
+                        "SEC award filing metadata is incomplete or invalid",
+                        status_code=502,
+                        retryable=False,
+                    ) from error
+                if (
+                    not re.fullmatch(r"\d{10}-\d{2}-\d{6}", accession)
+                    or not re.fullmatch(r"[A-Za-z0-9_.-]{1,200}", primary_document)
+                    or primary_document in {".", ".."}
+                    or accepted_at.tzinfo is None
+                ):
+                    raise ServiceError(
+                        "FILING_METADATA_INVALID",
+                        "SEC award filing metadata is incomplete or invalid",
+                        status_code=502,
+                        retryable=False,
+                    )
+                if (
+                    filing_date > cutoff_date
+                    or accepted_at > valuation_timestamp
+                    or (
+                        filed_on_or_after is not None
+                        and filing_date < filed_on_or_after
+                    )
+                ):
+                    continue
+                candidate = _SelectedFiling(
+                    accession_number=accession,
+                    form=form,
+                    filing_date=filing_date,
+                    accepted_at=accepted_at.astimezone(UTC),
+                    primary_document=primary_document,
+                )
+                previous = selected.setdefault(accession, candidate)
+                if previous != candidate:
+                    raise ServiceError(
+                        "FILING_METADATA_CONFLICT",
+                        "SEC submission histories disagree on award filing metadata",
+                        status_code=502,
+                        retryable=False,
+                    )
+        return tuple(
+            sorted(
+                selected.values(),
+                key=lambda item: (item.accepted_at, item.accession_number),
+            )
+        )
+
+    @staticmethod
     def _select_explicit_supplemental_filings(
         submissions: SecSubmissionsV1,
         valuation_timestamp: datetime,
@@ -2580,18 +2743,48 @@ class SecAcquisitionUseCase:
             return (), ()
         sources: list[CapturedSource] = []
         history_rows: tuple[SecRecentFilingsV1, ...] = ()
-        if request.supplemental_filing_policy == "sec-equity-award-proxy.v2":
+        if request.supplemental_filing_policy in {
+            "sec-equity-award-proxy.v2",
+            "sec-equity-award-coverage.v3",
+        }:
             history_sources, history_rows = self._capture_award_proxy_history(
                 request,
                 submissions,
                 annual_accession=annual_accession,
                 deadline_at=deadline_at,
+                include_full_history=(
+                    request.supplemental_filing_policy == "sec-equity-award-coverage.v3"
+                ),
             )
             sources.extend(history_sources)
         selected, issues = self._select_award_proxy_filings(
             submissions, request.valuation_timestamp, history_rows=history_rows
         )
         selected_by_accession = {item.accession_number: item for item in selected}
+        if request.supplemental_filing_policy == "sec-equity-award-coverage.v3":
+            source_rows = (submissions.filings.recent, *history_rows)
+            period_end = self._report_period_end_from_submissions(
+                source_rows, annual_accession
+            )
+            automatic_sources = (
+                *self._select_award_plan_filings(
+                    source_rows, request.valuation_timestamp
+                ),
+                *self._select_award_followup_filings(
+                    source_rows,
+                    period_end,
+                    request.valuation_timestamp,
+                ),
+            )
+            for item in automatic_sources:
+                prior = selected_by_accession.setdefault(item.accession_number, item)
+                if prior != item:
+                    raise ServiceError(
+                        "FILING_METADATA_CONFLICT",
+                        "SEC award coverage source selection conflicts on accession metadata",
+                        status_code=502,
+                        retryable=False,
+                    )
         for item in self._select_explicit_supplemental_filings(
             submissions,
             request.valuation_timestamp,
@@ -2609,6 +2802,18 @@ class SecAcquisitionUseCase:
         selected = tuple(
             selected_by_accession[key] for key in sorted(selected_by_accession)
         )
+        selection_limit = (
+            24
+            if request.supplemental_filing_policy == "sec-equity-award-coverage.v3"
+            else 12
+        )
+        if len(selected) > selection_limit:
+            raise ServiceError(
+                "SEC_SUPPLEMENTAL_SOURCE_LIMIT",
+                "SEC award source set exceeds the bounded filing limit",
+                status_code=422,
+                retryable=False,
+            )
         if not selected:
             return tuple(sources), issues
 
@@ -2689,7 +2894,17 @@ class SecAcquisitionUseCase:
                 amendment_scope="unknown" if filing.is_amendment else None,
                 deadline_at=deadline_at,
             )
-            sources.append(replace(source, source_id="sec-supplemental-filing"))
+            sources.append(
+                replace(
+                    source,
+                    source_id=(
+                        "sec-equity-award-coverage-v3"
+                        if request.supplemental_filing_policy
+                        == "sec-equity-award-coverage.v3"
+                        else "sec-supplemental-filing"
+                    ),
+                )
+            )
         return tuple(sources), issues
 
     def _capture_award_proxy_history(
@@ -2699,6 +2914,7 @@ class SecAcquisitionUseCase:
         *,
         annual_accession: str,
         deadline_at: datetime,
+        include_full_history: bool = False,
     ) -> tuple[tuple[CapturedSource, ...], tuple[SecRecentFilingsV1, ...]]:
         cutoff = request.valuation_timestamp.date() - timedelta(
             days=_AWARD_PROXY_LOOKBACK_DAYS
@@ -2717,6 +2933,13 @@ class SecAcquisitionUseCase:
             ) from error
         references = submissions.filings.files
         if references is None:
+            if include_full_history:
+                raise ServiceError(
+                    "EQUITY_AWARD_PROXY_HISTORY_INCOMPLETE",
+                    "SEC submission history does not prove complete registered-plan coverage",
+                    status_code=502,
+                    retryable=False,
+                )
             if recent_dates and min(recent_dates) <= cutoff:
                 return (), ()
             raise ServiceError(
@@ -2740,15 +2963,16 @@ class SecAcquisitionUseCase:
             (
                 item
                 for item in references
-                if item.filingTo >= cutoff
-                and item.filingFrom <= request.valuation_timestamp.date()
+                if item.filingFrom <= request.valuation_timestamp.date()
+                and (include_full_history or item.filingTo >= cutoff)
             ),
             key=lambda item: (item.filingFrom, item.filingTo, item.name),
         )
-        if len(overlapping) > 12:
+        shard_limit = 32 if include_full_history else 12
+        if len(overlapping) > shard_limit:
             raise ServiceError(
                 "SEC_SUPPLEMENTAL_SOURCE_LIMIT",
-                "SEC award-source window exceeds the pinned historical shard limit",
+                "SEC award-source history exceeds the pinned historical shard limit",
                 status_code=422,
                 retryable=False,
             )

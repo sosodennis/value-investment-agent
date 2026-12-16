@@ -7,6 +7,7 @@ import pytest
 
 from fundamental_service.automatic_mapping import evaluate_automatic_mapping
 from fundamental_service.data_releases import DataReleaseError
+import fundamental_service.retained_annual_mapping as retained
 from fundamental_service.retained_annual_mapping import retained_annual_mapping_policy
 from fundamental_service.serialization import sha256_digest
 
@@ -74,14 +75,14 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     successor = json.loads(successor_raw)
     assert successor["qualification_id"] == "issue500-original31b-execution-v2"
     assert set(bridge["executing_sources"]) <= set(successor["executing_sources"])
-    final_path = resource_root / "retained-annual-mapping-31b-execution-500-v3.json"
+    final_path = resource_root / "retained-annual-mapping-31b-execution-500-v4.json"
     final_raw = final_path.read_bytes()
     assert (
         hashlib.sha256(final_raw).hexdigest()
-        == "d47b3410219186692ea51a94a58dd6d3f3f1b42b9aff9e3e19d26269be1b3843"
+        == retained._BRIDGE_AUTOMATIC_COVERAGE_QUALIFICATION_SHA256
     )
     final = json.loads(final_raw)
-    assert final["qualification_id"] == "issue500-original31b-execution-v3"
+    assert final["qualification_id"] == "issue500-original31b-execution-v4"
     assert set(successor["executing_sources"]) <= set(final["executing_sources"])
     assert policy._executing_sources == final["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {

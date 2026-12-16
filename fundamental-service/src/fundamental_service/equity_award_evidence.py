@@ -241,6 +241,7 @@ def load_release_dilution_evidence(
     trust_roots: DataReleaseTrustRootsV1 | None = None,
 ) -> EquityDilutionEvidence | None:
     """Read immutable signed-release artifacts; never obtain external evidence."""
+    released_facts = tuple(released_facts)
     matches = []
     for reference in sorted(manifest.artifact_refs, key=lambda item: item.artifact_id):
         if reference.role not in EQUITY_DILUTION_ARTIFACT_ROLES:
@@ -285,9 +286,13 @@ def load_release_dilution_evidence(
                 "empty award inventory requires a released independent source review",
             )
         review = read_empty_award_coverage(ref, artifacts=artifacts)
-        if any(
-            item not in manifest.artifact_refs for item in review.statement.source_refs
-        ):
+        coverage_source_refs = (
+            review.statement.source_refs
+            if hasattr(review, "statement")
+            else tuple(item.source for item in review.source_scope)
+            + tuple(item.source for item in review.submission_scope_sources)
+        )
+        if any(item not in manifest.artifact_refs for item in coverage_source_refs):
             raise DilutionError(
                 "DILUTION_COVERAGE_SOURCE_SCOPE_MISMATCH",
                 "coverage originals must be in the signed release",
@@ -298,6 +303,7 @@ def load_release_dilution_evidence(
             snapshot=snapshot,
             artifacts=artifacts,
             trust_roots=trust_roots,
+            released_facts=tuple(released_facts),
         )
     if evidence.quote is None:
         if evidence.inventory.instruments:

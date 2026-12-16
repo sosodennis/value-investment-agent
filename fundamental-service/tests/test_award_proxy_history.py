@@ -206,3 +206,108 @@ def test_unrelated_historical_shard_is_not_downloaded(tmp_path):
     sources, issues = capture(use_case, request, submissions)
     assert sources == () and calls == []
     assert [issue.code for issue in issues] == ["EQUITY_AWARD_PROXY_UNAVAILABLE"]
+
+
+def test_automatic_coverage_captures_historical_plans_and_current_followups(tmp_path):
+    from fundamental_service.contracts import SecFilingSelectorV1
+
+    old_plan = {
+        "accessionNumber": ["0000320193-10-000622"],
+        "filingDate": ["2010-03-10"],
+        "acceptanceDateTime": ["2010-03-10T21:52:57Z"],
+        "form": ["S-8 POS"],
+        "primaryDocument": ["termination.htm"],
+        "isXBRL": [0],
+    }
+    current_rows = {
+        "accessionNumber": [PROXY, "0000320193-26-000099", ANNUAL],
+        "filingDate": ["2026-04-01", "2026-10-15", "2026-10-01"],
+        "acceptanceDateTime": [
+            "2026-04-01T12:00:00Z",
+            "2026-10-15T12:00:00Z",
+            "2026-10-01T12:00:00Z",
+        ],
+        "form": ["DEF 14A", "8-K", "10-K"],
+        "primaryDocument": ["proxy.htm", "event.htm", "annual.htm"],
+        "isXBRL": [0, 0, 1],
+        "reportDate": ["2026-03-31", "2026-10-15", "2026-09-30"],
+    }
+    data = {
+        "cik": CIK,
+        "filings": {
+            "recent": current_rows,
+            "files": [
+                {
+                    "name": FILENAME,
+                    "filingCount": 1,
+                    "filingFrom": "2010-03-10",
+                    "filingTo": "2010-03-10",
+                }
+            ],
+        },
+    }
+    history = json.dumps(old_plan).encode()
+    calls = []
+    docs = ("proxy.htm", "event.htm", "annual.htm", "termination.htm")
+
+    class Provider(SecEdgarSourceAdapter):
+        def _request(self, uri, *, deadline_at=None):
+            calls.append(uri)
+            if uri.endswith(FILENAME):
+                value, media = history, "application/json"
+            elif uri.endswith("/index.json"):
+                value, media = (
+                    canonical_bytes(
+                        {
+                            "directory": {
+                                "item": [{"name": item, "size": 10} for item in docs]
+                            }
+                        }
+                    ),
+                    "application/json",
+                )
+            else:
+                value, media = b"<html>retained SEC original</html>", "text/html"
+            return _SecResponse(value, 200, media, AT, (), len(value))
+
+    use_case = object.__new__(SecAcquisitionUseCase)
+    use_case.adapter = Provider(
+        SecRequestPolicy(user_agent="award-coverage-test test@example.com")
+    )
+    use_case.capture_store = ArtifactStore(tmp_path / "artifacts")
+    use_case.content_store = FilesystemContentStore(tmp_path / "content")
+    use_case._capture_lock = lambda _: nullcontext()
+    request = SimpleNamespace(
+        cik=CIK,
+        valuation_timestamp=AT,
+        source_selection_policy="sec-pit-v1",
+        supplemental_filing_policy="sec-equity-award-coverage.v3",
+        supplemental_filing_accessions=(),
+        filing=SecFilingSelectorV1(accession_number=ANNUAL, forms=("10-K",)),
+    )
+
+    sources, issues = capture(use_case, request, SecSubmissionsV1.model_validate(data))
+
+    assert not issues
+    filings = tuple(
+        (source.accession_number, source.form)
+        for source in sources
+        if source.source_id == "sec-equity-award-coverage-v3"
+    )
+    assert filings == (
+        ("0000320193-10-000622", "S-8 POS"),
+        (PROXY, "DEF 14A"),
+        ("0000320193-26-000099", "8-K"),
+    )
+    assert len([uri for uri in calls if uri.endswith(FILENAME)]) == 1
+
+
+def test_automatic_coverage_refuses_when_historical_plan_index_is_missing(tmp_path):
+    use_case, request, submissions, calls = setup_case(tmp_path, files=False)
+    request.supplemental_filing_policy = "sec-equity-award-coverage.v3"
+
+    with pytest.raises(ServiceError) as error:
+        capture(use_case, request, submissions)
+
+    assert error.value.code == "EQUITY_AWARD_PROXY_HISTORY_INCOMPLETE"
+    assert calls == []

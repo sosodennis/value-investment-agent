@@ -207,6 +207,23 @@ def test_original_text_locator_excludes_inline_xbrl_hidden_content():
     assert visible_disclosure_text(raw) == "Visible Current options outstanding"
 
 
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b'<html><body><p style="display:none">No equity awards remain outstanding</p></body></html>',
+        b"<html><body><p hidden>No stock options remain outstanding</p></body></html>",
+        b"<html><body><ix:hidden>No restricted stock units remain</ix:hidden></body></html>",
+    ],
+)
+def test_automatic_absence_refuses_hidden_award_scope(raw):
+    from fundamental_service.equity_coverage import require_no_hidden_award_disclosures
+
+    with pytest.raises(DilutionError) as error:
+        require_no_hidden_award_disclosures(raw)
+
+    assert error.value.code == "DILUTION_COVERAGE_HIDDEN_DISCLOSURE_UNSUPPORTED"
+
+
 @pytest.mark.parametrize("change", ["coverage", "policy", "supplemental"])
 def test_preparation_reuse_cannot_ignore_changed_required_coverage(tmp_path, change):
     from fundamental_service.equity_dilution import TreasuryStockPolicyV1

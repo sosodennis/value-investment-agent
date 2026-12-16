@@ -1545,10 +1545,96 @@ the temporary env and overlay files. The [cleanup receipt](issue-500-evidence/co
 records the exact commands and remaining resource counts. The cleanup commands
 did not request volume removal.
 
-The v3 retained-execution qualification has a committed exact-head receipt.
-Owner tests passed 17 tests. A valuation-eligible positive remains unproved.
-The deployed trust roots lack an authorized human reviewer identity, so BRID
-coverage cannot yet be signed and released. PR #671 stays draft with `Refs #500`.
-Issues #500, #669, #672, #673 and #674 remain open until their owner evidence is
-complete and a real source-complete workspace positive passes its Decimal
-oracle.
+## Automatic award coverage follow-up
+
+The current #602/#605 decision makes source-owned automatic admission the normal
+path. `sec-equity-award-coverage.v3` now selects SEC award evidence from the
+retained submissions index and every historical submissions shard through the
+valuation cutoff. It includes all historical S-8, S-8/A, and S-8 POS filings,
+the applicable DEF 14A and its later amendments, plus 10-K/A, 10-Q, and 8-K
+filings from the measured share date through cutoff. Missing history indexes,
+conflicting accession metadata, future evidence, and source limits refuse.
+Callers cannot provide a per-company accession list for this policy.
+
+The Fundamental Service producer creates immutable coverage only after it
+matches the exact snapshot, a verified common-share instant and its annual
+accession, all validated annual originals, the complete retained submissions
+index, and the filings selected by the installed rule. Coverage records the
+source and parser identities, accession, form, period, cutoff, capture and
+availability times, exact cited passage hashes, rule ID, evaluator ID, policy
+digest, modeled award classes, and plan disposition. The release canary reloads
+the submission index, checks each history shard, repeats filing selection, and
+replays the source rules before accepting the dilution artifact. The frontend
+receives only this official Service artifact.
+
+Nonzero or conflicting award facts, undisclosed plans, unclosed registration
+plans, missing current proxies, later equity-compensation disclosures without a
+supported negative disposition, and hidden award passages remain refused. The
+automatic scope covers stock options, restricted stock, RSUs, and performance
+stock awards. It does not admit convertibles, multi-class claims, complete
+market-wide award support, or arbitrary absence from missing XBRL facts.
+The evaluator also refuses a source when hidden HTML or Inline XBRL text
+mentions an award class, so a hidden no-award sentence cannot establish
+coverage.
+
+The real BRID FY2024 candidate was checked against retained SEC originals.
+Accession `0001493152-25-004182` (10-K; primary SHA-256
+`50cc3fb40fabd5eb8682544bc522e4dc75feac9a58058a2dcd069e276c14fce9`), accession
+`0001493152-25-008406` (DEF 14A; primary SHA-256
+`c014a283802808b83dede2c326b09d72a31633efd08b8c55a6890abdac99000e`), and
+accession `0001437749-10-000622` (S-8 POS; primary SHA-256
+`31494aeb88b2f3ee8fb9279703af760c08ba601e9ac25dea03559eb08c751e11`) support
+the existing narrow no-current-plan, no-new-agreement, no-option, and
+terminated-plan rules. A direct source-rule replay over those originals exits
+0 only because it preserves the expected classified refusal:
+`DILUTION_COVERAGE_AUTO_SCOPE_UNRESOLVED`. The source set does not contain one
+issuer-wide statement establishing that all modeled equity award classes are
+absent for all holders at the common-share date. The proxy's “no outstanding
+options or stock awards” statement applies to named executive officers. The
+separate no-grant and no-expense disclosures do not prove a complete current
+RSU/PSA inventory. The automatic service therefore withholds the empty
+inventory; it does not use the older human statement as machine approval.
+
+Reproduce the direct source-policy check from the repository root:
+
+```sh
+PYTHONPATH=fundamental-service/src uv run --frozen --project fundamental-service python /Users/denniswong/.codex/issue-evidence/500-qualified/retained-v4/brid-auto-refusal.py
+```
+
+Exit code 0 preserved the expected refusal. The receipt is at
+`/Users/denniswong/.codex/issue-evidence/500-qualified/retained-v4/brid-auto-refusal-receipt.json`
+(SHA-256 `162a569a6d65fef42a312c5bf401a397e31d5cc7710e1d080258989bce0cc0fb`).
+The source bytes, capture receipts, and prior human review are retained under
+the private issue-evidence root.
+This direct policy replay is not a formal release, calculation, or workspace
+acceptance.
+
+The first unproved judgment is a complete issuer-wide inventory for all
+modeled award classes at BRID's FY2024 common-share instant. Restart this
+positive attempt when a retained issuer original, available by the cutoff,
+provides an unqualified current no-award statement or a complete award schedule
+for every holder and modeled class, with any plan terms, amendments, and
+subsequent filings captured by the automatic source selector. If the evidence
+does not resolve the scope, keep the Service result partial or refused.
+
+## Current qualification and delivery state
+
+The current branch changes the retained automatic source-acquisition and
+preparation dependencies after qualification v3. Qualification v3 correctly
+refuses this source closure. A v4 successor is in progress and must replay all
+500 retained mapping decisions, four saved publications, and 20
+classifications, preserving v1, v2, and v3. The first full Service run at the
+pre-qualification working revision reported 7,333 passed, 875 skipped, and 10
+failed. Nine failures were retained annual mapping and transfer cases blocked
+by the old v3 closure. One API test failed for the same closure refusal. Those
+failures are preserved; the new Service suite must pass after the v4 resource
+is installed and its owner tests rerun.
+
+The current direct source replay did not produce a formal BRID release, a
+valuation artifact, an authenticated product workspace positive, or an
+EV-to-equity-to-per-share Decimal oracle. The retained Tesla FY2023 workspace
+run remains the partial/refusal control and does not count as a positive. PR
+#671 stays draft with `Refs #500`. Keep #500 open until a valuation-eligible
+real issuer/model result passes the formal Service, workspace, and complete
+Decimal-oracle acceptance. #669, #672, #673, and #674 also remain open until
+their owning delivery and verification criteria pass.

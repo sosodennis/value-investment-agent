@@ -169,6 +169,70 @@ def test_award_proxy_selection_retains_missing_original_diagnostic():
     assert tuple(issue.code for issue in issues) == ("EQUITY_AWARD_PROXY_UNAVAILABLE",)
 
 
+def test_automatic_award_plan_selection_reads_all_point_in_time_s8_filings():
+    cutoff = datetime(2025, 3, 5, tzinfo=UTC)
+    history = _submissions_with_filings(
+        {
+            "accession": "0000320193-99-000001",
+            "filing_date": "1999-05-28",
+            "accepted_at": "1999-05-28T14:22:00Z",
+            "form": "S-8",
+            "primary_document": "plan.htm",
+        },
+        {
+            "accession": "0000320193-10-000002",
+            "filing_date": "2010-03-10",
+            "accepted_at": "2010-03-10T21:52:57Z",
+            "form": "S-8 POS",
+            "primary_document": "termination.htm",
+        },
+        {
+            "accession": "0000320193-25-000003",
+            "filing_date": "2025-03-06",
+            "accepted_at": "2025-03-06T14:22:00Z",
+            "form": "S-8 POS",
+            "primary_document": "future-termination.htm",
+        },
+        {
+            "accession": "0000320193-24-000004",
+            "filing_date": "2024-11-01",
+            "accepted_at": "2024-11-01T14:22:00Z",
+            "form": "10-K",
+            "primary_document": "annual.htm",
+        },
+    )
+
+    selected = SecAcquisitionUseCase._select_award_plan_filings(
+        (history.filings.recent,), cutoff
+    )
+
+    assert tuple(item.accession_number for item in selected) == (
+        "0000320193-99-000001",
+        "0000320193-10-000002",
+    )
+    assert tuple(item.form for item in selected) == ("S-8", "S-8 POS")
+
+
+def test_automatic_award_plan_selection_rejects_conflicting_accession_metadata():
+    filing = {
+        "accession": "0000320193-10-000002",
+        "filing_date": "2010-03-10",
+        "accepted_at": "2010-03-10T21:52:57Z",
+        "form": "S-8 POS",
+        "primary_document": "termination.htm",
+    }
+    first = _submissions_with_filings(filing).filings.recent
+    second = _submissions_with_filings(
+        {**filing, "primary_document": "different.htm"}
+    ).filings.recent
+
+    with pytest.raises(ServiceError) as error:
+        SecAcquisitionUseCase._select_award_plan_filings(
+            (first, second), datetime(2025, 3, 5, tzinfo=UTC)
+        )
+    assert error.value.code == "FILING_METADATA_CONFLICT"
+
+
 def _submissions_with_filings(*filings: dict[str, object]):
     recent = {
         "accessionNumber": [item["accession"] for item in filings],
