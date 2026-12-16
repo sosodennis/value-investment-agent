@@ -52,3 +52,12 @@ loader replays reproduce all 500 decisions, four saved publications, and 20
 classifications. The [v5 integrity manifest](../../docs/acceptance/issue-500-evidence/retained-execution-v5/integrity-manifest.json)
 retains the frozen source map, replay tools, qualification input/output, and
 results. It does not admit a new issuer, capital inventory, or valuation release.
+
+The automatic issuer-wide Item 12 award rule changes \`equity_coverage.py\` again.
+The \`issue500-original31b-execution-v6\` successor preserves v5 and binds the
+same 69 executing sources with the direct-source rule's current hash. Candidate
+and installed-loader mapping replays reproduce the same 500 decisions. The
+candidate and installed-loader historical replays reproduce four saved
+publications and 20 classifications. The [v6 integrity manifest](../../docs/acceptance/issue-500-evidence/retained-execution-v6/integrity-manifest.json)
+records exact inputs and results. This qualification grants no authority to a
+new issuer, filing, award inventory, or valuation release.

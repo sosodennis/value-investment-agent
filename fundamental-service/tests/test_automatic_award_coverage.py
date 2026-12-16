@@ -1,6 +1,6 @@
 """Synthetic owner-boundary controls, never product acceptance evidence."""
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from hashlib import sha256
 from types import SimpleNamespace
@@ -176,6 +176,38 @@ def test_automatic_producer_and_release_verifier_reproduce_same_source_rules(tmp
         released_facts=fixture.facts,
     )
     assert _produce(fixture) == (ref, inventory, coverage)
+
+
+def test_producer_refuses_retained_unselected_v3_filing_before_publication(tmp_path):
+    fixture = _automatic_fixture(tmp_path, direct=True)
+    extra_raw = b"<html><body>Quarterly operating update with no award disclosures.</body></html>"
+    extra_hash = fixture.content.put(extra_raw, media_type="text/html")
+    template = next(
+        record
+        for record in fixture.snapshot.source_records
+        if record.source_id == "sec-equity-award-coverage-v3"
+    )
+    extra = template.model_copy(
+        update={
+            "uri": "https://www.sec.gov/Archives/edgar/data/1/000000000126000003/extra.htm",
+            "accession_number": "0000000001-26-000003",
+            "form": "8-K",
+            "content_hash": extra_hash,
+            "filing_date": date(2026, 2, 20),
+            "filed_at": datetime(2026, 2, 20, tzinfo=UTC),
+            "available_at": datetime(2026, 2, 20, tzinfo=UTC),
+            "captured_at": datetime(2026, 2, 20, tzinfo=UTC),
+        }
+    )
+    fixture.snapshot = _changed(
+        fixture.snapshot,
+        source_records=(*fixture.snapshot.source_records, extra),
+    )
+
+    with pytest.raises(DilutionError) as error:
+        _produce(fixture)
+
+    assert error.value.code == "DILUTION_COVERAGE_FILINGS_INCOMPLETE"
 
 
 @pytest.mark.parametrize(

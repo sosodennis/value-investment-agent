@@ -1321,6 +1321,11 @@ def produce_automatic_empty_award_coverage(
         evidence=evidence,
         covered_plans=covered_plans,
     )
+    _verify_automatic_submission_scope(
+        coverage,
+        snapshot=snapshot,
+        artifacts=artifacts,
+    )
     publication = artifacts.put_with_receipt(
         "automatic-empty-award-coverage-" + sha256_digest(coverage),
         coverage,

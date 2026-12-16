@@ -1736,3 +1736,68 @@ Corrected CVR annual and proxy evidence is under independent scope review and
 actual Service original validation. No screen is a canonical admission or a
 valuation result. Full positive release, workspace and complete Decimal bridge
 acceptance remain unexecuted. PR #671 remains draft with `Refs #500`.
+
+## Automatic issuer-wide award rule and v6 qualification, 2026-12-16
+
+The direct award rule admits only the exact unqualified issuer-wide Item 12
+sentence in the annual original. It requires a retained current proxy, complete
+filing scope through the cutoff, and no registered-plan originals, positive
+award evidence, or conflicting plan disclosures. Officer and director proxy
+statements corroborate the direct statement; they do not establish issuer-wide
+absence. Unsupported visibility and wording remain refused. A reviewer key is
+not a default prerequisite. #602/#605 automatic source admission remains the
+normal path.
+
+An independent regression first reproduced three unsafe acceptances: a current
+employee equity compensation plan, a current equity compensation arrangement,
+and an equity incentive plan. The Service owner now detects those plan terms in
+the direct branch. The expanded owner suite passed 158 tests, including source
+producer/verifier, source-plan compiler, empty inventory, and dilution controls.
+Ruff, changed-source mypy, architecture guard, and diff checks passed. The
+compiler uses existing TreasuryStockPolicyV1 to select v3 source acquisition
+and carries it to the existing preparation plan. Configuration cannot assert
+absence. Omitted configuration preserves v2 behavior and serialization.
+
+The v6 retained execution binds 69 sources with closure digest
+878c019b56f676ce27c95601fe5529efd936d9cabbfd9859269bdc1ea6110a85. The only
+changed closure source is equity_coverage.py, SHA-256
+5b0f79a5a02f05ee03a0a8891a1917b252d711a5a40292a5c9b604e4b08e2e1f. Resource
+SHA-256 is 6655ef6dd340476e426efa124e7e87c19d097d36215ddb4efd37a519fe112a4c.
+Candidate and installed-loader replays each reproduce 500 mapping decisions,
+490 approved and 10 abstained, with output SHA-256
+61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4. Both
+historical replays reproduce four publications and 20 classifications with
+output SHA-256
+b31249a542dbdb7769f06653c57664346ae33900db7216dfaa253d140c511b74. The
+qualification covers the retained historical mapping and release execution.
+It grants no authority to a new filing, coverage decision, publication, or
+valuation.
+
+The real CVR FY2025 original is accession 0000019871-26-000004, accepted
+2026-03-24T19:31:53Z, original SHA-256
+570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1. Its
+current proxy is accession 0000019871-26-000010, accepted
+2026-04-02T23:35:29Z, original SHA-256
+54f05cd467a6fc3515d395e14be5512bfc56d5e6a553ac06577fbda48d4b3c18. The
+source-policy probe admits the direct no-arrangements sentence for modeled
+award classes. This is not a formal producer, release, preparation, calculation,
+or workspace positive.
+
+The separate CVR FY2023 10-K accession 0001193125-24-080560 remains refused by
+active DQC findings. The parser gate remains in force. The supported FY2025 and
+FY2024 originals contain candidate FY2023, FY2024, and FY2025 comparative
+duration facts. Model selection and required source coverage must pass the
+normal Service requirements. An earlier candidate screen found cash, operating
+lease values, common shares, and current line of credit. The line of credit
+fact is us-gaap:LinesOfCreditCurrent, while the current debt selector directly
+recognizes LongTermDebtCurrent and ShortTermBorrowings. Formal source accounting
+must resolve that distinction. Missing preferred, NCI, non-operating, and other
+share-class evidence is not set to zero by inference.
+
+There is still no official source-complete calculation, full Decimal EV/equity
+and per-share oracle, or positive workspace waterfall. The Tesla partial and
+refusal control is retained. The actual formal CVR Service source plan, required
+roles, preparation result, and user workflow are the next evidence gate.
+Statement completeness, comparative periods, the source-policy probe, and the
+v6 qualification do not establish valuation eligibility. PR #671 remains draft
+and must retain Refs #500 until every original acceptance criterion passes.
