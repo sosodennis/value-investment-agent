@@ -1977,6 +1977,10 @@ outputs match apart from their explicit identity field
 `candidate_execution_source_snapshot` versus `deployment_loader`. All four
 commands exited 0; stdout hashes, sizes, and exact scripts are in
 `issue-500-evidence/retained-execution-v10/replay-command-receipts.json`.
+The deployment-loader reruns use repository commit
+`0c39b64fb0964ee1075a3aa8b15ce1d96b828813`; the verifier binds that source
+identity, the `retained_annual_mapping.py` hash, and all five executing module
+hashes separately from the 69-file historical execution qualification.
 
 The verifier binds the retained formal Service probe to CIK `0000019871`,
 security `CVR`, model `fcff_dcf-v2`, valuation timestamp
@@ -1999,25 +2003,60 @@ eligibility or source-backed role admission.
 
 ## Current product gate
 
-V10 completed a retained execution qualification. It did not produce a positive
-EV-to-equity calculation. The latest real source screening still identifies no
-valuation-eligible positive issuer. The prior official Tesla workspace report
-remains a partial/refusal control, with ten missing required capital roles and
-no calculation input. The exact runtime, Service result, and independent source
-oracle remain in [the acceptance runtime record](issue-500-runtime.json).
+V10 completed the retained execution qualification and reproduced the prior
+mapping and publication evidence. It did not produce a positive EV-to-equity
+calculation. The provisional readiness contract now permits calculation only
+when the model's candidate three-of-five history rule passes and every other
+required source, capital, and share gate is complete. Such a result stays
+provisional; it does not change verified model eligibility or claim calibration.
 
-The first unproved judgment is that an admitted named issuer, model, security,
-share instant, and cutoff can obtain complete source-owned capital coverage and
-eligible market inputs. The current CVR Service attempt stops at required market
-source acquisition before release, preparation, calculation, or workspace
-publication. No real artifact contains complete EV, equity, diluted shares, or
-per-share totals for a Decimal oracle to check. Fixture arithmetic tests do not
-satisfy this acceptance criterion.
+The v16 formal Service attempt used CIK `0000019871`, security `CVR`,
+`fcff_dcf-v2`, valuation timestamp `2026-12-16T17:37:00Z`, and the installed
+Service image `sha256:c5169adec88987d55a44744013bfaab55c728413ccd26ec8602448d1e1300a4c`.
+It exited 0 with `status=blocked` and
+`source_plan_issue_codes=["ORIGINAL_SOURCE_PLAN_IDENTITY_MISSING",
+"REQUEST_DEADLINE_EXCEEDED"]`. Original validation timed out for both FY2025
+accession `0000019871-26-000004` and FY2024 accession
+`0000950170-25-046656`. Neither produced a validated original identity. The
+reason for the separate `ORIGINAL_SOURCE_PLAN_IDENTITY_MISSING` issue remains
+unproved. The attempt did not reach market-source acquisition, release,
+calculation, or workspace publication. It requested two originals, below the
+three-of-five history rule.
+The complete command, source plan, image and container identity, output hashes,
+and validation diagnostics are in
+[`source-reprobe-v10.json`](issue-500-evidence/retained-execution-v10/runtime/source-reprobe-v10.json).
 
-Resume #500 when the Service can retain and admit, by automatic source-owned
-rules, the required accounting evidence and every selected model input at a
-prospectively frozen cutoff. Then publish an eligible official calculation,
-inspect its rows and source provenance in the workspace, and compare every
-bridge total and per-share value with an independent Decimal oracle. Keep the
-PR draft and use `Refs #500` until those product gates, an independent review,
-and exact-final-head CI all pass. The open PR and issue remain open.
+Keep the v16 original-validation timeout separate from the v12 market-source
+refusal at `2026-12-16T13:02:47Z`. V12 reached market acquisition and returned
+`SOURCE_UNAVAILABLE` for Damodaran country ERP, industry capital, and terms.
+BEA, Treasury, and terms evidence captured after that cutoff was correctly
+refused as `SOURCE_NOT_AVAILABLE_AT_VALUATION`. The existing Yahoo Finance
+adapter supports the roles declared by its profile, including its supported
+latest-session close. A Yahoo quote cannot fill ERP or industry-capital roles.
+The [source-policy assessment](issue-500-evidence/retained-execution-v10/source-policy-assessment.md)
+records the external evidence and these limits.
+
+The earlier actual Tesla workspace report remains a partial/refusal control for
+its recorded commit: ten required capital roles were missing, calculation was
+skipped, and no complete waterfall or per-share value appeared. The v16 probe
+created no report to inspect, so it does not replace or relabel that workspace
+run. No source-complete official artifact contains EV, equity, diluted shares,
+or per-share totals for an independent Decimal bridge oracle. The v13/v14
+runner setup errors and v15 wrong-year DQC profile remain preserved as failed
+attempts, not product outcomes.
+
+The first unproved judgment in the latest installed-Service path is whether the
+selected originals can be validated and bound to source identities within the
+supported execution budget. After that, the named consumer still needs a
+complete source set at the frozen cutoff, including the minimum candidate
+history, capital coverage, and market inputs. Restart with a frozen issuer,
+security, model, period, cutoff, and at least three eligible annual originals;
+complete source acquisition and release through the official Service; then
+inspect a new workspace artifact and compare every bridge total and per-share
+value with an independent Decimal oracle. Keep the #499 slice to only the
+capital roles that issuer and model require.
+
+PR #671 remains draft with `Refs #500`; issue #500 and blockers #673/#674 remain
+open. The current positive, workspace, independent oracle, independent review,
+and exact-final-head acceptance gates have not passed. Do not merge or close
+#500 on retained replay success or a classified refusal.

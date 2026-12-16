@@ -32,6 +32,9 @@
       "environment": {
         "ISSUE500_QUALIFICATION_ROOT": "$PWD/docs/acceptance/issue-500-evidence/retained-execution-v10",
         "ISSUE500_REPLAY_INPUT_LOCATOR": "private local locator conforming to replay-input-locator-template.json",
+        "deployment_loader_sha256": "bf537cece032bafbecfe6d58714e9dd212426cf15b2ed0ce00b19e8b6c812281",
+        "deployment_module_identity_sha256": "13ff4e6b3c0350ecf692a7753c27af847f798c6def3fca075a009fd72e2372a5",
+        "deployment_repository_revision": "0c39b64fb0964ee1075a3aa8b15ce1d96b828813",
         "locator_sha256": "7f12e0ea46ada79ece8475c650225086e27404d4664b8988edb6386c93ddfecc"
       },
       "exit_code": 0,
@@ -46,6 +49,9 @@
       "environment": {
         "ISSUE500_QUALIFICATION_ROOT": "$PWD/docs/acceptance/issue-500-evidence/retained-execution-v10",
         "ISSUE500_REPLAY_INPUT_LOCATOR": "private local locator conforming to replay-input-locator-template.json",
+        "deployment_loader_sha256": "bf537cece032bafbecfe6d58714e9dd212426cf15b2ed0ce00b19e8b6c812281",
+        "deployment_module_identity_sha256": "13ff4e6b3c0350ecf692a7753c27af847f798c6def3fca075a009fd72e2372a5",
+        "deployment_repository_revision": "0c39b64fb0964ee1075a3aa8b15ce1d96b828813",
         "locator_sha256": "7f12e0ea46ada79ece8475c650225086e27404d4664b8988edb6386c93ddfecc"
       },
       "exit_code": 0,

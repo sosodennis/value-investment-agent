@@ -118,6 +118,63 @@ for receipt in receipts["commands"]:
         or hashlib.sha256(log_raw).hexdigest() != receipt["stdout_sha256"]
     ):
         errors.append(f"replay_command_receipt_mismatch:{receipt['name']}")
+receipt_by_name = {item["name"]: item for item in receipts["commands"]}
+official_identity_path = root / "official/code-identity.json"
+official_identity = json.loads(official_identity_path.read_bytes())
+official_revisions = {
+    receipt_by_name[name]["environment"].get("deployment_repository_revision")
+    for name in ("official-mapping", "official-historical")
+}
+official_loader_hashes = {
+    receipt_by_name[name]["environment"].get("deployment_loader_sha256")
+    for name in ("official-mapping", "official-historical")
+}
+official_identity_hashes = {
+    receipt_by_name[name]["environment"].get("deployment_module_identity_sha256")
+    for name in ("official-mapping", "official-historical")
+}
+if (
+    len(official_revisions) != 1
+    or None in official_revisions
+    or next(iter(official_revisions)) != official_identity.get("repository_revision")
+    or len(official_loader_hashes) != 1
+    or len(official_identity_hashes) != 1
+    or next(iter(official_identity_hashes))
+    != hashlib.sha256(official_identity_path.read_bytes()).hexdigest()
+):
+    errors.append("official_loader_code_identity_receipt")
+else:
+    repository = Path.cwd()
+    loader_path = (
+        repository
+        / "fundamental-service/src/fundamental_service/retained_annual_mapping.py"
+    )
+    if not loader_path.is_file() or hashlib.sha256(
+        loader_path.read_bytes()
+    ).hexdigest() != next(iter(official_loader_hashes)):
+        errors.append("official_loader_source_hash")
+    module_paths = {
+        "automatic_mapping": "automatic_mapping.py",
+        "statement_cash": "statement_cash.py",
+        "statement_cash_membership": "statement_cash_membership.py",
+        "statement_profiles": "statement_profiles.py",
+        "statement_releases": "statement_releases.py",
+    }
+    for module, filename in module_paths.items():
+        expected = executing.get(filename)
+        recorded = official_identity.get("modules", {}).get(module, {})
+        actual_path = (
+            repository / "fundamental-service/src/fundamental_service" / filename
+        )
+        if (
+            expected is None
+            or recorded.get("path")
+            != f"fundamental-service/src/fundamental_service/{filename}"
+            or recorded.get("sha256") != expected
+            or not actual_path.is_file()
+            or hashlib.sha256(actual_path.read_bytes()).hexdigest() != expected
+        ):
+            errors.append(f"official_loader_executing_module:{module}")
 
 formal = json.loads((root / "market-source-formal-service-refusal.json").read_bytes())
 identity = json.loads((root / "formal-source-probe-identity.json").read_bytes())
@@ -298,6 +355,168 @@ if service_path.is_file() and export_path.is_file():
             errors.append("formal_probe_market_cutoff_binding")
         if acquisition["payload"].get("plan_digest") != identity["source_plan_digest"]:
             errors.append("formal_probe_acquisition_plan_binding")
+
+runtime_probe_path = root / "runtime/source-reprobe-v10.json"
+runtime_probe = json.loads(runtime_probe_path.read_bytes())
+probe = runtime_probe.get("probe", {})
+probe_diagnostics = probe.get("diagnostics", {})
+if (
+    runtime_probe.get("protocol") != "issue500-v10-formal-source-reprobe-runtime-v1"
+    or runtime_probe.get("issue") != 500
+    or runtime_probe.get("branch") != "codex/issue-500-qualified-bridge"
+    or runtime_probe.get("commit") != official_identity.get("repository_revision")
+    or runtime_probe.get("image_id")
+    != runtime_probe.get("container", {}).get("image_id")
+):
+    errors.append("v10_runtime_probe_identity")
+
+
+def verify_probe_bytes(
+    relative_path: str, expected_bytes: int, expected_sha256: str, label: str
+) -> bytes | None:
+    path = root / relative_path
+    if not path.is_file():
+        errors.append(f"{label}_missing")
+        return None
+    raw = path.read_bytes()
+    if len(raw) != expected_bytes or hashlib.sha256(raw).hexdigest() != expected_sha256:
+        errors.append(f"{label}_hash_or_size")
+    return raw
+
+
+for setup_attempt in probe_diagnostics.get("setup_attempts", []):
+    stdout = verify_probe_bytes(
+        setup_attempt["stdout_path"],
+        setup_attempt["stdout_bytes"],
+        setup_attempt["stdout_sha256"],
+        f"{setup_attempt['attempt_id']}_stdout",
+    )
+    stderr = verify_probe_bytes(
+        setup_attempt["stderr_path"],
+        setup_attempt["stderr_bytes"],
+        setup_attempt["stderr_sha256"],
+        f"{setup_attempt['attempt_id']}_stderr",
+    )
+    if (
+        stdout != b""
+        or stderr is None
+        or setup_attempt["error_code"].encode() not in stderr
+        or setup_attempt.get("reported_child_exit_code") != 2
+    ):
+        errors.append(f"{setup_attempt['attempt_id']}_setup_failure_binding")
+
+wrong_profile = probe_diagnostics.get("wrong_profile_attempt", {})
+wrong_profile_raw = verify_probe_bytes(
+    wrong_profile.get(
+        "runner_stdout", "market-source-probe/issuer-preparation-v15.json"
+    ),
+    wrong_profile.get("stdout_bytes", 1990),
+    wrong_profile.get("stdout_sha256", ""),
+    "v10_wrong_profile_stdout",
+)
+wrong_profile_details_raw = verify_probe_bytes(
+    wrong_profile.get(
+        "details_path", "market-source-probe/original-preparation-v15-details.json"
+    ),
+    wrong_profile.get("details_bytes", 761),
+    wrong_profile.get("details_sha256", ""),
+    "v10_wrong_profile_details",
+)
+wrong_profile_validation_raw = verify_probe_bytes(
+    wrong_profile.get(
+        "validation_diagnostics_path",
+        "market-source-probe/original-preparation-v15-validation-diagnostics.json",
+    ),
+    wrong_profile.get("validation_diagnostics_bytes", 379),
+    wrong_profile.get("validation_diagnostics_sha256", ""),
+    "v10_wrong_profile_validation",
+)
+if wrong_profile_raw is not None:
+    wrong_profile_result = json.loads(wrong_profile_raw)
+    if (
+        wrong_profile_result.get("status") != "blocked"
+        or "DQC_TAXONOMY_RULESET_UNAVAILABLE"
+        not in wrong_profile_result.get("source_plan_issue_codes", [])
+        or wrong_profile.get("validation_profile")
+        != "sec-efm-us-dqc-v18-xule30055-build-v1"
+    ):
+        errors.append("v10_wrong_profile_outcome")
+if wrong_profile_details_raw is not None:
+    wrong_profile_details = json.loads(wrong_profile_details_raw)
+    if [item.get("report_period_end") for item in wrong_profile_details["filings"]] != [
+        "2025-12-31",
+        "2024-12-31",
+    ]:
+        errors.append("v10_wrong_profile_periods")
+if wrong_profile_validation_raw is not None:
+    wrong_profile_validation = json.loads(wrong_profile_validation_raw)
+    if wrong_profile_validation.get("preparation_issue_codes") != [
+        "DQC_TAXONOMY_RULESET_UNAVAILABLE"
+    ]:
+        errors.append("v10_wrong_profile_validation_result")
+
+correct_profile = probe_diagnostics.get("correct_profile_attempt", {})
+correct_stdout = verify_probe_bytes(
+    correct_profile.get(
+        "runner_stdout", "market-source-probe/issuer-preparation-v16.json"
+    ),
+    correct_profile.get("stdout_bytes", 2024),
+    correct_profile.get("stdout_sha256", ""),
+    "v10_correct_profile_stdout",
+)
+correct_validation_raw = verify_probe_bytes(
+    correct_profile.get(
+        "validation_diagnostics_path",
+        "market-source-probe/original-preparation-v16-validation-diagnostics.json",
+    ),
+    correct_profile.get("validation_diagnostics_bytes", 365),
+    correct_profile.get("validation_diagnostics_sha256", ""),
+    "v10_correct_profile_validation",
+)
+if correct_stdout is not None:
+    correct_result = json.loads(correct_stdout)
+    if (
+        correct_profile.get("exit_code") != 0
+        or correct_profile.get("validation_profile") != "sec-efm-us-dqc-v31.0.3"
+        or correct_profile.get("history_rule", {}).get("satisfied") is not False
+        or correct_profile.get("history_rule", {}).get("requested_original_count") != 2
+        or correct_result.get("status") != "blocked"
+        or correct_result.get("preparation") is not None
+        or correct_result.get("source_plan_issue_codes")
+        != ["ORIGINAL_SOURCE_PLAN_IDENTITY_MISSING", "REQUEST_DEADLINE_EXCEEDED"]
+    ):
+        errors.append("v10_correct_profile_outcome")
+if correct_validation_raw is not None:
+    correct_validation = json.loads(correct_validation_raw)
+    validations = correct_validation.get("validations", [])
+    if (
+        correct_validation.get("preparation_issue_codes")
+        != ["REQUEST_DEADLINE_EXCEEDED"]
+        or len(validations) != 2
+        or [item.get("accession") for item in validations]
+        != ["0000019871-26-000004", "0000950170-25-046656"]
+        or [item.get("period") for item in validations]
+        != [
+            "2025-12-31",
+            "2024-12-31",
+        ]
+        or any(
+            item.get("issue_codes") != ["REQUEST_DEADLINE_EXCEEDED"]
+            for item in validations
+        )
+        or any(item.get("captured_sources") != [] for item in validations)
+    ):
+        errors.append("v10_correct_profile_validation_result")
+if (
+    correct_profile.get("result", {}).get("market_source_acquisition_reached")
+    is not False
+    or correct_profile.get("result", {}).get("release_published") is not False
+    or correct_profile.get("result", {}).get("calculation_called") is not False
+    or correct_profile.get("result", {}).get("per_share_result") is not False
+    or identity.get("valuation_timestamp") == correct_profile.get("valuation_timestamp")
+):
+    errors.append("v10_probe_stage_separation")
+
 sys.path.insert(0, str(root / "tools/replay-scripts"))
 setup_spec = importlib.util.spec_from_file_location(
     "issue500_v10_qualification_setup",

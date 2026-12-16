@@ -1,11 +1,11 @@
 {
   "candidate_commit": "e6fa46816ac924a2dc1276eb3c7da81b7e7589fe",
-  "created_at": "2026-12-16T17:14:28.840491Z",
+  "created_at": "2026-12-16T19:57:47.603081Z",
   "files": [
     {
       "path": "README.md",
-      "sha256": "f0ec9986fdb01abb04a174f8b86e201eb65868b9ee6fd7c2bb7fa876b31d25a7",
-      "size": 2816
+      "sha256": "b3d55b5d260e8dbbc5349608e275ef07161a08f6ee1af13b029911650374645b",
+      "size": 4654
     },
     {
       "path": "candidate/historical-output.json",
@@ -29,8 +29,8 @@
     },
     {
       "path": "candidate/summary.json",
-      "sha256": "95cc9f336c473e0671ee2e273e1d97ff7e0196033f5768fec27b6ebd6b75276e",
-      "size": 4872
+      "sha256": "0ec38f0273fc9d237082869348de085bc0e94cb30425e65e37861909136b6f57",
+      "size": 5418
     },
     {
       "path": "candidate-historical-receipt.json",
@@ -133,8 +133,73 @@
       "size": 3788
     },
     {
+      "path": "market-source-probe/issuer-preparation-v13.stderr",
+      "sha256": "22be5b8119e565798daca4e2b6f26f34d04a416cfbbae9de02ffd17205cc7423",
+      "size": 129
+    },
+    {
+      "path": "market-source-probe/issuer-preparation-v13.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "market-source-probe/issuer-preparation-v14.stderr",
+      "sha256": "14660c49d9201e2e757d0c78bbdb49e58edd1125ffec2f01e9647807020e90ec",
+      "size": 129
+    },
+    {
+      "path": "market-source-probe/issuer-preparation-v14.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "market-source-probe/issuer-preparation-v15.json",
+      "sha256": "266a01cbe3b329ae5bad149191ab39cc55105b110f49c8df06fbd35afde4cbaa",
+      "size": 1990
+    },
+    {
+      "path": "market-source-probe/issuer-preparation-v15.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "market-source-probe/issuer-preparation-v16.json",
+      "sha256": "4208fd8fb3ce63e5f70f079190a310f44ad5541d3ae745ff230989ed7e9561aa",
+      "size": 2024
+    },
+    {
+      "path": "market-source-probe/issuer-preparation-v16.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "market-source-probe/original-preparation-v15-details.json",
+      "sha256": "ff009059404360fa9d290d683b286c79cf3f3f26bca788f265ead3662a7497c7",
+      "size": 761
+    },
+    {
+      "path": "market-source-probe/original-preparation-v15-replay.json",
+      "sha256": "0c5ac36cd2f4fdf529846886395eec523fdc44451aeb46000a4a726d453b9cf0",
+      "size": 8993
+    },
+    {
+      "path": "market-source-probe/original-preparation-v15-replay.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "market-source-probe/original-preparation-v15-validation-diagnostics.json",
+      "sha256": "4894f3567f37333f3a49c58c3119db0d666e4f7a6b9e25942a000164093dc0a1",
+      "size": 379
+    },
+    {
+      "path": "market-source-probe/original-preparation-v16-validation-diagnostics.json",
+      "sha256": "755e62df1f04944d13660493df6b2e1aa87c45a9cf68e70c91a63b20ad0053c8",
+      "size": 365
+    },
+    {
       "path": "official/code-identity.json",
-      "sha256": "fa9afb69a6d703c193a72359412ecc20cd31bedcc68c5c82c2e44c184c569165",
+      "sha256": "13ff4e6b3c0350ecf692a7753c27af847f798c6def3fca075a009fd72e2372a5",
       "size": 1200
     },
     {
@@ -159,13 +224,18 @@
     },
     {
       "path": "official-historical-receipt.json",
-      "sha256": "6f603b568af48558f3b56beabde8e8453b7d5e2cf6a05a82681dc2e86174ae35",
-      "size": 622
+      "sha256": "1e9153305844d509a341f731826a0ab3415bfcf8d279d45760a79b457d38ec0a",
+      "size": 895
     },
     {
       "path": "official-mapping-receipt.json",
-      "sha256": "dad909f0f68b4e32bb77a8ca1acc62d95b3ef3de130903c0ab1c65a0bd2ae46a",
-      "size": 618
+      "sha256": "db70b7896d1b68dce3735460bc8b977a808eada47c8111b501c3ca3942a152ed",
+      "size": 891
+    },
+    {
+      "path": "predecessors/pre-commit-official-e6fa4681/code-identity.json",
+      "sha256": "fa9afb69a6d703c193a72359412ecc20cd31bedcc68c5c82c2e44c184c569165",
+      "size": 1200
     },
     {
       "path": "predecessors/v9/changed-executing-sources.json",
@@ -214,8 +284,8 @@
     },
     {
       "path": "replay-command-receipts.json",
-      "sha256": "9677a002da5bd4ae43d79507670042b4bcf68a3b908597bd53112cea08e362ff",
-      "size": 3179
+      "sha256": "0496d376154ee60f73619a3f486ef5b51b0430e406a0bfac4a359c8a8e534769",
+      "size": 3785
     },
     {
       "path": "replay-input-locator-template.json",
@@ -238,14 +308,19 @@
       "size": 6967
     },
     {
+      "path": "runtime/source-reprobe-v10.json",
+      "sha256": "4112eb735b488a700221a02b6537b13a897ab2567fac9da1931b373877942116",
+      "size": 15844
+    },
+    {
       "path": "source-freeze.json",
       "sha256": "f55fea51329edb9ad704a30b1dda11833236befb8e7b60d9a679b22e7a951f9c",
       "size": 798
     },
     {
       "path": "source-policy-assessment.md",
-      "sha256": "3a08f8c438acd9c46ee91cc351b8fc60e6fbb08a787675fce70a51178429efe7",
-      "size": 6303
+      "sha256": "adc21392cb8fd8c84e575ee126ada3b0df2e2b238fd0a549ea4ff06c52780c07",
+      "size": 7029
     },
     {
       "path": "tools/build-integrity-manifest.py",
@@ -279,8 +354,8 @@
     },
     {
       "path": "tools/verify-qualification-bundle.py",
-      "sha256": "0f9e053d452fb94adb2d8b2730bdc6b4b37a6a30dd2b8c1d3c632e8d2d094e1a",
-      "size": 14604
+      "sha256": "6789974587956b6110952bb02e6ff5d916edd9badc92cebea8594125d0c7cfe4",
+      "size": 23602
     },
     {
       "path": "tools/verify_market_source_availability.py",

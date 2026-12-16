@@ -42,12 +42,23 @@ beyond the role slice required by a named consumer.
 
 ## Current probe and disposition
 
-The retained Service result is a blocked CVR, CIK `0000019871`, `fcff_dcf-v2`
-connectivity probe at `2026-12-16T13:02:47Z`. It is not the separately screened
-historical `2026-04-15` candidate. Damodaran ERP, industry-capital, and terms
-captures have `SOURCE_UNAVAILABLE` with no bytes or availability time. BEA,
-Treasury, and terms responses captured after the cutoff remain refused as
-`SOURCE_NOT_AVAILABLE_AT_VALUATION`.
+The v12 retained Service result is a blocked CVR, CIK `0000019871`,
+`fcff_dcf-v2` connectivity probe at `2026-12-16T13:02:47Z`. It is not the
+separately screened historical `2026-04-15` candidate. Damodaran ERP,
+industry-capital, and terms captures have `SOURCE_UNAVAILABLE` with no bytes or
+availability time. BEA, Treasury, and terms responses captured after the cutoff
+remain refused as `SOURCE_NOT_AVAILABLE_AT_VALUATION`.
+
+The v16 reprobe at `2026-12-16T17:37:00Z` used the matching SEC DQC v31 profile
+but stopped earlier. Both selected originals, FY2025
+`0000019871-26-000004` and FY2024 `0000950170-25-046656`, returned
+`REQUEST_DEADLINE_EXCEEDED` during validation. The Service also returned
+`ORIGINAL_SOURCE_PLAN_IDENTITY_MISSING`; the reason for that separate identity
+issue is unproved. No market-source acquisition, release, calculation, or
+workspace publication followed, so v16 does not confirm or replace the v12
+market-source refusal. It requested two originals; the three-of-five candidate
+history rule requires at least three, so the input would not have qualified for
+a provisional estimate even if the validation had completed.
 
 No CompanyFacts candidate, Yahoo price, equal amount, statement-completeness
 profile, or test fixture repairs that source gap. The official waterfall,
