@@ -1,7 +1,7 @@
 import json
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import ContextVar
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -211,6 +211,35 @@ def test_automatic_award_plan_selection_reads_all_point_in_time_s8_filings():
         "0000320193-10-000002",
     )
     assert tuple(item.form for item in selected) == ("S-8", "S-8 POS")
+
+
+def test_award_followup_selection_ignores_pre_period_rows_before_validating_document():
+    source_rows = _submissions_with_filings(
+        {
+            "accession": "0000950137-00-002315",
+            "filing_date": "2000-05-12",
+            "accepted_at": "2000-05-12T04:00:00Z",
+            "form": "10-Q",
+            "primary_document": "",
+        },
+        {
+            "accession": "0000019871-26-000012",
+            "filing_date": "2026-04-03",
+            "accepted_at": "2026-04-03T14:22:00Z",
+            "form": "8-K",
+            "primary_document": "current-event.htm",
+        },
+    )
+
+    selected = SecAcquisitionUseCase._select_award_followup_filings(
+        (source_rows.filings.recent,),
+        date(2025, 12, 31),
+        datetime(2026, 4, 15, tzinfo=UTC),
+    )
+
+    assert tuple(item.accession_number for item in selected) == (
+        "0000019871-26-000012",
+    )
 
 
 def test_automatic_award_plan_selection_rejects_conflicting_accession_metadata():

@@ -2599,6 +2599,16 @@ class SecAcquisitionUseCase:
                     continue
                 try:
                     filing_date = date.fromisoformat(rows.filingDate[index])
+                except (IndexError, ValueError, TypeError) as error:
+                    raise ServiceError(
+                        "FILING_METADATA_INVALID",
+                        "SEC award filing metadata is incomplete or invalid",
+                        status_code=502,
+                        retryable=False,
+                    ) from error
+                if filed_on_or_after is not None and filing_date < filed_on_or_after:
+                    continue
+                try:
                     accession = rows.accessionNumber[index]
                     accepted_raw = rows.acceptanceDateTime[index]
                     if accepted_raw is None:
