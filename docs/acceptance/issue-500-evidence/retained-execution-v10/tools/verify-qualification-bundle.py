@@ -1,0 +1,310 @@
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+
+
+def canonical(value: object) -> bytes:
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode()
+
+
+manifest = json.loads((root / "integrity-manifest.json").read_bytes())
+errors: list[str] = []
+for item in manifest["files"]:
+    path = root / item["path"]
+    if not path.is_file():
+        errors.append(f"missing:{item['path']}")
+        continue
+    raw = path.read_bytes()
+    if len(raw) != item["size"] or hashlib.sha256(raw).hexdigest() != item["sha256"]:
+        errors.append(f"hash_or_size:{item['path']}")
+    if path.suffix == ".json":
+        json.loads(raw)
+
+resource_path = root / "retained-annual-mapping-31b-execution-500-v10.json"
+resource = json.loads(resource_path.read_bytes())
+freeze = json.loads((root / "source-freeze.json").read_bytes())
+executing = json.loads((root / "executing-sources-frozen.json").read_bytes())
+changed = json.loads((root / "changed-executing-sources.json").read_bytes())
+predecessor_path = (
+    root / "predecessors/v9/retained-annual-mapping-31b-execution-500-v9.json"
+)
+predecessor_raw = predecessor_path.read_bytes()
+predecessor = json.loads(predecessor_raw)
+if hashlib.sha256(predecessor_raw).hexdigest() != freeze["predecessor_resource_sha256"]:
+    errors.append("qualified_v9_predecessor_hash")
+if predecessor["qualification_id"] != "issue500-original31b-execution-v9":
+    errors.append("qualified_v9_predecessor_id")
+if (
+    len(executing) != 69
+    or hashlib.sha256(canonical(executing)).hexdigest()
+    != freeze["executing_closure_digest"]
+):
+    errors.append("executing_closure_identity")
+if changed != {}:
+    errors.append("changed_executing_source_set")
+if resource["qualification_id"] != "issue500-original31b-execution-v10":
+    errors.append("successor_qualification_id")
+if resource["executing_sources"] != executing:
+    errors.append("resource_closure_mismatch")
+if (
+    hashlib.sha256(resource_path.read_bytes()).hexdigest()
+    != manifest["resource_sha256"]
+):
+    errors.append("resource_manifest_hash")
+
+candidate_mapping = json.loads(
+    (root / "candidate/qualification-output.json").read_bytes()
+)
+official_mapping = json.loads(
+    (root / "official/qualification-output.json").read_bytes()
+)
+if candidate_mapping["count"] != 500 or candidate_mapping != official_mapping:
+    errors.append("candidate_official_mapping_replay")
+if candidate_mapping["statuses"] != {"approved": 490, "abstain": 10}:
+    errors.append("mapping_status_counts")
+summary = json.loads((root / "candidate/summary.json").read_bytes())
+if summary["successor"]["resource_sha256"] != manifest["resource_sha256"]:
+    errors.append("summary_resource_hash")
+if (
+    summary["predecessor"]["resource_sha256"]
+    != hashlib.sha256(predecessor_raw).hexdigest()
+):
+    errors.append("summary_qualified_v9_predecessor_hash")
+
+candidate_history = json.loads((root / "candidate/historical-output.json").read_bytes())
+official_history = json.loads((root / "official/historical-output.json").read_bytes())
+if candidate_history["status"] != "PASS" or official_history["status"] != "PASS":
+    errors.append("historical_replay_status")
+if len(candidate_history["cases"]) != 4 or len(official_history["cases"]) != 4:
+    errors.append("historical_publication_count")
+if sum(len(case["v1_classifications"]) for case in official_history["cases"]) != 20:
+    errors.append("historical_classification_count")
+if [case["saved_result_sha256"] for case in candidate_history["cases"]] != [
+    case["saved_result_sha256"] for case in official_history["cases"]
+]:
+    errors.append("candidate_official_historical_results")
+
+formal = json.loads((root / "market-source-formal-service-refusal.json").read_bytes())
+identity = json.loads((root / "formal-source-probe-identity.json").read_bytes())
+result = formal["service_result"]
+capture_fields = (
+    "source_id",
+    "source_profile",
+    "status",
+    "issue_codes",
+    "valuation_timestamp",
+    "available_at",
+    "content_sha256",
+)
+
+
+def service_capture_receipt(capture: dict[str, object]) -> dict[str, object]:
+    return {field: capture.get(field) for field in capture_fields}
+
+
+for key in (
+    "issuer_cik",
+    "security",
+    "model",
+    "valuation_timestamp",
+    "current_source_attempt_id",
+    "source_plan_artifact_id",
+    "source_plan_compilation_digest",
+    "source_acquisition_artifact_id",
+    "source_acquisition_digest",
+    "runner_exit_code",
+):
+    if result.get(key) != identity.get(key):
+        errors.append(f"formal_probe_identity:{key}")
+if result.get("status") != "blocked":
+    errors.append("formal_source_outcome")
+if result.get("current_source_issue_codes") != identity["current_source_issue_codes"]:
+    errors.append("formal_source_refusal_code")
+if identity.get("capture_receipts") != [
+    service_capture_receipt(capture) for capture in result.get("captures", [])
+]:
+    errors.append("formal_probe_capture_receipts")
+if identity.get("probe_kind") != "current_source_connectivity_diagnostic":
+    errors.append("formal_probe_kind")
+if identity.get("valuation_timestamp") != "2026-12-16T13:02:47Z":
+    errors.append("formal_probe_cutoff")
+service_path = root / result["file"]
+export_path = root / result["artifact_capture_export"]
+if (
+    not service_path.is_file()
+    or hashlib.sha256(service_path.read_bytes()).hexdigest() != result["sha256"]
+):
+    errors.append("formal_probe_service_artifact_hash")
+if (
+    not export_path.is_file()
+    or hashlib.sha256(export_path.read_bytes()).hexdigest()
+    != result["artifact_capture_export_sha256"]
+):
+    errors.append("formal_probe_capture_export_hash")
+if service_path.is_file() and export_path.is_file():
+    service = json.loads(service_path.read_bytes())
+    export = json.loads(export_path.read_bytes())
+    records = {item["artifact_id"]: item for item in export}
+    attempt = records.get(identity["current_source_attempt_id"])
+    acquisition = records.get(identity["source_acquisition_artifact_id"])
+    if (
+        service.get("status") != "blocked"
+        or service.get("current_source_issue_codes")
+        != identity["current_source_issue_codes"]
+        or service.get("source_plan_issue_codes") != identity["source_plan_issue_codes"]
+        or service.get("source_plan_request_digest")
+        != identity["source_plan_request_digest"]
+        or service.get("source_plan_compilation_digest")
+        != identity["source_plan_compilation_digest"]
+    ):
+        errors.append("formal_probe_service_result_binding")
+    source_ref = service.get("source_plan_ref", {})
+    acquisition_ref = service.get("source_acquisitions", {}).get("artifact", {})
+    lineage = service.get("lineage", {})
+    source_selection_lineage = lineage.get("current_source_selection", {})
+    acquisition_lineage = lineage.get("source_acquisition", {})
+    if (
+        source_ref.get("artifact_id") != identity["source_plan_artifact_id"]
+        or source_ref.get("content_hash") != identity["source_plan_digest"]
+        or service.get("source_plan_request_digest")
+        != identity["source_plan_request_digest"]
+        or service.get("source_plan_compilation_digest")
+        != identity["source_plan_compilation_digest"]
+        or acquisition_ref.get("artifact_id")
+        != identity["source_acquisition_artifact_id"]
+        or acquisition_ref.get("content_hash") != identity["source_acquisition_digest"]
+        or source_selection_lineage.get("artifact_id")
+        != identity["current_source_attempt_id"]
+        or source_selection_lineage.get("source_digest")
+        != identity["source_plan_digest"]
+        or acquisition_lineage.get("artifact_id")
+        != identity["source_acquisition_artifact_id"]
+        or acquisition_lineage.get("output_digest")
+        != identity["source_acquisition_digest"]
+    ):
+        errors.append("formal_probe_source_reference_binding")
+    if attempt is None or acquisition is None:
+        errors.append("formal_probe_artifact_lineage")
+    else:
+        artifact_captures = attempt["payload"].get("captures", [])
+        if len(artifact_captures) != len(identity["capture_receipts"]):
+            errors.append("formal_probe_capture_count")
+        for capture, expected in zip(
+            artifact_captures, identity["capture_receipts"], strict=False
+        ):
+            request = capture.get("request", {})
+            source = capture.get("source") or {}
+            actual = {
+                "source_id": request.get("source_id"),
+                "source_profile": request.get("source_profile"),
+                "status": capture.get("status"),
+                "issue_codes": capture.get("issue_codes"),
+                "valuation_timestamp": request.get("valuation_timestamp"),
+                "available_at": capture.get("available_at"),
+                "content_sha256": source.get("content_sha256"),
+            }
+            if actual != expected:
+                errors.append("formal_probe_capture_artifact_binding")
+                break
+            if actual["valuation_timestamp"] != identity["valuation_timestamp"]:
+                errors.append("formal_probe_capture_cutoff_binding")
+                break
+            available_at = actual["available_at"]
+            if available_at is None:
+                if (
+                    actual["status"] != "failed"
+                    or "SOURCE_UNAVAILABLE" not in actual["issue_codes"]
+                ):
+                    errors.append("formal_probe_unavailable_capture_status")
+                    break
+            else:
+                captured_at = datetime.fromisoformat(
+                    str(available_at).replace("Z", "+00:00")
+                )
+                valuation_at = datetime.fromisoformat(
+                    identity["valuation_timestamp"].replace("Z", "+00:00")
+                )
+                if (
+                    captured_at <= valuation_at
+                    or actual["status"] != "captured"
+                    or "SOURCE_NOT_AVAILABLE_AT_VALUATION" not in actual["issue_codes"]
+                ):
+                    errors.append("formal_probe_post_cutoff_capture_refusal")
+                    break
+        template = attempt["payload"]["request"]["template"]
+        if template.get("model_id") != identity["model_id"]:
+            errors.append("formal_probe_model_binding")
+        for capture in attempt["payload"].get("captures", []):
+            if (
+                capture["request"].get("valuation_timestamp")
+                != identity["valuation_timestamp"]
+            ):
+                errors.append("formal_probe_capture_cutoff_binding")
+                break
+        for ingestion in template["ingestions"]:
+            issuer = ingestion["identity"]
+            if (
+                issuer.get("issuer_id") != identity["issuer_cik"]
+                or issuer.get("security_id") != identity["security_id"]
+                or ingestion.get("model_version") != identity["model_version"]
+                or ingestion.get("valuation_timestamp")
+                != identity["valuation_timestamp"]
+            ):
+                errors.append("formal_probe_ingestion_binding")
+                break
+        market_plan = template["issuer_market_policy"]
+        market_policy = market_plan["market_policy"]
+        if (
+            market_plan["classification_request"].get("valuation_at")
+            != identity["valuation_timestamp"]
+            or market_policy["terminal_growth_plan"].get("valuation_at")
+            != identity["valuation_timestamp"]
+        ):
+            errors.append("formal_probe_market_cutoff_binding")
+        if acquisition["payload"].get("plan_digest") != identity["source_plan_digest"]:
+            errors.append("formal_probe_acquisition_plan_binding")
+sys.path.insert(0, str(root / "tools/replay-scripts"))
+setup_spec = importlib.util.spec_from_file_location(
+    "issue500_v10_qualification_setup",
+    root / "tools/replay-scripts/qualification_setup.py",
+)
+if setup_spec is None or setup_spec.loader is None:
+    errors.append("portable_replay_setup_loader")
+    setup = None
+else:
+    setup = importlib.util.module_from_spec(setup_spec)
+    setup_spec.loader.exec_module(setup)
+try:
+    if setup is None:
+        raise RuntimeError("replay setup loader unavailable")
+    replay_input_manifest = setup.verify_external_content_inputs()
+    if (
+        replay_input_manifest["recordmap_sha256"]
+        != "709b3995909097519ad884d097f5e243976d15ad4562bc81b8cc2c9933b03e42"
+    ):
+        errors.append("portable_replay_recordmap_identity")
+except Exception as error:
+    errors.append(f"portable_replay_inputs:{error}")
+if errors:
+    raise SystemExit("FAIL " + ", ".join(errors))
+print(
+    "PASS v10 manifest=%d files mapping=%d approved=%d abstain=%d publications=%d classifications=%d probe=bound cutoff=%s positive=false source_status=blocked"
+    % (
+        len(manifest["files"]),
+        candidate_mapping["count"],
+        candidate_mapping["statuses"]["approved"],
+        candidate_mapping["statuses"]["abstain"],
+        len(official_history["cases"]),
+        sum(len(case["v1_classifications"]) for case in official_history["cases"]),
+        identity["valuation_timestamp"],
+    )
+)
