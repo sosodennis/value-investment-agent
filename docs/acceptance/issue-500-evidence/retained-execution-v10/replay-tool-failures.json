@@ -1,0 +1,19 @@
+{
+  "protocol": "issue500-retained-replay-tool-failure-receipts-v1",
+  "attempts": [
+    {
+      "attempt_id": "candidate-mapping-replay-portability-before-fix-v10-1",
+      "candidate_tool_commit": "6a4024fcbdc9050594034d01f88ac077aec0f0c5",
+      "command": "uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v10/tools/replay-scripts/candidate-replay.py",
+      "exit_code": 1,
+      "completed_mapping_decisions_before_failure": 500,
+      "preflight_code_identity_sha256": "4c937634b4505d386404315ddd0a85a6d6293b74ce0f9f51852bda296ac42cd3",
+      "failure": {
+        "type": "FileNotFoundError",
+        "missing_relative_path": "inputs/issue495/fixture-report.json",
+        "root_cause": "The replay used the legacy worktree-local input path after successfully reading the retained batch inputs through the locator."
+      },
+      "disposition": "The first attempt is retained. The replay now resolves the fixture report through the same hash-verified locator as the other external inputs; candidate qualification output was not accepted from this failed attempt."
+    }
+  ]
+}

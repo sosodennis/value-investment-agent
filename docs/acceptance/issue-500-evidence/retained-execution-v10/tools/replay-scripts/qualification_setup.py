@@ -93,6 +93,10 @@ def data_release_manifests_path() -> Path:
     return Path(replay_input_locator()["data_release_manifests"]).resolve()
 
 
+def fixture_report_path() -> Path:
+    return Path(replay_input_locator()["fixture_report"]).resolve()
+
+
 def artifact_content_root() -> Path:
     locator = replay_input_locator()
     content_root = Path(locator["artifact_content_root"]).resolve()
@@ -240,7 +244,7 @@ def verify_frozen_source(*, require_candidate_revision: bool) -> dict[str, str]:
             f"{module_name} imported bytes differ from the frozen closure",
         )
         module_identity[module_name] = {
-            "path": str(module_path),
+            "path": module_path.relative_to(repository).as_posix(),
             "sha256": executing[relative_path],
         }
     from fundamental_service.statement_profiles import (
@@ -357,8 +361,6 @@ def retained_inventory() -> tuple[dict[str, Any], Path]:
         == baseline_input["batch_inputs"],
         "retained #495 batch input set differs from the latest #621 qualification",
     )
-    for identity, item in inventory["batches"].items():
-        item["path"] = str(input_path("issue495", "batches", f"{identity}.json"))
     require(
         {case["case"] for case in inventory["cases"]}
         == {"aapl-current", "aapl-historical", "msft-current", "msft-historical"},

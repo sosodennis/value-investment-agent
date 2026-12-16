@@ -33,7 +33,7 @@ from fundamental_service.serialization import canonical_bytes, sha256_digest
 from qualification_setup import (
     artifact_content_root,
     artifact_reader,
-    input_path,
+    fixture_report_path,
     output_dir,
     policy_inputs,
     retained_inventory,
@@ -124,7 +124,7 @@ def replay(*, official: bool) -> dict[str, Any]:
     if total != 500 or counts != {"approved": 490, "abstain": 10}:
         raise AssertionError({"decisions": total, "statuses": counts})
 
-    fixture_path = input_path("issue495", "fixture-report.json")
+    fixture_path = fixture_report_path()
     input_witness = {
         "protocol": "issue622-retained-execution-input-v1",
         "original_certificate_sha256": hashlib.sha256(
