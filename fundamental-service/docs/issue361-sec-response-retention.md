@@ -41,9 +41,10 @@ The reference must be a safe root `.xsd` filename occurring exactly once, with
 matching case, in the same accession index. Its existing bounded linkbase
 selection then supplies the offline parser. Missing, ambiguous, external, unsafe
 or unbound references refuse acquisition; standalone XML selection is unchanged.
-Original bytes, accession integrity, offline regulatory validation, mapping
-review and release/caller approval remain required. This resolves the source
-selection gap tracked by #402 and does not establish financial completeness.
+Original bytes, accession integrity, offline regulatory validation, automatic
+mapping admission and release/caller checks remain required. Human mapping review
+is an exception for material ambiguity, not a routine gate. This resolves the
+source-selection gap tracked by #402 and does not establish financial completeness.
 
 ## Original history archives
 

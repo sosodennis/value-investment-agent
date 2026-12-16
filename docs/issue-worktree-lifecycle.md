@@ -11,8 +11,10 @@ Keep issues open until their accepted change is on `main`. Use labels or project
 3. Keep the diff within the issue. Record a separate issue labeled `blocker` when the change exposes a gap in a shared contract, security boundary, ownership rule, or architecture. Do not hide the gap with a workaround.
 4. Run the checks that cover the changed behavior. Inspect the full diff against the issue criteria.
 5. Open a pull request targeting `main`. Link the issue. Use `Closes #<issue>` in the pull request description only when merging that pull request completes the issue's acceptance criteria.
-6. Merge after the required checks and review pass. Run browser or service acceptance when the issue changes a user workflow or deployment behavior.
-7. Verify the merge commit on `main`, record the evidence, and confirm GitHub closed the issue. Then remove the worktree and branch.
+6. Run the checks in the issue's acceptance profile. When that profile requires an independent review, use a machine reviewer and retain its output. Run browser or service acceptance when the issue changes a user workflow or deployment behavior.
+7. Ask for human review only when automation finds material ambiguity or an unautomatable legal, security, or product decision. Human review cannot waive a failed contract, security, provenance, or evidence gate.
+8. Merge when the required status checks pass. Do not require human approval for routine changes.
+9. Verify the merge commit on `main`, record the evidence, and confirm GitHub closed the issue. Then remove the worktree and branch.
 
 Use `Refs #<issue>` in commits and in pull requests that do not close the issue. Do not put `Closes`, `Fixes`, or `Resolves` in commits that may later reach `main` before the issue is complete. GitHub applies closing keywords in commit messages when those commits reach the default branch.
 
@@ -173,7 +175,7 @@ schema version 2 with `acceptance_scope: fundamental-service`. This scope omits
 Issue #496 uses profile `published-health-metrics-v1` with original/Decimal
 oracle, formula/refusal, publication persistence, replay, immutable reads,
 service/downstream, restart/restore, deterministic repeat, complete service
-suite, architecture, lint, types, diff and independent review checks. Its
+suite, architecture, lint, types, diff and independent automated review checks. Its
 preflight verifies the same exact source/runtime/Compose tuple. It composes SEC
 resources only when `sec_identity_required=true`; health preparation consumes
 previously admitted publications rather than acquiring sources. This profile
@@ -183,7 +185,7 @@ new-year and unseen-issuer holdouts, original/Decimal oracle and exact source id
 strict validation, mapping/machine authority, canary/challenger, refusal/missing states,
 transient retry, repeat, restart/restore, immutable reads, historical replay, observed
 costs and uncertainty, complete service suite, architecture, lint/format/types, diff
-and independent review. SEC identity and assets remain mandatory for this source-producing
+and independent automated review. SEC identity and assets remain mandatory for this source-producing
 profile. It makes no forecast, calculation, quarterly or application coverage claim
 and cannot replace another issue's acceptance profile.
 
@@ -194,7 +196,7 @@ integrity checks after balanced or rehashed substitutions. The fixed cohort
 retains both seen Uber years, the independently frozen new year, and the
 Apple/Microsoft/Tesla cash and equity controls. Installed publication, full
 source/mapping/release reproduction, repeat, bounded saved reads, historical
-replay, recovery, consumer contracts, costs, and independent review are required.
+replay, recovery, consumer contracts, costs, and independent automated review are required.
 The complete Service gates and SEC identity preflight remain mandatory. Cash
 admission does not establish complete three-statement or valuation eligibility.
 The existing schema version 1 and the #351–#355 app/browser contracts remain
@@ -206,7 +208,7 @@ source/Decimal oracle, empty-store publications, an unseen issuer or year,
 Apple/Microsoft controls, cash-scope refusals, strict required-input comparison,
 mapping authority and release reproduction, immutable historical evidence,
 repeat and saved reads, affected historical replay, restart/restore, consumer
-contracts, cost observations, complete Service checks and independent review.
+contracts, cost observations, complete Service checks and independent automated review.
 SEC identity and the source-producing overlay are mandatory. Partial results
 retain their reported, missing and unresolved states. This profile does not
 grant complete three-statement or valuation eligibility.
@@ -263,9 +265,9 @@ Treat a changed Compose project, port, env-file, overlay, or browser session as 
 
 ## Protect `main` and keep CI usable
 
-Configure a GitHub ruleset for `main` that requires pull requests and the repository's passing contract checks. Block force pushes and deletion. Apply the rules to administrators where the repository plan supports it. Protect the default branch before relying on this document as a merge gate.
+Configure a GitHub ruleset for `main` that requires pull requests and the repository's passing contract checks. Keep required human approving reviews at zero. Use status checks as the merge gate, and record machine review evidence when an issue's acceptance profile requires it. Block force pushes and deletion. Apply the rules to administrators where the repository plan supports it. Protect the default branch before relying on this document as a merge gate.
 
-Enable automatic deletion of merged head branches. Do not require a human approval count that the active maintainers cannot satisfy. Use CODEOWNERS only for paths with an available, accountable reviewer.
+Enable automatic deletion of merged head branches. Keep the required human approval count at zero. Use CODEOWNERS only for paths with an available, accountable reviewer and a concrete exception that automation cannot decide.
 
 Use a merge queue only when the repository owner and GitHub plan support it, concurrent merges justify it, and every required CI workflow handles the `merge_group` event. A queue without merge-group checks cannot report the required statuses.
 

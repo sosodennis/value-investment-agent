@@ -59,7 +59,7 @@ development-only fixture at this path by default. Set
 `FUNDAMENTAL_MODEL_TRUST_ROOTS_HOST_FILE` to replace that host file for local
 verification. Never use the development fixture as a production trust root.
 
-To enable a reviewed dated FCFF release, mount its bundle read-only and set
+To enable a validated dated FCFF release, mount its bundle read-only and set
 `FUNDAMENTAL_MODEL_RELEASE_DEPLOYMENT_FILE` to the container path. Use protocol
 `fundamental-model-release-deployment-v1`, with a `releases` array. Each entry
 contains `evidence` as `ModelReleaseEvidenceV1` and `artifact_files` as a map
@@ -75,10 +75,11 @@ record alone cannot authorize a v3 calculation.
 For an explicitly uncalibrated first release, supply the five engineering gates
 declared by the v3 model. Supply no calibration report or calibration window.
 Keep calibration inactive. Models that require calibration retain their OOS
-gates. Enforce the canonical cohort counts and source, challenger, replay, and
-independent-review requirements in the trusted workflow before signing.
-Unit-test attestations are not release evidence. A local engineering approval
-does not establish production approval or forecast accuracy.
+gates. The trusted machine workflow enforces cohort counts, source, challenger,
+and replay checks before it signs the release attestation. Its configured
+independent validator identity supplies approval; routine human sign-off is not
+required. Unit-test attestations are not release evidence. A local engineering
+approval does not establish production approval or forecast accuracy.
 
 Pin the source-plan configuration to the same exact v3 version. Rebuild and
 sign a new data release with consistent capital, reinvestment, and working
@@ -335,11 +336,13 @@ but it cannot publish a snapshot or verified fact set. Authorized attempts
 record principal, organization, correlation ID, hashes when known, and outcome
 in the service-owned audit table.
 
-An award inventory must explicitly supply `instruments`. An empty array means
-the reviewed complete inventory confirms no outstanding awards at that instant;
-it still requires dated original coverage, snapshot/release bindings, a quote
-and the quote policy. It cannot hide any released award observations. Missing
-inventory remains missing evidence; do not manufacture zero-valued award facts.
+An award inventory must explicitly supply `instruments`. An empty array means a
+supported, source-backed policy proves that the complete inventory contains no
+outstanding awards at that instant. The proof still requires dated original
+coverage, snapshot/release bindings, a quote, and the quote policy. It cannot hide
+any released award observations. Machine evaluation is the default when a policy
+covers the source. If no policy proves completeness, keep the inventory missing;
+neither an empty caller value nor human sign-off turns missing evidence into zero.
 
 ## Automatic mapping approval
 
@@ -540,10 +543,12 @@ complete economic-class or award coverage. This command does not activate
 releases or run a valuation. History thresholds
 remain null.
 
-## Sign an independent mapping review
+## Retain an exceptional independent mapping review
 
-This optional path retains existing human review evidence. Automatic mapping
-approval above is the current default.
+Use this optional path only when source evidence leaves a material semantic
+ambiguity that the supported automatic policy cannot resolve. Automatic mapping
+approval above is the default. A human review cannot waive missing evidence,
+unsupported source scope, or a failed release check.
 
 After an authorized independent reviewer has completed the semantic review, use
 the service's operator command to sign their existing statement. The statement
@@ -649,7 +654,8 @@ not force an approval or reuse an earlier automatic policy certificate.
 The release canary reproduces the policy evaluation and accounting facts before
 accepting machine approval. Unsupported classifications and absence claims still
 abstain; a machine signature does not fill evidence gaps. Release verification,
-numerical acceptance and PR review remain required.
+numerical acceptance, required CI and independent automated review remain
+required. Routine human PR approval is not a release gate.
 
 ## Recovery checks
 
@@ -1274,6 +1280,10 @@ Typed fiscal read 的每筆 `evidence.source_uses` 含 `source_document`：`issu
 
 
 ## V3 candidate 與 V2 fiscal release 的 correctness/current 邊界
+
+Display review uses the trusted machine release approver with
+`principal_kind=machine`. The machine checks the full projection and source
+lineage. Routine display publication does not wait for human sign-off.
 
 Prepare command 維持 `fundamental.prepare-fiscal-candidate.v2`，locator 與 intent 維持 V2，candidate role 維持 V3。`FiscalCandidateContentV2` 固定每個 source 的 retained-input binding、無條件 basis review，以及真正交給 projector 的完整 `projection_input_ref`。Full preparation 的 source/parser、mapping、classification/accounting 與 basis/projection owners 會記錄實際消費，與另一條 typed current traversal 逐 owner/use path 比較。缺 origin、basis/input root、非首來源、版本、角色或任何 consumed edge 均拒絕新 proof。
 

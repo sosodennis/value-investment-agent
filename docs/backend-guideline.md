@@ -155,6 +155,8 @@ The analysis runtime keeps the latest `workflow_runs` row for active-run coordin
 
 ### Human-required workflow interactions
 
+- Use deterministic service policies for source mapping, admission, and release verification by default. A caller's required identity or model choice is a separate product interaction, not release approval.
+- Use human review only for material ambiguity that the supported policy cannot resolve. Human review cannot replace missing source evidence or waive a failed gate.
 - Model each user-required pause as a versioned, discriminated interaction request and response. Do not encode interactions as an untyped boolean or derive them from activity labels.
 - Bind each interaction to its `thread_id`, `run_id`, `activity_id`, and stable `interaction_id`. A pending interaction belongs to a waiting activity and waiting run; snapshots and replayed events expose the same lifecycle state.
 - Validate each response against the stored request and authenticated thread owner. Reject stale, cross-run, cross-user, and unsupported responses explicitly. Make duplicate submissions idempotent.

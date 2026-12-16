@@ -81,7 +81,7 @@ Make refresh/revalidation an explicit action with its own state and result. An a
 
 ### Ticker selection interactions
 
-- Ticker selection is the supported human-required workflow interaction. Valid valuation inputs calculate directly. Evidence review and edits remain available in the Fundamental report.
+- Resolve a ticker automatically when the issuer identity is clear. Ask the caller to choose only when source evidence leaves a genuine ticker or share-class ambiguity. Valid valuation inputs calculate directly; evidence inspection and assumption edits remain available in the Fundamental report.
 - Show a required interaction inline in its waiting activity step or owning agent section. Do not use a modal or auto-dismissing toast as the default interruption surface.
 - Keep the warning visible until the backend confirms a response or cancellation. Navigating to another report must not dismiss or resolve a pending interaction.
 - State the decision needed, why the workflow is paused, and the typed context needed to decide. Put detailed evidence in the workspace evidence inspector when it needs more room.

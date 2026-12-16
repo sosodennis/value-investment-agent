@@ -1,8 +1,11 @@
 # Issue 321: Immutable Data Release Activation
 
-Status: design checkpoint for issue #321. The target-state rules in
-`fundamental-enterprise-grade-target-state.md` and the accepted issue
-specification remain authoritative.
+Status: historical design checkpoint for issue #321. Its independent human
+mapping-review gate was superseded by the automatic-admission decision in
+[issue #602](../../docs/acceptance/issue-602-acceptance.md) and the canonical
+rules in `fundamental-enterprise-grade-target-state.md`. Use this document only
+for the release architecture and implementation history; its old review sketch
+is not a current release prerequisite.
 
 ## Problem
 
@@ -131,19 +134,19 @@ class DataReleaseService:
     def resolve_snapshot(self, request) -> PinnedSnapshotV1: ...
 ```
 
-The review attestation is signed by a configured trusted reviewer key. The
-release runner records the candidate publisher as `author_id`; the validator
-requires a different reviewer identity and binds the mapping digest, scoped
-evidence, and fixture digest into the signature. The existing mapping schema
-stays unchanged so v2 applications can continue reading stored mappings during
-rollout.
+The original proposal used a signed reviewer attestation. Current releases use
+the trusted automatic mapping evaluator by default. The existing schema also
+retains independent review evidence for exceptional ambiguous mappings and
+historical records. The automatic path binds the evaluator, mapping digest,
+scoped evidence, and fixture result to the signed decision.
 
 The repository sketch deliberately exposes one atomic pointer operation rather
 than separate read, update, and audit methods. Candidate validation checks
 manifest and artifact hashes, referenced snapshot and fact membership,
 parser/taxonomy compatibility, quality evidence, and mapping approval. An
-unresolved valuation-critical extension mapping cannot pass. Its approved
-mapping must include scoped evidence and an independent reviewer; the
+unresolved valuation-critical extension mapping cannot pass. A supported
+automatic decision must include scoped evidence and pass the pinned evaluator;
+retained independent review is an exceptional compatibility path. The
 activation actor is recorded separately.
 
 The additive PostgreSQL migration creates `data_release_manifests`,
@@ -270,11 +273,11 @@ These checkpoints do not establish the remaining acceptance criteria.
   report observed availability, p95 latency, activation duration, pointer
   conflicts, rollback behavior, and release freshness.
 - Existing `CanonicalMappingV1` records a reviewer but not a separate mapping
-  author. Candidate validation can prove approval evidence exists and compare
-  the reviewer with the activation actor, but cannot prove reviewer
-  independence from an unrecorded author. The release runner must retain scoped
-  review evidence; if implementation needs an author field or signed
-  attestation, record the contract change here before coding it.
+  author. This limits independence checks on the exceptional human-review path;
+  it does not block supported automatic mappings or routine release. Retain
+  scoped review evidence when that exception path is used. If implementation
+  needs an author field or signed attestation, record the contract change here
+  before coding it.
 
 ## Next implementation step
 

@@ -2,11 +2,11 @@
 
 The annual reader supports the four retained #494 manifests from materialization `31b2483d064e5aee8b3ea6bc79e391eeec6ae7a5`. The bundled certificate binds their exact original policy descriptor `0889a4c5…`, annual profile, mapping version, original issuer v2 and parser action v1. It also pins the current executing source closure.
 
-Deployment composition loads this single reviewed certificate into annual read dependencies. The public mapping evaluator and all publication and release-verification callers keep the installed current policy. Retained replay supplies its approved identity before constructing decisions, mappings and computation identities. It compares complete canonical decisions with retained bytes.
+Deployment composition loads this single validated certificate into annual read dependencies. The public mapping evaluator and all publication and release-verification callers keep the installed current policy. Retained replay supplies its approved identity before constructing decisions, mappings and computation identities. It compares complete canonical decisions with retained bytes.
 
-The loader checks certificate integrity and exact executing source hashes. The annual request checks the closure at opening and successful closing. A changed source requires a reviewed certificate update. Unknown policy, manifest, source, profile or protocol refuses. The reader still enforces current authorization, retained metadata, parser evidence, full byte hashes, original source identity and deadlines. The certificate grants no publication or historical permission.
+The loader checks certificate integrity and exact executing source hashes. The annual request checks the closure at opening and successful closing. A changed source requires a requalified certificate update. Unknown policy, manifest, source, profile or protocol refuses. The reader still enforces current authorization, retained metadata, parser evidence, full byte hashes, original source identity and deadlines. The certificate grants no publication or historical permission.
 
-The resource lives outside the historical 51-file policy descriptor and its executing source closure to avoid a hash cycle. Its loader is bound by reviewed deployed code and the full image proof. Include the JSON resource in full package COPY and build identity evidence. Do not replace old evidence or change a retained policy digest to the current value.
+The resource lives outside the historical 51-file policy descriptor and its executing source closure to avoid a hash cycle. Its loader is bound by verified deployed code and the full image proof. Include the JSON resource in full package COPY and build identity evidence. Do not replace old evidence or change a retained policy digest to the current value.
 
 The #500 bridge readiness change updates `preparation_runner.py` in that execution
 closure. The separate `issue500-original31b-execution-v1` resource follows the
@@ -53,8 +53,8 @@ classifications. The [v5 integrity manifest](../../docs/acceptance/issue-500-evi
 retains the frozen source map, replay tools, qualification input/output, and
 results. It does not admit a new issuer, capital inventory, or valuation release.
 
-The automatic issuer-wide Item 12 award rule changes \`equity_coverage.py\` again.
-The \`issue500-original31b-execution-v6\` successor preserves v5 and binds the
+The automatic issuer-wide Item 12 award rule changes `equity_coverage.py` again.
+The `issue500-original31b-execution-v6` successor preserves v5 and binds the
 same 69 executing sources with the direct-source rule's current hash. Candidate
 and installed-loader mapping replays reproduce the same 500 decisions. The
 candidate and installed-loader historical replays reproduce four saved
