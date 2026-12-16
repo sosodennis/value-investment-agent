@@ -1801,3 +1801,140 @@ roles, preparation result, and user workflow are the next evidence gate.
 Statement completeness, comparative periods, the source-policy probe, and the
 v6 qualification do not establish valuation eligibility. PR #671 remains draft
 and must retain Refs #500 until every original acceptance criterion passes.
+
+## Earlier formal award-source preparation refusal, 2026-12-16
+
+The updated Service image was built from commit `81028d52fcec2332f6c885aa7bad17a81f8c0af3`.
+The isolated Compose project
+`value-investment-agent-denniswong-500-cvr-source` was healthy on service image
+`sha256:ca2df1fe9ed2678276419316c01301c6b0990e93fb2a5e31d81363acdd63d8e3`.
+The runtime used ports 19891 and 19892, the SEC overlays, the pinned #612
+parser resources, and a worktree-only trust root with evaluator
+`issue500-cvr-mapping-machine`. The evaluator key matched policy digest
+`fc0e20c009cdbb6f998a80075fb22fe3801c71a693bed41f60125643b35d527a`.
+
+The formal `issuer_preparation_runner` command used CIK `0000019871`, valuation
+cutoff `2026-04-15T00:00:00Z`, model `fcff_dcf-v2`, the v3 source plan, two
+verified annual originals, the machine key, actor `issue500-service-acceptance`,
+organization `issue500-cvr`, and `--prepare-only`. The separate attempts
+preserved exit 2 with these results:
+
+- `machine key and executable policy must match deployment trust roots`;
+- `source-plan configuration digest differs`;
+- `SEC award filing metadata is incomplete or invalid`.
+
+The trusted run passed the machine trust boundary and reused the two valid annual
+originals. The source owner still refused the award follow-up selection. The
+retained database audit records the failed acquisition attempts with empty source
+hash lists. No snapshot, release, calculation artifact, or per-share waterfall
+was published.
+
+The source selector regression filters filings before the annual period before
+validating primary-document metadata. The initial CVR run still returned the
+metadata refusal. The later source-owner regression passed, and the subsequent
+formal source plan moved past this refusal before reaching the market-source
+block recorded below. The FY2023 original's active DQC refusal remains preserved
+and no DQC rule was disabled. There is no formal CVR EV-to-equity calculation,
+Decimal bridge oracle, positive workspace result, or merge authorization. PR
+#671 remains draft with Refs #500.
+
+## Canonical retained-execution qualification and source refusal, 2026-12-16
+
+The branch now includes current `origin/main` commit
+`31ea98590c0b4675e60f1499bc30a51491ec2ebd` through merge commit
+`6ff47a5a34ee1c614bd0cc724b677d988df1b62e`. The merge only changed documentation
+and policy guidance. The retained execution closure has 69 sources and digest
+`e039d5a85acc46783ef17111007d68fe1a51a2a3854a0e74ecc2d0279bbf6ebf`. Only
+`equity_coverage.py` and `source_acquisition.py` differ from the committed v6
+predecessor.
+
+The earlier v7/v8 qualification attempts remain preserved but are not used by
+the loader. V7 named modified worktree v6 bytes as its predecessor. The committed
+v6 resource is SHA-256
+`6655ef6dd340476e426efa124e7e87c19d097d36215ddb4efd37a519fe112a4c`, while the
+modified worktree file used for v7 was
+`c75c07253142089dd4bf8f4c04fba72eb5a689a7c77a2f61e37e8161914802e0`. V8's own
+manifest verifies, but its v7 predecessor carries that incorrect root. I built
+v9 directly from the committed v6 bytes and retained the two rejected attempt
+identities in the lineage review.
+
+The v9 candidate and installed-loader replays each reproduced 500 saved mapping
+decisions, 490 approved and 10 abstained. Candidate and installed-loader
+historical replays reproduced four saved publications and 20 classifications.
+The mapping output SHA-256 is
+`61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4`.
+
+The exact replay commands all exited 0:
+
+```sh
+ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v9" uv run --python 3.12 --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v9/tools/replay-scripts/candidate-replay.py
+ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v9" uv run --python 3.12 --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v9/tools/replay-scripts/candidate-historical.py
+ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v9" uv run --python 3.12 --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v9/tools/replay-scripts/candidate-replay.py --official
+ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v9" uv run --python 3.12 --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v9/tools/replay-scripts/candidate-historical.py --official
+cd fundamental-service && uv run --python 3.12 --frozen --project . pytest -q tests/test_retained_annual_mapping.py
+cd fundamental-service && uv run --python 3.12 --frozen --project . pytest -q tests/test_source_acquisition.py -k award_followup_selection
+```
+
+The owner tests passed 21 tests and 1 selected test. The second run reported 96
+deselected. V9 resource SHA-256 is
+`81f6616d9678837052d60d608f32634bcb4955723c4567516f8a80dd3f33054e`. The
+[lineage review](issue-500-evidence/retained-execution-v9/qualification-lineage-review.json)
+and [integrity manifest](issue-500-evidence/retained-execution-v9/integrity-manifest.json)
+bind the predecessor, closure, commands, outputs, and replay tools. This retained
+history replay grants no authority to a new filing, award coverage, release, or
+valuation.
+
+### The named CVR source plan still has no eligible market-policy capture
+
+The formal issuer-preparation run used CIK `0000019871`, security `CVR`,
+`fcff_dcf-v2`, and cutoff `2026-04-15T00:00:00Z`. Its compiled source plan had no
+plan issues. The formal run returned `status=blocked`,
+`current_source_issue_codes=["SOURCE_UNAVAILABLE"]`, and no preparation, release,
+snapshot, calculation artifact, or per-share result. The runner process exited
+0 because the Service returned a classified blocked outcome.
+
+The current-source attempt is
+`current-source-preparation-attempt:dc7eb9a5973059d190c018ca9e9d55c2cff5dc95b813de5197813c029a2fe612`.
+The acquisition artifact is
+`source-preparation-acquisitions:15d1963dacc864faca801c9d58b5d6ab1a67a1a49ed8b4af84f08bb31b15acc3:ee7d8992b6f05754df4e37b53edf1f44c6ee521fad45614c9f78be5c4d5358ef`.
+Damodaran country ERP, industry capital, and terms captures returned
+`SOURCE_UNAVAILABLE` with null `available_at` and no content hash. BEA GDP,
+Treasury yields, and their terms were captured after the frozen cutoff and
+correctly returned `SOURCE_NOT_AVAILABLE_AT_VALUATION`.
+
+I repeated the three official `pages.stern.nyu.edu` endpoint checks with
+`curl --connect-timeout 5 --max-time 10`; each timed out during TLS with exit 28.
+`www.stern.nyu.edu` returned 301 to the same unavailable
+`people.stern.nyu.edu` host. `www.damodaran.com` returned 302 to a malformed
+legacy `people.stern.nyu.edu` path. Neither route supplied workbook bytes. The
+[availability receipt](issue-500-evidence/retained-execution-v9/market-source-availability.json)
+and [formal Service refusal](issue-500-evidence/retained-execution-v9/market-source-formal-service-refusal.json)
+preserve the URLs, profiles, identities, statuses, hashes, runtime, and
+availability results.
+
+Yahoo's existing Service adapter supports a latest-session daily close for
+share-price and treasury-stock dilution roles. It cannot supply country ERP or
+industry-capital evidence. The run did not substitute Yahoo values into those
+roles or add a second calculator. The CompanyFacts, parser, and statement
+completeness candidates remain unadmitted unless their owning release path
+qualifies them. Tesla FY2023's active parser refusal remains in the record.
+
+The first unproved judgment is whether this named issuer and model have a
+complete, valuation-eligible source set after market-policy inputs are admitted.
+The current run stops earlier at market acquisition, so it has not judged CVR's
+full capital bridge or per-share readiness. Restart after the formal Service can
+retain the required source bytes and terms with publication and availability no
+later than a prospectively frozen valuation cutoff. Then rerun source planning,
+qualification and release; inspect the official capital/share evidence; and
+complete the workspace result plus an independent Decimal bridge oracle. If the
+first eligible issuer is not CVR, freeze that issuer, model, period, cutoff, and
+expected roles before calculation. Keep long-tail #499 awards, convertibles, and
+multiple share classes outside the minimum slice unless the selected issuer
+requires them.
+
+PR #671 remains draft with `Refs #500`; issue #500 remains open. The earlier
+partial/refusal workspace result remains evidence for its recorded head. There is
+still no source-complete positive, complete EV/equity/share/per-share oracle,
+positive workspace result, independent review of this continuation, or
+final-head CI for this continuation. Do not merge or close #500 on retained
+replay success or a classified refusal.

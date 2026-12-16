@@ -61,3 +61,38 @@ candidate and installed-loader historical replays reproduce four saved
 publications and 20 classifications. The [v6 integrity manifest](../../docs/acceptance/issue-500-evidence/retained-execution-v6/integrity-manifest.json)
 records exact inputs and results. This qualification grants no authority to a
 new issuer, filing, award inventory, or valuation release.
+
+The producer/verifier parity guard changes `equity_coverage.py` again. The v7
+attempt claims to preserve v6 and binds an updated 69-source closure. The
+candidate and installed loader each reproduce
+500 mapping decisions, four retained publications, and 20 classifications.
+The [v7 integrity manifest](../../docs/acceptance/issue-500-evidence/retained-execution-v7/integrity-manifest.json)
+pins the replay inputs, scripts, results, and installed resource. The rule
+refuses an artifact if its retained v3 filings differ from SEC submission
+selection before publication. This qualification does not grant authority to
+new filings, issuers, or valuation releases.
+
+The cutoff-safe award follow-up selector changes `source_acquisition.py`. The
+v8 attempt binds the v7 resource as its predecessor and the updated 69-source
+closure. Candidate and deployment-loader replays reproduce
+the same 500 mapping decisions, four historical publications, and 20
+classifications. The [v8 integrity manifest](../../docs/acceptance/issue-500-evidence/retained-execution-v8/integrity-manifest.json)
+preserves those results. The selector skips only rows filed before the annual
+inventory date before requiring primary-document metadata; every in-scope row
+still must pass the acceptance cutoff and metadata checks. This qualification
+does not approve a new filing or valuation release.
+
+The v7 and v8 acceptance attempts are retained as separate evidence, but their
+qualification ancestry does not start from the committed v6 bytes. V7 used a
+modified worktree v6 resource. V8 preserves that v7 resource. Their own manifests
+are internally consistent; neither resource is loaded as the current policy.
+
+The `issue500-original31b-execution-v9` successor starts from the committed v6
+resource SHA-256
+`6655ef6dd340476e426efa124e7e87c19d097d36215ddb4efd37a519fe112a4c` and
+requalifies the current 69-file closure. Only `equity_coverage.py` and
+`source_acquisition.py` differ from v6. Candidate and installed-loader replays
+each reproduce 500 decisions, four saved publications, and 20 classifications.
+The [v9 integrity manifest](../../docs/acceptance/issue-500-evidence/retained-execution-v9/integrity-manifest.json)
+binds their input identities, output hashes, and replay tools. V9 grants no
+authority to a new filing, publication, mapping approval, or valuation release.

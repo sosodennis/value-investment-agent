@@ -95,14 +95,14 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     assert reviewed["qualification_id"] == "issue500-original31b-execution-v5"
     assert set(final["executing_sources"]) <= set(reviewed["executing_sources"])
     direct_award_raw = (
-        resource_root / "retained-annual-mapping-31b-execution-500-v6.json"
+        resource_root / "retained-annual-mapping-31b-execution-500-v9.json"
     ).read_bytes()
     assert (
         hashlib.sha256(direct_award_raw).hexdigest()
         == retained._BRIDGE_DIRECT_AWARD_QUALIFICATION_SHA256
     )
     direct_award = json.loads(direct_award_raw)
-    assert direct_award["qualification_id"] == "issue500-original31b-execution-v6"
+    assert direct_award["qualification_id"] == "issue500-original31b-execution-v9"
     assert set(reviewed["executing_sources"]) <= set(direct_award["executing_sources"])
     assert policy._executing_sources == direct_award["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
@@ -218,7 +218,7 @@ def test_execution_qualification_preserves_original_certificate_and_refuses_new_
         "retained-annual-mapping-31b-execution-500-v3.json",
         "retained-annual-mapping-31b-execution-500-v4.json",
         "retained-annual-mapping-31b-execution-500-v5.json",
-        "retained-annual-mapping-31b-execution-500-v6.json",
+        "retained-annual-mapping-31b-execution-500-v9.json",
     ],
 )
 def test_execution_qualification_cannot_be_changed_by_untrusted_resource_bytes(

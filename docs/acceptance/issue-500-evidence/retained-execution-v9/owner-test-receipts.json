@@ -1,0 +1,19 @@
+{
+  "protocol": "issue500-owner-test-receipts-v1",
+  "tests": [
+    {
+      "command": "uv run --python 3.12 --frozen --project . pytest -q tests/test_retained_annual_mapping.py",
+      "exit_code": 0,
+      "log": "logs/retained-annual-mapping-owner-tests.log",
+      "stdout_bytes": 99,
+      "stdout_sha256": "6695b765e6e71c3d578393dcdd47ef46edcc0a605cf1128c3c4eddd28046a361"
+    },
+    {
+      "command": "uv run --python 3.12 --frozen --project . pytest -q tests/test_source_acquisition.py -k award_followup_selection",
+      "exit_code": 0,
+      "log": "logs/award-followup-owner-tests.log",
+      "stdout_bytes": 113,
+      "stdout_sha256": "acf4d1c1441487b1f1be8ca3f2fde887791b2f6ebf316ce5ee2186b6719cb72b"
+    }
+  ]
+}
