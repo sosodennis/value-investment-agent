@@ -20,9 +20,7 @@ BridgeStatus = Literal[
 ]
 CalculationReadiness = Literal["not_evaluated", "verified", "provisional", "refused"]
 
-PROVISIONAL_CALCULATION_LIMITATIONS = frozenset(
-    {"HISTORY_THRESHOLD_UNVALIDATED", "HISTORY_WINDOW_PARTIALLY_UNAVAILABLE"}
-)
+PROVISIONAL_CALCULATION_LIMITATIONS = frozenset({"HISTORY_THRESHOLD_UNVALIDATED"})
 BridgeMovement = Literal["add", "subtract", "denominator", "memo"]
 FCFF_EQUITY_BRIDGE_REQUIRED_ROLES = (
     "cash_and_equivalents",

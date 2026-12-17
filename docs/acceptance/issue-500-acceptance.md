@@ -1109,8 +1109,8 @@ owners.
 `valuation_eligibility`. The Service marks a bridge `provisional` only when all
 required and supporting roles are complete, the model assessment is an explicit
 `INSUFFICIENT_QUALITY` abstention, the input remains provisional, and the only
-quality limitations are `HISTORY_THRESHOLD_UNVALIDATED` and the declared
-history-window limitation. The exact automatic preparation is loaded again at
+quality limitation is `HISTORY_THRESHOLD_UNVALIDATED`. A partially unavailable
+history window remains refused. The exact automatic preparation is loaded again at
 calculation time and its input digest, model, policy, release, bridge evidence,
 and trace are compared before provisional arithmetic is allowed. Monte Carlo
 calculation uses the same exact-preparation digest check. `calculate_with_policy`
@@ -2101,3 +2101,156 @@ passed 152 tests. Ruff lint, format, `git diff --check`, and commit hooks also
 passed. Final-head CI must rerun after this verifier correction; the prior
 `c196511a` final-head run is retained as the preceding result, not attributed to
 the corrected head.
+
+## V17/V18 formal source re-probe, 2026-12-17
+
+V17 was an invalid-input control, not a source result: its cutoff
+`2026-12-17T01:00:00Z` was later than the runner's allowed valuation time. The
+runner exited 2 with `ANNUAL_VALUATION_TIME_INVALID`; stdout was empty. Its
+original command, stderr and hashes remain in
+[`v18-source-diagnostics`](issue-500-evidence/v18-source-diagnostics/).
+
+V18 then used CIK `0000019871`, security `CVR`, `fcff_dcf-v2`, three required
+annual originals, cutoff `2026-12-17T00:54:00Z`, and the configured
+`sec-efm-us-dqc-v31.0.3` profile. The source-plan configuration digest was
+`277f7def767133c3da19820163bed3e90e356694b183355990b562728a36d401`; declared
+Service source revision was `0c39b64fb0964ee1075a3aa8b15ce1d96b828813`. The
+formal `issuer_preparation_runner` exited 0 and returned `status=blocked`.
+FY2025 accession `0000019871-26-000004` (period end 2025-12-31, 722 facts) and
+FY2024 accession `0000950170-25-046656` (2024-12-31, 664 facts) validated.
+FY2023 accession `0001193125-24-080560` (2023-12-31) produced no identity and
+was blocked by the official parser profile.
+
+The parser rejection artifact is
+`sec-ingestion-rejection-000119312524080560-86e8f913b3aca9eb344e62bca59bf03564f6b07913a62d7336e9e073a01222c2`.
+It contains 48 findings, including 18 blocking findings under DQC v31.0.3:
+`DQC.US.0043.7488` (5), `DQC.US.0057.9728` (1),
+`DQC.US.0067.7644` (4), `DQC.US.0109.9566` (5), and
+`DQC.US.0121.9581` (3). The finding applicability dates were active at filing
+date 2024-03-28. The normalized and archive parser inputs agree on 479 facts;
+the artifact binds the raw response, SEC XBRL archive, matched filing member,
+normalized bytes, taxonomy and parser input hashes. Full identities and hashes
+are in [the official Service artifact diagnostics](issue-500-evidence/v18-source-diagnostics/artifact-diagnostics-v18.json).
+
+The preparation artifact preserves the two validated years and the blocked
+FY2023 validation. The source-plan compiler wrote an `original-source-plan`
+artifact with `plan=null`. It reports `ORIGINAL_SOURCE_PLAN_IDENTITY_MISSING` and
+`PARSER_VALIDATION_BLOCKED`. The run stopped before role preparation, source-
+owned award coverage evaluation, market acquisition, release, calculation, or
+workspace. These parser findings do not establish missing capital roles or a
+capital-coverage refusal. In particular, this run did not test whether the CVR
+no-equity-arrangements disclosure passes the automatic #674 producer and
+verifier. It also did not test the #673 provisional-calculation route.
+
+I read annual discovery, preparation, source plan, all three validation
+artifacts, and the bound SEC rejection through authenticated Service artifact
+GETs. All 14 GETs returned HTTP 200. Each content body matched its metadata
+hash. The reader also verifies every preparation-to-source, validation-to-
+rejection, and source-plan-to-preparation reference against dependency hashes.
+The reproducible GET summarizer and its
+hash-checked receipt are retained in
+[`v18-source-diagnostics`](issue-500-evidence/v18-source-diagnostics/README.md).
+
+I then replayed the accession-matched SEC XBRL archive in the same Service
+image, with the issuer schema/linkbases and the exact pinned parser profile.
+The direct report's normalized and archive fact semantic digests exactly match
+the official Service digests (`e92694f1...cc88`), and its 48 findings / 18 blocking findings match the
+official code counts: 5 cash-flow calculation-weight findings, 1 restricted-
+cash balance-tag finding, 4 mixed ASC 605/606 customer-advance findings, 5
+customer-concentration dimension findings, and 3 lease transition-tag
+findings. This establishes reproducibility of the source facts and classified
+DQC findings under the pinned parser profile. The independently computed full
+parser replay digest does not match either Service parser-action digest; the
+report and limitation are retained in
+[`parser-report-replay-v18.json`](issue-500-evidence/v18-source-diagnostics/parser-report-replay-v18.json)
+and [`parser-report-replay-v18-run.json`](issue-500-evidence/v18-source-diagnostics/parser-report-replay-v18-run.json).
+No full parser-action replay identity is claimed.
+
+The first unproved judgment remains whether the chosen issuer/model/cutoff has a
+supported three-original set that can pass current source validation. Two years
+validated, and the FY2023 original is refused under the official active DQC
+profile. Those filing-level DQC findings are not capital-role evidence and do
+not establish missing capital. No rule was waived and no source policy was
+changed. Restart after the source or validation owner supports this set without
+waiving applicable rules, or a different issuer/model has a source-backed
+eligible set already within the declared policy. Resume the named source plan,
+let the automatic coverage owner decide whether its bounded evidence is
+sufficient, then require the official release/calculation, real workspace
+display, and complete independent Decimal bridge oracle. Keep Yahoo quotes
+restricted to their declared quote/share roles; do not treat them as ERP,
+industry capital, or source eligibility. The #499 full inventory and
+unsupported awards/convertibles remain outside the minimal consumer slice.
+
+The v18 runtime used the existing isolated project
+`value-investment-agent-denniswong-500-v10-fundamental`, Service port 18782,
+PostgreSQL port 18783, image `sha256:c5169adec88987d55a44744013bfaab55c728413ccd26ec8602448d1e1300a4c`,
+and authenticated `/readyz` HTTP 200. Compose was validated with the same
+ordered files and private environment file used by the run. Cleanup for this
+continuation is recorded separately in
+[`runtime-v18.json`](issue-500-evidence/v18-source-diagnostics/runtime-v18.json).
+
+The initial v18 cleanup query used the wrong Compose project name. On
+2026-12-17, direct Docker label inspection found the live project
+`value-investment-agent-denniswong-500-v10-fundamental` with two healthy
+containers. The earlier empty query used the mismatched project name and did
+not prove that these containers had stopped. I validated the exact six-file
+configuration, ran `docker compose ... down` for the labeled project, and
+queried that project again. Both Compose commands exited 0. The post-cleanup
+queries found no containers or networks. Direct volume inspection found all
+three project volumes still present. The exact commands, file hashes, container
+IDs, and corrected project name are in
+[`runtime-cleanup-v19.json`](issue-500-evidence/v18-source-diagnostics/runtime-cleanup-v19.json).
+
+PR #671 remains draft / `Refs #500`. #500, #669, #673 and #674 remain open.
+There is still no valuation-eligible official positive, workspace waterfall,
+or complete Decimal oracle. This continuation does not meet the merge or issue-
+closure gate.
+
+## Provisional-history boundary and v19 candidate screen, 2026-12-17
+
+The current #500 decision allows a source-complete provisional estimate only
+when `HISTORY_THRESHOLD_UNVALIDATED` is the remaining limitation. The Service
+previously also allowed `HISTORY_WINDOW_PARTIALLY_UNAVAILABLE`. I added a
+regression at `test_partially_unavailable_history_cannot_use_the_provisional_bridge_path`
+and ran it before the owner fix. It failed because the bridge reported
+`calculation_readiness=provisional`. The fix narrows the allowlist in
+`equity_bridge.py` to `HISTORY_THRESHOLD_UNVALIDATED`. The Service calculation
+gate now refuses the partial-window control. The #500 history-window partial
+remains refused; this does not promote `valuation_eligibility` or change the
+null supported history threshold. The red control, green owner suite, exact
+commands, and lint or format results are recorded in
+[`v19-service-readiness.json`](issue-500-evidence/v19-service-readiness.json).
+
+The SEC candidate screen fixed an original-selection cutoff of
+`2026-12-17T05:57:14Z` and ran three explicit full-text queries over filing
+dates from 2023-01-01 through 2026-12-16. SEC full-text search is date-bounded,
+so the query cannot enforce that exact intraday cutoff. The runner uses
+accepted timestamps to select the GENC originals by the frozen cutoff. Search
+hits remain candidate discovery only. One query first returned HTTP 500, then
+returned HTTP 200 on replay. Both outcomes are retained. The
+reproducible runner, raw query responses, SHA-256 manifest, GENC original
+filings, and scope decision are in
+[`v19-candidate-screen`](issue-500-evidence/v19-candidate-screen/README.md).
+All three SEC search requests returned HTTP 200. The exact unqualified
+"does not have any equity compensation plans or arrangements" query returned
+four filings, all CVR. CVR remains the leading disclosure candidate, but its
+latest three annuals still require FY2023 accession `0001193125-24-080560`,
+which v18 shows the official active DQC profile blocks.
+
+GENC matched the weaker "no equity compensation plans or arrangements" query.
+Its 2026 10-K accession `0001193125-26-495977` limits that statement to plans
+previously approved by security holders. The original also reports both Common
+Stock and Class B Common Stock. These facts do not establish issuer-wide award
+absence or pass the frozen single-security screen. GENC has not run through the
+formal parser, release, capital bridge, or workspace.
+
+The first unproved positive-path judgment remains source validation for a
+supported latest-original set. The #674 v3 source-plan route is present, but
+v18 stopped before its award-coverage evaluator. No SEC search hit or statement
+profile has been treated as source-owned absence. Restart when the source and
+validation owner accepts the latest required originals under the active DQC
+profile, or when another frozen issuer has a passing latest set and
+source-backed roles under the current model. Then rerun the formal source plan,
+release, provisional calculation, real workspace report, and independent
+Decimal bridge oracle. Keep PR #671 draft with `Refs #500` until those product
+criteria pass.

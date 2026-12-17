@@ -1,0 +1,21 @@
+{
+  "protocol": "issue500-sec-search-failed-attempt-v1",
+  "observed_at": "2026-12-17T07:01:42Z",
+  "command": "./fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/v19-candidate-screen/screen-candidates-v19.py --valuation-cutoff 2026-12-17T05:57:14Z --output-dir docs/acceptance/issue-500-evidence/v19-candidate-screen --user-agent-file ~/.codex/issue-evidence/504/runtime/fundamental.env",
+  "query": "\"do not have any equity compensation plans or arrangements\"",
+  "url": "https://efts.sec.gov/LATEST/search-index?q=%22do+not+have+any+equity+compensation+plans+or+arrangements%22&forms=10-K&dateRange=custom&startdt=2023-01-01&enddt=2026-12-16",
+  "http_status": 500,
+  "response_bytes": 0,
+  "response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "response_body_retained": false,
+  "runner_exit_code": 1,
+  "classification": "transient SEC search error; no candidate disposition was inferred",
+  "next_attempt_receipt": {
+    "http_status": 200,
+    "response_bytes": 14502,
+    "response_sha256": "469f9be623f7c4f966d6282c03bf79ddc20dad8cbd96eebac058faeda1a412e4",
+    "retry_attempts": 1,
+    "retained_response": "query-2.json.gz"
+  },
+  "next_attempt": "the runner now records each retry status, byte count, and response digest, and retries HTTP 429 and 5xx up to three attempts"
+}

@@ -71,6 +71,75 @@ def test_exact_service_preparation_authorizes_only_a_bound_provisional_input():
     assert _is_exact_provisional_preparation(preparation.input, preparation)
 
 
+def test_partial_history_cannot_authorize_service_provisional_calculation(monkeypatch):
+    preparation = _prepared()
+    issue_codes = (
+        "HISTORY_THRESHOLD_UNVALIDATED",
+        "HISTORY_WINDOW_PARTIALLY_UNAVAILABLE",
+    )
+    value = preparation.input.model_copy(
+        update={
+            "quality": preparation.input.quality.model_copy(
+                update={"issue_codes": issue_codes}
+            ),
+            "input_digest": None,
+        }
+    ).with_digest()
+    altered = preparation.model_copy(
+        update={
+            "input": value,
+            "quality_status": QualityStatus.PROVISIONAL,
+            "issue_codes": issue_codes,
+        }
+    )
+    model = initial_model_specs()[0].model_copy(
+        update={"profile_id": value.valuation_context.coverage_profile}
+    )
+
+    assessed = assess_prepared_valuation(altered, model=model, facts=_facts())
+
+    assert assessed.capital_bridge_evidence.calculation_readiness == "refused"
+    assert not _is_exact_provisional_preparation(assessed.input, assessed)
+
+    reached_calculator = []
+    monkeypatch.setattr(
+        FundamentalApplication,
+        "_require_released_calculator_model",
+        lambda self, request: None,
+    )
+    monkeypatch.setattr(
+        FundamentalApplication,
+        "_data_release_manifest",
+        lambda self, digest: None,
+    )
+    monkeypatch.setattr(
+        FundamentalApplication,
+        "prepare_valuation",
+        lambda self, request, *, policy_id, deadline_at=None: assessed,
+    )
+    monkeypatch.setattr(
+        FundamentalApplication,
+        "_resolve_policy",
+        lambda self, request: (
+            request,
+            SimpleNamespace(input_digest=request.input_digest),
+        ),
+    )
+    monkeypatch.setattr(
+        FundamentalApplication,
+        "_calculate_resolved",
+        lambda self, *args, **kwargs: reached_calculator.append(True),
+    )
+
+    with pytest.raises(ServiceError) as error:
+        object.__new__(FundamentalApplication).calculate_valuation(
+            assessed.input, correlation_id="partial-history"
+        )
+
+    assert error.value.code == "PROVISIONAL_CALCULATION_NOT_PREPARED"
+    assert reached_calculator == []
+
+
 def test_changed_provisional_input_cannot_reuse_preparation_authority():
     preparation = _prepared()
     changed = preparation.input.model_copy(

@@ -1,0 +1,264 @@
+{
+  "artifact_reads": [
+    {
+      "artifact_id": "original-preparation:13b63311cd576209a45ef8d77f29265ca22fdf23a5552087bf5f028503841fc3",
+      "bytes": 745,
+      "endpoint": "/v1/artifacts/{artifact_id}",
+      "http_status": 200,
+      "kind": "metadata",
+      "name": "preparation",
+      "sha256": "e02ba1079b631bdf528a235f046f458063a0383166010ebfe8fdeb13273f9a07"
+    },
+    {
+      "artifact_id": "original-preparation:13b63311cd576209a45ef8d77f29265ca22fdf23a5552087bf5f028503841fc3",
+      "bytes": 2529,
+      "endpoint": "/v1/artifacts/{artifact_id}/content",
+      "http_status": 200,
+      "kind": "content",
+      "name": "preparation",
+      "sha256": "0d4231cc6342ea3b04cf2a9a08c026e1dea8e41450abc595364b0cfc52120a49"
+    },
+    {
+      "artifact_id": "original-source-plan:26364f3275828f40a0f49843002a5d80f9c923ff352af070cacd55c5c03aca6c",
+      "bytes": 611,
+      "endpoint": "/v1/artifacts/{artifact_id}",
+      "http_status": 200,
+      "kind": "metadata",
+      "name": "source_plan",
+      "sha256": "3cdd31607fa1a1f391935e166abd9bfe268d89708e7caa7d5753c391e33279b4"
+    },
+    {
+      "artifact_id": "original-source-plan:26364f3275828f40a0f49843002a5d80f9c923ff352af070cacd55c5c03aca6c",
+      "bytes": 7278,
+      "endpoint": "/v1/artifacts/{artifact_id}/content",
+      "http_status": 200,
+      "kind": "content",
+      "name": "source_plan",
+      "sha256": "9c295765bf445ca1accb815d9dd90f25a790dd08be121e2c7f617d855bc40592"
+    },
+    {
+      "artifact_id": "original-validation:13728d6c1381fda52194d16ed56227fdd4512861fa785b56749b453ad1b17242",
+      "bytes": 1414,
+      "endpoint": "/v1/artifacts/{artifact_id}",
+      "http_status": 200,
+      "kind": "metadata",
+      "name": "validation_fy2025",
+      "sha256": "dc1c71abe701b9a794a35e2bfb6320d0e1ece619117324ab2a70c2dca8738707"
+    },
+    {
+      "artifact_id": "original-validation:13728d6c1381fda52194d16ed56227fdd4512861fa785b56749b453ad1b17242",
+      "bytes": 6002521,
+      "endpoint": "/v1/artifacts/{artifact_id}/content",
+      "http_status": 200,
+      "kind": "content",
+      "name": "validation_fy2025",
+      "sha256": "20f922fd37f70a4455191096ed5b428e45a7329995b7620b2a8c259c41be78ce"
+    },
+    {
+      "artifact_id": "original-validation:6ed11d9e560231bb9e51fd4f74aac31533df2b799d98cba1f0b2aeb75634ba67",
+      "bytes": 1414,
+      "endpoint": "/v1/artifacts/{artifact_id}",
+      "http_status": 200,
+      "kind": "metadata",
+      "name": "validation_fy2024",
+      "sha256": "a784eb9b848413edd52d6ef0f72f9492d2fc649bd2a358f925ba9b05fa6b38fa"
+    },
+    {
+      "artifact_id": "original-validation:6ed11d9e560231bb9e51fd4f74aac31533df2b799d98cba1f0b2aeb75634ba67",
+      "bytes": 5154084,
+      "endpoint": "/v1/artifacts/{artifact_id}/content",
+      "http_status": 200,
+      "kind": "content",
+      "name": "validation_fy2024",
+      "sha256": "e2caa37ac1db4b1e9163af72e78fffd0ee6ff284f315d907cb2e136cc5aacdd5"
+    },
+    {
+      "artifact_id": "original-validation:65397389b03db784f82eed223cc2e50f09406f4656577a917aa2cae8cc95eba1",
+      "bytes": 1079,
+      "endpoint": "/v1/artifacts/{artifact_id}",
+      "http_status": 200,
+      "kind": "metadata",
+      "name": "validation_fy2023",
+      "sha256": "cc445ece54a1610f7796600b258cab41845e6b9275711d341ce0e20655c73d96"
+    },
+    {
+      "artifact_id": "original-validation:65397389b03db784f82eed223cc2e50f09406f4656577a917aa2cae8cc95eba1",
+      "bytes": 4129,
+      "endpoint": "/v1/artifacts/{artifact_id}/content",
+      "http_status": 200,
+      "kind": "content",
+      "name": "validation_fy2023",
+      "sha256": "8283372c9e481fc39a854c623be60b631b70af5c8e7ed58a51347213dca586c5"
+    },
+    {
+      "artifact_id": "sec-ingestion-rejection-000119312524080560-86e8f913b3aca9eb344e62bca59bf03564f6b07913a62d7336e9e073a01222c2",
+      "bytes": 1236,
+      "endpoint": "/v1/artifacts/{artifact_id}",
+      "http_status": 200,
+      "kind": "metadata",
+      "name": "parser_rejection",
+      "sha256": "6be54b34bacc84e5b5b532b76ae08e5c803ffafef9102ed2efb5a153a0c49f9c"
+    },
+    {
+      "artifact_id": "sec-ingestion-rejection-000119312524080560-86e8f913b3aca9eb344e62bca59bf03564f6b07913a62d7336e9e073a01222c2",
+      "bytes": 22543,
+      "endpoint": "/v1/artifacts/{artifact_id}/content",
+      "http_status": 200,
+      "kind": "content",
+      "name": "parser_rejection",
+      "sha256": "86e8f913b3aca9eb344e62bca59bf03564f6b07913a62d7336e9e073a01222c2"
+    }
+  ],
+  "issuer": {
+    "cik": "0000019871",
+    "ticker": "CVR"
+  },
+  "limitations": [
+    "The 2025 and 2024 original validations passed; the 2023 original produced no identity because validation was blocked.",
+    "Source-plan compilation completed and wrote an artifact with no plan. No accounting-role preparation, capital coverage evaluation, market acquisition, release, calculation, or workspace positive occurred in v18.",
+    "Parser validation findings do not establish missing capital roles or valuation refusal."
+  ],
+  "model": {
+    "model_id": "fcff_dcf",
+    "model_version": "fcff_dcf-v2"
+  },
+  "parser_rejection": {
+    "accession_number": "0001193125-24-080560",
+    "archive_fact_count": 479,
+    "archive_member": "d45311d10k.htm",
+    "archive_member_sha256": "405c67db81cf8015601c5fac98031d578bc5aea82b04fde9d51e1509a372fbff",
+    "archive_sha256": "49f1e271dd8d9ad32ca6b48c5c7b61dc68899208917c24a1ad197c5b5f69ddc0",
+    "artifact_id": "sec-ingestion-rejection-000119312524080560-86e8f913b3aca9eb344e62bca59bf03564f6b07913a62d7336e9e073a01222c2",
+    "blocking_finding_codes": {
+      "DQC.US.0043.7488": 5,
+      "DQC.US.0057.9728": 1,
+      "DQC.US.0067.7644": 4,
+      "DQC.US.0109.9566": 5,
+      "DQC.US.0121.9581": 3
+    },
+    "blocking_finding_count": 18,
+    "content_sha256": "86e8f913b3aca9eb344e62bca59bf03564f6b07913a62d7336e9e073a01222c2",
+    "dqc_version": "v31.0.3",
+    "error_code": "PARSER_VALIDATION_BLOCKED",
+    "finding_count": 48,
+    "normalized_fact_count": 479,
+    "parser_input_sha256": "405c67db81cf8015601c5fac98031d578bc5aea82b04fde9d51e1509a372fbff",
+    "quality_decision": "block",
+    "raw_response_sha256": "c2621ab5c53efabbb9a8f7b0bee8c39201286e4729e825c5c78ac9f805359d78",
+    "taxonomy_manifest_sha256": "ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82",
+    "validation_profile": "efm-strict-all-years"
+  },
+  "preparation": {
+    "artifact_id": "original-preparation:13b63311cd576209a45ef8d77f29265ca22fdf23a5552087bf5f028503841fc3",
+    "content_sha256": "0d4231cc6342ea3b04cf2a9a08c026e1dea8e41450abc595364b0cfc52120a49",
+    "filings": [
+      {
+        "accession_number": "0000019871-26-000004",
+        "fact_count": 722,
+        "identity_present": true,
+        "issue_codes": [],
+        "period_end": "2025-12-31",
+        "status": "validated",
+        "validation_artifact_id": "original-validation:13728d6c1381fda52194d16ed56227fdd4512861fa785b56749b453ad1b17242",
+        "validation_content_sha256": "20f922fd37f70a4455191096ed5b428e45a7329995b7620b2a8c259c41be78ce"
+      },
+      {
+        "accession_number": "0000950170-25-046656",
+        "fact_count": 664,
+        "identity_present": true,
+        "issue_codes": [],
+        "period_end": "2024-12-31",
+        "status": "validated",
+        "validation_artifact_id": "original-validation:6ed11d9e560231bb9e51fd4f74aac31533df2b799d98cba1f0b2aeb75634ba67",
+        "validation_content_sha256": "e2caa37ac1db4b1e9163af72e78fffd0ee6ff284f315d907cb2e136cc5aacdd5"
+      },
+      {
+        "accession_number": "0001193125-24-080560",
+        "fact_count": 0,
+        "identity_present": false,
+        "issue_codes": [
+          "PARSER_VALIDATION_BLOCKED"
+        ],
+        "period_end": "2023-12-31",
+        "status": "blocked",
+        "validation_artifact_id": "original-validation:65397389b03db784f82eed223cc2e50f09406f4656577a917aa2cae8cc95eba1",
+        "validation_content_sha256": "8283372c9e481fc39a854c623be60b631b70af5c8e7ed58a51347213dca586c5"
+      }
+    ],
+    "issue_codes": [
+      "PARSER_VALIDATION_BLOCKED"
+    ],
+    "status": "blocked"
+  },
+  "product_acceptance": "blocked_after_source_plan_compilation_before_release",
+  "protocol": "issue500-v18-official-artifact-diagnostics-v1",
+  "runner": {
+    "command": [
+      "docker",
+      "exec",
+      "value-investment-agent-denniswong-500-v10-fundamental-fundamental-service-1",
+      "python",
+      "-m",
+      "fundamental_service.issuer_preparation_runner",
+      "--cik",
+      "0000019871",
+      "--valuation-timestamp",
+      "2026-12-17T00:54:00Z",
+      "--current",
+      "--source-revision",
+      "0c39b64fb0964ee1075a3aa8b15ce1d96b828813",
+      "--source-plan-configuration",
+      "/tmp/issue500-automatic-source-plan-v2.json",
+      "--configuration-digest",
+      "277f7def767133c3da19820163bed3e90e356694b183355990b562728a36d401",
+      "--original-count",
+      "3",
+      "--timeout-seconds",
+      "900",
+      "--ticker",
+      "CVR",
+      "--validation-profile-id",
+      "sec-efm-us-dqc-v31.0.3",
+      "--actor",
+      "issue500-v10-source-probe",
+      "--organization",
+      "issue500-cvr",
+      "--machine-private-key",
+      "/tmp/issue500-automatic-mapping-machine-key.pem",
+      "--prepare-only"
+    ],
+    "exit_code": 0,
+    "finished_at": "2026-12-17T00:58:55.837341Z",
+    "protocol": "issue500-v10-formal-source-reprobe-run-v1",
+    "started_at": "2026-12-17T00:54:57.049560Z",
+    "stderr": {
+      "bytes": 0,
+      "path": "docs/acceptance/issue-500-evidence/v18-source-diagnostics/issuer-preparation-v18.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 1983,
+      "path": "docs/acceptance/issue-500-evidence/v18-source-diagnostics/issuer-preparation-v18.json",
+      "sha256": "b934b43829e20497093ad88e12aac95cc7c242cea58985050735576db198b7fa"
+    }
+  },
+  "runner_result": {
+    "source_plan_issue_codes": [
+      "ORIGINAL_SOURCE_PLAN_IDENTITY_MISSING",
+      "PARSER_VALIDATION_BLOCKED"
+    ],
+    "source_plan_wrote": true,
+    "status": "blocked"
+  },
+  "source_plan": {
+    "artifact_id": "original-source-plan:26364f3275828f40a0f49843002a5d80f9c923ff352af070cacd55c5c03aca6c",
+    "compilation_wrote": true,
+    "content_sha256": "9c295765bf445ca1accb815d9dd90f25a790dd08be121e2c7f617d855bc40592",
+    "issue_codes": [
+      "ORIGINAL_SOURCE_PLAN_IDENTITY_MISSING",
+      "PARSER_VALIDATION_BLOCKED"
+    ],
+    "plan_present": false
+  },
+  "valuation_timestamp": "2026-12-17T00:54:00Z"
+}

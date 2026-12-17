@@ -1,0 +1,438 @@
+{
+  "accession_number": "0001193125-24-080560",
+  "archive_member": "d45311d10k.htm",
+  "archive_replay_digest_matches_official": false,
+  "archive_sha256": "49f1e271dd8d9ad32ca6b48c5c7b61dc68899208917c24a1ad197c5b5f69ddc0",
+  "blocking_codes": [
+    "DQC.US.0043.7488",
+    "DQC.US.0057.9728",
+    "DQC.US.0067.7644",
+    "DQC.US.0109.9566",
+    "DQC.US.0121.9581"
+  ],
+  "blocking_finding_count": 18,
+  "dqc_filing_context": {
+    "accession_number": "0001193125-24-080560",
+    "filing_date": "2024-03-28",
+    "issuer_id": "0000019871",
+    "policy_digest": "58b4712c9ba643b28f23e98fbf69dc52a206f968522c954daad420808b6fcc94",
+    "protocol": "dqc-sec-filing-date-applicability-v1"
+  },
+  "fact_count": 479,
+  "fact_semantic_digest": "e92694f1cdcae5210797a6ba65a06d0cd00de43499179ca91c9f4b700b30cc88",
+  "finding_count": 48,
+  "findings": [
+    {
+      "blocks": false,
+      "code": "EFM.5.02.05.anchorElementPosition",
+      "message": "If element <a> does not have attribute @href, it should not have any ancestors other than html, body, or div.  Disallowed ancestors: b, span, p",
+      "rule_effective_date": null,
+      "rule_severity": null,
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "EFM.6.05.42",
+      "message": "Concept SaleLeasebackTransactionMonthlyRentalPayments in us-gaap/2023 used in 3 facts was deprecated as of 2026 and should not be used.",
+      "rule_effective_date": null,
+      "rule_severity": null,
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "EFM.6.05.42",
+      "message": "Concept OperatingLeasesRentExpenseNet in us-gaap/2023 used in 2 facts was deprecated as of 2026 and should not be used.",
+      "rule_effective_date": null,
+      "rule_severity": null,
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "EFM.6.05.42",
+      "message": "Concept OperatingLeasesFutureMinimumPaymentsDueFutureMinimumSubleaseRentals in us-gaap/2023 used in 1 facts was deprecated as of 2026 and should not be used.",
+      "rule_effective_date": null,
+      "rule_severity": null,
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "EFM.5.02.05.14.hidden-fact-eligible-for-transform",
+      "message": "3 fact(s) appearing in ix:hidden were eligible for transformation: dei:CurrentFiscalYearEndDate, dei:EntityRegistrantName, dei:SecurityExchangeName",
+      "rule_effective_date": null,
+      "rule_severity": null,
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "EFM.6.08.05.LC3",
+      "message": "Concept fil:FastenerMember should match expected LC3 composition Fastener",
+      "rule_effective_date": null,
+      "rule_severity": null,
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "EFM.6.08.05.LC3",
+      "message": "Concept fil:AssemblyEquipmentMember should match expected LC3 composition AssemblyEquipment",
+      "rule_effective_date": null,
+      "rule_severity": null,
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "EFM.6.08.05.LC3",
+      "message": "Concept fil:CooperStandardHoldingsIncMember should match expected LC3 composition CooperStandardHoldingsInc",
+      "rule_effective_date": null,
+      "rule_severity": null,
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "EFM.6.08.05.LC3",
+      "message": "Concept fil:MartinreaInternationalIncMember should match expected LC3 composition MartinreaInternationalInc",
+      "rule_effective_date": null,
+      "rule_severity": null,
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "EFM.6.08.05.LC3",
+      "message": "Concept fil:TIGroupAutomotiveSystemsMember should match expected LC3 composition TIGroupAutomotiveSystems",
+      "rule_effective_date": null,
+      "rule_severity": null,
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "EFM.6.08.05.LC3",
+      "message": "Concept fil:AutomotiveMember should match expected LC3 composition Automotive",
+      "rule_effective_date": null,
+      "rule_severity": null,
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "EFM.6.08.05.LC3",
+      "message": "Concept fil:NonautomotiveMember should match expected LC3 composition Nonautomotive",
+      "rule_effective_date": null,
+      "rule_severity": null,
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "EFM.6.08.05.LC3",
+      "message": "Concept fil:SellingAndAdministrativeExpensesUnallocatedCorporate should match expected LC3 composition SellingAndAdministrativeExpenses1",
+      "rule_effective_date": null,
+      "rule_severity": null,
+      "severity": "warning"
+    },
+    {
+      "blocks": true,
+      "code": "DQC.US.0043.7488",
+      "message": "The concept IncreaseDecreaseInInventories is included in the calculation of NetCashProvidedByUsedInOperatingActivities. This is in the role 000070 - Statement - Consolidated Statements of Cash Flows. IncreaseDecreaseInInventories is a credit balance type concept representing a natural cash outflow in the reconciliation of net income (loss) to NetCashProvidedByUsedInOperatingActivities.\nA credit balance type concept should always be assigned a negative one (-1) calculation weight as it is a deduction from net income (loss) to reconcile to NetCashProvidedByUsedInOperatingActivities. IncreaseDecreaseInInventories has been incorrectly provided a positive one (+1) calculation weight in the extension taxonomy. \nCorrect the calculation weight to negative one (-1) and input the value as a positive amount if it is a deduction of a non-cash income or gain, an increase in an asset, or a decrease in a liability. If the value is an add-back of a non-cash expense or loss, decrease in an asset, or an increase in a liability and IncreaseDecreaseInInventories is the correct concept, input a negative value.   \n\nRule Element Id:7488\nRule version: 31.0.3",
+      "rule_effective_date": "2018-06-01",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": true,
+      "code": "DQC.US.0043.7488",
+      "message": "The concept IncreaseDecreaseInContractWithCustomerAsset is included in the calculation of NetCashProvidedByUsedInOperatingActivities. This is in the role 000070 - Statement - Consolidated Statements of Cash Flows. IncreaseDecreaseInContractWithCustomerAsset is a credit balance type concept representing a natural cash outflow in the reconciliation of net income (loss) to NetCashProvidedByUsedInOperatingActivities.\nA credit balance type concept should always be assigned a negative one (-1) calculation weight as it is a deduction from net income (loss) to reconcile to NetCashProvidedByUsedInOperatingActivities. IncreaseDecreaseInContractWithCustomerAsset has been incorrectly provided a positive one (+1) calculation weight in the extension taxonomy. \nCorrect the calculation weight to negative one (-1) and input the value as a positive amount if it is a deduction of a non-cash income or gain, an increase in an asset, or a decrease in a liability. If the value is an add-back of a non-cash expense or loss, decrease in an asset, or an increase in a liability and IncreaseDecreaseInContractWithCustomerAsset is the correct concept, input a negative value.   \n\nRule Element Id:7488\nRule version: 31.0.3",
+      "rule_effective_date": "2018-06-01",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": true,
+      "code": "DQC.US.0043.7488",
+      "message": "The concept GainLossOnDispositionOfAssets is included in the calculation of NetCashProvidedByUsedInOperatingActivities. This is in the role 000070 - Statement - Consolidated Statements of Cash Flows. GainLossOnDispositionOfAssets is a credit balance type concept representing a natural cash outflow in the reconciliation of net income (loss) to NetCashProvidedByUsedInOperatingActivities.\nA credit balance type concept should always be assigned a negative one (-1) calculation weight as it is a deduction from net income (loss) to reconcile to NetCashProvidedByUsedInOperatingActivities. GainLossOnDispositionOfAssets has been incorrectly provided a positive one (+1) calculation weight in the extension taxonomy. \nCorrect the calculation weight to negative one (-1) and input the value as a positive amount if it is a deduction of a non-cash income or gain, an increase in an asset, or a decrease in a liability. If the value is an add-back of a non-cash expense or loss, decrease in an asset, or an increase in a liability and GainLossOnDispositionOfAssets is the correct concept, input a negative value.   \n\nRule Element Id:7488\nRule version: 31.0.3",
+      "rule_effective_date": "2018-06-01",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": true,
+      "code": "DQC.US.0043.7488",
+      "message": "The concept IncreaseDecreaseInAccountsReceivable is included in the calculation of NetCashProvidedByUsedInOperatingActivities. This is in the role 000070 - Statement - Consolidated Statements of Cash Flows. IncreaseDecreaseInAccountsReceivable is a credit balance type concept representing a natural cash outflow in the reconciliation of net income (loss) to NetCashProvidedByUsedInOperatingActivities.\nA credit balance type concept should always be assigned a negative one (-1) calculation weight as it is a deduction from net income (loss) to reconcile to NetCashProvidedByUsedInOperatingActivities. IncreaseDecreaseInAccountsReceivable has been incorrectly provided a positive one (+1) calculation weight in the extension taxonomy. \nCorrect the calculation weight to negative one (-1) and input the value as a positive amount if it is a deduction of a non-cash income or gain, an increase in an asset, or a decrease in a liability. If the value is an add-back of a non-cash expense or loss, decrease in an asset, or an increase in a liability and IncreaseDecreaseInAccountsReceivable is the correct concept, input a negative value.   \n\nRule Element Id:7488\nRule version: 31.0.3",
+      "rule_effective_date": "2018-06-01",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": true,
+      "code": "DQC.US.0043.7488",
+      "message": "The concept IncreaseDecreaseInOtherOperatingAssets is included in the calculation of NetCashProvidedByUsedInOperatingActivities. This is in the role 000070 - Statement - Consolidated Statements of Cash Flows. IncreaseDecreaseInOtherOperatingAssets is a credit balance type concept representing a natural cash outflow in the reconciliation of net income (loss) to NetCashProvidedByUsedInOperatingActivities.\nA credit balance type concept should always be assigned a negative one (-1) calculation weight as it is a deduction from net income (loss) to reconcile to NetCashProvidedByUsedInOperatingActivities. IncreaseDecreaseInOtherOperatingAssets has been incorrectly provided a positive one (+1) calculation weight in the extension taxonomy. \nCorrect the calculation weight to negative one (-1) and input the value as a positive amount if it is a deduction of a non-cash income or gain, an increase in an asset, or a decrease in a liability. If the value is an add-back of a non-cash expense or loss, decrease in an asset, or an increase in a liability and IncreaseDecreaseInOtherOperatingAssets is the correct concept, input a negative value.   \n\nRule Element Id:7488\nRule version: 31.0.3",
+      "rule_effective_date": "2018-06-01",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": true,
+      "code": "DQC.US.0057.9728",
+      "message": "One of the following elements CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations, CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents should appear as the opening and closing balance in the cash flow statement using the group http://www.chicagorivet.com/20231231/role/idr_StatementConsolidatedStatementsOfCashFlows.\n Instead the following balance items have been used in this statement CashAndCashEquivalentsAtCarryingValue. Due to the implementaion of ASU-2016-18 at least one of the opening and closing balance items listed must be used in the cash flow statement. \n\nRule Element Id:9728\nRule version: 31.0.3",
+      "rule_effective_date": "2022-05-01",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": true,
+      "code": "DQC.US.0067.7644",
+      "message": "The filing has reported a value of \"-98,707\" for the element us-gaap:IncreaseDecreaseInCustomerAdvancesAndDeposits. This is a revenue recognition element that is not a component of FASB 606 and does not appear in disclosure group 606000. However the following elements have also been tagged in the filing that indicate that the FASB 606  revenue recognition standard has been adopted:\nContractWithCustomerAssetNetCurrent,\nContractWithCustomerLiabilityRevenueRecognized,\nRevenueFromContractWithCustomerExcludingAssessedTax,\nRevenueRemainingPerformanceObligation\n\nEither the new revenue recognition elements must be used or the old revenue recognition elements should be used but they should not be combined in the same filing.  \n\nThe properties of this us-gaap:IncreaseDecreaseInCustomerAdvancesAndDeposits fact are:\nPeriod :2022-01-01 to 2022-12-31\nDimensions : \nUnit : USD\n\nRule Element Id:7644\nRule version: 31.0.3",
+      "rule_effective_date": "2019-01-01",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": true,
+      "code": "DQC.US.0067.7644",
+      "message": "The filing has reported a value of \"430,179\" for the element us-gaap:CustomerAdvancesAndDepositsCurrent. This is a revenue recognition element that is not a component of FASB 606 and does not appear in disclosure group 606000. However the following elements have also been tagged in the filing that indicate that the FASB 606  revenue recognition standard has been adopted:\nContractWithCustomerAssetNetCurrent,\nContractWithCustomerLiabilityRevenueRecognized,\nRevenueFromContractWithCustomerExcludingAssessedTax,\nRevenueRemainingPerformanceObligation\n\nEither the new revenue recognition elements must be used or the old revenue recognition elements should be used but they should not be combined in the same filing.  \n\nThe properties of this us-gaap:CustomerAdvancesAndDepositsCurrent fact are:\nPeriod :2023-12-31\nDimensions : \nUnit : USD\n\nRule Element Id:7644\nRule version: 31.0.3",
+      "rule_effective_date": "2019-01-01",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": true,
+      "code": "DQC.US.0067.7644",
+      "message": "The filing has reported a value of \"203,717\" for the element us-gaap:CustomerAdvancesAndDepositsCurrent. This is a revenue recognition element that is not a component of FASB 606 and does not appear in disclosure group 606000. However the following elements have also been tagged in the filing that indicate that the FASB 606  revenue recognition standard has been adopted:\nContractWithCustomerAssetNetCurrent,\nContractWithCustomerLiabilityRevenueRecognized,\nRevenueFromContractWithCustomerExcludingAssessedTax,\nRevenueRemainingPerformanceObligation\n\nEither the new revenue recognition elements must be used or the old revenue recognition elements should be used but they should not be combined in the same filing.  \n\nThe properties of this us-gaap:CustomerAdvancesAndDepositsCurrent fact are:\nPeriod :2022-12-31\nDimensions : \nUnit : USD\n\nRule Element Id:7644\nRule version: 31.0.3",
+      "rule_effective_date": "2019-01-01",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": true,
+      "code": "DQC.US.0067.7644",
+      "message": "The filing has reported a value of \"226,462\" for the element us-gaap:IncreaseDecreaseInCustomerAdvancesAndDeposits. This is a revenue recognition element that is not a component of FASB 606 and does not appear in disclosure group 606000. However the following elements have also been tagged in the filing that indicate that the FASB 606  revenue recognition standard has been adopted:\nContractWithCustomerAssetNetCurrent,\nContractWithCustomerLiabilityRevenueRecognized,\nRevenueFromContractWithCustomerExcludingAssessedTax,\nRevenueRemainingPerformanceObligation\n\nEither the new revenue recognition elements must be used or the old revenue recognition elements should be used but they should not be combined in the same filing.  \n\nThe properties of this us-gaap:IncreaseDecreaseInCustomerAdvancesAndDeposits fact are:\nPeriod :2023-01-01 to 2023-12-31\nDimensions : \nUnit : USD\n\nRule Element Id:7644\nRule version: 31.0.3",
+      "rule_effective_date": "2019-01-01",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": true,
+      "code": "DQC.US.0109.9566",
+      "message": "The concept us-gaap:ConcentrationRiskPercentage1 with value 0.15 should always be used with the ConcentrationRiskByTypeAxis and ConcentrationRiskByBenchmarkAxis.  This element has no meaning without these axis at a minimum.  Any data provided needs to be used in combination with an additional axis to define the actual risk as the numerator. The member used on the ConcentrationRiskByBenchmarkAxis represents the benchmark denominator. If this value represents the Concentration Risk, Threshold Percentage then use the extension element ConcentrationRiskThresholdPercentage. \n    \nThe properties of this us-gaap:ConcentrationRiskPercentage1 fact are:\n\nPeriod :2022-01-01 to 2022-12-31\nDimensions : srt:MajorCustomersAxis=fil:TIGroupAutomotiveSystemsMember\nUnit : pure\n\n\nRule Element Id:9566\nRule version: 31.0.3",
+      "rule_effective_date": "2021-09-01",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": true,
+      "code": "DQC.US.0109.9566",
+      "message": "The concept us-gaap:ConcentrationRiskPercentage1 with value 0.11 should always be used with the ConcentrationRiskByTypeAxis and ConcentrationRiskByBenchmarkAxis.  This element has no meaning without these axis at a minimum.  Any data provided needs to be used in combination with an additional axis to define the actual risk as the numerator. The member used on the ConcentrationRiskByBenchmarkAxis represents the benchmark denominator. If this value represents the Concentration Risk, Threshold Percentage then use the extension element ConcentrationRiskThresholdPercentage. \n    \nThe properties of this us-gaap:ConcentrationRiskPercentage1 fact are:\n\nPeriod :2023-01-01 to 2023-12-31\nDimensions : srt:MajorCustomersAxis=fil:MartinreaInternationalIncMember\nUnit : pure\n\n\nRule Element Id:9566\nRule version: 31.0.3",
+      "rule_effective_date": "2021-09-01",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": true,
+      "code": "DQC.US.0109.9566",
+      "message": "The concept us-gaap:ConcentrationRiskPercentage1 with value 0.14 should always be used with the ConcentrationRiskByTypeAxis and ConcentrationRiskByBenchmarkAxis.  This element has no meaning without these axis at a minimum.  Any data provided needs to be used in combination with an additional axis to define the actual risk as the numerator. The member used on the ConcentrationRiskByBenchmarkAxis represents the benchmark denominator. If this value represents the Concentration Risk, Threshold Percentage then use the extension element ConcentrationRiskThresholdPercentage. \n    \nThe properties of this us-gaap:ConcentrationRiskPercentage1 fact are:\n\nPeriod :2022-01-01 to 2022-12-31\nDimensions : srt:MajorCustomersAxis=fil:CooperStandardHoldingsIncMember\nUnit : pure\n\n\nRule Element Id:9566\nRule version: 31.0.3",
+      "rule_effective_date": "2021-09-01",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": true,
+      "code": "DQC.US.0109.9566",
+      "message": "The concept us-gaap:ConcentrationRiskPercentage1 with value 0.16 should always be used with the ConcentrationRiskByTypeAxis and ConcentrationRiskByBenchmarkAxis.  This element has no meaning without these axis at a minimum.  Any data provided needs to be used in combination with an additional axis to define the actual risk as the numerator. The member used on the ConcentrationRiskByBenchmarkAxis represents the benchmark denominator. If this value represents the Concentration Risk, Threshold Percentage then use the extension element ConcentrationRiskThresholdPercentage. \n    \nThe properties of this us-gaap:ConcentrationRiskPercentage1 fact are:\n\nPeriod :2023-01-01 to 2023-12-31\nDimensions : srt:MajorCustomersAxis=fil:TIGroupAutomotiveSystemsMember\nUnit : pure\n\n\nRule Element Id:9566\nRule version: 31.0.3",
+      "rule_effective_date": "2021-09-01",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": true,
+      "code": "DQC.US.0109.9566",
+      "message": "The concept us-gaap:ConcentrationRiskPercentage1 with value 0.14 should always be used with the ConcentrationRiskByTypeAxis and ConcentrationRiskByBenchmarkAxis.  This element has no meaning without these axis at a minimum.  Any data provided needs to be used in combination with an additional axis to define the actual risk as the numerator. The member used on the ConcentrationRiskByBenchmarkAxis represents the benchmark denominator. If this value represents the Concentration Risk, Threshold Percentage then use the extension element ConcentrationRiskThresholdPercentage. \n    \nThe properties of this us-gaap:ConcentrationRiskPercentage1 fact are:\n\nPeriod :2023-01-01 to 2023-12-31\nDimensions : srt:MajorCustomersAxis=fil:CooperStandardHoldingsIncMember\nUnit : pure\n\n\nRule Element Id:9566\nRule version: 31.0.3",
+      "rule_effective_date": "2021-09-01",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": true,
+      "code": "DQC.US.0121.9581",
+      "message": "The element us-gaap:OperatingLeasesFutureMinimumPaymentsDueFutureMinimumSubleaseRentals with a value of 112,800 has been used in the filing.  This element is a transition element and is intended to be used in periods before adoption of amendments from Accounting Standards Update 2016-02,  Accounting Standards Update 2017-12, or Accounting Standards Update 2018-07. The element should no longer be used for filings with fiscal years beginning after:\n\nDecember 15, 2018 for ASU 2016-02 - Leases\nDecember 15, 2018 for ASU 2017-12 - Derivatives and Hedging\nDecember 15, 2019 for ASU 2018-07 - Compensation - Stock Compensation  \n\nPeriod :2023-12-31\nDimensions : \nUnit : USD\nDecimals: inf\n\nRule Element Id:9581\nRule version: 31.0.3",
+      "rule_effective_date": "2021-11-30",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": true,
+      "code": "DQC.US.0121.9581",
+      "message": "The element us-gaap:SaleLeasebackTransactionMonthlyRentalPayments with a value of 8,500 has been used in the filing.  This element is a transition element and is intended to be used in periods before adoption of amendments from Accounting Standards Update 2016-02,  Accounting Standards Update 2017-12, or Accounting Standards Update 2018-07. The element should no longer be used for filings with fiscal years beginning after:\n\nDecember 15, 2018 for ASU 2016-02 - Leases\nDecember 15, 2018 for ASU 2017-12 - Derivatives and Hedging\nDecember 15, 2019 for ASU 2018-07 - Compensation - Stock Compensation  \n\nPeriod :2023-07-01 to 2023-12-31\nDimensions : \nUnit : USD\nDecimals: inf\n\nRule Element Id:9581\nRule version: 31.0.3",
+      "rule_effective_date": "2021-11-30",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": true,
+      "code": "DQC.US.0121.9581",
+      "message": "The element us-gaap:OperatingLeasesRentExpenseNet with a value of 128,000 has been used in the filing.  This element is a transition element and is intended to be used in periods before adoption of amendments from Accounting Standards Update 2016-02,  Accounting Standards Update 2017-12, or Accounting Standards Update 2018-07. The element should no longer be used for filings with fiscal years beginning after:\n\nDecember 15, 2018 for ASU 2016-02 - Leases\nDecember 15, 2018 for ASU 2017-12 - Derivatives and Hedging\nDecember 15, 2019 for ASU 2018-07 - Compensation - Stock Compensation  \n\nPeriod :2023-01-01 to 2023-12-31\nDimensions : \nUnit : USD\nDecimals: inf\n\nRule Element Id:9581\nRule version: 31.0.3",
+      "rule_effective_date": "2021-11-30",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "DQC.US.0168.10096",
+      "message": "The concept us-gaap:EffectiveIncomeTaxRateReconciliationAtFederalStatutoryIncomeTaxRate is used in the filing with a value of 0.21.  This element is reported but is not included in a calculation relationship with the element  us-gaap:EffectiveIncomeTaxRateContinuingOperations with a value of 0.215.  The filer should add a calculation relationship between these two elements to capture the details of the effective tax rate reconciliation. If no calculation is required to be disclosed then add an extension element called TaxReconciliationNotRequired.\n\nRule Element Id:10096\nRule version: 31.0.3",
+      "rule_effective_date": "2024-05-16",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "DQC.US.0168.10096",
+      "message": "The concept us-gaap:EffectiveIncomeTaxRateReconciliationAtFederalStatutoryIncomeTaxRate is used in the filing with a value of 0.21.  This element is reported but is not included in a calculation relationship with the element  us-gaap:EffectiveIncomeTaxRateContinuingOperations with a value of -0.232.  The filer should add a calculation relationship between these two elements to capture the details of the effective tax rate reconciliation. If no calculation is required to be disclosed then add an extension element called TaxReconciliationNotRequired.\n\nRule Element Id:10096\nRule version: 31.0.3",
+      "rule_effective_date": "2024-05-16",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "DQC.US.0168.10097",
+      "message": "The concept us-gaap:IncomeTaxReconciliationIncomeTaxExpenseBenefitAtFederalStatutoryIncomeTaxRate is used in the filing with a value of 767,000.  This element is reported but is not included in a calculation relationship with the element  us-gaap:IncomeTaxExpenseBenefit with a value of 785,000.  The filer should add a calculation relationship between these two elements to capture the details of the effective tax rate reconciliation. If no calculation is required to be disclosed then add an extension element called TaxReconciliationNotRequired.\n\nRule Element Id:10097\nRule version: 31.0.3",
+      "rule_effective_date": "2024-05-16",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "DQC.US.0168.10097",
+      "message": "The concept us-gaap:IncomeTaxReconciliationIncomeTaxExpenseBenefitAtFederalStatutoryIncomeTaxRate is used in the filing with a value of -1,203,000.  This element is reported but is not included in a calculation relationship with the element  us-gaap:IncomeTaxExpenseBenefit with a value of -1,327,428.  The filer should add a calculation relationship between these two elements to capture the details of the effective tax rate reconciliation. If no calculation is required to be disclosed then add an extension element called TaxReconciliationNotRequired.\n\nRule Element Id:10097\nRule version: 31.0.3",
+      "rule_effective_date": "2024-05-16",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "DQC.US.0170.10103",
+      "message": "The filing does not include a value of true for one of the following elements ecd:Rule10b51ArrAdoptedFlag, ecd:NonRule10b51ArrAdoptedFlag, ecd:Rule10b51ArrTrmntdFlag, ecd:NonRule10b51ArrTrmntdFlag or a value of false for all 4 elements. This is a required disclosure after 12/31/2023. Please report the boolean flag value of true for one of these elements or false for all of them.  If there is no insider trading disclosure in the filing create an extension boolean element called 'NoInsiderTradingFlag' with a value of true. \n\nRule Element Id:10103\nRule version: 31.0.3",
+      "rule_effective_date": "2024-05-16",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "DQC.US.0179.10151",
+      "message": "The filing includes a  value of 2024-03-20 for using the concept us-gaap:DividendPayableDateToBePaidDayMonthAndYear with no DividendsAxis member defined.  When reporting dividend dates in a filing the filer should use the DividendsAxis to associate dividend dates with the related dividend disclosures. \n\nThe properties of this  fact are:\nPeriod :2023-01-01 to 2023-12-31\nDimensions : \nUnit : None\n\nRule Element Id:10151\nRule version: 31.0.3",
+      "rule_effective_date": "2024-08-31",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "DQC.US.0179.10151",
+      "message": "The filing includes a  value of 2024-03-05 for using the concept us-gaap:DividendsPayableDateOfRecordDayMonthAndYear with no DividendsAxis member defined.  When reporting dividend dates in a filing the filer should use the DividendsAxis to associate dividend dates with the related dividend disclosures. \n\nThe properties of this  fact are:\nPeriod :2023-01-01 to 2023-12-31\nDimensions : \nUnit : None\n\nRule Element Id:10151\nRule version: 31.0.3",
+      "rule_effective_date": "2024-08-31",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "DQC.US.0179.10151",
+      "message": "The filing includes a  value of 2024-02-19 for using the concept us-gaap:DividendsPayableDateDeclaredDayMonthAndYear with no DividendsAxis member defined.  When reporting dividend dates in a filing the filer should use the DividendsAxis to associate dividend dates with the related dividend disclosures. \n\nThe properties of this  fact are:\nPeriod :2023-01-01 to 2023-12-31\nDimensions : \nUnit : None\n\nRule Element Id:10151\nRule version: 31.0.3",
+      "rule_effective_date": "2024-08-31",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "DQC.US.0198.10652",
+      "message": "The filer has reported a value for the concept EffectiveIncomeTaxRateReconciliationAtFederalStatutoryIncomeTaxRate with a value of 0.21. This value should be calculated by taking the value of IncomeTaxReconciliationIncomeTaxExpenseBenefitAtFederalStatutoryIncomeTaxRate with a value of -1,203,000 divided by the value of net income before tax of 5,721,672.4138 (rounded 4d). This equals -0.2103 (rounded 4d). Please provide the equivalent percentage amount for this concept of 0.21. \n\nConsider changing the decimal values of the percentage from inf to a decimal value that reflects the rounding used or 2 decimal places.\n\nThe properties of this us-gaap:EffectiveIncomeTaxRateReconciliationAtFederalStatutoryIncomeTaxRate fact are:\nPeriod :2023-01-01 to 2023-12-31\nDecimals : inf\nDimensions : \nUnit : pure\n\nRule Element Id:10652\nRule version: 31.0.3",
+      "rule_effective_date": "2025-04-15",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "DQC.US.0220.10748",
+      "message": "The filing has used the StatementTable in the notes in the role 000420 - Disclosure - 6 - Segment Information: Schedule of Segment Reporting Information (Details). The StatementTable is not intended to be used in the notes, it is intended to be used in the face financial statements. The filer should use the appropriate table name for the notes disclosure. If no table is appropriate for the note disclosure, the filer should create an extension table with a name that describes the information in the table.\n\nRule Element Id:10748\nRule version: 31.0.3",
+      "rule_effective_date": "2025-12-15",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "DQC.US.0220.10748",
+      "message": "The filing has used the StatementTable in the notes in the role 000440 - Disclosure - Summary of % of Revenues and A/R from Major Customers (Details). The StatementTable is not intended to be used in the notes, it is intended to be used in the face financial statements. The filer should use the appropriate table name for the notes disclosure. If no table is appropriate for the note disclosure, the filer should create an extension table with a name that describes the information in the table.\n\nRule Element Id:10748\nRule version: 31.0.3",
+      "rule_effective_date": "2025-12-15",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "DQC.US.0220.10748",
+      "message": "The filing has used the StatementTable in the notes in the role 000290 - Disclosure - Estimated Useful Lives by Asset Category (Details). The StatementTable is not intended to be used in the notes, it is intended to be used in the face financial statements. The filer should use the appropriate table name for the notes disclosure. If no table is appropriate for the note disclosure, the filer should create an extension table with a name that describes the information in the table.\n\nRule Element Id:10748\nRule version: 31.0.3",
+      "rule_effective_date": "2025-12-15",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "DQC.US.0220.10748",
+      "message": "The filing has used the StatementTable in the notes in the role 000350 - Disclosure - Schedule of Valuation and Qualifying Accounts (Details). The StatementTable is not intended to be used in the notes, it is intended to be used in the face financial statements. The filer should use the appropriate table name for the notes disclosure. If no table is appropriate for the note disclosure, the filer should create an extension table with a name that describes the information in the table.\n\nRule Element Id:10748\nRule version: 31.0.3",
+      "rule_effective_date": "2025-12-15",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "DQC.US.0220.10748",
+      "message": "The filing has used the StatementTable in the notes in the role 000430 - Disclosure - 6 - Segment Information (Details). The StatementTable is not intended to be used in the notes, it is intended to be used in the face financial statements. The filer should use the appropriate table name for the notes disclosure. If no table is appropriate for the note disclosure, the filer should create an extension table with a name that describes the information in the table.\n\nRule Element Id:10748\nRule version: 31.0.3",
+      "rule_effective_date": "2025-12-15",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "DQC.US.0221.10749",
+      "message": "The filing has reported values for segment facts, but has not reported a value for NumberOfReportableSegments. The filer should report a value for NumberOfReportableSegments even if it only has one segment. If the value is not reported the error can be removed by tagging a value to an extension concept called NumberOfReportableSegmentsNotDisclosedFlag or NumberOfReportableSegmentsDisclosedByDefinitionFlag with any value in any context.\n\nRule Element Id:10749\nRule version: 31.0.3",
+      "rule_effective_date": "2025-12-15",
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "DQC.US.0228.10921",
+      "message": "The value of the PropertyPlantAndEquipmentNet with a value of 11,861,793 should be greater than the concept PropertyPlantAndEquipmentOtherNet with a value of 11,861,793.  Other items should role up into the value of the aggregate item PropertyPlantAndEquipmentNet.\n\n\nRule Element Id:10921\nRule version: 31.0.3",
+      "rule_effective_date": null,
+      "rule_severity": "error",
+      "severity": "warning"
+    },
+    {
+      "blocks": false,
+      "code": "DQC.US.0228.10921",
+      "message": "The value of the PropertyPlantAndEquipmentNet with a value of 11,665,082 should be greater than the concept PropertyPlantAndEquipmentOtherNet with a value of 11,665,082.  Other items should role up into the value of the aggregate item PropertyPlantAndEquipmentNet.\n\n\nRule Element Id:10921\nRule version: 31.0.3",
+      "rule_effective_date": null,
+      "rule_severity": "error",
+      "severity": "warning"
+    }
+  ],
+  "normalized_replay_digest_matches_official": false,
+  "official_parser_action_markers": [
+    "sec-parser-action-v2:normalized:3ea9f63d8d3f947a51adb3633b631c4c9c1a8c1ecb67d57ac3b286bfd79b92a4:822eaf0c8d572acbb2b077473ea39229772c7172ddfbee98cdfd4c048e78c87a:6ebf2ffcbd1941a3da21d68b3f8c6e526d633f606e4474ae02da708d856b9069",
+    "sec-parser-action-v2:archive:d0778022092292543f9efcd3a046f521e455d913ab3dc11dfd2ed644145eb7d2:6aedfdb6be279deb7d7a0757ce0269e55ec47431dc939b9c01a8b9fa818855ab:388ba345441df38606fd7a4c456416f8d29c10f6c90707beeceb90504e4c36d7"
+  ],
+  "official_parser_replay_digests": [
+    "1b0f824441ae7a9dbef4461ae5c4da156c5604347709d9d6cd71b0a22654187b",
+    "46e4aed28063178272b40417c9beb10ea7e88a8108177504057bb58851f5ffd3"
+  ],
+  "parser_replay_digest": "15635215d25cbfcc82ed5a615537f6fd0eb511343daf049bfc52b14ac5de231e",
+  "profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+  "profile_id": "sec-efm-us-dqc-v31.0.3",
+  "profile_name": "sec-efm-us-dqc-v31.0.3",
+  "protocol": "issue500-v18-third-original-parser-replay-v1",
+  "replay_digest_with_archive_marker": "f3bf67c6ee6a02da18769fe62d195438fd47ff2d0d226d2502b579e8ba38e2c5",
+  "replay_digest_with_normalized_and_archive_markers": "b6c0dde63a9e764e5f14d05a453111a90477b5ac3189a5a027b5a17979f6a391",
+  "source_content_hash": "405c67db81cf8015601c5fac98031d578bc5aea82b04fde9d51e1509a372fbff",
+  "source_name": "d45311d10k.htm",
+  "source_path": "/tmp/issue500-v18-third-original/archive/d45311d10k.htm",
+  "source_sha256": "405c67db81cf8015601c5fac98031d578bc5aea82b04fde9d51e1509a372fbff",
+  "taxonomy_cache_sha256": "ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82",
+  "validation_evidence": [
+    "strict-sec-efm-profile-selected",
+    "dqc-dqcrt-checks-completed",
+    "dqc-0090-bound-diagnostics-v2:defe51ba48a03150b73833f2073abe46bb8dbe9d70336367370ca8561a7efbca",
+    "dqc-full-taxonomy-ruleset-v1:http://fasb.org/us-gaap/2023:25114f8810ad4650d37f0c0e973e243378902c5cccc828e1bf4b12507d089059",
+    "dqc-sec-filing-date-applicability-v1:351c2c858e68924ffa4a6ae7f08f20e5e69c24e176d63309589dac670e1c28ee"
+  ]
+}
