@@ -82,3 +82,41 @@ rebuilds each tampered bundle manifest and checks three cases:
 
 All three negative controls passed. The untampered verifier passes the
 74-file bundle, and the selected Service owner suite passes 152 tests.
+
+## Follow-up review of the negative-control harness
+
+- Reviewed commit: `916c2210`
+- Reviewer: Codex CLI `codex review --commit 916c2210`
+- Review runtime: model `gpt-6.1-sol`, provider `tokenrouter`, session `01a28146-14bf-7b81-911e-fd6b98b82678`
+- Result: two P2 findings in the harness
+
+Reviewer output:
+
+> [P2] Require an untampered pass before accepting negative controls. With a
+> nonexistent `ISSUE500_REPLAY_INPUT_LOCATOR`, the script still printed PASS
+> because it checked only for the expected error substring. It must first
+> require the untampered bundle to pass.
+>
+> [P2] Preserve the runner token in the module-invocation control. The existing
+> substitution removed the expected runner token entirely, which the older
+> token-search verifier already rejected. Use a wrong invoked module followed
+> by the expected runner token so the regression distinguishes the old and new
+> verifiers.
+
+The harness now runs the untampered verifier before controls and refuses to
+continue if the baseline fails. The module control invokes
+`fundamental_service.annual_discovery_runner` while leaving
+`fundamental_service.issuer_preparation_runner` as a trailing token. It also
+checks that each mutation fails with only its allowed owner error codes.
+
+Validation:
+
+- The clean bundle passed; all three negative controls passed.
+- With a nonexistent locator, the harness exited 1 at the baseline check and
+  printed no control PASS result.
+- In a disposable bundle, I restored the prior token-search implementation,
+  rebuilt the manifest, and ran the harness. It exited 1 at the module control
+  because that broken verifier accepted the altered command. This confirms the
+  regression control detects the original bypass.
+- The regular bundle verifier passes with 74 manifest files and the selected
+  Service owner tests pass 152 tests.

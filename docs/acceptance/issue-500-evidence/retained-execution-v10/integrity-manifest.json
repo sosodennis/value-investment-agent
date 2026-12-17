@@ -1,11 +1,11 @@
 {
   "candidate_commit": "e6fa46816ac924a2dc1276eb3c7da81b7e7589fe",
-  "created_at": "2026-12-16T23:52:10.019368Z",
+  "created_at": "2026-12-17T00:05:37.820371Z",
   "files": [
     {
       "path": "README.md",
-      "sha256": "b683a50dc32fdedec5bc1ed5dabf724adbe212676ec8ae1d17da2797bd2bd216",
-      "size": 5283
+      "sha256": "9fd02043b415b1411b2565d6594fd80ef9e6f57f37f774479e8907945975aaec",
+      "size": 5750
     },
     {
       "path": "candidate/historical-output.json",
@@ -309,8 +309,8 @@
     },
     {
       "path": "reviews/source-revision-binding-c196511a.md",
-      "sha256": "b5386d7560e4dbd27da4bee25fbe25984cd5c486a40b21e13af90cac35c58d93",
-      "size": 4235
+      "sha256": "fa8e41a8efc18ab5bd4d9a085a838b9c883a44066179cfbd6b853e0e02ac7d2f",
+      "size": 6073
     },
     {
       "path": "runtime/source-reprobe-v10.json",
@@ -369,8 +369,8 @@
     },
     {
       "path": "tools/verify_source_reprobe_negative_controls.py",
-      "sha256": "ee5ca0d95e138f15ecb25366ef1c37b9a84ff3291efd5bc5d3d155f76a0454e0",
-      "size": 3447
+      "sha256": "a134a4d880396f03a9e69cd2f9860b24ca4d87049d237743754dc1d8b20e60c3",
+      "size": 4315
     }
   ],
   "protocol": "issue500-retained-execution-integrity-manifest-v1",

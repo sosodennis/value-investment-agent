@@ -2084,7 +2084,15 @@ The negative-control tool copies the bundle, applies each attack, rebuilds the
 integrity manifest, and confirms that all three cases fail with their expected
 verifier codes. The normal v10 verifier passes with 74 files, 500 mapping
 decisions, 490 approved, ten abstained, four publications, and 20
-classifications. The focused owner command
+classifications. The harness requires the clean bundle to pass first. A
+nonexistent locator exits at the baseline check without reporting controls as
+passed. A rollback probe restored the prior token-search implementation in a
+disposable bundle, rebuilt its manifest, and confirmed that the module
+invocation control fails against that regression. Exact reviewer output,
+negative controls, rollback result, and failure behavior are retained in
+[`source-revision-binding-c196511a.md`](issue-500-evidence/retained-execution-v10/reviews/source-revision-binding-c196511a.md).
+
+The focused owner command
 `uv run --frozen --project fundamental-service python -m pytest -q fundamental-service/tests/test_equity_bridge.py fundamental-service/tests/test_provisional_preparation_gate.py fundamental-service/tests/test_valuation_execution.py fundamental-service/tests/test_automatic_release_model.py fundamental-service/tests/test_composite_source_preparation.py fundamental-service/tests/test_terminal_forward_review.py fundamental-service/tests/test_release_artifact_validity.py fundamental-service/tests/test_working_capital_preparation.py`
 passed 152 tests. Ruff lint, format, `git diff --check`, and commit hooks also
 passed. Final-head CI must rerun after this verifier correction; the prior

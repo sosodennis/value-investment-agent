@@ -79,6 +79,12 @@ that verification failed with
 `v10_probe_source_revision_and_request_binding`. The full review output, fix,
 and negative-control result are in
 [`source-revision-binding-c196511a.md`](reviews/source-revision-binding-c196511a.md).
+The negative-control harness first requires the untampered bundle to pass. It
+then rejects nested revision mismatch, wrong module invocation with a trailing
+runner token, and an equals-form source revision override. A rollback probe
+restored the earlier token-search logic in a disposable bundle and confirmed
+that the module-invocation control failed under that regression. A nonexistent
+locator also stops at the baseline check without printing any control result.
 
 Set `ISSUE500_QUALIFICATION_ROOT` to this checkout's v10 bundle and
 `ISSUE500_REPLAY_INPUT_LOCATOR` to a private locator that follows
