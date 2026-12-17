@@ -2254,3 +2254,40 @@ source-backed roles under the current model. Then rerun the formal source plan,
 release, provisional calculation, real workspace report, and independent
 Decimal bridge oracle. Keep PR #671 draft with `Refs #500` until those product
 criteria pass.
+
+## V19 implementation verification and current blockers
+
+The v19 owner change is commit `63bdb172445d98ee41c0efd73c66700f04e6bb6c`.
+Its final-head Monorepo Contract Gates run
+[49997937199](https://github.com/sosodennis/value-investment-agent/actions/runs/49997937199)
+and Engineering runbooks
+[49997937218](https://github.com/sosodennis/value-investment-agent/actions/runs/49997937218)
+completed successfully at that exact SHA. The Monorepo run passed all 14
+applicable checks. `fundamental-service-contract-gate` passed 7,395 tests with
+872 skips and six warnings. Its typed caller boundary passed 19 tests with one
+warning. Ruff, changed-file formatting, and mypy over 21 Service source files
+passed. The independent `fundamental-service-release-gate` passed. The separate
+conditional `fundamental-release-gate` was skipped.
+
+Local verification passed 154 tests across the eight affected Service owner
+modules. The new public `calculate_valuation` regression confirms that a
+partial-history input raises `PROVISIONAL_CALCULATION_NOT_PREPARED` before the
+calculator executes. Ruff, format, mypy on three changed Python files, the
+architecture guard, all applicable pre-commit hooks, evidence JSON and
+SHA-256 checks, and `git diff --check` passed. The independent final diff
+review found no blocking issues. Comment review found no deletions or
+`MUST KILL` findings.
+
+The source-positive gate remains open. The latest CVR three-filing set includes
+FY2023 accession `0001193125-24-080560`, refused by the active DQC profile.
+GENC did not pass the bounded source screen. Its no-plans sentence is limited
+to plans approved by security holders, and it has Common Stock and Class B
+Common Stock. Neither candidate has produced a formal positive release,
+calculation, or workspace result. No Decimal oracle has been run against a
+real source-complete Service artifact.
+
+Issue #676 records a separate test-cost follow-up. Issue #677 records a future
+Service/Core/UI readiness-owner alignment investigation. Neither issue changes
+this acceptance decision or substitutes for the missing positive. PR #671
+remains draft with `Refs #500`, and no merge is requested. Every code or
+acceptance-document commit after `63bdb172` requires final-head CI again.
