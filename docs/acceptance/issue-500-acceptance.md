@@ -2612,3 +2612,9 @@ networks are absent, their three named volumes each remain preserved, and the
 project-local images were removed. The private env file, two port overlays, and
 temporary trust-roots file were deleted after shutdown. Exact receipts are in
 `v22-msft-screen/formal-preparation/runtime-cleanup.json`.
+
+The pre-commit EOF hook would append newlines to 11 immutable, byte-bound JSON
+source/replay artifacts and invalidate their retained digests. I restored those
+files from the staged evidence, ran the EOF hook successfully on the other 124
+staged paths, then skipped only that hook for the evidence commit. The remaining
+pre-commit hooks passed.
