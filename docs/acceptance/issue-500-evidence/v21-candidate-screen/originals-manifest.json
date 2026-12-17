@@ -1,0 +1,93 @@
+{
+  "protocol": "issue500-v21-two-operating-candidate-original-screen",
+  "cutoff": "2026-12-17T10:55:42.052683+00:00",
+  "model": "fcff_dcf-v2",
+  "status": "discovery_only",
+  "selection": "Two nonfinancial operating candidates from retained query 4; original semantics and single-security scope remain unproved.",
+  "candidates": [
+    {
+      "cik": "0000784539",
+      "symbol": "EACO",
+      "submissions": {
+        "url": "https://data.sec.gov/submissions/CIK0000784539.json",
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 200,
+            "bytes": 84952,
+            "sha256": "2086bc8a1feed9ff08e7f141f2148aefd710efdc7715ebc636f483a48b0ae81d"
+          }
+        ],
+        "path": "eaco-submissions.json.gz",
+        "bytes": 84952,
+        "sha256": "2086bc8a1feed9ff08e7f141f2148aefd710efdc7715ebc636f483a48b0ae81d",
+        "stored_bytes": 17157,
+        "stored_sha256": "db621b7fc634f08996ce216c02a85c36a5f0fc2e2b732f28ffd09dedf5e6c7bc"
+      },
+      "original": {
+        "accessionNumber": "0001104659-26-129592",
+        "primaryDocument": "eaco-20260831x10k.htm",
+        "reportDate": "2026-08-31",
+        "acceptanceDateTime": "2026-11-18T18:51:18.000Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/784539/000110465926129592/eaco-20260831x10k.htm",
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 200,
+            "bytes": 1295451,
+            "sha256": "f7284967b7b5ca85eba605d06414aad1113f76c43fcf7cc28e696b6c293a9ba7"
+          }
+        ],
+        "path": "eaco-latest-10k.html.gz",
+        "bytes": 1295451,
+        "sha256": "f7284967b7b5ca85eba605d06414aad1113f76c43fcf7cc28e696b6c293a9ba7",
+        "stored_bytes": 125703,
+        "stored_sha256": "937d860b946a4c6d4a5bb37a55443a482677d8338fd499d2879414b1b7a584e1",
+        "text_path": "eaco-latest-10k.txt",
+        "text_sha256": "a4168534d718ade27d69c5eaaa908b75eb466cb2ed0316d50d325251dfac5ec8"
+      }
+    },
+    {
+      "cik": "0000079661",
+      "symbol": "PRSI",
+      "submissions": {
+        "url": "https://data.sec.gov/submissions/CIK0000079661.json",
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 200,
+            "bytes": 54352,
+            "sha256": "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+          }
+        ],
+        "path": "prsi-submissions.json.gz",
+        "bytes": 54352,
+        "sha256": "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9",
+        "stored_bytes": 11643,
+        "stored_sha256": "c4207e5fd2ae453b74a7078a3e0f74de9963fceaaa5fdffe917b623f06893d6d"
+      },
+      "original": {
+        "accessionNumber": "0001493152-26-044485",
+        "primaryDocument": "form10-k.htm",
+        "reportDate": "2026-06-30",
+        "acceptanceDateTime": "2026-09-28T16:43:00.000Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/79661/000149315226044485/form10-k.htm",
+        "attempts": [
+          {
+            "attempt": 1,
+            "http_status": 200,
+            "bytes": 1277326,
+            "sha256": "1920578f00f04feb576c7428c8ca76b768068efdb0248144bf5488aec462a403"
+          }
+        ],
+        "path": "prsi-latest-10k.html.gz",
+        "bytes": 1277326,
+        "sha256": "1920578f00f04feb576c7428c8ca76b768068efdb0248144bf5488aec462a403",
+        "stored_bytes": 101948,
+        "stored_sha256": "a36e75abb999899c4d431dfb6d1178f3d0d9386d3afbc1bfc754c8bb62ad7bb4",
+        "text_path": "prsi-latest-10k.txt",
+        "text_sha256": "537d45ef442e866902a3f043429eca547e6b9b081fa7881ca3f3bc06decb1385"
+      }
+    }
+  ]
+}

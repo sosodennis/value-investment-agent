@@ -1,0 +1,2395 @@
+{
+  "protocol": "issue500-bounded-sec-discovery-v21",
+  "captured_at": "2026-12-17T10:53:26.381231+00:00",
+  "selection": {
+    "model": "fcff_dcf-v2",
+    "required": [
+      "operating nonfinancial issuer",
+      "single modeled common security",
+      "source-owned exact award scope",
+      "latest three annual originals passing active validation"
+    ],
+    "discovery_only": true,
+    "maximum_requests": 8,
+    "page_limit": 100,
+    "date_range": [
+      "2023-01-01",
+      "2026-12-16"
+    ]
+  },
+  "queries": [
+    {
+      "query": "\"no stock-based compensation plans\"",
+      "url": "https://efts.sec.gov/LATEST/search-index?q=%22no+stock-based+compensation+plans%22&forms=10-K&dateRange=custom&startdt=2023-01-01&enddt=2026-12-16&from=0&size=100",
+      "http_status": 200,
+      "path": "query-1.json.gz",
+      "bytes": 17116,
+      "sha256": "e55dcc3e87af06c139c1ba9d3723b7316c4a6128787b16fc74a9d2e1438cb363",
+      "stored_sha256": "df853b94468e7c90f2fd50c384a753a3cd2e3e50cce60c0ff468de883fa3a2a1",
+      "total": {
+        "value": 27,
+        "relation": "eq"
+      },
+      "returned": 27,
+      "timed_out": false,
+      "issuers": {
+        "0001882781": {
+          "names": [
+            "C2 Blockchain,Inc.  (CBLO)  (CIK 0001882781)"
+          ],
+          "accessions": [
+            "0001599916-23-000202",
+            "0001599916-24-000212",
+            "0001882781-25-000034"
+          ]
+        },
+        "0001811530": {
+          "names": [
+            "Next Meats Holdings, Inc.  (NXMH)  (CIK 0001811530)"
+          ],
+          "accessions": [
+            "0001599916-24-000097",
+            "0001599916-24-000069"
+          ]
+        },
+        "0001883083": {
+          "names": [
+            "GPL Holdings, Inc.  (GPLL)  (CIK 0001883083)"
+          ],
+          "accessions": [
+            "0001599916-24-000080"
+          ]
+        },
+        "0001888846": {
+          "names": [
+            "Ultimate Holdings Group, Inc.  (UHGI)  (CIK 0001888846)"
+          ],
+          "accessions": [
+            "0001599916-23-000220"
+          ]
+        },
+        "0001765826": {
+          "names": [
+            "Blubuzzard, Inc.  (BZRD)  (CIK 0001765826)"
+          ],
+          "accessions": [
+            "0001599916-23-000072"
+          ]
+        },
+        "0001880249": {
+          "names": [
+            "Perfect Solutions Group, Inc.  (WCHD)  (CIK 0001880249)"
+          ],
+          "accessions": [
+            "0001599916-23-000217"
+          ]
+        },
+        "0001857910": {
+          "names": [
+            "Japan Food Tech Holdings, Inc.  (DRFS)  (CIK 0001857910)"
+          ],
+          "accessions": [
+            "0001599916-24-000203",
+            "0001599916-23-000177"
+          ]
+        },
+        "0001787412": {
+          "names": [
+            "WB Burgers Asia, Inc.  (WBBA, WBBAD)  (CIK 0001787412)"
+          ],
+          "accessions": [
+            "0001599916-23-000295",
+            "0001599916-23-000136",
+            "0001599916-23-000122"
+          ]
+        },
+        "0001786842": {
+          "names": [
+            "Vontier Corp  (VNT)  (CIK 0001786842)"
+          ],
+          "accessions": [
+            "0001786842-23-000011"
+          ]
+        },
+        "0001874138": {
+          "names": [
+            "Sparx Holdings Group, Inc.  (SHGI)  (CIK 0001874138)"
+          ],
+          "accessions": [
+            "0001599916-23-000188"
+          ]
+        },
+        "0001967680": {
+          "names": [
+            "Veralto Corp  (VLTO)  (CIK 0001967680)"
+          ],
+          "accessions": [
+            "0001967680-24-000033",
+            "0001967680-26-000011",
+            "0001967680-25-000008"
+          ]
+        },
+        "0001852707": {
+          "names": [
+            "Better For You Wellness, Inc.  (BFYW)  (CIK 0001852707)"
+          ],
+          "accessions": [
+            "0001575872-24-000990",
+            "0001575872-23-000924"
+          ]
+        },
+        "0001877322": {
+          "names": [
+            "ESAB Corp  (ESAB)  (CIK 0001877322)"
+          ],
+          "accessions": [
+            "0001877322-24-000035",
+            "0001877322-23-000007",
+            "0001877322-25-000021"
+          ]
+        },
+        "0002018064": {
+          "names": [
+            "TechTarget, Inc.  (TTGT)  (CIK 0002018064)"
+          ],
+          "accessions": [
+            "0001193125-26-102183",
+            "0000950170-25-078416"
+          ]
+        },
+        "0002041385": {
+          "names": [
+            "Ralliant Corp  (RAL)  (CIK 0002041385)"
+          ],
+          "accessions": [
+            "0002041385-26-000023"
+          ]
+        }
+      }
+    },
+    {
+      "query": "\"does not have any stock option plans\"",
+      "url": "https://efts.sec.gov/LATEST/search-index?q=%22does+not+have+any+stock+option+plans%22&forms=10-K&dateRange=custom&startdt=2023-01-01&enddt=2026-12-16&from=0&size=100",
+      "http_status": 200,
+      "path": "query-2.json.gz",
+      "bytes": 4630,
+      "sha256": "2102668959b03523dd761fb45d0dce837f537a9792d41ed45a5ed3babf363047",
+      "stored_sha256": "42c3644359040b5b38f893a5ec33ac2dbba942713332b41b0d91dd5420cf3b60",
+      "total": {
+        "value": 6,
+        "relation": "eq"
+      },
+      "returned": 6,
+      "timed_out": false,
+      "issuers": {
+        "0001389067": {
+          "names": [
+            "TAUTACHROME INC.  (TTCM)  (CIK 0001389067)"
+          ],
+          "accessions": [
+            "0001477932-23-003924"
+          ]
+        },
+        "0001503658": {
+          "names": [
+            "Winning Catering Group, Inc.  (WNHK)  (CIK 0001503658)"
+          ],
+          "accessions": [
+            "0001493152-26-008729",
+            "0001493152-26-007930",
+            "0001641172-25-000792",
+            "0001493152-24-012376",
+            "0001493152-23-009286"
+          ]
+        }
+      }
+    },
+    {
+      "query": "\"no outstanding equity awards\"",
+      "url": "https://efts.sec.gov/LATEST/search-index?q=%22no+outstanding+equity+awards%22&forms=10-K&dateRange=custom&startdt=2023-01-01&enddt=2026-12-16&from=0&size=100",
+      "http_status": 200,
+      "path": "query-3.json.gz",
+      "bytes": 59157,
+      "sha256": "6dd94914eed130ede37d67b51bbb7a7524ce828a40cf09cf09b899c8d110180b",
+      "stored_sha256": "c7dd0c4e90c6ea334c77dda6d6cddb6435488cc7cd6e97d319282feff896d4b0",
+      "total": {
+        "value": 439,
+        "relation": "eq"
+      },
+      "returned": 100,
+      "timed_out": false,
+      "issuers": {
+        "0001467373": {
+          "names": [
+            "Accenture plc  (ACN)  (CIK 0001467373)"
+          ],
+          "accessions": [
+            "0001467373-23-000324"
+          ]
+        },
+        "0000797465": {
+          "names": [
+            "HG Holdings, Inc.  (STLY)  (CIK 0000797465)"
+          ],
+          "accessions": [
+            "0001437749-23-014249"
+          ]
+        },
+        "0001635650": {
+          "names": [
+            "Green Plains Partners LP  (CIK 0001635650)"
+          ],
+          "accessions": [
+            "0001635650-23-000015"
+          ]
+        },
+        "0001681769": {
+          "names": [
+            "ORIGIN TEA INC.  (CIK 0001681769)"
+          ],
+          "accessions": [
+            "0001520138-26-000478",
+            "0001520138-26-000152",
+            "0001520138-26-000139"
+          ]
+        },
+        "0002107170": {
+          "names": [
+            "OXO, Inc  (CIK 0002107170)"
+          ],
+          "accessions": [
+            "0002107170-26-000008"
+          ]
+        },
+        "0001841209": {
+          "names": [
+            "MicroCloud Hologram Inc.  (HOLO, HOLOW)  (CIK 0001841209)"
+          ],
+          "accessions": [
+            "0001829126-23-002249"
+          ]
+        },
+        "0001467761": {
+          "names": [
+            "FiEE, Inc.  (MINM)  (CIK 0001467761)"
+          ],
+          "accessions": [
+            "0001829126-25-003214",
+            "0001829126-24-002836"
+          ]
+        },
+        "0001726079": {
+          "names": [
+            "Lucent, Inc.  (LUCN, TMEF)  (CIK 0001726079)"
+          ],
+          "accessions": [
+            "0001139020-25-000063",
+            "0001393905-24-000096",
+            "0001558891-23-000025",
+            "0001139020-25-000118",
+            "0001139020-25-000123",
+            "0001139020-25-000121"
+          ]
+        },
+        "0000737207": {
+          "names": [
+            "Adhera Therapeutics, Inc.  (ATRX)  (CIK 0000737207)"
+          ],
+          "accessions": [
+            "0001493152-23-015188"
+          ]
+        },
+        "0001725911": {
+          "names": [
+            "Global Diversified Marketing Group Inc.  (NBND)  (CIK 0001725911)"
+          ],
+          "accessions": [
+            "0001493152-23-008645",
+            "0001641172-25-006029",
+            "0001493152-24-014612",
+            "0001493152-26-016806"
+          ]
+        },
+        "0001922335": {
+          "names": [
+            "Syra Health Corp  (SYRA)  (CIK 0001922335)"
+          ],
+          "accessions": [
+            "0001493152-26-019010"
+          ]
+        },
+        "0001655971": {
+          "names": [
+            "Glacier Worldwide, Inc.  (CIK 0001655971)"
+          ],
+          "accessions": [
+            "0001640334-23-000487"
+          ]
+        },
+        "0001839998": {
+          "names": [
+            "American Oncology Network, Inc.  (AONC, AONCW)  (CIK 0001839998)"
+          ],
+          "accessions": [
+            "0001839998-24-000028"
+          ]
+        },
+        "0001714367": {
+          "names": [
+            "SigmaRenoPro, Inc.  (CIK 0001714367)"
+          ],
+          "accessions": [
+            "0001683168-23-008545",
+            "0001683168-23-008553",
+            "0001683168-23-008537"
+          ]
+        },
+        "0001759546": {
+          "names": [
+            "NU RIDE INC.  (NRDE)  (CIK 0001759546)"
+          ],
+          "accessions": [
+            "0001641172-25-006685"
+          ]
+        },
+        "0001772028": {
+          "names": [
+            "Scopus BioPharma Inc.  (SCPS)  (CIK 0001772028)"
+          ],
+          "accessions": [
+            "0001104659-23-053138"
+          ]
+        },
+        "0000882291": {
+          "names": [
+            "AETHLON MEDICAL INC  (AEMD)  (CIK 0000882291)"
+          ],
+          "accessions": [
+            "0001683168-24-005774",
+            "0001683168-26-004710"
+          ]
+        },
+        "0001866816": {
+          "names": [
+            "SYNTEC OPTICS HOLDINGS, INC.  (OPTX, OPTXW)  (CIK 0001866816)"
+          ],
+          "accessions": [
+            "0001493152-26-020749"
+          ]
+        },
+        "0000930245": {
+          "names": [
+            "GLOBAL ACQUISITIONS Corp  (AASP)  (CIK 0000930245)"
+          ],
+          "accessions": [
+            "0001472375-23-000058",
+            "0001472375-24-000016"
+          ]
+        },
+        "0001397795": {
+          "names": [
+            "Byrn, Inc.  (BRRN)  (CIK 0001397795)"
+          ],
+          "accessions": [
+            "0001213900-26-039292",
+            "0001213900-25-000675",
+            "0001213900-24-113255",
+            "0001213900-24-110489",
+            "0001213900-25-031846",
+            "0001213900-25-000956"
+          ]
+        },
+        "0001627554": {
+          "names": [
+            "Pedro's List, Inc.  (PDRO)  (CIK 0001627554)"
+          ],
+          "accessions": [
+            "0001017386-23-000118",
+            "0001017386-23-000100"
+          ]
+        },
+        "0001425287": {
+          "names": [
+            "Workhorse Group Inc.  (WKHS)  (CIK 0001425287)"
+          ],
+          "accessions": [
+            "0001628280-26-028367"
+          ]
+        },
+        "0001570937": {
+          "names": [
+            "ALTAIR INTERNATIONAL CORP.  (ATAO)  (CIK 0001570937)"
+          ],
+          "accessions": [
+            "0001554795-24-000164",
+            "0001554795-23-000209"
+          ]
+        },
+        "0001882781": {
+          "names": [
+            "C2 Blockchain,Inc.  (CBLO)  (CIK 0001882781)"
+          ],
+          "accessions": [
+            "0001599916-23-000202",
+            "0001599916-24-000212"
+          ]
+        },
+        "0001555074": {
+          "names": [
+            "Altisource Asset Management Corp  (AAMC)  (CIK 0001555074)"
+          ],
+          "accessions": [
+            "0001555074-24-000017"
+          ]
+        },
+        "0001819142": {
+          "names": [
+            "SES AI Corp  (SES, SES-WT)  (CIK 0001819142)"
+          ],
+          "accessions": [
+            "0001819142-25-000034"
+          ]
+        },
+        "0001514443": {
+          "names": [
+            "AMERIGUARD SECURITY SERVICES, INC.  (AGSS)  (CIK 0001514443)"
+          ],
+          "accessions": [
+            "0001829126-23-006123",
+            "0001829126-23-003731",
+            "0001829126-23-002409",
+            "0001829126-24-002229"
+          ]
+        },
+        "0001367408": {
+          "names": [
+            "Sino American Oil Co  (OILY)  (CIK 0001367408)"
+          ],
+          "accessions": [
+            "0001393905-23-000019"
+          ]
+        },
+        "0000908311": {
+          "names": [
+            "Creative Media & Community Trust Corp  (CMCT)  (CIK 0000908311)"
+          ],
+          "accessions": [
+            "0000908311-23-000025",
+            "0000908311-26-000048",
+            "0000908311-25-000030"
+          ]
+        },
+        "0001624140": {
+          "names": [
+            "Coretag Holdings, Inc.  (COTI)  (CIK 0001624140)"
+          ],
+          "accessions": [
+            "0001017386-23-000407",
+            "0001017386-23-000022"
+          ]
+        },
+        "0001844793": {
+          "names": [
+            "Yo-Health Inc.  (CIK 0001844793)"
+          ],
+          "accessions": [
+            "0001096906-23-000822",
+            "0001096906-23-001290",
+            "0001096906-23-001881",
+            "0001096906-23-002037"
+          ]
+        },
+        "0001959585": {
+          "names": [
+            "Protopia Global Holdings Inc.  (CIK 0001959585)"
+          ],
+          "accessions": [
+            "0001829126-23-006344",
+            "0001829126-25-007685",
+            "0001829126-24-006807",
+            "0001829126-26-010860"
+          ]
+        },
+        "0001473490": {
+          "names": [
+            "Global AI, Inc.  (GLAI)  (CIK 0001473490)"
+          ],
+          "accessions": [
+            "0001493152-24-005474",
+            "0001641172-25-015188"
+          ]
+        },
+        "0001795938": {
+          "names": [
+            "Creations Inc  (CIK 0001795938)"
+          ],
+          "accessions": [
+            "0001493152-24-014566",
+            "0001493152-23-012328"
+          ]
+        },
+        "0001412126": {
+          "names": [
+            "RemSleep Holdings Inc.  (RMSL)  (CIK 0001412126)"
+          ],
+          "accessions": [
+            "0001213900-24-033498",
+            "0001213900-25-031599",
+            "0001213900-23-030177"
+          ]
+        },
+        "0000918573": {
+          "names": [
+            "GROOVE BOTANICALS INC.  (GRVE)  (CIK 0000918573)"
+          ],
+          "accessions": [
+            "0001477932-26-004080",
+            "0001171520-25-000236",
+            "0001171520-25-000264",
+            "0001171520-25-000278"
+          ]
+        },
+        "0001494582": {
+          "names": [
+            "BOSTON OMAHA Corp  (BOC)  (CIK 0001494582)"
+          ],
+          "accessions": [
+            "0001437749-26-014202"
+          ]
+        },
+        "0001883083": {
+          "names": [
+            "GPL Holdings, Inc.  (GPLL)  (CIK 0001883083)"
+          ],
+          "accessions": [
+            "0001599916-24-000080"
+          ]
+        },
+        "0001624517": {
+          "names": [
+            "Yuenglings Ice Cream Corp  (YCRM)  (CIK 0001624517)"
+          ],
+          "accessions": [
+            "0001683168-23-000895"
+          ]
+        },
+        "0001454510": {
+          "names": [
+            "LNPR GROUP INC.  (CIK 0001454510)"
+          ],
+          "accessions": [
+            "0001683168-23-002005"
+          ]
+        },
+        "0001753539": {
+          "names": [
+            "BlackSky Technology Inc.  (BKSY, BKSY-WT)  (CIK 0001753539)"
+          ],
+          "accessions": [
+            "0001753539-26-000049",
+            "0001753539-25-000046"
+          ]
+        },
+        "0001074828": {
+          "names": [
+            "USBC, Inc.  (USBC)  (CIK 0001074828)"
+          ],
+          "accessions": [
+            "0001074828-26-000020"
+          ]
+        },
+        "0001741489": {
+          "names": [
+            "Elvictor Group, Inc.  (ELVG)  (CIK 0001741489)"
+          ],
+          "accessions": [
+            "0001213900-23-025269",
+            "0001213900-26-040480"
+          ]
+        },
+        "0001888846": {
+          "names": [
+            "Ultimate Holdings Group, Inc.  (UHGI)  (CIK 0001888846)"
+          ],
+          "accessions": [
+            "0001599916-23-000220",
+            "0001888846-25-000004",
+            "0001599916-24-000219"
+          ]
+        },
+        "0001765826": {
+          "names": [
+            "Blubuzzard, Inc.  (BZRD)  (CIK 0001765826)"
+          ],
+          "accessions": [
+            "0001599916-23-000072"
+          ]
+        },
+        "0001103090": {
+          "names": [
+            "REFLECT SCIENTIFIC, INC.  (RSCF)  (CIK 0001103090)"
+          ],
+          "accessions": [
+            "0001548123-24-000032",
+            "0001548123-23-000056"
+          ]
+        },
+        "0001807689": {
+          "names": [
+            "FAST CASUAL CONCEPTS, INC.  (FCCI)  (CIK 0001807689)"
+          ],
+          "accessions": [
+            "0001171520-26-000037"
+          ]
+        },
+        "0001753373": {
+          "names": [
+            "M2i Global, Inc.  (MTWO)  (CIK 0001753373)"
+          ],
+          "accessions": [
+            "0001493152-26-003989"
+          ]
+        },
+        "0001673431": {
+          "names": [
+            "IA Energy Corp.  (CIK 0001673431)"
+          ],
+          "accessions": [
+            "0001096906-23-000016"
+          ]
+        },
+        "0001510518": {
+          "names": [
+            "Genufood Energy Enzymes Corp.  (GFOO)  (CIK 0001510518)"
+          ],
+          "accessions": [
+            "0001213900-24-003308"
+          ]
+        },
+        "0001797762": {
+          "names": [
+            "Kenongwo Group US, Inc.  (CIK 0001797762)"
+          ],
+          "accessions": [
+            "0001213900-23-022292",
+            "0001213900-23-051941"
+          ]
+        },
+        "0001063537": {
+          "names": [
+            "RiceBran Technologies  (RIBT)  (CIK 0001063537)"
+          ],
+          "accessions": [
+            "0001437749-24-010135"
+          ]
+        }
+      }
+    },
+    {
+      "query": "\"no equity compensation plans\"",
+      "url": "https://efts.sec.gov/LATEST/search-index?q=%22no+equity+compensation+plans%22&forms=10-K&dateRange=custom&startdt=2023-01-01&enddt=2026-12-16&from=0&size=100",
+      "http_status": 200,
+      "path": "query-4.json.gz",
+      "bytes": 58740,
+      "sha256": "63dec2c150648078fde69b0d94a0772a748ef90572af448187ef9d97763ee814",
+      "stored_sha256": "870ecdecf162904c66eefb80d6684a1799cf13f415ad802d42c1f159d0e7842b",
+      "total": {
+        "value": 276,
+        "relation": "eq"
+      },
+      "returned": 100,
+      "timed_out": false,
+      "issuers": {
+        "0000079661": {
+          "names": [
+            "PORTSMOUTH SQUARE INC  (PRSI)  (CIK 0000079661)"
+          ],
+          "accessions": [
+            "0001493152-26-044485"
+          ]
+        },
+        "0000064472": {
+          "names": [
+            "GENCOR INDUSTRIES INC  (GENC)  (CIK 0000064472)"
+          ],
+          "accessions": [
+            "0001193125-25-312742",
+            "0001193125-25-150836",
+            "0001193125-26-495977"
+          ]
+        },
+        "0001726079": {
+          "names": [
+            "Lucent, Inc.  (LUCN, TMEF)  (CIK 0001726079)"
+          ],
+          "accessions": [
+            "0001139020-25-000063",
+            "0001393905-24-000096",
+            "0001558891-23-000025",
+            "0001139020-25-000118",
+            "0001139020-25-000123",
+            "0001139020-25-000121"
+          ]
+        },
+        "0000727510": {
+          "names": [
+            "ENZON PHARMACEUTICALS, INC.  (ENZN)  (CIK 0000727510)"
+          ],
+          "accessions": [
+            "0001104659-25-040183"
+          ]
+        },
+        "0001580095": {
+          "names": [
+            "Black Rock Petroleum Co  (CIK 0001580095)"
+          ],
+          "accessions": [
+            "0001171520-25-000336",
+            "0001213900-23-014746",
+            "0001171520-26-000217"
+          ]
+        },
+        "0001722556": {
+          "names": [
+            "BestGofer Inc.  (CIK 0001722556)"
+          ],
+          "accessions": [
+            "0001558891-23-000017",
+            "0001139020-25-000194",
+            "0001393905-25-000092",
+            "0001558891-24-000004",
+            "0001722556-26-000004"
+          ]
+        },
+        "0001940243": {
+          "names": [
+            "Global-Smart.Tech Inc.  (GSMT)  (CIK 0001940243)"
+          ],
+          "accessions": [
+            "0001940243-26-000019"
+          ]
+        },
+        "0002008027": {
+          "names": [
+            "Calor Del Sol Inc.  (CIK 0002008027)"
+          ],
+          "accessions": [
+            "0001477932-26-005127"
+          ]
+        },
+        "0002076765": {
+          "names": [
+            "Elventix Technology Corp  (CIK 0002076765)"
+          ],
+          "accessions": [
+            "0002076765-26-000009"
+          ]
+        },
+        "0000881787": {
+          "names": [
+            "CROSS TIMBERS ROYALTY TRUST  (CRT)  (CIK 0000881787)"
+          ],
+          "accessions": [
+            "0001193125-24-083456",
+            "0001193125-26-128448",
+            "0000950170-25-045909",
+            "0001193125-23-085713"
+          ]
+        },
+        "0001025771": {
+          "names": [
+            "CHASE PACKAGING CORP  (WHLT)  (CIK 0001025771)"
+          ],
+          "accessions": [
+            "0001477932-26-001702",
+            "0001477932-23-002067",
+            "0001477932-24-002131",
+            "0001477932-25-002339"
+          ]
+        },
+        "0001061164": {
+          "names": [
+            "PEREGRINE INDUSTRIES INC  (PGID)  (CIK 0001061164)"
+          ],
+          "accessions": [
+            "0001477932-23-007895"
+          ]
+        },
+        "0001347491": {
+          "names": [
+            "ALEXANDER TECH CORP  (CIK 0001347491)"
+          ],
+          "accessions": [
+            "0001347491-26-000017"
+          ]
+        },
+        "0000862022": {
+          "names": [
+            "HUGOTON ROYALTY TRUST  (HGTXU)  (CIK 0000862022)"
+          ],
+          "accessions": [
+            "0001193125-23-085728",
+            "0000950170-25-047645",
+            "0001193125-24-083466",
+            "0001193125-26-133993"
+          ]
+        },
+        "0000319654": {
+          "names": [
+            "PERMIAN BASIN ROYALTY TRUST  (PBT)  (CIK 0000319654)"
+          ],
+          "accessions": [
+            "0001193125-23-056403",
+            "0001193125-24-053153",
+            "0000950170-25-039308",
+            "0001193125-26-128561",
+            "0001193125-26-303155"
+          ]
+        },
+        "0001375348": {
+          "names": [
+            "Golden Star Resource Corp.  (GLNS)  (CIK 0001375348)"
+          ],
+          "accessions": [
+            "0001493152-23-034490",
+            "0001493152-26-044417",
+            "0001493152-25-014902",
+            "0001493152-24-038066",
+            "0001493152-24-013246"
+          ]
+        },
+        "0001465470": {
+          "names": [
+            "NaturalShrimp Inc  (CIK 0001465470)"
+          ],
+          "accessions": [
+            "0001493152-26-034187"
+          ]
+        },
+        "0000088948": {
+          "names": [
+            "Seneca Foods Corp  (SENEA, SENEB, SENEL, SENEM)  (CIK 0000088948)"
+          ],
+          "accessions": [
+            "0001437749-23-017258",
+            "0001437749-25-020197",
+            "0001437749-26-020290",
+            "0001437749-24-020198"
+          ]
+        },
+        "0001110795": {
+          "names": [
+            "METLIFE POLICYHOLDER TRUST  (CIK 0001110795)"
+          ],
+          "accessions": [
+            "0000937834-23-000011",
+            "0000937834-25-000005",
+            "0000937834-24-000006",
+            "0001110795-26-000002"
+          ]
+        },
+        "0002056016": {
+          "names": [
+            "Radiant Strategies Corp  (RDSC)  (CIK 0002056016)"
+          ],
+          "accessions": [
+            "0001493152-26-032759"
+          ]
+        },
+        "0001282648": {
+          "names": [
+            "BATTALION OIL CORP  (BATL)  (CIK 0001282648)"
+          ],
+          "accessions": [
+            "0001558370-23-005138"
+          ]
+        },
+        "0001964333": {
+          "names": [
+            "Burke & Herbert Financial Services Corp.  (BHRB)  (CIK 0001964333)"
+          ],
+          "accessions": [
+            "0001964333-24-000086"
+          ]
+        },
+        "0001037390": {
+          "names": [
+            "INDUS REALTY TRUST, INC.  (CIK 0001037390)"
+          ],
+          "accessions": [
+            "0001558370-23-007324"
+          ]
+        },
+        "0000918573": {
+          "names": [
+            "GROOVE BOTANICALS INC.  (GRVE)  (CIK 0000918573)"
+          ],
+          "accessions": [
+            "0001477932-26-004080",
+            "0001171520-25-000236",
+            "0001171520-25-000264",
+            "0001171520-25-000278",
+            "0001171520-24-000297"
+          ]
+        },
+        "0000825788": {
+          "names": [
+            "DIVALL INSURED INCOME PROPERTIES 2 LIMITED PARTNERSHIP  (CIK 0000825788)"
+          ],
+          "accessions": [
+            "0001641172-25-004893",
+            "0001493152-23-008954",
+            "0001493152-24-012244"
+          ]
+        },
+        "0001053584": {
+          "names": [
+            "MACATAWA BANK CORP  (CIK 0001053584)"
+          ],
+          "accessions": [
+            "0001437749-24-013731"
+          ]
+        },
+        "0000820771": {
+          "names": [
+            "Goliath Film & Media Holdings  (GFMH)  (CIK 0000820771)"
+          ],
+          "accessions": [
+            "0001493152-23-028336",
+            "0001493152-24-031531",
+            "0001641172-25-021313",
+            "0001493152-26-034872"
+          ]
+        },
+        "0001171008": {
+          "names": [
+            "ADAMANT DRI PROCESSING & MINERALS GROUP  (CIK 0001171008)"
+          ],
+          "accessions": [
+            "0001493152-23-012694",
+            "0001493152-23-018566"
+          ]
+        },
+        "0001673431": {
+          "names": [
+            "IA Energy Corp.  (CIK 0001673431)"
+          ],
+          "accessions": [
+            "0001096906-23-000016",
+            "0001683168-23-002337",
+            "0001683168-24-003931"
+          ]
+        },
+        "0001874999": {
+          "names": [
+            "AG Acquisition Group III, Inc.  (CIK 0001874999)"
+          ],
+          "accessions": [
+            "0001493152-24-036043",
+            "0001493152-25-017451",
+            "0001493152-23-033194"
+          ]
+        },
+        "0001898496": {
+          "names": [
+            "Getty Images Holdings, Inc.  (GETY)  (CIK 0001898496)"
+          ],
+          "accessions": [
+            "0001628280-26-027529"
+          ]
+        },
+        "0001709768": {
+          "names": [
+            "Sentinel Energy Services Inc.  (CIK 0001709768)"
+          ],
+          "accessions": [
+            "0001213900-23-025125"
+          ]
+        },
+        "0001276531": {
+          "names": [
+            "SCIENTIFIC ENERGY, INC  (SCGY)  (CIK 0001276531)"
+          ],
+          "accessions": [
+            "0001376474-23-000192",
+            "0001376474-24-000170"
+          ]
+        },
+        "0001785493": {
+          "names": [
+            "RHINO BITCOIN INC.  (RHNO)  (CIK 0001785493)"
+          ],
+          "accessions": [
+            "0001493152-25-022052"
+          ]
+        },
+        "0001560452": {
+          "names": [
+            "Texas Republic Capital Corp  (CIK 0001560452)"
+          ],
+          "accessions": [
+            "0001185185-23-000252"
+          ]
+        },
+        "0001722731": {
+          "names": [
+            "FDCTECH, INC.  (FDCT)  (CIK 0001722731)"
+          ],
+          "accessions": [
+            "0001493152-24-041145"
+          ]
+        },
+        "0000784539": {
+          "names": [
+            "EACO CORP  (EACO)  (CIK 0000784539)"
+          ],
+          "accessions": [
+            "0001410578-23-002581"
+          ]
+        },
+        "0000027430": {
+          "names": [
+            "DAYTON POWER & LIGHT CO  (CIK 0000027430)"
+          ],
+          "accessions": [
+            "0000027430-26-000033"
+          ]
+        },
+        "0001597892": {
+          "names": [
+            "JRSIS HEALTH CARE Corp  (JRSS)  (CIK 0001597892)"
+          ],
+          "accessions": [
+            "0001213900-23-030047"
+          ]
+        },
+        "0001620749": {
+          "names": [
+            "Panamera Holdings Corp  (PHCI)  (CIK 0001620749)"
+          ],
+          "accessions": [
+            "0001640334-23-002189",
+            "0001640334-25-000065",
+            "0001640334-25-002212"
+          ]
+        },
+        "0001589061": {
+          "names": [
+            "Gyrodyne, LLC  (GYRO)  (CIK 0001589061)"
+          ],
+          "accessions": [
+            "0001437749-23-008587"
+          ]
+        },
+        "0001901637": {
+          "names": [
+            "USCB FINANCIAL HOLDINGS, INC.  (USCB)  (CIK 0001901637)"
+          ],
+          "accessions": [
+            "0001562762-23-000140"
+          ]
+        },
+        "0001086303": {
+          "names": [
+            "Hongchang International Co., Ltd  (HCIL)  (CIK 0001086303)"
+          ],
+          "accessions": [
+            "0001213900-24-028792"
+          ]
+        },
+        "0001749849": {
+          "names": [
+            "Organic Agricultural Co Ltd  (OGAA)  (CIK 0001749849)"
+          ],
+          "accessions": [
+            "0001213900-23-088393"
+          ]
+        },
+        "0000728391": {
+          "names": [
+            "IPALCO ENTERPRISES, INC.  (CIK 0000728391)"
+          ],
+          "accessions": [
+            "0000728391-23-000026"
+          ]
+        },
+        "0001420924": {
+          "names": [
+            "Adapti, Inc.  (ADTI, BRZLD)  (CIK 0001420924)"
+          ],
+          "accessions": [
+            "0001641172-25-017758"
+          ]
+        },
+        "0001605331": {
+          "names": [
+            "AB INTERNATIONAL GROUP CORP.  (ABQQ)  (CIK 0001605331)"
+          ],
+          "accessions": [
+            "0001663577-23-000552"
+          ]
+        }
+      }
+    },
+    {
+      "query": "\"does not maintain any equity compensation\"",
+      "url": "https://efts.sec.gov/LATEST/search-index?q=%22does+not+maintain+any+equity+compensation%22&forms=10-K&dateRange=custom&startdt=2023-01-01&enddt=2026-12-16&from=0&size=100",
+      "http_status": 200,
+      "path": "query-5.json.gz",
+      "bytes": 48225,
+      "sha256": "388352dc7092958eabbd56cfec1109a2b043a25456db4028a8242cd44672e326",
+      "stored_sha256": "781a9b22c2998998f3e6965c3c60867bd28841bb14629c07525fede1fffe8710",
+      "total": {
+        "value": 82,
+        "relation": "eq"
+      },
+      "returned": 82,
+      "timed_out": false,
+      "issuers": {
+        "0002056016": {
+          "names": [
+            "Radiant Strategies Corp  (RDSC)  (CIK 0002056016)"
+          ],
+          "accessions": [
+            "0001493152-26-032759"
+          ]
+        },
+        "0000062362": {
+          "names": [
+            "MARINE PETROLEUM TRUST  (MARPS)  (CIK 0000062362)"
+          ],
+          "accessions": [
+            "0001193125-26-402574",
+            "0001193125-23-242126",
+            "0000950170-24-110332",
+            "0001193125-25-222224"
+          ]
+        },
+        "0000319655": {
+          "names": [
+            "SAN JUAN BASIN ROYALTY TRUST  (SJT)  (CIK 0000319655)"
+          ],
+          "accessions": [
+            "0001193125-23-088048",
+            "0001193125-24-009295",
+            "0001193125-24-083035",
+            "0000950170-25-047570",
+            "0001193125-26-128710"
+          ]
+        },
+        "0001910975": {
+          "names": [
+            "Rapid Line Inc.  (RPDL)  (CIK 0001910975)"
+          ],
+          "accessions": [
+            "0001683168-26-003795",
+            "0001683168-26-009388"
+          ]
+        },
+        "0000055234": {
+          "names": [
+            "Global Asset Management Group, Inc.  (GAMG)  (CIK 0000055234)"
+          ],
+          "accessions": [
+            "0001477932-26-002281"
+          ]
+        },
+        "0001651992": {
+          "names": [
+            "Appsoft Technologies, Inc.  (ASFT)  (CIK 0001651992)"
+          ],
+          "accessions": [
+            "0001477932-26-002564"
+          ]
+        },
+        "0001566243": {
+          "names": [
+            "Arax Holdings Corp  (CIK 0001566243)"
+          ],
+          "accessions": [
+            "0001753926-26-000995"
+          ]
+        },
+        "0000718413": {
+          "names": [
+            "COMMUNITY BANCORP /VT  (CMTV)  (CIK 0000718413)"
+          ],
+          "accessions": [
+            "0001654954-26-002870",
+            "0001654954-23-003557",
+            "0001654954-24-003915",
+            "0001654954-25-003447"
+          ]
+        },
+        "0000038723": {
+          "names": [
+            "1st FRANKLIN FINANCIAL CORP  (CIK 0000038723)"
+          ],
+          "accessions": [
+            "0000038723-23-000037",
+            "0000038723-26-000003",
+            "0000038723-25-000048",
+            "0000038723-24-000047"
+          ]
+        },
+        "0000894671": {
+          "names": [
+            "OHIO VALLEY BANC CORP  (OVBC)  (CIK 0000894671)"
+          ],
+          "accessions": [
+            "0001140361-23-013386",
+            "0001140361-25-008828",
+            "0001140361-26-009342",
+            "0001140361-24-013512"
+          ]
+        },
+        "0001872292": {
+          "names": [
+            "Rainmaker Worldwide Inc.  (RAKR)  (CIK 0001872292)"
+          ],
+          "accessions": [
+            "0001493152-26-050246"
+          ]
+        },
+        "0001096296": {
+          "names": [
+            "MINERALRITE Corp  (RITE)  (CIK 0001096296)"
+          ],
+          "accessions": [
+            "0001539497-26-001003",
+            "0001539497-26-001592"
+          ]
+        },
+        "0000710752": {
+          "names": [
+            "SABINE ROYALTY TRUST  (SBR)  (CIK 0000710752)"
+          ],
+          "accessions": [
+            "0001193125-23-054030",
+            "0001193125-24-052967",
+            "0000950170-25-029052",
+            "0001193125-26-081251"
+          ]
+        },
+        "0001883835": {
+          "names": [
+            "ESG Inc.  (ESGH)  (CIK 0001883835)"
+          ],
+          "accessions": [
+            "0001520138-26-000093"
+          ]
+        },
+        "0001565146": {
+          "names": [
+            "Gulf Coast Ultra Deep Royalty Trust  (GULTU)  (CIK 0001565146)"
+          ],
+          "accessions": [
+            "0001493152-26-012669"
+          ]
+        },
+        "0001371782": {
+          "names": [
+            "MV Oil Trust  (MVO)  (CIK 0001371782)"
+          ],
+          "accessions": [
+            "0001104659-23-033327",
+            "0001104659-25-026134",
+            "0001104659-24-036704",
+            "0001104659-26-033879"
+          ]
+        },
+        "0001724009": {
+          "names": [
+            "PermRock Royalty Trust  (PRT)  (CIK 0001724009)"
+          ],
+          "accessions": [
+            "0001079973-24-000454",
+            "0001553350-23-000235",
+            "0000950170-25-046884",
+            "0001193125-26-128868"
+          ]
+        },
+        "0001505413": {
+          "names": [
+            "VOC Energy Trust  (VOC)  (CIK 0001505413)"
+          ],
+          "accessions": [
+            "0001104659-24-036700",
+            "0001104659-23-033332",
+            "0001104659-25-026133",
+            "0001104659-26-033870"
+          ]
+        },
+        "0001524769": {
+          "names": [
+            "CHESAPEAKE GRANITE WASH TRUST  (CHKR)  (CIK 0001524769)"
+          ],
+          "accessions": [
+            "0001524769-24-000005",
+            "0001524769-23-000006"
+          ]
+        },
+        "0001520048": {
+          "names": [
+            "Permianville Royalty Trust  (PVL)  (CIK 0001520048)"
+          ],
+          "accessions": [
+            "0001104659-23-036107",
+            "0001104659-25-025600",
+            "0001104659-26-033412",
+            "0001104659-24-037944"
+          ]
+        },
+        "0001132651": {
+          "names": [
+            "AMES NATIONAL CORP  (ATLO)  (CIK 0001132651)"
+          ],
+          "accessions": [
+            "0001437749-23-006159",
+            "0001437749-25-007223",
+            "0001437749-24-007097",
+            "0001437749-26-007976"
+          ]
+        },
+        "0001487798": {
+          "names": [
+            "ECA Marcellus Trust I  (ECTM)  (CIK 0001487798)"
+          ],
+          "accessions": [
+            "0001104659-25-025551",
+            "0001104659-23-036055",
+            "0001104659-24-037854",
+            "0001104659-26-033852"
+          ]
+        },
+        "0001070296": {
+          "names": [
+            "FIRST CAPITAL INC  (FCAP)  (CIK 0001070296)"
+          ],
+          "accessions": [
+            "0001171843-23-001818",
+            "0001104659-26-037802",
+            "0001171843-24-001722",
+            "0001171843-25-001868"
+          ]
+        },
+        "0000700565": {
+          "names": [
+            "FIRST MID BANCSHARES, INC.  (FMBH)  (CIK 0000700565)"
+          ],
+          "accessions": [
+            "0000950170-25-029793",
+            "0001193125-26-080847",
+            "0000950170-23-005975",
+            "0000950170-24-026921"
+          ]
+        },
+        "0001657853,0000047129": {
+          "names": [
+            "HERTZ GLOBAL HOLDINGS, INC  (HTZ, HTZWW)  (CIK 0001657853)",
+            "HERTZ CORP  (CIK 0000047129)"
+          ],
+          "accessions": [
+            "0001657853-25-000015",
+            "0001657853-23-000039",
+            "0001657853-24-000022",
+            "0001657853-26-000008"
+          ]
+        },
+        "0002026738": {
+          "names": [
+            "FORTRESS CREDIT REALTY INCOME TRUST  (CIK 0002026738)"
+          ],
+          "accessions": [
+            "0000950170-25-046739",
+            "0001193125-26-122217"
+          ]
+        },
+        "0001966394": {
+          "names": [
+            "Fortress Net Lease REIT  (CIK 0001966394)"
+          ],
+          "accessions": [
+            "0001966394-25-000025",
+            "0001193125-26-126080"
+          ]
+        },
+        "0000899051": {
+          "names": [
+            "ALLSTATE CORP  (ALL, ALL-PB, ALL-PH, ALL-PI, ALL-PJ)  (CIK 0000899051)"
+          ],
+          "accessions": [
+            "0000899051-26-000031",
+            "0000899051-23-000020",
+            "0000899051-25-000015",
+            "0000899051-24-000013"
+          ]
+        }
+      }
+    },
+    {
+      "query": "\"no stock-based payment agreements\"",
+      "url": "https://efts.sec.gov/LATEST/search-index?q=%22no+stock-based+payment+agreements%22&forms=10-K&dateRange=custom&startdt=2023-01-01&enddt=2026-12-16&from=0&size=100",
+      "http_status": 200,
+      "path": "query-6.json.gz",
+      "bytes": 1074,
+      "sha256": "d0e18995fe97e9c83e1ca7a5ecad3709e46f2abebadcbb52ee214ea5014fbf79",
+      "stored_sha256": "8eff93da59e4d3965e7a1b8acb43a32eeaed1a051ea2b8fa358d6624cec88bb5",
+      "total": {
+        "value": 0,
+        "relation": "eq"
+      },
+      "returned": 0,
+      "timed_out": false,
+      "issuers": {}
+    },
+    {
+      "query": "\"no share-based compensation\"",
+      "url": "https://efts.sec.gov/LATEST/search-index?q=%22no+share-based+compensation%22&forms=10-K&dateRange=custom&startdt=2023-01-01&enddt=2026-12-16&from=0&size=100",
+      "http_status": 200,
+      "path": "query-7.json.gz",
+      "bytes": 58552,
+      "sha256": "deb08f52b7fd55f2c32c89b11de29c1f62c96b6e86fe3743160e37d752d1f91b",
+      "stored_sha256": "3ba77290a7fd5bfbd8c75737cca3ac89ef9c5ca828d8307b567d0aff236881e8",
+      "total": {
+        "value": 210,
+        "relation": "eq"
+      },
+      "returned": 100,
+      "timed_out": false,
+      "issuers": {
+        "0001869198": {
+          "names": [
+            "Life Time Group Holdings, Inc.  (LTH)  (CIK 0001869198)"
+          ],
+          "accessions": [
+            "0001869198-23-000014",
+            "0001869198-24-000008"
+          ]
+        },
+        "0001474167": {
+          "names": [
+            "Cosmos Health Inc.  (COSM)  (CIK 0001474167)"
+          ],
+          "accessions": [
+            "0001477932-26-002278"
+          ]
+        },
+        "0001949543": {
+          "names": [
+            "Sitio Royalties Corp.  (STR)  (CIK 0001949543)"
+          ],
+          "accessions": [
+            "0000950170-23-006714"
+          ]
+        },
+        "0001720116": {
+          "names": [
+            "Red Violet, Inc.  (RDVT)  (CIK 0001720116)"
+          ],
+          "accessions": [
+            "0001193125-26-091708"
+          ]
+        },
+        "0000884219": {
+          "names": [
+            "VIAD CORP  (VVI)  (CIK 0000884219)"
+          ],
+          "accessions": [
+            "0000950170-23-005163",
+            "0000950170-25-040127",
+            "0000950170-24-023724"
+          ]
+        },
+        "0001755237": {
+          "names": [
+            "Cyclerion Therapeutics, Inc.  (CYCN)  (CIK 0001755237)"
+          ],
+          "accessions": [
+            "0001193125-25-277621",
+            "0000950170-23-009223",
+            "0000950170-25-032037",
+            "0000950170-24-025935"
+          ]
+        },
+        "0001665918": {
+          "names": [
+            "US Foods Holding Corp.  (USFD)  (CIK 0001665918)"
+          ],
+          "accessions": [
+            "0001665918-24-000014",
+            "0001665918-23-000023",
+            "0001665918-26-000008"
+          ]
+        },
+        "0001815849": {
+          "names": [
+            "ATI Physical Therapy, Inc.  (ATIP, ATIPW)  (CIK 0001815849)"
+          ],
+          "accessions": [
+            "0001815849-23-000004"
+          ]
+        },
+        "0001386044": {
+          "names": [
+            "Awareness Group, Inc.  (TAAG)  (CIK 0001386044)"
+          ],
+          "accessions": [
+            "0001477932-26-002310"
+          ]
+        },
+        "0001611647": {
+          "names": [
+            "Freshpet, Inc.  (FRPT)  (CIK 0001611647)"
+          ],
+          "accessions": [
+            "0001437749-23-004928",
+            "0001437749-24-005542",
+            "0001611647-25-000007"
+          ]
+        },
+        "0000836564": {
+          "names": [
+            "Mosaic ImmunoEngineering Inc.  (CPMV)  (CIK 0000836564)"
+          ],
+          "accessions": [
+            "0001683168-26-002977",
+            "0001683168-24-002402",
+            "0001683168-23-001237",
+            "0001683168-25-002584"
+          ]
+        },
+        "0001852736": {
+          "names": [
+            "Tristar Acquisition I Corp.  (CIK 0001852736)"
+          ],
+          "accessions": [
+            "0001929980-24-000160"
+          ]
+        },
+        "0001829311": {
+          "names": [
+            "BITMINE IMMERSION TECHNOLOGIES, INC.  (BMNP, BMNR)  (CIK 0001829311)"
+          ],
+          "accessions": [
+            "0001628280-26-072846"
+          ]
+        },
+        "0000717954": {
+          "names": [
+            "UNIFIRST CORP  (UNF)  (CIK 0000717954)"
+          ],
+          "accessions": [
+            "0001628280-26-067689"
+          ]
+        },
+        "0001844392": {
+          "names": [
+            "Marpai, Inc.  (MRAI)  (CIK 0001844392)"
+          ],
+          "accessions": [
+            "0001013762-25-002871",
+            "0001213900-26-034129"
+          ]
+        },
+        "0001852940": {
+          "names": [
+            "GoGreen Investments Corp  (CIK 0001852940)"
+          ],
+          "accessions": [
+            "0001213900-23-014314"
+          ]
+        },
+        "0001889123": {
+          "names": [
+            "Fold Holdings, Inc.  (FLD, FLDDW)  (CIK 0001889123)"
+          ],
+          "accessions": [
+            "0001193125-26-110808"
+          ]
+        },
+        "0001967649": {
+          "names": [
+            "Vestis Corp  (VSTS)  (CIK 0001967649)"
+          ],
+          "accessions": [
+            "0001967649-23-000025",
+            "0001628280-26-076330",
+            "0001967649-24-000060"
+          ]
+        },
+        "0001509223": {
+          "names": [
+            "Renren Inc.  (MTBLY)  (CIK 0001509223)"
+          ],
+          "accessions": [
+            "0001410578-23-000594"
+          ]
+        },
+        "0001761510": {
+          "names": [
+            "TILT Holdings Inc.  (TLLTF)  (CIK 0001761510)"
+          ],
+          "accessions": [
+            "0001558370-25-004669",
+            "0001558370-24-003790"
+          ]
+        },
+        "0000727207": {
+          "names": [
+            "Accelerate Diagnostics, Inc  (AXDX)  (CIK 0000727207)"
+          ],
+          "accessions": [
+            "0001628280-24-013670"
+          ]
+        },
+        "0001555074": {
+          "names": [
+            "Altisource Asset Management Corp  (AAMC)  (CIK 0001555074)"
+          ],
+          "accessions": [
+            "0001555074-23-000012",
+            "0001555074-24-000013"
+          ]
+        },
+        "0001308027": {
+          "names": [
+            "Vystar Corp  (VYST)  (CIK 0001308027)"
+          ],
+          "accessions": [
+            "0001641172-25-003946",
+            "0001493152-26-016763",
+            "0001493152-24-035353"
+          ]
+        },
+        "0000893847": {
+          "names": [
+            "HAWTHORN BANCSHARES, INC.  (HWBK)  (CIK 0000893847)"
+          ],
+          "accessions": [
+            "0000893847-25-000002",
+            "0000893847-24-000002"
+          ]
+        },
+        "0001898795": {
+          "names": [
+            "LiveWire Group, Inc.  (LVWR, LVWR-WT)  (CIK 0001898795)"
+          ],
+          "accessions": [
+            "0001898795-23-000023",
+            "0001898795-24-000066"
+          ]
+        },
+        "0001840776": {
+          "names": [
+            "Hagerty, Inc.  (HGTY, HGTPW)  (CIK 0001840776)"
+          ],
+          "accessions": [
+            "0001840776-24-000022"
+          ]
+        },
+        "0000773141": {
+          "names": [
+            "SEKISUI HOUSE U.S., INC.  (CIK 0000773141)"
+          ],
+          "accessions": [
+            "0000773141-26-000011",
+            "0000773141-25-000004"
+          ]
+        },
+        "0001912582": {
+          "names": [
+            "Thunder Power Holdings, Inc.  (AIEV)  (CIK 0001912582)"
+          ],
+          "accessions": [
+            "0001213900-26-101827"
+          ]
+        },
+        "0000275053": {
+          "names": [
+            "NATURES SUNSHINE PRODUCTS INC  (NATR)  (CIK 0000275053)"
+          ],
+          "accessions": [
+            "0001628280-24-010625",
+            "0001628280-25-012082",
+            "0001628280-26-016540"
+          ]
+        },
+        "0000316253": {
+          "names": [
+            "ENZO BIOCHEM INC  (ENZ)  (CIK 0000316253)"
+          ],
+          "accessions": [
+            "0001213900-24-091798"
+          ]
+        },
+        "0001325618": {
+          "names": [
+            "IRADIMED CORP  (IRMD)  (CIK 0001325618)"
+          ],
+          "accessions": [
+            "0001104659-26-024691"
+          ]
+        },
+        "0001850767": {
+          "names": [
+            "Accustem Sciences Inc.  (ACUT)  (CIK 0001850767)"
+          ],
+          "accessions": [
+            "0001493152-23-005208",
+            "0001493152-24-010938",
+            "0001493152-26-016559",
+            "0001641172-25-002594"
+          ]
+        },
+        "0001995413": {
+          "names": [
+            "COLOMBIER ACQUISITION CORP. II  (CLBR, CLBR-UN, CLBR-WT)  (CIK 0001995413)"
+          ],
+          "accessions": [
+            "0001213900-25-022353",
+            "0001213900-24-025528"
+          ]
+        },
+        "0001043337": {
+          "names": [
+            "STONERIDGE INC  (SRI)  (CIK 0001043337)"
+          ],
+          "accessions": [
+            "0001043337-24-000007",
+            "0001043337-25-000012",
+            "0001043337-26-000023",
+            "0001043337-23-000013"
+          ]
+        },
+        "0001799332": {
+          "names": [
+            "GAN Ltd  (GAN)  (CIK 0001799332)"
+          ],
+          "accessions": [
+            "0001493152-25-010404"
+          ]
+        },
+        "0000026324": {
+          "names": [
+            "CURTISS WRIGHT CORP  (CW)  (CIK 0000026324)"
+          ],
+          "accessions": [
+            "0000026324-23-000005",
+            "0000026324-25-000015",
+            "0001628280-26-007587",
+            "0000026324-24-000004"
+          ]
+        },
+        "0000835011": {
+          "names": [
+            "MGP INGREDIENTS INC  (MGPI)  (CIK 0000835011)"
+          ],
+          "accessions": [
+            "0001628280-25-007962"
+          ]
+        },
+        "0000896156": {
+          "names": [
+            "ETHAN ALLEN INTERIORS INC  (ETD)  (CIK 0000896156)"
+          ],
+          "accessions": [
+            "0001437749-23-024609",
+            "0001437749-24-027664"
+          ]
+        },
+        "0000034563": {
+          "names": [
+            "FARMER BROTHERS CO  (FARM)  (CIK 0000034563)"
+          ],
+          "accessions": [
+            "0000034563-25-000071",
+            "0000034563-24-000070",
+            "0000034563-23-000067"
+          ]
+        },
+        "0002014982": {
+          "names": [
+            "SIM Acquisition Corp. I  (SIMA, SIMAU, SIMAW)  (CIK 0002014982)"
+          ],
+          "accessions": [
+            "0001213900-26-035724"
+          ]
+        },
+        "0000768835": {
+          "names": [
+            "BIG LOTS INC  (BIG)  (CIK 0000768835)"
+          ],
+          "accessions": [
+            "0000768835-24-000026"
+          ]
+        },
+        "0002063863": {
+          "names": [
+            "Elauwit Connection, Inc.  (ELWT)  (CIK 0002063863)"
+          ],
+          "accessions": [
+            "0001104659-26-037748"
+          ]
+        },
+        "0001436126": {
+          "names": [
+            "Mistras Group, Inc.  (MG)  (CIK 0001436126)"
+          ],
+          "accessions": [
+            "0001628280-26-016765"
+          ]
+        },
+        "0001282224": {
+          "names": [
+            "Dolphin Entertainment, Inc.  (DLPN)  (CIK 0001282224)"
+          ],
+          "accessions": [
+            "0001079973-26-000368",
+            "0001079973-24-000452",
+            "0001079973-25-000490",
+            "0001553350-23-000246"
+          ]
+        },
+        "0001883814": {
+          "names": [
+            "Southland Holdings, Inc.  (SLND, SLND-WT)  (CIK 0001883814)"
+          ],
+          "accessions": [
+            "0001558370-25-002183",
+            "0001558370-24-002367"
+          ]
+        },
+        "0001517175": {
+          "names": [
+            "Chefs' Warehouse, Inc.  (CHEF)  (CIK 0001517175)"
+          ],
+          "accessions": [
+            "0001517175-26-000005"
+          ]
+        },
+        "0001582249": {
+          "names": [
+            "ACTAVIA LIFE SCIENCES, INC.  (RASP)  (CIK 0001582249)"
+          ],
+          "accessions": [
+            "0001213900-24-001370"
+          ]
+        },
+        "0001671284": {
+          "names": [
+            "Bright Health Group Inc.  (NEUE)  (CIK 0001671284)"
+          ],
+          "accessions": [
+            "0001671284-23-000014"
+          ]
+        },
+        "0001736297": {
+          "names": [
+            "Astera Labs, Inc.  (ALAB)  (CIK 0001736297)"
+          ],
+          "accessions": [
+            "0001736297-25-000003"
+          ]
+        },
+        "0001707925": {
+          "names": [
+            "LINDE PLC  (LIN)  (CIK 0001707925)"
+          ],
+          "accessions": [
+            "0001628280-23-005434"
+          ]
+        },
+        "0000010048": {
+          "names": [
+            "BARNWELL INDUSTRIES INC  (BRN)  (CIK 0000010048)"
+          ],
+          "accessions": [
+            "0000010048-23-000022"
+          ]
+        },
+        "0000949157": {
+          "names": [
+            "CENTURY ALUMINUM CO  (CENX)  (CIK 0000949157)"
+          ],
+          "accessions": [
+            "0000949157-23-000023"
+          ]
+        },
+        "0001771515": {
+          "names": [
+            "Grocery Outlet Holding Corp.  (GO)  (CIK 0001771515)"
+          ],
+          "accessions": [
+            "0001771515-23-000009",
+            "0001771515-24-000016"
+          ]
+        },
+        "0000868278": {
+          "names": [
+            "ProPhase Labs, Inc.  (PRPH)  (CIK 0000868278)"
+          ],
+          "accessions": [
+            "0000868278-26-000005"
+          ]
+        },
+        "0001364954": {
+          "names": [
+            "CHEGG, INC  (CHGG)  (CIK 0001364954)"
+          ],
+          "accessions": [
+            "0001364954-26-000021",
+            "0001364954-25-000013"
+          ]
+        },
+        "0001888886": {
+          "names": [
+            "Structure Therapeutics Inc.  (GPCR)  (CIK 0001888886)"
+          ],
+          "accessions": [
+            "0001104659-26-020562"
+          ]
+        }
+      }
+    },
+    {
+      "query": "\"no outstanding stock options\"",
+      "url": "https://efts.sec.gov/LATEST/search-index?q=%22no+outstanding+stock+options%22&forms=10-K&dateRange=custom&startdt=2023-01-01&enddt=2026-12-16&from=0&size=100",
+      "http_status": 200,
+      "path": "query-8.json.gz",
+      "bytes": 58950,
+      "sha256": "88b5811250e9c187d3c2f7075e38a9148f027547bb08ec877c33d39d35fefa84",
+      "stored_sha256": "ddf9fd733fe02e43a534b4d75d17dbaefbfd8ae3638091f54b0ba59717fb3316",
+      "total": {
+        "value": 255,
+        "relation": "eq"
+      },
+      "returned": 100,
+      "timed_out": false,
+      "issuers": {
+        "0001668523": {
+          "names": [
+            "GSG GROUP INC.  (CIK 0001668523)"
+          ],
+          "accessions": [
+            "0001640334-23-000564",
+            "0001640334-24-001042"
+          ]
+        },
+        "0001635984": {
+          "names": [
+            "National Western Life Group, Inc.  (CIK 0001635984)"
+          ],
+          "accessions": [
+            "0001213900-24-037095"
+          ]
+        },
+        "0001414953": {
+          "names": [
+            "EQUATOR Beverage Co  (MOJO)  (CIK 0001414953)"
+          ],
+          "accessions": [
+            "0001477932-24-001422"
+          ]
+        },
+        "0001828613": {
+          "names": [
+            "GLOBAL GOLD ROYALTY INC.  (CIK 0001828613)"
+          ],
+          "accessions": [
+            "0001477932-23-002507"
+          ]
+        },
+        "0000745543": {
+          "names": [
+            "PETRO USA, INC.  (PBAJ)  (CIK 0000745543)"
+          ],
+          "accessions": [
+            "0001658521-23-000008"
+          ]
+        },
+        "0001418302": {
+          "names": [
+            "Renewable Energy Acquisition Corp.  (CIK 0001418302)"
+          ],
+          "accessions": [
+            "0001575872-25-000213",
+            "0001575872-26-000251",
+            "0001575872-24-000299",
+            "0001575872-23-000449"
+          ]
+        },
+        "0001679063": {
+          "names": [
+            "Chicken Soup for the Soul Entertainment, Inc.  (CSSEQ, CSSLQ, CSSNQ, CSSPQ)  (CIK 0001679063)"
+          ],
+          "accessions": [
+            "0001104659-23-053142",
+            "0001104659-24-054108"
+          ]
+        },
+        "0002056016": {
+          "names": [
+            "Radiant Strategies Corp  (RDSC)  (CIK 0002056016)"
+          ],
+          "accessions": [
+            "0001493152-26-032759"
+          ]
+        },
+        "0001161582": {
+          "names": [
+            "GROWLIFE, INC.  (PHOT)  (CIK 0001161582)"
+          ],
+          "accessions": [
+            "0001654954-23-007959"
+          ]
+        },
+        "0001751707": {
+          "names": [
+            "United Express Inc.  (UNXP)  (CIK 0001751707)"
+          ],
+          "accessions": [
+            "0001607062-23-000391",
+            "0001607062-23-000400",
+            "0001607062-24-000086",
+            "0001493152-26-046693",
+            "0001493152-25-018232",
+            "0001493152-25-018188",
+            "0001493152-24-038840",
+            "0001493152-26-053720"
+          ]
+        },
+        "0001666178": {
+          "names": [
+            "Lazuriton Nano Biotechnology (U.S.A.) Inc.  (CIK 0001666178)"
+          ],
+          "accessions": [
+            "0001640334-23-000748"
+          ]
+        },
+        "0001414382": {
+          "names": [
+            "Concrete Leveling Systems Inc  (CLEV)  (CIK 0001414382)"
+          ],
+          "accessions": [
+            "0001477932-26-007521"
+          ]
+        },
+        "0001015383": {
+          "names": [
+            "AMMO, INC.  (POWW, POWWP)  (CIK 0001015383)"
+          ],
+          "accessions": [
+            "0001493152-23-026075"
+          ]
+        },
+        "0001352952": {
+          "names": [
+            "CFN Enterprises Inc.  (CNFN)  (CIK 0001352952)"
+          ],
+          "accessions": [
+            "0001096906-24-000789",
+            "0001096906-26-000553",
+            "0001096906-23-000855",
+            "0001096906-25-000507"
+          ]
+        },
+        "0001210708": {
+          "names": [
+            "Hudson Global, Inc.  (HSON)  (CIK 0001210708)"
+          ],
+          "accessions": [
+            "0001210708-24-000028",
+            "0001210708-23-000058"
+          ]
+        },
+        "0001755237": {
+          "names": [
+            "Cyclerion Therapeutics, Inc.  (CYCN)  (CIK 0001755237)"
+          ],
+          "accessions": [
+            "0001193125-25-277621"
+          ]
+        },
+        "0000077159": {
+          "names": [
+            "Ranger Oil Corp  (CIK 0000077159)"
+          ],
+          "accessions": [
+            "0000077159-23-000006"
+          ]
+        },
+        "0001290658": {
+          "names": [
+            "IIOT-OXYS, Inc.  (ITOX)  (CIK 0001290658)"
+          ],
+          "accessions": [
+            "0001683168-26-003672",
+            "0001683168-25-002978",
+            "0001683168-24-004655",
+            "0001683168-23-002351"
+          ]
+        },
+        "0001493225": {
+          "names": [
+            "Northfield Bancorp, Inc.  (NFBK)  (CIK 0001493225)"
+          ],
+          "accessions": [
+            "0001493225-26-000051"
+          ]
+        },
+        "0001372020": {
+          "names": [
+            "Great Lakes Dredge & Dock CORP  (GLDD)  (CIK 0001372020)"
+          ],
+          "accessions": [
+            "0001193125-26-097043"
+          ]
+        },
+        "0000866439": {
+          "names": [
+            "DarkPulse, Inc.  (DPLS)  (CIK 0000866439)"
+          ],
+          "accessions": [
+            "0001683168-26-003484"
+          ]
+        },
+        "0001581091": {
+          "names": [
+            "RE/MAX Holdings, Inc.  (RMAX)  (CIK 0001581091)"
+          ],
+          "accessions": [
+            "0001104659-26-052993"
+          ]
+        },
+        "0001346287": {
+          "names": [
+            "Cluster Group Holdings Ltd Co  (CIK 0001346287)"
+          ],
+          "accessions": [
+            "0001683168-26-004784"
+          ]
+        },
+        "0001440799": {
+          "names": [
+            "MMEX Resources Corp  (MMEX)  (CIK 0001440799)"
+          ],
+          "accessions": [
+            "0001477932-26-004593",
+            "0001477932-23-005360",
+            "0001477932-24-004414",
+            "0001477932-25-005291"
+          ]
+        },
+        "0001651958": {
+          "names": [
+            "EOS INC.  (EOSS)  (CIK 0001651958)"
+          ],
+          "accessions": [
+            "0001575872-24-000601",
+            "0001575872-24-000359",
+            "0001575872-23-000524",
+            "0001575872-23-000487",
+            "0001575872-24-000877",
+            "0001575872-24-001253",
+            "0001575872-25-000278",
+            "0001575872-25-000176"
+          ]
+        },
+        "0001636051": {
+          "names": [
+            "FUSE GROUP HOLDING INC.  (FUST)  (CIK 0001636051)"
+          ],
+          "accessions": [
+            "0001185185-26-005976",
+            "0001185185-23-001351",
+            "0001185185-25-002183",
+            "0001185185-24-001223"
+          ]
+        },
+        "0000923139": {
+          "names": [
+            "FLUSHING FINANCIAL CORP  (FFIC)  (CIK 0000923139)"
+          ],
+          "accessions": [
+            "0001193125-26-134855"
+          ]
+        },
+        "0001586495": {
+          "names": [
+            "Leet Technology Inc.  (LTES)  (CIK 0001586495)"
+          ],
+          "accessions": [
+            "0001683168-24-002370",
+            "0001683168-25-001960",
+            "0001683168-25-002016",
+            "0001683168-23-005314"
+          ]
+        },
+        "0000799165": {
+          "names": [
+            "DAWSON GEOPHYSICAL CO  (DWSN)  (CIK 0000799165)"
+          ],
+          "accessions": [
+            "0001558370-23-003587",
+            "0001558370-25-004330",
+            "0001558370-24-004547",
+            "0001104659-26-037886"
+          ]
+        },
+        "0001358356": {
+          "names": [
+            "LIMESTONE BANCORP, INC.  (CIK 0001358356)"
+          ],
+          "accessions": [
+            "0001437749-23-004906"
+          ]
+        },
+        "0001115128": {
+          "names": [
+            "Quotient Technology Inc.  (CIK 0001115128)"
+          ],
+          "accessions": [
+            "0001115128-23-000026"
+          ]
+        },
+        "0001065078": {
+          "names": [
+            "NETWORK-1 TECHNOLOGIES, INC.  (NTIP)  (CIK 0001065078)"
+          ],
+          "accessions": [
+            "0001072613-26-000270",
+            "0001072613-25-000187",
+            "0001072613-23-000275",
+            "0001072613-24-000334"
+          ]
+        },
+        "0000018255": {
+          "names": [
+            "CATO CORP  (CATO)  (CIK 0000018255)"
+          ],
+          "accessions": [
+            "0001562762-23-000126",
+            "0001562762-25-000062",
+            "0001562762-24-000065",
+            "0001562762-26-000041"
+          ]
+        },
+        "0000924822": {
+          "names": [
+            "MILLER INDUSTRIES INC /TN/  (MLR)  (CIK 0000924822)"
+          ],
+          "accessions": [
+            "0001558370-23-003178"
+          ]
+        },
+        "0001621832": {
+          "names": [
+            "Aqua Metals, Inc.  (AQMS)  (CIK 0001621832)"
+          ],
+          "accessions": [
+            "0001437749-24-009870"
+          ]
+        },
+        "0001057379": {
+          "names": [
+            "HACKETT GROUP, INC.  (HCKT)  (CIK 0001057379)"
+          ],
+          "accessions": [
+            "0001193125-26-082863",
+            "0000950170-25-030037"
+          ]
+        },
+        "0000356037": {
+          "names": [
+            "CSP INC /MA/  (CSPI)  (CIK 0000356037)"
+          ],
+          "accessions": [
+            "0000356037-23-000045",
+            "0000356037-25-000065",
+            "0000356037-24-000070"
+          ]
+        },
+        "0000798287": {
+          "names": [
+            "PAM TRANSPORTATION SERVICES INC  (PTSI)  (CIK 0000798287)"
+          ],
+          "accessions": [
+            "0001437749-24-007638",
+            "0001437749-23-006150",
+            "0001437749-25-007273",
+            "0001437749-26-007960"
+          ]
+        },
+        "0001735092": {
+          "names": [
+            "Gofba, Inc.  (CIK 0001735092)"
+          ],
+          "accessions": [
+            "0001477932-24-002174",
+            "0001477932-23-002072"
+          ]
+        },
+        "0001635136": {
+          "names": [
+            "DUO WORLD INC  (DUUO)  (CIK 0001635136)"
+          ],
+          "accessions": [
+            "0001493152-23-024397"
+          ]
+        },
+        "0001459188": {
+          "names": [
+            "Charging Robotics Inc.  (CHEV)  (CIK 0001459188)"
+          ],
+          "accessions": [
+            "0001213900-25-032068"
+          ]
+        },
+        "0001080340": {
+          "names": [
+            "MANHATTAN BRIDGE CAPITAL, INC  (LOAN)  (CIK 0001080340)"
+          ],
+          "accessions": [
+            "0001493152-23-007249",
+            "0001493152-24-009478",
+            "0001493152-26-013241",
+            "0001493152-25-009931"
+          ]
+        },
+        "0001616262": {
+          "names": [
+            "Rocky Mountain Chocolate Factory, Inc.  (RMCF)  (CIK 0001616262)"
+          ],
+          "accessions": [
+            "0000950170-25-088556"
+          ]
+        },
+        "0001045942": {
+          "names": [
+            "Track Group, Inc.  (TRCK)  (CIK 0001045942)"
+          ],
+          "accessions": [
+            "0001437749-25-038377"
+          ]
+        },
+        "0001308208": {
+          "names": [
+            "UNIVERSAL LOGISTICS HOLDINGS, INC.  (ULH)  (CIK 0001308208)"
+          ],
+          "accessions": [
+            "0001193125-26-108365"
+          ]
+        },
+        "0000101382": {
+          "names": [
+            "UMB FINANCIAL CORP  (UMBF, UMBFP)  (CIK 0000101382)"
+          ],
+          "accessions": [
+            "0000950170-25-028420"
+          ]
+        }
+      }
+    }
+  ]
+}
