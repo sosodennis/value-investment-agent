@@ -1,0 +1,14 @@
+{
+  "original_preparation.py": {
+    "current_sha256": "7e7facd00d1b43406880ecd9515f128ff1a69c0b65fcb823517335bcd54ffaad",
+    "previous_sha256": "b4968ec58d28b17c25fccb8fba0e3872c5422d279e6c892aa2c8ef68dec354b1"
+  },
+  "source_acquisition.py": {
+    "current_sha256": "e86858c5f8af6d18bf480a11fe78ea36c5a8dfa12dae129a08e5ead1a216317b",
+    "previous_sha256": "f707d7223e6c3fbbb8bed37f5aa21696f4dce08683c9d2b592ab84fc0ec58608"
+  },
+  "source_plan_contracts.py": {
+    "current_sha256": "5e1160c45507de6cad246d8298db7bdf17fa1512f0d6c69edd3dd8d1fe8d370f",
+    "previous_sha256": "b77b0ef64c568a880198147b5f6755fb461c57a799384e1785bafa16bcec4466"
+  }
+}

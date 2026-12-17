@@ -93,9 +93,78 @@ uv run --frozen --extra dev --project fundamental-service pytest -q \
 exit 0: 82 passed
 ```
 
-The owner change must be rebuilt into the isolated Service image before the
-MSFT frozen case is rerun. No release, calculation, workspace waterfall,
-per-share value, or Decimal oracle is claimed from the old-image refusals.
+The owner change was rebuilt into the isolated Service image and the frozen
+MSFT case was rerun. The subsequent results are below. No release, calculation,
+workspace waterfall, per-share value, or Decimal oracle is claimed from the
+refused source preparation.
+
+## Mixed-profile source plan and award-metadata refusal
+
+The mixed-profile owner correction was committed as
+`85220fff31bb2eb5555846d4ca5b3096f4fa2ed2`. The official annual original
+preparation then passed for all five filings: FY2022 accession
+`0001564590-22-026876` used the pinned v18 DQC profile; FY2023–FY2026 used v31.
+The official source-plan compiler exited `0`, produced a plan, and bound all
+five annuals to the same retained preparation artifact
+`original-preparation:5b840e3c00c60891403f7634d6010347a582e33b94b6ad53e7fc5c247c8655c6`
+(content hash
+`358aa8b0c79f3bfea68884a5ae872ba3176e4d0e9e8e7f298ff49c6ec7a79366`).
+The source-plan artifact is
+`original-source-plan:f966c89174b22c8c34aaff4ecf79732b5b99f57e535dd5fc43567801c9051209`
+(content hash
+`876d1ff16328b84b3d1abdf1483f8205e42f8fe0c6940f5cc51f4bedbb827957`).
+
+The first execution after source-plan compilation exited `2` because the
+deployment machine key and executable policy did not match the configured
+trust roots. The exact error is retained in `formal-preparation/attempt-5-stderr.txt`.
+That was an execution-trust refusal, not an award or source judgment. The
+following run used the isolated deployment trust roots and reached the award
+source selector. It exited `2` with `FILING_METADATA_INVALID` before release,
+calculation, or report creation. The traceback is retained in
+`formal-preparation/attempt-6-child-traceback.txt`.
+
+The formal selector's reproducible source rows are in
+`award-metadata-analysis.json`. Registered-plan scope refused on exactly five
+historical SEC filings whose submissions metadata has an empty
+`primaryDocument`: `0000891020-96-001495`, `0000891020-96-001496`,
+`0001032210-98-000956`, `0001032210-99-000435`, and
+`0001032210-99-001676`. The same owner selector successfully selected the
+cutoff-relevant 10-Q/8-K follow-up rows. No missing plan was inferred.
+
+I captured and hash-checked each accession's complete SEC submission text,
+SEC `-index.html`, and archive ZIP. All five complete submissions contain a
+single sequence-1 `S-8` or `S-8 POS` document. Each SEC HTML index identifies
+sequence 1's type and description but leaves the `Document` cell blank. The
+archive ZIP contains only the complete `.txt` and index JSON; its sequence-1
+`file-href` is `undefined`. The complete submission text has no `<FILENAME>`
+tags. These source records therefore prove a primary *sequence* and filing
+type, but do not prove a unique document filename. The source owner must not
+invent a name from the filing accession or infer complete award coverage from
+the empty `primaryDocument` field.
+
+The SEC fetch commands used the configured Service User-Agent from the private
+runtime environment and the existing `SecEdgarSourceAdapter` request policy;
+the value is not retained. Captured uncompressed and compressed SHA-256 values,
+HTTP status, media type, response time, URL, and byte count are recorded in the
+three manifests. The local deterministic check is:
+
+```sh
+fundamental-service/.venv/bin/python \
+  docs/acceptance/issue-500-evidence/v22-msft-screen/analyze-msft-award-metadata.py
+exit 0
+fundamental-service/.venv/bin/python \
+  docs/acceptance/issue-500-evidence/v22-msft-screen/verify-evidence.py
+exit 0
+```
+
+The first unproved positive-path judgment is now exact: the SEC source owner
+must resolve a registered-plan original with blank `primaryDocument` through
+accession-bound evidence that supplies a verifiable document identity, or a
+new bounded issuer must pass the same source and capital-role path. The five
+retained originals do not contain that filename evidence, so this candidate
+does not qualify. Restart only after one of those source-backed conditions is
+met. This bounded attempt did not establish a real release, calculation,
+workspace waterfall, or artifact Decimal oracle.
 
 ## Source-plan profile-contract refusal
 
@@ -134,3 +203,62 @@ model context. Plans without this history binding remain single-profile.
 The owner suite passed 100 tests, and Ruff plus format checks passed. Rebuild
 the Service with the new commit, then compile this retained preparation
 artifact. The candidate still lacks a source plan and valuation result.
+
+## V11 owner-closure and current-code Service rerun
+
+The new valuation request now has a distinct purpose type from statement
+preparation while sharing the per-filing runtime model. That avoids statement
+only `isinstance` behavior and preserves the existing discriminator literals.
+The updated Service owner suite passed 100 tests, changed-source mypy passed for
+five source files, and pinned Ruff/format and the architecture guard passed.
+The retained annual execution closure then correctly refused five tests against
+stale v10; the v11 successor replays are recorded in the sibling
+[`retained-execution-v11`](../retained-execution-v11/README.md) record.
+
+To verify the frozen MSFT case against current code, I built a second isolated
+runtime with fresh Postgres and Fundamental named volumes rather than reusing
+the old image/data. Its tuple is `runtime-attempt-5.json`: project
+`value-investment-agent-denniswong-500-v22b-msft`, Service `127.0.0.1:19921`,
+Postgres `127.0.0.1:19922`, Service commit
+`d9dbdcb39f183ff0387c67b0e55b62450e1d981e`, image
+`sha256:aa3d58ce2a36901acfbdb8aa0d8943598e6b94ecb3715b9ded058c2241ad0535`, and
+`/readyz` HTTP 200 with `identity_resolution_configured=true`. Compose config
+validation and build/start both exited `0`. Its private env file SHA-256 is
+`aba94ffd4789a8144f6555cdd16720475d5f7a7ccb1c1ddf31b3038453497b04`; the v22b
+port overlay SHA-256 is
+`7f9cb8d10a855c3bf14895accfe4aafb9bc937968b629e886246aee9e744cd79`.
+
+The exact prepare-only request retained in `formal-preparation/attempt-7-command.json`
+uses the same issuer, model configuration, cutoff, five annuals, security title
+and typed configuration digest as the earlier attempts, with the source
+revision set to the Service code commit above. Its first fresh-volume execution
+exited `2` at the 900-second issuer-preparation deadline. I preserved its empty
+stdout, stderr and exit file; it did not produce a source or eligibility
+decision. A single retry on the same isolated runtime reached the existing
+award selector and exited `2` with
+`SEC award filing metadata is incomplete or invalid`; its empty stdout, exact
+stderr, command and exit are retained as attempt 8. This current-code Service
+result is independently supported by `award-metadata-analysis.json`, which
+replays the owning selector over the exact retained submission bytes and
+refuses precisely the five blank-primary S-8 rows. The five SEC original,
+index and ZIP captures still pass the evidence verifier.
+
+No role absence was inferred from the refused metadata. The execution stopped
+before award coverage completed, market acquisition, release, calculation,
+workspace waterfall and Decimal comparison. The first unproved decision is
+still the SEC source owner's identity for historical registered-plan documents
+whose filing metadata and archived indexes omit a filename. Restart only when
+the owner can resolve that original by a verifiable accession-bound sequence
+identity, or when a bounded operating issuer passes current five-year XBRL and
+required capital/share admission. No complete product positive is claimed.
+
+## Runtime cleanup
+
+Both Compose projects were stopped using their recorded ordered file lists and
+`docker compose ... down`; both commands exited `0`. A follow-up
+`docker compose ... down --rmi local` also exited `0` for each project. The
+containers, default networks and project-local images are absent; all three
+named volumes for each project remain preserved. After shutdown I removed the
+private env file, both port overlays and the temporary trust-roots file. The
+exact command arguments, exit codes, post-cleanup inventories, env-file hash
+and preserved volume names are in `formal-preparation/runtime-cleanup.json`.

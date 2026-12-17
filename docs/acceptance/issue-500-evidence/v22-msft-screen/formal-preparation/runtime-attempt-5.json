@@ -1,0 +1,88 @@
+{
+  "protocol": "issue500-v22-msft-runtime-tuple-v1",
+  "worktree": "/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent",
+  "branch": "codex/issue-500-qualified-bridge",
+  "service_code_head": "d9dbdcb39f183ff0387c67b0e55b62450e1d981e",
+  "project": "value-investment-agent-denniswong-500-v22b-msft",
+  "compose_files": [
+    {
+      "path": "/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent/compose/verification/docker-compose.issue280-operations.yml",
+      "sha256": "9aa39254d0c2dfe4359587fbbae4c7aa527da71e1669ec9719fe5ff9d0fad264"
+    },
+    {
+      "path": "/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent/compose/verification/docker-compose.issue312-sec-ingestion.yml",
+      "sha256": "80a1d825662d3f39c7c91b9d83c954b1bc818c89d150b3da19f30b3f46a432d9"
+    },
+    {
+      "path": "/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent/compose/verification/docker-compose.parser-actions.yml",
+      "sha256": "9189f122cdb4b7e68ac962a5209c502dae1ef9e3172a0b6dadd8a19b9a032898"
+    },
+    {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime/runtime.yml",
+      "sha256": "80eddc86266f25f173103be22aaea894d5f52ede4f0af267221eeac3a9d077bf"
+    },
+    {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime/cvr-trust-roots-overlay.yml",
+      "sha256": "5ba2d9dc9e96aef9ccac49b5d90eb81f335ae917423f3967b7ea8b8bd92e5864"
+    },
+    {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/retained-v10/source-probe.yml",
+      "sha256": "188930c637d02c80ab6f258ff6776f1ac0f113681fa822625ec343fced7d5062"
+    },
+    {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/retained-v10/source-probe-runtime.yml",
+      "sha256": "3a6f9069a4dd759a6c8a0ed6b0143bfbd2f4bc2cc7df788b356e6f6a80fbda2f"
+    },
+    {
+      "path": "/private/tmp/issue500-v22b-msft/runtime-overlay.yml",
+      "sha256": "7f9cb8d10a855c3bf14895accfe4aafb9bc937968b629e886246aee9e744cd79"
+    }
+  ],
+  "env_file": "/tmp/issue500-v22-msft/runtime.env",
+  "env_file_sha256": "aba94ffd4789a8144f6555cdd16720475d5f7a7ccb1c1ddf31b3038453497b04",
+  "overlay": "/tmp/issue500-v22b-msft/runtime-overlay.yml",
+  "overlay_sha256": "7f9cb8d10a855c3bf14895accfe4aafb9bc937968b629e886246aee9e744cd79",
+  "service_url": "http://127.0.0.1:19921",
+  "postgres_port": "127.0.0.1:19922",
+  "readyz": {
+    "status_code": 200,
+    "body": {
+      "status": "ready",
+      "contract_version": "internal.v1",
+      "capabilities": {
+        "identity_resolution_configured": true
+      }
+    }
+  },
+  "service_container": {
+    "id": "37ce19684df9617aa3bc5c66de54d421ba435f24b6c7ae6e51561543e950e520",
+    "image_id": "sha256:aa3d58ce2a36901acfbdb8aa0d8943598e6b94ecb3715b9ded058c2241ad0535",
+    "image": "value-investment-agent-denniswong-500-v22b-msft-fundamental-service",
+    "state": "running",
+    "health": "healthy",
+    "ports": {
+      "8080/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "19921"
+        }
+      ]
+    }
+  },
+  "postgres_container": {
+    "id": "722345d72425ab7c077d0e689193e47f65917a85cf208c60ef1f787466fc9456",
+    "image_id": "sha256:c54a696c68013b2f8f42f479e00a2b6ad24c5ef10ee31cdfb8972cec3dad7eb7",
+    "image": "postgres:16-alpine",
+    "state": "running",
+    "health": "healthy",
+    "ports": {
+      "5432/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "19922"
+        }
+      ]
+    }
+  },
+  "preserved_prior_volume": "value-investment-agent-issue500-v22-msft_fundamental-service-data"
+}

@@ -2476,8 +2476,8 @@ purpose with one validation runtime per filing. It reuses the existing
 namespace-based v18/v31 profile selection and keeps statement preparation as a
 separate purpose. The source-plan compiler now selects the runtime for each
 validated original. Focused owner checks passed: 82 tests, Ruff format, and
-Ruff check. The isolated image must be rebuilt and the same MSFT frozen case
-rerun before any positive claim.
+Ruff check. Subsequent v11 request-purpose corrections and final-code MSFT
+runtime results are recorded below.
 
 At commit `8c4ff40ef26a8b377041521fdacb655a8819ab94`, I rebuilt the isolated
 Service with both exact DQC catalogs. The official runner validated all five
@@ -2503,6 +2503,112 @@ other shared source-plan context remain equal. Plans without that exact
 original-history binding continue to require one profile. An owner test checks
 both the allowed v18/v31 history and refusal of unbound or parser-version
 mismatch cases. The owner suite passed 100 tests with Ruff and format checks.
-Final admission, capital-role completeness and market eligibility remain
-unproved until the updated Service is rebuilt and the saved MSFT preparation
-artifact is compiled and run through the official source plan.
+
+The updated Service was rebuilt and the same frozen MSFT preparation was
+rerun. The source-plan compiler exited `0` with a plan bound to the retained
+five-filing original-preparation artifact. The official source preparation
+then exited `2` with `FILING_METADATA_INVALID` before release or calculation.
+The selected SEC submission-history shard contains five S-8/S-8 POS rows with
+blank `primaryDocument` values. They are accessions `0000891020-96-001495`,
+`0000891020-96-001496`, `0001032210-98-000956`, `0001032210-99-000435`, and
+`0001032210-99-001676`.
+
+I retained the full SEC submission text, accession HTML index and archive ZIP
+for each row, with accession-bound URLs, capture times, HTTP status, media type,
+byte counts, and compressed/uncompressed SHA-256 hashes. The original text has
+sequence-1 S-8 form content but no `<FILENAME>` tags. The official index records
+sequence and type while its Document cell is blank; the ZIP contains only the
+submission text and index JSON, whose sequence-1 `file-href` is `undefined`.
+Therefore the original SEC evidence cannot uniquely recover the primary
+document filename. Service refusal is the correct fail-closed result. The
+source owner must not manufacture a filename or treat the blank metadata as
+proof that no registered plan exists.
+
+The fixed source selector is independently replayed by
+`analyze-msft-award-metadata.py` (exit `0`): registered-plan scope refuses the
+same five rows with `FILING_METADATA_INVALID`; eligible post-period 10-Q/8-K
+follow-ups are selectable. The deterministic source verifier checks all five
+original, index and ZIP identities and the Service decision (exit `0`):
+
+```sh
+fundamental-service/.venv/bin/python \
+  docs/acceptance/issue-500-evidence/v22-msft-screen/verify-evidence.py
+```
+
+The full record, scripts and source bytes are in
+[`v22-msft-screen`](issue-500-evidence/v22-msft-screen/README.md).
+
+The first unproved positive-path judgment is now explicit: an owner-supported
+accession/document identity for SEC history rows whose `primaryDocument` is
+blank, or a new bounded issuer whose full required capital/share evidence
+passes the same official source path. The five retained originals do not
+provide the missing filename. This one-candidate screen therefore produced no
+valuation-eligible positive, release, calculation, workspace waterfall, or
+real-artifact Decimal oracle. The exact next operation is to resume after that
+source evidence becomes supportable; do not widen the search or weaken source
+identity checks.
+
+The #500 issue remains open and PR #671 remains draft with `Refs #500`. The
+source finding is within the existing registered-plan coverage question in
+#674; it does not add company coverage or authorize a source-acquisition
+workaround. The product acceptance criteria are still incomplete.
+
+## V11 retained execution qualification and current-code MSFT refusal
+
+The V22 source-plan owner changes modified three files in the active 69-file
+retained annual execution closure. The prior v10 loader therefore failed closed
+in `test_retained_annual_mapping.py` before qualification. I preserved v10 and
+created the v11 successor from its exact SHA-256
+`5abca02b40217addf99397b56517b887fa9e4da052f85b27733f8591d35c47d5`. The
+candidate source revision is
+`9a7e6b681d0a772a4911bd141921a96c92c0ec8d`; its closure digest is
+`5518bf165c47991343844e3a621013f2c0435de2d855b86317bc21433accb5c8`. The three
+changed module identities and predecessor hashes are in
+[`retained-execution-v11`](issue-500-evidence/retained-execution-v11/README.md).
+
+Candidate and installed-loader replay both passed: all 500 saved mapping
+decisions matched byte for byte (490 approved, 10 abstained), and all four
+saved statement publications and 20 issuer classifications were reproduced.
+The owner loader tests passed 23 cases. Current V22 original preparation
+coverage passed 100 tests; pinned Ruff/format, mypy on five changed source files,
+and the architecture guard passed. The v11 bundle verifier exited `0` with
+`PASS v11 manifest=73 files mapping=500 approved=490 abstain=10 publications=4 classifications=20`.
+It keeps the V10 CVR market refusal at its original cutoff and grants no new
+filing or release authority.
+
+To check the V22 case against the corrected request-purpose code, I built a
+fresh isolated Fundamental runtime at commit
+`d9dbdcb39f183ff0387c67b0e55b62450e1d981e`, Compose project
+`value-investment-agent-denniswong-500-v22b-msft`, Service port `19921`, and
+Postgres port `19922`. Both containers were healthy, and `/readyz` returned
+HTTP 200 with SEC identity resolution configured. The first prepare-only run
+exited `2` at its 900-second workflow deadline before returning a source result.
+One retry with the identical issuer/model/cutoff/input configuration exited
+`2` with `SEC award filing metadata is incomplete or invalid`. Both outcomes
+are retained separately in the V22 evidence directory; the second refusal is
+reproduced by the formal Service award selector on the captured SEC submissions.
+
+The exact five filing identities are MSFT S-8/S-8 POS accessions
+`0000891020-96-001495`, `0000891020-96-001496`, `0001032210-98-000956`,
+`0001032210-99-000435`, and `0001032210-99-001676`. Their original SEC text,
+accession HTML indexes and ZIPs prove a unique sequence-1 S-8 document but
+omit its filename (`primaryDocument=""`, blank `Document` cell, and
+`file-href=undefined`). The records do not prove a filename, so the automatic
+Service refusal is correct and establishes neither zero plans nor complete
+award coverage. This bounded one-candidate result did not reach role admission,
+market policy, release, calculation, workspace waterfall, or the real-artifact
+Decimal oracle.
+
+The first unproved judgment and restart condition are now source-specific: the
+SEC original/source owner must resolve these historical plan documents through
+accession-bound document identity supported by retained original evidence, or a
+new bounded issuer must pass the same five-year source and capital/share-role
+path. Until then the positive workspace waterfall and independent Decimal
+bridge oracle remain unproved. Keep #500 open and PR #671 draft with `Refs #500`;
+do not merge or close it.
+
+Both V22 Compose projects were stopped with exit `0`; their containers and
+networks are absent, their three named volumes each remain preserved, and the
+project-local images were removed. The private env file, two port overlays, and
+temporary trust-roots file were deleted after shutdown. Exact receipts are in
+`v22-msft-screen/formal-preparation/runtime-cleanup.json`.

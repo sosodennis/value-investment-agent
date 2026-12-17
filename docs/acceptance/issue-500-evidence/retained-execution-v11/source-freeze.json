@@ -1,0 +1,25 @@
+{
+  "branch_base_revision": "31ea98590c0b4675e60f1499bc30a51491ec2ebd",
+  "candidate_revision": "9a7e6b681d0a772a4911bd141921a96c92c0ec8d",
+  "changed_executing_sources": {
+    "original_preparation.py": {
+      "current_sha256": "7e7facd00d1b43406880ecd9515f128ff1a69c0b65fcb823517335bcd54ffaad",
+      "previous_sha256": "b4968ec58d28b17c25fccb8fba0e3872c5422d279e6c892aa2c8ef68dec354b1"
+    },
+    "source_acquisition.py": {
+      "current_sha256": "e86858c5f8af6d18bf480a11fe78ea36c5a8dfa12dae129a08e5ead1a216317b",
+      "previous_sha256": "f707d7223e6c3fbbb8bed37f5aa21696f4dce08683c9d2b592ab84fc0ec58608"
+    },
+    "source_plan_contracts.py": {
+      "current_sha256": "5e1160c45507de6cad246d8298db7bdf17fa1512f0d6c69edd3dd8d1fe8d370f",
+      "previous_sha256": "b77b0ef64c568a880198147b5f6755fb461c57a799384e1785bafa16bcec4466"
+    }
+  },
+  "executing_closure_digest": "5518bf165c47991343844e3a621013f2c0435de2d855b86317bc21433accb5c8",
+  "executing_source_count": 69,
+  "predecessor_qualification_id": "issue500-original31b-execution-v10",
+  "predecessor_resource": "predecessors/v10/retained-annual-mapping-31b-execution-500-v10.json",
+  "predecessor_resource_sha256": "5abca02b40217addf99397b56517b887fa9e4da052f85b27733f8591d35c47d5",
+  "protocol": "issue500-retained-annual-source-freeze-v11",
+  "scope": "Requalify the installed retained annual mapping execution closure from canonical v10 after valuation-purpose original preparation and automatic source-plan contract changes."
+}

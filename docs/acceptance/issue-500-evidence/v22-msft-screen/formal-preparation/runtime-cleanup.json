@@ -1,0 +1,159 @@
+{
+  "protocol": "issue500-v22-runtime-cleanup-v1",
+  "projects": {
+    "value-investment-agent-denniswong-500-v22b-msft": {
+      "host_ports": [
+        "19921",
+        "19922"
+      ],
+      "volumes": [
+        "value-investment-agent-denniswong-500-v22b-msft_fundamental-parser-scratch",
+        "value-investment-agent-denniswong-500-v22b-msft_fundamental-postgres-data",
+        "value-investment-agent-denniswong-500-v22b-msft_fundamental-service-data"
+      ],
+      "service_image": "value-investment-agent-denniswong-500-v22b-msft-fundamental-service",
+      "post_cleanup_containers": [],
+      "post_cleanup_networks": [],
+      "post_cleanup_volumes": [
+        "value-investment-agent-denniswong-500-v22b-msft_fundamental-parser-scratch",
+        "value-investment-agent-denniswong-500-v22b-msft_fundamental-postgres-data",
+        "value-investment-agent-denniswong-500-v22b-msft_fundamental-service-data"
+      ],
+      "all_named_volumes_preserved": true,
+      "local_service_image_present_after_cleanup": false
+    },
+    "value-investment-agent-issue500-v22-msft": {
+      "host_ports": [
+        "19911",
+        "19912"
+      ],
+      "volumes": [
+        "value-investment-agent-issue500-v22-msft_fundamental-parser-scratch",
+        "value-investment-agent-issue500-v22-msft_fundamental-postgres-data",
+        "value-investment-agent-issue500-v22-msft_fundamental-service-data"
+      ],
+      "service_image": "value-investment-agent-issue500-v22-msft-fundamental-service",
+      "post_cleanup_containers": [],
+      "post_cleanup_networks": [],
+      "post_cleanup_volumes": [
+        "value-investment-agent-issue500-v22-msft_fundamental-parser-scratch",
+        "value-investment-agent-issue500-v22-msft_fundamental-postgres-data",
+        "value-investment-agent-issue500-v22-msft_fundamental-service-data"
+      ],
+      "all_named_volumes_preserved": true,
+      "local_service_image_present_after_cleanup": false
+    }
+  },
+  "stopped_containers": true,
+  "removed_networks": true,
+  "removed_volumes": false,
+  "named_volumes_preserved": true,
+  "down_exit_codes": {
+    "value-investment-agent-denniswong-500-v22b-msft": 0,
+    "value-investment-agent-issue500-v22-msft": 0
+  },
+  "local_images_removed": true,
+  "temporary_env_file": "/tmp/issue500-v22-msft/runtime.env",
+  "temporary_env_file_sha256": "aba94ffd4789a8144f6555cdd16720475d5f7a7ccb1c1ddf31b3038453497b04",
+  "temporary_overlays": [
+    "/tmp/issue500-v22-msft/runtime-overlay.yml",
+    "/tmp/issue500-v22b-msft/runtime-overlay.yml"
+  ],
+  "down_rmi_local_exit_codes": {
+    "value-investment-agent-denniswong-500-v22b-msft": 0,
+    "value-investment-agent-issue500-v22-msft": 0
+  },
+  "image_cleanup_commands": [
+    [
+      "docker",
+      "compose",
+      "--env-file",
+      "/tmp/issue500-v22-msft/runtime.env",
+      "-p",
+      "value-investment-agent-denniswong-500-v22b-msft",
+      "-f",
+      "compose/verification/docker-compose.issue280-operations.yml",
+      "-f",
+      "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+      "-f",
+      "compose/verification/docker-compose.parser-actions.yml",
+      "-f",
+      "/Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime/runtime.yml",
+      "-f",
+      "/Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime/cvr-trust-roots-overlay.yml",
+      "-f",
+      "/Users/denniswong/.codex/issue-evidence/500-qualified/retained-v10/source-probe.yml",
+      "-f",
+      "/Users/denniswong/.codex/issue-evidence/500-qualified/retained-v10/source-probe-runtime.yml",
+      "-f",
+      "/tmp/issue500-v22b-msft/runtime-overlay.yml",
+      "down",
+      "--rmi",
+      "local"
+    ],
+    [
+      "docker",
+      "compose",
+      "--env-file",
+      "/tmp/issue500-v22-msft/runtime.env",
+      "-p",
+      "value-investment-agent-issue500-v22-msft",
+      "-f",
+      "compose/verification/docker-compose.issue280-operations.yml",
+      "-f",
+      "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+      "-f",
+      "compose/verification/docker-compose.parser-actions.yml",
+      "-f",
+      "/Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime/runtime.yml",
+      "-f",
+      "/Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime/cvr-trust-roots-overlay.yml",
+      "-f",
+      "/Users/denniswong/.codex/issue-evidence/500-qualified/retained-v10/source-probe.yml",
+      "-f",
+      "/Users/denniswong/.codex/issue-evidence/500-qualified/retained-v10/source-probe-runtime.yml",
+      "-f",
+      "/tmp/issue500-v22-msft/runtime-overlay.yml",
+      "down",
+      "--rmi",
+      "local"
+    ]
+  ],
+  "temporary_runtime_inputs_pending_cleanup": [
+    "/tmp/issue500-v22-msft/runtime.env",
+    "/tmp/issue500-v22-msft/runtime-overlay.yml",
+    "/tmp/issue500-v22b-msft/runtime-overlay.yml",
+    "/tmp/issue500-v22-msft/data-release-trust-roots.json"
+  ],
+  "temporary_runtime_inputs_removed": true,
+  "down_commands": {
+    "value-investment-agent-denniswong-500-v22b-msft": "docker compose --env-file /tmp/issue500-v22-msft/runtime.env -p value-investment-agent-denniswong-500-v22b-msft -f compose/verification/docker-compose.issue280-operations.yml -f compose/verification/docker-compose.issue312-sec-ingestion.yml -f compose/verification/docker-compose.parser-actions.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime/runtime.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime/cvr-trust-roots-overlay.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/retained-v10/source-probe.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/retained-v10/source-probe-runtime.yml -f /tmp/issue500-v22b-msft/runtime-overlay.yml down",
+    "value-investment-agent-issue500-v22-msft": "docker compose --env-file /tmp/issue500-v22-msft/runtime.env -p value-investment-agent-issue500-v22-msft -f compose/verification/docker-compose.issue280-operations.yml -f compose/verification/docker-compose.issue312-sec-ingestion.yml -f compose/verification/docker-compose.parser-actions.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime/runtime.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime/cvr-trust-roots-overlay.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/retained-v10/source-probe.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/retained-v10/source-probe-runtime.yml -f /tmp/issue500-v22-msft/runtime-overlay.yml down"
+  },
+  "down_rmi_local_commands": {
+    "value-investment-agent-denniswong-500-v22b-msft": "docker compose --env-file /tmp/issue500-v22-msft/runtime.env -p value-investment-agent-denniswong-500-v22b-msft -f compose/verification/docker-compose.issue280-operations.yml -f compose/verification/docker-compose.issue312-sec-ingestion.yml -f compose/verification/docker-compose.parser-actions.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime/runtime.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime/cvr-trust-roots-overlay.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/retained-v10/source-probe.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/retained-v10/source-probe-runtime.yml -f /tmp/issue500-v22b-msft/runtime-overlay.yml down --rmi local",
+    "value-investment-agent-issue500-v22-msft": "docker compose --env-file /tmp/issue500-v22-msft/runtime.env -p value-investment-agent-issue500-v22-msft -f compose/verification/docker-compose.issue280-operations.yml -f compose/verification/docker-compose.issue312-sec-ingestion.yml -f compose/verification/docker-compose.parser-actions.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime/runtime.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime/cvr-trust-roots-overlay.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/retained-v10/source-probe.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/retained-v10/source-probe-runtime.yml -f /tmp/issue500-v22-msft/runtime-overlay.yml down --rmi local"
+  },
+  "compose_files_ordered": {
+    "value-investment-agent-denniswong-500-v22b-msft": [
+      "compose/verification/docker-compose.issue280-operations.yml",
+      "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+      "compose/verification/docker-compose.parser-actions.yml",
+      "/Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime/runtime.yml",
+      "/Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime/cvr-trust-roots-overlay.yml",
+      "/Users/denniswong/.codex/issue-evidence/500-qualified/retained-v10/source-probe.yml",
+      "/Users/denniswong/.codex/issue-evidence/500-qualified/retained-v10/source-probe-runtime.yml",
+      "/tmp/issue500-v22b-msft/runtime-overlay.yml"
+    ],
+    "value-investment-agent-issue500-v22-msft": [
+      "compose/verification/docker-compose.issue280-operations.yml",
+      "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+      "compose/verification/docker-compose.parser-actions.yml",
+      "/Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime/runtime.yml",
+      "/Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime/cvr-trust-roots-overlay.yml",
+      "/Users/denniswong/.codex/issue-evidence/500-qualified/retained-v10/source-probe.yml",
+      "/Users/denniswong/.codex/issue-evidence/500-qualified/retained-v10/source-probe-runtime.yml",
+      "/tmp/issue500-v22-msft/runtime-overlay.yml"
+    ]
+  }
+}

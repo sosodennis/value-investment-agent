@@ -1,0 +1,105 @@
+{
+  "protocol": "issue500-msft-legacy-award-primary-index-html-v1",
+  "items": [
+    {
+      "cik": "0000789019",
+      "accession": "0000891020-96-001495",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000089102096001495/0000891020-96-001495-index.html",
+      "http_status": 200,
+      "media_type": "text/html",
+      "captured_at": "2026-12-17T15:56:07.058207+00:00",
+      "response_headers": {
+        "cache-control": "no-cache",
+        "content-length": "8337",
+        "content-type": "text/html",
+        "date": "Thu, 17 Dec 2026 15:56:07 GMT",
+        "last-modified": "Fri, 22 Nov 1996 05:00:00 GMT",
+        "x-akamai-transformed": "0 - 0 -"
+      },
+      "uncompressed_bytes": 8337,
+      "uncompressed_sha256": "ac46ffbaef9e8da3b34d1d9ebe4064753e3adbd12e3991361ebdc5b360bcf0b6",
+      "stored_path": "award-index-html/000089102096001495-index.html.gz",
+      "stored_sha256": "e8eedc9aab13e509e306dcc523e12ac31441b94c165d3ba2b9851fdc52eb9014"
+    },
+    {
+      "cik": "0000789019",
+      "accession": "0000891020-96-001496",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000089102096001496/0000891020-96-001496-index.html",
+      "http_status": 200,
+      "media_type": "text/html",
+      "captured_at": "2026-12-17T15:56:08.032971+00:00",
+      "response_headers": {
+        "cache-control": "no-cache",
+        "content-length": "8375",
+        "content-type": "text/html",
+        "date": "Thu, 17 Dec 2026 15:56:08 GMT",
+        "last-modified": "Fri, 22 Nov 1996 05:00:00 GMT",
+        "x-akamai-transformed": "0 - 0 -"
+      },
+      "uncompressed_bytes": 8375,
+      "uncompressed_sha256": "f5a744bab78510566159aabb84d0bfc0782611f7c532d8333954fa5fb3bb4698",
+      "stored_path": "award-index-html/000089102096001496-index.html.gz",
+      "stored_sha256": "9cffa45da3ac55a753878cf8c097890c6984dfcdec9f259b11d3a015ffb44f68"
+    },
+    {
+      "cik": "0000789019",
+      "accession": "0001032210-98-000956",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000103221098000956/0001032210-98-000956-index.html",
+      "http_status": 200,
+      "media_type": "text/html",
+      "captured_at": "2026-12-17T15:56:09.774130+00:00",
+      "response_headers": {
+        "cache-control": "no-cache",
+        "content-length": "8335",
+        "content-type": "text/html",
+        "date": "Thu, 17 Dec 2026 15:56:08 GMT",
+        "last-modified": "Tue, 18 Aug 1998 04:00:00 GMT",
+        "x-akamai-transformed": "0 - 0 -"
+      },
+      "uncompressed_bytes": 8335,
+      "uncompressed_sha256": "a450383fd5fcaf02c7b204821e18da99266b6f943eb9e5ecfe278d885ff79f0e",
+      "stored_path": "award-index-html/000103221098000956-index.html.gz",
+      "stored_sha256": "5f2c08ce52a58211edd87cd6cf1692f24886df1478d467972f9bc419c420dacc"
+    },
+    {
+      "cik": "0000789019",
+      "accession": "0001032210-99-000435",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000103221099000435/0001032210-99-000435-index.html",
+      "http_status": 200,
+      "media_type": "text/html",
+      "captured_at": "2026-12-17T15:56:10.899305+00:00",
+      "response_headers": {
+        "cache-control": "no-cache",
+        "content-length": "8537",
+        "content-type": "text/html",
+        "date": "Thu, 17 Dec 2026 15:56:10 GMT",
+        "last-modified": "Tue, 30 Mar 1999 05:00:00 GMT",
+        "x-akamai-transformed": "0 - 0 -"
+      },
+      "uncompressed_bytes": 8537,
+      "uncompressed_sha256": "c397fb7f87cb985532947420bed8d5f706cbddd572451b20cdb117e51a655d8e",
+      "stored_path": "award-index-html/000103221099000435-index.html.gz",
+      "stored_sha256": "1160d6066b94f15ff46b02a045f680379a0860fe6eef39ccc52d7f840b2dc4a6"
+    },
+    {
+      "cik": "0000789019",
+      "accession": "0001032210-99-001676",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000103221099001676/0001032210-99-001676-index.html",
+      "http_status": 200,
+      "media_type": "text/html",
+      "captured_at": "2026-12-17T15:56:12.744206+00:00",
+      "response_headers": {
+        "cache-control": "no-cache",
+        "content-length": "8322",
+        "content-type": "text/html",
+        "date": "Thu, 17 Dec 2026 15:56:12 GMT",
+        "last-modified": "Tue, 30 Nov 1999 05:00:00 GMT",
+        "x-akamai-transformed": "0 - 0 -"
+      },
+      "uncompressed_bytes": 8322,
+      "uncompressed_sha256": "66b6c8d6532e5b799ce631aa9ab52c0b7555ebc136c4476e31735d2f62d9e649",
+      "stored_path": "award-index-html/000103221099001676-index.html.gz",
+      "stored_sha256": "5e7adf9419c296b5a761180f5cc25a921e241d84bc483b93221a0e54409d424d"
+    }
+  ]
+}

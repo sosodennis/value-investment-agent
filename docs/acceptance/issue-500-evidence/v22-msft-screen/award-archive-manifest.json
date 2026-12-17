@@ -1,0 +1,60 @@
+{
+  "protocol": "issue500-msft-legacy-award-archive-members-v1",
+  "items": [
+    {
+      "accession": "0000891020-96-001495",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000089102096001495/0000891020-96-001495.zip",
+      "http_status": 200,
+      "media_type": "application/zip",
+      "captured_at": "2026-12-17T15:57:23.720872+00:00",
+      "bytes": 12580,
+      "sha256": "ba60bd71d915ad42c892fe2665685bd1bc2c822627e6247bdcb42ff77d3c9c1e",
+      "stored_path": "award-archives/000089102096001495.zip.gz",
+      "stored_sha256": "2bbd98a940812d959d6682303b04c63fff2dd19d43cf666dfe834e3150953c4a"
+    },
+    {
+      "accession": "0000891020-96-001496",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000089102096001496/0000891020-96-001496.zip",
+      "http_status": 200,
+      "media_type": "application/zip",
+      "captured_at": "2026-12-17T15:57:24.630634+00:00",
+      "bytes": 12979,
+      "sha256": "11b0234a1de0edb3261a2bb5a55172909445b60d307117cbbb09a62ed05cbf59",
+      "stored_path": "award-archives/000089102096001496.zip.gz",
+      "stored_sha256": "e557f342e73344c52924c9086ac3e5909cb48fdd4c223344fbfd41271913b26f"
+    },
+    {
+      "accession": "0001032210-98-000956",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000103221098000956/0001032210-98-000956.zip",
+      "http_status": 200,
+      "media_type": "application/zip",
+      "captured_at": "2026-12-17T15:57:25.184636+00:00",
+      "bytes": 8678,
+      "sha256": "4ddfd0552cba3015ce98fe23bba93c917c86283bf256a8d55a8fbcee3cf7b855",
+      "stored_path": "award-archives/000103221098000956.zip.gz",
+      "stored_sha256": "3b3f67d92d1bffaa20c8ef510b0e372ee2956a501f931195c9bab6901a1b32da"
+    },
+    {
+      "accession": "0001032210-99-000435",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000103221099000435/0001032210-99-000435.zip",
+      "http_status": 200,
+      "media_type": "application/zip",
+      "captured_at": "2026-12-17T15:57:25.849599+00:00",
+      "bytes": 54311,
+      "sha256": "c701dda1dbd4f3eeb64660180f36a79e6aee82502ba252020c4f6234655160d8",
+      "stored_path": "award-archives/000103221099000435.zip.gz",
+      "stored_sha256": "9403560ef4d59a9e6c922af8b3271b5ccec4cafd7fd2fd41fab1220dc61dde56"
+    },
+    {
+      "accession": "0001032210-99-001676",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000103221099001676/0001032210-99-001676.zip",
+      "http_status": 200,
+      "media_type": "application/zip",
+      "captured_at": "2026-12-17T15:57:26.882818+00:00",
+      "bytes": 12030,
+      "sha256": "e7e47809e259a114fc60c783a85078301b00f395d6f619fa7c7a028423fdd519",
+      "stored_path": "award-archives/000103221099001676.zip.gz",
+      "stored_sha256": "7507c3d97e4c3a41009f94c967082aee6af529f07dad42e1b6b4b9bf5af13c8e"
+    }
+  ]
+}

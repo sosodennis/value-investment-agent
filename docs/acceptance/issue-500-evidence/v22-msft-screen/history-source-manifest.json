@@ -1,0 +1,35 @@
+{
+  "protocol": "issue500-msft-sec-submission-history-capture-v1",
+  "issuer_id": "0000789019",
+  "source_submissions_sha256": "79ffac766dceefdf0106ec4152e1b7d401cb804c791cf99c05abe3f59dbf1ff4",
+  "entries": [
+    {
+      "uri": "https://data.sec.gov/submissions/CIK0000789019-submissions-001.json",
+      "filename": "CIK0000789019-submissions-001.json",
+      "filing_from": "2008-10-01",
+      "filing_to": "2020-11-24",
+      "filing_count": 2000,
+      "http_status": 200,
+      "media_type": "application/json",
+      "captured_at": "2026-12-17T15:41:33.262620+00:00",
+      "uncompressed_bytes": 307457,
+      "uncompressed_sha256": "cf19bd1241f45ed6bc84799470f2226c1a8d04433f3a0b2f0aa89dcd84fa0ab7",
+      "stored_path": "history/CIK0000789019-submissions-001.json.gz",
+      "stored_sha256": "3f2dfa0215098f9f4bbc6a7142c3966432ccd530aafb9fa869ab892600643365"
+    },
+    {
+      "uri": "https://data.sec.gov/submissions/CIK0000789019-submissions-002.json",
+      "filename": "CIK0000789019-submissions-002.json",
+      "filing_from": "1994-02-14",
+      "filing_to": "2008-09-30",
+      "filing_count": 1574,
+      "http_status": 200,
+      "media_type": "application/json",
+      "captured_at": "2026-12-17T15:41:34.315521+00:00",
+      "uncompressed_bytes": 245874,
+      "uncompressed_sha256": "e45b119c36c80fb4642af782aac9bebdda5aa8edfcb8752168f3d2505134f081",
+      "stored_path": "history/CIK0000789019-submissions-002.json.gz",
+      "stored_sha256": "37f7f59b4986ad30ba5a759b5a3f7d9988f73ae817c4a4dc04d48c59f30a8f8a"
+    }
+  ]
+}
