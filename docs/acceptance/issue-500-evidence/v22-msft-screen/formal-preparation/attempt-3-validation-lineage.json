@@ -1,0 +1,245 @@
+{
+  "protocol": "issue500-v22-validation-lineage-v1",
+  "items": [
+    {
+      "artifact_id": "original-validation:1c765b07c938a14180d57ea646dc38b4c916a6073e16910bcb20f474ac20ecc2",
+      "content_hash": "b36806531ab6cb94f7308d48e3c5e5bbd23a084b402185657540a1374b8ab923",
+      "report_period_end": "2022-06-30",
+      "accession": "0001564590-22-026876",
+      "filing_date": "2022-07-28",
+      "validation_profile_id": "sec-efm-us-dqc-v18-xule30055-build-v1",
+      "validation_profile_digest": "94966eb7ad11e6fd2c20776328a92fe2baf46c8fe1eb9b6d950a397e84958247",
+      "declared_source_revision": "8c4ff40ef26a8b377041521fdacb655a8819ab94",
+      "issue_codes": [],
+      "quality_decision": "pass",
+      "identity_status": "matched",
+      "identity": {
+        "currency": "USD",
+        "issuer_id": "0000789019",
+        "issuer_name": "MICROSOFT CORPORATION",
+        "reporting_basis": "us-gaap",
+        "scope": "issuer_operating_only"
+      },
+      "fact_count": 1819,
+      "fact_digest": "528d1fc0c976dba97cc04a73eb673d6ce00505a17444322f4b99584a1b00e931",
+      "responses": [
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000156459022026876/0001564590-22-026876-xbrl.zip",
+          "content_hash": "01fd1e92f458cbb72c2db7a66d78fab5535ae307c901064c557beea409ca60c5",
+          "http_status": 200,
+          "media_type": "application/zip"
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000156459022026876/0001564590-22-026876.txt",
+          "content_hash": "6c37d5fa9a3ebbe0188c5f0f0f37e6c1cfe713d704f035c557ccb18cd14ea93f",
+          "http_status": 200,
+          "media_type": "text/plain"
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000156459022026876/index.json",
+          "content_hash": "ebdc970b9dede12d3928e17b3cc5ec6f332b911ef968b09ce01b1effd21a5a1a",
+          "http_status": 200,
+          "media_type": "application/json"
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000156459022026876/msft-10k_20220630.htm",
+          "content_hash": "049ebaf2ae88125e583dcc83cecd712aa1a63fd78470da9a51a18193b4902bbe",
+          "http_status": 200,
+          "media_type": "text/html"
+        }
+      ]
+    },
+    {
+      "artifact_id": "original-validation:391c0cf3712038cb7f60d280dc3434a931f9bc5081c83307d016ba81285ead19",
+      "content_hash": "376e71c460800d6c8f37f8fb494e730031ec407cc659f09e7dd12f9bc8cd7d9d",
+      "report_period_end": "2026-06-30",
+      "accession": "0001193125-26-323660",
+      "filing_date": "2026-07-29",
+      "validation_profile_id": "sec-efm-us-dqc-v31.0.3",
+      "validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+      "declared_source_revision": "8c4ff40ef26a8b377041521fdacb655a8819ab94",
+      "issue_codes": [],
+      "quality_decision": "pass",
+      "identity_status": "matched",
+      "identity": {
+        "currency": "USD",
+        "issuer_id": "0000789019",
+        "issuer_name": "MICROSOFT CORPORATION",
+        "reporting_basis": "us-gaap",
+        "scope": "issuer_operating_only"
+      },
+      "fact_count": 1869,
+      "fact_digest": "12c3e42c001f49e6744793dc7a1971abf39a2f909e30da7aabe3d7473eb129cb",
+      "responses": [
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660-xbrl.zip",
+          "content_hash": "4fa5764ea5baeb6c4cf9b57a980fabad8decf0e30847a1d7c8c4fbb7c1a4ea09",
+          "http_status": 200,
+          "media_type": "application/zip"
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660.txt",
+          "content_hash": "a4cef60615c42685dcf0c080a56cd1be85ce09071c97050c78589a5167e26bff",
+          "http_status": 200,
+          "media_type": "text/plain"
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/index.json",
+          "content_hash": "0c6da2d1db48a2823dc002da83af47cbac240a62918e92ba4679a65849311677",
+          "http_status": 200,
+          "media_type": "application/json"
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "content_hash": "082ce0cb80718fd50932300914abdf8be70f09e79bf595e64d467ffbe6bf8e44",
+          "http_status": 200,
+          "media_type": "text/html"
+        }
+      ]
+    },
+    {
+      "artifact_id": "original-validation:b858a91ac64d6613dcb9d8aee396a5bd670d841ebc6a7b87e44e91583d4b7fdf",
+      "content_hash": "ef4dbb2149427ba45f29b997355703b87137e6fdd98f16fb6e251ee3156aa699",
+      "report_period_end": "2025-06-30",
+      "accession": "0000950170-25-100235",
+      "filing_date": "2025-07-30",
+      "validation_profile_id": "sec-efm-us-dqc-v31.0.3",
+      "validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+      "declared_source_revision": "8c4ff40ef26a8b377041521fdacb655a8819ab94",
+      "issue_codes": [],
+      "quality_decision": "pass",
+      "identity_status": "matched",
+      "identity": {
+        "currency": "USD",
+        "issuer_id": "0000789019",
+        "issuer_name": "MICROSOFT CORPORATION",
+        "reporting_basis": "us-gaap",
+        "scope": "issuer_operating_only"
+      },
+      "fact_count": 1829,
+      "fact_digest": "e9b7e35b2b5b76b186c130b92ee0aac33a15ebdebad14e001f9306289cbc42f0",
+      "responses": [
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/0000950170-25-100235-xbrl.zip",
+          "content_hash": "686c646c38390117a4c85515f3aa585cab888b20612222fe5e2263bbd0e4630a",
+          "http_status": 200,
+          "media_type": "application/zip"
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/0000950170-25-100235.txt",
+          "content_hash": "37e72a2b7e332899a583fe0655e1b45ec7dc53ea9b07c089bbbc78f1098e931f",
+          "http_status": 200,
+          "media_type": "text/plain"
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/index.json",
+          "content_hash": "196d62df598e709a57f52f9e5e6bbf926ab9468ac5ae5dc9aef50a4c27e670dd",
+          "http_status": 200,
+          "media_type": "application/json"
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm",
+          "content_hash": "1417d04499ecf8c00776d33c5e017550240c0e6c7c48383f7c31c334a1c894f0",
+          "http_status": 200,
+          "media_type": "text/html"
+        }
+      ]
+    },
+    {
+      "artifact_id": "original-validation:d6258391d6c27bc8518054f20fdc37470175e1f903495a09a5fd95eb1de74420",
+      "content_hash": "15b4e629469beab95179ae7044af91dde004062472fbd71c11c842ca9a2097f7",
+      "report_period_end": "2024-06-30",
+      "accession": "0000950170-24-087843",
+      "filing_date": "2024-07-30",
+      "validation_profile_id": "sec-efm-us-dqc-v31.0.3",
+      "validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+      "declared_source_revision": "8c4ff40ef26a8b377041521fdacb655a8819ab94",
+      "issue_codes": [],
+      "quality_decision": "pass",
+      "identity_status": "matched",
+      "identity": {
+        "currency": "USD",
+        "issuer_id": "0000789019",
+        "issuer_name": "MICROSOFT CORPORATION",
+        "reporting_basis": "us-gaap",
+        "scope": "issuer_operating_only"
+      },
+      "fact_count": 1856,
+      "fact_digest": "5623f33f07051c3968e32020308a0a0f77fc43de44ef675f0097f0dee6e6c1da",
+      "responses": [
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/0000950170-24-087843-xbrl.zip",
+          "content_hash": "5a7653632f53c2529c4da82d25043fc52f05bfbe536837345aa5904560d92a82",
+          "http_status": 200,
+          "media_type": "application/zip"
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/0000950170-24-087843.txt",
+          "content_hash": "56c7efc2d90a2372035653cc9fd873829b83f4adb178c1f32e484a48e0d809bb",
+          "http_status": 200,
+          "media_type": "text/plain"
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/index.json",
+          "content_hash": "96b286c4027052cd4ad10fa79f5dc43ec8d5bed909b9e5a67d6060b8fb1dce1d",
+          "http_status": 200,
+          "media_type": "application/json"
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/msft-20240630.htm",
+          "content_hash": "53f7860b87305ae51941f4ca9cf208a3b54f45744575b264e898c8a84fda17e4",
+          "http_status": 200,
+          "media_type": "text/html"
+        }
+      ]
+    },
+    {
+      "artifact_id": "original-validation:8a127a250662335d10a2e81edfdcad33f826b5f46a2e8ce05862b9bb66458372",
+      "content_hash": "76e95661f9694e4e691cd8251eb0a71c75b4ee3b93f21ca66026c12fb23f948a",
+      "report_period_end": "2023-06-30",
+      "accession": "0000950170-23-035122",
+      "filing_date": "2023-07-27",
+      "validation_profile_id": "sec-efm-us-dqc-v31.0.3",
+      "validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+      "declared_source_revision": "8c4ff40ef26a8b377041521fdacb655a8819ab94",
+      "issue_codes": [],
+      "quality_decision": "pass",
+      "identity_status": "matched",
+      "identity": {
+        "currency": "USD",
+        "issuer_id": "0000789019",
+        "issuer_name": "MICROSOFT CORPORATION",
+        "reporting_basis": "us-gaap",
+        "scope": "issuer_operating_only"
+      },
+      "fact_count": 1839,
+      "fact_digest": "9ec3c88b33fd470fdad3a45f5a6d83ed384e5a1c29b36676c9b230ec1717c74a",
+      "responses": [
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/0000950170-23-035122-xbrl.zip",
+          "content_hash": "914cb7a2643efe16eec2e34949afc8a5c1effcfd0bd188d71995eabbfc165180",
+          "http_status": 200,
+          "media_type": "application/zip"
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/0000950170-23-035122.txt",
+          "content_hash": "25643504869832e040eb3c2716af7609dd7289854381fa847be2eeebe4c9f5b2",
+          "http_status": 200,
+          "media_type": "text/plain"
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/index.json",
+          "content_hash": "df539fe8da54ebd70e70ae1782945ab55d7bc82682509ab55fab2491432d31ba",
+          "http_status": 200,
+          "media_type": "application/json"
+        },
+        {
+          "uri": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm",
+          "content_hash": "113721ac0ae05de021ddac8a4b56504bb0e21cd7fd34035423880cb1ed0bfb5a",
+          "http_status": 200,
+          "media_type": "text/html"
+        }
+      ]
+    }
+  ]
+}

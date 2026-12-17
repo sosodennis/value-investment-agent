@@ -2478,3 +2478,31 @@ separate purpose. The source-plan compiler now selects the runtime for each
 validated original. Focused owner checks passed: 82 tests, Ruff format, and
 Ruff check. The isolated image must be rebuilt and the same MSFT frozen case
 rerun before any positive claim.
+
+At commit `8c4ff40ef26a8b377041521fdacb655a8819ab94`, I rebuilt the isolated
+Service with both exact DQC catalogs. The official runner validated all five
+annual originals under their selected DQC profiles and reached source-plan
+contract construction. FY2022 accession `0001564590-22-026876` passed v18;
+FY2023 through FY2026 passed v31. Each original produced matched Microsoft
+security identity and zero validation issue codes. The retained preparation
+artifact is `original-preparation:25cca7d8ff351c48311d3d1a6273cbaf0f01da25d6d50ea29b897fe1385df0e3`, content hash
+`8fa42c4313ac4ae096a4b390590ed317be9e73e3fb2f27773863f3ee9ad9bc9d`.
+
+Source-plan construction then exited `2`
+with `ANNUAL_DISCOVERY_INPUT_INVALID`; the retained Python traceback shows
+`AutomaticSourcePreparationPlanV1` rejecting the different, filing-specific
+v18 and v31 profile IDs under its shared-runtime validator. No source plan,
+release, calculation, workspace report, or per-share artifact was produced.
+The outer command and child traceback are in
+[`v22-msft-screen/formal-preparation`](issue-500-evidence/v22-msft-screen/README.md).
+
+The next Service owner change permits mixed validation profiles only when all
+history components bind the same retained automatic original preparation.
+Issuer, valuation date, parser version, taxonomy manifest/version, model and
+other shared source-plan context remain equal. Plans without that exact
+original-history binding continue to require one profile. An owner test checks
+both the allowed v18/v31 history and refusal of unbound or parser-version
+mismatch cases. The owner suite passed 100 tests with Ruff and format checks.
+Final admission, capital-role completeness and market eligibility remain
+unproved until the updated Service is rebuilt and the saved MSFT preparation
+artifact is compiled and run through the official source plan.

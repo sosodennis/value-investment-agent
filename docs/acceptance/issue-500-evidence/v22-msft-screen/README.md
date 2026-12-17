@@ -96,3 +96,41 @@ exit 0: 82 passed
 The owner change must be rebuilt into the isolated Service image before the
 MSFT frozen case is rerun. No release, calculation, workspace waterfall,
 per-share value, or Decimal oracle is claimed from the old-image refusals.
+
+## Source-plan profile-contract refusal
+
+After building commit `8c4ff40ef26a8b377041521fdacb655a8819ab94`, I reran the
+formal prepare-only command with the same issuer, model, cutoff, five annuals,
+source-plan configuration, and exact DEI security title. The child runner
+processed the originals, then exited `2` while constructing
+`AutomaticSourcePreparationPlanV1`. The saved traceback identifies the
+validator that requires every history filing to share the same validation
+profile. FY2022 is v18 and FY2023–FY2026 are v31, as selected from the exact
+original namespaces. The failure is a contract mismatch after parsing. It is
+not a source refusal or an eligibility decision.
+
+The formal stdout is empty. `attempt-3-stderr.txt` retains the public runner
+error, and `attempt-3-child-traceback.txt` retains the one-off source-level
+traceback. The isolated Service stayed healthy. The runtime is still the V22
+project, and its private env remains outside Git.
+
+The run did complete original validation before the plan contract refused it.
+The retained Service artifact is
+`original-preparation:25cca7d8ff351c48311d3d1a6273cbaf0f01da25d6d50ea29b897fe1385df0e3`,
+content hash
+`8fa42c4313ac4ae096a4b390590ed317be9e73e3fb2f27773863f3ee9ad9bc9d`. FY2022
+accession `0001564590-22-026876` passed the pinned v18 profile. FY2023 through
+FY2026 passed v31. All five originals reported `quality_decision=pass`, matched
+Microsoft identity, and no issue codes. Their exact validation artifact IDs,
+profile digests, fact digests, filing accessions, and source receipt hashes are
+in `attempt-3-validation-lineage.json`. The SHA-256 checks for those five
+content-addressed objects passed in the isolated named volume; the receipt is
+`attempt-3-retained-validation-receipt.json`.
+
+The next owner correction permits mixed filing profiles only when every
+component references the same retained original-preparation artifact. It still
+requires the same issuer, valuation date, parser version, taxonomy version and
+model context. Plans without this history binding remain single-profile.
+The owner suite passed 100 tests, and Ruff plus format checks passed. Rebuild
+the Service with the new commit, then compile this retained preparation
+artifact. The candidate still lacks a source plan and valuation result.

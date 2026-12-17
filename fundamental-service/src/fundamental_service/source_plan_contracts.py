@@ -237,6 +237,23 @@ class _SourcePreparationPlan(StrictModel, Generic[SourceRequestT]):
             raise ValueError(
                 "composite source inputs must pin the plan issuer and filings"
             )
+        retained_original_history = (
+            len(self.ingestions) > 1
+            and all(
+                isinstance(request, AutomaticSecIngestionRequestV1)
+                and request.original_preparation is not None
+                and request.original_preparation.role == "sec-original-preparation-v1"
+                for request in self.ingestions
+            )
+            and len(
+                {
+                    request.original_preparation
+                    for request in self.ingestions
+                    if isinstance(request, AutomaticSecIngestionRequestV1)
+                }
+            )
+            == 1
+        )
         for request in self.ingestions:
             if any(
                 getattr(request, field) != getattr(first, field)
@@ -254,11 +271,11 @@ class _SourcePreparationPlan(StrictModel, Generic[SourceRequestT]):
                     "policy_version",
                     "taxonomy_manifest_id",
                     "taxonomy_version",
-                    "validation_profile_id",
+                    *(() if retained_original_history else ("validation_profile_id",)),
                 )
             ):
                 raise ValueError(
-                    "source plan components must share issuer, date and runtime profile"
+                    "source plan components must share issuer, date and parser runtime"
                 )
         if len(self.ingestions) > 1:
             accessions = tuple(

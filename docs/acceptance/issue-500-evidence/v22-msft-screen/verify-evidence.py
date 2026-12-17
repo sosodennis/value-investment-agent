@@ -92,6 +92,62 @@ def main() -> int:
     if stdout.get("preparation") is not None:
         raise ValueError("a blocked source plan cannot have downstream preparation")
 
+    attempt3, attempt3_raw = read_gzip_json(
+        PREPARATION / "attempt-3-original-preparation-artifact.json.gz"
+    )
+    if (
+        sha256(attempt3_raw)
+        != "8fa42c4313ac4ae096a4b390590ed317be9e73e3fb2f27773863f3ee9ad9bc9d"
+    ):
+        raise ValueError("attempt 3 original preparation artifact hash differs")
+    if attempt3["issue_codes"] or len(attempt3["filings"]) != 5:
+        raise ValueError("attempt 3 did not retain five source-valid originals")
+    lineage = json.loads(
+        (PREPARATION / "attempt-3-validation-lineage.json").read_text()
+    )
+    entries = lineage["items"]
+    indexed_hashes = {
+        item["validation"]["content_hash"] for item in attempt3["filings"]
+    }
+    lineage_hashes = {item["content_hash"] for item in entries}
+    if len(entries) != 5 or any(
+        item["issue_codes"]
+        or item["quality_decision"] != "pass"
+        or item["identity_status"] != "matched"
+        for item in entries
+    ):
+        raise ValueError("attempt 3 validation lineage is incomplete or refused")
+    if indexed_hashes != lineage_hashes:
+        raise ValueError("attempt 3 validation references and lineage differ")
+    profiles = {item["validation_profile_id"] for item in entries}
+    if profiles != {
+        "sec-efm-us-dqc-v18-xule30055-build-v1",
+        "sec-efm-us-dqc-v31.0.3",
+    }:
+        raise ValueError("attempt 3 did not select both expected DQC profiles")
+    volume_receipt = json.loads(
+        (PREPARATION / "attempt-3-retained-validation-receipt.json").read_text()
+    )
+    if len(volume_receipt["checks"]) != 5 or any(
+        check["exit_code"] != 0 for check in volume_receipt["checks"]
+    ):
+        raise ValueError("attempt 3 validation content hashes were not verified")
+    checked_hashes = {check["stdout"].split()[0] for check in volume_receipt["checks"]}
+    if checked_hashes != lineage_hashes:
+        raise ValueError("attempt 3 volume receipt does not cover its validations")
+    if PREPARATION.joinpath("attempt-3-exit-code.txt").read_text().strip() != "2":
+        raise ValueError("attempt 3 source-plan refusal exit differs")
+    if (
+        b"ANNUAL_DISCOVERY_INPUT_INVALID"
+        not in (PREPARATION / "attempt-3-stderr.txt").read_bytes()
+    ):
+        raise ValueError("attempt 3 source-plan contract refusal is missing")
+    if (
+        "source plan components must share issuer, date and runtime profile"
+        not in (PREPARATION / "attempt-3-child-traceback.txt").read_text()
+    ):
+        raise ValueError("attempt 3 source-plan validator evidence is missing")
+
     for path in ROOT.rglob("*.gz"):
         gzip.decompress(path.read_bytes())
     expected_hashes: list[str] = []
