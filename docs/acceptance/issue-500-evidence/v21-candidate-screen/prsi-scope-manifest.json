@@ -1,0 +1,336 @@
+{
+  "protocol": "issue500-prsi-cutoff-source-scope-v1",
+  "issuer_cik": "0000079661",
+  "ticker_candidate": "PRSI",
+  "security_candidate": "single common stock per annual cover",
+  "model": "fcff_dcf-v2",
+  "valuation_cutoff": "2026-12-17T00:00:00Z",
+  "latest_fiscal_period": "2026-06-30",
+  "annual_years_required": 5,
+  "scope_rule": "Five latest accepted 10-Ks plus all 10-Q, 8-K, DEF 14A and S-8 family submissions accepted after latest fiscal year end and no later than cutoff. This capture is not source admission.",
+  "submissions_url": "https://data.sec.gov/submissions/CIK0000079661.json",
+  "sources": [
+    {
+      "form": "10-K",
+      "accession": "0001493152-22-027008",
+      "document": "form10-k.htm",
+      "report_date": "2022-06-30",
+      "accepted_at": "2022-09-28T19:26:23.000Z",
+      "filed_at": "2022-09-28",
+      "url": "https://www.sec.gov/Archives/edgar/data/79661/000149315222027008/form10-k.htm",
+      "http_status": 200,
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "bytes": 1262691,
+          "sha256": "2a8e18c3d8b2398620485a3f1541e3f44ae9ec9d7ef66b31caf0212abca39d25"
+        }
+      ],
+      "bytes": 1262691,
+      "sha256": "2a8e18c3d8b2398620485a3f1541e3f44ae9ec9d7ef66b31caf0212abca39d25",
+      "path": "prsi-000149315222027008.html.gz",
+      "stored_sha256": "cb2bdcd698b05e35cd50b84924c07678097cd21691f72d6168e95c0e32242bc4",
+      "text_path": "prsi-000149315222027008.txt",
+      "text_sha256": "135428dbc98586b6df46cdaf880a3a7dd83d44320baaff8e073853a72dc234b4"
+    },
+    {
+      "form": "10-K",
+      "accession": "0001493152-23-037255",
+      "document": "form10-k.htm",
+      "report_date": "2023-06-30",
+      "accepted_at": "2023-10-13T23:06:10.000Z",
+      "filed_at": "2023-10-16",
+      "url": "https://www.sec.gov/Archives/edgar/data/79661/000149315223037255/form10-k.htm",
+      "http_status": 200,
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "bytes": 1096405,
+          "sha256": "11fcc75cbe664358a349b3042b170ee7f786e0b9859d9928bbf76fa2851f0ae3"
+        }
+      ],
+      "bytes": 1096405,
+      "sha256": "11fcc75cbe664358a349b3042b170ee7f786e0b9859d9928bbf76fa2851f0ae3",
+      "path": "prsi-000149315223037255.html.gz",
+      "stored_sha256": "c509dcc4f38c5d342d4c92dc47b357e58c4d9bcc7f0699787cd8b506b8882b80",
+      "text_path": "prsi-000149315223037255.txt",
+      "text_sha256": "827072093d44ac53bc2c6007d3ea809569fc1a3d7a2a38b59a57f06b8dfbb654"
+    },
+    {
+      "form": "10-K",
+      "accession": "0001493152-24-038779",
+      "document": "form10-k.htm",
+      "report_date": "2024-06-30",
+      "accepted_at": "2024-09-30T20:00:52.000Z",
+      "filed_at": "2024-09-30",
+      "url": "https://www.sec.gov/Archives/edgar/data/79661/000149315224038779/form10-k.htm",
+      "http_status": 200,
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "bytes": 1173117,
+          "sha256": "eb968022aa3e244b4f212cfdee2db05cbe492c475afa444935741a0f5971ea6a"
+        }
+      ],
+      "bytes": 1173117,
+      "sha256": "eb968022aa3e244b4f212cfdee2db05cbe492c475afa444935741a0f5971ea6a",
+      "path": "prsi-000149315224038779.html.gz",
+      "stored_sha256": "f9ce768b49a1fcdad7374beaee89c8631e81e9e59bb7eb80404f84ab30bbd0c0",
+      "text_path": "prsi-000149315224038779.txt",
+      "text_sha256": "f840fdc2f564da7b340026b356326fd15ac531c07e635753929f1b7d4acae4c1"
+    },
+    {
+      "form": "10-K",
+      "accession": "0001493152-25-016135",
+      "document": "form10-k.htm",
+      "report_date": "2025-06-30",
+      "accepted_at": "2025-09-30T01:58:04.000Z",
+      "filed_at": "2025-09-30",
+      "url": "https://www.sec.gov/Archives/edgar/data/79661/000149315225016135/form10-k.htm",
+      "http_status": 200,
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "bytes": 1575646,
+          "sha256": "ae16fcbf5fbdef3e0e25db8631753343e98e0c44924228064fe31e474020558f"
+        }
+      ],
+      "bytes": 1575646,
+      "sha256": "ae16fcbf5fbdef3e0e25db8631753343e98e0c44924228064fe31e474020558f",
+      "path": "prsi-000149315225016135.html.gz",
+      "stored_sha256": "544c166077537056395132b484577207834a3fa8b22356b49a3cd91eb5e835bd",
+      "text_path": "prsi-000149315225016135.txt",
+      "text_sha256": "c333200f907bbde8b307a181d00083f497763860fc1e653b9d45c5f29e22caca"
+    },
+    {
+      "form": "DEF 14A",
+      "accession": "0001493152-26-015685",
+      "document": "formdef14a.htm",
+      "report_date": "2026-04-08",
+      "accepted_at": "2026-04-08T18:53:16.000Z",
+      "filed_at": "2026-04-08",
+      "url": "https://www.sec.gov/Archives/edgar/data/79661/000149315226015685/formdef14a.htm",
+      "http_status": 200,
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "bytes": 265435,
+          "sha256": "37de8340e87ab9bb8d0ab17fa2fa3bd051de8bcf2b511fd8372438959087af8b"
+        }
+      ],
+      "bytes": 265435,
+      "sha256": "37de8340e87ab9bb8d0ab17fa2fa3bd051de8bcf2b511fd8372438959087af8b",
+      "path": "prsi-000149315226015685.html.gz",
+      "stored_sha256": "d4b49aed51dbf25081257d4ce16e54cb693c09277bf0189af71ea0ce0ecdd9b2",
+      "text_path": "prsi-000149315226015685.txt",
+      "text_sha256": "dabf23fbfa2adb2d3ac177ea7fe99846fc0a035d0ce68884268bd9106f91026f"
+    },
+    {
+      "form": "10-K",
+      "accession": "0001493152-26-044485",
+      "document": "form10-k.htm",
+      "report_date": "2026-06-30",
+      "accepted_at": "2026-09-28T16:43:00.000Z",
+      "filed_at": "2026-09-28",
+      "url": "https://www.sec.gov/Archives/edgar/data/79661/000149315226044485/form10-k.htm",
+      "http_status": 200,
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "bytes": 1277326,
+          "sha256": "1920578f00f04feb576c7428c8ca76b768068efdb0248144bf5488aec462a403"
+        }
+      ],
+      "bytes": 1277326,
+      "sha256": "1920578f00f04feb576c7428c8ca76b768068efdb0248144bf5488aec462a403",
+      "path": "prsi-000149315226044485.html.gz",
+      "stored_sha256": "a36e75abb999899c4d431dfb6d1178f3d0d9386d3afbc1bfc754c8bb62ad7bb4",
+      "text_path": "prsi-000149315226044485.txt",
+      "text_sha256": "537d45ef442e866902a3f043429eca547e6b9b081fa7881ca3f3bc06decb1385"
+    },
+    {
+      "form": "8-K",
+      "accession": "0001493152-26-044837",
+      "document": "form8-k.htm",
+      "report_date": "2026-09-29",
+      "accepted_at": "2026-09-29T17:03:29.000Z",
+      "filed_at": "2026-09-29",
+      "url": "https://www.sec.gov/Archives/edgar/data/79661/000149315226044837/form8-k.htm",
+      "http_status": 200,
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "bytes": 36010,
+          "sha256": "ffbc6550179261fe3be65ce4037b62a1f098b3ab5601c2f7c66db95649507e05"
+        }
+      ],
+      "bytes": 36010,
+      "sha256": "ffbc6550179261fe3be65ce4037b62a1f098b3ab5601c2f7c66db95649507e05",
+      "path": "prsi-000149315226044837.html.gz",
+      "stored_sha256": "ea40f9ecd1fa5db6a7476b4946697c76a80a84766c23caf3fb0be1ab891e2a3a",
+      "text_path": "prsi-000149315226044837.txt",
+      "text_sha256": "a62cb032fff183aaf8574dfdb2271fda719f6ccc51f16295266d635906b67849"
+    },
+    {
+      "form": "10-Q",
+      "accession": "0001493152-26-052131",
+      "document": "form10-q.htm",
+      "report_date": "2026-09-30",
+      "accepted_at": "2026-11-16T17:01:58.000Z",
+      "filed_at": "2026-11-16",
+      "url": "https://www.sec.gov/Archives/edgar/data/79661/000149315226052131/form10-q.htm",
+      "http_status": 200,
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "bytes": 706020,
+          "sha256": "341b556c14b9f8b069a967977fb8f7fbccaaed2faacf4db4caec86a2c9d55993"
+        }
+      ],
+      "bytes": 706020,
+      "sha256": "341b556c14b9f8b069a967977fb8f7fbccaaed2faacf4db4caec86a2c9d55993",
+      "path": "prsi-000149315226052131.html.gz",
+      "stored_sha256": "3da32f5d2f06b4a0a2365de4411c37caed922dc3099ae65f8d62fc2703a8ac27",
+      "text_path": "prsi-000149315226052131.txt",
+      "text_sha256": "b08d2669aa438f9df4c6887621ff0fd9a1add67b3cd34393410d4147640bc714"
+    },
+    {
+      "form": "8-K",
+      "accession": "0001493152-26-052909",
+      "document": "form8-k.htm",
+      "report_date": "2026-11-17",
+      "accepted_at": "2026-11-17T22:49:18.000Z",
+      "filed_at": "2026-11-18",
+      "url": "https://www.sec.gov/Archives/edgar/data/79661/000149315226052909/form8-k.htm",
+      "http_status": 200,
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "bytes": 36379,
+          "sha256": "c2a80b26ddbe09b0baa7d21f2c85b392418ecae57d9a5016cb1d9857a1ff22f2"
+        }
+      ],
+      "bytes": 36379,
+      "sha256": "c2a80b26ddbe09b0baa7d21f2c85b392418ecae57d9a5016cb1d9857a1ff22f2",
+      "path": "prsi-000149315226052909.html.gz",
+      "stored_sha256": "dca9d4658930a6e08b9ec3ce1391c60d2470b3add56760d59be7ef628863d22b",
+      "text_path": "prsi-000149315226052909.txt",
+      "text_sha256": "16aeee25c2577f36745671ada8800d2e513f89f129f53424b04ca479feb28c44"
+    },
+    {
+      "form": "8-K",
+      "accession": "0001493152-26-054799",
+      "document": "form8-k.htm",
+      "report_date": "2026-11-24",
+      "accepted_at": "2026-12-01T16:27:34.000Z",
+      "filed_at": "2026-12-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/79661/000149315226054799/form8-k.htm",
+      "http_status": 200,
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "bytes": 35479,
+          "sha256": "330ea5f738c90ed9cc0b495ccd964501205e6df5bf1fa2b891d96e312c684867"
+        }
+      ],
+      "bytes": 35479,
+      "sha256": "330ea5f738c90ed9cc0b495ccd964501205e6df5bf1fa2b891d96e312c684867",
+      "path": "prsi-000149315226054799.html.gz",
+      "stored_sha256": "c51ac6e412863d3f329ba1120402b7b9234c16c8f30dca66fb18ff3bf47c2a7b",
+      "text_path": "prsi-000149315226054799.txt",
+      "text_sha256": "88a9486145a9f15e727807b338858b087a0318da0ff05286b1253127387163b2"
+    },
+    {
+      "form": "8-K",
+      "accession": "0001493152-26-056988",
+      "document": "form8-k.htm",
+      "report_date": "2026-12-08",
+      "accepted_at": "2026-12-16T17:47:26.000Z",
+      "filed_at": "2026-12-16",
+      "url": "https://www.sec.gov/Archives/edgar/data/79661/000149315226056988/form8-k.htm",
+      "http_status": 200,
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "bytes": 42452,
+          "sha256": "3398bca0a774b6eb1307c1a463f9eecbea4042e9e9d4c438ef40aaa03cba9715"
+        }
+      ],
+      "bytes": 42452,
+      "sha256": "3398bca0a774b6eb1307c1a463f9eecbea4042e9e9d4c438ef40aaa03cba9715",
+      "path": "prsi-000149315226056988.html.gz",
+      "stored_sha256": "2207ac04f2caf5e98594d514d8a69a8e186a17c9d4a9b503b60d84befc592a39",
+      "text_path": "prsi-000149315226056988.txt",
+      "text_sha256": "6cc3814c77fd0cb4f0cd597f9fff873cdb3532d80bd74aa95e5d3a2a527737f2"
+    }
+  ],
+  "submissions": {
+    "http_attempts": [
+      {
+        "attempt": 1,
+        "http_status": 200,
+        "bytes": 54352,
+        "sha256": "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+      }
+    ],
+    "bytes": 54352,
+    "sha256": "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9",
+    "path": "prsi-scope-submissions.json.gz",
+    "stored_sha256": "c4207e5fd2ae453b74a7078a3e0f74de9963fceaaa5fdffe917b623f06893d6d"
+  },
+  "selected_count": 11,
+  "annuals": [
+    {
+      "form": "10-K",
+      "accession": "0001493152-26-044485",
+      "document": "form10-k.htm",
+      "report_date": "2026-06-30",
+      "accepted_at": "2026-09-28T16:43:00.000Z",
+      "filed_at": "2026-09-28"
+    },
+    {
+      "form": "10-K",
+      "accession": "0001493152-25-016135",
+      "document": "form10-k.htm",
+      "report_date": "2025-06-30",
+      "accepted_at": "2025-09-30T01:58:04.000Z",
+      "filed_at": "2025-09-30"
+    },
+    {
+      "form": "10-K",
+      "accession": "0001493152-24-038779",
+      "document": "form10-k.htm",
+      "report_date": "2024-06-30",
+      "accepted_at": "2024-09-30T20:00:52.000Z",
+      "filed_at": "2024-09-30"
+    },
+    {
+      "form": "10-K",
+      "accession": "0001493152-23-037255",
+      "document": "form10-k.htm",
+      "report_date": "2023-06-30",
+      "accepted_at": "2023-10-13T23:06:10.000Z",
+      "filed_at": "2023-10-16"
+    },
+    {
+      "form": "10-K",
+      "accession": "0001493152-22-027008",
+      "document": "form10-k.htm",
+      "report_date": "2022-06-30",
+      "accepted_at": "2022-09-28T19:26:23.000Z",
+      "filed_at": "2022-09-28"
+    }
+  ],
+  "followup_count": 6
+}

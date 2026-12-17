@@ -1,0 +1,105 @@
+{
+  "protocol": "issue500-sec-filing-archive-package-capture-v1",
+  "issuer_cik": "0000079661",
+  "accession": "0001493152-23-037255",
+  "sources": {
+    "index": {
+      "url": "https://www.sec.gov/Archives/edgar/data/79661/000149315223037255/index.json",
+      "http_status": 200,
+      "path": "prsi-fy2023-archive-index.json.gz",
+      "bytes": 1241,
+      "sha256": "d3f9160da61f0781b96a2c254d4394d79a8250f2aa5f54c04e51ceeb21e6075f",
+      "stored_sha256": "443e6003d2d7f0c5bf2ee640448db2a6209520e2fe3227d63f8eb63431dc29b0",
+      "stored_bytes": 283,
+      "members": [
+        {
+          "last-modified": "2023-10-13 19:06:10",
+          "name": "0001493152-23-037255-index-headers.html",
+          "type": "text.gif",
+          "size": ""
+        },
+        {
+          "last-modified": "2023-10-13 19:06:10",
+          "name": "0001493152-23-037255-index.html",
+          "type": "text.gif",
+          "size": ""
+        },
+        {
+          "last-modified": "2023-10-13 19:06:10",
+          "name": "0001493152-23-037255.txt",
+          "type": "text.gif",
+          "size": ""
+        },
+        {
+          "last-modified": "2023-10-13 19:06:10",
+          "name": "0001493152-23-037255.zip",
+          "type": "compressed.gif",
+          "size": ""
+        },
+        {
+          "last-modified": "2023-10-13 19:06:10",
+          "name": "0001493152-23-037255-index.json",
+          "type": "text.gif",
+          "size": ""
+        },
+        {
+          "last-modified": "2023-10-13 19:06:10",
+          "name": "ex14.htm",
+          "type": "text.gif",
+          "size": "7411"
+        },
+        {
+          "last-modified": "2023-10-13 19:06:10",
+          "name": "ex31-1.htm",
+          "type": "text.gif",
+          "size": "8202"
+        },
+        {
+          "last-modified": "2023-10-13 19:06:10",
+          "name": "ex31-2.htm",
+          "type": "text.gif",
+          "size": "7805"
+        },
+        {
+          "last-modified": "2023-10-13 19:06:10",
+          "name": "ex32-1.htm",
+          "type": "text.gif",
+          "size": "5230"
+        },
+        {
+          "last-modified": "2023-10-13 19:06:10",
+          "name": "ex32-2.htm",
+          "type": "text.gif",
+          "size": "5166"
+        },
+        {
+          "last-modified": "2023-10-13 19:06:10",
+          "name": "form10-k.htm",
+          "type": "text.gif",
+          "size": "1096295"
+        }
+      ]
+    },
+    "filing_zip": {
+      "url": "https://www.sec.gov/Archives/edgar/data/79661/000149315223037255/0001493152-23-037255.zip",
+      "http_status": 200,
+      "path": "prsi-fy2023-archive.zip.gz",
+      "bytes": 205110,
+      "sha256": "58b426f03a37ddff2eb417cedc73aedeba41bc43b6eca5b362f18737d2d26f9f",
+      "stored_sha256": "9ac543e3a79350a9e95f930b5dfc06ca0c2d56b5d6d3ded614de19a269358f27",
+      "stored_bytes": 203665,
+      "zip_members": [
+        "0001493152-23-037255-index.htm",
+        "0001493152-23-037255-index.json",
+        "0001493152-23-037255.txt",
+        "ex14.htm",
+        "ex31-1.htm",
+        "ex31-2.htm",
+        "ex32-1.htm",
+        "ex32-2.htm",
+        "form10-k.htm"
+      ],
+      "zip_member_count": 9
+    }
+  }
+}

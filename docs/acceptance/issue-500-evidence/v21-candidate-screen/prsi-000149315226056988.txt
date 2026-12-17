@@ -1,0 +1,87 @@
+false
+0000079661
+0000079661
+2026-12-08
+2026-12-08
+iso4217:USD
+xbrli:shares
+iso4217:USD
+xbrli:shares
+UNITED STATES
+SECURITIES AND EXCHANGE COMMISSION
+Washington, D.C. 20549
+FORM
+8-K
+CURRENT REPORT
+Pursuant to Section 13 OR 15(d) of The Securities Exchange Act Of 1934
+Date of Report (Date of earliest event reported):
+December 8, 2026
+PORTSMOUTH SQUARE, INC.
+(Exact name of registrant as specified in its charter)
+California
+000-04057
+94-1674111
+(State or other jurisdiction
+(Commission
+(IRS Employer
+of incorporation)
+File Number)
+Identification No.)
+1516 S. Bundy Drive
+,
+Suite 200
+,
+Los Angeles
+,
+CA
+90025
+(Address of principal executive offices)
+(Zip Code)
+Registrant’s telephone number, including area code:
+(310)
+889-2500
+Check the appropriate box below if the Form 8-K filing is intended to simultaneously satisfy the filing obligation of the registrant under any of the following provisions (see General Instruction A.2. below):
+☐
+Written communications pursuant to Rule 425 under the Securities Act (17 CFR 230.425)
+☐
+Soliciting material pursuant to Rule 14a-12 under the Exchange Act (17 CFR 240.14a-12)
+☐
+Pre-commencement communications pursuant to Rule 14d-2(b) under the Exchange Act (17 CFR 240.14d-2(b))
+☐
+Pre-commencement communications pursuant to Rule 13e-4(c) under the Exchange Act (17 CFR 240.13e-4(c))
+Securities registered pursuant to Section 12(b) of the Act:
+Title of each class
+Trading Symbol(s)
+Name of each exchange on which registered
+NONE
+NONE
+NONE
+Indicate by check mark whether the registrant is an emerging growth company as defined in Rule 405 of the Securities Act of 1933 (17 CFR 230.405) or Rule 12b-2 of the Securities Exchange Act of 1934 (17 CFR 240.12b-2)
+Emerging growth company
+☐
+If an emerging growth company, indicate by check mark if the registrant has elected not to use the extended transition period for complying with any new or revised financial accounting standards provided pursuant to Section 13(a) of the Exchange Act. ☐
+Item 8.01.
+Other Events.
+Portsmouth Square, Inc. (the “Company”), through its subsidiaries Justice Operating Company, LLC (“Justice Operating”) and Justice Mezzanine Company, LLC (“Justice Mezzanine”), owns the Hilton San Francisco Financial District (the “Hotel”), which is subject to senior mortgage and mezzanine loan arrangements entered into or amended and restated on March 28, 2025.
+On December 8, 2026, Prime Finance Short Duration Holding Company 9, LLC (“Prime”), the lender under the $67.0 million senior mortgage loan dated March 28, 2025, confirmed in writing that the Carry Reserve Release Condition under the senior Loan Agreement had been satisfied. Pursuant to Sections 1.1 and 3.6(b) of the senior Loan Agreement, satisfaction of that condition terminates the Initial Cash Management Period. The condition required, among other matters, Prime’s determination that the Hotel had achieved a debt yield of at least 11.00% and a debt service coverage ratio of at least 1.10:1.00 for two consecutive calendar quarters, calculated without giving effect to funds in the Carry Reserve Subaccount.
+On December 8, 2026, Prime released to Justice Operating the entire balance of the Carry Reserve Subaccount, totaling approximately $6.9 million. Prime also confirmed that the released funds were no longer subject to its restrictions. Under Section 3.6 of the Amended and Restated Mezzanine Loan Agreement dated March 28, 2025, Justice Mezzanine is required to cause the entire released Carry Reserve to be remitted to CRED REIT Holdco LLC (“PCCP”), the mezzanine lender, for repayment of the mezzanine debt. On the same date, the entire released Carry Reserve was remitted to PCCP in accordance with that agreement.
+As of November 30, 2026, the mezzanine lender’s statement reflected outstanding principal of $36.3 million and accumulated deferred interest of approximately $6.73 million, including interest carried forward from the original 2019 mezzanine loan. Under the mezzanine loan agreement, assuming no continuing event of default, the payment is to be applied first to accrued and unpaid interest and then to outstanding principal. The final allocation remains subject to the lender’s determination of accrued interest through the payment date. The released funds were used for mezzanine debt repayment and were not available for general corporate purposes.
+Termination of the Initial Cash Management Period reflects the Hotel’s improved operating performance and permits daily transfers of hotel revenues from the clearing account to Justice Operating’s operating account, subject to implementation of the applicable banking instructions and continuing loan requirements. The underlying senior loan and cash management arrangements remain in effect, including Prime’s rights to reinstate cash management upon specified triggering events. Under Sections 2.3.2 and 5.35 of the mezzanine loan agreement, qualifying Available Cash remains payable to PCCP at least quarterly when available for distribution. As previously disclosed in the Company’s Quarterly Report on Form 10-Q for the quarter ended September 30, 2026, the interest rate on the mezzanine loan is scheduled to increase from 7.25% to 11.25% in March 2027. The termination does not itself constitute an extension of either loan or eliminate other contractual restrictions.
+The Company’s press release is filed as Exhibit 99.1 to this report.
+Item 9.01.
+Financial Statements and Exhibits.
+(d) Exhibits
+Exhibit No.
+Description
+99.1
+Press Release, dated December 16, 2026
+104
+Cover Page Interactive Data File
+SIGNATURES
+Pursuant to the requirements of the Securities Exchange Act of 1934, the Registrant has duly caused this report to be signed on its behalf by the undersigned hereunto duly authorized.
+PORTSMOUTH SQUARE, INC.
+Dated: December 16, 2026
+By:
+/s/ John V. Winfield
+John V. Winfield,
+Chief Executive Officer

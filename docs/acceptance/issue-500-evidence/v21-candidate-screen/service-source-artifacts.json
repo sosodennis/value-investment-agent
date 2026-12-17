@@ -1,0 +1,3974 @@
+[
+  {
+    "artifact_id": "annual-discovery:4ae13a89b23d9999d7709c0efa2561c8720a8549b774789a87aa5035dc84c67b",
+    "record": {
+      "artifact_id": "annual-discovery:4ae13a89b23d9999d7709c0efa2561c8720a8549b774789a87aa5035dc84c67b",
+      "content_hash": "7b9060261cbed496304631f77e910a29fb4b0ede206530ebf3feb239cc28da32",
+      "dependency_hashes": [
+        "4ae13a89b23d9999d7709c0efa2561c8720a8549b774789a87aa5035dc84c67b",
+        "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9",
+        "87ea6a0973fa76f21b7c257d5c5693e21d128cb5f7454f21ffe07c45b114a9ae"
+      ],
+      "media_type": "application/json",
+      "status": "valid",
+      "retention": "evidence"
+    },
+    "content_sha256": "7b9060261cbed496304631f77e910a29fb4b0ede206530ebf3feb239cc28da32",
+    "value": {
+      "protocol": "sec-original-annual-discovery-evidence-v1",
+      "request": {
+        "cik": "0000079661",
+        "declared_source_revision": "456c3442e5adccaf2f38c81363594b7c52754ad7",
+        "lookback_days": 3650,
+        "maximum_history_files": 16,
+        "original_count": 5,
+        "protocol": "sec-original-annual-discovery-v1",
+        "supported_filing_forms": [
+          "10-K"
+        ],
+        "supported_filing_years": [
+          2022,
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "valuation_timestamp": "2026-12-17T00:00:00Z"
+      },
+      "selection": {
+        "dispositions": [
+          {
+            "accession_number": "0000000000-06-003816",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "c60e9eca43577114798b27a4a4fd4208f08a5dc04b421cbbc7972d641bf71c67",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000000000-06-011698",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "ba8363af5ae60b99248c83e1ed31407be8047b9731825bce79528bbed421e10a",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000000000-06-020483",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "a4db55a2cf8761d8e9e1d481e0efe89171476c8b062e192bc91b41e2101eba64",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000000000-09-007657",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "88acf36243f17e4a22b13d023fa772e9dbd721b91c5f6a43aa01a4172132fa78",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000000000-09-027222",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "47693e10e310703ea7486c3dfeb7b77c3253b667bae9971661332aa3a1b8d072",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000000000-09-035174",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "4eec50500e84cc317d492d2d262239551c7bd7c34ac0a6901668d3a70522a74b",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000000000-09-045408",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "b0a541e57aa152cf17ec988e16847cea7680d427e9a18ca6d0f3dd8eec073d89",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000000000-09-059717",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "a8673821eb90b2520f83e7b770cf7e50b4e53b83248ee0a4a660547c92be6eb0",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000000000-10-003177",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "5cd69e81a09a0f63a03e11be856944bfbfc42e8cf0cd90045f9029677c4bc0b0",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000000000-12-006932",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "5e925a5a4da5c0b0cf2c5396bd24a4c7b0f3f13877fe04ce3a457528d2a9052f",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000000000-12-017963",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "8de748590a694e3ce996d0e2d7bb72f53b5fa5346b79d974c7133dc1bbdbcdfc",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000000000-12-032866",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "7fd0425dfb7f84e05b9cab88537934a096f759748a506513b6f2284e549ad107",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000000000-12-046723",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "83afb33809720a9ab20f2d5a83d3f3e0a3e64059619a9c89eaa67b3087e50eb8",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000000000-19-014014",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "6ac40008f465c9da14e8788e0d1598a35b0d4847b970f6f900b92218d23fac99",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000000000-19-014553",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "9ec10f7478aeda82226c3cb5f8d3d76fdb58fe48107414facd56159bdbc84365",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-00-000002",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "df58e6f0b1528110e5b638dfaf46f1446d5252325f2575d3a369a2daba995470",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-00-000003",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "af6f6a6034445f3a96cc6af8a77a61a1454c99b47d8c0ae2ef2e9f9b3e153d22",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-00-000005",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "987c387be0d0af949ddb031752da78de08f882d33db3ef816686a9d9e565d9f0",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-05-000001",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "c9a3bb1814ac9eec7c10c77d9f64de3c790ef1f31405418ff7b744e17a70ee03",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-96-000008",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "d680fcf721feff42fc2ec693679ea1084873d854e9a95466742062ccfa16106a",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-96-000010",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "c4221a37b028289c8ab4f9049456c652437691df46a2713037bcf712d54c3c92",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-96-000011",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "e157a77a7abe80503f57e2e7bca7400258fdf055dd980881bacdd8a436bdf509",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-97-000003",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_METADATA_INVALID",
+              "ANNUAL_OUTSIDE_LOOKBACK"
+            ],
+            "record_digest": "e639d4f6b30133241e32e270c8927687ad45be607455d66f51db428dcb58843e",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-97-000004",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "37d5581bb3f64c2eb7e622a28b4c2a3ecdb797b1826e34837bf9d70a70005815",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-97-000005",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "19386155c1d95d4ed1bbf7241041508279f993f711f47554219960476c2711ac",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-97-000008",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "9b461b8be2f8bf8621dc9762b52aca91079235b02f15023d0dcca229acfa541f",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-97-000009",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "787053b0c05872241f1de94ae6c4d04293610b4136f922d7d41fb8a686c63bef",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-98-000002",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "7a7a75522f605e40e6183233bb7eb522594d712cb314d61125901e79bb8adad9",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-98-000005",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "d6d4a4e0b913a27fe1b498f89e0ca6bdf3148644c8e68a07e97796862b94faa1",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-98-000006",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "2c2b55e086c4119ca30cd95bd85b528e6efe7b0f0861fac1daafffa5e24a87b4",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-98-000008",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "77615dff06bcf84f1960af9c57f59b3f149c437305fa8564e99ea3c9d8cc1179",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-98-000010",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "f451810ec65ffc2c7fe6ab8a4d682592bcd07769d721493bd05c519cc3a5f388",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-98-000013",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "191968542684f2d9cc6a9659585b8c5e9d895fb385dd353560497eec622ed66a",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-98-000014",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "99265d720866874aff161f4962e571b02f43905ed78d25bb0bb662604789576e",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-99-000001",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "608e207273639e5fd0b22cc695831a35d17d895659a12dd6fc2b5ba5093a699e",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-99-000003",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "9bca7a9c6fd6ae66fa6650454d839b7f665e75c99161cfc3ccaaf042ba92beb2",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-99-000007",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "2239e1acad85aa4a55daa899dc166700528692537cc594bda9e46fe3ab563290",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000079661-99-000008",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "b5fb142e9a8c401812777658b1265da361d19f62eb9b432b65e93b1128381384",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-00-000005",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "bbef92445bec6d64dcb2d16136dfa2baf97d0b3b406c91aa537c2f811ce5f2a8",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-00-000008",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "1b5e1d01ac94ad8dd9e3ba8a76117f8f4dff2f75e58497bcbceabba5dbd62f77",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-00-000025",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "7b788d81e553e6806d9de3a508e3cbc466de27997cdb0d089132b4449dbd0cbe",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-01-000002",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "a5d02b5cf101fdf9332695bbae014c6e9ab9df0c5654bdc62dab5ee88f0ad29d",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-01-000006",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "23c0ee4227a18b2dcb7de04680d4cd7097f70dceaba5b4339064b495b5150ddb",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-01-500006",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "6b4ee401310077d101169401be73ff8a767f2a7279d35c06eb2084131a66a363",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-01-500013",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "67d0ce2eed6a2a8e96787c8c5f228eed5681c27480ee97edcd8dfcdbdb0b5ce1",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-01-500022",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "191dad7eb2cb01578ff9a365fa913fa3f05ec44b3ee0016791f3be3699410b45",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-02-000002",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "914665495061f9d53a910ae4cf920ab8d1e673887aa0163ecb2aa690f30e0f75",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-02-000007",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "9366c6d56d2b67ab0e9537db062c0c187b1c32ba9ad7b18d8989861505a76007",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-02-000016",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "02bf081a8e5c9e24bc66aff4a30aeba41c50e59a555fdaadf166e100d83aae30",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-02-000027",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "1587dcd14e945bdf297301a1f904bf1bcf8c709bf56d660cdf01fb0a67c1d921",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-02-000034",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "483f63d3359a6bf7f02d67b33bb6e6c4c0808c0d671a2a0ba3af87736c361b23",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-03-000002",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "f2f3c5bf2c54a28735549c60c7221302cf1f85b70d6172352b844f4b20aeeecd",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-03-000005",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "373f07dc870aca2cba70d50e6157b7984069fc4e58964cff6f1110b9dc1b4de9",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-03-000012",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "644c9af5aaa8726a9774790ade7c089e6d7a3cfddc89fdc835509ba1f5d70004",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-03-000016",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "0e1cc8aa809751382603e3edf47be03dd42324369f95567c33e6000802bf7ac5",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-03-000024",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "9dffe7c8d239b907a875e9faa5c01d51196e4d268be7b7b3e5f8d23762a2c75a",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-03-000030",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "bd74f424a1873a23d0d92a4dfd2a6f5d7a69bc8447eb15dca6f35b4cac55f1c0",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-04-000002",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "db8467661985f12d00e627d621a719bc034fb98a6b8fb66e60e8f85254a15c91",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-04-000007",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "bea6c79438e3a471b724468e2cbff9c53d8cb573345c112e3b2512c51f2d1fc0",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-04-000011",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "4d951f20b6160192499e6a5d1e2c24e307d110cdd5bbaf7315460581be5b9759",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-04-000012",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "21eef9ac32c30ba7b01cf4bf0263d897b7a432279f8fa68e7c8a1010722a7f43",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-04-000016",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "18005a157f00669e09c19230646b7d555274b42c0ab60a6e7c96a33291d236df",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-04-000018",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "4e077d0b3c709890e3425b9d13461da9a9f1ef2fe67d22294dc499547a0d59e8",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-04-000022",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "4a61a0b2a6ad09e28434f788b4ab57ea80f1381822ce9085b86b48ba665944a8",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-04-000025",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "8846ef244786e768ad70f703976b03b858743a47b225b5554dd793bd2fd88d1d",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-05-000003",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "50ed0de6e8a57d6b5f2c146003f4463eef07de8520f7735b55b479545002612d",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-05-000006",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "ad29fe9048de1767c33fabe944307007f25ce05938daebc17bdb6adfbc6c4555",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-05-000008",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "ff705c2e4171de32acd5b0f761168f999d622926bb73b4f2e9dc0a4b285acbf7",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-05-000009",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "69016a151f9b94da1c0bf87b73bf3cc913aada36742183cdccbcfb631dcd7a79",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-05-000012",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "6d7acfef702d4e1f9c2bf990893c390b7829578874f455fd3683b2d5deb1fce6",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-05-000016",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "29b0ae65b51742589269b5a83f094fddfb6466de118f97d2f33f7f4710bc736b",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-05-000019",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "5be8045b928f3b591e5bc61dc2aded4b8a97c0aa7f46c8dd7d7fa37dc24b075d",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-05-000023",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "970568996e7fd81ec8773daf3ccff65c6646525e9e281c61ae4955092e4eb643",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-05-000026",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "9164c29282d6f78e4d57e898d863e78e14d11eace4d47d5cc3f5824c0b9f88c8",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-06-000002",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "d41f318e8dbd46f3131e71dc162aa70f066b777c0372befffa39a9c83542491d",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-06-000008",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "4bf24feddd9f7cb98209865895635923be11b7e3c1d04bdf6db878811f34d979",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-06-000009",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "942bf085c3d1e0493e4374f69a5b403c5a27edb76ed79c93b8b2b2a88eb5ab4e",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-06-000012",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "e72736fefc3fa743a5704b1d8504220f2882caab4790889ad88e96cf8a904504",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-06-000015",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "a17ee9fa37e6c68f709a006fd1e5c82552adcf02fb8f6acb1cc266cc2ec16050",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-07-000001",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "1008516de29f038bad9f987cd4e4615f10a7699fbb5d11be9f2d629c38eaf888",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-07-000006",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "b961420fe73b25ec484b4a1aa29a9511a6ebc8ea528d2466e80821c47e7bfe44",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-07-000009",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "478475eaa6ec2d7c7f194f163f885a621169770623635863afde335a3ec6cc6f",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-07-000013",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "f77cd3a4592951703aac694e869ef61cd9ada5f8685cc86104abb09fa216a0ba",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-07-000015",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "1208cb2ce712896ffff8ece1a4207ae3e145d6376121c9923e2e010840fa441e",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-07-000018",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "28115df1d18a1d9b5337439c40f9ed9ae6d0af05b8a325aaaf428b3750e79ea7",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-07-000021",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "f1fb091c6c15a9f1c9ba090381845a07fc43c677c06e064853dfa736a3dc2693",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-08-000002",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "ab90e6c5f63f0e53c090466c013fb5b0ea35bee70eb5fbb261fe544b26ca1dc2",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-08-000006",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "7acc29ca8cfcb5daebff3295a78868478e6403ef7198e9857149bb7ae5897d40",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-08-000009",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "bdc8b9787232f84234b7fb91da92d714b6920be06e046a73c2c24c39d87c92ee",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-08-000011",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "b8b9a16d50bfc3216ef9f443fe69b83f45524cba7316f5cbbeb3927bfa3ee3a4",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-08-000014",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "bcd58867f92f1044dadba004bcfcf761d3e541c4e0c6efc94742a158633d27a8",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-08-000018",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "9edbd4957f2d95a9230552eaaef5c2bba87a37779ec74142bfff380e5a33e1ec",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-08-000021",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "568f473a0373be085069a2a86fa513dbac9a8cf8209e6a4fdec2f45df7908b33",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-08-000023",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "e97227301e962c69fcbce7c5e50e40b54b5953c868080a100f8e25b1eb697486",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-08-000024",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "30c3017276303d440572aaae851073feb1f7ce5069bb9af4caf25293270ed8c6",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-08-000025",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "1831d46bde8d37d66019ef0d8bb159de6d2502c7d79690a5762f0aafc2c790dd",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-08-000026",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "843084f9ee3a8ffe279dc966ed84f5585d9ee0502f9deba177285bc7fdfa4e22",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-08-000033",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "e5a83464c11805a8f28c766400ad749a559072d8ed0a186e9e438bce3a18aee3",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-08-000034",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "fca7d4bc54dcfc1263548490568c5039d743812a3b4baf245c00e98625e615ff",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-09-000001",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "0e847b90c407757f0f259032ba999d8fcb2fa9ee80e046caec90e9b59d7bb731",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-09-000004",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "2f79606783560028775d655e8cb2fd7971be01b5a2cf3e56b3d70b4536cc5d51",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-09-000009",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "cd346df1dc726d872abbf26813f544ac32ab943fb9fd6249166ad1c766e8ec68",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-09-000010",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "d4958fbe18b9741cdfae7fe86734f7b60260e6e249cfb7366b647f05fb75775a",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-09-000015",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "068a4ac57bdf0657a72c3dfb42763746b5234386f6495e835699f822cd08f5eb",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-09-000016",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "b590f815f2a0373b5faff560bcb76d520b4e002184c8e5c1eec4cc1c79ee5e15",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-09-000021",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "316f2fdd1e8f71e7dc73d54fa93981b0e1cf30e4e4434137b8e5a49ced583f22",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-09-000025",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "d8c30d2c7938f1e4f64fba1b0f59bd38f87886dfda5768ec9ec0e81a10a2814b",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-09-000028",
+            "filing": {
+              "accepted_at": "2009-10-14T13:40:40Z",
+              "accession_number": "0000086759-09-000028",
+              "filing_date": "2009-10-14",
+              "form": "10-K",
+              "is_inline_xbrl": false,
+              "is_xbrl": false,
+              "primary_document": "ps10k63009.txt",
+              "report_period_end": "2009-06-30"
+            },
+            "issue_codes": [
+              "ANNUAL_OUTSIDE_LOOKBACK"
+            ],
+            "record_digest": "1965a0f24a65a5816777661fc90da18a8793073e3ff73c0694713be2db256898",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-09-000031",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "7f66d7f8d05a57a4b4d57e3bb2ceca471a383b33383eef01cdb909f151650868",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-10-000001",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "2422b24a242e541505600798245a3ddcb5a4e39db4614670dd1b683cc5d56585",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-10-000006",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "f3590dc02be6d165b1dfa9f6311915fb3969eba8bd9a991f31d8f2a32b334e3a",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-10-000009",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "98546225210715d87cb4022a5356810e47ad3f6b094ca2b6416bce08e4074a55",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-10-000011",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "a5844a9c44634983453795ceaaef35f0f5b390287f91f0333ccf1cc88ee5e84b",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-10-000016",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "cb63365eaa7876677ac416ea825742313954c81ff08fde666fa3c9d54a53aeec",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-10-000019",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "0fd13ad86cf268ab4051f4442de4bfee186e44bb654d7d1c5720d9f6169047d6",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-11-000002",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "415e3838be552a81ba1d93c5038dc29356051d37d8e0361bba1c5567ca3bf3f2",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-11-000004",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "e00abf44f6e23070da188f54186a642202e6698cde9f5602436faa904c4132cc",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-11-000009",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "26006f51e69767ca9c86d5c66e4c8555ef03b1b17ed6a5637bfa45fd6d397073",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-11-000010",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "eaeca394588f1da2b92a81248e4e6e29f1a8e1b5a00d57e0480915043289e550",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-98-000007",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "28bfa89595cb5f10c1eca270fa3ed3aeb0d1acf22220ffb16262bd953a6ceb48",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-99-000011",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "eab9669abf79046e82e9f32d4bc15dadefff298af2cd359e42123cede0777b91",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0000086759-99-000014",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "b70ad89c8cdd1abaa56f0317e9fc86c7b2e7360b1c748d753bfbcba85d9273ca",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001047469-98-031790",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "15e7feaebeb46dae08ef666fbe9a10383e47a95bb33fa12633a19ce1532e09e7",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-11-054222",
+            "filing": {
+              "accepted_at": "2011-09-21T23:18:46Z",
+              "accession_number": "0001144204-11-054222",
+              "filing_date": "2011-09-22",
+              "form": "10-K",
+              "is_inline_xbrl": false,
+              "is_xbrl": false,
+              "primary_document": "v235402_10k.htm",
+              "report_period_end": "2011-06-30"
+            },
+            "issue_codes": [
+              "ANNUAL_OUTSIDE_LOOKBACK"
+            ],
+            "record_digest": "ae06633ce947e3dbff1239ca08618a488a67196b946b1d9dc5ce1ac8ee299db8",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-11-063425",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "e8c80d3f479273041585d1b6ef8a8fc2bfa57d1e189f42d7047b31063992db08",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-12-003480",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "e85bedf5f36962887128941436d52fc49324084ee5c98223add9aaba0a3200a2",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-12-006873",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "5382700575a74520cb8dcd4f75ac0b560f07fbc0215ea4a54ab844a10acaba14",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-12-011068",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "adcb83efc5940df13b99be491c3a0e6d8655b201b3639128895930027fecae53",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-12-015567",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "d809a939f1328085355898ff10d389ed8418ce4d82f53607bb43c71f530f33e0",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-12-027470",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "e0057c9e6954833b1a3a9a1fb986ec7cf6d1beb2769d2a8b02c64dff20a8d159",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-12-032353",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "3f59c1b96f16d67f67711355006338e08c89154132ca3fed8584f614fdb768fb",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-12-041388",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "c9cf06ae3daafaceceb2f440d7790fc18d31cb46f6158e75bbd08c047030fa8e",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-12-048023",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "ddaad8307764f03994056d75d7b51f81b8b918f7e76788a3899ef47e3cf51e21",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-12-052253",
+            "filing": {
+              "accepted_at": "2012-09-20T20:23:38Z",
+              "accession_number": "0001144204-12-052253",
+              "filing_date": "2012-09-20",
+              "form": "10-K",
+              "is_inline_xbrl": false,
+              "is_xbrl": true,
+              "primary_document": "v323300_10k.htm",
+              "report_period_end": "2012-06-30"
+            },
+            "issue_codes": [
+              "ANNUAL_OUTSIDE_LOOKBACK"
+            ],
+            "record_digest": "58c7aafb6c3416e1c4c9111c941531263b65d359bb0ea0c8b8d2e9d959b88300",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-12-060895",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "e97e99ffd6f3000fa6892ec429cafd69f1968af6fbd64646161a372450810bdb",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-12-067297",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "9d6872ffb632a4d9e1b68cb1505facc83ca37c58f28a09f9c7af568b8437f010",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-13-003446",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "218e166c257dc564fc6d4153a052d502d80f051ea4c8d1d50399456de90cbe87",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-13-008068",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "a7bf06299242efb4c3e166a90801d5cf5e6fa9bdff2374fdc9fabb469eb2defc",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-13-010640",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "8dd3753795350a8c4388a0c5aa0b7e51002283f9be66add26fac4ed0bb09a6db",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-13-018822",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "7ea34b65bb706e172cf4022e52ff3b322d39a28dd86434f1cbdaad5751aa7cb6",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-13-027755",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "f10d0cebe766095fb9c4f598aba7a4e59677acb4a8e16e82887564acca0d263b",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-13-048934",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "8db84368e6192678790c173d44ee4187381887fd0c80843b51dd2655e51ff65b",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-13-051349",
+            "filing": {
+              "accepted_at": "2013-09-18T15:32:59Z",
+              "accession_number": "0001144204-13-051349",
+              "filing_date": "2013-09-18",
+              "form": "10-K",
+              "is_inline_xbrl": false,
+              "is_xbrl": true,
+              "primary_document": "v354274_10k.htm",
+              "report_period_end": "2013-06-30"
+            },
+            "issue_codes": [
+              "ANNUAL_OUTSIDE_LOOKBACK"
+            ],
+            "record_digest": "3eb1acf1aceb2ab28fbdb5ea00a8ad3bdc52c274c0d47ce5b30692a64ff2fe2e",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-13-058391",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "962e6e38c275c2bb9b0161fca8d5e1edee778a5b000eb36a6dfce3b86eb2c438",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-13-059922",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "3cdb13c1fb9cc4843bf8b125353084ff4e1122ebb3119bf7f964fb8412a0deb1",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-13-068592",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "c1b120007f2eeaeb3b8ffa99e53dab6f0e932af0f21eb1ec15d01615c9953b1d",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-14-002385",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "cf2c71678adc93d1a63fe244107161f8808ad7edafa66e90a2e768c5257ab3d4",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-14-004168",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "ba7b06f5fa47e480a6cece6bf3773d828ce2647fb0ed4a656f28c4cf5aa2a0ac",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-14-009739",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "c0699ca2e7e8f4f29ab0dc259a0feefd234326816635dc518d0932025fd15d16",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-14-011024",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "1bb8e8af8cd63b569f1d95d1aa8931f93b96d586cfb1cee74669a641d4e75a7d",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-14-011542",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "b1c81b4bc5596fbb0ac0b668e29b526bf13d364660df5b7c1eb09553a885f19e",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-14-030496",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "045eac79128ca358d0c181ada143f43beae9bd17e5582668428c9dd0926151b1",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-14-031737",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "37841914e8bd1998db349742cbb528df94b2c64209499eb4aa874c7cdc67bf01",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-14-058308",
+            "filing": {
+              "accepted_at": "2014-09-29T19:07:00Z",
+              "accession_number": "0001144204-14-058308",
+              "filing_date": "2014-09-29",
+              "form": "10-K",
+              "is_inline_xbrl": false,
+              "is_xbrl": true,
+              "primary_document": "v389184_10k.htm",
+              "report_period_end": "2014-06-30"
+            },
+            "issue_codes": [
+              "ANNUAL_OUTSIDE_LOOKBACK"
+            ],
+            "record_digest": "dbe71d98a9797ed2e2cd08dd6e55d0f94ef24eb89f82e18302359ff4329c7d53",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-14-068725",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "734112f932cad7363916367eb2b79a7ae8d7686ddee21d1f231f5163039294a0",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-14-070759",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "c87be26bd383942940508361d872e4f2054f126500d5bacfab7c0ff050439090",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-14-073643",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "866846ffdced350baa4ba693361e78e859a949c1b5b39a03c982735a5784b304",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-15-003148",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "c206293e21eafb179248fad3086f9980c0418915d185cef4cf958b5b3e13cd5c",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-15-007924",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "d5c57ce18a14913f1ddb3e2763250d9a071e2dbdcea5eb343de2c1c4b88ba47e",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-15-011528",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "e0d3b3cdb0cc3180936f58330925efe3e85b6e88f0a371cd37c301ba733e8f55",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-15-029221",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "71b2e91fe22b9f4aa8a8df205c7b08dc29856896b6f39e1922bbaaebfd364355",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-15-039381",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "1236f85ec13fd4ea488eefeaba2beea2dd5234182a5fc2a0784dfb26e3d88426",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-15-053834",
+            "filing": {
+              "accepted_at": "2015-09-04T20:05:39Z",
+              "accession_number": "0001144204-15-053834",
+              "filing_date": "2015-09-04",
+              "form": "10-K",
+              "is_inline_xbrl": false,
+              "is_xbrl": true,
+              "primary_document": "v419656_10k.htm",
+              "report_period_end": "2015-06-30"
+            },
+            "issue_codes": [
+              "ANNUAL_OUTSIDE_LOOKBACK"
+            ],
+            "record_digest": "e36b9f5080ac770508ffa253ee4dd8fa28038fa1e415650d071e02c7921833bc",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-15-061556",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "88f155f52493a1c3b97a11e67c7ce7b23940259a1081e33786365d420075435c",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-16-076119",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "8dfd81a9a667cd79083d1d1ac1669563e90f5f81841bb7be203a7137935e2e79",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-16-079276",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "96c7f7b1ce0b33100b4aa33a58f4b73f4d424bccd0d4121f419ace0187df145c",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-16-083682",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "a8bfb348b9e52f75c7966c44e9fcde8f6c6164258c81464f66def1223d0bde8e",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-16-101766",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "efef2e31545041d76851454b88b978399249dd5325683f61e52d13b8253b6c5f",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-16-125803",
+            "filing": {
+              "accepted_at": "2016-09-28T21:11:13Z",
+              "accession_number": "0001144204-16-125803",
+              "filing_date": "2016-09-28",
+              "form": "10-K",
+              "is_inline_xbrl": false,
+              "is_xbrl": true,
+              "primary_document": "v449078_10k.htm",
+              "report_period_end": "2016-06-30"
+            },
+            "issue_codes": [
+              "ANNUAL_OUTSIDE_LOOKBACK"
+            ],
+            "record_digest": "bb7983bd534a92a71b46793480b954f77b3489e421affeb5c38e173630fcbccc",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-16-131744",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "f0f4eef3be1dab5cddf914d0d29fb9ea30ee3f3efc0b6d32845707eeff06d447",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-17-003141",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "5dcba635d70baac3d0b8490bfa587c9808c953faad76d18d0bf0c64838d4da83",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-17-004785",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "6240a2074e1a5437c7f0f9b6c5bf2f37ae2d413d661c5d3f77767ab657556fbb",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-17-008805",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "a2d97411590dba2bb8a0308cc2ad03c782de7650139399b2522342a1c7e24d94",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-17-013326",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "2130c165d0299ddde1c05b36f2434c554e53ea52342f965a8ea7816d6968a326",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-17-027615",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "1c9545f90d91ef72cf7dab13285ebdf9ecb8d153cb0499b6357a57b8711c3d16",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-17-050685",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "a1548d8e76ecaaaacbde011496f3bfb28f53359d19f40c536e628c70ebd48bae",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-17-052401",
+            "filing": {
+              "accepted_at": "2017-10-13T18:39:09Z",
+              "accession_number": "0001144204-17-052401",
+              "filing_date": "2017-10-13",
+              "form": "10-K",
+              "is_inline_xbrl": false,
+              "is_xbrl": true,
+              "primary_document": "v475682_10k.htm",
+              "report_period_end": "2017-06-30"
+            },
+            "issue_codes": [],
+            "record_digest": "0db1570ee932272b68fd03d338dacef40d253124028e627d64cb4124a39505ab",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-17-053467",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "da2f95a5bcbde696e22330600a45a618294b4bed0659d21a1e37652b427b8a76",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-17-057827",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "18fd280d0a4a665083307273818066e20aec67620433e55a23771cfca4070435",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-17-060238",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "7f3e0fac6c33b091d3c1c070cea7a14e83925a3af817b07b951bc63ad22afa10",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-18-003982",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "c8fe57e6afb87cb82878ed4442829691f76a168a8183fce5f016eb5be286952f",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-18-005517",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "9098b2129af264dd78289cc07b7ae7123202ea07674978566babb614733b1891",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-18-012652",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "45f001f36879fa71ee3f3f058b98ba18bb236cee8838cefc6054056b3400aa65",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-18-023227",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "bd04490cdb8a38467fd22a5fa840e5f930e12c30c6aeff26ea9f02f7340346cb",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-18-047600",
+            "filing": {
+              "accepted_at": "2018-08-31T20:39:27Z",
+              "accession_number": "0001144204-18-047600",
+              "filing_date": "2018-08-31",
+              "form": "10-K",
+              "is_inline_xbrl": false,
+              "is_xbrl": true,
+              "primary_document": "tv501816_10k.htm",
+              "report_period_end": "2018-06-30"
+            },
+            "issue_codes": [],
+            "record_digest": "ab6f8a4c8aad7ead95124a238ca50ae83ffd7cb73ce7888e43cf7ca040ac6575",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-18-057081",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "7ef1948ada2d79b23f312d85f4e4554a6affc1efddc25e9bcab4b49da07162fa",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-19-001641",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "acb002d4e5f8a738abf245f0038a736f286b2d18b9cc1758e30887eba10b6b11",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-19-004417",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "1b5195aa00bb0f71b7d491fefd8dfbf4594d580cf602e2f7021d61e66e44ed3e",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-19-012186",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "ced5d9185b1d222d870d4867a709d830538cfc5c7b8e72c23384a3013791e603",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-19-023689",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "2114d153162e635cb8fab4078fcfba6acfefba49047ce918919d7b7c471c5431",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001144204-19-043034",
+            "filing": {
+              "accepted_at": "2019-08-30T20:36:11Z",
+              "accession_number": "0001144204-19-043034",
+              "filing_date": "2019-08-30",
+              "form": "10-K",
+              "is_inline_xbrl": false,
+              "is_xbrl": true,
+              "primary_document": "tv527979_10k.htm",
+              "report_period_end": "2019-06-30"
+            },
+            "issue_codes": [],
+            "record_digest": "033f5b08a47d6772988928be59c7edaee3c226bf869d7b7975009c7d4a535a47",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001157523-10-000147",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "d35e368ea0ecfad2a7b0e08fc26be4adfd1d84c922562c23154b49d04eb95f62",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-04-000010",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "f1649b77fcb3400c51f819b1e9ede763cacaff073ccf1e8d12054ac07da5bfcd",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-04-000013",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "3134f37523c5663356702155ce540fd004a39448593200530c4ceb5dd8fb6276",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-05-000008",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "e8c216f2cf244a946ddb72a5619d51e36c22058c2ef1cb87f90b558568bd22e3",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-05-000009",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "40fe9d6fed7d58dc4fd3ada3e86990e2937fcbfde6d2fd2a6a4dd36bbe501025",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-06-000002",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "1fb511f43665af37a32bbe16e5e926c85b46732b9c2e2d383b64adb8936d5834",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-06-000008",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "b8885747c9aefa7a42ddeaba9b293bd87ebbf53802ba2cc45c3b8870a4e45647",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-06-000011",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "052b97f44841f40e7689354a7b7ce3784110fce32585db0352c1e676370b523a",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-06-000013",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "3de0935d2a45bb79569a4fa918e5a8626d31a7b9e0a3142487bf2b3a7f6469ea",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-06-000014",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "b5aee16b81a00e322846a512893e814eeb5d03c2f13b7427a24cb8298185a7db",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-06-000016",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "7bfc5190689efea08ea2fa08af5d8f2d5ec01cbdc7ad5dede50ebcebf0ba1e1b",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-06-000019",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "16e7940ec711507e00dc054bad14bc3582cfebeb109a97e43f1062c40a75553f",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-06-000022",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "16dc6ee9e9341490aecc14059ec018079d1fb1684f5ea48529bf9e1c9908882f",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-06-000025",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "3cc8740b3365b0168fed787c0c513afe666a629d093ad0e055a7f8ea9d363e74",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-06-000026",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "73246bff882bb6093f6ed1e91cf8348ae578cf0623e23bbe8185212fb3d8c112",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-07-000002",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "a672e658d2834e5b028b4874b168abf5dbd52e20336b707ae1815c2257f7e47f",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-08-000002",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "0c4f534050a4f47fab45ae8613436fa4cd75026ebe998230eff633d46a5572b2",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-08-000003",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "827fbf349b43c805170957ea43824b38b8469f25c2ddfecbac08746adc7c7627",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-08-000004",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "46f3dc0deb5d7070e7120c0791af34952b7c9aec8e26d264d5186e749ede3634",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-09-000004",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "01e4a7e803b815743c283bc8e2fa0cae90a1cc31c0175adc66f11e5a7344aea1",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-09-000007",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "c60e48c1b8aba998d12d74cd8c7f4decdb37ebd0c58d69cd3907338b4d82fe8a",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-09-000015",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "a81fd0e0ef1cd978d917f7166f6a5b1bd61e244799255f3a0e3306e5897b70fb",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-09-000023",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "d5eb3d4851afe13ae9f382b9433f3e68533e9f13defa862dbff1ab373be400e5",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-10-000018",
+            "filing": {
+              "accepted_at": "2010-09-25T00:31:52Z",
+              "accession_number": "0001214305-10-000018",
+              "filing_date": "2010-09-27",
+              "form": "10-K",
+              "is_inline_xbrl": false,
+              "is_xbrl": false,
+              "primary_document": "ps10k63010.txt",
+              "report_period_end": "2010-06-30"
+            },
+            "issue_codes": [
+              "ANNUAL_OUTSIDE_LOOKBACK"
+            ],
+            "record_digest": "7692d092c7f1cebd0270f4e2381286ded348e750e10e09262f6b55a2e5c82a84",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-11-000027",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "3404337e447383b74bbc65c9eabacf2d0300ee9260df63a1be3955af3fc7618e",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-11-000029",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "be5b49ed868741b479fbf9f62bd69d2e8a813f2b8f39ec732663632d3a6b2c54",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-12-000003",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "44c148afb86b388937bccbeea0ae07e8786611e986a4e453150c682381c57370",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-12-000004",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "29891a7a106339d805d910b49241f8dc9646060e6d964f6c66d2b8946ac9a285",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001214305-13-000004",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "d7da72987f6506069ad289e70b71f1039be11bbe62f478ed9c96f815033b1844",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001250036-04-000001",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "5f33422d20ed2c1127d65e437d58fecf7bf44078bcc7f2aa85b906bdd623101f",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-19-015231",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "a49b55e56d3c2f7282cddbf9a3583abf163dac035e1c1aae75fbe13db840f1e9",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-19-015915",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "98cf37b2fb0fed405976b0d6c53799514b2d2e9b7068c473c784150a29755522",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-19-019890",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "fa4a722459e238c31bd701afa59cea764a701c88fd550479791c0c87f842c8cb",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-20-000768",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "379b6f893b2937d13ff20ad199b82819d0469089816d88c7a038581f0ef67c19",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-20-001056",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "2f7c56b8e2248e75b8815d5dcc2cb0848e66cf0bc74c379e88d2d522647b794c",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-20-002750",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "fbdbff2e2e72086b205895282c4c32f4ca2b9fdce91e6523f7b72fb01ed89d75",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-20-003235",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "af1c4222d5c3e768df775e17fd8336324edb6ef6ae036c29c9d0c9213b69c3f0",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-20-009094",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "2a3a81a5473945d21f558048d7aead75997d490ddee4b57614bb5c5d49db4510",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-20-011381",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "4a580dd4ed513547bdd924dbd3acc11d161db920933a032fbb0d5d44daa19cbc",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-20-017492",
+            "filing": {
+              "accepted_at": "2020-09-09T20:54:27Z",
+              "accession_number": "0001493152-20-017492",
+              "filing_date": "2020-09-09",
+              "form": "10-K",
+              "is_inline_xbrl": false,
+              "is_xbrl": true,
+              "primary_document": "form10-k.htm",
+              "report_period_end": "2020-06-30"
+            },
+            "issue_codes": [],
+            "record_digest": "ecbfdc524c08cb34687586b0af92cc36ae93eb25bcab5f872c5ede3149da342a",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-20-020383",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "d50a21ddb559e9b01d1b21176e5e63bb5db5fc307a3bfa94e2832c5f35b2954a",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-21-002091",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "190e821e73a2fd04d17fcb15edc5f961ad75f2fd48f0bd515dd2d52b7ed91eb7",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-21-005771",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "a8756564b796e0829fe8e994cc9afa654f50d23a793d1913d3db273ff8e3084f",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-21-008635",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "3021c83115bac3f2beab5f9772e09a79ae7317993f569ef722111475b3f174a3",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-21-011462",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "a154cc10e75182ba89890da7f7dd0ba4653ebd6b33614538651799eb30bd97ba",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-21-012520",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "e5d707641d2eecc2f36be7628ae99b309d058fd0e9485fe77c8a393f84200fd0",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-21-012838",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "de6f866b28efee771a81a3d37adf8740182a85a2fc8181377b3055eee08e479e",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-21-013851",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "077692d9db4b9b8b3efa01836ab863eb7ce758ad060adad6507af38658be2c55",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-21-022980",
+            "filing": {
+              "accepted_at": "2021-09-17T18:03:55Z",
+              "accession_number": "0001493152-21-022980",
+              "filing_date": "2021-09-17",
+              "form": "10-K",
+              "is_inline_xbrl": false,
+              "is_xbrl": true,
+              "primary_document": "form10-k.htm",
+              "report_period_end": "2021-06-30"
+            },
+            "issue_codes": [],
+            "record_digest": "6add57d86603728c364540f6248697e4d9e5eb13caa4de55742dd4fa7fa97dfb",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-21-028257",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "505b174fa6209ccd8c1355f6a0d4183c2521fd12712ac25bfae4cf5b05adf77d",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-22-002964",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "6e048b0c0084f886aa9a6917219180ed569b4fe574acbcb7d1e44b924ad306ad",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-22-004578",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "1af6d9943d69794e9c49f104dab57b12fdb531a22077cb2e42976be9ebebeae5",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-22-009741",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "09646d1ed962f102ea02f09331c9651663419f4dee272958083f34d354325a92",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-22-011651",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "33aa0a0195849e2a2ced77be2a5964e396706eb6ee8119b399cd92e090d96542",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-22-015297",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "e1e3ed4dad3803a6ef5f9da91cd6300c793fb3367d5b7242c050d5aa10e6ee6a",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-22-025109",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "90d0629f068cb466447792b5b1b21c1b6b92a3ee597188e6240b09e161af8aaf",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-22-027008",
+            "filing": {
+              "accepted_at": "2022-09-28T19:26:23Z",
+              "accession_number": "0001493152-22-027008",
+              "filing_date": "2022-09-28",
+              "form": "10-K",
+              "is_inline_xbrl": true,
+              "is_xbrl": true,
+              "primary_document": "form10-k.htm",
+              "report_period_end": "2022-06-30"
+            },
+            "issue_codes": [],
+            "record_digest": "d0780e19e9897563236464183a9844fce7e5cfc042418b9d26ca09631134b310",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-22-031561",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "a0bd34479e48d8a9c693f91d254cb504d4019595d5859a94901ee443f89bd777",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-23-001187",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "da54774be7b42dc5eabe77c43d50712b2798bb95b814043bf0c9054f6b054ce4",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-23-004028",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "44c8d3dc7c0aa0b3164bb73f8ed628e3200f27076ba2ef95979d6f86e21aafc3",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-23-013590",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "61e8a45ef7bd2130994c8e6b4d687fc134044355fee1ee89db73a7cf3793787f",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-23-017242",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "40b6ea63359bd84678e8818a6a2925245ae9393c1fad130f0c775d1392551aa5",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-23-020302",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "7ab2691ad05eb7898c1225da4795c1633d688eaa397480689472cc61ebac36bb",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-23-034521",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "4eac26b1f5a9532b08d96786aab681766461a6d547ba3aa0a776f580c03f9589",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-23-037255",
+            "filing": {
+              "accepted_at": "2023-10-13T23:06:10Z",
+              "accession_number": "0001493152-23-037255",
+              "filing_date": "2023-10-16",
+              "form": "10-K",
+              "is_inline_xbrl": false,
+              "is_xbrl": false,
+              "primary_document": "form10-k.htm",
+              "report_period_end": "2023-06-30"
+            },
+            "issue_codes": [],
+            "record_digest": "8cdc8aec53ae16e8fe3de42ddfe64711a2f60dfb0bc37d30c49eda2053a1bf83",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-23-037386",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "a82893b6a72e243c98b5d30b706c4c7ff824077a55b8c599b1091483e90d31c8",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-23-041164",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "d03601fd3ac26716744fe4c48e9ffae82d6328784925c41edbe14b515b1ae6db",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-24-001948",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "f2af5af67b672d7357bc6d59f91036f55320f52df4609980977cfec04f08c948",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-24-006479",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "8259cb1f60022fb2ad713c66a051672395ad2b1a7cb4fdd39bf5342a6b56759a",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-24-014913",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "3b9367ec943bfc80986475fab49eedeac04624731cdd65d4c4cf8a1b0d11804b",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-24-017462",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "eee4a4a1fc3414363ea333de0a09703b8ba44afe75cdd0a43c413be27e75dbb8",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-24-019165",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "56d5f87abd3f07a2bc1793a88fa2b4476812de4b2a4947065fe8e1ddcdfcceb7",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-24-021292",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "81a0e8317b8440f65a4e144fb916fbb7c65936d7298f6b480193de6181646e75",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-24-038779",
+            "filing": {
+              "accepted_at": "2024-09-30T20:00:52Z",
+              "accession_number": "0001493152-24-038779",
+              "filing_date": "2024-09-30",
+              "form": "10-K",
+              "is_inline_xbrl": true,
+              "is_xbrl": true,
+              "primary_document": "form10-k.htm",
+              "report_period_end": "2024-06-30"
+            },
+            "issue_codes": [],
+            "record_digest": "1ebdd6f50d35a12535b7a879e783b1c1c62858288d0b8e9d6074ceadf3afb943",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-24-045042",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "d68cf856b57d116bee24d2fc56e47974141cba869f86a3bdd83f2df299d489ec",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-25-001536",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "efc9432b5904035defb66e29f20bfa5160f8e3e6337e03efba0553952f95e06f",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-25-006761",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "7362a928e9c8fc2f0ada7c75ece17eb648ac23933b0640faeb495895f8c49f15",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-25-016133",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "edc6c967905b0a2af3fb2c154504641ea3ac03f512119c26b5d35fbfbf10246b",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-25-016135",
+            "filing": {
+              "accepted_at": "2025-09-30T01:58:04Z",
+              "accession_number": "0001493152-25-016135",
+              "filing_date": "2025-09-30",
+              "form": "10-K",
+              "is_inline_xbrl": true,
+              "is_xbrl": true,
+              "primary_document": "form10-k.htm",
+              "report_period_end": "2025-06-30"
+            },
+            "issue_codes": [],
+            "record_digest": "667390302b4823b163db17acb23da4fb4720a5a765b81a461676c845ea598d92",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-25-017649",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "ab23481599327fd91cdac5fac78911b5d416a6fc9819a367c27c8845e71522d2",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-25-021853",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "71513fa8d88d37453fc624e84aacdb68a47a71f96831f3194162e4496c80dab5",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-25-023927",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "cd9fb37318c2bd2562750871e476d539220eabb80b04d7330992e52a0197e722",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-26-001107",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "59602952064acd8324a7e8ee8928fa55864a53e1720991f8f2fce7fa9d918cc1",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-26-006415",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "e5a34f27e74937d62fd94b6c611141a0cb187d31738b32737d865551cad0bc9e",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-26-007107",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "b0e4b337f799373a74e61eaaef50bdd0ae0798053b9f787e142a92a482b9a860",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-26-012206",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "bf6d095b32d76aa9d95708e656c0dae0cefa8b60520f13e0d7bd642c802e8682",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-26-013112",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "9383c46bcc93f4ec6ea32dda50e58202d2d2f24ce75c5f738202ebb4e853242e",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-26-015685",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "cdeb8ac5b393b01e10fa661fc2c0d92d6115061a1e8ddfd0632ceb92ee093deb",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-26-022171",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "992c11e20539066d36e3e93457b3dd9f24ac618fa8e7d4e1d05ad8dc38e23bd3",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-26-022217",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "118f5f7c7d301aa08fb3e067685fd2d02ebc173ed32c57d51bc261e0a68e715d",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-26-025218",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "04d0d9b3a828b7357240d96ca2e421d287477372ad6a5d4c9ab1e1ef7bb485b7",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-26-044485",
+            "filing": {
+              "accepted_at": "2026-09-28T16:43:00Z",
+              "accession_number": "0001493152-26-044485",
+              "filing_date": "2026-09-28",
+              "form": "10-K",
+              "is_inline_xbrl": true,
+              "is_xbrl": true,
+              "primary_document": "form10-k.htm",
+              "report_period_end": "2026-06-30"
+            },
+            "issue_codes": [],
+            "record_digest": "2f54302cde23c05361535e15a9d0ee4ceda7bbf6deda25b3bd8a2c772b99c00c",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-26-044837",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "04c67a04433b7e4e2177e525f0facc74771e8d74f58ab690807ae6171943eb86",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-26-052131",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "b06ef083430519501d0fadff178dd241b5962aac7a9b6109a67dce7b7ccbb3fc",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-26-052909",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "d2cbeefc9aa1a9c3c94b4e2f2ec3900a40912fe5cffe41e16653e01578ae8c79",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-26-054799",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "001d24be0c6a1027cb2d17f1866cd4a57fd55fbed5516a11bdd1dd5280adcdca",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001493152-26-056988",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "cf1be2b5cc59412cf2e1b7f18873017c226a1d1331e06cee4bf8daefe0e881db",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001638599-16-000661",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "91cf611135978eec1f4e9aeebade127be9143bcf7e7d6bf2b8969927437335d2",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001638599-16-000775",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "f058f1a8677382206033d6dcfb66e0d0336ba1879c77ad6db7b7c52de26e1fc9",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001638599-17-000306",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "c7a651480612794e1a9a65751196180b653f082a9a3d1459d752fa1a8a608912",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001638599-20-000188",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "835122233de43e433ca40b2366f4739c695d591df31b38a5092b4d4e74225685",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001638599-20-000641",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "74e92d1614687519850b1f26e85160804db01ea3d227be147facfc6133aea3fb",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001638599-21-000344",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "77647324bbd550f39f43440249734cef11057fe4625129ab3bb2a45a0298490c",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001638599-21-000345",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "acd184230831ff52cbabc13388c252022df61eb60189805100d583c991c3adea",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001638599-21-000468",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "58c6a5307779bc9781e6c52ac32cc7f56e6de1f4ba299973cee1f56d0cefe6f2",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001641172-25-001352",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "9d7fe5818465bd438ea554436cb90f1e783ab382d95a3104c7c5c3ce20a4314c",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001641172-25-003186",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "15f08c57dfb4b96fcda6507ae2ed14c48688091ffa2cb255680eb75ec09b37e5",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001641172-25-010733",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "b84d785b2460ae19e69c04305a0c4ba18da0a5406f73ebcf95bf2a50c9ed47de",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001641172-25-011947",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "4ebc37cb73c8787c191d91d2ef9fa51e7b7299a3cc8cf615dd7ec27f99324512",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "0001648210-17-000035",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "a55595c91757e0413ed1a8c17acb43560cde0e02d57327a53f06f0fc32cf287b",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "9999999997-03-005431",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "746949bdb36bdab40a85045624a16c546aad10ff9a9caaba2334a82c185cdbe5",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "9999999997-04-003678",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "ef1d378868588ab131b0ccb01479b72122c60ce19fafe392a39998d0b65644b0",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "9999999997-05-004121",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "e9e1774b80f26075548c3910786ab4c2782025286e8cdc34e93e3989f4246705",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "9999999997-06-005020",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "ad65c180d03708396eb90720429b20b94501ef56600650509d180ec409bb94bd",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "9999999997-07-004794",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "90f925d63db1033294337f421b8200c119fbbc4b9b2973730db42e94f4ef4b96",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "9999999997-08-004689",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "f33fd638a47acf4c8c16e7dc9f315aa2755e1e87589ab3971645b5b236e8c228",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "9999999997-09-002725",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "e93d2fd45c9bdd8a4a59f13aa643ed9f645cccbd30dfa762088797f4123e06b0",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "9999999997-10-002330",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "f8e9980ea109b2979564ec0da5717e289959c98908cd634cedcfa49f63445d01",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "9999999997-11-000773",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "47ffef93ce5b02b14058f289c586d496bffc9ec64d34f3d2b04801aa099f3e07",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "9999999997-12-001895",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "48ae6dce0eec9bf902abada2c7fd18a5dff0d9e7820cf5a535bb3490d0352a9c",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "9999999997-13-000802",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "cc9789d6277e103f8e01990aa32a0d005254a022dfee6506c60513d36909bdd4",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          },
+          {
+            "accession_number": "9999999997-14-001328",
+            "filing": null,
+            "issue_codes": [
+              "ANNUAL_FORM_EXCLUDED"
+            ],
+            "record_digest": "30f10b40d0a9ba34072f64421823859f6e003e256973c410eb8fa0f398086223",
+            "source_digests": [
+              "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9"
+            ]
+          }
+        ],
+        "issue_codes": [
+          "ANNUAL_XBRL_UNAVAILABLE"
+        ],
+        "selected": []
+      },
+      "sources": [
+        {
+          "filename": "CIK0000079661.json",
+          "issue_codes": [],
+          "receipt": {
+            "captured_at": "2026-12-17T11:12:33.665054Z",
+            "content_hash": "736e99e6cfb0a87bdadf663f48aa0e073c6df8f0851861bcb40c33d92a0ddde9",
+            "declared_size": null,
+            "http_status": 200,
+            "media_type": "application/json",
+            "received_size": 54352,
+            "response_headers": [
+              [
+                "content-type",
+                "application/json"
+              ],
+              [
+                "date",
+                "Thu, 17 Dec 2026 11:12:33 GMT"
+              ]
+            ],
+            "schema_version": "sec-response-receipt.v1",
+            "scope": {
+              "cik": "0000079661",
+              "protocol": "sec-original-annual-discovery-v1",
+              "valuation_timestamp": "2026-12-17T00:00:00Z"
+            },
+            "uri": "https://data.sec.gov/submissions/CIK0000079661.json"
+          },
+          "retryable": false
+        }
+      ]
+    }
+  },
+  {
+    "artifact_id": "original-preparation:1e14206b8bc9620c2844d4371fe48c30f1ab4c5a10095f5a2e48adb6d6e02cf3",
+    "record": {
+      "artifact_id": "original-preparation:1e14206b8bc9620c2844d4371fe48c30f1ab4c5a10095f5a2e48adb6d6e02cf3",
+      "content_hash": "ba04aff4a5a31932d12e19b74a512741c36b3c9f66f9acfd4215d5cabea39c9e",
+      "dependency_hashes": [
+        "1e14206b8bc9620c2844d4371fe48c30f1ab4c5a10095f5a2e48adb6d6e02cf3",
+        "7b9060261cbed496304631f77e910a29fb4b0ede206530ebf3feb239cc28da32"
+      ],
+      "media_type": "application/json",
+      "status": "valid",
+      "retention": "evidence"
+    },
+    "content_sha256": "ba04aff4a5a31932d12e19b74a512741c36b3c9f66f9acfd4215d5cabea39c9e",
+    "value": {
+      "filings": [],
+      "issue_codes": [
+        "ANNUAL_XBRL_UNAVAILABLE"
+      ],
+      "request": {
+        "annual": {
+          "artifact_id": "annual-discovery:4ae13a89b23d9999d7709c0efa2561c8720a8549b774789a87aa5035dc84c67b",
+          "content_hash": "7b9060261cbed496304631f77e910a29fb4b0ede206530ebf3feb239cc28da32",
+          "media_type": "application/json",
+          "role": "sec-original-annual-discovery-v1"
+        },
+        "history_identity_policy": "original-history-name-format-v1",
+        "protocol": "sec-original-preparation-v1",
+        "runtime": {
+          "arelle_version": "2.47.4",
+          "declared_source_revision": "456c3442e5adccaf2f38c81363594b7c52754ad7",
+          "pydantic_version": "2.14.2",
+          "python_version": "3.12.16",
+          "source_max_response_bytes": 24000000,
+          "source_max_submission_bytes": 64000000,
+          "supported_filing_forms": [
+            "10-K"
+          ],
+          "supported_filing_years": [
+            2022,
+            2023,
+            2024,
+            2025,
+            2026
+          ],
+          "taxonomy_cache_sha256": "ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82",
+          "taxonomy_manifest_id": "issue612-sec-ad77a4354c95",
+          "taxonomy_version": "us-gaap-2020-2026",
+          "validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+          "validation_profile_id": "sec-efm-us-dqc-v31.0.3"
+        },
+        "security_selection_policy": "original-dei-paired-common-stock-v6",
+        "share_class": "Common Stock",
+        "ticker": "PRSI"
+      },
+      "retryable": false
+    }
+  },
+  {
+    "artifact_id": "original-source-plan:07a4f395c16c5288623bc0f005efec651ca274cc644c8db77191b0341519d89a",
+    "record": {
+      "artifact_id": "original-source-plan:07a4f395c16c5288623bc0f005efec651ca274cc644c8db77191b0341519d89a",
+      "content_hash": "c27af1366dde62a19158acdd5136e782f6d6aa56c3d7efeff12fc88335ced4c6",
+      "dependency_hashes": [
+        "07a4f395c16c5288623bc0f005efec651ca274cc644c8db77191b0341519d89a",
+        "128767ee8d275d15aaa022bd1f2569a25f9b64b1b1fe7db339758ed6f0f87df0",
+        "ba04aff4a5a31932d12e19b74a512741c36b3c9f66f9acfd4215d5cabea39c9e"
+      ],
+      "media_type": "application/json",
+      "status": "valid",
+      "retention": "evidence"
+    },
+    "content_sha256": "c27af1366dde62a19158acdd5136e782f6d6aa56c3d7efeff12fc88335ced4c6",
+    "value": {
+      "issue_codes": [
+        "ANNUAL_XBRL_UNAVAILABLE",
+        "ORIGINAL_SOURCE_PLAN_FILINGS_MISSING"
+      ],
+      "plan": null,
+      "protocol": "original-source-plan-v1",
+      "request": {
+        "configuration": {
+          "coverage_profile": "issue500-fcff-source-v1",
+          "equity_dilution_policy": {
+            "max_quote_age_seconds": 86400,
+            "policy_version": "sbc-dilution-v1",
+            "protocol": "treasury-stock-v1"
+          },
+          "evaluator_id": "issue500-cvr-mapping-machine",
+          "issuer_market_policy_template": {
+            "classification_provider_id": "sec-submissions-classification-v1",
+            "country_policy": {
+              "mapping_digest": "45db7e67d16a3da7d7edc304842157af56df8f82892b2219c3843880fa71be53",
+              "mapping_version": "sec-us-state-to-country-v1",
+              "provider_id": "sec-state-country",
+              "source_scheme": "sec-state-country-v1",
+              "target_taxonomy": "damodaran-country-labels-v1"
+            },
+            "gdp_horizon_years": 10,
+            "industry_policy": {
+              "mapping_digest": "82d5db2d68c67771006521a9ae029e011de4b03f0f32104e2aa44482bc30fda4",
+              "mapping_version": "sec-sic-damodaran-us-2025-v1",
+              "provider_id": "sec-sic-damodaran-us-industry",
+              "source_scheme": "sec-sic-v1",
+              "target_taxonomy": "damodaran-us-industry-labels-v1"
+            },
+            "market_policy_version": "issue500-prsi-fcff-market-v1",
+            "maximum_gdp_period_age_days": 500,
+            "reference_policy": {
+              "country_metrics": [
+                "country.equity_risk_premium"
+              ],
+              "industry_capital_policy": "usd-industry-capital-proxy-v1",
+              "industry_metrics": [
+                "industry.debt_weight",
+                "industry.equity_beta",
+                "industry.equity_weight",
+                "industry.pre_tax_cost_of_debt"
+              ],
+              "maximum_age_days": 730,
+              "policy_version": "issuer-reference-plan-v1"
+            },
+            "risk_free_policy": {
+              "currency": "USD",
+              "maximum_age_days": 7,
+              "policy_version": "usd-treasury-10y-latest-daily-7d-v1",
+              "series_id": "us.treasury_par_yield_10y"
+            },
+            "source_plan_template": {
+              "market_sources": [
+                {
+                  "kind": "macro",
+                  "metric_id": "us.nominal_gdp",
+                  "provider_id": "bea-nipa-current",
+                  "sources": [
+                    {
+                      "source_id": "bea-nipa-current",
+                      "source_profile": "bea-current-nipa-gdp-capture-v1",
+                      "terms_reference": "https://www.bea.gov/help/guidelines-for-citing-bea",
+                      "uri_template": "https://apps.bea.gov/national/Release/XLS/Survey/Section1All_xls.xlsx"
+                    }
+                  ],
+                  "terms": [
+                    {
+                      "source_id": "bea-citation-terms",
+                      "source_profile": "bea-citation-terms-v1",
+                      "terms_reference": "https://www.bea.gov/help/guidelines-for-citing-bea",
+                      "uri_template": "https://www.bea.gov/help/guidelines-for-citing-bea"
+                    },
+                    {
+                      "source_id": "us-government-works-terms",
+                      "source_profile": "us-government-works-terms-v1",
+                      "terms_reference": "https://www.govinfo.gov/content/pkg/USCODE-2024-title17/html/USCODE-2024-title17-chap1-sec105.htm",
+                      "uri_template": "https://www.govinfo.gov/content/pkg/USCODE-2024-title17/html/USCODE-2024-title17-chap1-sec105.htm"
+                    }
+                  ]
+                },
+                {
+                  "kind": "macro",
+                  "metric_id": "us.treasury_par_yield_10y",
+                  "provider_id": "us-treasury",
+                  "sources": [
+                    {
+                      "source_id": "treasury-yields",
+                      "source_profile": "treasury-par-yield-xml-10y-v1",
+                      "terms_reference": "https://fiscaldata.treasury.gov/terms-of-use/",
+                      "uri_template": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value={valuation_year}"
+                    }
+                  ],
+                  "terms": [
+                    {
+                      "source_id": "us-government-works-terms",
+                      "source_profile": "us-government-works-terms-v1",
+                      "terms_reference": "https://www.govinfo.gov/content/pkg/USCODE-2024-title17/html/USCODE-2024-title17-chap1-sec105.htm",
+                      "uri_template": "https://www.govinfo.gov/content/pkg/USCODE-2024-title17/html/USCODE-2024-title17-chap1-sec105.htm"
+                    }
+                  ]
+                },
+                {
+                  "kind": "reference",
+                  "metric_id": "country.equity_risk_premium",
+                  "provider_id": "damodaran-public-aggregates",
+                  "sources": [
+                    {
+                      "source_id": "damodaran-reference",
+                      "source_profile": "damodaran-country-erp-tax-xlsx-v2",
+                      "terms_reference": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/",
+                      "uri_template": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/ctryprem.xlsx"
+                    }
+                  ],
+                  "terms": [
+                    {
+                      "source_id": "damodaran-use-terms",
+                      "source_profile": "damodaran-use-terms-v1",
+                      "terms_reference": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html",
+                      "uri_template": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html"
+                    }
+                  ]
+                },
+                {
+                  "kind": "reference",
+                  "metric_id": "industry.debt_weight",
+                  "provider_id": "damodaran-public-aggregates",
+                  "sources": [
+                    {
+                      "source_id": "damodaran-reference",
+                      "source_profile": "damodaran-us-industry-capital-xls-v1",
+                      "terms_reference": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/",
+                      "uri_template": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/wacc.xls"
+                    }
+                  ],
+                  "terms": [
+                    {
+                      "source_id": "damodaran-use-terms",
+                      "source_profile": "damodaran-use-terms-v1",
+                      "terms_reference": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html",
+                      "uri_template": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html"
+                    }
+                  ]
+                },
+                {
+                  "kind": "reference",
+                  "metric_id": "industry.equity_beta",
+                  "provider_id": "damodaran-public-aggregates",
+                  "sources": [
+                    {
+                      "source_id": "damodaran-reference",
+                      "source_profile": "damodaran-us-industry-capital-xls-v1",
+                      "terms_reference": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/",
+                      "uri_template": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/wacc.xls"
+                    }
+                  ],
+                  "terms": [
+                    {
+                      "source_id": "damodaran-use-terms",
+                      "source_profile": "damodaran-use-terms-v1",
+                      "terms_reference": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html",
+                      "uri_template": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html"
+                    }
+                  ]
+                },
+                {
+                  "kind": "reference",
+                  "metric_id": "industry.equity_weight",
+                  "provider_id": "damodaran-public-aggregates",
+                  "sources": [
+                    {
+                      "source_id": "damodaran-reference",
+                      "source_profile": "damodaran-us-industry-capital-xls-v1",
+                      "terms_reference": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/",
+                      "uri_template": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/wacc.xls"
+                    }
+                  ],
+                  "terms": [
+                    {
+                      "source_id": "damodaran-use-terms",
+                      "source_profile": "damodaran-use-terms-v1",
+                      "terms_reference": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html",
+                      "uri_template": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html"
+                    }
+                  ]
+                },
+                {
+                  "kind": "reference",
+                  "metric_id": "industry.pre_tax_cost_of_debt",
+                  "provider_id": "damodaran-public-aggregates",
+                  "sources": [
+                    {
+                      "source_id": "damodaran-reference",
+                      "source_profile": "damodaran-us-industry-capital-xls-v1",
+                      "terms_reference": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/",
+                      "uri_template": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/wacc.xls"
+                    }
+                  ],
+                  "terms": [
+                    {
+                      "source_id": "damodaran-use-terms",
+                      "source_profile": "damodaran-use-terms-v1",
+                      "terms_reference": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html",
+                      "uri_template": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html"
+                    }
+                  ]
+                }
+              ],
+              "source_use_policy_digest": "e6b7b31dfd37f8d7c5b7c3547b4cccf86b24029db609ba05689e344b3fd2b597",
+              "source_use_policy_version": "free-market-source-use-v5"
+            },
+            "terminal_growth_policy_id": "fcff_dcf-us-gaap-public-v3"
+          },
+          "mapping_version": "annual-statements-v1",
+          "model_id": "fcff_dcf",
+          "model_version": "fcff_dcf-v2",
+          "policy_version": "issue500-prsi-source-plan-v1",
+          "protocol": "automatic-source-plan-configuration-v1",
+          "release_profile_id": "issue500-prsi-fcff"
+        },
+        "original_preparation": {
+          "artifact_id": "original-preparation:1e14206b8bc9620c2844d4371fe48c30f1ab4c5a10095f5a2e48adb6d6e02cf3",
+          "content_hash": "ba04aff4a5a31932d12e19b74a512741c36b3c9f66f9acfd4215d5cabea39c9e",
+          "media_type": "application/json",
+          "role": "sec-original-preparation-v1"
+        },
+        "protocol": "original-source-plan-request-v1",
+        "runtime_source_revision": "456c3442e5adccaf2f38c81363594b7c52754ad7"
+      },
+      "retryable": false
+    }
+  }
+]

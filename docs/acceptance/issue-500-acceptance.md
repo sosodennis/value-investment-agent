@@ -2349,3 +2349,101 @@ from the WHLT filing. Resume after the validation owner supports the latest
 required CVR originals without waiving DQC, or freeze another operating
 issuer/model whose latest originals, source-owned capital roles, and
 valuation-date share scope pass the existing criteria.
+
+## V21 bounded discovery and PRSI formal source refusal, 2026-12-17
+
+I ran a fixed eight-query SEC discovery round for `fcff_dcf-v2` and retained all
+responses, request URLs, result counts, and compressed and raw SHA-256 values
+in [`v21-candidate-screen`](issue-500-evidence/v21-candidate-screen/README.md).
+All eight requests returned HTTP 200. Four responses contain only the first
+100 matches. The round is candidate discovery, not a market-wide screen.
+EACO FY2026 accession `0001104659-26-129592` was rejected for this single-
+common-security case because its original reports convertible preferred stock
+and 40,000 potential common shares.
+
+I froze PRSI, CIK `0000079661`, `Common Stock`, `fcff_dcf-v2`, and cutoff
+`2026-12-17T00:00:00Z`. The retained original is FY2026 accession
+`0001493152-26-044485`, SHA-256
+`1920578f00f04feb576c7428c8ca76b768068efdb0248144bf5488aec462a403`. It is an
+operating hotel company. Item 11, Item 12, and Note 1 report dated
+company-wide equity-award, plan, and potentially-dilutive-security status.
+The annual contains Part III and the submissions history contains current
+proxy accession `0001493152-26-015685`. These findings make PRSI a credible
+candidate for the existing source-owned coverage rule; they do not establish
+admission. Its OTC Pink market status also requires the existing model and
+source-use policy to decide eligibility.
+
+Before changing any owner, I retained the five latest annual originals and the
+cutoff-relevant latest proxy, one 10-Q, and four 8-K originals. All 11 source
+requests returned HTTP 200. The source manifest records period, accession,
+accepted time, source URI, response hash, stored hash, and extracted-text hash.
+The direct SEC submission record identifies FY2023 accession
+`0001493152-23-037255` as `is_xbrl=false`. I then fetched the official archive
+index and filing ZIP, each with HTTP 200. The nine ZIP members are the index,
+submission text, primary 10-K HTML, and four exhibits. None is an XBRL instance,
+schema, or linkbase. The index, ZIP, and source bytes are retained and
+hash-checked by `verify-evidence.py`.
+
+The actual isolated Fundamental Service run used project
+`value-investment-agent-issue500-v21-prsi`, Service port `19901`, PostgreSQL
+port `19902`, and source revision `456c34422d7d428be668fb202b39525b0ab7377e`.
+The isolated env file stayed private; its recorded SHA-256 is
+`7c28a230b0db5a7243875635d5c6475db2cd10d510e97e7230f59b02f568913c`. Compose
+configuration validation and startup both exited 0. Both containers were
+healthy. `/readyz` returned HTTP 200 and reported identity resolution as
+configured. The exact Compose files, file hashes, image and container IDs,
+ports, Service command, and artifact identities are in `runtime-prsi.json` and
+`service-issuer-preparation-command.json`.
+
+The official preparation requested five annual originals and exited 0 with a
+classified blocked result. The annual selector returned
+`ANNUAL_XBRL_UNAVAILABLE`. The source-plan compiler returned
+`ANNUAL_XBRL_UNAVAILABLE` and `ORIGINAL_SOURCE_PLAN_FILINGS_MISSING`, with no
+plan. The result is bound to the retained annual-discovery, original-
+preparation, and original-source-plan artifacts in
+`service-source-artifacts.json`. The flow stopped before original validation,
+role preparation, award coverage, market acquisition, release, calculation,
+workspace, and Decimal comparison. It proves this source refusal only. It does
+not establish that PRSI lacks any capital role, and no missing value was
+treated as zero.
+
+Independent read-only review of the staged V21 evidence caught a false
+failed-attempt byte receipt: an exit-2 harness error had been paired with the
+exit-0 Service output. I removed the mismatched stdout, stderr, and exit files.
+The receipt now says those first-attempt bytes are unavailable, and the
+evidence verifier rejects those misleading sibling files. The reviewer then
+checked the corrected receipt, all 68 retained file-manifest entries, and the
+V21 acceptance diff and found no remaining concrete findings. The review record
+is `independent-review.json`.
+
+The first harness attempt supplied the raw source-plan file SHA-256 instead of
+the typed configuration digest. It exited 2 with
+`source-plan configuration digest differs` before preparation. Its temporary
+stdout, stderr, and exit files were overwritten by the corrected attempt before
+retention. `failed-attempt-config-digest.json` preserves the observed command,
+exit, and error text, but marks the original output bytes unavailable. It is
+not evidence of a Service source result.
+
+The standalone evidence verifier command
+`./fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/v21-candidate-screen/verify-evidence.py`
+exited 0 with `verified_refusal_evidence`. Ruff check and format check passed
+for the six V21 Python capture, manifest, and verification scripts. The exact
+Service stdout, stderr, exit code, retained source artifacts, search responses,
+SEC originals, refusal, and runtime receipt are included in this directory.
+
+The first unproved positive-path judgment is now whether a selected issuer's
+five required annual originals pass the existing XBRL validation profile.
+Restart with another frozen operating issuer whose five-year originals and
+necessary roles pass current source admission, or when the source owner
+supports an eligible FY2023 PRSI source without weakening that admission. Then
+evaluate the required PRSI share and award evidence, point-in-time market
+inputs, capital roles, official release/calculation, report UI, and independent
+Decimal oracle. Yahoo remains limited to its declared quote/share source roles.
+The archive and market-data candidates alone do not establish admission.
+
+No valuation-eligible positive, official waterfall, or Decimal oracle against a
+real calculation artifact exists. The existing Tesla partial/refusal control
+remains the only formal report control for this task. The #500 issue and PR
+remain open; PR #671 stays draft with `Refs #500`. Blockers #669, #673, and
+#674 remain separate and unresolved. The PRSI source refusal does not close or
+replace them. This V21 evidence commit requires final-head CI.

@@ -1,0 +1,1917 @@
+false
+Q1
+--06-30
+2027
+0000079661
+0000079661
+2026-07-01
+2026-09-30
+0000079661
+2026-11-16
+0000079661
+2026-09-30
+0000079661
+2026-06-30
+0000079661
+srt:HotelMember
+2026-09-30
+0000079661
+srt:HotelMember
+2026-06-30
+0000079661
+us-gaap:NonrelatedPartyMember
+2026-09-30
+0000079661
+us-gaap:NonrelatedPartyMember
+2026-06-30
+0000079661
+us-gaap:RelatedPartyMember
+2026-09-30
+0000079661
+us-gaap:RelatedPartyMember
+2026-06-30
+0000079661
+2025-07-01
+2025-09-30
+0000079661
+us-gaap:CommonStockMember
+2026-06-30
+0000079661
+us-gaap:RetainedEarningsMember
+2026-06-30
+0000079661
+us-gaap:CommonStockMember
+2025-06-30
+0000079661
+us-gaap:RetainedEarningsMember
+2025-06-30
+0000079661
+2025-06-30
+0000079661
+us-gaap:CommonStockMember
+2026-07-01
+2026-09-30
+0000079661
+us-gaap:RetainedEarningsMember
+2026-07-01
+2026-09-30
+0000079661
+us-gaap:CommonStockMember
+2025-07-01
+2025-09-30
+0000079661
+us-gaap:RetainedEarningsMember
+2025-07-01
+2025-09-30
+0000079661
+us-gaap:CommonStockMember
+2026-09-30
+0000079661
+us-gaap:RetainedEarningsMember
+2026-09-30
+0000079661
+us-gaap:CommonStockMember
+2025-09-30
+0000079661
+us-gaap:RetainedEarningsMember
+2025-09-30
+0000079661
+2025-09-30
+0000079661
+PRSI:InterGroupCorporationMember
+2026-09-30
+0000079661
+PRSI:InterGroupCorporationMember
+2026-07-01
+2026-09-30
+0000079661
+PRSI:HotelRoomsMember
+2026-07-01
+2026-09-30
+0000079661
+PRSI:HotelRoomsMember
+2025-07-01
+2025-09-30
+0000079661
+us-gaap:FoodAndBeverageMember
+2026-07-01
+2026-09-30
+0000079661
+us-gaap:FoodAndBeverageMember
+2025-07-01
+2025-09-30
+0000079661
+us-gaap:ParkingMember
+2026-07-01
+2026-09-30
+0000079661
+us-gaap:ParkingMember
+2025-07-01
+2025-09-30
+0000079661
+PRSI:OtherOperatingDepartmentsMember
+2026-07-01
+2026-09-30
+0000079661
+PRSI:OtherOperatingDepartmentsMember
+2025-07-01
+2025-09-30
+0000079661
+2026-07-01
+0000079661
+2025-07-01
+0000079661
+us-gaap:LandMember
+2026-09-30
+0000079661
+PRSI:FinanceLeaseRightOfUseAssetsMember
+2026-09-30
+0000079661
+us-gaap:FurnitureAndFixturesMember
+2026-09-30
+0000079661
+us-gaap:BuildingImprovementsMember
+2026-09-30
+0000079661
+us-gaap:LandMember
+2026-06-30
+0000079661
+PRSI:FinanceLeaseRightOfUseAssetsMember
+2026-06-30
+0000079661
+us-gaap:FurnitureAndFixturesMember
+2026-06-30
+0000079661
+us-gaap:BuildingImprovementsMember
+2026-06-30
+0000079661
+us-gaap:FurnitureAndFixturesMember
+srt:MinimumMember
+2026-09-30
+0000079661
+us-gaap:FurnitureAndFixturesMember
+srt:MaximumMember
+2026-09-30
+0000079661
+us-gaap:BuildingAndBuildingImprovementsMember
+srt:MinimumMember
+2026-09-30
+0000079661
+us-gaap:BuildingAndBuildingImprovementsMember
+srt:MaximumMember
+2026-09-30
+0000079661
+us-gaap:EquitySecuritiesMember
+2026-09-30
+0000079661
+us-gaap:EquitySecuritiesMember
+2026-07-01
+2026-09-30
+0000079661
+us-gaap:EquitySecuritiesMember
+2026-06-30
+0000079661
+us-gaap:EquitySecuritiesMember
+2025-07-01
+2026-06-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:EquitySecuritiesMember
+2026-09-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:FairValueInputsLevel1Member
+us-gaap:EquitySecuritiesMember
+2026-09-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:FairValueInputsLevel2Member
+us-gaap:EquitySecuritiesMember
+2026-09-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:FairValueInputsLevel3Member
+us-gaap:EquitySecuritiesMember
+2026-09-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:InterestRateCapMember
+2026-09-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:FairValueInputsLevel1Member
+us-gaap:InterestRateCapMember
+2026-09-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:FairValueInputsLevel2Member
+us-gaap:InterestRateCapMember
+2026-09-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:FairValueInputsLevel3Member
+us-gaap:InterestRateCapMember
+2026-09-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+2026-09-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:FairValueInputsLevel1Member
+2026-09-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:FairValueInputsLevel2Member
+2026-09-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:FairValueInputsLevel3Member
+2026-09-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:EquitySecuritiesMember
+2026-06-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:FairValueInputsLevel1Member
+us-gaap:EquitySecuritiesMember
+2026-06-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:FairValueInputsLevel2Member
+us-gaap:EquitySecuritiesMember
+2026-06-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:FairValueInputsLevel3Member
+us-gaap:EquitySecuritiesMember
+2026-06-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:InterestRateCapMember
+2026-06-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:FairValueInputsLevel1Member
+us-gaap:InterestRateCapMember
+2026-06-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:FairValueInputsLevel2Member
+us-gaap:InterestRateCapMember
+2026-06-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:FairValueInputsLevel3Member
+us-gaap:InterestRateCapMember
+2026-06-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+2026-06-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:FairValueInputsLevel1Member
+2026-06-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:FairValueInputsLevel2Member
+2026-06-30
+0000079661
+us-gaap:FairValueMeasurementsRecurringMember
+us-gaap:FairValueInputsLevel3Member
+2026-06-30
+0000079661
+us-gaap:InterestRateCapMember
+us-gaap:FairValueInputsLevel2Member
+2026-09-30
+0000079661
+us-gaap:InterestRateCapMember
+us-gaap:FairValueInputsLevel2Member
+2026-06-30
+0000079661
+PRSI:HotelOperationsMember
+2026-07-01
+2026-09-30
+0000079661
+PRSI:InvestmentTransactionsMember
+2026-07-01
+2026-09-30
+0000079661
+us-gaap:CorporateMember
+2026-07-01
+2026-09-30
+0000079661
+PRSI:HotelOperationsMember
+2026-09-30
+0000079661
+PRSI:InvestmentTransactionsMember
+2026-09-30
+0000079661
+us-gaap:CorporateMember
+2026-09-30
+0000079661
+PRSI:HotelOperationsMember
+2025-07-01
+2025-09-30
+0000079661
+PRSI:InvestmentTransactionsMember
+2025-07-01
+2025-09-30
+0000079661
+us-gaap:CorporateMember
+2025-07-01
+2025-09-30
+0000079661
+PRSI:HotelOperationsMember
+2025-09-30
+0000079661
+PRSI:InvestmentTransactionsMember
+2025-09-30
+0000079661
+us-gaap:CorporateMember
+2025-09-30
+0000079661
+PRSI:RelatedPartyNotePayableInterGroupMember
+us-gaap:RelatedPartyMember
+2026-09-30
+0000079661
+PRSI:RelatedPartyNotePayableInterGroupMember
+us-gaap:RelatedPartyMember
+2026-06-30
+0000079661
+PRSI:OtherNotePayableHiltonMember
+us-gaap:RelatedPartyMember
+2026-09-30
+0000079661
+PRSI:OtherNotePayableHiltonMember
+us-gaap:RelatedPartyMember
+2026-06-30
+0000079661
+PRSI:OtherNotePayableAimbridgeMember
+us-gaap:RelatedPartyMember
+2026-09-30
+0000079661
+PRSI:OtherNotePayableAimbridgeMember
+us-gaap:RelatedPartyMember
+2026-06-30
+0000079661
+us-gaap:UnsecuredDebtMember
+2026-09-30
+0000079661
+us-gaap:UnsecuredDebtMember
+2026-08-01
+2026-08-31
+0000079661
+us-gaap:UnsecuredDebtMember
+2026-06-30
+0000079661
+PRSI:InterestFreeDevelopmentIncentiveNoteMember
+PRSI:HiltonMember
+2026-07-01
+2026-09-30
+0000079661
+PRSI:AimbridgeKeyMoneyMember
+2017-02-01
+2017-02-01
+0000079661
+2017-02-01
+0000079661
+PRSI:AimbridgeKeyMoneyMember
+2026-09-30
+0000079661
+PRSI:AimbridgeKeyMoneyMember
+2026-06-30
+0000079661
+PRSI:RelatedPartyNotesPayableMember
+2026-09-30
+0000079661
+PRSI:MortgageLoanAgreementMember
+2025-03-28
+0000079661
+PRSI:MezzanineLoanAgreementMember
+2025-03-28
+0000079661
+PRSI:MortgageLoanAgreementMember
+2025-03-28
+2025-03-28
+0000079661
+PRSI:MezzanineLoanAgreementMember
+2025-03-28
+2025-03-28
+iso4217:USD
+xbrli:shares
+iso4217:USD
+xbrli:shares
+xbrli:pure
+PRSI:Segments
+UNITED STATES
+SECURITIES AND EXCHANGE COMMISSION
+Washington, D.C. 20549
+FORM
+10-Q
+☒
+QUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934
+For the quarterly period ended
+September 30, 2026
+or
+☐
+TRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934
+For the transition period from _______ to_________
+Commission File Number
+000-04057
+PORTSMOUTH SQUARE, INC.
+(Exact name of registrant as specified in its charter)
+california
+94-1674111
+(State or other jurisdiction of
+Incorporation or organization)
+(I.R.S. Employer
+Identification No.)
+1516 S. Bundy Dr.
+,
+Suite 200
+,
+Los Angeles
+,
+California
+90025
+(Address of principal executive offices) (Zip Code)
+(310)
+889-2500
+(Registrant’s telephone number, including area code)
+_________________________________
+Indicate by check mark whether the registrant (1) has filed all reports required to be filed by Section 13 or 15(d) of the Securities Exchange Act of 1934 during the preceding 12 months (or for such shorter period that the registrant was required to file such reports), and (2) has been subject to such filing requirements for the past 90 days.
+☒
+Yes
+☐ No
+Indicate by check mark whether the registrant has submitted electronically every Interactive Data File required to be submitted pursuant to Rule 405 of Regulation S-T (Section 232.405 of this chapter) during the preceding 12 months (or for such shorter period that the registrant was required to submit such files).
+☒
+Yes
+☐ No
+Indicate by check mark whether the registrant is a large accelerated filer, an accelerated filer, a non-accelerated filer, a smaller reporting company or an emerging growth company.
+Large accelerated filer ☐
+Accelerated filer ☐
+Non-accelerated filer
+☒
+Smaller reporting company
+☒
+Emerging growth company
+☐
+If an emerging growth company, indicate by check mark if the registrant has elected not to use the extended transition period for complying with any new or revised financial accounting standards provided pursuant to Section 13(a) of the Exchange Act. ☐
+Indicate by check mark whether the registrant is a shell company (as defined in Rule 12b-2 of the Act):
+☐ Yes
+☒
+No
+The number of shares outstanding of registrant’s Common Stock, as of November 16, 2026 was
+734,187
+.
+Securities registered pursuant to section 12(b) of the Act:
+Title of each class
+Trading Symbol(s)
+Name of each exchange on which registered
+NONE
+NONE
+NONE
+TABLE OF CONTENTS
+Page
+PART I – FINANCIAL INFORMATION
+Item 1.
+Condensed Consolidated Financial Statements
+Condensed Consolidated Balance Sheets as of September 30, 2026 (Unaudited) and June 30, 2026
+3
+Condensed Consolidated Statements of Operations for the Three Months Ended September 30, 2026 and 2025 (Unaudited)
+4
+Condensed Consolidated Statements of Shareholders’ Deficit for the Three Months Ended September 30, 2026 and 2025 (Unaudited)
+5
+Condensed Consolidated Statements of Cash Flows for the Three Months Ended September 30, 2026 and 2025 (Unaudited)
+6
+Notes to the Condensed Consolidated Financial Statements (Unaudited)
+7-14
+Item 2.
+Management’s Discussion and Analysis of Financial Condition and Results of Operations
+15-19
+Item 3.
+Quantitative and Qualitative Disclosures About Market Risk
+19
+Item 4.
+Controls and Procedures
+19
+PART II – OTHER INFORMATION
+Item 1.
+Legal Proceedings
+20
+Item 1A.
+Risk Factors
+20
+Item 2.
+Unregistered Sales of Equity Securities and Use of Proceeds
+21
+Item 3.
+Defaults Upon Senior Securities
+21
+Item 4.
+Mine Safety Disclosures
+21
+Item 5.
+Other Information
+21
+Item 6.
+Exhibits
+21
+Signatures
+22
+2
+PART 1
+FINANCIAL INFORMATION
+Item 1 – Condensed Consolidated Financial Statements
+PORTSMOUTH SQUARE, INC.
+CONDENSED CONSOLIDATED BALANCE SHEETS
+As of
+September 30,
+2026
+June 30,
+2026
+(unaudited)
+ASSETS
+Investment in Hotel, net
+$
+32,421,000
+$
+32,342,000
+Investment in marketable securities
+146,000
+200,000
+Cash and cash equivalents
+6,022,000
+4,982,000
+Restricted cash
+7,912,000
+8,440,000
+Accounts receivable, net
+469,000
+250,000
+Other assets, net
+537,000
+721,000
+Total assets
+$
+47,507,000
+$
+46,935,000
+LIABILITIES AND SHAREHOLDERS’ DEFICIT
+Liabilities:
+Accounts payable and other liabilities - Hotel
+$
+14,825,000
+$
+13,001,000
+Accounts payable and other liabilities
+169,000
+112,000
+Accounts payable to related party
+22,477,000
+21,300,000
+Related party notes payable
+38,108,000
+38,108,000
+Other notes payable
+1,271,000
+1,413,000
+Mortgage and mezzanine notes payable - Hotel, net
+102,782,000
+102,535,000
+Total liabilities
+179,632,000
+176,469,000
+Shareholders’ deficit:
+Common stock,
+no
+par value: Authorized shares -
+750,000
+;
+734,187
+shares issued and outstanding as of September 30, 2026 and June 30, 2026
+2,092,000
+2,092,000
+Accumulated deficit
+(
+134,217,000
+)
+(
+131,626,000
+)
+Total shareholders’ deficit
+(
+132,125,000
+)
+(
+129,534,000
+)
+Total liabilities and shareholders’ deficit
+$
+47,507,000
+$
+46,935,000
+The accompanying notes are an integral part of these (unaudited) condensed consolidated financial statements.
+3
+PORTSMOUTH SQUARE, INC.
+CONDENSED CONSOLIDATED STATEMENTS OF OPERATIONS
+(unaudited)
+For the three months ended September 30,
+2026
+2025
+Revenue - Hotel
+$
+12,123,000
+$
+12,418,000
+Costs and operating expenses
+Hotel operating expenses
+(
+10,504,000
+)
+(
+10,481,000
+)
+Hotel depreciation and amortization expense
+(
+932,000
+)
+(
+874,000
+)
+General and administrative expense
+(
+317,000
+)
+(
+266,000
+)
+Total costs and operating expenses
+(
+11,753,000
+)
+(
+11,621,000
+)
+Income from operations
+370,000
+797,000
+Other income (expense)
+Interest expense - mortgage and mezzanine loans
+(
+2,363,000
+)
+(
+2,493,000
+)
+Interest expense - related party
+(
+864,000
+)
+(
+872,000
+)
+Net unealized (loss) gain on marketable securities
+(
+55,000
+)
+23,000
+Other income - license to enter agreement
+350,000
+-
+Trading and margin interest expense
+(
+28,000
+)
+(
+39,000
+)
+Total other expense, net
+(
+2,960,000
+)
+(
+3,381,000
+)
+Loss before income taxes
+(
+2,590,000
+)
+(
+2,584,000
+)
+Income tax expense
+(
+1,000
+)
+(
+1,000
+)
+Net loss
+$
+(
+2,591,000
+)
+$
+(
+2,585,000
+)
+Basic and diluted net loss per share
+$
+(
+3.53
+)
+$
+(
+3.52
+)
+Weighted average number of common shares outstanding - basic and diluted
+734,187
+734,187
+The accompanying notes are an integral part of these (unaudited) condensed consolidated financial statements.
+4
+PORTSMOUTH SQUARE, INC.
+CONDENSED CONSOLIDATED STATEMENTS OF SHAREHOLDERS’ DEFICIT
+(unaudited)
+Shares
+Amount
+Deficit
+Deficit
+Total
+Common Stock
+Accumulated
+Shareholders’
+Shares
+Amount
+Deficit
+Deficit
+Balance at July 1, 2026
+734,187
+$
+2,092,000
+$
+(
+131,626,000
+)
+$
+(
+129,534,000
+)
+Net loss
+-
+-
+(
+2,591,000
+)
+(
+2,591,000
+)
+Balance at September 30, 2026
+734,187
+$
+2,092,000
+$
+(
+134,217,000
+)
+$
+(
+132,125,000
+)
+Total
+Common Stock
+Accumulated
+Shareholders’
+Shares
+Amount
+Deficit
+Deficit
+Balance at July 1, 2025
+734,187
+$
+2,092,000
+$
+(
+126,212,000
+)
+$
+(
+124,120,000
+)
+Net loss
+-
+-
+(
+2,585,000
+)
+(
+2,585,000
+)
+Balance at September 30, 2025
+734,187
+$
+2,092,000
+$
+(
+128,797,000
+)
+$
+(
+126,705,000
+)
+The accompanying notes are an integral part of these (unaudited) condensed consolidated financial statements.
+5
+PORTSMOUTH SQUARE, INC.
+CONDENSED CONSOLIDATED STATEMENTS OF CASH FLOWS
+(unaudited)
+For the three months ended September 30,
+2026
+2025
+Cash flows from operating activities:
+Net loss
+$
+(
+2,591,000
+)
+$
+(
+2,585,000
+)
+Adjustments to reconcile net loss to net cash provided by (used in) operating activities:
+Net unrealized loss (gain) on marketable securities
+55,000
+(
+23,000
+)
+Amortization of other notes payable
+(
+142,000
+)
+(
+141,000
+)
+Depreciation and amortization
+932,000
+874,000
+Amortization of loan cost
+247,000
+247,000
+Changes in operating assets and liabilities:
+Investment in marketable securities
+(
+1,000
+)
+(
+1,000
+)
+Accounts receivable
+(
+219,000
+)
+(
+17,000
+)
+Other assets
+184,000
+296,000
+Accounts payable and other liabilities - Hotel
+1,824,000
+(
+427,000
+)
+Accounts payable and other liabilities
+57,000
+6,000
+Accounts payable related party
+1,177,000
+1,154,000
+Net cash provided by (used in) operating activities
+1,523,000
+(
+617,000
+)
+Cash flows from investing activities:
+Payments for hotel furniture, equipment and building improvements
+(
+1,011,000
+)
+(
+974,000
+)
+Net cash used in investing activities
+(
+1,011,000
+)
+(
+974,000
+)
+Net increase (decrease) in cash, cash equivalents, and restricted cash
+512,000
+(
+1,591,000
+)
+Cash, cash equivalents, and restricted cash at the beginning of the period
+13,422,000
+11,722,000
+Cash, cash equivalents, and restricted cash at the end of the period
+$
+13,934,000
+$
+10,131,000
+Supplemental information:
+Interest paid
+$
+1,437,000
+$
+1,556,000
+The accompanying notes are an integral part of these (unaudited) condensed consolidated financial statements.
+6
+PORTSMOUTH SQUARE, INC.
+NOTES TO THE CONDENSED CONSOLIDATED FINANCIAL STATEMENTS
+SEPTEMBER 30, 2026
+(UNAUDITED)
+NOTE 1 –
+BASIS OF PRESENTATION AND SIGNIFICANT ACCOUNTING POLICIES
+The accompanying unaudited condensed consolidated financial statements of Portsmouth Square, Inc. (“Portsmouth”, the “Company”, “we”, “our”, or “us”) have been prepared in accordance with the rules and regulations of the Securities and Exchange Commission (“SEC”) applicable to interim financial reporting. As permitted under those rules and regulations, certain information and footnote disclosures normally included in financial statements prepared in accordance with accounting principles generally accepted in the United States of America (“U.S. GAAP”) have been condensed or omitted. In the opinion of management, all normal recurring adjustments considered necessary for a fair presentation have been included. The results of operations for the interim periods presented are not necessarily indicative of results expected for the full fiscal year.
+These unaudited condensed consolidated financial statements should be read in conjunction with the audited financial statements of Portsmouth and the notes therein included in the Company’s Annual Report on Form 10-K for the year ended June 30, 2026. The June 30, 2026, condensed consolidated balance sheet was derived from the audited consolidated balance sheet included in the Company’s Form 10-K for the year ended June 30, 2026.
+The unaudited condensed consolidated financial statements include the accounts of the Company and its wholly owned subsidiaries. All material intercompany accounts and transactions have been eliminated in consolidation.
+There have been no material changes to the Company’s significant accounting policies during the three months ended September 30, 2026. Please refer to the Company’s Annual Report on Form 10-K for the year ended June 30, 2026 for a summary of the significant accounting policies.
+Recently Issued and Adopted Accounting Pronouncements
+The Company’s Annual Report on Form 10-K for the year ended June 30, 2026, filed with the SEC on September 28, 2026, includes a discussion of recently issued accounting pronouncements. During the three months ended September 30, 2026, the Company adopted ASU 2025-05, Financial Instruments—Credit Losses (Topic 326): Measurement of Credit Losses for Accounts Receivable and Contract Assets. The adoption did not have a material impact on the Company’s condensed consolidated financial statements. The Company does not expect recently issued accounting pronouncements not yet adopted to have a material impact on its condensed consolidated financial statements.
+NOTE 2 -
+LIQUIDITY
+The Company’s primary sources of liquidity are cash on hand and cash flows generated from operations at the Hilton San Francisco Financial District (the “Hotel”). Net cash provided by operating activities was $
+1,523,000
+for the three months ended September 30, 2026, compared with net cash used in operating activities of $
+617,000
+for the three months ended September 30, 2025. Capital expenditures at the Hotel were $
+1,011,000
+during the three months ended September 30, 2026.
+As of September 30, 2026, the Company had cash and cash equivalents of $
+6,022,000
+, restricted cash of $
+7,912,000
+and marketable securities of $
+146,000
+. Restricted cash primarily consists of amounts held in lender-controlled accounts under the Hotel’s financing arrangements and is subject to the applicable cash-management provisions. The Company’s material liquidity requirements include Hotel operating expenses, corporate overhead, debt service, lender-required reserves, capital expenditures and scheduled debt maturities.
+7
+Summary of Related Party Financing (See Note 9 for full details)
+The Company has an unsecured revolving credit facility with its majority shareholder, The InterGroup Corporation (“InterGroup”), with borrowing capacity of up to $
+40,000,000
+. The facility bears interest at
+9
+%. As of September 30, 2026, $
+38,108,000
+was outstanding under the facility, leaving $
+1,892,000
+of remaining borrowing capacity. Principal and accrued interest are due at maturity, and no monthly principal or interest payments are required prior to maturity. In August 2026, the Company and InterGroup amended the facility to extend its maturity date from July 31, 2027 to July 31, 2029. All other material terms of the facility remained unchanged. See Note 9 – Related Party and Other Financing Transactions.
+Liquidity Outlook
+Management expects to meet the Company’s liquidity requirements through cash on hand, operating cash flows and its existing financing arrangements. As of September 30, 2026, the Company was in compliance with all applicable covenants under its senior mortgage and mezzanine loan agreements. The senior mortgage and mezzanine loans have an initial maturity date of April 9, 2027, and provide for three one-year extension options, subject to specified conditions. The first extension requires, among other conditions, a Debt Service Coverage Ratio (“DSCR”) of at least 1.10:1.00, calculated in accordance with the senior mortgage loan agreement. Management expects to satisfy the applicable extension conditions and exercise the first one-year extension option through April 9, 2028. However, there can be no assurance that all extension conditions will be satisfied or waived when required. If the Company is unable to exercise an extension, it would be required to repay or refinance the loans at maturity. See Note 10 – Mortgage Notes Payable and Mezzanine Financing.
+Based on current operating expectations and available financing arrangements, management believes the Company has sufficient liquidity to meet its obligations for at least twelve months from the date these unaudited condensed consolidated financial statements are issued.
+NOTE 3 –
+REVENUE
+The following table presents our revenues disaggregated by revenue streams.
+SCHEDULE OF REVENUE DISAGGREGATION BY REVENUE STREAMS
+For the three months ended September 30,
+2026
+2025
+Hotel revenues:
+Hotel rooms
+$
+10,702,000
+$
+10,428,000
+Food and beverage
+696,000
+912,000
+Parking
+541,000
+900,000
+Other operating departments
+184,000
+178,000
+Total Hotel revenue
+$
+12,123,000
+$
+12,418,000
+The City-mandated closure of the Hotel from July 31 through August 9, 2026, in connection with the removal of the pedestrian bridge. During the three months ended September 30, 2026, the Company recognized $
+350,000
+in nonrecurring License to Enter Agreement and related costs under the executed supplemental term sheet with the City and County of San Francisco in connection with the pedestrian bridge removal project. This amount is presented separately as other income – City license compensation in the condensed consolidated statement of operations and is excluded from Hotel revenues presented above.
+Performance Obligations
+We identified the following performance obligations for which revenue is recognized as the respective performance obligations are satisfied, which results in recognizing the amount we expect to be entitled to for providing the goods or services:
+●
+Cancelable room reservations or ancillary services
+are typically satisfied as the good or service is transferred to the Hotel guest, which is generally when the room stay occurs.
+8
+●
+Non-cancelable room reservations and banquet or conference reservations
+represent a series of distinct goods or services provided over time and satisfied as each distinct good or service is provided, generally recognized daily over the stay or as banquet/conference services are rendered.
+●
+Other ancillary goods and services
+are purchased independently of the room reservation at standalone selling prices and are considered separate performance obligations, which are satisfied when the related good or service is provided to the Hotel guest.
+●
+Components of package reservations
+for which each component could be sold separately to other Hotel guests are considered separate performance obligations and are satisfied as set forth above.
+Hotel revenue primarily consists of Hotel room rentals, revenue from accommodations sold in conjunction with other services (e.g., package reservations), food and beverage sales and other ancillary goods and services (e.g., parking). Revenue is recognized when rooms are occupied or goods and services have been delivered or rendered, respectively. Payment terms typically align with when the goods and services are provided. For package reservations, the transaction price is allocated to the performance obligations within the package based on the estimated standalone selling prices of each component.
+We do not disclose the value of unsatisfied performance obligations for contracts with an expected length of one year or less. Due to the nature of our business, our revenue is not significantly impacted by refunds. Cash payments received in advance of guests staying at our Hotel are refunded to Hotel guests if the guest cancels within the specified time before any services are rendered. Refunds related to service are generally recognized as an adjustment to the transaction price at the time the hotel stay occurs or services are rendered.
+Contract Assets and Liabilities
+The Company does not have any material contract assets as of September 30, 2026 and June 30, 2026. Trade and other receivables arising from contracts with customers are included in accounts receivable, net, of the condensed consolidated balance sheets and are presented net of the applicable allowance for credit losses.
+The Company records contract liabilities for advance payments received from Hotel customers, which are included in accounts payable and other liabilities – Hotel on the condensed consolidated balance sheets.
+Contract liabilities were $
+898,000
+and $
+637,000
+as of September 30, 2026 and 2025, respectively, compared to beginning balances of $
+472,000
+and $
+505,000
+, respectively. The increases were primarily due to advance deposits for future Hotel services.
+During the three months ended September 30, 2026 and 2025, the Company recognized revenue of $
+330,000
+and $
+336,000
+, respectively, from contract liabilities outstanding at the beginning of the respective periods.
+Contract Costs
+The Company applies the practical expedient that permits incremental costs of obtaining a contract, including sales commissions, to be expensed as incurred when the amortization period that otherwise would have applied is one year or less.
+9
+NOTE 4 –
+INVESTMENT IN HOTEL, NET
+Investment in Hotel, net, consisted of the following:
+SCHEDULE OF INVESTMENT, NET
+Accumulated
+Net Book
+September 30, 2026
+Cost
+Depreciation
+Value
+Land
+$
+1,124,000
+$
+-
+$
+1,124,000
+Finance lease ROU assets
+1,805,000
+(
+1,805,000
+)
+-
+Furniture and equipment
+42,412,000
+(
+35,630,000
+)
+6,782,000
+Building and improvements
+62,129,000
+(
+37,614,000
+)
+24,515,000
+Investment in Hotel, net
+$
+107,470,000
+$
+(
+75,049,000
+)
+$
+32,421,000
+Accumulated
+Net Book
+June 30, 2026
+Cost
+Depreciation
+Value
+Land
+$
+1,124,000
+$
+-
+$
+1,124,000
+Finance lease ROU assets
+1,805,000
+(
+1,777,000
+)
+28,000
+Furniture and equipment
+41,431,000
+(
+35,142,000
+)
+6,289,000
+Building and improvements
+62,099,000
+(
+37,198,000
+)
+24,901,000
+Investment in Hotel, net
+$
+106,459,000
+$
+(
+74,117,000
+)
+$
+32,342,000
+Furniture and equipment are depreciated on a straight-line basis over estimated useful lives ranging from
+3
+to
+7
+years. Building and improvements are depreciated on a straight-line basis over estimated useful lives ranging from
+15
+to
+39
+years. Finance lease right-of-use assets are amortized over the applicable lease term.
+Depreciation and amortization expense related to the Hotel for the three months ended September 30, 2026 and 2025 was $
+932,000
+and $
+874,000
+, respectively.
+NOTE 5 -
+INVESTMENT IN MARKETABLE SECURITIES, NET
+The Company’s marketable equity securities are measured at fair value, with changes in fair value recognized in earnings.
+Marketable securities consisted of the following:
+SCHEDULE OF MARKETABLE SECURITIES
+Cumulative
+Fair
+Investment
+Cost
+Unrealized Gain
+Value
+As of September 30, 2026
+Corporate
+Equities
+$
+112,000
+$
+34,000
+$
+146,000
+As of June 30, 2026
+Corporate
+Equities
+$
+112,000
+$
+88,000
+$
+200,000
+10
+Net (loss) gain on marketable securities recognized in earnings consisted of the following:
+SCHEDULE OF NET (LOSS) GAIN ON MARKETABLE SECURITIES
+For the three months ended September 30,
+2026
+2025
+Unrealized (loss) gain on marketable securities
+(
+55,000
+)
+23,000
+Net (loss) gain on marketable securities
+$
+(
+55,000
+)
+$
+23,000
+NOTE 6 -
+FAIR VALUE MEASUREMENTS
+Fair value measurements are classified within a three-level hierarchy based on the observability of the inputs used. Level 1 inputs are quoted prices in active markets for identical assets or liabilities; Level 2 inputs are observable inputs other than Level 1 quoted prices; and Level 3 inputs are significant unobservable inputs.
+Assets measured at fair value on a recurring consisted of the following:
+SCHEDULE OF FAIR VALUE, ASSETS MEASURED ON RECURRING BASIS
+September 30, 2026
+Total Fair Value
+Level 1
+Level 2
+Level 3
+Marketable equity securities
+$
+146,000
+$
+146,000
+$
+-
+$
+-
+Interest rate cap
+23,000
+-
+23,000
+-
+Total
+$
+169,000
+$
+146,000
+$
+23,000
+$
+-
+June 30, 2026
+Total Fair Value
+Level 1
+Level 2
+Level 3
+Marketable equity securities
+$
+200,000
+$
+200,000
+$
+-
+$
+-
+Interest rate cap
+23,000
+-
+23,000
+-
+Total
+$
+223,000
+$
+200,000
+$
+23,000
+$
+-
+Marketable equity securities are classified within Level 1 because their fair values are based on quoted prices in active markets for identical securities. See Note 5 – Investment in Marketable Securities.
+The Interest Rate Cap is classified within Level 2 because its fair value is determined using observable market inputs, including forward Term SOFR curves and implied volatility assumptions obtained from a third-party pricing service. The Interest Rate Cap is not designated as a hedging instrument, and changes in its fair value are recognized in earnings. The Interest Rate Cap had a notional amount of $
+67,000,000
+as of September 30, 2026 and June 30, 2026 and is included in mortgage and mezzanine notes payable – Hotel, net in the consolidated balance sheets. See Note 10 – Mortgage Notes Payable and Mezzanine Financing.
+There have been no material changes to the Company’s fair value measurement methodologies or classification of instruments during the periods presented.
+NOTE 7 –
+CASH, CASH EQUIVALENTS AND RESTRICTED CASH
+The following table provides a reconciliation of cash, cash equivalents, and restricted cash reported within the condensed consolidated balance sheets that sum to the total of the same such amounts shown in the condensed consolidated statements of cash flows:
+SCHEDULE OF CASH, CASH EQUIVALENTS AND RESTRICTED CASH
+As of
+September 30,
+June 30,
+2026
+2026
+Cash and cash equivalents
+$
+6,022,000
+$
+4,982,000
+Restricted cash
+7,912,000
+8,440,000
+Total cash, cash equivalents, and restricted cash shown in the condensed consolidated statement of cash flows
+$
+13,934,000
+$
+13,422,000
+11
+Cash and cash equivalents include cash on hand and highly liquid investments with original maturities of three months or less at the date of purchase. Amounts are recorded within “cash and cash equivalents” on the condensed consolidated balance sheets.
+Restricted cash consists primarily of funds held in lender-controlled accounts (lockbox/cash-management structure) related to the Hotel’s mortgage and mezzanine financing, including escrows and reserves for real estate taxes and insurance, replacement/FF&E and capital additions, and other amounts required by the loan agreements. Restricted cash is presented as a separate asset line item on the condensed consolidated balance sheets. See Note 10 – Mortgage Notes Payable and Mezzanine Financing for additional information about the cash-management/lockbox provisions.
+Cash, cash equivalents and restricted cash as presented in the condensed consolidated statements of cash flows equal the sum of these line items on the condensed consolidated balance sheets.
+NOTE 8 -
+SEGMENT INFORMATION
+The Company operates in
+two
+reportable segments: (i) Hotel Operations and (ii) Investment Transactions. Corporate expenses and other unallocated amounts are included in “Corporate.”
+The Company’s chief operating decision maker (“CODM”), consisting of senior executives, evaluates segment performance and allocates resources based on segment income (loss). Hotel Operations includes the Hotel and parking garage operations, with segment income measured before depreciation, amortization, and financing-related interest expense. Investment Transactions includes investment income, gains and losses on marketable securities, and trading and margin interest expense. Hotel Operations segment income for the three months ended September 30, 2026 includes $
+350,000
+in nonrecurring income associated with the City’s License to Enter Agreement, separately presented as “Other income – License to Enter Agreement” in the segment table and excluded from Hotel revenues.
+Significant segment expenses regularly provided to the CODM include utilities, real estate taxes, insurance, and general and administrative expenses for Hotel Operations, and trading and margin interest expense for Investment Transactions.
+The following tables present reportable segment information for the three months ended September 30, 2026 and 2025.
+SCHEDULE OF SEGMENT REPORTING INFORMATION, BY SEGMENT
+For the three months
+Hotel
+Investment
+ended September 30, 2026
+Operations
+Transactions
+Corporate
+Total
+Revenues
+$
+12,123,000
+$
+-
+$
+-
+$
+12,123,000
+Operating expenses
+(
+9,145,000
+)
+-
+-
+(
+9,145,000
+)
+Utilities
+(
+591,000
+)
+-
+-
+(
+591,000
+)
+Real estate taxes
+(
+548,000
+)
+-
+-
+(
+548,000
+)
+General & administrative
+(
+220,000
+)
+-
+(
+317,000
+)
+(
+537,000
+)
+Segment income (loss)
+1,619,000
+-
+(
+317,000
+)
+1,302,000
+Interest expense - mortgage
+(
+2,363,000
+)
+-
+-
+(
+2,363,000
+)
+Interest expense - related party
+(
+864,000
+)
+-
+-
+(
+864,000
+)
+Depreciation and amortization expense
+(
+932,000
+)
+-
+-
+(
+932,000
+)
+Other income - license to enter agreement
+350,000
+350,000
+Loss from investments
+-
+(
+83,000
+)
+-
+(
+83,000
+)
+Income tax expense
+-
+-
+(
+1,000
+)
+(
+1,000
+)
+Net loss
+$
+(
+2,190,000
+)
+$
+(
+83,000
+)
+$
+(
+318,000
+)
+$
+(
+2,591,000
+)
+Total assets
+$
+47,151,000
+$
+146,000
+$
+210,000
+$
+47,507,000
+As of and for the three months
+Hotel
+Investment
+ended September 30, 2025
+Operations
+Transactions
+Corporate
+Total
+Revenues
+$
+12,418,000
+$
+-
+$
+-
+$
+12,418,000
+Operating expenses
+(
+9,167,000
+)
+-
+-
+(
+9,167,000
+)
+Utilities
+(
+546,000
+)
+-
+-
+(
+546,000
+)
+Real estate taxes
+(
+492,000
+)
+-
+-
+(
+492,000
+)
+General & administrative
+(
+276,000
+)
+-
+(
+266,000
+)
+(
+542,000
+)
+Segment income (loss)
+1,937,000
+-
+(
+266,000
+)
+1,671,000
+Interest expense - mortgage
+(
+2,493,000
+)
+-
+-
+(
+2,493,000
+)
+Interest expense - related party
+(
+872,000
+)
+-
+-
+(
+872,000
+)
+Depreciation and amortization expense
+(
+874,000
+)
+-
+-
+(
+874,000
+)
+Loss from investments
+-
+(
+16,000
+)
+-
+(
+16,000
+)
+Income tax expense
+-
+-
+(
+1,000
+)
+(
+1,000
+)
+Net loss
+$
+(
+2,302,000
+)
+$
+(
+16,000
+)
+$
+(
+267,000
+)
+$
+(
+2,585,000
+)
+Total assets
+$
+44,828,000
+$
+151,000
+$
+195,000
+$
+45,174,000
+12
+NOTE 9 -
+RELATED PARTY AND OTHER FINANCING TRANSACTIONS
+The following summarizes the balances of related party and other notes payable as of September 30, 2026, and June 30, 2026, respectively:
+SCHEDULE OF RELATED PARTY AND OTHER NOTES PAYABLE
+As of
+September 30,
+2026
+June 30,
+2026
+Related party note payable - InterGroup
+$
+38,108,000
+$
+38,108,000
+Other note payable - Hilton
+1,187,000
+1,267,000
+Other note payable - Aimbridge
+84,000
+146,000
+Total related party and other notes payable
+$
+39,379,000
+$
+39,521,000
+Related party and other notes payable
+$
+39,379,000
+$
+39,521,000
+InterGroup Revolving Credit Facility (Related Party)
+The Company has an unsecured revolving credit facility with its majority shareholder, The InterGroup Corporation (“InterGroup”), with borrowing capacity of up to $
+40,000,000
+. The facility bears interest at
+9
+%, requires no monthly principal or interest payments, and may be prepaid without penalty. In August 2026, the facility was amended to extend its maturity date to
+July 31, 2029
+, with all other material terms remaining unchanged.
+The outstanding principal balance was $
+38,108,000
+as of September 30, 2026 and June 30, 2026, with $
+1,892,000
+of available borrowing capacity. Note 2 – Liquidity (summary) and Note 10 – Mortgage Notes Payable and Mezzanine Financing (cash-management provisions).
+Hilton Development Incentive (Other Financing)
+The note payable to Hilton (Franchisor) is a self-exhausting, interest-free development incentive that is reduced by approximately $
+317,000
+annually through 2030 while the Company remains a Hilton franchisee.
+Hotel Management Key Money
+Under the February 1, 2017, Hotel Management Agreement (“HMA”) with Aimbridge Hospitality, Aimbridge advanced $
+2,000,000
+of key money for capital improvements. The key money is amortized in equal monthly amounts over eight (
+8
+) years beginning on the second anniversary of the takeover date. The unamortized balance was $
+84,000
+and $
+146,000
+at September 30, 2026, and June 30, 2026, respectively, and is included in other notes payable in the condensed consolidated balance sheets.
+Contractual maturities and scheduled reductions of related-party and other financing balances as of September 30, 2026 are as follows:
+SCHEDULE OF CONTRACTUAL MATURITIES AND SCHEDULED REDUCTIONS OF RELATED PARTY AND OTHER NOTES PAYABLE
+For the year ending June 30,
+2027 (9 months)
+$
+321,000
+2028
+317,000
+2029
+317,000
+2030
+38,424,000
+2031
+-
+Thereafter
+-
+Related party and other notes payable
+$
+39,379,000
+Other Amounts Due to InterGroup
+As of September 30, 2026 and June 30, 2026, the Company had accounts payable to InterGroup of $
+22,477,000
+and $
+21,300,000
+, respectively, representing accrued interest and certain shared costs and expenses, primarily general and administrative expenses, rent, insurance, and other expenses. All related-party transactions are reviewed in accordance with the Company’s related-party transaction policy.
+Certain directors and executive officers of the Company also serve as directors or executive officers of InterGroup.
+All related-party transactions are reviewed in accordance with the Company’s related-party transaction policy.
+13
+NOTE 10 –
+MORTGAGE NOTES PAYABLE AND MEZZANINE FINANCING
+Senior Mortgage and Mezzanine Loans
+The Company has a $
+67,000,000
+senior mortgage loan with Prime Finance Short Duration Holding Company 9, LLC and a $
+36,300,000
+mezzanine loan with CRED REIT Holdco LLC, entered into and amended and restated, respectively, on March 28, 2025. The senior mortgage loan bears interest at the greater of
+7.65
+% or Term SOFR plus
+4.75
+%. Under the existing mezzanine loan agreement, the mezzanine loan bears interest at a fixed rate of
+7.25
+% through March 28, 2027, and provides for a rate of
+11.25
+% beginning March 29, 2027.
+Both loans have an initial maturity date of April 9, 2027, with three one-year extension options through April 9, 2030, subject to specified conditions.
+The first one-year extension requires, among other conditions, a Debt Service Coverage Ratio (“DSCR”) of at least 1.10:1.00 under the senior mortgage loan agreement. No Debt Yield requirement applies to the first extension. The extension is also subject to other contractual conditions, including continuation of the required interest-rate protection and a corresponding extension of the mezzanine loan.
+As of September 30, 2026, the Company was in compliance with all applicable loan covenants. The Hotel remains subject to a lender-controlled cash-management arrangement, which does not constitute a default or covenant noncompliance. The conditions for release from cash management are separate from the conditions governing the first loan extension. There were no material changes to the loan agreements during the three months ended September 30, 2026. See Note 2 – Liquidity for additional information regarding management’s expected exercise of the first extension option.
+NOTE 11 –
+ACCOUNTS PAYABLE AND OTHER LIABILITIES
+The following summarizes the balance of accounts payable and other liabilities as of September 30, 2026, and June 30, 2026, respectively:
+SCHEDULE OF ACCOUNTS PAYABLE AND OTHER LIABILITIES
+As of
+September 30,
+2026
+June 30,
+2026
+Trade payable
+$
+1,777,000
+$
+1,255,000
+Advance deposits
+898,000
+487,000
+Property tax payable
+548,000
+-
+Payroll and related accruals
+2,958,000
+3,135,000
+Mortgage interest payable
+6,727,000
+6,048,000
+Withholding and other taxes payable
+1,131,000
+1,084,000
+Franchise fees
+432,000
+444,000
+Management fees payable
+161,000
+331,000
+Other payables
+362,000
+329,000
+Total accounts payable and other liabilities
+$
+14,994,000
+$
+13,113,000
+NOTE 12 –
+SUBSEQUENT EVENTS
+The Company evaluated subsequent events through November 16, 2026, the date the accompanying condensed consolidated financial statements were issued, and determined that no events occurred during the subsequent event evaluation period that require recognition or additional disclosure in the accompanying condensed consolidated financial statements.
+14
+Item 2 - MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS
+FORWARD-LOOKING STATEMENTS AND PROJECTIONS
+This Quarterly Report on Form 10-Q contains forward-looking statements within the meaning of Section 27A of the Securities Act of 1933, as amended (the “Securities Act”), and Section 21E of the Securities Exchange Act of 1934, as amended (the “Exchange Act”). These statements include, but are not limited to, statements regarding the Company’s expectations concerning future operating performance, financial results, liquidity and capital resources, indebtedness and the ability to satisfy debt extension or refinancing conditions, market conditions, and other future events or circumstances.
+Forward-looking statements are not historical facts and may be identified by words such as “believes,” “expects,” “anticipates,” “intends,” “plans,” “estimates,” “projects,” “may,” “will,” “should,” “could,” or similar expressions. These statements are based on management’s current expectations and assumptions and involve known and unknown risks, uncertainties and other factors, many of which are beyond the Company’s control, that could cause actual results, performance or achievements to differ materially from those expressed or implied by such statements.
+These risks and uncertainties include, but are not limited to, general economic and market conditions; inflation and changes in interest rates; conditions affecting the hotel, lodging and real estate industries; competition and demand in the San Francisco hotel market; seasonality; labor costs and labor disruptions; changes in securities markets; the Company’s ability to meet its debt obligations, satisfy applicable loan extension conditions or obtain refinancing on acceptable terms; changes in laws and regulations; litigation; natural disasters; geopolitical conflicts; and other risks described in this Quarterly Report and in the Company’s Annual Report on Form 10-K for the fiscal year ended June 30, 2026, including under “Risk Factors.”
+These risks and uncertainties could cause actual results to differ materially from those projected. Readers are cautioned not to place undue reliance on forward-looking statements, which speak only as of the date of this Quarterly Report. Except as required by law, the Company undertakes no obligation to publicly update or revise any forward-looking statements to reflect subsequent events or circumstances or the occurrence of unanticipated events.
+RESULTS OF OPERATIONS
+The Company reported a net loss of $2.591 million for the three months ended September 30, 2026 compared to a net loss of $2.585 million for the three months ended September 30, 2025. During the quarter, the City and County of San Francisco required the Hotel to suspend operations from July 31 through August 9, 2026, in connection with the removal of the pedestrian bridge connecting the Hotel to Portsmouth Square park. The Hotel reopened on August 10, 2026. This ten-day mandatory closure adversely affected the Hotel’s operating results for the quarter, as discussed below.
+Hotel Operations
+The Company’s principal source of revenue is the Hotel, including room, food and beverage, parking and other operating revenue.
+Hotel Operations segment income decreased to $1.619 million for the three months ended September 30, 2026 compared to $1.937 million for the three months ended September 30, 2025.
+The following table sets forth a more detailed presentation of Hotel operations for the three months ended September 30, 2026 and 2025:
+For the three months ended September 30,
+2026
+2025
+Hotel rooms
+$
+10,702,000
+$
+10,428,000
+Food and beverage
+696,000
+912,000
+Parking
+541,000
+900,000
+Other operating departments
+184,000
+178,000
+Total Hotel revenue
+12,123,000
+12,418,000
+Hotel operating expenses
+(10,504,000
+)
+(10,481,000
+)
+Hotel operations segment income
+$
+1,619,000
+$
+1,937,000
+15
+The following table sets forth the average daily room rate, average occupancy percentage and RevPAR of the Hotel for the three months ended September 30, 2026 and 2025.
+Three Months
+Ended September 30,
+Average
+Daily Rate
+Average
+Occupancy %
+RevPAR
+2026
+$
+248
+84
+%
+$
+208
+2025
+$
+218
+95
+%
+$
+207
+City-Mandated Hotel Closure and Operating Impact
+Hotel revenues decreased to $12,123,000 for the three months ended September 30, 2026, from $12,418,000 for the corresponding prior-year period, reflecting, the City-mandated closure of the Hotel from July 31 through August 9, 2026, in connection with the removal of the pedestrian bridge. Although the Hotel reopened on August 10, 2026, the disruption extended beyond the physical closure period due to the ramp-down and ramp-up of Hotel operations, including the effects on guest reservations, cancellations, and booking patterns.
+Parking revenue decreased to $541,000 for the three months ended September 30, 2026, from $900,000 for the corresponding prior-year period, a decrease of $359,000. In connection with the City’s pedestrian bridge removal project, the Hotel lost access to three levels of its parking garage from July 7 through August 19, 2026, reducing available capacity to approximately 105 spaces. An additional 52 parking spaces on Level A were unavailable from July 24 through August 12, 2026. These restrictions began before the Hotel’s mandatory closure and continued after its reopening, adversely affecting parking operations during the quarter.
+Other operating departments revenue increased to $184,000 from $178,000 in the prior-year period. Separately, the Company recognized $350,000 in nonrecurring, nonrefundable payments associated with the City’s License to Enter Agreement and related costs under the executed Supplemental Term Sheet. These payments are excluded from Hotel revenues and are separately presented as other income – License to Enter Agreement within nonoperating income in the condensed consolidated statement of operations.
+Based on management’s analysis, the Company estimates that the closure and associated operational disruption resulted in approximately $1.8 million of displaced Hotel revenue during the affected period surrounding the mandatory closure, including the effects of reservation-related ramp-down and ramp-up before and after the physical shutdown. The combined estimate includes approximately $1.54 million in room revenue and $0.26 million in food and beverage and other Hotel operating revenues.
+This amount represents management’s estimate of revenue that otherwise would have been generated and is not included in reported Hotel revenues. The estimate is based on management’s assumptions regarding expected occupancy, room rates, ancillary revenues and the operational recovery period. Management’s analysis also estimates approximately $0.60 million of operating costs avoided as a result of the disruption. Accordingly, the estimated displaced revenue should not be interpreted as an equivalent reduction in reported operating income or net earnings.
+Hotel Operations segment income decreased to $1,619,000 for the three months ended September 30, 2026, from $1,937,000 for the corresponding prior-year period. Average daily rate increased to $248 from $218, or 13.8%, while reported occupancy declined to 84% from 95%. Revenue per available room increased slightly to $208 from $207.
+Investment Transactions
+The Company recorded a net loss on marketable securities of $55,000 for the three months ended September 30, 2026 compared to a net gain of $23,000 for the three months ended September 30, 2025 (unrealized loss of $55,000 in 2026; unrealized gain of $23,000 2025). Given the modest size of the portfolio ($146,000 at September 30, 2026 and $200,000 at June 30, 2026), period-to-period activity in marketable securities is not expected to be material to the Company’s consolidated results of operations or liquidity. See Note 5 - Investment in Marketable Securities, Net.
+MARKETABLE SECURITIES
+The Company’s Investment Transactions segment reported a loss of $83,000 for the three months ended September 30, 2026, consisting of an unrealized loss of $55,000 on marketable securities and trading and margin expenses of $28,000. For the three months ended September 30, 2025, the segment reported a loss of $16,000, consisting of an unrealized gain of $23,000 on marketable securities, offset by trading and margin expenses of $39,000. The following table summarizes the results of the Company’s marketable securities activities:
+For the three months ended September 30,
+2026
+2025
+Net (loss) gain on marketable securities
+$
+(55,000
+)
+$
+23,000
+Trading and management expenses
+(28,000
+)
+(39,000
+)
+$
+(83,000
+)
+$
+(16,000
+)
+16
+FINANCIAL CONDITION, LIQUIDITY AND CAPITAL SOURCES
+The Company had cash, cash equivalents and restricted cash of $13,934,000 and $13,422,000 as of September 30, 2026 and June 30, 2026, respectively. The Company had marketable securities, net of margin due to securities broker, of $146,000 and $200,000 as of September 30, 2026, and June 30, 2026, respectively. These marketable securities are short-term investments and readily convertible to cash and are not material to the Company’s overall liquidity. See Note 7 (restricted cash lockbox) and Note 5 (marketable securities).
+Net cash provided by operating activities increased to $1,523,000 for the three months ended September 30, 2026, from net cash used in operating activities of $617,000 for the corresponding prior-year period, representing an improvement of $2,140,000. This improvement reflected, in part, increases in accounts payable and accrued liabilities, including amounts due to InterGroup. During the quarter, the Company used $1,011,000 in cash for Hotel capital expenditures.
+Of the Company’s total cash, cash equivalents and restricted cash of $13,934,000 as of September 30, 2026, approximately $7,912,000 consisted of restricted cash held under lender-controlled cash-management and reserve arrangements. These restricted funds are subject to the applicable loan agreements and are not generally available for unrestricted corporate purposes.
+Related Party Credit Facility – InterGroup
+The Company maintains an unsecured related-party revolving credit facility with its majority shareholder, The InterGroup Corporation (“InterGroup”). The facility provides for maximum borrowings of $40,000,000, bears interest at an annual rate of 9%, and permits prepayment at any time without penalty. On August 31, 2026, the facility was amended to extend its maturity date from July 31, 2027, to July 31, 2029. Principal and accrued interest are due at maturity.
+As of September 30, 2026, the outstanding principal balance under the facility was $38,108,000. The remaining borrowing capacity under the facility was $1,892,000 as of September 30, 2026. The facility remains available as an additional source of liquidity; however, management currently expects to satisfy near-term working capital requirements through existing cash balances and cash flows from operations.
+See Note 9 – Related-Party and Other Financing Transactions for additional information.
+Liquidity Requirements
+The Company’s principal liquidity requirements include Hotel operating expenses, corporate overhead, debt service, lender-required reserves, routine capital expenditures and scheduled debt maturities. Long-term liquidity requirements include capital improvements necessary to maintain the Hotel’s competitiveness and compliance with Hilton franchise standards.
+The Company’s $67,000,000 senior mortgage loan and $36,300,000 mezzanine loan have an initial maturity date of April 9, 2027, with three one-year extension options subject to specified conditions. Management currently expects to satisfy the applicable conditions and exercise the first one-year extension option through April 9, 2028. If the Company is unable to exercise an extension, it would be required to repay or refinance the loans at maturity. See Note 10 – Mortgage Notes Payable and Mezzanine Financing.
+17
+Management’s Liquidity Assessment
+Management believes that the Company’s existing cash balances, operating cash flows and available financing arrangements will be sufficient to meet its anticipated liquidity requirements for at least twelve months following the issuance of these financial statements.
+The Company continues to monitor Hotel operating performance, manage operating expenses and capital expenditures, and evaluate its liquidity requirements. Management expects to exercise the first one-year extension options under its senior mortgage and mezzanine financing arrangements, subject to satisfaction of the applicable extension conditions.
+Although management believes that its existing liquidity sources will be sufficient to meet anticipated obligations, changes in economic conditions, Hotel operating performance or financing availability could adversely affect the Company’s liquidity position.
+Capital Expenditures
+During the three months ended September 30, 2026, the Company incurred approximately $1,011,000 of capital expenditures. The Company also expects to incur capital expenditures associated with permanent improvements to the Hotel’s Kearny Street entrance following the removal of the pedestrian bridge in August 2026. The estimated cost of these improvements has not yet been determined. The Company expects to continue selective investments intended to maintain brand standards and Hotel’s competitive positioning, subject to liquidity and covenant considerations. See Note 4 – Investment in Hotel, net.
+OFF-BALANCE SHEET ARRANGEMENTS
+As of September 30, 2026, the Company had no material off-balance sheet arrangements.
+IMPACT OF INFLATION
+Hotel room rates are typically impacted by supply and demand factors, as well as competitive and economic conditions. Room rates can be, and usually are, adjusted to account for inflationary cost increases. However, the Company’s ability to offset increases in labor, utilities, insurance and other operating expenses through adjustments to Hotel room rates depend on market demand and competitive conditions. For the two most recent fiscal years, the impact of inflation on the Company’s income has not been viewed by management as material.
+CRITICAL ACCOUNTING POLICIES AND USE OF ESTIMATES
+The preparation of the Company’s Condensed Consolidated Financial Statements in accordance with accounting principles generally accepted in the United States of America (“GAAP”) requires management to make estimates and assumptions that affect the reported amounts of assets, liabilities, revenues and expenses, as well as related disclosures. These estimates are based on historical experience and other assumptions considered reasonable under the circumstances. Actual results may differ from these estimates.
+There have been no material changes to the Company’s critical accounting policies and estimates during the three months ended September 30, 2026, from those disclosed in the Company’s Annual Report on Form 10-K for the fiscal year ended June 30, 2026.
+INCOME TAXES
+The Company recognized income tax expense of $1,000 for each of the three-month periods ended September 30, 2026 and 2025.
+We apply ASC 740 to account for income taxes. Significant judgment is required to estimate the future tax consequences of events recognized in our condensed consolidated financial statements and tax returns, including the realizability of deferred tax assets and the effects of changes in tax laws or their interpretation. Our income tax returns are subject to examination by the IRS and other taxing authorities; changes in our assessment of these matters could materially affect our consolidated financial statements. We evaluate tax positions taken or expected to be taken on a tax return and recognize benefits only when it is more-likely-than-not that the position will be sustained upon examination, based on the technical merits and assuming full knowledge by the taxing authority. For positions that meet this threshold, the recognized benefit is measured as the largest amount of tax benefit that is greater than 50% likely of being realized upon ultimate settlement. Positions that do not meet the recognition threshold are not recognized. Estimates, assumptions, and judgments are inherent in these evaluations, and changes in our assessments could materially affect our consolidated financial statements. We recognize interest and penalties related to uncertain tax positions in income tax expense.
+18
+DEFERRED INCOME TAXES – VALUATION ALLOWANCE
+We assess the realizability of deferred tax assets (“DTA”) each reporting period on a jurisdiction-by-jurisdiction basis. A valuation allowance is recorded when it is more-likely-than not that some or all DTAs will not be realized. In forming this conclusion, we weigh all available positive and negative evidence, placing significant weight on objectively verifiable evidence, including recent financial results.
+Cumulative pre-tax losses over the preceding three years constitute significant negative evidence that DTAs may not be realizable, while cumulative pre-tax income provides objective positive evidence of our ability to generate taxable income. Consistent with GAAP, when there is a recent history of pre-tax losses, limited or no weight is placed on forecasts in assessing DTA realizability. When relevant, we use systematic and logical scheduling to estimate the timing of reversal of temporary differences (i.e., when deferred tax liabilities will generate taxable income and when DTAs will generate deductions). These assessments require assumptions and judgements and are inherently complex and subjective. Significant judgment will also be required to determine the timing and amount of any future release of the valuation allowance should our evidence change.
+HOTEL ASSETS AND DEFINITE-LIVED INTANGIBLE ASSETS
+We review hotel property and equipment and definite-lived intangible assets (together, “long-lived assets”) each quarter and whenever events or changes in circumstances indicate that their carrying amounts may not be recoverable. We generally assess recoverability at the property (asset-group) level – the lowest level for which identifiable cash flows are largely independent.
+When indicators of impairment exist, we compare the carrying amount to the sum of the asset group’s undiscounted cash flows expected from use and eventual disposition. If not recoverable we measure an impairment loss as the excess of carrying amount over fair value. Fair value is estimated using market and/or income approaches, which require significant judgment, including assumptions about occupancy, ADR/RevPAR, operating margins, required capital expenditures, terminal values, and market discount and capitalization rates. Our indicators of impairment assessment considers industry conditions, property location, market dynamics, historical performance, and property-specific facts available at the time; conclusions may vary period to period as facts change.
+Changes in economic or operating conditions could result in future impairment charges. Historically, changes in estimates used in our process have not resulted in material subsequent-period impairment charges.
+There were no indicators of impairment for our hotel investments or definite-lived intangible assets, and no impairment losses were recorded for the three months ended September 30, 2026 and 2025, respectively.
+Item 3. Quantitative and Qualitative Disclosures about Market Risk
+We are a “smaller reporting company” and therefore we are not required to provide information required by this Item.
+Item 4. Controls and Procedures
+EVALUATION OF DISCLOSURE CONTROLS AND PROCEDURES
+The Company’s management, with the participation of the Company’s Chief Executive Officer and Principal Financial Officer, evaluated the effectiveness of the Company’s disclosure controls and procedures (as defined in Rules 13a-15(e) and 15d-15(e) under the Exchange Act) as of the end of the period covered by this Quarterly Report on Form 10-Q. Based on this evaluation, the Chief Executive Officer and Principal Financial Officer concluded that, as of September 30, 2026, the Company’s disclosure controls and procedures were effective at a reasonable assurance level to ensure that information required to be disclosed in the Company’s reports under the Exchange Act is recorded, processed, summarized, and reported within the time periods specified in the SEC’s rules and forms and that such information is accumulated and communicated to management as appropriate.
+CHANGES IN INTERNAL CONTROL OVER FINANCIAL REPORTING
+There were no changes in the Company’s internal control over financial reporting during the fiscal quarter covered by this report that have materially affected, or are reasonably likely to materially affect, the Company’s internal control over financial reporting.
+19
+PART II
+OTHER INFORMATION
+Item 1. LEGAL PROCEEDINGS
+Portsmouth Square, Inc., through its subsidiary Justice Operating Company, LLC (“Operating”), owns the real property at 750 Kearny Street in San Francisco, which is improved with a 27-story building that houses a Hilton-branded hotel (the “Property”). In connection with City approvals in the early 1970s, the Company constructed an ornamental overhead pedestrian bridge spanning Kearny Street to the City’s Portsmouth Square park and underground garage (the “Bridge”), pursuant in part to a Major Encroachment Permit (the “Permit”).
+On May 24, 2022, the City purported to revoke the Permit and, on June 13, 2022, directed the Company to submit a general bridge removal and site restoration plan (the “Plan”) at the Company’s expense. The Company disputes the legality of the purported revocation and the existence of any obligation to fund removal. Company representatives participated in meetings with the City on and after August 1, 2019, regarding a potential collaborative removal process; until the 2022 purported revocation, City representatives repeatedly indicated that the City would bear the costs of any removal.
+Without waiving any rights, and to evaluate available options and respond to the City’s directives, the Company engaged a project manager, structural engineer, and architect to advise on the Plan for Bridge removal and reconstruction of the Property’s Kearny Street frontage. The Company then worked with the City on approvals and permits and discussed both process and financial responsibility. Those discussions resulted in a term sheet agreement in July of 2026 whereby a plan was agreed-upon for the removal of the Bridge, and the Bridge removal was completed as of August 10, 2026.
+Pursuant to the executed term sheet, the City agreed to provide Operating with two non-refundable payments totaling $350,000 in connection with the License to Enter and associated costs. Subject to execution and approval of a definitive settlement agreement, the City would make an additional payment of $3,500,000, and Operating would make settlement payments of $85,000 per month for 60 months beginning January 1, 2029, subject to the early repayment and other provisions of the settlement. The term sheet contemplates the settlement being accomplished through the formal resolution of a lawsuit filed by the City to recoup the costs of the Bridge removal, and the Company’s cross-complaint seeking compensation for the City’s failure to honor is prior agreements and damage to the Property caused by the Bridge removal. The Parties are now negotiating a final settlement agreement to reflect the term sheet agreement. The contemplated lawsuit has recently been filed, entitled City and County of San Francisco et.al. v. Justice Operating Company, et.al., San Francisco Superior Court No. CGC-26-640159, and a formal resolution is anticipated before year-end 2026.
+The ultimate resolution of the proceeding remains subject to the execution and approval of a definitive settlement agreement. As of September 30, 2026, the Company has not recorded a separate loss contingency relating to the disputed litigation claims.
+Item 1A. RISK FACTORS
+As a smaller reporting company, we are not required to provide the information required by this Item.
+20
+Item 2. UNREGISTERED SALES OF EQUITY SECURITIES AND USE OF PROCEEDS
+There have been no events that are required to be reported under this Item.
+Item 3. DEFAULTS UPON SENIOR SECURITIES
+There have been no events that are required to be reported under this Item.
+Item 4. MINE SAFETY DISCLOSURES
+There have been no events that are required to be reported under this Item.
+Item 5. OTHER INFORMATION
+There have been no events that are required to be reported under this Item. During the three months ended September 30, 2026, no director or officer of the Company
+adopted
+or
+terminated
+any “Rule 10b5-1 trading arrangement” or “non-Rule 10b5-1 trading arrangement,” as defined in Item 408(a) of Regulation S-K.
+Item 6. EXHIBITS
+10.10
+Amendment to Related-Party Revolving Credit Facility between Portsmouth Square, Inc. and The InterGroup Corporation, dated August 31, 2026 (incorporated by reference to Exhibit 10.10 to the Company’s Annual Report on Form 10-K filed September 28, 2026).
+31.1
+Certification of Principal Executive Officer of Periodic Report Pursuant to Rule 13a-14(a) and Rule 15d-14(a).
+31.2
+Certification of Principal Financial Officer of Periodic Report Pursuant to Rule 13a-14(a) and Rule 15d-14(a).
+32.1
+Certification of Principal Executive Officer Pursuant to 18 U.S.C. Section 1350.
+32.2
+Certification of Principal Financial Officer Pursuant to 18 U.S.C. Section 1350.
+101.
+INS Inline XBRL Instance Document
+101.
+SCH Inline XBRL Taxonomy Extension Schema
+101.
+CAL Inline XBRL Taxonomy Extension Calculation Linkbase
+101.
+DEF Inline XBRL Taxonomy Extension Definition Linkbase
+101.
+LAB Inline XBRL Taxonomy Extension Label Linkbase
+101.
+PRE Inline XBRL Taxonomy Extension Presentation Linkbase
+104
+Cover Page Interactive Data File (embedded within the Inline XBRL document)
+21
+SIGNATURES
+Pursuant to the requirements of Section 13 or 15(d) of the Securities Exchange Act of 1934, the registrant has duly caused this report to be signed on its behalf by the undersigned, thereunto duly authorized.
+PORTSMOUTH SQUARE, INC.
+(Registrant)
+Date:
+November 16, 2026
+by
+/s/ John V. Winfield
+John V. Winfield
+Chairman of the Board and
+Chief Executive Officer
+(Principal Executive Officer)
+Date:
+November 16, 2026
+by
+/s/ Ann Marie Blair
+Ann Marie Blair
+Principal Financial Officer
+22

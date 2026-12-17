@@ -1,0 +1,22 @@
+{
+  "protocol": "issue500-v21-independent-evidence-review-v1",
+  "reviewer": "v21_evidence_review",
+  "review_type": "independent read-only review",
+  "branch": "codex/issue-500-qualified-bridge",
+  "implementation_head_reviewed": "456c34422d7d428be668fb202b39525b0ab7377e",
+  "staged_diff_sha256_at_final_review": "79cb24cd0bbea6225db7630695730fb8712152f1962772d0059703b956819932",
+  "scope": [
+    "V21 candidate source receipts and hashes",
+    "formal PRSI Service refusal and artifact identities",
+    "failed harness-attempt receipt",
+    "runtime and scoped cleanup receipt",
+    "V21 acceptance documentation"
+  ],
+  "initial_finding": {
+    "priority": "high",
+    "finding": "A failed config-digest attempt claimed exit 2 and empty output while the sibling files held exit 0 and the later successful Service response.",
+    "resolution": "Removed the mismatched stdout, stderr, and exit files. The receipt now explicitly marks the original output bytes unavailable. The verifier asserts that no mismatched sibling files exist."
+  },
+  "final_verdict": "no remaining concrete findings",
+  "additional_check": "All 68 retained file-manifest entries matched their current bytes, sizes, and SHA-256 values."
+}

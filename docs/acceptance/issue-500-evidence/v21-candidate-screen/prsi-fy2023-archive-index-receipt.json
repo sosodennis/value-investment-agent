@@ -1,0 +1,77 @@
+{
+  "protocol": "issue500-sec-archive-index-capture-v1",
+  "url": "https://www.sec.gov/Archives/edgar/data/79661/000149315223037255/index.json",
+  "http_status": 200,
+  "bytes": 1241,
+  "sha256": "d3f9160da61f0781b96a2c254d4394d79a8250f2aa5f54c04e51ceeb21e6075f",
+  "stored_path": "prsi-fy2023-archive-index.json.gz",
+  "stored_sha256": "443e6003d2d7f0c5bf2ee640448db2a6209520e2fe3227d63f8eb63431dc29b0",
+  "entries": [
+    {
+      "last-modified": "2023-10-13 19:06:10",
+      "name": "0001493152-23-037255-index-headers.html",
+      "type": "text.gif",
+      "size": ""
+    },
+    {
+      "last-modified": "2023-10-13 19:06:10",
+      "name": "0001493152-23-037255-index.html",
+      "type": "text.gif",
+      "size": ""
+    },
+    {
+      "last-modified": "2023-10-13 19:06:10",
+      "name": "0001493152-23-037255.txt",
+      "type": "text.gif",
+      "size": ""
+    },
+    {
+      "last-modified": "2023-10-13 19:06:10",
+      "name": "0001493152-23-037255.zip",
+      "type": "compressed.gif",
+      "size": ""
+    },
+    {
+      "last-modified": "2023-10-13 19:06:10",
+      "name": "0001493152-23-037255-index.json",
+      "type": "text.gif",
+      "size": ""
+    },
+    {
+      "last-modified": "2023-10-13 19:06:10",
+      "name": "ex14.htm",
+      "type": "text.gif",
+      "size": "7411"
+    },
+    {
+      "last-modified": "2023-10-13 19:06:10",
+      "name": "ex31-1.htm",
+      "type": "text.gif",
+      "size": "8202"
+    },
+    {
+      "last-modified": "2023-10-13 19:06:10",
+      "name": "ex31-2.htm",
+      "type": "text.gif",
+      "size": "7805"
+    },
+    {
+      "last-modified": "2023-10-13 19:06:10",
+      "name": "ex32-1.htm",
+      "type": "text.gif",
+      "size": "5230"
+    },
+    {
+      "last-modified": "2023-10-13 19:06:10",
+      "name": "ex32-2.htm",
+      "type": "text.gif",
+      "size": "5166"
+    },
+    {
+      "last-modified": "2023-10-13 19:06:10",
+      "name": "form10-k.htm",
+      "type": "text.gif",
+      "size": "1096295"
+    }
+  ]
+}

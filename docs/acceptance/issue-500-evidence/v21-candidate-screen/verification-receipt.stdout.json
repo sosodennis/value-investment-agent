@@ -1,0 +1,32 @@
+{
+  "protocol": "issue500-v21-source-refusal-evidence-verification-v1",
+  "status": "verified_refusal_evidence",
+  "candidate": "PRSI",
+  "scope_sources": 11,
+  "annuals": [
+    "0001493152-26-044485",
+    "0001493152-25-016135",
+    "0001493152-24-038779",
+    "0001493152-23-037255",
+    "0001493152-22-027008"
+  ],
+  "discovery_queries": 8,
+  "fy2023_accession": "0001493152-23-037255",
+  "fy2023_is_xbrl": false,
+  "official_issue_codes": [
+    "ANNUAL_XBRL_UNAVAILABLE",
+    "ORIGINAL_SOURCE_PLAN_FILINGS_MISSING"
+  ],
+  "zip_member_count": 9,
+  "zip_contains_xbrl_members": false,
+  "archive_capture_http_statuses": [
+    200,
+    200
+  ],
+  "service_artifact_ids": [
+    "annual-discovery:4ae13a89b23d9999d7709c0efa2561c8720a8549b774789a87aa5035dc84c67b",
+    "original-preparation:1e14206b8bc9620c2844d4371fe48c30f1ab4c5a10095f5a2e48adb6d6e02cf3",
+    "original-source-plan:07a4f395c16c5288623bc0f005efec651ca274cc644c8db77191b0341519d89a"
+  ],
+  "file_manifest_count": 69
+}
