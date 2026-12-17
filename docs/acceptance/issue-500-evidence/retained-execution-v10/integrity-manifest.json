@@ -1,6 +1,6 @@
 {
   "candidate_commit": "e6fa46816ac924a2dc1276eb3c7da81b7e7589fe",
-  "created_at": "2026-12-17T00:05:37.820371Z",
+  "created_at": "2026-12-17T00:11:18.802459Z",
   "files": [
     {
       "path": "README.md",
@@ -309,8 +309,8 @@
     },
     {
       "path": "reviews/source-revision-binding-c196511a.md",
-      "sha256": "fa8e41a8efc18ab5bd4d9a085a838b9c883a44066179cfbd6b853e0e02ac7d2f",
-      "size": 6073
+      "sha256": "c5e46dd3e3f55664a66d20c8663fb570176ddbd45c01096b641bb480bf15347a",
+      "size": 6723
     },
     {
       "path": "runtime/source-reprobe-v10.json",

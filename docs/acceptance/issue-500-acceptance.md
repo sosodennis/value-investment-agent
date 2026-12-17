@@ -2057,9 +2057,10 @@ value with an independent Decimal oracle. Keep the #499 slice to only the
 capital roles that issuer and model require.
 
 PR #671 remains draft with `Refs #500`; issue #500 and blockers #673/#674 remain
-open. The current positive, workspace, independent oracle, independent review,
-and exact-final-head acceptance gates have not passed. Do not merge or close
-#500 on retained replay success or a classified refusal.
+open. The real positive, workspace waterfall, and independent Decimal oracle
+remain unproved. The current verifier review is recorded below, and final-head
+CI is pending. Do not merge or close #500 on retained replay success or a
+classified refusal.
 
 ### Verifier review and source identity control
 
@@ -2091,6 +2092,8 @@ disposable bundle, rebuilt its manifest, and confirmed that the module
 invocation control fails against that regression. Exact reviewer output,
 negative controls, rollback result, and failure behavior are retained in
 [`source-revision-binding-c196511a.md`](issue-500-evidence/retained-execution-v10/reviews/source-revision-binding-c196511a.md).
+The independent final review of commit `a7a7f742` found no defects in the
+source-revision verifier or the three negative controls.
 
 The focused owner command
 `uv run --frozen --project fundamental-service python -m pytest -q fundamental-service/tests/test_equity_bridge.py fundamental-service/tests/test_provisional_preparation_gate.py fundamental-service/tests/test_valuation_execution.py fundamental-service/tests/test_automatic_release_model.py fundamental-service/tests/test_composite_source_preparation.py fundamental-service/tests/test_terminal_forward_review.py fundamental-service/tests/test_release_artifact_validity.py fundamental-service/tests/test_working_capital_preparation.py`

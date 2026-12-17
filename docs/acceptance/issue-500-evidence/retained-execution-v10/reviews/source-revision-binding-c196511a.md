@@ -120,3 +120,20 @@ Validation:
   regression control detects the original bypass.
 - The regular bundle verifier passes with 74 manifest files and the selected
   Service owner tests pass 152 tests.
+
+## Final review of negative-control fixes
+
+- Reviewed commit: `a7a7f742`
+- Reviewer: Codex CLI `codex review --commit a7a7f742`
+- Review runtime: model `gpt-6.1-sol`, provider `tokenrouter`, session `01a28152-5abd-7072-8e29-169bb8deb44a`
+- Result: no findings
+
+Reviewer output:
+
+> The harness requires the untampered bundle to pass, then checks each control
+> against its expected verifier errors. I found no introduced defects in the
+> changed files.
+
+The review process could not query GitHub's PR discussion because the GitHub
+API connection was unavailable in that CLI session. The primary session
+separately checked PR #671 status and reviews.
