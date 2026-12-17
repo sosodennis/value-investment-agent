@@ -368,8 +368,18 @@ class StatementOriginalPreparationRequestV1(OriginalSecuritySelectionV1):
         )
 
 
+class ValuationOriginalPreparationRequestV1(StatementOriginalPreparationRequestV1):
+    """Valuation-owned originals with one validation runtime per filing."""
+
+    protocol: Literal["sec-valuation-original-preparation-v1"] = (
+        "sec-valuation-original-preparation-v1"
+    )
+
+
 OriginalPreparationRequest = Annotated[
-    OriginalPreparationRequestV1 | StatementOriginalPreparationRequestV1,
+    OriginalPreparationRequestV1
+    | StatementOriginalPreparationRequestV1
+    | ValuationOriginalPreparationRequestV1,
     Field(discriminator="protocol"),
 ]
 _PREPARATION_REQUEST = TypeAdapter(OriginalPreparationRequest)

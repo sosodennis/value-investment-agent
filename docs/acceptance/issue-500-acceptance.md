@@ -2447,3 +2447,34 @@ remains the only formal report control for this task. The #500 issue and PR
 remain open; PR #671 stays draft with `Refs #500`. Blockers #669, #673, and
 #674 remain separate and unresolved. The PRSI source refusal does not close or
 replace them. This V21 evidence commit requires final-head CI.
+
+## V22 bounded MSFT preparation, 2026-12-17
+
+I selected one bounded operating candidate from the existing SEC provider:
+Microsoft Corporation, CIK `0000789019`, ticker `MSFT`, `fcff_dcf-v2`, and
+cutoff `2026-12-17T00:00:00Z`. The metadata screen retained five annual
+`10-K` submissions for FY2022 through FY2026. All five submissions are marked
+XBRL and their SEC archive indexes returned HTTP 200 with XBRL package members.
+This was a candidate screen only. It did not establish canonical admission,
+capital roles, award coverage, market eligibility, or a valuation positive.
+The complete record is in
+[`v22-msft-screen`](issue-500-evidence/v22-msft-screen/README.md).
+
+The first formal preparation attempt exited 2 before Service work because the
+host-only configuration path was not mounted in the container. The corrected
+command used the same configuration bytes and typed digest
+`a909c1027dbe0036636c1b866f33349451739ce4d8fc533071f127d7aa8d4e7e` and exited
+0 with a classified blocked result. The old image reported missing v18 DQC
+catalog configuration for FY2022, generic `Common Stock` identity mismatch for
+FY2023–FY2026, and the derived
+`ORIGINAL_SOURCE_PLAN_IDENTITY_MISSING` refusal. I retained the exact stdout,
+stderr, exit codes, source-plan lineage, original validation artifacts, and
+source hashes. No release, calculation, workspace report, or Decimal oracle ran.
+
+The Service owner correction adds a valuation-specific original preparation
+purpose with one validation runtime per filing. It reuses the existing
+namespace-based v18/v31 profile selection and keeps statement preparation as a
+separate purpose. The source-plan compiler now selects the runtime for each
+validated original. Focused owner checks passed: 82 tests, Ruff format, and
+Ruff check. The isolated image must be rebuilt and the same MSFT frozen case
+rerun before any positive claim.

@@ -49,6 +49,11 @@ from fundamental_service.original_source_plan import (
     OriginalSourcePlan,
     OriginalSourcePlanRequestV1,
 )
+from fundamental_service.original_preparation import (
+    OriginalFilingRuntimeV1,
+    ValuationOriginalPreparationRequestV1,
+)
+from fundamental_service.data_releases import ArtifactRefV1
 from fundamental_service.preparation_runner import (
     SourcePreparationEvidenceV1,
     SourcePreparationRunner,
@@ -98,6 +103,34 @@ def configuration(
         working_capital_recipe_template=working_capital_recipe_template,
         issuer_market_policy_template=issuer_market_policy_template,
     )
+
+
+def test_valuation_original_preparation_pins_runtime_per_filing(tmp_path, monkeypatch):
+    value = case(tmp_path, monkeypatch)
+    runtime = value.request.runtime
+    second = runtime.model_copy(
+        update={"validation_profile_id": "sec-efm-us-dqc-v18-xule30055-build-v1"}
+    )
+    request = ValuationOriginalPreparationRequestV1(
+        annual=ArtifactRefV1(
+            artifact_id="annual",
+            content_hash="a" * 64,
+            media_type="application/json",
+            role="sec-original-annual-discovery-v1",
+        ),
+        original_runtimes=(
+            OriginalFilingRuntimeV1(
+                accession_number="0000000001-24-000001", runtime=runtime
+            ),
+            OriginalFilingRuntimeV1(
+                accession_number="0000000001-25-000002", runtime=second
+            ),
+        ),
+        ticker="MSFT",
+        share_class="Common stock",
+    )
+    assert request.runtime_for("0000000001-24-000001") == runtime
+    assert request.runtime_for("0000000001-25-000002") == second
 
 
 def working_capital_recipe_template():

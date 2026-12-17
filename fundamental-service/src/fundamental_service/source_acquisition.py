@@ -117,6 +117,7 @@ from .original_preparation import (
     OriginalValidationRuntimeV1,
     StatementOriginalPreparationRequestV1,
     StatementRuntimeSelectionV1,
+    ValuationOriginalPreparationRequestV1,
 )
 from .original_issuer import OriginalOperatingSourceV1, evaluate_original_issuer
 from .public_acquisition import read_public_source_acquisition
@@ -1180,9 +1181,11 @@ class SecAcquisitionUseCase:
             declared_source_revision=request.source_revision,
             validation_profile_id=request.validation_profile_id,
         )
-        if isinstance(
-            prepared.request, StatementOriginalPreparationRequestV1
-        ) and not isinstance(request, AutomaticStatementSecIngestionRequestV1):
+        if (
+            isinstance(prepared.request, StatementOriginalPreparationRequestV1)
+            and not isinstance(prepared.request, ValuationOriginalPreparationRequestV1)
+            and not isinstance(request, AutomaticStatementSecIngestionRequestV1)
+        ):
             raise SnapshotError(
                 "ORIGINAL_PREPARATION_PURPOSE_MISMATCH",
                 "statement original preparation cannot authorize valuation ingestion",

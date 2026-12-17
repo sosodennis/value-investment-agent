@@ -22,6 +22,8 @@ from .original_preparation import (
     OriginalPreparation,
     OriginalPreparationRequestV1,
     OriginalSecuritySelectionV1,
+    OriginalFilingRuntimeV1,
+    ValuationOriginalPreparationRequestV1,
 )
 from .original_source_plan import (
     AutomaticSourcePlanConfigurationV1,
@@ -166,17 +168,67 @@ async def _run_command(args: argparse.Namespace) -> object:
         deadline_at = datetime.now(UTC) + timedelta(seconds=args.timeout_seconds)
         evidence, publication = discovery.execute(request, deadline_at=deadline_at)
         if args.prepare_originals:
-            original_request = OriginalPreparationRequestV1(
-                annual=preparation.reference(
-                    evidence.artifact_id, "sec-original-annual-discovery-v1"
-                ),
-                runtime=acquisition.original_validation_runtime(
-                    declared_source_revision=request.declared_source_revision,
-                    validation_profile_id=args.validation_profile_id
-                    or "sec-efm-us-dqc-v31.0.3",
-                ),
-                **args.security_selection.model_dump(),
-            )
+            if (
+                args.validation_profile_id is not None
+                or getattr(acquisition.settings, "dqc_v18_ruleset_catalog", None)
+                is None
+            ):
+                original_request = OriginalPreparationRequestV1(
+                    annual=preparation.reference(
+                        evidence.artifact_id, "sec-original-annual-discovery-v1"
+                    ),
+                    runtime=acquisition.original_validation_runtime(
+                        declared_source_revision=request.declared_source_revision,
+                        validation_profile_id=args.validation_profile_id
+                        or "sec-efm-us-dqc-v31.0.3",
+                    ),
+                    **args.security_selection.model_dump(),
+                )
+            else:
+                selections = tuple(
+                    acquisition.statement_original_runtime(
+                        cik=request.cik,
+                        filing=filing,
+                        cutoff_at=request.valuation_timestamp,
+                        source_revision=request.declared_source_revision,
+                        deadline_at=deadline_at,
+                    )
+                    for filing in evidence.selection.selected
+                )
+                failures = tuple(
+                    selection for selection in selections if selection.issue_codes
+                )
+                if failures:
+                    raise SnapshotError(
+                        failures[0].issue_codes[0],
+                        "; ".join(
+                            f"{selection.artifact_id}: {','.join(selection.issue_codes)}"
+                            for selection in failures
+                        ),
+                    )
+                selections = tuple(
+                    sorted(
+                        selections,
+                        key=lambda selection: selection.filing.accession_number,
+                    )
+                )
+                original_request = ValuationOriginalPreparationRequestV1(
+                    annual=preparation.reference(
+                        evidence.artifact_id, "sec-original-annual-discovery-v1"
+                    ),
+                    original_runtimes=tuple(
+                        OriginalFilingRuntimeV1(
+                            accession_number=selection.filing.accession_number,
+                            runtime=selection.runtime,
+                            namespace_selection=preparation.reference(
+                                selection.artifact_id, "statement-runtime-selection-v1"
+                            ),
+                        )
+                        for selection in selections
+                        if selection.runtime is not None
+                    ),
+                    **args.security_selection.model_dump(),
+                )
             prepared, original_publication = preparation.execute(
                 original_request,
                 deadline_at=deadline_at,

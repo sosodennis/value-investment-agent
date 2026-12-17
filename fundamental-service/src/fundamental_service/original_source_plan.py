@@ -41,6 +41,7 @@ from .original_preparation import (
     OriginalPreparation,
     OriginalPreparationReads,
     OriginalPreparationRequestV1,
+    ValuationOriginalPreparationRequestV1,
 )
 from .policies import ModelSpecV1, executable_model_specs
 from .public_acquisition import PublicSourceAcquisitionRequestV1
@@ -565,7 +566,10 @@ class OriginalSourcePlan:
             if self._original_reads is not None
             else self._originals.read_with_validations(reference.artifact_id)
         )
-        if not isinstance(prepared.request, OriginalPreparationRequestV1):
+        if not isinstance(
+            prepared.request,
+            (OriginalPreparationRequestV1, ValuationOriginalPreparationRequestV1),
+        ):
             raise SnapshotError(
                 "ORIGINAL_SOURCE_PLAN_PURPOSE_MISMATCH",
                 "valuation source plans require their own original preparation purpose",
@@ -613,7 +617,6 @@ class OriginalSourcePlan:
                 if (model.model_id, model.model_version)
                 == (configuration.model_id, configuration.resolved_model_version)
             )
-            runtime = prepared.request.runtime
             ingestions = []
             history_identities: dict[tuple[date, datetime, str], IdentityV1] = {}
             recipe_filings: list[tuple[str, date]] = []
@@ -621,6 +624,7 @@ class OriginalSourcePlan:
             market_original: tuple[str, date] | None = None
             for item, validated in zip(prepared.filings, validations, strict=True):
                 original = validated.request
+                runtime = prepared.request.runtime_for(original.filing.accession_number)
                 identity = item.identity
                 if identity is None:
                     raise SnapshotError(
