@@ -1,0 +1,60 @@
+{
+  "protocol": "issue500-candidate-screen-freeze-v20",
+  "frozen_at": "2026-12-17T08:22:29Z",
+  "purpose": "Evaluate one non-financial issuer returned by the predeclared SEC no-equity-compensation-phrase search after the CVR source-validation stop.",
+  "selection_basis": {
+    "issuer_name": "CHASE PACKAGING CORP",
+    "cik": "0001025771",
+    "ticker_candidate": "WHLT",
+    "sec_sic": "0700",
+    "sec_sic_description": "Agricultural Services",
+    "source_discovery": "The issuer appears in the frozen SEC query 'no equity compensation plans' over 10-K filings dated 2023-01-01 through 2026-12-16.",
+    "selection_uses_financial_values": false
+  },
+  "valuation_case": {
+    "model": "fcff_dcf-v2",
+    "requested_security": "common equity, pending source confirmation of the exact class and class count",
+    "cutoff": "2026-12-17T08:22:00Z",
+    "required_annual_originals": 3,
+    "expected_periods": [
+      "2025-12-31",
+      "2024-12-31",
+      "2023-12-31"
+    ]
+  },
+  "screen_only": true,
+  "acceptance_controls": [
+    "Verify the exact issuer, security class, accounting basis, original identities, accepted times, period ends, and source/parser identities.",
+    "A phrase hit does not admit absence or dilution coverage. Inspect the original disclosure and all material related evidence under the source-owned owner.",
+    "Retain parser, security-scope, capital-role, market-source, release, and calculation refusals without waiver.",
+    "Do not call a statement profile or this screen a valuation-eligible positive.",
+    "Only an official Service release/calculation and real workspace artifact can satisfy positive product acceptance."
+  ],
+  "stop_conditions": [
+    "Any required latest original fails the active parser or exact issuer/security scope.",
+    "The candidate has multiple material common-equity classes or unsupported dilution.",
+    "Any required capital, market, or valuation-date share evidence remains missing, conflicting, or unsupported."
+  ],
+  "candidate_search": {
+    "endpoint": "https://efts.sec.gov/LATEST/search-index",
+    "query": "\"no equity compensation plans\"",
+    "form": "10-K",
+    "filing_date_start": "2023-01-01",
+    "filing_date_end": "2026-12-16",
+    "reason": "One additional phrase variant within the already frozen source-backed capital-absence discovery scope. It is candidate discovery only; phrase scope must be reviewed in the original filing."
+  },
+  "screen_disposition": {
+    "status": "rejected_before_parser_or_valuation",
+    "reason": "The issuer liquidated its operating assets in 1997, reports no operations or revenue, and seeks an acquisition. That issuer archetype does not fit the frozen FCFF DCF positive case. The equity-plan statement excludes only plans approved by stockholders. The FY2025 original also reports 6,909,000 warrants outstanding at year-end with scheduled expiration in March 2026, and does not establish their state at the December 2026 valuation cutoff.",
+    "selection_basis_correction": "The frozen SEC SIC label is Agricultural Services, but the latest annual original identifies the actual company as a former packaging business that completed liquidation in 1997 and is seeking an acquisition. It is not an operating packaging-company candidate.",
+    "not_evaluated": [
+      "Active SEC parser validation",
+      "Canonical mapping and source-owned award coverage",
+      "Market-source preparation",
+      "Release eligibility",
+      "Formal calculation",
+      "Workspace report",
+      "Decimal oracle"
+    ]
+  }
+}

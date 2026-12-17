@@ -1,0 +1,190 @@
+{
+  "protocol": "issue500-whlt-candidate-source-capture-v1",
+  "captured_at": "2026-12-17T08:26:18.305548+00:00",
+  "valuation_cutoff": "2026-12-17T08:22:00+00:00",
+  "query_date_range": {
+    "start": "2023-01-01",
+    "end": "2026-12-16",
+    "availability_limit": "SEC full-text search is date-bounded and does not filter by the exact intraday valuation cutoff."
+  },
+  "issuer_cik": "0001025771",
+  "query": "\"no equity compensation plans\"",
+  "query_source": {
+    "path": "query-whlt.gz",
+    "bytes": 58740,
+    "sha256": "7727cef61a2ab42a5faa8e0c8158243de902951802a8e488ff8983c7d4b482e5",
+    "stored_bytes": 8469,
+    "stored_sha256": "0e19adab5c6b7e64619a95e5acc9ac236d7b6b8bc3a32d7693993d27b9fd2dfe",
+    "url": "https://efts.sec.gov/LATEST/search-index?q=%22no+equity+compensation+plans%22&forms=10-K&dateRange=custom&startdt=2023-01-01&enddt=2026-12-16",
+    "http_status": 200,
+    "attempts": [
+      {
+        "attempt": 1,
+        "http_status": 200,
+        "bytes": 58740,
+        "sha256": "7727cef61a2ab42a5faa8e0c8158243de902951802a8e488ff8983c7d4b482e5"
+      }
+    ],
+    "timed_out": false,
+    "total": {
+      "value": 276,
+      "relation": "eq"
+    },
+    "matching_hits": [
+      {
+        "ciks": [
+          "0001025771"
+        ],
+        "accession": "0001477932-26-001702",
+        "form": "10-K",
+        "file_date": "2026-03-30",
+        "period_ending": "2025-12-31",
+        "display_names": [
+          "CHASE PACKAGING CORP  (WHLT)  (CIK 0001025771)"
+        ]
+      },
+      {
+        "ciks": [
+          "0001025771"
+        ],
+        "accession": "0001477932-23-002067",
+        "form": "10-K",
+        "file_date": "2023-03-31",
+        "period_ending": "2022-12-31",
+        "display_names": [
+          "CHASE PACKAGING CORP  (WHLT)  (CIK 0001025771)"
+        ]
+      },
+      {
+        "ciks": [
+          "0001025771"
+        ],
+        "accession": "0001477932-24-002131",
+        "form": "10-K",
+        "file_date": "2024-04-16",
+        "period_ending": "2023-12-31",
+        "display_names": [
+          "CHASE PACKAGING CORP  (WHLT)  (CIK 0001025771)"
+        ]
+      },
+      {
+        "ciks": [
+          "0001025771"
+        ],
+        "accession": "0001477932-25-002339",
+        "form": "10-K",
+        "file_date": "2025-04-01",
+        "period_ending": "2024-12-31",
+        "display_names": [
+          "CHASE PACKAGING CORP  (WHLT)  (CIK 0001025771)"
+        ]
+      }
+    ]
+  },
+  "submissions_source": {
+    "path": "whlt-submissions.gz",
+    "bytes": 47780,
+    "sha256": "8fc28f12a6ed91cf1948dc328f5e894fe8f2e39a22f01a5399a0377c233dbc1a",
+    "stored_bytes": 9353,
+    "stored_sha256": "ba781d81364df72bfbbe9847fdd9cfb3a6c6e025a0a26baf47e34a53bc7b8a19",
+    "url": "https://data.sec.gov/submissions/CIK0001025771.json",
+    "http_status": 200,
+    "attempts": [
+      {
+        "attempt": 1,
+        "http_status": 200,
+        "bytes": 47780,
+        "sha256": "8fc28f12a6ed91cf1948dc328f5e894fe8f2e39a22f01a5399a0377c233dbc1a"
+      }
+    ],
+    "company_name": "CHASE PACKAGING CORP",
+    "sic": "0700",
+    "sic_description": "Agricultural Services",
+    "tickers": [
+      "WHLT"
+    ]
+  },
+  "annual_originals": [
+    {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "accepted_at": "2026-03-30T21:34:09.000Z",
+      "accession": "0001477932-26-001702",
+      "document": "cpka_10k.htm",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1025771/000147793226001702/cpka_10k.htm",
+      "http_status": 200,
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "bytes": 529917,
+          "sha256": "c858dd42a746af282dabf087e39538e29fd99eb03a5a69571a151de5caa0e231"
+        }
+      ],
+      "raw_source": {
+        "path": "whlt-2025-12-31-10k.html.gz",
+        "bytes": 529917,
+        "sha256": "c858dd42a746af282dabf087e39538e29fd99eb03a5a69571a151de5caa0e231",
+        "stored_bytes": 38954,
+        "stored_sha256": "7b9a0c272dc8bf9feaeb75a9bc3ed3557a295ab11bc4439873687267ae23394c"
+      },
+      "text_path": "whlt-2025-12-31-10k.txt",
+      "text_bytes": 68001,
+      "text_sha256": "9bab8ff86f21bba7e4102fa8be1bd25f3560b0f8d687659f76a243b48af4870c"
+    },
+    {
+      "form": "10-K",
+      "period_end": "2024-12-31",
+      "accepted_at": "2025-04-01T17:55:12.000Z",
+      "accession": "0001477932-25-002339",
+      "document": "cpka_10k.htm",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1025771/000147793225002339/cpka_10k.htm",
+      "http_status": 200,
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "bytes": 547394,
+          "sha256": "96956476855811e0747a444735b32cfb6dcb2111fa285c1f5c2cafb382f8f455"
+        }
+      ],
+      "raw_source": {
+        "path": "whlt-2024-12-31-10k.html.gz",
+        "bytes": 547394,
+        "sha256": "96956476855811e0747a444735b32cfb6dcb2111fa285c1f5c2cafb382f8f455",
+        "stored_bytes": 40159,
+        "stored_sha256": "8c24df553dcf161779d0020d4d7a211387ff6940822bb9c3fc3c1a1cfdeaefdc"
+      },
+      "text_path": "whlt-2024-12-31-10k.txt",
+      "text_bytes": 70102,
+      "text_sha256": "227d0f6f24be08bd07d2cd4b1889af73dd53d48bae280c81c0782a19cff4630d"
+    },
+    {
+      "form": "10-K",
+      "period_end": "2023-12-31",
+      "accepted_at": "2024-04-15T23:25:40.000Z",
+      "accession": "0001477932-24-002131",
+      "document": "cpka_10k.htm",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1025771/000147793224002131/cpka_10k.htm",
+      "http_status": 200,
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "bytes": 553765,
+          "sha256": "cdbaf609992edc89384815187b8caf5dc8e7d184bfca9c3516a0287164d36361"
+        }
+      ],
+      "raw_source": {
+        "path": "whlt-2023-12-31-10k.html.gz",
+        "bytes": 553765,
+        "sha256": "cdbaf609992edc89384815187b8caf5dc8e7d184bfca9c3516a0287164d36361",
+        "stored_bytes": 40398,
+        "stored_sha256": "fd6556f2a30204ca0ff844719c194b70e90662d39e6fe2c4bb29177958b82def"
+      },
+      "text_path": "whlt-2023-12-31-10k.txt",
+      "text_bytes": 73066,
+      "text_sha256": "db1133d9a4afb0b39691e584af13edded53a8bfef9464c2629f96473957d04c7"
+    }
+  ]
+}

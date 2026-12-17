@@ -2255,6 +2255,35 @@ release, provisional calculation, real workspace report, and independent
 Decimal bridge oracle. Keep PR #671 draft with `Refs #500` until those product
 criteria pass.
 
+## V20 WHLT candidate screen, 2026-12-17
+
+I checked Chase Packaging Corp. (CIK `0001025771`, ticker candidate `WHLT`)
+because its 10-K appeared in the SEC phrase query "no equity compensation
+plans." I froze `fcff_dcf-v2`, cutoff `2026-12-17T08:22:00Z`, and the latest
+three expected periods before retrieving the annual originals. The compressed
+SEC search/submissions responses, three original filings, extracted text,
+source/storage hashes, and candidate freeze are in
+[`v20-candidate-screen`](issue-500-evidence/v20-candidate-screen/README.md).
+Every original was accepted before the cutoff, but the candidate does not fit
+the FCFF positive scope.
+
+The latest annual original says the company liquidated its former packaging
+operations in 1997, reports no operations or revenue, and seeks an acquisition.
+It therefore cannot supply a supported operating FCFF case. Its equity-plan
+statement excludes only plans approved by stockholders. The same FY2025 filing
+reports 6,909,000 warrants at year end with scheduled expiration in March 2026.
+That year-end disclosure does not establish their exact status at the
+December 2026 valuation cutoff. I rejected WHLT before parser validation,
+canonical admission, source-owned coverage, market preparation, release,
+calculation, or workspace acceptance. No current warrant balance or empty
+award inventory was inferred.
+
+WHLT supplies no alternate positive. CVR FY2023 original validation under the
+active DQC v31.0.3 profile remains the first unresolved positive-path
+judgment. Keep #500 open until that source path or another frozen operating
+issuer/model passes the official Service and workspace gates plus the
+real-artifact Decimal oracle.
+
 ## V19 implementation verification and current blockers
 
 The v19 owner change is commit `63bdb172445d98ee41c0efd73c66700f04e6bb6c`.
@@ -2289,5 +2318,34 @@ real source-complete Service artifact.
 Issue #676 records a separate test-cost follow-up. Issue #677 records a future
 Service/Core/UI readiness-owner alignment investigation. Neither issue changes
 this acceptance decision or substitutes for the missing positive. PR #671
-remains draft with `Refs #500`, and no merge is requested. Every code or
-acceptance-document commit after `63bdb172` requires final-head CI again.
+remains draft with `Refs #500`, and no merge is requested. Commit `91bd598e`
+passed all applicable checks at its final head. The V20 acceptance record below
+is a newer documentation commit and requires another final-head CI run.
+
+## V20 WHLT candidate screen, 2026-12-17
+
+I checked Chase Packaging Corp. (CIK `0001025771`, ticker candidate `WHLT`)
+because its 10-K appeared in the fixed SEC phrase search for "no equity
+compensation plans." The candidate was frozen with `fcff_dcf-v2`, cutoff
+`2026-12-17T08:22:00Z`, and the latest three periods before I retrieved the
+annual originals. The capture script, SEC response, submissions, original
+filings, extracted text, and raw/stored hashes are in
+[`v20-candidate-screen`](issue-500-evidence/v20-candidate-screen/README.md).
+
+The latest annual original changes the candidate assessment. Chase Packaging
+liquidated its former packaging operations in 1997, reports no operations or
+revenue, and seeks an acquisition. That is outside the frozen FCFF DCF issuer
+case. The reported equity-plan statement says only that no plans were approved
+by stockholders. Its FY2025 original reports 6,909,000 warrants at
+December 31, 2025, scheduled to expire in March 2026. That original does not
+establish their status at the December 2026 cutoff. I rejected WHLT before
+parser validation, canonical admission, source-owned coverage, market
+preparation, release, calculation, or workspace acceptance.
+
+This screen therefore supplies no alternate positive. The first unresolved
+CVR path remains FY2023 original validation under the active DQC v31.0.3
+profile. Do not infer a current warrant balance, or an empty award inventory,
+from the WHLT filing. Resume after the validation owner supports the latest
+required CVR originals without waiving DQC, or freeze another operating
+issuer/model whose latest originals, source-owned capital roles, and
+valuation-date share scope pass the existing criteria.
