@@ -20,6 +20,7 @@ from .issuer_identity import (
 from .operations import ServiceError
 from .original_preparation import (
     OriginalPreparation,
+    OriginalPreparationRequest,
     OriginalPreparationRequestV1,
     OriginalSecuritySelectionV1,
     OriginalFilingRuntimeV1,
@@ -173,16 +174,18 @@ async def _run_command(args: argparse.Namespace) -> object:
                 or getattr(acquisition.settings, "dqc_v18_ruleset_catalog", None)
                 is None
             ):
-                original_request = OriginalPreparationRequestV1(
-                    annual=preparation.reference(
-                        evidence.artifact_id, "sec-original-annual-discovery-v1"
-                    ),
-                    runtime=acquisition.original_validation_runtime(
-                        declared_source_revision=request.declared_source_revision,
-                        validation_profile_id=args.validation_profile_id
-                        or "sec-efm-us-dqc-v31.0.3",
-                    ),
-                    **args.security_selection.model_dump(),
+                original_request: OriginalPreparationRequest = (
+                    OriginalPreparationRequestV1(
+                        annual=preparation.reference(
+                            evidence.artifact_id, "sec-original-annual-discovery-v1"
+                        ),
+                        runtime=acquisition.original_validation_runtime(
+                            declared_source_revision=request.declared_source_revision,
+                            validation_profile_id=args.validation_profile_id
+                            or "sec-efm-us-dqc-v31.0.3",
+                        ),
+                        **args.security_selection.model_dump(),
+                    )
                 )
             else:
                 selections = tuple(

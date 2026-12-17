@@ -51,6 +51,7 @@ from fundamental_service.original_source_plan import (
 )
 from fundamental_service.original_preparation import (
     OriginalFilingRuntimeV1,
+    StatementOriginalPreparationRequestV1,
     ValuationOriginalPreparationRequestV1,
 )
 from fundamental_service.data_releases import ArtifactRefV1
@@ -131,6 +132,7 @@ def test_valuation_original_preparation_pins_runtime_per_filing(tmp_path, monkey
     )
     assert request.runtime_for("0000000001-24-000001") == runtime
     assert request.runtime_for("0000000001-25-000002") == second
+    assert not isinstance(request, StatementOriginalPreparationRequestV1)
 
 
 def working_capital_recipe_template():

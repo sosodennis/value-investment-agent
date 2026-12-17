@@ -333,17 +333,16 @@ class OriginalFilingRuntimeV1(StrictModel):
         return self
 
 
-class StatementOriginalPreparationRequestV1(OriginalSecuritySelectionV1):
-    protocol: Literal["sec-statement-original-preparation-v1"] = (
-        "sec-statement-original-preparation-v1"
-    )
+class _MultiRuntimeOriginalPreparationRequestV1(OriginalSecuritySelectionV1):
     annual: ArtifactRefV1
     original_runtimes: tuple[OriginalFilingRuntimeV1, ...] = Field(
         min_length=1, max_length=6
     )
 
     @model_validator(mode="after")
-    def annual_and_runtimes_are_pinned(self) -> StatementOriginalPreparationRequestV1:
+    def annual_and_runtimes_are_pinned(
+        self,
+    ) -> _MultiRuntimeOriginalPreparationRequestV1:
         accessions = tuple(item.accession_number for item in self.original_runtimes)
         if (
             self.annual.role != "sec-original-annual-discovery-v1"
@@ -351,7 +350,7 @@ class StatementOriginalPreparationRequestV1(OriginalSecuritySelectionV1):
             or accessions != tuple(sorted(set(accessions)))
         ):
             raise ValueError(
-                "statement preparation requires annual evidence and distinct ordered original runtimes"
+                "original preparation requires annual evidence and distinct ordered original runtimes"
             )
         return self
 
@@ -368,7 +367,13 @@ class StatementOriginalPreparationRequestV1(OriginalSecuritySelectionV1):
         )
 
 
-class ValuationOriginalPreparationRequestV1(StatementOriginalPreparationRequestV1):
+class StatementOriginalPreparationRequestV1(_MultiRuntimeOriginalPreparationRequestV1):
+    protocol: Literal["sec-statement-original-preparation-v1"] = (
+        "sec-statement-original-preparation-v1"
+    )
+
+
+class ValuationOriginalPreparationRequestV1(_MultiRuntimeOriginalPreparationRequestV1):
     """Valuation-owned originals with one validation runtime per filing."""
 
     protocol: Literal["sec-valuation-original-preparation-v1"] = (
@@ -432,7 +437,11 @@ class OriginalPreparationEvidenceV1(StrictModel):
                             if item.namespace_selection is not None
                         )
                         if isinstance(
-                            self.request, StatementOriginalPreparationRequestV1
+                            self.request,
+                            (
+                                StatementOriginalPreparationRequestV1,
+                                ValuationOriginalPreparationRequestV1,
+                            ),
                         )
                         else ()
                     ),
@@ -663,12 +672,24 @@ class OriginalPreparation:
         codes = set(annual.selection.issue_codes)
         runtimes = (
             tuple(item.runtime for item in request.original_runtimes)
-            if isinstance(request, StatementOriginalPreparationRequestV1)
+            if isinstance(
+                request,
+                (
+                    StatementOriginalPreparationRequestV1,
+                    ValuationOriginalPreparationRequestV1,
+                ),
+            )
             else (request.runtime,)
         )
-        if isinstance(request, StatementOriginalPreparationRequestV1) and {
-            item.accession_number for item in request.original_runtimes
-        } != {filing.accession_number for filing in annual.selection.selected}:
+        if isinstance(
+            request,
+            (
+                StatementOriginalPreparationRequestV1,
+                ValuationOriginalPreparationRequestV1,
+            ),
+        ) and {item.accession_number for item in request.original_runtimes} != {
+            filing.accession_number for filing in annual.selection.selected
+        }:
             codes.add("ORIGINAL_RUNTIME_SELECTION_MISMATCH")
         for runtime in runtimes:
             if (
@@ -698,7 +719,13 @@ class OriginalPreparation:
         self, request: OriginalPreparationRequest, annual: AnnualDiscoveryEvidenceV1
     ) -> dict[str, str]:
         namespaces: dict[str, str] = {}
-        if not isinstance(request, StatementOriginalPreparationRequestV1):
+        if not isinstance(
+            request,
+            (
+                StatementOriginalPreparationRequestV1,
+                ValuationOriginalPreparationRequestV1,
+            ),
+        ):
             return namespaces
         for item in request.original_runtimes:
             reference = item.namespace_selection
