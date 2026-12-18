@@ -1,25 +1,37 @@
 # Issue #500 EV-to-equity bridge acceptance
 
-## Current status pointer, 2026-12-18
+## Current status pointer, 2026-12-19
 
-Exact PR #671 head is `a99627e602ab1a6e6e6d2698a34de131a9e24fa5` and remains
-Draft / `Refs #500`. The current first formal Service stop is
-`PARSER_ACTION_EVIDENCE_INVALID: parser delivery binding differs`: retained
-parser actions were produced under an older build identity. The owner fix now
-binds validation and preparation artifact identities to the parser build and
-replays retained originals under a changed build without re-fetching SEC
-sources. The typed stale-build condition is
-`PARSER_ACTION_EVIDENCE_STALE_BUILD`; corrupt or otherwise invalid artifacts
-remain refusals. Owner regression passed and v16 retained annual qualification
-replayed 500 decisions (490 approved, 10 abstained), four publications and 20
-classifications; its bundle verifier exited 0 with `positive=false` and source
-status `blocked`.
+PR #671 remains OPEN and Draft / `Refs #500`. The latest pushed head recorded
+before this continuation was `f6cfd6c599ec68133c1d51e4fb06a1cf09d762ba`; the
+current local continuation commits are checked separately in GitHub before
+delivery. Exact-head CI for `f6cfd6c5` passed all 14 applicable checks,
+including `fundamental-service-contract-gate` (7,435 passed, 872 skipped; the
+conditional `fundamental-release-gate` was skipped). This does not establish a
+valuation-positive product result.
 
-No current valuation-positive Service artifact, trusted release, calculation,
-workspace waterfall or Decimal per-share oracle exists. Restart requires a
-current non-root parser-action requalification from retained originals, then
-the normal source/capital/share/award/market gates. Historical entries below
-remain preserved as evidence; this pointer is the sole current status.
+The bounded V27 formal Service continuation fixed two deployment-input owners
+without changing financial meaning: the trust root was rebound to the exact
+automatic mapping policy while preserving the existing evaluator key, and the
+compiled plan was regenerated from the retained originals. The first
+issuer-preparation execution then stopped with
+`ORIGINAL_PREPARATION_INVALID: validation differs`. Directly checking the real
+artifact showed its 21,560,158-byte payload hash and all 19 dependency hashes
+match; its canonical legacy JSON predates the additive `execution_build`
+field. `read_validation` now accepts only that exact pre-field canonical shape;
+content hash, dependencies, receipts, parser-action and source checks remain in
+force. The whitespace mutation control still refuses. Focused Service suites
+passed 167 tests with 2 skips; V19 retained-execution qualification passed its
+242-file verifier, but explicitly reports `positive=false` and source status
+`blocked`.
+
+The formal Service was not rerun after that owner fix. No current valuation-
+eligible artifact, trusted release, calculation, workspace waterfall, or
+real-artifact Decimal oracle exists. The immediate restart condition is a
+clean exact-head CI pass, followed by one current non-root Service resume over
+the same five retained MSFT originals and cutoff. Keep #500 open and PR #671
+Draft / `Refs #500` until every product acceptance gate passes. Historical
+records below remain preserved; this pointer is the sole current status.
 
 ## Current continuation status, 2026-12-15
 
