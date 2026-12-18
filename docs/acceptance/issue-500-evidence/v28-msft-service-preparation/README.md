@@ -101,8 +101,8 @@ observed cleanup.
 
 ## Evidence files
 
-- `runner-v28-stdin.stdout`, `runner-v28-stdin.stderr`,
-  `runner-v28-stdin.exit-code.txt`: exact runner output and status.
+- `source-preparation-runner.stdout`, `source-preparation-runner.stderr`,
+  `source-preparation-runner.exit-code.txt`: exact runner output and status.
 - `process-tree-v28.json`: sampled process-tree counters, command and exit.
 - `source-preparation-artifact-v28.json`: payload read back from formal Service.
 - `original-preparation-v28.json`, `original-source-plan-v28.json`,
@@ -113,5 +113,7 @@ observed cleanup.
 - `issuer-preparation-process-tree.json.xz`: compressed trace from the earlier
   V28 900-second issuer-preparation deadline attempt.
 - `parser-build-probe-v28.py`: diagnosis of the invalid `/tmp` wrapper path.
+- `invalid-wrapper-control-v28.json`: compact refusal and read-counter record for
+  that invalid invocation.
 - `runtime-identity.json`, `runtime-cleanup-v28-final.json`: runtime identity
   and cleanup.
