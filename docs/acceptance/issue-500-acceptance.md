@@ -2752,3 +2752,51 @@ valuation-eligible positive, trusted release, calculation artifact, workspace
 waterfall, and real-artifact Decimal oracle remain unproved. Retained-execution
 v15 qualification, independent review, and final-head CI also remain
 outstanding. Keep PR #671 Draft with `Refs #500`; do not merge or close #500.
+
+## V26 current-head Service resume and parser read trace
+
+After commit `568326bf`, I rebuilt the isolated Service image and validated the
+same V23 Compose tuple. `/readyz` returned HTTP 200 with
+`identity_resolution_configured=true`; Postgres and Service were healthy on
+ports 19932 and 19931. The source plan still contains five MSFT annual
+ingestions, all with source revision `2bad057b427de70bb4273e4c933dce4e7719b1bc`
+and automatic mapping policy digest
+`7c804eb9f5a3d2001bec015b9048901f3a5d2371c0ae43634ef4c3f219f34335`.
+
+The first run used the current commit as `--runtime-source-revision` and
+exited `2` with `MAPPING_AUTOMATIC_RUNTIME_MISMATCH`. It measured 634,291,911
+bytes of child-process `rchar`, with zero `read_bytes`, before this owner
+refusal. A root-only retry exited `2` with
+`PARSER_ACTION_EVIDENCE_INVALID: current parser build is unavailable`; it is
+retained as a control failure because the immutable parser boundary rejects a
+root process.
+
+The non-root retry used the exact plan revision and the same machine key. It
+exited `2` with
+`PARSER_ACTION_EVIDENCE_INVALID: parser delivery binding differs`. Its
+same-process trace reports 1,412,345,011 bytes of `rchar`, zero `read_bytes`,
+80,298 read syscalls, 8,226 write syscalls, 656,893 `wchar`, and 4,096
+`write_bytes` over 14.471 seconds. The trace shows a large retained-evidence
+and parser-closure execution window before the first current-head refusal.
+
+The Service did not create a new `sec_ingestion_acquisitions` row or a new
+source audit for these retained-input attempts. It created no source
+preparation, trusted release, calculation, equity bridge, diluted-share, or
+per-share artifact. The existing V25 SEC retry-deadline refusal and V22 MSFT
+legacy-document refusal remain unchanged. The exact commands, image/runtime
+identity, sampled counters, first refusal, and limits are in
+[`v26-msft-service-preparation/attempts.json`](issue-500-evidence/v26-msft-service-preparation/attempts.json)
+and its three trace files.
+
+The V26 Compose project was then stopped with `down --rmi local`, exit code
+`0`. Its containers, network, and local image are absent. The three named V23
+volumes remain preserved. The cleanup receipt is
+[`v26-msft-service-preparation/runtime-cleanup.json`](issue-500-evidence/v26-msft-service-preparation/runtime-cleanup.json).
+
+This current-head run establishes a new owner blocker: the retained parser
+delivery binding is not qualified for the rebuilt runtime. Requalifying the
+parser action closure is required before a formal source-preparation result
+can be judged. The build identity and source provenance stay fail-closed. The
+1.41 GB trace localizes an expensive parser and retained-evidence window but
+does not explain the full 17.88 GB V25 lifetime `rchar`; no further full SEC
+run is justified until that qualification and stage attribution are resolved.

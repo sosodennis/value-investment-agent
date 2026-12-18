@@ -1,0 +1,1 @@
+{"code":"PARSER_ACTION_EVIDENCE_INVALID","evidence_ref":null,"message":"parser delivery binding differs","plan_digest":"ab8e1db0a344267bc03aead4b29a5acc8b24a67fe285e8cee8b364d66a0b8752","protocol":"source-preparation-error-v1","retryable":false}

@@ -20,7 +20,7 @@ The earlier `retained_input_loader_reads` receipt reports 814,318,232 bytes acro
 
 The earlier process observation recorded 17,877,317,072 bytes of process `rchar`, 4,206,592 bytes of process `read_bytes`, and rounded cumulative Docker block I/O of 596 MB read. It did not sample counters at process start or separate parser, network, artifact-store, PostgreSQL, and source-file reads. The [process I/O record](process-io-observation.json) keeps these metrics separate. The DTS fix removes 6.31 MB from the measured restore pass. It does not explain the 17.88 GB process counter.
 
-## Process-rchar experiment v2
+## Process-rchar experiment v3
 
 I used the five retained MSFT validation artifacts from the V23 service volume.
 Their parent preparation is `original-preparation:55c1940e60a3b1ff7cee5e6f77eb5eb0f963e19596c3183c605f0e3bf1df3d19`, with content hash `4fb5fb3311d8c1af1457c1abca64de96bd21f93c96bc218056abaab6b2c0862b`.
@@ -93,3 +93,26 @@ The source owner now carries the failed request URI, HTTP status, attempt number
 The V25 attempt predates that schema and does not contain the status or retry header. No automatic waiting or retry was added. A later bounded attempt must use the retained diagnostic to wait for the SEC window and resume the failed source stage without claiming that the earlier failed request produced evidence.
 
 The V23 Service, Postgres, and parser-scratch volumes were preserved. The project containers and network were stopped after evidence collection; the cleanup receipt is [`runtime-cleanup.json`](runtime-cleanup.json).
+
+The current-head follow-up is recorded under
+[`v26-msft-service-preparation`](../v26-msft-service-preparation/attempts.json).
+It used the same V23 volumes and source-plan digest after rebuilding the Service
+image from the current branch. The plan and automatic mapping trust root remain
+bound to source revision `2bad057b427de70bb4273e4c933dce4e7719b1bc`, so the
+first attempt was refused before acquisition when the runner was incorrectly
+given the new commit. A corrected non-root run reached the retained
+parser-action evidence and stopped with
+`PARSER_ACTION_EVIDENCE_INVALID: parser delivery binding differs`.
+
+That run sampled the same Service process at one-second intervals. It exited
+`2` after 14.471 seconds with `rchar=1,412,345,011`, `read_bytes=0`,
+`syscr=80,298`, `syscw=8,226`, `wchar=656,893`, and `write_bytes=4,096`.
+The parser build and delivery controls stayed fail-closed. No new SEC
+acquisition audit or ingestion acquisition was written, and no release,
+calculation, bridge, or per-share artifact was produced. The trace shows that
+the current-head retained-evidence path can consume over a gigabyte before its
+parser delivery refusal, but it does not prove that this one bounded run
+explains the earlier 17.88 GB V25 lifetime counter. The next owner step is a
+separately qualified parser-action delivery for the current runtime, followed
+by stage attribution. Do not weaken the build identity or reuse old parser
+evidence by digest alone.

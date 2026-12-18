@@ -1,0 +1,80 @@
+{
+  "attempts": [
+    {
+      "command": "docker compose --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/runtime.env -p value-investment-agent-denniswong-500-v23-msft -f compose/verification/docker-compose.issue280-operations.yml -f compose/verification/docker-compose.issue312-sec-ingestion.yml -f compose/verification/docker-compose.parser-actions.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/runtime.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/trust-overlay.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/source-plan-assets.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/ports.yml exec -T -u 0 fundamental-service /app/.venv/bin/python - < docs/acceptance/issue-500-evidence/v26-msft-service-preparation/process-io-wrapper.py",
+      "exit_code": 2,
+      "first_refusal": "MAPPING_AUTOMATIC_RUNTIME_MISMATCH",
+      "id": "runtime-revision-mismatch",
+      "interpretation": "The plan and trust root are bound to 2bad057b, while the rebuilt image was 568326bf. No valuation or source-eligibility result was produced.",
+      "sampled_child_io": {
+        "rchar": 634291911,
+        "read_bytes": 0,
+        "syscr": 6562,
+        "wchar": 101,
+        "write_bytes": 4096
+      },
+      "stderr": "source preparation failed: automatic source revision and policy must match the installed runtime",
+      "trace": "process-runner-trace.json"
+    },
+    {
+      "command": "docker compose --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/runtime.env -p value-investment-agent-denniswong-500-v23-msft -f compose/verification/docker-compose.issue280-operations.yml -f compose/verification/docker-compose.issue312-sec-ingestion.yml -f compose/verification/docker-compose.parser-actions.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/runtime.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/trust-overlay.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/source-plan-assets.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/ports.yml exec -T -u 0 fundamental-service /app/.venv/bin/python - < docs/acceptance/issue-500-evidence/v26-msft-service-preparation/process-io-wrapper.py",
+      "exit_code": 2,
+      "first_refusal": "PARSER_ACTION_EVIDENCE_INVALID",
+      "id": "parser-build-unavailable",
+      "interpretation": "The root process could not satisfy the immutable non-root parser boundary. The attempt is retained as a runtime-control failure.",
+      "sampled_child_io": {
+        "rchar": 734877304,
+        "read_bytes": 0,
+        "syscr": 6741,
+        "wchar": 254,
+        "write_bytes": 4096
+      },
+      "stderr": "PARSER_ACTION_EVIDENCE_INVALID: current parser build is unavailable",
+      "trace": "process-runner-trace-v2.json"
+    },
+    {
+      "command": "docker compose --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/runtime.env -p value-investment-agent-denniswong-500-v23-msft -f compose/verification/docker-compose.issue280-operations.yml -f compose/verification/docker-compose.issue312-sec-ingestion.yml -f compose/verification/docker-compose.parser-actions.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/runtime.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/trust-overlay.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/source-plan-assets.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/ports.yml exec -T fundamental-service /app/.venv/bin/python - < docs/acceptance/issue-500-evidence/v26-msft-service-preparation/process-io-wrapper.py",
+      "duration_seconds": 14.471,
+      "exit_code": 2,
+      "first_refusal": "PARSER_ACTION_EVIDENCE_INVALID",
+      "id": "parser-delivery-binding",
+      "interpretation": "The current non-root Service reached retained parser-action evidence, then rejected its delivery binding against the current immutable build. No new SEC acquisition, release, calculation, bridge, or per-share artifact was produced.",
+      "process_euid": 10001,
+      "sampled_process_io": {
+        "rchar": 1412345011,
+        "read_bytes": 0,
+        "syscr": 80298,
+        "syscw": 8226,
+        "wchar": 656893,
+        "write_bytes": 4096
+      },
+      "stderr": "PARSER_ACTION_EVIDENCE_INVALID: parser delivery binding differs",
+      "trace": "process-runner-trace-v3.json"
+    }
+  ],
+  "conclusion": "The first owner-level stop for the current head is parser-action delivery qualification, after the earlier runtime-revision mismatch was corrected. The v26 rchar trace localizes a large parser/retained-evidence execution window but does not by itself explain the earlier 17,877,317,072-byte V25 lifetime counter. Retained V25 SEC retry refusal remains unchanged.",
+  "controls": {
+    "postgres_source_audits_after_attempts": 0,
+    "provenance_or_qualification_weakened": false,
+    "retained_originals_changed": false,
+    "sec_ingestion_acquisitions_after_attempts": 0,
+    "source_network_retry_was_repeated": false
+  },
+  "protocol": "issue500-v26-msft-service-preparation-attempts-v1",
+  "runtime": {
+    "command_identity": "docker compose --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/runtime.env -p value-investment-agent-denniswong-500-v23-msft -f compose/verification/docker-compose.issue280-operations.yml -f compose/verification/docker-compose.issue312-sec-ingestion.yml -f compose/verification/docker-compose.parser-actions.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/runtime.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/trust-overlay.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/source-plan-assets.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/ports.yml exec -T -u 0 fundamental-service /app/.venv/bin/python - < docs/acceptance/issue-500-evidence/v26-msft-service-preparation/process-io-wrapper.py",
+    "compose_config_exit_code": 0,
+    "compose_project": "value-investment-agent-denniswong-500-v23-msft",
+    "identity_resolution_configured": true,
+    "plan_source_revision": "2bad057b427de70bb4273e4c933dce4e7719b1bc",
+    "published_ports": {
+      "fundamental-postgres": "127.0.0.1:19932->5432",
+      "fundamental-service": "127.0.0.1:19931->8080"
+    },
+    "readyz_exit_code": 0,
+    "readyz_status": 200,
+    "service_image_sha256": "sha256:8f265f85de3feae23bc89185263e9c0f21db77469d807531ff88d9252a8ded43",
+    "service_url": "http://127.0.0.1:19931/readyz",
+    "source_plan_digest": "ab8e1db0a344267bc03aead4b29a5acc8b24a67fe285e8cee8b364d66a0b8752"
+  }
+}
