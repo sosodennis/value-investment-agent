@@ -249,12 +249,52 @@ def test_automatic_coverage_captures_historical_plans_and_current_followups(tmp_
     history = json.dumps(old_plan).encode()
     calls = []
     docs = ("proxy.htm", "event.htm", "annual.htm", "termination.htm")
+    old_accession = old_plan["accessionNumber"][0]
+    old_filing_date = old_plan["filingDate"][0].replace("-", "")
+    old_submission_uri = (
+        "https://www.sec.gov/Archives/edgar/data/320193/"
+        f"{old_accession.replace('-', '')}/{old_accession}.txt"
+    )
+    old_submission = (
+        f"<SEC-DOCUMENT>{old_accession}.txt : {old_filing_date}\n"
+        f"<SEC-HEADER>{old_accession}.hdr.sgml : {old_filing_date}\n"
+        f"ACCESSION NUMBER:\t{old_accession}\n"
+        "CONFORMED SUBMISSION TYPE:\tS-8 POS\n"
+        "PUBLIC DOCUMENT COUNT:\t1\n"
+        f"FILED AS OF DATE:\t{old_filing_date}\n"
+        "FILER:\n\n\tCOMPANY DATA:\n"
+        "\t\tCENTRAL INDEX KEY:\t0000320193\n"
+        "\tFILING VALUES:\n"
+        "\t\tFORM TYPE:\tS-8 POS\n"
+        "</SEC-HEADER>\n"
+        "<DOCUMENT>\n"
+        "<TYPE>S-8 POS\n"
+        "<SEQUENCE>1\n"
+        "<DESCRIPTION>TERMINATION\n"
+        "<FILENAME>termination.htm\n"
+        "<TEXT>\nHistorical registered plan termination.\n</TEXT>\n"
+        "</DOCUMENT>\n"
+        "</SEC-DOCUMENT>\n"
+    ).encode("ascii")
+    old_index_uri = (
+        "https://www.sec.gov/Archives/edgar/data/320193/"
+        f"{old_accession.replace('-', '')}/{old_accession}-index.html"
+    )
+    old_index_html = f"""<!doctype html>
+<html><head><title>EDGAR Filing Documents for {old_accession}</title></head>
+<body><table class="tableFile"><tr><th>Seq</th><th>Description</th><th>Document</th><th>Type</th></tr>
+<tr><td>1</td><td>TERMINATION</td><td><a href="termination.htm">termination.htm</a></td><td>S-8 POS</td></tr>
+</table></body></html>""".encode("utf-8")
 
     class Provider(SecEdgarSourceAdapter):
         def _request(self, uri, *, deadline_at=None):
             calls.append(uri)
             if uri.endswith(FILENAME):
                 value, media = history, "application/json"
+            elif uri == old_submission_uri:
+                value, media = old_submission, "text/plain"
+            elif uri == old_index_uri:
+                value, media = old_index_html, "text/html"
             elif uri.endswith("/index.json"):
                 value, media = (
                     canonical_bytes(

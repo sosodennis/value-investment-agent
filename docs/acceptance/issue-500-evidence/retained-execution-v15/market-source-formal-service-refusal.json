@@ -1,0 +1,242 @@
+{
+  "interpretation": [
+    "The source-owned CVR empty-award route is configured in the formal source plan, but market acquisition stops before release, preparation, calculation or workspace publication.",
+    "Damodaran country ERP, industry capital and terms captures each fail with SOURCE_UNAVAILABLE and have no availability timestamp or content hash.",
+    "BEA, Treasury and cited terms were captured after the frozen valuation timestamp and are correctly refused as SOURCE_NOT_AVAILABLE_AT_VALUATION.",
+    "Yahoo Finance is an existing latest-session daily close provider for share quote and nonempty award dilution only. Its equity quote is not an equity-risk-premium or industry-capital reference and cannot replace those required inputs.",
+    "The formal run was a current-source diagnostic frozen at 2026-12-16T13:02:47Z. It is not the separately screened historical candidate at 2026-04-15T00:00:00Z."
+  ],
+  "protocol": "issue500-formal-market-source-refusal-receipt-v1",
+  "service_result": {
+    "artifact_capture_export": "market-source-probe/issuer-preparation-v12-artifacts.corrected.json",
+    "artifact_capture_export_sha256": "a13efa732d8e58904d9e80a2ed944972a26b9c3926c290a90394afe2934dcf91",
+    "captures": [
+      {
+        "available_at": null,
+        "content_sha256": null,
+        "issue_codes": [
+          "SOURCE_UNAVAILABLE"
+        ],
+        "source_id": "damodaran-reference",
+        "source_profile": "damodaran-country-erp-tax-xlsx-v2",
+        "status": "failed",
+        "uri": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/ctryprem.xlsx",
+        "valuation_timestamp": "2026-12-16T13:02:47Z"
+      },
+      {
+        "available_at": null,
+        "content_sha256": null,
+        "issue_codes": [
+          "SOURCE_UNAVAILABLE"
+        ],
+        "source_id": "damodaran-use-terms",
+        "source_profile": "damodaran-use-terms-v1",
+        "status": "failed",
+        "uri": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html",
+        "valuation_timestamp": "2026-12-16T13:02:47Z"
+      },
+      {
+        "available_at": null,
+        "content_sha256": null,
+        "issue_codes": [
+          "SOURCE_UNAVAILABLE"
+        ],
+        "source_id": "damodaran-reference",
+        "source_profile": "damodaran-us-industry-capital-xls-v1",
+        "status": "failed",
+        "uri": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/wacc.xls",
+        "valuation_timestamp": "2026-12-16T13:02:47Z"
+      },
+      {
+        "available_at": "2026-12-16T13:06:01.842646Z",
+        "content_sha256": "008f9eddb59cba97aea260db0faeeb22eaacc54cc09f842c075b0e593d18b1d4",
+        "issue_codes": [
+          "SOURCE_NOT_AVAILABLE_AT_VALUATION"
+        ],
+        "source_id": "bea-nipa-current",
+        "source_profile": "bea-current-nipa-gdp-capture-v1",
+        "status": "captured",
+        "uri": "https://apps.bea.gov/national/Release/XLS/Survey/Section1All_xls.xlsx",
+        "valuation_timestamp": "2026-12-16T13:02:47Z"
+      },
+      {
+        "available_at": "2026-12-16T13:06:04.080993Z",
+        "content_sha256": "88b3c06eb93d6a4568ab06f56545669a130290ad2916c1896ec05a9b75c71a7b",
+        "issue_codes": [
+          "SOURCE_NOT_AVAILABLE_AT_VALUATION"
+        ],
+        "source_id": "treasury-yields",
+        "source_profile": "treasury-par-yield-xml-10y-v1",
+        "status": "captured",
+        "uri": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2026",
+        "valuation_timestamp": "2026-12-16T13:02:47Z"
+      },
+      {
+        "available_at": "2026-12-16T13:06:04.962738Z",
+        "content_sha256": "be9a8a2918c3f674506e80087565ce9f5479ea358394313daf02e3aa0a1491ba",
+        "issue_codes": [
+          "SOURCE_NOT_AVAILABLE_AT_VALUATION"
+        ],
+        "source_id": "us-government-works-terms",
+        "source_profile": "us-government-works-terms-v1",
+        "status": "captured",
+        "uri": "https://www.govinfo.gov/content/pkg/USCODE-2024-title17/html/USCODE-2024-title17-chap1-sec105.htm",
+        "valuation_timestamp": "2026-12-16T13:02:47Z"
+      },
+      {
+        "available_at": "2026-12-16T13:06:06.814257Z",
+        "content_sha256": "2a9173f51e1a8b103154bfb47ad5e000b3d2d1d735575efa6270dc234ce4270c",
+        "issue_codes": [
+          "SOURCE_NOT_AVAILABLE_AT_VALUATION"
+        ],
+        "source_id": "bea-citation-terms",
+        "source_profile": "bea-citation-terms-v1",
+        "status": "captured",
+        "uri": "https://www.bea.gov/help/guidelines-for-citing-bea",
+        "valuation_timestamp": "2026-12-16T13:02:47Z"
+      }
+    ],
+    "current_source_attempt_id": "current-source-preparation-attempt:dc7eb9a5973059d190c018ca9e9d55c2cff5dc95b813de5197813c029a2fe612",
+    "current_source_issue_codes": [
+      "SOURCE_UNAVAILABLE"
+    ],
+    "file": "market-source-probe/issuer-preparation-v12.json",
+    "issuer_cik": "0000019871",
+    "model": "fcff_dcf-v2",
+    "runner_exit_code": 0,
+    "runtime": {
+      "compose_project": "value-investment-agent-denniswong-500-cvr-source-v9",
+      "postgres_port": 19992,
+      "readiness": "ready",
+      "runtime_env_sha256": "f45a921d097d7aa70e285f84cc714b94e6aa825ca6c93005295e99c904bac30e",
+      "service_image": "sha256:087996e0c256519ec7789ea88a41723c4923a6f4b7001535fb3039f117d15362",
+      "service_port": 19991
+    },
+    "security": "CVR",
+    "service_artifact_lineage": {
+      "annual_discovery": {
+        "artifact_id": "annual-discovery:cb62dd1ec3db54eb1c85fe4954f6e4a172e5c6a7ac64a4bca23ab4fe73c17390",
+        "input_digest": "cb62dd1ec3db54eb1c85fe4954f6e4a172e5c6a7ac64a4bca23ab4fe73c17390",
+        "output_digest": "dd20fe4a01eded291f8a36410b21a4da421ab09742211eebf1f7864965689485",
+        "wrote": true
+      },
+      "current_source_selection": {
+        "artifact_id": "current-source-preparation-attempt:dc7eb9a5973059d190c018ca9e9d55c2cff5dc95b813de5197813c029a2fe612",
+        "input_digest": "0e1dfa717581beff87c3dc095194587a5bae6de0629e2d545a08bc301a519dee",
+        "output_digest": "dc7eb9a5973059d190c018ca9e9d55c2cff5dc95b813de5197813c029a2fe612",
+        "source_artifact_id": "source-preparation-plan:15d1963dacc864faca801c9d58b5d6ab1a67a1a49ed8b4af84f08bb31b15acc3",
+        "source_digest": "15d1963dacc864faca801c9d58b5d6ab1a67a1a49ed8b4af84f08bb31b15acc3",
+        "wrote": true
+      },
+      "original_preparation": {
+        "artifact_id": "original-preparation:6bc54e2d9f39642f0d9a49b86c29b4602a646cd25189821739d90767d52100cb",
+        "input_digest": "6bc54e2d9f39642f0d9a49b86c29b4602a646cd25189821739d90767d52100cb",
+        "output_digest": "205c1b001cfc7d10cfe97139f34386aa990744e0108b4b66dc7f5e41e79afad3",
+        "source_artifact_id": "annual-discovery:cb62dd1ec3db54eb1c85fe4954f6e4a172e5c6a7ac64a4bca23ab4fe73c17390",
+        "source_digest": "dd20fe4a01eded291f8a36410b21a4da421ab09742211eebf1f7864965689485",
+        "wrote": true
+      },
+      "source_acquisition": {
+        "artifact_id": "source-preparation-acquisitions:15d1963dacc864faca801c9d58b5d6ab1a67a1a49ed8b4af84f08bb31b15acc3:ee7d8992b6f05754df4e37b53edf1f44c6ee521fad45614c9f78be5c4d5358ef",
+        "input_digest": "15d1963dacc864faca801c9d58b5d6ab1a67a1a49ed8b4af84f08bb31b15acc3",
+        "output_digest": "ee7d8992b6f05754df4e37b53edf1f44c6ee521fad45614c9f78be5c4d5358ef",
+        "source_artifact_id": "source-preparation-plan:15d1963dacc864faca801c9d58b5d6ab1a67a1a49ed8b4af84f08bb31b15acc3",
+        "source_digest": "15d1963dacc864faca801c9d58b5d6ab1a67a1a49ed8b4af84f08bb31b15acc3",
+        "wrote": true
+      },
+      "source_plan_compilation": {
+        "artifact_id": "original-source-plan:70070f7d4a7f6a9ffd36bb4e4dcf406e808bb5cba5822ce8ae836aa68f1168f2",
+        "input_digest": "70070f7d4a7f6a9ffd36bb4e4dcf406e808bb5cba5822ce8ae836aa68f1168f2",
+        "output_digest": "67a5f68779fefc456a73ad62314f6cfdf8fcff9182089bafe29424b14927f9df",
+        "source_artifact_id": "original-preparation:6bc54e2d9f39642f0d9a49b86c29b4602a646cd25189821739d90767d52100cb",
+        "source_digest": "205c1b001cfc7d10cfe97139f34386aa990744e0108b4b66dc7f5e41e79afad3",
+        "wrote": true
+      }
+    },
+    "sha256": "5ab26ce0b966c43f8f9693c432bc18b445237eb4c076a5bbeff0b1b619ad4baa",
+    "source_acquisition_artifact_id": "source-preparation-acquisitions:15d1963dacc864faca801c9d58b5d6ab1a67a1a49ed8b4af84f08bb31b15acc3:ee7d8992b6f05754df4e37b53edf1f44c6ee521fad45614c9f78be5c4d5358ef",
+    "source_acquisition_digest": "ee7d8992b6f05754df4e37b53edf1f44c6ee521fad45614c9f78be5c4d5358ef",
+    "source_acquisition_outcomes": [
+      {
+        "accession_number": "0000019871-26-000004",
+        "issue_codes": [
+          "SOURCE_NOT_REGISTERED"
+        ],
+        "manifest_digest": null,
+        "missing_evidence": [
+          "accrued_operating_liabilities",
+          "capital_expenditure",
+          "cash_and_equivalents",
+          "common_shares_outstanding",
+          "contract_assets",
+          "convertible_instruments",
+          "current_finance_lease_liabilities",
+          "current_interest_bearing_debt",
+          "current_operating_lease_liabilities",
+          "deferred_revenue",
+          "depreciation_and_amortization",
+          "income_before_tax",
+          "income_tax_expense",
+          "inventory",
+          "long_term_finance_lease_liabilities",
+          "long_term_interest_bearing_debt",
+          "long_term_operating_lease_liabilities",
+          "non_operating_assets",
+          "noncontrolling_interests",
+          "operating_current_payables",
+          "operating_current_receivables",
+          "operating_income",
+          "other_share_classes",
+          "preferred_claims",
+          "revenue"
+        ],
+        "quality_status": null,
+        "request_digest": "698fd5d60b93213bd985adc9764b41ed5cbe4a75a11c35e799b1b2bdbb419568",
+        "snapshot_id": null
+      },
+      {
+        "accession_number": "0000950170-25-046656",
+        "issue_codes": [
+          "SOURCE_NOT_REGISTERED"
+        ],
+        "manifest_digest": null,
+        "missing_evidence": [
+          "accrued_operating_liabilities",
+          "capital_expenditure",
+          "cash_and_equivalents",
+          "common_shares_outstanding",
+          "contract_assets",
+          "convertible_instruments",
+          "current_finance_lease_liabilities",
+          "current_interest_bearing_debt",
+          "current_operating_lease_liabilities",
+          "deferred_revenue",
+          "depreciation_and_amortization",
+          "income_before_tax",
+          "income_tax_expense",
+          "inventory",
+          "long_term_finance_lease_liabilities",
+          "long_term_interest_bearing_debt",
+          "long_term_operating_lease_liabilities",
+          "non_operating_assets",
+          "noncontrolling_interests",
+          "operating_current_payables",
+          "operating_current_receivables",
+          "operating_income",
+          "other_share_classes",
+          "preferred_claims",
+          "revenue"
+        ],
+        "quality_status": null,
+        "request_digest": "f4360bac2c941655c4781b72f579b4f888486d3202436f2af549bd3b9298230f",
+        "snapshot_id": null
+      }
+    ],
+    "source_plan_artifact_id": "source-preparation-plan:15d1963dacc864faca801c9d58b5d6ab1a67a1a49ed8b4af84f08bb31b15acc3",
+    "source_plan_compilation_digest": "67a5f68779fefc456a73ad62314f6cfdf8fcff9182089bafe29424b14927f9df",
+    "status": "blocked",
+    "valuation_timestamp": "2026-12-16T13:02:47Z"
+  },
+  "source_case_interpretation": "current_source_probe_not_the_2026-04-15_historical_screen",
+  "supersedes_prior_timestamp_claim": true
+}
