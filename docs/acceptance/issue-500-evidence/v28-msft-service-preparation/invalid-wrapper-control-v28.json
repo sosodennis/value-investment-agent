@@ -1,0 +1,12 @@
+{
+  "protocol": "issue500-v28-invalid-wrapper-control-v1",
+  "command_shape": "python /tmp/issue500-v28-process-tree-wrapper.py",
+  "exit_code": 2,
+  "runner_error": "PARSER_ACTION_EVIDENCE_INVALID: current parser build is unavailable",
+  "underlying_exception": "IncompleteParserClosure: Python import path escapes the image closure",
+  "root_process_duration_seconds": 8.078,
+  "root_process_rchar": 667286890,
+  "root_process_read_bytes": 0,
+  "classification": "invalid wrapper invocation; not a source eligibility or product result",
+  "corrected_invocation": "docker exec -i -w /app <service-container> /app/.venv/bin/python - < process-tree-wrapper-v28.py"
+}

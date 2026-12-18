@@ -2,36 +2,48 @@
 
 ## Current status pointer, 2026-12-19
 
-PR #671 remains OPEN and Draft / `Refs #500`. The latest pushed head recorded
-before this continuation was `f6cfd6c599ec68133c1d51e4fb06a1cf09d762ba`; the
-current local continuation commits are checked separately in GitHub before
-delivery. Exact-head CI for `f6cfd6c5` passed all 14 applicable checks,
-including `fundamental-service-contract-gate` (7,435 passed, 872 skipped; the
-conditional `fundamental-release-gate` was skipped). This does not establish a
-valuation-positive product result.
+PR #671 remains OPEN and Draft / `Refs #500`. Current pushed head before this
+continuation is `84d2cd36bdcc6c943932e9e93809bebce5eb5d3d`; its exact-head CI
+passed all 14 applicable checks, including `fundamental-service-contract-gate`
+and `fundamental-service-release-gate`. The conditional `fundamental-release-gate`
+was skipped. This head has no valuation-positive artifact, so CI does not satisfy
+product acceptance.
 
-The bounded V27 formal Service continuation fixed two deployment-input owners
-without changing financial meaning: the trust root was rebound to the exact
-automatic mapping policy while preserving the existing evaluator key, and the
-compiled plan was regenerated from the retained originals. The first
-issuer-preparation execution then stopped with
-`ORIGINAL_PREPARATION_INVALID: validation differs`. Directly checking the real
-artifact showed its 21,560,158-byte payload hash and all 19 dependency hashes
-match; its canonical legacy JSON predates the additive `execution_build`
-field. `read_validation` now accepts only that exact pre-field canonical shape;
-content hash, dependencies, receipts, parser-action and source checks remain in
-force. The whitespace mutation control still refuses. Focused Service suites
-passed 167 tests with 2 skips; V19 retained-execution qualification passed its
-242-file verifier, but explicitly reports `positive=false` and source status
-`blocked`.
+V28 resumed the current-policy source plan against the same five retained MSFT
+annual originals, model `fcff_dcf-v2`, source revision
+`2bad057b427de70bb4273e4c933dce4e7719b1bc`, and cutoff
+`2026-12-17T00:00:00Z`. After correcting an invalid `/tmp` wrapper invocation,
+the formal Service runner exited 0 and published
+`source-preparation:16ff28829f8788900b8bceb915559f88fb26f10dd7e1d6203b25ce8c9de99717`
+(content hash identical; 78,336-byte payload). The validated artifact is
+`blocked`: four annual accessions stop at `SEC_SUPPLEMENTAL_SOURCE_LIMIT`, one
+at `SEC_NAMED_INDEX_IDENTITY_UNRESOLVED`, and all 25 required source/capital/share
+roles are missing. Market inputs also retain point-in-time and availability
+refusals. No award absence was inferred.
 
-The formal Service was not rerun after that owner fix. No current valuation-
-eligible artifact, trusted release, calculation, workspace waterfall, or
-real-artifact Decimal oracle exists. The immediate restart condition is a
-clean exact-head CI pass, followed by one current non-root Service resume over
-the same five retained MSFT originals and cutoff. Keep #500 open and PR #671
-Draft / `Refs #500` until every product acceptance gate passes. Historical
-records below remain preserved; this pointer is the sole current status.
+The first unproved product judgment is automatic source/role coverage for the
+selected MSFT model: the supported award-source filing bound is exceeded on four
+years and one annual accession lacks resolved named-index identity. The next
+restart requires a source-owner-supported minimal evidence slice for this model
+or one new bounded issuer candidate that passes five-year original admission,
+required capital/share roles, and market-source cutoff before full preparation.
+Do not treat statement completeness, yfinance quotes, or the source-preparation
+artifact as valuation eligibility.
+
+The corrected run took 630.298 seconds and its root process recorded
+`rchar=31,862,648,585`, `read_bytes=4,096`; `rchar` is not unique SEC bytes and
+this trace does not yet attribute that volume to a specific owner. The V28
+runtime was stopped with exit 0 after preserving the Service artifact and three
+V23 volumes. No trusted release, calculation, EV/equity bridge, diluted shares,
+per-share value, workspace waterfall, or real-artifact Decimal oracle exists.
+See the [V28 formal Service record](issue-500-evidence/v28-msft-service-preparation/README.md)
+for exact commands, identities, traces, outcomes, and cleanup.
+
+Final-head CI and an independent review are required after this evidence update.
+Keep #500 open and PR #671 Draft / `Refs #500` until a real valuation-positive
+Service artifact passes the workspace waterfall and independent Decimal oracle.
+Historical records below remain preserved; this pointer is the sole current
+status.
 
 ## Current continuation status, 2026-12-15
 
