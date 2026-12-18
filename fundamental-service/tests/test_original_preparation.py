@@ -555,9 +555,16 @@ def test_validation_identity_reexecutes_retained_original_for_changed_parser_bui
     active[0] = second_build
     second_validation = value.service.read_validation(second_validation_id)
     assert first_validation.request == second_validation.request
+    parser_calls = value.state.parser_calls
+    provider_calls = value.state.provider_calls
     before = _inventory(tmp_path)
     _, repeated = execute(value)
-    assert not repeated.wrote and _inventory(tmp_path) == before
+    assert (
+        not repeated.wrote
+        and value.state.parser_calls == parser_calls
+        and value.state.provider_calls == provider_calls
+        and _inventory(tmp_path) == before
+    )
 
 
 def test_regulatory_failure_is_retained_and_never_creates_snapshot(

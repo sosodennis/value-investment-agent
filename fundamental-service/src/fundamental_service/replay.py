@@ -399,6 +399,18 @@ class ArtifactStore:
                     "ARTIFACT_NOT_FOUND", f"artifact {artifact_id} is unavailable"
                 ) from exc
 
+    def find_ids(self, prefix: str) -> tuple[str, ...]:
+        """Return retained artifact identities under an owner-defined prefix."""
+        with self._lock:
+            self._load_records(force=True)
+            return tuple(
+                sorted(
+                    identity
+                    for identity in self._records
+                    if identity.startswith(prefix)
+                )
+            )
+
     def require_current_records(
         self,
         expected: tuple[tuple[str, ArtifactRecordV1 | None], ...],

@@ -989,26 +989,36 @@ class OriginalPreparation:
         request: OriginalPreparationRequest,
         reads: OriginalPreparationReads | None = None,
     ) -> tuple[OriginalPreparationEvidenceV1, ArtifactPublicationV1] | None:
-        artifact_id = f"original-preparation:{request.digest}"
-        try:
-            record = self._artifacts.get(artifact_id)
-        except SnapshotError as error:
-            if error.code != "ARTIFACT_NOT_FOUND":
-                raise
-            return None
-        try:
-            evidence = (
-                reads.read(artifact_id)[0]
-                if reads is not None
-                else self.read(artifact_id)
+        prefix = f"original-preparation:{request.digest}"
+        artifact_ids = [prefix]
+        find_ids = getattr(self._artifacts, "find_ids", None)
+        if find_ids is not None:
+            artifact_ids.extend(
+                identity
+                for identity in find_ids(prefix + ":")
+                if identity not in artifact_ids
             )
-        except SnapshotError as error:
-            if error.code == "PARSER_ACTION_EVIDENCE_STALE_BUILD":
-                return None
-            raise
-        if evidence.request != request:
-            raise SnapshotError("ORIGINAL_PREPARATION_INVALID", "request differs")
-        return evidence, ArtifactPublicationV1(artifact=record, wrote=False)
+        for artifact_id in artifact_ids:
+            try:
+                record = self._artifacts.get(artifact_id)
+            except SnapshotError as error:
+                if error.code != "ARTIFACT_NOT_FOUND":
+                    raise
+                continue
+            try:
+                evidence = (
+                    reads.read(artifact_id)[0]
+                    if reads is not None
+                    else self.read(artifact_id)
+                )
+            except SnapshotError as error:
+                if error.code == "PARSER_ACTION_EVIDENCE_STALE_BUILD":
+                    continue
+                raise
+            if evidence.request != request:
+                raise SnapshotError("ORIGINAL_PREPARATION_INVALID", "request differs")
+            return evidence, ArtifactPublicationV1(artifact=record, wrote=False)
+        return None
 
     def execute(
         self,
