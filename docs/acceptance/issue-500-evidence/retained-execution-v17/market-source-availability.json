@@ -1,0 +1,112 @@
+{
+  "captured_at": "2026-12-16T14:07:57.760273Z",
+  "protocol": "issue500-market-source-availability-probe-v1",
+  "results": [
+    {
+      "command": [
+        "curl",
+        "--connect-timeout",
+        "5",
+        "--max-time",
+        "10",
+        "-sS",
+        "-I",
+        "-o",
+        "/dev/null",
+        "-w",
+        "status=%{http_code} remote_ip=%{remote_ip} ssl_verify=%{ssl_verify_result} redirect=%{redirect_url} effective=%{url_effective}",
+        "https://pages.stern.nyu.edu/~adamodar/pc/datasets/ctryprem.xlsx"
+      ],
+      "exit_code": 28,
+      "name": "damodaran_country_erp",
+      "stderr": "curl: (28) SSL connection timeout\n",
+      "stdout": "status=000 remote_ip=128.122.198.17 ssl_verify=1 redirect= effective=https://pages.stern.nyu.edu/~adamodar/pc/datasets/ctryprem.xlsx",
+      "url": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/ctryprem.xlsx"
+    },
+    {
+      "command": [
+        "curl",
+        "--connect-timeout",
+        "5",
+        "--max-time",
+        "10",
+        "-sS",
+        "-I",
+        "-o",
+        "/dev/null",
+        "-w",
+        "status=%{http_code} remote_ip=%{remote_ip} ssl_verify=%{ssl_verify_result} redirect=%{redirect_url} effective=%{url_effective}",
+        "https://pages.stern.nyu.edu/~adamodar/pc/datasets/wacc.xls"
+      ],
+      "exit_code": 28,
+      "name": "damodaran_industry_capital",
+      "stderr": "curl: (28) SSL connection timeout\n",
+      "stdout": "status=000 remote_ip=128.122.198.17 ssl_verify=1 redirect= effective=https://pages.stern.nyu.edu/~adamodar/pc/datasets/wacc.xls",
+      "url": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/wacc.xls"
+    },
+    {
+      "command": [
+        "curl",
+        "--connect-timeout",
+        "5",
+        "--max-time",
+        "10",
+        "-sS",
+        "-I",
+        "-o",
+        "/dev/null",
+        "-w",
+        "status=%{http_code} remote_ip=%{remote_ip} ssl_verify=%{ssl_verify_result} redirect=%{redirect_url} effective=%{url_effective}",
+        "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html"
+      ],
+      "exit_code": 28,
+      "name": "damodaran_terms",
+      "stderr": "curl: (28) SSL connection timeout\n",
+      "stdout": "status=000 remote_ip=128.122.198.17 ssl_verify=1 redirect= effective=https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html",
+      "url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html"
+    },
+    {
+      "command": [
+        "curl",
+        "--connect-timeout",
+        "5",
+        "--max-time",
+        "10",
+        "-sS",
+        "-I",
+        "-o",
+        "/dev/null",
+        "-w",
+        "status=%{http_code} remote_ip=%{remote_ip} ssl_verify=%{ssl_verify_result} redirect=%{redirect_url} effective=%{url_effective}",
+        "https://www.stern.nyu.edu/~adamodar/pc/datasets/ctryprem.xlsx"
+      ],
+      "exit_code": 0,
+      "name": "stern_www_country_erp_redirect",
+      "stderr": "",
+      "stdout": "status=301 remote_ip=23.185.0.1 ssl_verify=0 redirect=http://people.stern.nyu.edu/adamodar/pc/datasets/ctryprem.xlsx effective=https://www.stern.nyu.edu/~adamodar/pc/datasets/ctryprem.xlsx",
+      "url": "https://www.stern.nyu.edu/~adamodar/pc/datasets/ctryprem.xlsx"
+    },
+    {
+      "command": [
+        "curl",
+        "--connect-timeout",
+        "5",
+        "--max-time",
+        "10",
+        "-sS",
+        "-I",
+        "-o",
+        "/dev/null",
+        "-w",
+        "status=%{http_code} remote_ip=%{remote_ip} ssl_verify=%{ssl_verify_result} redirect=%{redirect_url} effective=%{url_effective}",
+        "https://www.damodaran.com/pc/datasets/ctryprem.xlsx"
+      ],
+      "exit_code": 0,
+      "name": "damodaran_www_country_erp_redirect",
+      "stderr": "",
+      "stdout": "status=302 remote_ip=169.62.77.158 ssl_verify=0 redirect=https://people.stern.nyu.edu/adamodar/New_Home_Page/home.htmpc/datasets/ctryprem.xlsx effective=https://www.damodaran.com/pc/datasets/ctryprem.xlsx",
+      "url": "https://www.damodaran.com/pc/datasets/ctryprem.xlsx"
+    }
+  ],
+  "scope": "Bounded endpoint availability only; no response body or market value is treated as source evidence."
+}
