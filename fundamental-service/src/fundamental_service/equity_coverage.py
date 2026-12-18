@@ -28,6 +28,8 @@ from .contracts import (
     SecHistoryIntegrityEvidenceV1,
     SecIntegrityEvidenceV1,
     SecLegacyDocumentLocatorV1,
+    SecSubmissionDocumentLocator,
+    SecSubmissionDocumentLocatorV1,
     SourceRecordV1,
     SourceRole,
     SourceSnapshotV1,
@@ -37,16 +39,16 @@ from .contracts import (
 from .data_releases import ArtifactRefV1, DataReleaseTrustRootsV1
 from .equity_dilution import DilutionError, EquityAwardInventoryV1
 from .facts import canonical_fact_digest
-from .serialization import canonical_bytes, sha256_digest
 from .sec_legacy_document import (
     LegacyVisibleDocumentV1,
     SecLegacyDocumentError,
     extract_legacy_document_body,
     locate_legacy_submission_documents,
+    locate_named_submission_documents,
     project_legacy_submission_documents,
 )
+from .serialization import canonical_bytes, sha256_digest
 from .snapshots import ContentAddressedStore, SnapshotError
-
 
 EMPTY_AWARD_COVERAGE_ROLE: Literal["reviewed-empty-equity-award-coverage-v1"] = (
     "reviewed-empty-equity-award-coverage-v1"
@@ -104,17 +106,31 @@ def _legacy_submission_projection(
     form: str,
     filing_date: date,
     uri: str,
-    locators: tuple[SecLegacyDocumentLocatorV1, ...],
+    locators: tuple[SecSubmissionDocumentLocator, ...],
 ) -> tuple[str, tuple[LegacyVisibleDocumentV1, ...]]:
     try:
-        reproduced = locate_legacy_submission_documents(
-            raw,
-            cik=issuer_id,
-            accession_number=accession_number,
-            filing_form=form,
-            filing_date=filing_date,
-            source_uri=uri,
-        )
+        reproduced: tuple[SecSubmissionDocumentLocator, ...]
+        if locators and isinstance(locators[0], SecSubmissionDocumentLocatorV1):
+            reproduced = locate_named_submission_documents(
+                raw,
+                cik=issuer_id,
+                accession_number=accession_number,
+                filing_form=form,
+                filing_date=filing_date,
+                source_uri=uri,
+                primary_document=locators[0].document_filename,
+            )
+        elif locators and isinstance(locators[0], SecLegacyDocumentLocatorV1):
+            reproduced = locate_legacy_submission_documents(
+                raw,
+                cik=issuer_id,
+                accession_number=accession_number,
+                filing_form=form,
+                filing_date=filing_date,
+                source_uri=uri,
+            )
+        else:
+            raise SecLegacyDocumentError("SEC document locator protocol is unsupported")
         if reproduced != locators:
             raise SecLegacyDocumentError(
                 "legacy document locators differ from the complete original"
@@ -243,7 +259,7 @@ class CoverageDisclosureV1(StrictModel):
     end: int = Field(gt=0)
     passage_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     original_location: str = Field(min_length=1)
-    legacy_document_locator: SecLegacyDocumentLocatorV1 | None = None
+    legacy_document_locator: SecSubmissionDocumentLocator | None = None
 
     @model_validator(mode="after")
     def bounded_passage(self) -> CoverageDisclosureV1:
@@ -282,7 +298,7 @@ class ReviewedAwardPlanV1(StrictModel):
 
 
 class AutomaticLegacyDocumentComponentV1(StrictModel):
-    locator: SecLegacyDocumentLocatorV1
+    locator: SecSubmissionDocumentLocator
     body: ArtifactRefV1
 
     @model_validator(mode="after")
@@ -312,7 +328,7 @@ class AutomaticAwardCoverageSourceV1(StrictModel):
     captured_at: AwareDatetime
     is_amendment: bool
     amendment_scope: Literal["valuation_relevant", "unrelated", "unknown"] | None
-    legacy_document_locators: tuple[SecLegacyDocumentLocatorV1, ...] = ()
+    legacy_document_locators: tuple[SecSubmissionDocumentLocator, ...] = ()
     legacy_document_components: tuple[AutomaticLegacyDocumentComponentV1, ...] = ()
 
     @model_validator(mode="after")

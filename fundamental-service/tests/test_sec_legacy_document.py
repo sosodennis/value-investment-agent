@@ -1,31 +1,31 @@
 import gzip
 import hashlib
 import json
+import re
 from datetime import UTC, date, datetime
 from hashlib import sha256
 from pathlib import Path
-import re
 
 import pytest
-
-from fundamental_service.source_acquisition import (
-    MAX_AUTOMATIC_AWARD_SOURCE_FILINGS,
-    SecAcquisitionUseCase,
-    _legacy_submission_index_is_bound,
-)
-from fundamental_service.sec_submissions import SecRecentFilingsV1, SecSubmissionsV1
-from fundamental_service.sec_legacy_document import (
-    project_legacy_submission_documents,
-    SecLegacyDocumentError,
-    extract_legacy_document_body,
-    locate_legacy_submission_documents,
-    visible_legacy_document_text,
-)
 from fundamental_service.data_releases import ArtifactRefV1
 from fundamental_service.equity_coverage import (
     AutomaticAwardCoverageEvidenceV1,
     CoverageDisclosureV1,
     _bind_legacy_disclosure_locations,
+)
+from fundamental_service.sec_legacy_document import (
+    SecLegacyDocumentError,
+    extract_legacy_document_body,
+    locate_legacy_submission_documents,
+    locate_named_submission_documents,
+    project_legacy_submission_documents,
+    visible_legacy_document_text,
+)
+from fundamental_service.sec_submissions import SecRecentFilingsV1, SecSubmissionsV1
+from fundamental_service.source_acquisition import (
+    MAX_AUTOMATIC_AWARD_SOURCE_FILINGS,
+    SecAcquisitionUseCase,
+    _legacy_submission_index_is_bound,
 )
 
 _ROOT = (
@@ -268,6 +268,93 @@ def test_legacy_visible_text_refuses_unknown_html_or_control_markup():
         visible_legacy_document_text(b"Award scope <UNKNOWN")
     with pytest.raises(SecLegacyDocumentError, match="encoding or controls"):
         visible_legacy_document_text(b"Award scope\x00")
+
+
+def test_named_msft_submission_reproduces_indexed_primary_from_exact_original():
+    root = (
+        Path(__file__).resolve().parents[2]
+        / "docs/acceptance/issue-500-evidence/v24-msft-primary-404"
+    )
+    raw = gzip.decompress((root / "submission.txt.gz").read_bytes())
+    uri = (
+        "https://www.sec.gov/Archives/edgar/data/789019/"
+        "000103221000002405/0001032210-00-002405.txt"
+    )
+
+    locators = locate_named_submission_documents(
+        raw,
+        cik="0000789019",
+        accession_number="0001032210-00-002405",
+        filing_form="S-8 POS",
+        filing_date=date(2000, 12, 28),
+        source_uri=uri,
+        primary_document="0001.txt",
+    )
+
+    assert locators[0].sequence == 1
+    assert locators[0].document_filename == "0001.txt"
+    assert locators[0].document_type == "S-8 POS"
+    assert locators[0].description == "POST-EFFECTIVE AMENDMENT NO. 2"
+    assert locators[0].source_submission_sha256 == hashlib.sha256(raw).hexdigest()
+    body = extract_legacy_document_body(raw, locators[0])
+    assert hashlib.sha256(body).hexdigest() == locators[0].body_sha256
+    assert body == raw[locators[0].body_byte_start : locators[0].body_byte_end]
+    assert "POST EFFECTIVE AMENDMENT NO. 2" in visible_legacy_document_text(body)
+
+
+@pytest.mark.parametrize(
+    ("primary_document", "mutate"),
+    [
+        ("0002.txt", lambda raw: raw),
+        (
+            "0001.txt",
+            lambda raw: raw.replace(
+                b"</SEC-DOCUMENT>",
+                b"<DOCUMENT>\n<TYPE>EX-4\n<SEQUENCE>2\n<FILENAME>0001.txt\n"
+                b"<DESCRIPTION>Duplicate plan exhibit\n<TEXT>plan\n</TEXT>\n"
+                b"</DOCUMENT>\n</SEC-DOCUMENT>",
+                1,
+            ).replace(b"PUBLIC DOCUMENT COUNT:\t1", b"PUBLIC DOCUMENT COUNT:\t2", 1),
+        ),
+        (
+            "0001.txt",
+            lambda raw: raw.replace(b"<FILENAME>0001.txt\n", b"", 1),
+        ),
+        (
+            "0001.txt",
+            lambda raw: raw.replace(b"<SEQUENCE>1", b"<SEQUENCE>2", 1),
+        ),
+    ],
+    ids=(
+        "index-substitution",
+        "duplicate-filename",
+        "missing-filename",
+        "wrong-sequence",
+    ),
+)
+def test_named_msft_submission_refuses_inconsistent_document_identity(
+    primary_document, mutate
+):
+    root = (
+        Path(__file__).resolve().parents[2]
+        / "docs/acceptance/issue-500-evidence/v24-msft-primary-404"
+    )
+    raw = mutate(gzip.decompress((root / "submission.txt.gz").read_bytes()))
+    uri = (
+        "https://www.sec.gov/Archives/edgar/data/789019/"
+        "000103221000002405/0001032210-00-002405.txt"
+    )
+
+    with pytest.raises(SecLegacyDocumentError):
+        locate_named_submission_documents(
+            raw,
+            cik="0000789019",
+            accession_number="0001032210-00-002405",
+            filing_form="S-8 POS",
+            filing_date=date(2000, 12, 28),
+            source_uri=uri,
+            primary_document=primary_document,
+        )
 
 
 def test_frozen_msft_source_scope_fits_bounded_automatic_award_capture():

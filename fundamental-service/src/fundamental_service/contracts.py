@@ -16,13 +16,13 @@ from pydantic import (
     model_validator,
 )
 
-from .historical_dqc import V1_PROFILE, V3_PROFILE, V3_2013_PROFILE
-from .numerical_policy import using_valuation_context
-from .serialization import is_digest, sha256_digest
 from .accounting_roles import AccountingRoleEvidenceV1, accounting_reported_decimals
 from .dqc_applicability import DqcFilingContextV1, DqcRuleApplicabilityV1
-from .inline_xbrl import InlineDocumentInputV1, InlineDocumentSetInputV1
 from .forecast_timeline_contracts import ForecastTimelineV1
+from .historical_dqc import V1_PROFILE, V3_2013_PROFILE, V3_PROFILE
+from .inline_xbrl import InlineDocumentInputV1, InlineDocumentSetInputV1
+from .numerical_policy import using_valuation_context
+from .serialization import is_digest, sha256_digest
 
 _MANIFEST_STRINGS = TypeAdapter(tuple[str, ...])
 
@@ -444,12 +444,9 @@ class XbrlContextV1(StrictModel):
         return self
 
 
-class SecLegacyDocumentLocatorV1(StrictModel):
-    """Accession-bound byte locator for a document inside a retained SEC submission."""
+class SecSubmissionDocumentLocatorBaseV1(StrictModel):
+    """Shared accession-bound location for a retained SEC document body."""
 
-    protocol: Literal["sec-legacy-document-locator.v1"] = (
-        "sec-legacy-document-locator.v1"
-    )
     accession_number: str = Field(pattern=r"^[0-9]{10}-[0-9]{2}-[0-9]{6}$")
     sequence: int = Field(ge=1)
     document_type: str = Field(min_length=1, max_length=64)
@@ -462,18 +459,43 @@ class SecLegacyDocumentLocatorV1(StrictModel):
         "start-inclusive-end-exclusive-v1"
     )
     body_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
-    parser_version: Literal["sec-legacy-submission-document-v1"] = (
-        "sec-legacy-submission-document-v1"
-    )
     transform_version: Literal["sec-legacy-visible-text-v1"] = (
         "sec-legacy-visible-text-v1"
     )
 
     @model_validator(mode="after")
-    def byte_range_is_valid(self) -> SecLegacyDocumentLocatorV1:
+    def byte_range_is_valid(self) -> SecSubmissionDocumentLocatorBaseV1:
         if self.body_byte_end <= self.body_byte_start:
-            raise ValueError("legacy SEC document body range must be non-empty")
+            raise ValueError("SEC document body range must be non-empty")
         return self
+
+
+class SecLegacyDocumentLocatorV1(SecSubmissionDocumentLocatorBaseV1):
+    """Accession-bound byte locator for legacy documents with no FILENAME."""
+
+    protocol: Literal["sec-legacy-document-locator.v1"] = (
+        "sec-legacy-document-locator.v1"
+    )
+    parser_version: Literal["sec-legacy-submission-document-v1"] = (
+        "sec-legacy-submission-document-v1"
+    )
+
+
+class SecSubmissionDocumentLocatorV1(SecSubmissionDocumentLocatorBaseV1):
+    """Accession-bound byte locator for a filename-identified SEC document."""
+
+    protocol: Literal["sec-submission-document-locator.v1"] = (
+        "sec-submission-document-locator.v1"
+    )
+    document_filename: str = Field(pattern=r"^[A-Za-z0-9_.-]{1,200}$")
+    parser_version: Literal["sec-filename-submission-document-v1"] = (
+        "sec-filename-submission-document-v1"
+    )
+
+
+SecSubmissionDocumentLocator = (
+    SecLegacyDocumentLocatorV1 | SecSubmissionDocumentLocatorV1
+)
 
 
 class SourceRecordV1(StrictModel):
@@ -502,7 +524,7 @@ class SourceRecordV1(StrictModel):
     response_headers: tuple[tuple[str, str], ...] = ()
     declared_size: int | None = Field(default=None, ge=0)
     received_size: int | None = Field(default=None, ge=0)
-    legacy_document_locators: tuple[SecLegacyDocumentLocatorV1, ...] = Field(
+    legacy_document_locators: tuple[SecSubmissionDocumentLocator, ...] = Field(
         default=(), exclude_if=lambda value: not value
     )
     # Retained so manifests written before SourceRole.ACQUISITION remain readable.
@@ -540,6 +562,29 @@ class SourceRecordV1(StrictModel):
             ):
                 raise ValueError(
                     "legacy SEC document locators must bind the complete retained award submission"
+                )
+            if (
+                len(
+                    {
+                        item.document_filename
+                        for item in locators
+                        if isinstance(item, SecSubmissionDocumentLocatorV1)
+                    }
+                )
+                != sum(
+                    isinstance(item, SecSubmissionDocumentLocatorV1)
+                    for item in locators
+                )
+                or any(
+                    isinstance(item, SecLegacyDocumentLocatorV1) for item in locators
+                )
+                and any(
+                    isinstance(item, SecSubmissionDocumentLocatorV1)
+                    for item in locators
+                )
+            ):
+                raise ValueError(
+                    "SEC document locators must have unique filenames and one identity protocol"
                 )
         return self
 

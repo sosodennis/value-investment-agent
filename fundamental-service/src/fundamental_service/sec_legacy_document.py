@@ -8,7 +8,11 @@ import re
 from dataclasses import dataclass
 from datetime import date, datetime
 
-from .contracts import SecLegacyDocumentLocatorV1
+from .contracts import (
+    SecLegacyDocumentLocatorV1,
+    SecSubmissionDocumentLocator,
+    SecSubmissionDocumentLocatorV1,
+)
 
 _MAX_SUBMISSION_BYTES = 64 * 1024 * 1024
 _MAX_HEADER_BYTES = 256 * 1024
@@ -31,7 +35,7 @@ class SecLegacyDocumentError(ValueError):
 
 @dataclass(frozen=True)
 class LegacyVisibleDocumentV1:
-    locator: SecLegacyDocumentLocatorV1
+    locator: SecSubmissionDocumentLocator
     text: str
     joined_start: int
     joined_end: int
@@ -51,7 +55,7 @@ def _one_header_value(header: bytes, name: bytes) -> str:
         raise SecLegacyDocumentError("SEC submission header is not ASCII") from error
 
 
-def locate_legacy_submission_documents(
+def _locate_submission_documents(
     raw: bytes,
     *,
     cik: str,
@@ -59,8 +63,9 @@ def locate_legacy_submission_documents(
     filing_form: str,
     filing_date: date,
     source_uri: str,
-) -> tuple[SecLegacyDocumentLocatorV1, ...]:
-    """Bind every embedded document body to the exact complete accession text."""
+    primary_document: str | None,
+) -> tuple[SecSubmissionDocumentLocator, ...]:
+    """Bind every embedded document body to exact complete accession bytes."""
 
     if not 1 <= len(raw) <= _MAX_SUBMISSION_BYTES or not raw.isascii():
         raise SecLegacyDocumentError("legacy SEC submission must be bounded ASCII")
@@ -142,14 +147,16 @@ def locate_legacy_submission_documents(
         raise SecLegacyDocumentError(
             "SEC document blocks do not match the declared count"
         )
-    if re.search(rb"(?mi)^<FILENAME>", raw):
+    filename_tags_present = bool(re.search(rb"(?mi)^<FILENAME>", raw))
+    if filename_tags_present != (primary_document is not None):
         raise SecLegacyDocumentError(
-            "filename-bearing submissions do not use legacy sequence identity"
+            "SEC submission filename identity does not match the selected parser"
         )
 
     submission_hash = hashlib.sha256(raw).hexdigest()
-    locators: list[SecLegacyDocumentLocatorV1] = []
+    locators: list[SecSubmissionDocumentLocator] = []
     sequences: list[int] = []
+    filenames: list[str] = []
     for block in matches:
         block_content = block.group(1)
         text_blocks = tuple(_TEXT.finditer(block_content))
@@ -171,27 +178,39 @@ def locate_legacy_submission_documents(
         sequence_text = fields.get("SEQUENCE")
         document_type = fields.get("TYPE")
         description = fields.get("DESCRIPTION")
+        filename = fields.get("FILENAME")
         if (
             sequence_text is None
             or not re.fullmatch(r"[1-9][0-9]*", sequence_text)
             or not document_type
             or not description
+            or (primary_document is not None and filename is None)
         ):
             raise SecLegacyDocumentError("SEC document identity or body is incomplete")
-        if set(fields) - {"TYPE", "SEQUENCE", "DESCRIPTION"}:
+        expected_fields = {"TYPE", "SEQUENCE", "DESCRIPTION"}
+        if primary_document is not None:
+            expected_fields.add("FILENAME")
+        if set(fields) != expected_fields:
             raise SecLegacyDocumentError(
-                "legacy SEC document has unsupported metadata fields"
+                "SEC document has unsupported or missing metadata fields"
             )
+        if filename is not None and not re.fullmatch(
+            r"[A-Za-z0-9_.-]{1,200}", filename
+        ):
+            raise SecLegacyDocumentError("SEC document filename is invalid")
         sequence = int(sequence_text)
         sequences.append(sequence)
+        if filename is not None:
+            filenames.append(filename)
         text_block = text_blocks[0]
         body_start = block.start(1) + text_block.start(1)
         body_end = block.start(1) + text_block.end(1)
         body = raw[body_start:body_end]
         if not body:
             raise SecLegacyDocumentError("SEC document body is empty")
-        locators.append(
-            SecLegacyDocumentLocatorV1(
+        locator: SecSubmissionDocumentLocator
+        if filename is None:
+            locator = SecLegacyDocumentLocatorV1(
                 accession_number=accession_number,
                 sequence=sequence,
                 document_type=document_type,
@@ -202,10 +221,32 @@ def locate_legacy_submission_documents(
                 body_byte_end=body_end,
                 body_sha256=hashlib.sha256(body).hexdigest(),
             )
-        )
+        else:
+            locator = SecSubmissionDocumentLocatorV1(
+                accession_number=accession_number,
+                sequence=sequence,
+                document_type=document_type,
+                description=description,
+                source_submission_uri=source_uri,
+                source_submission_sha256=submission_hash,
+                body_byte_start=body_start,
+                body_byte_end=body_end,
+                body_sha256=hashlib.sha256(body).hexdigest(),
+                document_filename=filename,
+            )
+        locators.append(locator)
     if sequences != list(range(1, len(matches) + 1)):
         raise SecLegacyDocumentError(
             "SEC document sequences are missing, duplicate, or unordered"
+        )
+    if primary_document is not None and (
+        len(filenames) != len(set(filenames))
+        or filenames.count(primary_document) != 1
+        or not isinstance(locators[0], SecSubmissionDocumentLocatorV1)
+        or locators[0].document_filename != primary_document
+    ):
+        raise SecLegacyDocumentError(
+            "SEC primary document filename is missing, repeated, or not sequence 1"
         )
     if locators[0].document_type not in {"S-8", "S-8/A", "S-8 POS"}:
         raise SecLegacyDocumentError(
@@ -214,8 +255,65 @@ def locate_legacy_submission_documents(
     return tuple(locators)
 
 
+def locate_legacy_submission_documents(
+    raw: bytes,
+    *,
+    cik: str,
+    accession_number: str,
+    filing_form: str,
+    filing_date: date,
+    source_uri: str,
+) -> tuple[SecLegacyDocumentLocatorV1, ...]:
+    """Bind filename-free embedded documents to their complete submission."""
+
+    locators = _locate_submission_documents(
+        raw,
+        cik=cik,
+        accession_number=accession_number,
+        filing_form=filing_form,
+        filing_date=filing_date,
+        source_uri=source_uri,
+        primary_document=None,
+    )
+    if any(not isinstance(item, SecLegacyDocumentLocatorV1) for item in locators):
+        raise SecLegacyDocumentError("SEC legacy locator protocol changed unexpectedly")
+    return tuple(
+        item for item in locators if isinstance(item, SecLegacyDocumentLocatorV1)
+    )
+
+
+def locate_named_submission_documents(
+    raw: bytes,
+    *,
+    cik: str,
+    accession_number: str,
+    filing_form: str,
+    filing_date: date,
+    source_uri: str,
+    primary_document: str,
+) -> tuple[SecSubmissionDocumentLocatorV1, ...]:
+    """Require every document filename and bind the indexed primary to sequence 1."""
+
+    if not re.fullmatch(r"[A-Za-z0-9_.-]{1,200}", primary_document):
+        raise SecLegacyDocumentError("SEC primary document filename is invalid")
+    locators = _locate_submission_documents(
+        raw,
+        cik=cik,
+        accession_number=accession_number,
+        filing_form=filing_form,
+        filing_date=filing_date,
+        source_uri=source_uri,
+        primary_document=primary_document,
+    )
+    if any(not isinstance(item, SecSubmissionDocumentLocatorV1) for item in locators):
+        raise SecLegacyDocumentError("SEC named locator protocol changed unexpectedly")
+    return tuple(
+        item for item in locators if isinstance(item, SecSubmissionDocumentLocatorV1)
+    )
+
+
 def extract_legacy_document_body(
-    raw: bytes, locator: SecLegacyDocumentLocatorV1
+    raw: bytes, locator: SecSubmissionDocumentLocator
 ) -> bytes:
     if hashlib.sha256(
         raw
@@ -261,7 +359,7 @@ def visible_legacy_document_text(body: bytes) -> str:
 
 
 def visible_legacy_submission_text(
-    raw: bytes, locators: tuple[SecLegacyDocumentLocatorV1, ...]
+    raw: bytes, locators: tuple[SecSubmissionDocumentLocator, ...]
 ) -> str:
     """Recheck every byte locator and join each embedded filing document once."""
 
@@ -271,7 +369,7 @@ def visible_legacy_submission_text(
 
 
 def project_legacy_submission_documents(
-    raw: bytes, locators: tuple[SecLegacyDocumentLocatorV1, ...]
+    raw: bytes, locators: tuple[SecSubmissionDocumentLocator, ...]
 ) -> tuple[LegacyVisibleDocumentV1, ...]:
     """Project each exact document and retain joined-text to component offsets."""
 

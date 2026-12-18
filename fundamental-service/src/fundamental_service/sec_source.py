@@ -106,13 +106,31 @@ class _SecResponse:
     declared_size: int | None
 
 
+class SecNotFoundError(SecSourceError):
+    """A bounded, source-bound HTTP 404 retained without treating it as data."""
+
+    def __init__(self, uri: str, response: _SecResponse) -> None:
+        super().__init__("SOURCE_UNAVAILABLE", "SEC request returned HTTP 404")
+        self.uri = uri
+        self.response = response
+
+
+def require_sec_response(uri: str, response: _SecResponse) -> _SecResponse:
+    if response.http_status == 404:
+        raise SecNotFoundError(uri, response)
+    return response
+
+
 class SecRequestTransportPort(Protocol):
     """HTTP implementation injected beneath SEC URL and response policies."""
 
     policy: SecRequestPolicy
 
     def _request(
-        self, uri: str, *, deadline_at: datetime | None = None
+        self,
+        uri: str,
+        *,
+        deadline_at: datetime | None = None,
     ) -> _SecResponse: ...
 
 
@@ -192,6 +210,7 @@ class SecSourceCapturePort(SecRequestTransportPort, Protocol):
         accepted_at: datetime | None = None,
         filing_date: date | None = None,
         deadline_at: datetime | None = None,
+        allow_not_found: bool = False,
     ) -> CapturedSource: ...
 
     def capture_filing_archive(
@@ -343,7 +362,10 @@ class SecEdgarSourceAdapter:
         self._last_request_at: float | None = None
 
     def _request(
-        self, uri: str, *, deadline_at: datetime | None = None
+        self,
+        uri: str,
+        *,
+        deadline_at: datetime | None = None,
     ) -> _SecResponse:
         last_error: Exception | None = None
         for attempt in range(self.policy.max_attempts):
@@ -436,6 +458,37 @@ class SecEdgarSourceAdapter:
                         "SEC source redirects are not permitted",
                         retryable=False,
                     ) from error
+                if error.code == 404:
+                    payload = self._read_bounded(
+                        error, deadline_at, self.policy.response_limit(uri)
+                    )
+                    response_headers = tuple(
+                        sorted(
+                            (str(name).lower(), str(value).strip())
+                            for name, value in error.headers.items()
+                            if str(name).lower() in _RETAINED_RESPONSE_HEADERS
+                        )
+                    )
+                    declared_header = error.headers.get("Content-Length")
+                    declared_size = (
+                        int(declared_header)
+                        if declared_header is not None and declared_header.isdecimal()
+                        else None
+                    )
+                    if declared_size is not None and declared_size != len(payload):
+                        raise SecSourceError(
+                            "SOURCE_RESPONSE_SIZE_MISMATCH",
+                            "SEC not-found response length does not match Content-Length",
+                        ) from error
+                    response_404 = _SecResponse(
+                        content=payload,
+                        http_status=404,
+                        media_type=error.headers.get_content_type(),
+                        available_at=self._clock(),
+                        response_headers=response_headers,
+                        declared_size=declared_size,
+                    )
+                    raise SecNotFoundError(uri, response_404) from error
                 last_error = error
                 retryable = error.code == 429 or 500 <= error.code < 600
                 if not retryable or attempt + 1 >= self.policy.max_attempts:
@@ -673,6 +726,7 @@ class SecEdgarSourceAdapter:
         accepted_at: datetime | None = None,
         filing_date: date | None = None,
         deadline_at: datetime | None = None,
+        allow_not_found: bool = False,
     ) -> CapturedSource:
         normalized = cik.strip().lstrip("0") or "0"
         accession_path = accession_number.replace("-", "")
@@ -683,7 +737,12 @@ class SecEdgarSourceAdapter:
         if not re.fullmatch(r"[A-Za-z0-9_.-]{1,200}", primary_document):
             raise ValueError("primary document must be a simple SEC archive filename")
         uri = f"https://www.sec.gov/Archives/edgar/data/{int(normalized)}/{accession_path}/{primary_document}"
-        response = self._request(uri, deadline_at=deadline_at)
+        try:
+            response = self._request(uri, deadline_at=deadline_at)
+        except SecNotFoundError as error:
+            if not allow_not_found or error.uri != uri:
+                raise
+            response = error.response
         payload = response.content
         return CapturedSource(
             source_id="sec-filing",

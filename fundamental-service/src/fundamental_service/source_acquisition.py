@@ -6,14 +6,14 @@ import hashlib
 import json
 import platform
 import re
+from collections.abc import Iterator
 from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
-from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from functools import partial
-from pathlib import Path
 from importlib.metadata import version
+from pathlib import Path
 from typing import Literal
 
 from pydantic import (
@@ -22,33 +22,31 @@ from pydantic import (
     ValidationError,
 )
 
+from .annual_discovery import AnnualFilingV1
+from .annual_discovery_service import AnnualDiscovery
 from .arelle_parser import (
     ArelleParserError,
     ArelleValidationProfileV1,
     ParserResourcePolicy,
     _directory_hash,
 )
-from .annual_discovery_service import AnnualDiscovery
-from .annual_discovery import AnnualFilingV1
-from .companyfacts_observations import (
-    CompanyFactsRoleEvidenceV1,
-    parse_companyfacts_role_evidence,
-    refused_companyfacts_role_evidence,
-)
-from .dqc_rulesets import DQC_V18_PROFILE_ID, DqcRulesetCatalogV1
-from .dqc_applicability import dqc_applicability_policy_digest
-from .automatic_source_mapping import (
-    AutomaticSecIngestionRequestV1,
-    AutomaticStatementSecIngestionRequestV1,
-    AutomaticSourceRequestV1,
-    AutomaticSourceMappingAuthority,
-    original_selection_at,
-)
 from .automatic_mapping_batch import (
     AutomaticMappingBatchDecisionV1,
     AutomaticMappingBatchRequestV1,
     StatementMappingBatchDecisionV1,
     StatementMappingBatchRequestV1,
+)
+from .automatic_source_mapping import (
+    AutomaticSecIngestionRequestV1,
+    AutomaticSourceMappingAuthority,
+    AutomaticSourceRequestV1,
+    AutomaticStatementSecIngestionRequestV1,
+    original_selection_at,
+)
+from .companyfacts_observations import (
+    CompanyFactsRoleEvidenceV1,
+    parse_companyfacts_role_evidence,
+    refused_companyfacts_role_evidence,
 )
 from .contracts import (
     IdentityResolutionRequestV1,
@@ -61,14 +59,16 @@ from .contracts import (
     SecIngestionResponseV1,
     SecIngestionSourceV1,
     SecSourceRequestV1,
-    SourceSnapshotV1,
     Severity,
     SourceRole,
+    SourceSnapshotV1,
 )
 from .data_releases import ArtifactRefV1, DataReleaseError
+from .dqc_applicability import dqc_applicability_policy_digest
+from .dqc_rulesets import DQC_V18_PROFILE_ID, DqcRulesetCatalogV1
 from .facts import CanonicalFactRepository, CanonicalMappingV1
-from .fiscal_discovery import FiscalDiscovery, FiscalDiscoveryStore
 from .fiscal_diagnostic_focus import run_fiscal_diagnostic_focus
+from .fiscal_discovery import FiscalDiscovery, FiscalDiscoveryStore
 from .fiscal_focus_witness import (
     FiscalDiagnosticFocusWitnessOwner,
     configured_focus_authority,
@@ -88,9 +88,6 @@ from .fiscal_validation_contracts import (
 from .historical_dqc import historical_profile
 from .ingestion import SecIngestionService, read_sec_xbrl_archive
 from .ingestion_mapping import ValidatedOriginalV1
-from .mapping_input_storage import read_mapping_batch_input
-from .parser_actions import postgres_parser_actions
-from .parser_action_identity import ParserBuildChecks
 from .inline_xbrl import (
     InlineDocumentSetError,
     inline_document_metadata,
@@ -98,10 +95,11 @@ from .inline_xbrl import (
 )
 from .issuer_identity import (
     IdentityResolutionError,
+    original_history_identity_key,
     resolve_issuer_cik,
     resolve_issuer_identity,
-    original_history_identity_key,
 )
+from .mapping_input_storage import read_mapping_batch_input
 from .metadata import (
     PostgresArtifactStore,
     PostgresContentStore,
@@ -109,6 +107,7 @@ from .metadata import (
     metadata_operation_budget,
 )
 from .operations import ServiceError, guard_execution_deadline
+from .original_issuer import OriginalOperatingSourceV1, evaluate_original_issuer
 from .original_preparation import (
     OriginalPreparation,
     OriginalPreparationReads,
@@ -119,26 +118,28 @@ from .original_preparation import (
     StatementRuntimeSelectionV1,
     ValuationOriginalPreparationRequestV1,
 )
-from .original_issuer import OriginalOperatingSourceV1, evaluate_original_issuer
+from .parser_action_identity import ParserBuildChecks
+from .parser_actions import postgres_parser_actions
 from .public_acquisition import read_public_source_acquisition
 from .sec_capture import (
     RetainedSecSourceAdapter,
     SecCaptureScopeV1,
 )
-from .sec_taxonomy_namespace import package_us_gaap_namespace
 from .sec_legacy_document import (
     SecLegacyDocumentError,
     locate_legacy_submission_documents,
+    locate_named_submission_documents,
 )
-from .sec_submissions import SecRecentFilingsV1, SecSubmissionsV1
 from .sec_source import (
     SEC_TERMS,
-    sec_deadline_exceeded,
     SecEdgarSourceAdapter,
     SecRequestPolicy,
     SecSourceCapturePort,
     SecSourceError,
+    sec_deadline_exceeded,
 )
+from .sec_submissions import SecRecentFilingsV1, SecSubmissionsV1
+from .sec_taxonomy_namespace import package_us_gaap_namespace
 from .serialization import sha256_digest
 from .snapshots import (
     CapturedSource,
@@ -2995,16 +2996,71 @@ class SecAcquisitionUseCase:
                 is_amendment=filing.is_amendment,
                 amendment_scope="unknown" if filing.is_amendment else None,
                 deadline_at=deadline_at,
+                allow_not_found=True,
             )
+            source_id = (
+                "sec-equity-award-coverage-v3"
+                if request.supplemental_filing_policy == "sec-equity-award-coverage.v3"
+                else "sec-supplemental-filing"
+            )
+            if source.http_status == 404:
+                if (
+                    request.supplemental_filing_policy != "sec-equity-award-coverage.v3"
+                    or filing.form not in {"S-8", "S-8/A", "S-8 POS"}
+                ):
+                    raise ServiceError(
+                        "SEC_SUPPLEMENTAL_SOURCE_NOT_FOUND",
+                        "SEC filing primary document returned HTTP 404 outside registered-plan fallback scope",
+                        status_code=502,
+                        retryable=False,
+                    )
+                submission = adapter.capture_filing_submission(
+                    cik=request.cik,
+                    accession_number=filing.accession_number,
+                    filed_at=filing.accepted_at,
+                    accepted_at=filing.accepted_at,
+                    filing_date=filing.filing_date,
+                    form=filing.form,
+                    is_amendment=filing.is_amendment,
+                    amendment_scope="unknown" if filing.is_amendment else None,
+                    deadline_at=deadline_at,
+                )
+                try:
+                    named_locators = locate_named_submission_documents(
+                        submission.content,
+                        cik=request.cik,
+                        accession_number=filing.accession_number,
+                        filing_form=filing.form,
+                        filing_date=filing.filing_date,
+                        source_uri=submission.uri,
+                        primary_document=filing.primary_document,
+                    )
+                except SecLegacyDocumentError as error:
+                    raise ServiceError(
+                        "SEC_NAMED_DOCUMENT_IDENTITY_UNRESOLVED",
+                        "SEC complete submission does not reproduce the unique indexed primary document",
+                        status_code=422,
+                        retryable=False,
+                    ) from error
+                sources.append(
+                    replace(
+                        submission,
+                        source_id=source_id,
+                        legacy_document_locators=named_locators,
+                    )
+                )
+                continue
+            if source.http_status != 200:
+                raise ServiceError(
+                    "SEC_SUPPLEMENTAL_SOURCE_INVALID",
+                    "SEC filing primary document returned an unsupported HTTP status",
+                    status_code=502,
+                    retryable=False,
+                )
             sources.append(
                 replace(
                     source,
-                    source_id=(
-                        "sec-equity-award-coverage-v3"
-                        if request.supplemental_filing_policy
-                        == "sec-equity-award-coverage.v3"
-                        else "sec-supplemental-filing"
-                    ),
+                    source_id=source_id,
                 )
             )
         return tuple(sources), issues
