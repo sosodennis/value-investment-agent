@@ -262,6 +262,53 @@ def test_automatic_award_plan_selection_rejects_conflicting_accession_metadata()
     assert error.value.code == "FILING_METADATA_CONFLICT"
 
 
+def test_automatic_award_plan_selection_keeps_legacy_identity_scoped_to_s8():
+    cutoff = datetime(2026, 12, 17, tzinfo=UTC)
+    source_rows = _submissions_with_filings(
+        {
+            "accession": "0000789019-96-001495",
+            "filing_date": "1996-11-22",
+            "accepted_at": "1996-11-22T05:00:00Z",
+            "form": "S-8",
+            "primary_document": "",
+        },
+        {
+            "accession": "0000789019-26-000002",
+            "filing_date": "2026-12-18",
+            "accepted_at": "2026-12-18T05:00:00Z",
+            "form": "S-8",
+            "primary_document": "",
+        },
+    )
+
+    selected = SecAcquisitionUseCase._select_award_plan_filings(
+        (source_rows.filings.recent,), cutoff
+    )
+
+    assert len(selected) == 1
+    assert selected[0].accession_number == "0000789019-96-001495"
+    assert selected[0].primary_document is None
+
+
+def test_automatic_award_proxy_does_not_allow_legacy_sequence_identity():
+    submissions = _submissions_with_filings(
+        {
+            "accession": "0000789019-26-000001",
+            "filing_date": "2026-11-22",
+            "accepted_at": "2026-11-22T05:00:00Z",
+            "form": "DEF 14A",
+            "primary_document": "",
+        }
+    )
+
+    with pytest.raises(ServiceError) as error:
+        SecAcquisitionUseCase._select_award_proxy_filings(
+            submissions, datetime(2026, 12, 17, tzinfo=UTC)
+        )
+
+    assert error.value.code == "FILING_METADATA_INVALID"
+
+
 def _submissions_with_filings(*filings: dict[str, object]):
     recent = {
         "accessionNumber": [item["accession"] for item in filings],

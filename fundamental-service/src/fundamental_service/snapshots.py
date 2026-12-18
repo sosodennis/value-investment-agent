@@ -22,6 +22,7 @@ from .contracts import (
     IssueV1,
     QualityStatus,
     SecIntegrityEvidenceV1,
+    SecLegacyDocumentLocatorV1,
     Severity,
     SourceRecordV1,
     SourceRole,
@@ -323,6 +324,7 @@ class CapturedSource:
     response_headers: tuple[tuple[str, str], ...] = ()
     declared_size: int | None = None
     received_size: int | None = None
+    legacy_document_locators: tuple[SecLegacyDocumentLocatorV1, ...] = ()
 
 
 class SnapshotBuilder:
@@ -509,6 +511,7 @@ class SnapshotBuilder:
                         if source.received_size is not None
                         else len(source.content)
                     ),
+                    legacy_document_locators=source.legacy_document_locators,
                 )
             )
         records.sort(

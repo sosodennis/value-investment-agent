@@ -288,6 +288,12 @@ def sec_source_register() -> SourceRegister:
                 "indefinite",
             ),
             LegalSource(
+                "sec-equity-award-coverage-v3",
+                SourceRole.FILING,
+                SEC_TERMS,
+                "indefinite",
+            ),
+            LegalSource(
                 "sec-filing-submission", SourceRole.FILING, SEC_TERMS, "indefinite"
             ),
             LegalSource(

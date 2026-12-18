@@ -126,6 +126,10 @@ from .sec_capture import (
     SecCaptureScopeV1,
 )
 from .sec_taxonomy_namespace import package_us_gaap_namespace
+from .sec_legacy_document import (
+    SecLegacyDocumentError,
+    locate_legacy_submission_documents,
+)
 from .sec_submissions import SecRecentFilingsV1, SecSubmissionsV1
 from .sec_source import (
     SEC_TERMS,
@@ -146,8 +150,18 @@ from .snapshots import (
 IDENTITY_MAPPING_VERSION: Literal["sec-issuer-identity-v1"] = "sec-issuer-identity-v1"
 _SUPPORTED_SEC_FILING_FORMS = frozenset({"10-K", "10-K/A", "10-Q", "10-Q/A"})
 _AWARD_PROXY_LOOKBACK_DAYS = 548
+MAX_AUTOMATIC_AWARD_SOURCE_FILINGS = 40
 _AWARD_PROXY_BASE_FORM = "DEF 14A"
 _AWARD_PROXY_COMPANION_FORMS = frozenset({"DEF 14A/A", "DEFA14A", "DEFA14A/A"})
+
+
+def _legacy_submission_index_is_bound(names: list[str], accession_number: str) -> bool:
+    """Require the accession's listed index JSON and complete submission member."""
+
+    return (
+        names.count(f"{accession_number}-index.json") == 1
+        and names.count(f"{accession_number}.txt") == 1
+    )
 
 
 class _SecPayload(BaseModel):
@@ -279,7 +293,7 @@ class _SelectedFiling:
     form: str
     filing_date: date
     accepted_at: datetime
-    primary_document: str
+    primary_document: str | None
     is_inline_xbrl: bool | None = None
 
     @property
@@ -2118,6 +2132,13 @@ class SecAcquisitionUseCase:
         filing: _SelectedFiling,
         deadline_at: datetime,
     ) -> _OriginalPackage:
+        if filing.primary_document is None:
+            raise ServiceError(
+                "FILING_METADATA_INVALID",
+                "valuation originals require an SEC-declared primary document filename",
+                status_code=422,
+                retryable=False,
+            )
         index_source = adapter.capture_filing_index(
             cik=cik,
             accession_number=filing.accession_number,
@@ -2543,6 +2564,7 @@ class SecAcquisitionUseCase:
             source_rows,
             valuation_timestamp=valuation_timestamp,
             forms=frozenset({"S-8", "S-8/A", "S-8 POS"}),
+            allow_legacy_sequence_identity=True,
         )
 
     @staticmethod
@@ -2573,6 +2595,7 @@ class SecAcquisitionUseCase:
         valuation_timestamp: datetime,
         forms: frozenset[str],
         filed_on_or_after: date | None = None,
+        allow_legacy_sequence_identity: bool = False,
     ) -> tuple[_SelectedFiling, ...]:
         selected: dict[str, _SelectedFiling] = {}
         for rows in source_rows:
@@ -2609,8 +2632,6 @@ class SecAcquisitionUseCase:
                         status_code=502,
                         retryable=False,
                     ) from error
-                if filed_on_or_after is not None and filing_date < filed_on_or_after:
-                    continue
                 try:
                     accession = rows.accessionNumber[index]
                     accepted_raw = rows.acceptanceDateTime[index]
@@ -2627,11 +2648,8 @@ class SecAcquisitionUseCase:
                         status_code=502,
                         retryable=False,
                     ) from error
-                if (
-                    not re.fullmatch(r"\d{10}-\d{2}-\d{6}", accession)
-                    or not re.fullmatch(r"[A-Za-z0-9_.-]{1,200}", primary_document)
-                    or primary_document in {".", ".."}
-                    or accepted_at.tzinfo is None
+                if accepted_at.tzinfo is None or not re.fullmatch(
+                    r"\d{10}-\d{2}-\d{6}", accession
                 ):
                     raise ServiceError(
                         "FILING_METADATA_INVALID",
@@ -2643,12 +2661,29 @@ class SecAcquisitionUseCase:
                     filed_on_or_after is not None and filing_date < filed_on_or_after
                 ):
                     continue
+                legacy_missing_document = (
+                    allow_legacy_sequence_identity
+                    and form in {"S-8", "S-8/A", "S-8 POS"}
+                    and primary_document == ""
+                )
+                if not legacy_missing_document and (
+                    not re.fullmatch(r"[A-Za-z0-9_.-]{1,200}", primary_document)
+                    or primary_document in {".", ".."}
+                ):
+                    raise ServiceError(
+                        "FILING_METADATA_INVALID",
+                        "SEC award filing metadata is incomplete or invalid",
+                        status_code=502,
+                        retryable=False,
+                    )
                 candidate = _SelectedFiling(
                     accession_number=accession,
                     form=form,
                     filing_date=filing_date,
                     accepted_at=accepted_at.astimezone(UTC),
-                    primary_document=primary_document,
+                    primary_document=(
+                        None if legacy_missing_document else primary_document
+                    ),
                 )
                 previous = selected.setdefault(accession, candidate)
                 if previous != candidate:
@@ -2806,7 +2841,7 @@ class SecAcquisitionUseCase:
             selected_by_accession[key] for key in sorted(selected_by_accession)
         )
         selection_limit = (
-            24
+            MAX_AUTOMATIC_AWARD_SOURCE_FILINGS
             if request.supplemental_filing_policy == "sec-equity-award-coverage.v3"
             else 12
         )
@@ -2863,6 +2898,70 @@ class SecAcquisitionUseCase:
                     status_code=502,
                     retryable=False,
                 ) from error
+            if filing.primary_document is None:
+                if (
+                    request.supplemental_filing_policy != "sec-equity-award-coverage.v3"
+                    or filing.form not in {"S-8", "S-8/A", "S-8 POS"}
+                    or not _legacy_submission_index_is_bound(
+                        names, filing.accession_number
+                    )
+                ):
+                    raise ServiceError(
+                        "FILING_METADATA_INVALID",
+                        "legacy SEC submission is outside the supported registered-plan scope",
+                        status_code=502,
+                        retryable=False,
+                    )
+                sources.append(
+                    replace(
+                        index,
+                        source_id="sec-supplemental-filing-index",
+                        available_at=filing.accepted_at,
+                        publication_at=filing.accepted_at,
+                        accession_number=filing.accession_number,
+                        form=filing.form,
+                        filing_date=filing.filing_date,
+                        filed_at=filing.accepted_at,
+                        filing_version=filing.accession_number,
+                        is_amendment=filing.is_amendment,
+                        amendment_scope="unknown" if filing.is_amendment else None,
+                    )
+                )
+                submission = adapter.capture_filing_submission(
+                    cik=request.cik,
+                    accession_number=filing.accession_number,
+                    filed_at=filing.accepted_at,
+                    accepted_at=filing.accepted_at,
+                    filing_date=filing.filing_date,
+                    form=filing.form,
+                    is_amendment=filing.is_amendment,
+                    amendment_scope="unknown" if filing.is_amendment else None,
+                    deadline_at=deadline_at,
+                )
+                try:
+                    locators = locate_legacy_submission_documents(
+                        submission.content,
+                        cik=request.cik,
+                        accession_number=filing.accession_number,
+                        filing_form=filing.form,
+                        filing_date=filing.filing_date,
+                        source_uri=submission.uri,
+                    )
+                except SecLegacyDocumentError as error:
+                    raise ServiceError(
+                        "SEC_LEGACY_DOCUMENT_IDENTITY_UNRESOLVED",
+                        "retained SEC submission has no supported unique document locator",
+                        status_code=422,
+                        retryable=False,
+                    ) from error
+                sources.append(
+                    replace(
+                        submission,
+                        source_id="sec-equity-award-coverage-v3",
+                        legacy_document_locators=locators,
+                    )
+                )
+                continue
             if names.count(filing.primary_document) != 1:
                 raise ServiceError(
                     "FILING_INDEX_ENTRY_MISMATCH",

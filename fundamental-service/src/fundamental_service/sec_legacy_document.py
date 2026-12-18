@@ -1,0 +1,297 @@
+"""Conservative locators and text projection for legacy SEC SGML submissions."""
+
+from __future__ import annotations
+
+import hashlib
+import html
+import re
+from dataclasses import dataclass
+from datetime import date, datetime
+
+from .contracts import SecLegacyDocumentLocatorV1
+
+_MAX_SUBMISSION_BYTES = 64 * 1024 * 1024
+_MAX_HEADER_BYTES = 256 * 1024
+_SEC_DOCUMENT = re.compile(
+    rb"(?m)^<SEC-DOCUMENT>([0-9]{10}-[0-9]{2}-[0-9]{6})\.txt : ([0-9]{8})\r?$"
+)
+_SEC_HEADER = re.compile(
+    rb"(?ms)^<SEC-HEADER>([0-9]{10}-[0-9]{2}-[0-9]{6})\.hdr\.sgml : ([0-9]{8})\r?\n(.*?)^</SEC-HEADER>\s*$"
+)
+_DOCUMENT = re.compile(rb"(?ms)^<DOCUMENT>\r?\n(.*?)^</DOCUMENT>[ \t]*\r?$")
+_TEXT = re.compile(rb"(?ms)^<TEXT>[ \t]*\r?\n(.*?)^</TEXT>[ \t]*\r?$")
+_FIELD = re.compile(rb"(?m)^<([A-Z][A-Z0-9.-]*)>([^\r\n]*)\r?$")
+_VISIBLE_SGML_TAG = re.compile(r"<\s*(/?)\s*([A-Za-z][A-Za-z0-9._:-]*)\s*([^<>]*)>")
+_SUPPORTED_VISIBLE_TAGS = frozenset({"C", "CAPTION", "PAGE", "S", "TABLE"})
+
+
+class SecLegacyDocumentError(ValueError):
+    """The source does not support exact legacy SEC document extraction."""
+
+
+@dataclass(frozen=True)
+class LegacyVisibleDocumentV1:
+    locator: SecLegacyDocumentLocatorV1
+    text: str
+    joined_start: int
+    joined_end: int
+
+
+def _one_header_value(header: bytes, name: bytes) -> str:
+    values = re.findall(
+        rb"(?m)^[ \t]*" + re.escape(name) + rb":[ \t]*([^\r\n]+)\r?$", header
+    )
+    if len(values) != 1:
+        raise SecLegacyDocumentError(
+            "SEC submission header field is missing or repeated"
+        )
+    try:
+        return values[0].decode("ascii").strip()
+    except UnicodeDecodeError as error:
+        raise SecLegacyDocumentError("SEC submission header is not ASCII") from error
+
+
+def locate_legacy_submission_documents(
+    raw: bytes,
+    *,
+    cik: str,
+    accession_number: str,
+    filing_form: str,
+    filing_date: date,
+    source_uri: str,
+) -> tuple[SecLegacyDocumentLocatorV1, ...]:
+    """Bind every embedded document body to the exact complete accession text."""
+
+    if not 1 <= len(raw) <= _MAX_SUBMISSION_BYTES or not raw.isascii():
+        raise SecLegacyDocumentError("legacy SEC submission must be bounded ASCII")
+    expected_cik = str(int(cik)).zfill(10)
+    expected_uri = (
+        "https://www.sec.gov/Archives/edgar/data/"
+        f"{int(cik)}/{accession_number.replace('-', '')}/{accession_number}.txt"
+    )
+    if (
+        not re.fullmatch(r"[0-9]{10}", expected_cik)
+        or source_uri != expected_uri
+        or filing_form not in {"S-8", "S-8/A", "S-8 POS"}
+    ):
+        raise SecLegacyDocumentError("legacy SEC submission source identity is invalid")
+    document_headers = tuple(_SEC_DOCUMENT.finditer(raw))
+    sec_headers = tuple(_SEC_HEADER.finditer(raw[:_MAX_HEADER_BYTES]))
+    document_closures = tuple(re.finditer(rb"(?m)^</SEC-DOCUMENT>[ \t]*\r?$", raw))
+    trailing_envelope = (
+        raw[document_closures[0].end() :].strip() if document_closures else b""
+    )
+    if (
+        len(document_headers) != 1
+        or len(sec_headers) != 1
+        or len(document_closures) != 1
+        or trailing_envelope not in {b"", b"-----END PRIVACY-ENHANCED MESSAGE-----"}
+    ):
+        raise SecLegacyDocumentError(
+            "SEC submission envelope is incomplete or ambiguous"
+        )
+    document_header = document_headers[0]
+    sec_header = sec_headers[0]
+    try:
+        document_accession = document_header.group(1).decode("ascii")
+        document_day = datetime.strptime(
+            document_header.group(2).decode("ascii"), "%Y%m%d"
+        ).date()
+        header_accession = sec_header.group(1).decode("ascii")
+        header_day = datetime.strptime(
+            sec_header.group(2).decode("ascii"), "%Y%m%d"
+        ).date()
+    except (UnicodeDecodeError, ValueError) as error:
+        raise SecLegacyDocumentError(
+            "SEC submission envelope identity is invalid"
+        ) from error
+    header = sec_header.group(3)
+    header_form = _one_header_value(header, b"CONFORMED SUBMISSION TYPE")
+    header_form_type = _one_header_value(header, b"FORM TYPE")
+    header_cik = _one_header_value(header, b"CENTRAL INDEX KEY").zfill(10)
+    header_filed = _one_header_value(header, b"FILED AS OF DATE")
+    try:
+        header_filed_date = datetime.strptime(header_filed, "%Y%m%d").date()
+    except ValueError as error:
+        raise SecLegacyDocumentError("SEC submission filing date is invalid") from error
+    if (
+        document_accession != accession_number
+        or header_accession != accession_number
+        or document_day != header_day
+        or header_cik != expected_cik
+        or header_form not in {"S-8", "S-8/A", "S-8 POS"}
+        or header_form != filing_form
+        or header_form_type != filing_form
+        or header_filed_date != filing_date
+    ):
+        raise SecLegacyDocumentError(
+            "SEC submission header differs from its accession metadata"
+        )
+
+    public_count = _one_header_value(header, b"PUBLIC DOCUMENT COUNT")
+    if not re.fullmatch(r"[1-9][0-9]*", public_count):
+        raise SecLegacyDocumentError("SEC public document count is invalid")
+    matches = tuple(_DOCUMENT.finditer(raw))
+    opening_count = len(re.findall(rb"(?m)^<DOCUMENT>\r?$", raw))
+    closing_count = len(re.findall(rb"(?m)^</DOCUMENT>[ \t]*\r?$", raw))
+    if (
+        len(matches) != int(public_count)
+        or opening_count != len(matches)
+        or closing_count != len(matches)
+    ):
+        raise SecLegacyDocumentError(
+            "SEC document blocks do not match the declared count"
+        )
+    if re.search(rb"(?mi)^<FILENAME>", raw):
+        raise SecLegacyDocumentError(
+            "filename-bearing submissions do not use legacy sequence identity"
+        )
+
+    submission_hash = hashlib.sha256(raw).hexdigest()
+    locators: list[SecLegacyDocumentLocatorV1] = []
+    sequences: list[int] = []
+    for block in matches:
+        block_content = block.group(1)
+        text_blocks = tuple(_TEXT.finditer(block_content))
+        if len(text_blocks) != 1:
+            raise SecLegacyDocumentError("SEC document body is missing or ambiguous")
+        metadata = block_content[: text_blocks[0].start()]
+        fields: dict[str, str] = {}
+        for match in _FIELD.finditer(metadata):
+            key = match.group(1).decode("ascii")
+            try:
+                value = match.group(2).decode("ascii").strip()
+            except UnicodeDecodeError as error:
+                raise SecLegacyDocumentError(
+                    "SEC document metadata is not ASCII"
+                ) from error
+            if key in fields:
+                raise SecLegacyDocumentError("SEC document metadata field is repeated")
+            fields[key] = value
+        sequence_text = fields.get("SEQUENCE")
+        document_type = fields.get("TYPE")
+        description = fields.get("DESCRIPTION")
+        if (
+            sequence_text is None
+            or not re.fullmatch(r"[1-9][0-9]*", sequence_text)
+            or not document_type
+            or not description
+        ):
+            raise SecLegacyDocumentError("SEC document identity or body is incomplete")
+        if set(fields) - {"TYPE", "SEQUENCE", "DESCRIPTION"}:
+            raise SecLegacyDocumentError(
+                "legacy SEC document has unsupported metadata fields"
+            )
+        sequence = int(sequence_text)
+        sequences.append(sequence)
+        text_block = text_blocks[0]
+        body_start = block.start(1) + text_block.start(1)
+        body_end = block.start(1) + text_block.end(1)
+        body = raw[body_start:body_end]
+        if not body:
+            raise SecLegacyDocumentError("SEC document body is empty")
+        locators.append(
+            SecLegacyDocumentLocatorV1(
+                accession_number=accession_number,
+                sequence=sequence,
+                document_type=document_type,
+                description=description,
+                source_submission_uri=source_uri,
+                source_submission_sha256=submission_hash,
+                body_byte_start=body_start,
+                body_byte_end=body_end,
+                body_sha256=hashlib.sha256(body).hexdigest(),
+            )
+        )
+    if sequences != list(range(1, len(matches) + 1)):
+        raise SecLegacyDocumentError(
+            "SEC document sequences are missing, duplicate, or unordered"
+        )
+    if locators[0].document_type not in {"S-8", "S-8/A", "S-8 POS"}:
+        raise SecLegacyDocumentError(
+            "sequence 1 is not an SEC registered-plan document"
+        )
+    return tuple(locators)
+
+
+def extract_legacy_document_body(
+    raw: bytes, locator: SecLegacyDocumentLocatorV1
+) -> bytes:
+    if hashlib.sha256(
+        raw
+    ).hexdigest() != locator.source_submission_sha256 or locator.body_byte_end > len(
+        raw
+    ):
+        raise SecLegacyDocumentError(
+            "legacy SEC locator differs from its source submission"
+        )
+    body = raw[locator.body_byte_start : locator.body_byte_end]
+    if hashlib.sha256(body).hexdigest() != locator.body_sha256:
+        raise SecLegacyDocumentError("legacy SEC document body hash differs")
+    return body
+
+
+def visible_legacy_document_text(body: bytes) -> str:
+    """Project supported ASCII SGML formatting tags while refusing unknown markup."""
+
+    if not body.isascii() or any(
+        byte < 32 and byte not in {9, 10, 12, 13} for byte in body
+    ):
+        raise SecLegacyDocumentError(
+            "legacy SEC document body has unsupported encoding or controls"
+        )
+    text = body.decode("ascii")
+
+    def replace_tag(match: re.Match[str]) -> str:
+        name = match.group(2).upper()
+        attributes = match.group(3).strip()
+        if name not in _SUPPORTED_VISIBLE_TAGS or attributes:
+            raise SecLegacyDocumentError(
+                "legacy SEC document contains unsupported markup"
+            )
+        return " "
+
+    text = _VISIBLE_SGML_TAG.sub(replace_tag, text)
+    text = html.unescape(text.replace("\f", " "))
+    if "<" in text or ">" in text:
+        raise SecLegacyDocumentError(
+            "legacy SEC document contains unrecognized angle-bracket syntax"
+        )
+    return " ".join(text.split())
+
+
+def visible_legacy_submission_text(
+    raw: bytes, locators: tuple[SecLegacyDocumentLocatorV1, ...]
+) -> str:
+    """Recheck every byte locator and join each embedded filing document once."""
+
+    return " ".join(
+        item.text for item in project_legacy_submission_documents(raw, locators)
+    )
+
+
+def project_legacy_submission_documents(
+    raw: bytes, locators: tuple[SecLegacyDocumentLocatorV1, ...]
+) -> tuple[LegacyVisibleDocumentV1, ...]:
+    """Project each exact document and retain joined-text to component offsets."""
+
+    if not locators:
+        raise SecLegacyDocumentError("legacy SEC submission requires document locators")
+    documents: list[LegacyVisibleDocumentV1] = []
+    cursor = 0
+    for locator in locators:
+        text = visible_legacy_document_text(extract_legacy_document_body(raw, locator))
+        if not text:
+            continue
+        joined_start = cursor
+        joined_end = joined_start + len(text)
+        documents.append(
+            LegacyVisibleDocumentV1(
+                locator=locator,
+                text=text,
+                joined_start=joined_start,
+                joined_end=joined_end,
+            )
+        )
+        cursor = joined_end + 1
+    return tuple(documents)

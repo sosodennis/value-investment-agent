@@ -27,6 +27,7 @@ from .contracts import (
     QualityStatus,
     SecHistoryIntegrityEvidenceV1,
     SecIntegrityEvidenceV1,
+    SecLegacyDocumentLocatorV1,
     SourceRecordV1,
     SourceRole,
     SourceSnapshotV1,
@@ -37,6 +38,13 @@ from .data_releases import ArtifactRefV1, DataReleaseTrustRootsV1
 from .equity_dilution import DilutionError, EquityAwardInventoryV1
 from .facts import canonical_fact_digest
 from .serialization import canonical_bytes, sha256_digest
+from .sec_legacy_document import (
+    LegacyVisibleDocumentV1,
+    SecLegacyDocumentError,
+    extract_legacy_document_body,
+    locate_legacy_submission_documents,
+    project_legacy_submission_documents,
+)
 from .snapshots import ContentAddressedStore, SnapshotError
 
 
@@ -86,6 +94,89 @@ def visible_disclosure_text(raw: bytes) -> str:
                 node.tail = " " + node.tail
             node.drop_tree()
     return " ".join(" ".join(document.itertext()).split())
+
+
+def _legacy_submission_projection(
+    raw: bytes,
+    *,
+    issuer_id: str,
+    accession_number: str,
+    form: str,
+    filing_date: date,
+    uri: str,
+    locators: tuple[SecLegacyDocumentLocatorV1, ...],
+) -> tuple[str, tuple[LegacyVisibleDocumentV1, ...]]:
+    try:
+        reproduced = locate_legacy_submission_documents(
+            raw,
+            cik=issuer_id,
+            accession_number=accession_number,
+            filing_form=form,
+            filing_date=filing_date,
+            source_uri=uri,
+        )
+        if reproduced != locators:
+            raise SecLegacyDocumentError(
+                "legacy document locators differ from the complete original"
+            )
+        documents = project_legacy_submission_documents(raw, reproduced)
+        return " ".join(item.text for item in documents), documents
+    except SecLegacyDocumentError as error:
+        raise DilutionError(
+            "DILUTION_COVERAGE_LEGACY_DOCUMENT_UNSUPPORTED",
+            "a retained legacy SEC submission cannot be reproduced under its accession-bound document locators",
+        ) from error
+
+
+def _bind_legacy_disclosure_locations(
+    evidence: tuple[AutomaticAwardCoverageEvidenceV1, ...],
+    *,
+    documents_by_source: dict[str, tuple[LegacyVisibleDocumentV1, ...]],
+) -> tuple[AutomaticAwardCoverageEvidenceV1, ...]:
+    if not documents_by_source:
+        return evidence
+    bound: list[AutomaticAwardCoverageEvidenceV1] = []
+    for rule in evidence:
+        disclosures: list[CoverageDisclosureV1] = []
+        for disclosure in rule.disclosures:
+            documents = documents_by_source.get(disclosure.source.content_hash)
+            if documents is None:
+                disclosures.append(disclosure)
+                continue
+            matches = tuple(
+                item
+                for item in documents
+                if item.joined_start <= disclosure.start
+                and disclosure.end <= item.joined_end
+            )
+            if len(matches) != 1:
+                raise DilutionError(
+                    "DILUTION_COVERAGE_LEGACY_DOCUMENT_UNRESOLVED",
+                    "a legacy award disclosure does not fit exactly one accession-bound document body",
+                )
+            document = matches[0]
+            start = disclosure.start - document.joined_start
+            end = disclosure.end - document.joined_start
+            passage = document.text[start:end]
+            disclosures.append(
+                disclosure.model_copy(
+                    update={
+                        "locator_version": "sec-legacy-visible-text-v1",
+                        "start": start,
+                        "end": end,
+                        "passage_sha256": sha256(passage.encode()).hexdigest(),
+                        "original_location": (
+                            f"SEC sequence {document.locator.sequence} "
+                            f"{document.locator.document_type} "
+                            f"({document.locator.description}): "
+                            f"{disclosure.original_location}"
+                        ),
+                        "legacy_document_locator": document.locator,
+                    }
+                )
+            )
+        bound.append(rule.model_copy(update={"disclosures": tuple(disclosures)}))
+    return tuple(bound)
 
 
 def require_no_hidden_award_disclosures(raw: bytes) -> None:
@@ -145,16 +236,33 @@ class CoverageDisclosureV1(StrictModel):
         "subsequent_events",
         "exhibit_inventory",
     ]
-    locator_version: Literal["original-visible-text-v1"] = "original-visible-text-v1"
+    locator_version: Literal[
+        "original-visible-text-v1", "sec-legacy-visible-text-v1"
+    ] = "original-visible-text-v1"
     start: int = Field(ge=0)
     end: int = Field(gt=0)
     passage_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     original_location: str = Field(min_length=1)
+    legacy_document_locator: SecLegacyDocumentLocatorV1 | None = None
 
     @model_validator(mode="after")
     def bounded_passage(self) -> CoverageDisclosureV1:
         if not 0 < self.end - self.start <= 64000:
             raise ValueError("coverage passage must have a bounded positive length")
+        if self.locator_version == "sec-legacy-visible-text-v1":
+            if (
+                self.legacy_document_locator is None
+                or self.source.media_type != "text/plain"
+                or self.source.content_hash
+                != self.legacy_document_locator.source_submission_sha256
+            ):
+                raise ValueError(
+                    "legacy SEC passages require the exact submission document locator"
+                )
+        elif self.legacy_document_locator is not None:
+            raise ValueError(
+                "HTML disclosure passages cannot carry legacy document locators"
+            )
         return self
 
 
@@ -173,6 +281,21 @@ class ReviewedAwardPlanV1(StrictModel):
         return self
 
 
+class AutomaticLegacyDocumentComponentV1(StrictModel):
+    locator: SecLegacyDocumentLocatorV1
+    body: ArtifactRefV1
+
+    @model_validator(mode="after")
+    def component_matches_locator(self) -> AutomaticLegacyDocumentComponentV1:
+        if (
+            self.body.role != "sec-legacy-document-component-v1"
+            or self.body.media_type != "text/plain"
+            or self.body.content_hash != self.locator.body_sha256
+        ):
+            raise ValueError("legacy document artifact differs from its source locator")
+        return self
+
+
 class AutomaticAwardCoverageSourceV1(StrictModel):
     source: ArtifactRefV1
     source_id: Literal[
@@ -182,22 +305,50 @@ class AutomaticAwardCoverageSourceV1(StrictModel):
     uri: str = Field(min_length=1)
     accession_number: str | None = Field(default=None, pattern=r"^\d{10}-\d{2}-\d{6}$")
     form: str | None = None
+    filing_date: date | None = None
     period_end: date | None = None
     filed_at: AwareDatetime | None = None
     available_at: AwareDatetime
     captured_at: AwareDatetime
     is_amendment: bool
     amendment_scope: Literal["valuation_relevant", "unrelated", "unknown"] | None
+    legacy_document_locators: tuple[SecLegacyDocumentLocatorV1, ...] = ()
+    legacy_document_components: tuple[AutomaticLegacyDocumentComponentV1, ...] = ()
 
     @model_validator(mode="after")
     def source_is_original_filing(self) -> AutomaticAwardCoverageSourceV1:
         if (
             self.source.role != "empty-award-original-v1"
-            or self.source.media_type not in {"text/html", "application/json"}
+            or self.source.media_type
+            not in {"text/html", "application/json", "text/plain"}
             or not self.uri.startswith("https://www.sec.gov/Archives/edgar/data/")
             or self.available_at > self.captured_at
         ):
             raise ValueError("automatic award coverage requires retained SEC originals")
+        if self.source.media_type == "text/plain":
+            if (
+                self.source_id != "sec-equity-award-coverage-v3"
+                or not self.legacy_document_locators
+                or len(self.legacy_document_locators)
+                != len(self.legacy_document_components)
+                or tuple(item.sequence for item in self.legacy_document_locators)
+                != tuple(range(1, len(self.legacy_document_locators) + 1))
+                or tuple(item.locator for item in self.legacy_document_components)
+                != self.legacy_document_locators
+                or any(
+                    item.accession_number != self.accession_number
+                    or item.source_submission_uri != self.uri
+                    or item.source_submission_sha256 != self.source.content_hash
+                    for item in self.legacy_document_locators
+                )
+            ):
+                raise ValueError(
+                    "legacy award sources require exact submission document locators"
+                )
+        elif self.legacy_document_locators or self.legacy_document_components:
+            raise ValueError(
+                "legacy document locators require a complete SEC text submission"
+            )
         return self
 
 
@@ -268,7 +419,7 @@ class AutomaticEmptyAwardCoverageV1(StrictModel):
     valuation_timestamp: AwareDatetime
     original_integrity_digests: tuple[str, ...] = Field(min_length=1, max_length=6)
     source_scope: tuple[AutomaticAwardCoverageSourceV1, ...] = Field(
-        min_length=2, max_length=32
+        min_length=2, max_length=46
     )
     submission_scope_sources: tuple[AwardSubmissionScopeSourceV1, ...] = Field(
         min_length=1, max_length=33
@@ -361,6 +512,33 @@ class AutomaticEmptyAwardCoverageV1(StrictModel):
                 for disclosure in item.disclosures
             ):
                 raise ValueError("automatic award evidence must cite its source scope")
+            for disclosure in item.disclosures:
+                source = next(
+                    (
+                        candidate
+                        for candidate in self.source_scope
+                        if candidate.source.content_hash
+                        == disclosure.source.content_hash
+                    ),
+                    None,
+                )
+                if source is None:
+                    raise ValueError("automatic award evidence source is absent")
+                if source.source.media_type == "text/plain" and (
+                    disclosure.legacy_document_locator is None
+                    or disclosure.legacy_document_locator
+                    not in source.legacy_document_locators
+                ):
+                    raise ValueError(
+                        "legacy award passages must identify one declared submission document"
+                    )
+                if (
+                    source.source.media_type != "text/plain"
+                    and disclosure.legacy_document_locator is not None
+                ):
+                    raise ValueError(
+                        "HTML award passages cannot cite legacy submission documents"
+                    )
         if self.inventory.coverage_evidence.source_refs != tuple(
             sorted(source.source.content_hash for source in self.source_scope)
         ):
@@ -380,8 +558,16 @@ def automatic_empty_award_coverage_policy_digest() -> str:
                     Path(
                         inspect.getsourcefile(SecAcquisitionUseCase) or ""
                     ).read_bytes()
-                ).hexdigest()
-                for name in ("sec-equity-award-coverage.v3",)
+                ).hexdigest(),
+                **{
+                    name: sha256(
+                        Path(__file__).with_name(name).read_bytes()
+                    ).hexdigest()
+                    for name in (
+                        "sec_source.py",
+                        "sec_legacy_document.py",
+                    )
+                },
             },
         }
     )
@@ -557,8 +743,11 @@ def _source_record_for_coverage(
             and record.accession_number == coverage_source.accession_number
             and record.uri == coverage_source.uri
             and record.form == coverage_source.form
+            and record.filing_date == coverage_source.filing_date
             and record.available_at == coverage_source.available_at
             and record.captured_at == coverage_source.captured_at
+            and record.legacy_document_locators
+            == coverage_source.legacy_document_locators
         ),
         None,
     )
@@ -769,6 +958,8 @@ def _automatic_coverage_assertions(
     source_scope: tuple[AutomaticAwardCoverageSourceV1, ...],
     texts: dict[str, str],
     facts: tuple[CanonicalFactV1, ...],
+    legacy_documents_by_source: dict[str, tuple[LegacyVisibleDocumentV1, ...]]
+    | None = None,
 ) -> tuple[
     tuple[AutomaticAwardCoverageEvidenceV1, ...],
     tuple[AutomaticallyCoveredAwardPlanV1, ...],
@@ -845,7 +1036,7 @@ def _automatic_coverage_assertions(
             facts=facts,
         )
         start, end = direct_absence.span(1)
-        return (
+        evidence: tuple[AutomaticAwardCoverageEvidenceV1, ...] = (
             AutomaticAwardCoverageEvidenceV1(
                 rule_id="issuer-wide-no-equity-compensation-arrangements-v1",
                 disclosures=(
@@ -861,7 +1052,14 @@ def _automatic_coverage_assertions(
                     ),
                 ),
             ),
-        ), ()
+        )
+        return (
+            _bind_legacy_disclosure_locations(
+                evidence,
+                documents_by_source=legacy_documents_by_source or {},
+            ),
+            (),
+        )
     item12 = _coverage_disclosure(
         source=annual.source,
         text=annual_text,
@@ -1137,7 +1335,13 @@ def _automatic_coverage_assertions(
             disclosures=tuple(closure_disclosures),
         ),
     )
-    return evidence, tuple(covered_plans)
+    return (
+        _bind_legacy_disclosure_locations(
+            evidence,
+            documents_by_source=legacy_documents_by_source or {},
+        ),
+        tuple(covered_plans),
+    )
 
 
 def produce_automatic_empty_award_coverage(
@@ -1180,11 +1384,12 @@ def produce_automatic_empty_award_coverage(
         )
     source_scope: list[AutomaticAwardCoverageSourceV1] = []
     source_texts: dict[str, str] = {}
+    legacy_documents_by_source: dict[str, tuple[LegacyVisibleDocumentV1, ...]] = {}
     for record in records:
-        if record.media_type != "text/html":
+        if record.media_type not in {"text/html", "text/plain"}:
             raise DilutionError(
                 "DILUTION_COVERAGE_SOURCE_MEDIA_UNSUPPORTED",
-                "automatic award coverage supports retained SEC HTML originals",
+                "automatic award coverage supports retained SEC HTML and bound legacy SGML originals",
             )
         try:
             raw = content.get(record.content_hash, media_type=record.media_type)
@@ -1200,6 +1405,53 @@ def produce_automatic_empty_award_coverage(
             media_type=record.media_type,
             role="empty-award-original-v1",
         )
+        legacy_components: tuple[AutomaticLegacyDocumentComponentV1, ...] = ()
+        if record.media_type == "text/plain":
+            if (
+                record.accession_number is None
+                or record.form is None
+                or record.filing_date is None
+                or not record.legacy_document_locators
+            ):
+                raise DilutionError(
+                    "DILUTION_COVERAGE_LEGACY_DOCUMENT_UNSUPPORTED",
+                    "legacy SEC source lacks filing metadata or exact document locators",
+                )
+            legacy_text, legacy_documents = _legacy_submission_projection(
+                raw,
+                issuer_id=snapshot.identity.issuer_id,
+                accession_number=record.accession_number,
+                form=record.form,
+                filing_date=record.filing_date,
+                uri=record.uri,
+                locators=record.legacy_document_locators,
+            )
+            source_texts[record.content_hash] = legacy_text
+            legacy_documents_by_source[record.content_hash] = legacy_documents
+            legacy_components = tuple(
+                AutomaticLegacyDocumentComponentV1(
+                    locator=locator,
+                    body=_publication_reference(
+                        artifacts,
+                        content_hash=locator.body_sha256,
+                        raw=extract_legacy_document_body(raw, locator),
+                        media_type="text/plain",
+                        role="sec-legacy-document-component-v1",
+                    ),
+                )
+                for locator in record.legacy_document_locators
+            )
+        else:
+            try:
+                require_no_hidden_award_disclosures(raw)
+                source_texts[record.content_hash] = visible_disclosure_text(raw)
+            except DilutionError:
+                raise
+            except (etree.ParserError, ValueError, TypeError, UnicodeError) as error:
+                raise DilutionError(
+                    "DILUTION_COVERAGE_SOURCE_INVALID",
+                    "a retained SEC original cannot be read as visible disclosure text",
+                ) from error
         source_scope.append(
             AutomaticAwardCoverageSourceV1(
                 source=ref,
@@ -1210,24 +1462,17 @@ def produce_automatic_empty_award_coverage(
                 uri=record.uri,
                 accession_number=record.accession_number,
                 form=record.form,
+                filing_date=record.filing_date,
                 period_end=(period_end if record == primary[0] else None),
                 filed_at=record.filed_at or record.available_at,
                 available_at=record.available_at,
                 captured_at=record.captured_at,
                 is_amendment=record.is_amendment,
                 amendment_scope=record.amendment_scope,
+                legacy_document_locators=record.legacy_document_locators,
+                legacy_document_components=legacy_components,
             )
         )
-        try:
-            require_no_hidden_award_disclosures(raw)
-            source_texts[record.content_hash] = visible_disclosure_text(raw)
-        except DilutionError:
-            raise
-        except (etree.ParserError, ValueError, TypeError, UnicodeError) as error:
-            raise DilutionError(
-                "DILUTION_COVERAGE_SOURCE_INVALID",
-                "a retained SEC original cannot be read as visible disclosure text",
-            ) from error
     sorted_sources = tuple(
         sorted(
             source_scope,
@@ -1300,6 +1545,7 @@ def produce_automatic_empty_award_coverage(
         source_scope=sorted_sources,
         texts=source_texts,
         facts=facts,
+        legacy_documents_by_source=legacy_documents_by_source,
     )
     original_integrity_digests = tuple(
         sorted(sha256_digest(item) for item in _integrity_components(snapshot))
@@ -1333,6 +1579,11 @@ def produce_automatic_empty_award_coverage(
             snapshot.manifest_digest,
             *original_refs,
             *(item.source.content_hash for item in coverage.submission_scope_sources),
+            *(
+                component.body.content_hash
+                for source in coverage.source_scope
+                for component in source.legacy_document_components
+            ),
             *(canonical_fact_digest(fact) for fact in facts),
             coverage.policy_digest,
         ),
@@ -1633,6 +1884,7 @@ def _verify_automatic_empty_award_coverage(
             item.captured_at,
             item.is_amendment,
             item.amendment_scope,
+            item.legacy_document_locators,
             inventory.period_end
             if item.content_hash == period_fact.source.content_hash
             else None,
@@ -1651,6 +1903,7 @@ def _verify_automatic_empty_award_coverage(
             item.captured_at,
             item.is_amendment,
             item.amendment_scope,
+            item.legacy_document_locators,
             item.period_end,
         )
         for item in coverage.source_scope
@@ -1662,6 +1915,7 @@ def _verify_automatic_empty_award_coverage(
         )
     _verify_automatic_submission_scope(coverage, snapshot=snapshot, artifacts=artifacts)
     texts: dict[str, str] = {}
+    legacy_documents_by_source: dict[str, tuple[LegacyVisibleDocumentV1, ...]] = {}
     for source in coverage.source_scope:
         raw = read_retained_artifact(artifacts, source.source)
         if sha256(raw).hexdigest() != source.source.content_hash:
@@ -1669,22 +1923,81 @@ def _verify_automatic_empty_award_coverage(
                 "DILUTION_COVERAGE_SOURCE_HASH_MISMATCH",
                 "automatic coverage source bytes differ from their identity",
             )
-        try:
-            require_no_hidden_award_disclosures(raw)
-            texts[source.source.content_hash] = visible_disclosure_text(raw)
-        except DilutionError:
-            raise
-        except (etree.ParserError, ValueError, TypeError, UnicodeError) as error:
-            raise DilutionError(
-                "DILUTION_COVERAGE_SOURCE_INVALID",
-                "a retained SEC original cannot be read as visible disclosure text",
-            ) from error
+        if source.source.media_type == "text/plain":
+            if (
+                source.accession_number is None
+                or source.form is None
+                or source.filing_date is None
+            ):
+                raise DilutionError(
+                    "DILUTION_COVERAGE_LEGACY_DOCUMENT_UNSUPPORTED",
+                    "legacy SEC coverage source lacks exact filing metadata",
+                )
+            legacy_text, legacy_documents = _legacy_submission_projection(
+                raw,
+                issuer_id=snapshot.identity.issuer_id,
+                accession_number=source.accession_number,
+                form=source.form,
+                filing_date=source.filing_date,
+                uri=source.uri,
+                locators=source.legacy_document_locators,
+            )
+            texts[source.source.content_hash] = legacy_text
+            legacy_documents_by_source[source.source.content_hash] = legacy_documents
+            if len(source.legacy_document_components) != len(
+                source.legacy_document_locators
+            ):
+                raise DilutionError(
+                    "DILUTION_COVERAGE_LEGACY_DOCUMENT_UNSUPPORTED",
+                    "legacy SEC coverage is missing derived document artifacts",
+                )
+            for component in source.legacy_document_components:
+                try:
+                    expected_body = extract_legacy_document_body(raw, component.locator)
+                    retained_body = read_retained_artifact(artifacts, component.body)
+                except (SecLegacyDocumentError, SnapshotError) as error:
+                    raise DilutionError(
+                        "DILUTION_COVERAGE_LEGACY_DOCUMENT_UNSUPPORTED",
+                        "legacy SEC document component could not be recovered from its original",
+                    ) from error
+                if retained_body != expected_body:
+                    raise DilutionError(
+                        "DILUTION_COVERAGE_LEGACY_DOCUMENT_UNSUPPORTED",
+                        "derived legacy SEC document bytes differ from their original byte range",
+                    )
+        else:
+            try:
+                require_no_hidden_award_disclosures(raw)
+                texts[source.source.content_hash] = visible_disclosure_text(raw)
+            except DilutionError:
+                raise
+            except (etree.ParserError, ValueError, TypeError, UnicodeError) as error:
+                raise DilutionError(
+                    "DILUTION_COVERAGE_SOURCE_INVALID",
+                    "a retained SEC original cannot be read as visible disclosure text",
+                ) from error
     for coverage_rule in coverage.evidence:
         for disclosure in coverage_rule.disclosures:
             text = texts[disclosure.source.content_hash]
-            passage = text[disclosure.start : disclosure.end]
+            if disclosure.legacy_document_locator is not None:
+                matching_documents = tuple(
+                    item
+                    for item in legacy_documents_by_source.get(
+                        disclosure.source.content_hash, ()
+                    )
+                    if item.locator == disclosure.legacy_document_locator
+                )
+                if len(matching_documents) != 1:
+                    raise DilutionError(
+                        "DILUTION_COVERAGE_LEGACY_DOCUMENT_UNSUPPORTED",
+                        "legacy disclosure locator is absent or ambiguous in the retained submission",
+                    )
+                document_text = matching_documents[0].text
+            else:
+                document_text = text
+            passage = document_text[disclosure.start : disclosure.end]
             if (
-                disclosure.end > len(text)
+                disclosure.end > len(document_text)
                 or sha256(passage.encode()).hexdigest() != disclosure.passage_sha256
             ):
                 raise DilutionError(
@@ -1698,6 +2011,7 @@ def _verify_automatic_empty_award_coverage(
         source_scope=coverage.source_scope,
         texts=texts,
         facts=released_facts,
+        legacy_documents_by_source=legacy_documents_by_source,
     )
     if (
         expected_evidence != coverage.evidence

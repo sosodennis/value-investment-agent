@@ -444,6 +444,38 @@ class XbrlContextV1(StrictModel):
         return self
 
 
+class SecLegacyDocumentLocatorV1(StrictModel):
+    """Accession-bound byte locator for a document inside a retained SEC submission."""
+
+    protocol: Literal["sec-legacy-document-locator.v1"] = (
+        "sec-legacy-document-locator.v1"
+    )
+    accession_number: str = Field(pattern=r"^[0-9]{10}-[0-9]{2}-[0-9]{6}$")
+    sequence: int = Field(ge=1)
+    document_type: str = Field(min_length=1, max_length=64)
+    description: str = Field(min_length=1, max_length=1024)
+    source_submission_uri: str = Field(min_length=1)
+    source_submission_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    body_byte_start: int = Field(ge=0)
+    body_byte_end: int = Field(gt=0)
+    body_range_convention: Literal["start-inclusive-end-exclusive-v1"] = (
+        "start-inclusive-end-exclusive-v1"
+    )
+    body_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    parser_version: Literal["sec-legacy-submission-document-v1"] = (
+        "sec-legacy-submission-document-v1"
+    )
+    transform_version: Literal["sec-legacy-visible-text-v1"] = (
+        "sec-legacy-visible-text-v1"
+    )
+
+    @model_validator(mode="after")
+    def byte_range_is_valid(self) -> SecLegacyDocumentLocatorV1:
+        if self.body_byte_end <= self.body_byte_start:
+            raise ValueError("legacy SEC document body range must be non-empty")
+        return self
+
+
 class SourceRecordV1(StrictModel):
     source_id: str = Field(min_length=1)
     uri: str = Field(min_length=1)
@@ -470,6 +502,9 @@ class SourceRecordV1(StrictModel):
     response_headers: tuple[tuple[str, str], ...] = ()
     declared_size: int | None = Field(default=None, ge=0)
     received_size: int | None = Field(default=None, ge=0)
+    legacy_document_locators: tuple[SecLegacyDocumentLocatorV1, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
     # Retained so manifests written before SourceRole.ACQUISITION remain readable.
     # New snapshots use the role as the authoritative source classification.
     point_in_time_relevant: bool = True
@@ -486,6 +521,26 @@ class SourceRecordV1(StrictModel):
                 value.tzinfo is None or value.utcoffset() is None
             ):
                 raise ValueError(f"{name} must include a timezone")
+        if self.legacy_document_locators:
+            locators = self.legacy_document_locators
+            if (
+                self.source_id != "sec-equity-award-coverage-v3"
+                or self.role is not SourceRole.FILING
+                or self.media_type != "text/plain"
+                or self.accession_number is None
+                or tuple(item.sequence for item in locators)
+                != tuple(range(1, len(locators) + 1))
+                or any(
+                    item.accession_number != self.accession_number
+                    or item.source_submission_uri != self.uri
+                    or item.source_submission_sha256 != self.content_hash
+                    or item.body_byte_end > (self.received_size or 0)
+                    for item in locators
+                )
+            ):
+                raise ValueError(
+                    "legacy SEC document locators must bind the complete retained award submission"
+                )
         return self
 
 
