@@ -1,5 +1,26 @@
 # Issue #500 EV-to-equity bridge acceptance
 
+## Current status pointer, 2026-12-18
+
+Exact PR #671 head is `a99627e602ab1a6e6e6d2698a34de131a9e24fa5` and remains
+Draft / `Refs #500`. The current first formal Service stop is
+`PARSER_ACTION_EVIDENCE_INVALID: parser delivery binding differs`: retained
+parser actions were produced under an older build identity. The owner fix now
+binds validation and preparation artifact identities to the parser build and
+replays retained originals under a changed build without re-fetching SEC
+sources. The typed stale-build condition is
+`PARSER_ACTION_EVIDENCE_STALE_BUILD`; corrupt or otherwise invalid artifacts
+remain refusals. Owner regression passed and v16 retained annual qualification
+replayed 500 decisions (490 approved, 10 abstained), four publications and 20
+classifications; its bundle verifier exited 0 with `positive=false` and source
+status `blocked`.
+
+No current valuation-positive Service artifact, trusted release, calculation,
+workspace waterfall or Decimal per-share oracle exists. Restart requires a
+current non-root parser-action requalification from retained originals, then
+the normal source/capital/share/award/market gates. Historical entries below
+remain preserved as evidence; this pointer is the sole current status.
+
 ## Current continuation status, 2026-12-15
 
 The qualified implementation is `0ddaa20cf6f4005d51cdc0286ab8c30e32959018`.

@@ -118,7 +118,7 @@ from .original_preparation import (
     StatementRuntimeSelectionV1,
     ValuationOriginalPreparationRequestV1,
 )
-from .parser_action_identity import ParserBuildChecks
+from .parser_action_identity import IncompleteParserClosure, ParserBuildChecks
 from .parser_actions import postgres_parser_actions
 from .public_acquisition import read_public_source_acquisition
 from .sec_capture import (
@@ -933,6 +933,12 @@ class SecAcquisitionUseCase:
                 raise SnapshotError(
                     "TAXONOMY_PACKAGE_INVALID", "parser taxonomy release differs"
                 )
+            execution_build = None
+            if build_checks is not None:
+                try:
+                    execution_build = build_checks.current()
+                except (IncompleteParserClosure, OSError):
+                    execution_build = None
             original = evaluate_original_issuer(
                 validated.parser_report,
                 source=OriginalOperatingSourceV1(
@@ -956,6 +962,7 @@ class SecAcquisitionUseCase:
                 codes.add("ORIGINAL_CATALOG_PERIOD_MISMATCH")
             return OriginalValidationEvidenceV1(
                 request=request,
+                execution_build=execution_build,
                 responses=adapter.observed_responses,
                 captured_sources=validated.captured_sources,
                 original=original,
@@ -1000,8 +1007,15 @@ class SecAcquisitionUseCase:
                 if isinstance(error, ArelleParserError)
                 else error.retryable
             )
+            execution_build = None
+            if build_checks is not None:
+                try:
+                    execution_build = build_checks.current()
+                except (IncompleteParserClosure, OSError):
+                    execution_build = None
             return OriginalValidationEvidenceV1(
                 request=request,
+                execution_build=execution_build,
                 responses=adapter.observed_responses,
                 failure_evidence=failure,
                 issue_codes=(error.code,),

@@ -220,7 +220,13 @@ def require_parser_action_evidence(
             if (
                 result.request.build != expected_build
                 or binding.build != expected_build
-                or binding.delivery_revision != delivery_revision
+            ):
+                raise SnapshotError(
+                    "PARSER_ACTION_EVIDENCE_STALE_BUILD",
+                    "parser delivery binding differs",
+                )
+            if (
+                binding.delivery_revision != delivery_revision
                 or binding.action_key != key
                 or binding.result_artifact_id != artifact_id
                 or binding.report_content_hash != result.report_content_hash

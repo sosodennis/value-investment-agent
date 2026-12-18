@@ -39,8 +39,8 @@ from .issuer_identity import (
 )
 from .original_issuer import OriginalIssuerEvidenceChecks, OriginalIssuerEvidenceV1
 from .parser_action_evidence import require_parser_action_evidence
-from .parser_action_contracts import parser_action_markers
-from .parser_action_identity import ParserBuildChecks
+from .parser_action_contracts import ParserBuildIdentityV1, parser_action_markers
+from .parser_action_identity import IncompleteParserClosure, ParserBuildChecks
 from .regulatory_validation import require_sec_validation_evidence
 from .replay import ArtifactPublicationV1, ArtifactRecordV1
 from .sec_capture import (
@@ -127,6 +127,9 @@ class OriginalValidationRequestV1(StrictModel):
 
 class OriginalValidationEvidenceV1(StrictModel):
     request: OriginalValidationRequestV1
+    # Bind derived validation evidence to the exact parser build that created it.
+    # Legacy retained evidence may omit this field and keeps its old identity.
+    execution_build: ParserBuildIdentityV1 | None = None
     responses: tuple[SecResponseReceiptV1, ...] = ()
     captured_sources: tuple[SecCapturedSourceEvidenceV1, ...] = ()
     original: OriginalIssuerEvidenceV1 | None = None
@@ -234,6 +237,11 @@ class OriginalValidationEvidenceV1(StrictModel):
     def artifact_id(self) -> str:
         if self.retryable:
             return f"original-validation-attempt:{self.digest}"
+        if self.execution_build is not None:
+            return (
+                f"original-validation:{self.request.digest}:"
+                f"{sha256_digest(self.execution_build)}"
+            )
         return f"original-validation:{self.request.digest}"
 
     @property
@@ -244,6 +252,8 @@ class OriginalValidationEvidenceV1(StrictModel):
             *(sha256_digest(r) for r in self.responses),
             *(s.content_hash for s in self.captured_sources),
         }
+        if self.execution_build is not None:
+            values.add(sha256_digest(self.execution_build))
         if self.integrity is not None:
             values.update(self.integrity.parser_content_hashes)
         if self.original is not None:
@@ -420,6 +430,15 @@ class OriginalPreparationEvidenceV1(StrictModel):
     def artifact_id(self) -> str:
         if self.retryable:
             return f"original-preparation-attempt:{self.digest}"
+        if any(
+            filing.validation.artifact_id.startswith("original-validation:")
+            and filing.validation.artifact_id.count(":") > 1
+            for filing in self.filings
+        ):
+            return (
+                f"original-preparation:{self.request.digest}:"
+                f"{sha256_digest(tuple(f.validation.artifact_id for f in self.filings))}"
+            )
         return f"original-preparation:{self.request.digest}"
 
     @property
@@ -571,6 +590,19 @@ class OriginalPreparation:
             or record.dependency_hashes != evidence.dependencies
         ):
             raise SnapshotError("ORIGINAL_PREPARATION_INVALID", "validation differs")
+        if evidence.execution_build is not None and build_checks is not None:
+            try:
+                current_build = build_checks.current()
+            except (IncompleteParserClosure, OSError) as error:
+                raise SnapshotError(
+                    "PARSER_ACTION_EVIDENCE_INVALID",
+                    "current parser build is unavailable",
+                ) from error
+            if current_build != evidence.execution_build:
+                raise SnapshotError(
+                    "PARSER_ACTION_EVIDENCE_STALE_BUILD",
+                    "validation was produced by an older parser build",
+                )
         request_id = f"original-validation-request:{evidence.request.digest}"
         if self._bytes(
             self.reference(request_id, "original-validation-request-v1")
@@ -634,14 +666,49 @@ class OriginalPreparation:
     def _completed_validation(
         self, request: OriginalValidationRequestV1, build_checks: ParserBuildChecks
     ) -> OriginalValidationEvidenceV1 | None:
-        artifact_id = f"original-validation:{request.digest}"
+        legacy_artifact_id = f"original-validation:{request.digest}"
+        # Preserve the lightweight test/offline path when no retained artifact
+        # exists.  We only need the immutable build identity to look for a
+        # versioned successor after a legacy artifact is present or rejected.
         try:
-            self._artifacts.get(artifact_id)
+            self._artifacts.get(legacy_artifact_id)
+        except SnapshotError as error:
+            if error.code != "ARTIFACT_NOT_FOUND":
+                raise
+        else:
+            try:
+                evidence = self.read_validation(
+                    legacy_artifact_id, build_checks=build_checks
+                )
+            except SnapshotError as error:
+                if error.code != "PARSER_ACTION_EVIDENCE_STALE_BUILD":
+                    raise
+            else:
+                build_checks.verify()
+                if evidence.request != request:
+                    raise SnapshotError(
+                        "ORIGINAL_PREPARATION_INVALID", "request differs"
+                    )
+                return evidence
+
+        try:
+            current_build = build_checks.current()
+        except (IncompleteParserClosure, OSError):
+            return None
+        build_artifact_id = (
+            f"original-validation:{request.digest}:{sha256_digest(current_build)}"
+        )
+        try:
+            self._artifacts.get(build_artifact_id)
         except SnapshotError as error:
             if error.code != "ARTIFACT_NOT_FOUND":
                 raise
             return None
-        evidence = self.read_validation(artifact_id, build_checks=build_checks)
+        artifact_id = build_artifact_id
+        try:
+            evidence = self.read_validation(artifact_id, build_checks=build_checks)
+        except SnapshotError:
+            raise
         build_checks.verify()
         if evidence.request != request:
             raise SnapshotError("ORIGINAL_PREPARATION_INVALID", "request differs")
@@ -929,9 +996,16 @@ class OriginalPreparation:
             if error.code != "ARTIFACT_NOT_FOUND":
                 raise
             return None
-        evidence = (
-            reads.read(artifact_id)[0] if reads is not None else self.read(artifact_id)
-        )
+        try:
+            evidence = (
+                reads.read(artifact_id)[0]
+                if reads is not None
+                else self.read(artifact_id)
+            )
+        except SnapshotError as error:
+            if error.code == "PARSER_ACTION_EVIDENCE_STALE_BUILD":
+                return None
+            raise
         if evidence.request != request:
             raise SnapshotError("ORIGINAL_PREPARATION_INVALID", "request differs")
         return evidence, ArtifactPublicationV1(artifact=record, wrote=False)

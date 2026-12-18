@@ -1,0 +1,26 @@
+{
+  "branch_base_revision": "31ea98590c0b4675e60f1499bc30a51491ec2ebd",
+  "candidate_revision": "a99627e602ab1a6e6e6d2698a34de131a9e24fa5",
+  "changed_executing_sources": {
+    "original_preparation.py": {
+      "current_sha256": "a14252cf31f77ae82c6a4253e7a5733228f3d046e893fca8bf9d7bbd2905a47a",
+      "previous_sha256": "1fd7d6c1373a9e2377ec71a38ade919ed1588cc4d40d66a09b03a1ffdd01f1ac"
+    },
+    "parser_action_evidence.py": {
+      "current_sha256": "2d120d4f99e5c25a0fecb49987d13db1f5fdd4159644aa5cee576f360a88c737",
+      "previous_sha256": "46bc17c2d1240c4ab3796d44e0e8a76e27649c30147745fc21ddc7c5ab6e6930"
+    },
+    "source_acquisition.py": {
+      "current_sha256": "51228adf9fdbdff34c6991992dff79c47ec8927d8243ce5eeaedfbe7ece1e3ba",
+      "previous_sha256": "7915f33df72d0f1a7ec67e5250102a9f3843c1b33a6bce21bd101e72863e9ac9"
+    }
+  },
+  "executing_closure_digest": "2ec11b6b19543e6f415b6868cda69fc751269608543e9e0692d92c33f04f2cd7",
+  "executing_source_count": 73,
+  "issue": 500,
+  "predecessor_qualification_id": "issue500-original31b-execution-v15",
+  "predecessor_resource": "retained-annual-mapping-31b-execution-500-v15.json",
+  "predecessor_resource_sha256": "fb4a0c0279542e076badba7e6931ad7fbcddb76f176e421f0f027211102be46e",
+  "protocol": "issue500-retained-annual-source-freeze-v16",
+  "scope": "Requalify V15 closure after parser execution identity owner change. No new filing, publication or valuation authority."
+}
