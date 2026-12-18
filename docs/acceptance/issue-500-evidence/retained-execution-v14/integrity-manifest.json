@@ -1,11 +1,21 @@
 {
   "candidate_commit": "d49ef0b8870c23c7a0cba61db97556cdef85136b",
-  "created_at": "2026-12-18T08:35:56.925742Z",
+  "created_at": "2026-12-18T09:39:56.267676Z",
   "files": [
     {
       "path": "README.md",
       "sha256": "61a0aa1d16cc33ed4219665226ac69bd2a52d1ccf9276b6dc1fc9d3aade4adf8",
       "size": 4224
+    },
+    {
+      "path": "attempts/official-loader-at-candidate-commit/README.md",
+      "sha256": "570a0f064699e3971fed588d487e6815779606b354f202cd552b8e11ba3f1a97",
+      "size": 418
+    },
+    {
+      "path": "attempts/official-loader-at-candidate-commit/code-identity.json",
+      "sha256": "64efcc9113c164d85c7bc260ebb1ffdd659d7d8920bb831c9fe07c7636f6e8e9",
+      "size": 1200
     },
     {
       "path": "attempts/pre-freeze-refresh/README.md",
@@ -74,7 +84,7 @@
     },
     {
       "path": "candidate/summary.json",
-      "sha256": "84ba7655387d928681dab1dd9854e9c09e4b16db2c566a9e165dea1b520cbc33",
+      "sha256": "d6923f19f1f84b732fd47de94d6cbc464dc188edda162604b0999b03b3436b08",
       "size": 7140
     },
     {
@@ -264,7 +274,7 @@
     },
     {
       "path": "official/code-identity.json",
-      "sha256": "64efcc9113c164d85c7bc260ebb1ffdd659d7d8920bb831c9fe07c7636f6e8e9",
+      "sha256": "9948cae975c02c8af3ad32214b5b6a65bedebd7dd9075a98009a114ee9f28ac0",
       "size": 1200
     },
     {
@@ -289,12 +299,12 @@
     },
     {
       "path": "official-historical-receipt.json",
-      "sha256": "52bccabb6ec1a1ab545c545920f64b6108cb337b7bb5c36ce6c3e2565932027e",
+      "sha256": "9e62647495dd9a613b32d669b01bab3edf3a98310e5c432eb4edcca5d0c40f81",
       "size": 1182
     },
     {
       "path": "official-mapping-receipt.json",
-      "sha256": "1289743ac8ddc9eae387c8c06ee3c649837b6a4ab60cd035f4f8be34f4ec5297",
+      "sha256": "e84923cbaa1d06e59bbf85d16b1214b1f831c8e07e6b09b55400148e6f0a3066",
       "size": 1172
     },
     {
@@ -439,7 +449,7 @@
     },
     {
       "path": "replay-command-receipts.json",
-      "sha256": "288379494ff8840841fb1610406f08a54951867fd76b7cdf7050445306716e7f",
+      "sha256": "fc389b48fe69d3a0988b634d6cab5e33077b2f3da62f61672f69d8fc35f8f5e3",
       "size": 4744
     },
     {
@@ -466,6 +476,21 @@
       "path": "reviews/source-revision-binding-c196511a.md",
       "sha256": "c5e46dd3e3f55664a66d20c8663fb570176ddbd45c01096b641bb480bf15347a",
       "size": 6723
+    },
+    {
+      "path": "runtime/msft/prepare.exit-code.txt",
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+      "size": 2
+    },
+    {
+      "path": "runtime/msft/prepare.stderr.txt",
+      "sha256": "825bbe2f69e562630030c8935863fa2021823becebf6fb22286263427b3cfcb3",
+      "size": 80
+    },
+    {
+      "path": "runtime/msft/prepare.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
     },
     {
       "path": "runtime/source-reprobe-v10.json",

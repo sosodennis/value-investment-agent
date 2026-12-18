@@ -1,0 +1,25 @@
+{
+  "protocol": "issue500-sec-retry-diagnostics-postgres-test-v1",
+  "compose_project": "value-investment-agent-denniswong-500-retry-diagnostics",
+  "compose_file": "compose/verification/docker-compose.issue280-operations.yml",
+  "postgres_host_port": 19942,
+  "service": "fundamental-postgres",
+  "status": "healthy",
+  "migration_version": "fundamental-metadata-v3",
+  "audit_column": {
+    "name": "diagnostics",
+    "type": "jsonb"
+  },
+  "test_command": "FUNDAMENTAL_TEST_DATABASE_URL=postgresql+asyncpg://fundamental:fundamental@127.0.0.1:19942/fundamental uv run --frozen --project fundamental-service pytest -q fundamental-service/tests/test_postgres_metadata.py::test_sec_source_retry_diagnostics_are_retained_in_postgres_audit",
+  "test_exit_code": 0,
+  "test_result": "1 passed",
+  "stored_diagnostic_control": {
+    "outcome": "REQUEST_DEADLINE_EXCEEDED",
+    "http_status": 429,
+    "retry_after_header": "3600",
+    "source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json"
+  },
+  "cleanup_command": "COMPOSE_PROJECT_NAME=value-investment-agent-denniswong-500-retry-diagnostics FUNDAMENTAL_POSTGRES_HOST_PORT=19942 docker compose -p value-investment-agent-denniswong-500-retry-diagnostics -f compose/verification/docker-compose.issue280-operations.yml down --volumes",
+  "cleanup_exit_code": 0,
+  "cleanup_result": "temporary test container, network, and disposable test volume removed"
+}

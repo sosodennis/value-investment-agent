@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import time
 from collections.abc import Callable
 from contextlib import AbstractContextManager
 from dataclasses import dataclass, replace
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from email.message import Message
 from email.utils import parsedate_to_datetime
 from http.client import IncompleteRead
@@ -37,6 +38,57 @@ _RETAINED_RESPONSE_HEADERS = frozenset(
 
 class SecSourceError(SnapshotError):
     """Stable failures from the free SEC source boundary."""
+
+    def __init__(
+        self,
+        code: str,
+        message: str,
+        *,
+        retryable: bool = False,
+        source_uri: str | None = None,
+        http_status: int | None = None,
+        attempt_number: int | None = None,
+        retry_after_header: str | None = None,
+        retry_after_seconds: float | None = None,
+        retry_delay_seconds: float | None = None,
+        scheduled_retry_at: datetime | None = None,
+        observed_at: datetime | None = None,
+    ) -> None:
+        super().__init__(code, message, retryable=retryable)
+        self.source_uri = source_uri
+        self.http_status = http_status
+        self.attempt_number = attempt_number
+        self.retry_after_header = retry_after_header
+        self.retry_after_seconds = retry_after_seconds
+        self.retry_delay_seconds = retry_delay_seconds
+        self.scheduled_retry_at = scheduled_retry_at
+        self.observed_at = observed_at
+
+    @property
+    def audit_diagnostics(self) -> dict[str, object]:
+        """Safe transport facts for append-only acquisition audit rows."""
+        values: dict[str, object] = {"protocol": "sec-source-failure-diagnostic-v1"}
+        for key, value in (
+            ("source_uri", self.source_uri),
+            ("http_status", self.http_status),
+            ("attempt_number", self.attempt_number),
+            ("retry_after_header", self.retry_after_header),
+            ("retry_after_seconds", self.retry_after_seconds),
+            ("retry_delay_seconds", self.retry_delay_seconds),
+            (
+                "scheduled_retry_at",
+                self.scheduled_retry_at.isoformat()
+                if self.scheduled_retry_at is not None
+                else None,
+            ),
+            (
+                "observed_at",
+                self.observed_at.isoformat() if self.observed_at is not None else None,
+            ),
+        ):
+            if value is not None:
+                values[key] = value
+        return values
 
 
 def sec_deadline_exceeded() -> SecSourceError:
@@ -110,7 +162,13 @@ class SecNotFoundError(SecSourceError):
     """A bounded, source-bound HTTP 404 retained without treating it as data."""
 
     def __init__(self, uri: str, response: _SecResponse) -> None:
-        super().__init__("SOURCE_UNAVAILABLE", "SEC request returned HTTP 404")
+        super().__init__(
+            "SOURCE_UNAVAILABLE",
+            "SEC request returned HTTP 404",
+            source_uri=uri,
+            http_status=404,
+            observed_at=response.available_at,
+        )
         self.uri = uri
         self.response = response
 
@@ -342,7 +400,8 @@ def _parse_retry_after(value: str | None) -> float | None:
     if not value:
         return None
     try:
-        return max(0.0, float(value))
+        seconds = float(value)
+        return max(0.0, seconds) if math.isfinite(seconds) else None
     except ValueError:
         try:
             target = parsedate_to_datetime(value)
@@ -351,6 +410,15 @@ def _parse_retry_after(value: str | None) -> float | None:
         if target.tzinfo is None:
             target = target.replace(tzinfo=timezone.utc)
         return max(0.0, (target - datetime.now(timezone.utc)).total_seconds())
+
+
+def _scheduled_retry_at(observed_at: datetime, delay_seconds: float) -> datetime | None:
+    if not math.isfinite(delay_seconds):
+        return None
+    try:
+        return observed_at + timedelta(seconds=delay_seconds)
+    except OverflowError:
+        return None
 
 
 class SecEdgarSourceAdapter:
@@ -512,14 +580,37 @@ class SecEdgarSourceAdapter:
                         if error.code == 429
                         else "SOURCE_UNAVAILABLE"
                     )
+                    retry_after = _parse_retry_after(error.headers.get("Retry-After"))
+                    observed_at = self._clock()
                     raise SecSourceError(
                         code,
                         f"SEC request returned HTTP {error.code}",
                         retryable=retryable,
+                        source_uri=uri,
+                        http_status=error.code,
+                        attempt_number=attempt + 1,
+                        retry_after_header=error.headers.get("Retry-After"),
+                        retry_after_seconds=retry_after,
+                        retry_delay_seconds=retry_after,
+                        scheduled_retry_at=(
+                            _scheduled_retry_at(observed_at, retry_after)
+                            if retry_after is not None
+                            else None
+                        ),
+                        observed_at=observed_at,
                     ) from error
-                retry_after = _parse_retry_after(error.headers.get("Retry-After"))
+                retry_after_header = error.headers.get("Retry-After")
+                retry_after = _parse_retry_after(retry_after_header)
+                retry_delay = retry_after if retry_after is not None else 2**attempt
                 self._sleep_with_deadline(
-                    retry_after if retry_after is not None else 2**attempt, deadline_at
+                    retry_delay,
+                    deadline_at,
+                    source_uri=uri,
+                    http_status=error.code,
+                    attempt_number=attempt + 1,
+                    retry_after_header=retry_after_header,
+                    retry_after_seconds=retry_after,
+                    observed_at=self._clock(),
                 )
             except (URLError, TimeoutError, OSError, IncompleteRead) as error:
                 last_error = error
@@ -570,7 +661,16 @@ class SecEdgarSourceAdapter:
                 )
 
     def _sleep_with_deadline(
-        self, delay_seconds: float, deadline_at: datetime | None
+        self,
+        delay_seconds: float,
+        deadline_at: datetime | None,
+        *,
+        source_uri: str | None = None,
+        http_status: int | None = None,
+        attempt_number: int | None = None,
+        retry_after_header: str | None = None,
+        retry_after_seconds: float | None = None,
+        observed_at: datetime | None = None,
     ) -> None:
         if deadline_at is not None:
             remaining = (deadline_at - datetime.now(timezone.utc)).total_seconds()
@@ -579,6 +679,18 @@ class SecEdgarSourceAdapter:
                     "REQUEST_DEADLINE_EXCEEDED",
                     "SEC retry delay exceeds the request deadline",
                     retryable=True,
+                    source_uri=source_uri,
+                    http_status=http_status,
+                    attempt_number=attempt_number,
+                    retry_after_header=retry_after_header,
+                    retry_after_seconds=retry_after_seconds,
+                    retry_delay_seconds=delay_seconds,
+                    scheduled_retry_at=(
+                        _scheduled_retry_at(observed_at, delay_seconds)
+                        if observed_at is not None
+                        else None
+                    ),
+                    observed_at=observed_at,
                 )
         self._sleep(delay_seconds)
 

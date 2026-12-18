@@ -2618,3 +2618,137 @@ source/replay artifacts and invalidate their retained digests. I restored those
 files from the staged evidence, ran the EOF hook successfully on the other 124
 staged paths, then skipped only that hook for the evidence commit. The remaining
 pre-commit hooks passed.
+
+## V25 MSFT formal Service preparation, 2026-12-18
+
+I reran the compiled MSFT plan through the installed Fundamental Service image
+at code revision `2bad057b427de70bb4273e4c933dce4e7719b1bc`. The frozen request
+remains CIK `0000789019`, `fcff_dcf`, five FY2022–FY2026 annual originals, and
+cutoff `2026-12-17T00:00:00Z`. The source-plan configuration digest is
+`a909c1027dbe0036636c1b866f33349451739ce4d8fc533071f127d7aa8d4e7e`; the
+compiled plan digest is
+`ab8e1db0a344267bc03aead4b29a5acc8b24a67fe285e8cee8b364d66a0b8752`.
+
+The isolated Service was ready at `http://127.0.0.1:19931/readyz` with SEC
+identity resolution configured. It ran in Compose project
+`value-investment-agent-denniswong-500-v23-msft` on image
+`sha256:f211eb2827bc3e87312d149fb898dd925a633b45b7f13280dbefca2abaec1113`.
+The direct `fundamental_service.preparation_runner` command used
+`--prepare-only --timeout-seconds 600` and exited `2` with
+`SEC retry delay exceeds the request deadline`. The exact command, environment
+and overlay hashes, readiness response, artifact IDs, stderr, and exit code are
+in [`v25-msft-service-preparation`](issue-500-evidence/v25-msft-service-preparation/README.md).
+
+PostgreSQL contains four new source-acquisition audit rows for this correlation.
+Three report `failed`; the terminal row reports `REQUEST_DEADLINE_EXCEEDED`.
+All four have empty source-hash sets. No new SEC ingestion acquisition or source
+preparation artifact exists. The failure record does not retain the HTTP status
+or retry header. It therefore does not identify a filing, complete an award
+coverage decision, or establish an absence. No release, calculation, workspace
+waterfall, or real-artifact Decimal check ran. The earlier V14 issuer-runner
+timeout and the V22 missing-primary source refusal remain preserved as distinct
+results.
+
+The first unproved judgment is whether the SEC acquisition owner can finish this
+plan within its configured request deadline after its retained-original checks.
+Resume only when a bounded run can retain the failed response metadata and
+complete source acquisition without repeating the same requests. If it reaches
+role evidence, inspect that artifact and the market-policy result before
+attempting release, calculation, workspace, or the Decimal oracle. Keep #500
+open and PR #671 draft with `Refs #500`; no product positive is established.
+
+## V25 read amplification and retry diagnostics
+
+I instrumented the source owner's `_restore_original_sources()` against the
+same five retained MSFT validation artifact IDs and source hashes. The original
+method read 228,046,233 content bytes in 46 calls. The operation-local archive
+memo reads the same five source sets in 33 calls and 221,739,390 bytes. Each
+accession's parent XBRL ZIP changed from `N_DTS_members + 1` complete reads to
+one. Corrupt parent and member controls still refuse with
+`ORIGINAL_PREPARATION_INVALID`. The no-DTS control is unchanged. This measured
+fix saves 6,306,843 bytes per five-original restore pass. It does not explain
+the 17,877,317,072-byte process `rchar` observed during V25. The earlier
+`retained_input_loader_reads` receipt reports 814,318,232 bytes across 100
+reads, but that collector also counted restore passes and negative controls.
+It is not a one-time preparation-artifact load.
+
+I then ran a bounded process-rchar comparison over the same five retained
+validations. The source-check stage replays `read_validation()` references
+from the actual validation JSONs and reads those source bytes from the V23
+volume mounted read-only. It does not invoke a full
+`OriginalPreparation.read_validation()` artifact read. The separate owner test
+exercises that method and its close check. The restore stage calls the current
+`_restore_original_sources()` method directly. The probe makes no network
+requests and starts no database. The worktree is mounted read-only into the
+helper container; the existing image provides only the Python environment. See
+the [process-rchar result](issue-500-evidence/v25-msft-service-preparation/process-read-experiment-result.json)
+and [attempt and cleanup receipt](issue-500-evidence/v25-msft-service-preparation/process-read-experiment-attempts.json).
+
+The experiment found 53 source references and 33 unique `(hash, media_type)`
+identities in the five validations. The baseline performed 53 source reads and
+33 required close-verification reads. It returned 654,879,182 bytes of process
+`rchar`. The scoped owner change reduced the source phase to 33 reads and kept
+all 33 close checks. The combined result fell to 66 reads and 443,478,984 bytes
+of `rchar`, a 211,400,198-byte or 32.3% reduction in that source-content path.
+Both runs checked the same unique identity digest. The retained close check
+still rereads and rehashes each unique dependency. Standalone validation reads
+still check every reference. The scoped operation keeps no source-byte cache.
+
+The probe reports `read_bytes=0`, because the files were in the page cache. It
+does not measure PostgreSQL, artifact-store reads, parser work, SEC socket reads,
+or repeated outer calls in the earlier V25 process. Its result establishes a
+real, bounded source-reference amplifier and a local reduction. It does not
+identify the cause of the 17.88 GB lifetime `rchar` sample. The ZIP memo's 2.8%
+gain and this 32.3% replayed source-path gain cannot be added to claim that they
+explain the full process counter.
+
+The experiment command mounted the V23 data and worktree read-only, used
+`--network none`, and exited `0`. The empty volume from a mistyped mount was
+checked to contain no files or attached containers, then removed with exit `0`.
+The V23 Service, Postgres, and parser-scratch volumes remain preserved. A prior
+probe-harness attempt exited `1` because its hash wrapper returned a string in
+place of a hash object. The corrected harness passed its output-digest,
+identity-set, no-DTS, and corrupted-source checks. The exact command and failed
+attempts are recorded in the linked receipts.
+
+The owner checks after the final test edit were:
+
+```sh
+cd fundamental-service
+./.venv/bin/pytest tests/test_original_preparation_reads.py tests/test_original_preparation.py tests/test_statement_original_preparation.py tests/test_original_source_plan.py tests/test_prepared_original_materialization.py tests/test_parser_actions.py -q
+```
+
+The broader run exited `0` with 203 passed, two skipped, and three existing
+Pydantic serializer warnings. The newly added scoped-read test also ran after
+its final edit and exited `0` with one passed. Ruff, formatting, mypy, the
+architecture guard, and `git diff --check` exited `0`:
+
+```sh
+uvx --from ruff==0.14.10 ruff check fundamental-service
+uvx --from ruff==0.14.10 ruff format --check fundamental-service/src/fundamental_service/original_preparation.py fundamental-service/tests/test_original_preparation_reads.py docs/acceptance/issue-500-evidence/v25-msft-service-preparation/process-read-experiment.py
+uv run --frozen --project fundamental-service --with mypy==1.19.1 mypy --no-incremental --follow-imports=silent --ignore-missing-imports fundamental-service/src/fundamental_service/original_preparation.py
+python scripts/architecture_guard.py
+git diff --check
+```
+
+The SEC transport now attaches source URI, HTTP status, attempt number, exact
+`Retry-After` value, parsed delay, observation time, and scheduled retry time to
+the deadline error. Schema v3 writes these fields in the append-only SEC source
+audit diagnostics column while preserving the existing outcome code. The SEC
+transport test passes a 429 with a 3,600-second retry delay against a 60-second
+deadline and verifies the exact diagnostics without reading the response body.
+A disposable PostgreSQL test confirms that the JSONB audit persists them. The
+V25 request is not repeated because its pre-migration audit cannot recover the
+status or header. A later bounded run must use the new receipt before retrying
+the failed source operation.
+
+Changed owner tests pass: 38 SEC source tests, 103 source acquisition tests,
+and 35 Inline XBRL restore tests. The Postgres diagnostics test passed one case.
+The V25 process experiment does not create a source acquisition or valuation
+artifact. The V22 legacy-document source owner has not yet produced an
+accession-bound SEC original artifact for the MSFT filings, and the V25 SEC
+deadline failure has not been repeated with the new audit diagnostics. A
+valuation-eligible positive, trusted release, calculation artifact, workspace
+waterfall, and real-artifact Decimal oracle remain unproved. Retained-execution
+v15 qualification, independent review, and final-head CI also remain
+outstanding. Keep PR #671 Draft with `Refs #500`; do not merge or close #500.

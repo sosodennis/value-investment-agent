@@ -84,7 +84,7 @@ from .content_publication import ContentPublicationAccess, PrivateContentPublica
 from .snapshots import FilesystemContentStore, SnapshotError, SnapshotRepository
 
 SCHEMA = "fundamental"
-SCHEMA_VERSION = "fundamental-metadata-v2"
+SCHEMA_VERSION = "fundamental-metadata-v3"
 _T = TypeVar("_T")
 
 
@@ -2251,6 +2251,7 @@ class PostgresMetadataStore:
         correlation_id: str,
         source_hashes: tuple[str, ...],
         outcome: str,
+        diagnostics: dict[str, object] | None = None,
     ) -> None:
         self._require_ready()
         self._runner.run(
@@ -2261,6 +2262,7 @@ class PostgresMetadataStore:
                 correlation_id=correlation_id,
                 source_hashes=source_hashes,
                 outcome=outcome,
+                diagnostics=diagnostics or {},
             )
         )
 
@@ -2273,15 +2275,17 @@ class PostgresMetadataStore:
         correlation_id: str,
         source_hashes: tuple[str, ...],
         outcome: str,
+        diagnostics: dict[str, object],
     ) -> None:
         async with self._runner._engine.begin() as connection:
             await connection.execute(
                 text(
                     "INSERT INTO fundamental.source_acquisition_audits "
                     "(acquisition_key, caller_principal, organization_id, "
-                    "correlation_id, source_hashes, outcome) VALUES "
+                    "correlation_id, source_hashes, outcome, diagnostics) VALUES "
                     "(:acquisition_key, :caller_principal, :organization_id, "
-                    ":correlation_id, CAST(:source_hashes AS jsonb), :outcome)"
+                    ":correlation_id, CAST(:source_hashes AS jsonb), :outcome, "
+                    "CAST(:diagnostics AS jsonb))"
                 ),
                 {
                     "acquisition_key": acquisition_key,
@@ -2290,6 +2294,7 @@ class PostgresMetadataStore:
                     "correlation_id": correlation_id,
                     "source_hashes": self._payload_json(source_hashes),
                     "outcome": outcome,
+                    "diagnostics": self._payload_json(diagnostics),
                 },
             )
 

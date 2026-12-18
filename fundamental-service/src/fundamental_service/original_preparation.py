@@ -590,10 +590,25 @@ class OriginalPreparation:
             *((s.content_hash, s.media_type) for s in evidence.responses),
             *((s.content_hash, s.media_type) for s in evidence.captured_sources),
         )
-        for content_hash, media_type in sources:
+
+        # A scoped read operation rechecks each consumed content identity at
+        # close. Reuse its first in-scope validation across duplicate references
+        # here; standalone reads keep checking every occurrence.
+        reuse_until_close = isinstance(self._content, _PreparationReadContent)
+        checked_content: set[tuple[str, str]] = set()
+
+        def verify_content(content_hash: str, media_type: str, message: str) -> None:
+            identity = (content_hash, media_type)
+            if reuse_until_close and identity in checked_content:
+                return
             payload = self._content.get(content_hash, media_type=media_type)
             if hashlib.sha256(payload).hexdigest() != content_hash:
-                raise SnapshotError("ORIGINAL_PREPARATION_INVALID", "source differs")
+                raise SnapshotError("ORIGINAL_PREPARATION_INVALID", message)
+            if reuse_until_close:
+                checked_content.add(identity)
+
+        for content_hash, media_type in sources:
+            verify_content(content_hash, media_type, "source differs")
         if evidence.integrity is not None:
             if evidence.original is not None:
                 require_parser_action_evidence(
@@ -604,17 +619,14 @@ class OriginalPreparation:
                     build_checks=build_checks,
                 )
             for digest in evidence.integrity.parser_content_hashes:
-                payload = self._content.get(
+                verify_content(
                     digest,
-                    media_type="application/json"
+                    "application/json"
                     if evidence.integrity.inline_documents
                     and digest == evidence.integrity.parser_input_hash
                     else evidence.primary_media_type or "application/octet-stream",
+                    "parser input differs",
                 )
-                if hashlib.sha256(payload).hexdigest() != digest:
-                    raise SnapshotError(
-                        "ORIGINAL_PREPARATION_INVALID", "parser input differs"
-                    )
         if evidence.failure_evidence is not None:
             self._bytes(evidence.failure_evidence)
         return evidence

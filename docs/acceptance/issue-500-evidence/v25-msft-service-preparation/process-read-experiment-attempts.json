@@ -1,0 +1,40 @@
+{
+  "protocol": "issue500-v25-msft-process-read-experiment-attempts-v1",
+  "failed_attempts": [
+    {
+      "name": "wrong-python-environment-smoke",
+      "command": "docker run --rm --network none --read-only --mount type=volume,src=value-investment-agent-denniswong-500-v23-msft_fundamental-service-data,dst=/var/lib/fundamental,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent,dst=/worktree,readonly value-investment-agent-issue500-v21-prsi-fundamental-service:latest /bin/sh -lc 'PYTHONPATH=/worktree/fundamental-service/src python -c \"import fundamental_service.original_preparation\"'",
+      "exit_code": 1,
+      "failure": "The image system Python did not have pydantic on its import path.",
+      "disposition": "Use /app/.venv/bin/python from the existing image. No source volume writes occurred."
+    },
+    {
+      "name": "first-instrumented-restore-attempt",
+      "command": "docker run --rm --name value-investment-agent-500-v25-process-read-experiment --network none --read-only --cap-drop ALL --security-opt no-new-privileges --cpus=2 --memory=2g --tmpfs /tmp:rw,noexec,nosuid,size=64m --mount type=volume,src=value-investment-agent-denniswong-500-v23-msft_fundamental-service-data,dst=/var/lib/fundamental,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent,dst=/worktree,readonly value-investment-agent-issue500-v21-prsi-fundamental-service:latest /bin/sh -lc 'PYTHONPATH=/worktree/fundamental-service/src /app/.venv/bin/python /worktree/docs/acceptance/issue-500-evidence/v25-msft-service-preparation/process-read-experiment.py'",
+      "exit_code": 1,
+      "failure": "The process-local hashlib instrumentation returned a string instead of an object with hexdigest().",
+      "disposition": "Return a hash-compatible object and rerun. The failure was in the probe harness, not the Service."
+    },
+    {
+      "name": "misnamed-empty-volume-attempt",
+      "command": "docker run --rm --name value-investment-agent-500-v25-process-read-experiment --network none --read-only --cap-drop ALL --security-opt no-new-privileges --cpus=2 --memory=2g --tmpfs /tmp:rw,noexec,nosuid,size=64m --mount type=volume,src=value-investment-agent-denniswong-500-v23-msft-fundamental-service-data,dst=/var/lib/fundamental,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent,dst=/worktree,readonly value-investment-agent-issue500-v21-prsi-fundamental-service:latest /bin/sh -lc 'PYTHONPATH=/worktree/fundamental-service/src /app/.venv/bin/python /worktree/docs/acceptance/issue-500-evidence/v25-msft-service-preparation/process-read-experiment.py'",
+      "exit_code": 1,
+      "failure": "The mistyped hyphenated volume name created an empty volume, so the retained preparation hash was absent.",
+      "disposition": "Confirmed the volume had no files, no labels, and no attached containers, then removed only that task-created empty volume."
+    }
+  ],
+  "successful_attempt": {
+    "command": "docker run --rm --name value-investment-agent-500-v25-process-read-experiment --network none --read-only --cap-drop ALL --security-opt no-new-privileges --cpus=2 --memory=2g --tmpfs /tmp:rw,noexec,nosuid,size=64m --mount type=volume,src=value-investment-agent-denniswong-500-v23-msft_fundamental-service-data,dst=/var/lib/fundamental,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent,dst=/worktree,readonly value-investment-agent-issue500-v21-prsi-fundamental-service:latest /bin/sh -lc 'PYTHONPATH=/worktree/fundamental-service/src /app/.venv/bin/python /worktree/docs/acceptance/issue-500-evidence/v25-msft-service-preparation/process-read-experiment.py' > docs/acceptance/issue-500-evidence/v25-msft-service-preparation/process-read-experiment-result.json",
+    "exit_code": 0,
+    "protocol": "issue500-v25-msft-process-read-experiment-v3",
+    "result": "process-read-experiment-result.json"
+  },
+  "cleanup": {
+    "temporary_process_container": "--rm; exited and absent",
+    "incorrect_empty_volume": "value-investment-agent-denniswong-500-v23-msft-fundamental-service-data",
+    "volume_removal_command": "docker volume rm value-investment-agent-denniswong-500-v23-msft-fundamental-service-data",
+    "volume_removal_exit_code": 0,
+    "retained_v23_service_volume": "value-investment-agent-denniswong-500-v23-msft_fundamental-service-data",
+    "retained_v23_service_volume_removed": false
+  }
+}

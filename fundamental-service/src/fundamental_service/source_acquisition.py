@@ -345,6 +345,7 @@ class SecIdentityResolutionUseCase:
         correlation_id: str,
         sources: list[CapturedSource],
         outcome: str,
+        diagnostics: dict[str, object] | None = None,
     ) -> None:
         acquisition_key = sha256_digest(
             {
@@ -362,6 +363,7 @@ class SecIdentityResolutionUseCase:
                 sorted(hashlib.sha256(source.content).hexdigest() for source in sources)
             ),
             outcome=outcome,
+            diagnostics=diagnostics,
         )
 
     def _store_source(self, source: CapturedSource) -> IdentitySourceEvidenceV1:
@@ -500,6 +502,7 @@ class SecIdentityResolutionUseCase:
                 correlation_id=correlation_id,
                 sources=captured,
                 outcome=error.code,
+                diagnostics=error.audit_diagnostics,
             )
             if error.code == "REQUEST_DEADLINE_EXCEEDED":
                 raise ServiceError(
@@ -1273,23 +1276,29 @@ class SecAcquisitionUseCase:
     ) -> tuple[CapturedSource, ...]:
         sources = []
         by_uri = {item.uri: item for item in validated.captured_sources}
+        verified_content: dict[tuple[str, str], bytes] = {}
+
+        def read_verified(content_hash: str, media_type: str) -> bytes:
+            identity = (content_hash, media_type)
+            if identity not in verified_content:
+                payload = self.content_store.get(content_hash, media_type=media_type)
+                if hashlib.sha256(payload).hexdigest() != content_hash:
+                    raise SnapshotError(
+                        "ORIGINAL_PREPARATION_INVALID",
+                        "retained source bytes differ",
+                    )
+                verified_content[identity] = payload
+            return verified_content[identity]
+
         for retained in validated.captured_sources:
-            content = self.content_store.get(
-                retained.content_hash, media_type=retained.media_type
-            )
-            if hashlib.sha256(content).hexdigest() != retained.content_hash:
-                raise SnapshotError(
-                    "ORIGINAL_PREPARATION_INVALID", "retained source bytes differ"
-                )
+            content = read_verified(retained.content_hash, retained.media_type)
             response = (
                 by_uri[retained.uri.split("#member=", 1)[0]]
                 if retained.source_id == "sec-taxonomy"
                 else retained
             )
             response_content = (
-                self.content_store.get(
-                    response.content_hash, media_type=response.media_type
-                )
+                read_verified(response.content_hash, response.media_type)
                 if response is not retained
                 else content
             )
@@ -1445,6 +1454,7 @@ class SecAcquisitionUseCase:
                     hashlib.sha256(item.content).hexdigest() for item in captured
                 ),
                 outcome=error.code,
+                diagnostics=error.audit_diagnostics,
             )
             return result
         except SnapshotError as error:
@@ -1670,6 +1680,7 @@ class SecAcquisitionUseCase:
                 )
                 raise
             except SecSourceError as error:
+                diagnostics = self._source_failure_diagnostics(error, request)
                 self.metadata.publish_source_audit(
                     acquisition_key=acquisition_key,
                     caller_principal=caller_principal,
@@ -1677,6 +1688,7 @@ class SecAcquisitionUseCase:
                     correlation_id=correlation_id,
                     source_hashes=(),
                     outcome=error.code,
+                    diagnostics=diagnostics,
                 )
                 status_code = 429 if error.code == "SOURCE_RATE_LIMITED" else 503
                 raise ServiceError(
@@ -1737,6 +1749,19 @@ class SecAcquisitionUseCase:
                 ) from error
         finally:
             self.metadata.release_ingestion_lock(lease)
+
+    @staticmethod
+    def _source_failure_diagnostics(
+        error: SecSourceError,
+        request: SecIngestionRequestV1 | AutomaticSourceRequestV1,
+    ) -> dict[str, object]:
+        return {
+            **error.audit_diagnostics,
+            "issuer_cik": request.cik,
+            "requested_accession_number": request.filing.accession_number,
+            "valuation_timestamp": request.valuation_timestamp.isoformat(),
+            "ingestion_request_digest": sha256_digest(request),
+        }
 
     def _reuse_response(
         self,

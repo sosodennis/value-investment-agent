@@ -1,0 +1,731 @@
+[
+  {
+    "artifact_id": "current-source-preparation-attempt:dc7eb9a5973059d190c018ca9e9d55c2cff5dc95b813de5197813c029a2fe612",
+    "record": {
+      "artifact_id": "current-source-preparation-attempt:dc7eb9a5973059d190c018ca9e9d55c2cff5dc95b813de5197813c029a2fe612",
+      "content_hash": "dc7eb9a5973059d190c018ca9e9d55c2cff5dc95b813de5197813c029a2fe612",
+      "dependency_hashes": [
+        "0b4a782f310979a4917a9da0420b21a17a9a80261dca948a4e83d1b16641e2e6",
+        "0e1dfa717581beff87c3dc095194587a5bae6de0629e2d545a08bc301a519dee",
+        "580ed181ede6c19d9e9c6a1144c817308dce49e0409f6bd0535259b142f29ff3",
+        "6bdcc1758554fe96e04d8573abc43b47d9a7c4532066ef294898903d4980f36c",
+        "9de90aca17c76d7b4e04fa3fa24b21df85f1ce5b3a73898fb99926b3752dfde1",
+        "d8f47c9d2a98b7dc179bcf95e24fe747df20a6da225785d0b2a956c8ecb93373",
+        "e52e1253edebb2df2509cdcf808937c15026dbcab8e434b43dfb5fd45c8f206b",
+        "e980d60858a35d8c6941b03598841d7a0e4c3b9768f2619f66faf3aea02558ea"
+      ],
+      "media_type": "application/json",
+      "status": "valid",
+      "retention": "evidence"
+    },
+    "payload": {
+      "captures": [
+        {
+          "available_at": null,
+          "http_status": null,
+          "issue_codes": [
+            "SOURCE_UNAVAILABLE"
+          ],
+          "media_type": null,
+          "protocol": "public-source-acquisition-evidence-v1",
+          "publication_at": null,
+          "received_size": null,
+          "request": {
+            "protocol": "public-source-acquisition-v1",
+            "source_id": "damodaran-reference",
+            "source_profile": "damodaran-country-erp-tax-xlsx-v2",
+            "terms_reference": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/",
+            "uri": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/ctryprem.xlsx",
+            "valuation_timestamp": "2026-12-16T13:02:47Z"
+          },
+          "retryable": true,
+          "role": null,
+          "source": null,
+          "status": "failed"
+        },
+        {
+          "available_at": null,
+          "http_status": null,
+          "issue_codes": [
+            "SOURCE_UNAVAILABLE"
+          ],
+          "media_type": null,
+          "protocol": "public-source-acquisition-evidence-v1",
+          "publication_at": null,
+          "received_size": null,
+          "request": {
+            "protocol": "public-source-acquisition-v1",
+            "source_id": "damodaran-use-terms",
+            "source_profile": "damodaran-use-terms-v1",
+            "terms_reference": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html",
+            "uri": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html",
+            "valuation_timestamp": "2026-12-16T13:02:47Z"
+          },
+          "retryable": true,
+          "role": null,
+          "source": null,
+          "status": "failed"
+        },
+        {
+          "available_at": null,
+          "http_status": null,
+          "issue_codes": [
+            "SOURCE_UNAVAILABLE"
+          ],
+          "media_type": null,
+          "protocol": "public-source-acquisition-evidence-v1",
+          "publication_at": null,
+          "received_size": null,
+          "request": {
+            "protocol": "public-source-acquisition-v1",
+            "source_id": "damodaran-reference",
+            "source_profile": "damodaran-us-industry-capital-xls-v1",
+            "terms_reference": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/",
+            "uri": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/wacc.xls",
+            "valuation_timestamp": "2026-12-16T13:02:47Z"
+          },
+          "retryable": true,
+          "role": null,
+          "source": null,
+          "status": "failed"
+        },
+        {
+          "available_at": "2026-12-16T13:06:01.842646Z",
+          "http_status": 200,
+          "issue_codes": [
+            "SOURCE_NOT_AVAILABLE_AT_VALUATION"
+          ],
+          "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "protocol": "public-source-acquisition-evidence-v1",
+          "publication_at": null,
+          "received_size": 4133229,
+          "request": {
+            "protocol": "public-source-acquisition-v1",
+            "source_id": "bea-nipa-current",
+            "source_profile": "bea-current-nipa-gdp-capture-v1",
+            "terms_reference": "https://www.bea.gov/help/guidelines-for-citing-bea",
+            "uri": "https://apps.bea.gov/national/Release/XLS/Survey/Section1All_xls.xlsx",
+            "valuation_timestamp": "2026-12-16T13:02:47Z"
+          },
+          "retryable": false,
+          "role": "macro",
+          "source": {
+            "captured_at": "2026-12-16T13:06:01.842646Z",
+            "content_sha256": "008f9eddb59cba97aea260db0faeeb22eaacc54cc09f842c075b0e593d18b1d4",
+            "source_id": "bea-nipa-current",
+            "source_version": "bea-current-nipa-gdp-capture-v1",
+            "terms_reference": "https://www.bea.gov/help/guidelines-for-citing-bea",
+            "uri": "https://apps.bea.gov/national/Release/XLS/Survey/Section1All_xls.xlsx"
+          },
+          "status": "captured"
+        },
+        {
+          "available_at": "2026-12-16T13:06:04.080993Z",
+          "http_status": 200,
+          "issue_codes": [
+            "SOURCE_NOT_AVAILABLE_AT_VALUATION"
+          ],
+          "media_type": "application/xml",
+          "protocol": "public-source-acquisition-evidence-v1",
+          "publication_at": null,
+          "received_size": 369913,
+          "request": {
+            "protocol": "public-source-acquisition-v1",
+            "source_id": "treasury-yields",
+            "source_profile": "treasury-par-yield-xml-10y-v1",
+            "terms_reference": "https://fiscaldata.treasury.gov/terms-of-use/",
+            "uri": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2026",
+            "valuation_timestamp": "2026-12-16T13:02:47Z"
+          },
+          "retryable": false,
+          "role": "macro",
+          "source": {
+            "captured_at": "2026-12-16T13:06:04.080993Z",
+            "content_sha256": "88b3c06eb93d6a4568ab06f56545669a130290ad2916c1896ec05a9b75c71a7b",
+            "source_id": "treasury-yields",
+            "source_version": "treasury-par-yield-xml-10y-v1",
+            "terms_reference": "https://fiscaldata.treasury.gov/terms-of-use/",
+            "uri": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2026"
+          },
+          "status": "captured"
+        },
+        {
+          "available_at": "2026-12-16T13:06:04.962738Z",
+          "http_status": 200,
+          "issue_codes": [
+            "SOURCE_NOT_AVAILABLE_AT_VALUATION"
+          ],
+          "media_type": "text/html",
+          "protocol": "public-source-acquisition-evidence-v1",
+          "publication_at": null,
+          "received_size": 18316,
+          "request": {
+            "protocol": "public-source-acquisition-v1",
+            "source_id": "us-government-works-terms",
+            "source_profile": "us-government-works-terms-v1",
+            "terms_reference": "https://www.govinfo.gov/content/pkg/USCODE-2024-title17/html/USCODE-2024-title17-chap1-sec105.htm",
+            "uri": "https://www.govinfo.gov/content/pkg/USCODE-2024-title17/html/USCODE-2024-title17-chap1-sec105.htm",
+            "valuation_timestamp": "2026-12-16T13:02:47Z"
+          },
+          "retryable": false,
+          "role": "reference",
+          "source": {
+            "captured_at": "2026-12-16T13:06:04.962738Z",
+            "content_sha256": "be9a8a2918c3f674506e80087565ce9f5479ea358394313daf02e3aa0a1491ba",
+            "source_id": "us-government-works-terms",
+            "source_version": "us-government-works-terms-v1",
+            "terms_reference": "https://www.govinfo.gov/content/pkg/USCODE-2024-title17/html/USCODE-2024-title17-chap1-sec105.htm",
+            "uri": "https://www.govinfo.gov/content/pkg/USCODE-2024-title17/html/USCODE-2024-title17-chap1-sec105.htm"
+          },
+          "status": "captured"
+        },
+        {
+          "available_at": "2026-12-16T13:06:06.814257Z",
+          "http_status": 200,
+          "issue_codes": [
+            "SOURCE_NOT_AVAILABLE_AT_VALUATION"
+          ],
+          "media_type": "text/html",
+          "protocol": "public-source-acquisition-evidence-v1",
+          "publication_at": null,
+          "received_size": 50929,
+          "request": {
+            "protocol": "public-source-acquisition-v1",
+            "source_id": "bea-citation-terms",
+            "source_profile": "bea-citation-terms-v1",
+            "terms_reference": "https://www.bea.gov/help/guidelines-for-citing-bea",
+            "uri": "https://www.bea.gov/help/guidelines-for-citing-bea",
+            "valuation_timestamp": "2026-12-16T13:02:47Z"
+          },
+          "retryable": false,
+          "role": "reference",
+          "source": {
+            "captured_at": "2026-12-16T13:06:06.814257Z",
+            "content_sha256": "2a9173f51e1a8b103154bfb47ad5e000b3d2d1d735575efa6270dc234ce4270c",
+            "source_id": "bea-citation-terms",
+            "source_version": "bea-citation-terms-v1",
+            "terms_reference": "https://www.bea.gov/help/guidelines-for-citing-bea",
+            "uri": "https://www.bea.gov/help/guidelines-for-citing-bea"
+          },
+          "status": "captured"
+        }
+      ],
+      "issue_codes": [
+        "SOURCE_UNAVAILABLE"
+      ],
+      "plan": null,
+      "protocol": "current-source-preparation-selection-v1",
+      "request": {
+        "protocol": "current-source-preparation-v1",
+        "template": {
+          "equity_dilution_policy": {
+            "max_quote_age_seconds": 86400,
+            "policy_version": "sbc-dilution-v1",
+            "protocol": "treasury-stock-v1"
+          },
+          "ingestions": [
+            {
+              "cik": "0000019871",
+              "contract_version": "fundamental.v1",
+              "coverage_profile": "issue500-fcff-source-v1",
+              "evaluator_id": "issue500-cvr-mapping-machine",
+              "filing": {
+                "accession_number": "0000019871-26-000004",
+                "forms": [
+                  "10-K"
+                ],
+                "lookback_days": 3650
+              },
+              "fiscal_period_selector": {
+                "count": 5,
+                "mode": "latest_complete",
+                "periods": [],
+                "version": "fundamental.fiscal-period-selector.v1"
+              },
+              "identity": {
+                "currency": "USD",
+                "domicile": "US",
+                "issuer_id": "0000019871",
+                "issuer_name": "Chicago Rivet & Machine Co.",
+                "reporting_basis": "us-gaap",
+                "security_id": "CVR",
+                "share_class": "Common Stock, par value $1.00 per share"
+              },
+              "identity_basis": "original-filing-dei-v1",
+              "legal_use_profile": "sec-public-us-v1",
+              "mapping_policy_digest": "fc0e20c009cdbb6f998a80075fb22fe3801c71a693bed41f60125643b35d527a",
+              "mapping_version": "annual-statements-v1",
+              "model_id": "fcff_dcf",
+              "model_version": "fcff_dcf-v2",
+              "original_preparation": {
+                "artifact_id": "original-preparation:6bc54e2d9f39642f0d9a49b86c29b4602a646cd25189821739d90767d52100cb",
+                "content_hash": "205c1b001cfc7d10cfe97139f34386aa990744e0108b4b66dc7f5e41e79afad3",
+                "media_type": "application/json",
+                "role": "sec-original-preparation-v1"
+              },
+              "parser_version": "2.47.4",
+              "policy_version": "issue500-source-plan-v2",
+              "protocol": "automatic-sec-ingestion-v1",
+              "required_fields": [
+                "revenue",
+                "operating_income",
+                "income_before_tax",
+                "income_tax_expense",
+                "depreciation_and_amortization",
+                "capital_expenditure",
+                "operating_current_receivables",
+                "inventory",
+                "contract_assets",
+                "operating_current_payables",
+                "accrued_operating_liabilities",
+                "deferred_revenue",
+                "cash_and_equivalents",
+                "non_operating_assets",
+                "current_interest_bearing_debt",
+                "long_term_interest_bearing_debt",
+                "current_operating_lease_liabilities",
+                "long_term_operating_lease_liabilities",
+                "current_finance_lease_liabilities",
+                "long_term_finance_lease_liabilities",
+                "preferred_claims",
+                "noncontrolling_interests",
+                "convertible_instruments",
+                "common_shares_outstanding",
+                "other_share_classes"
+              ],
+              "requirements_digest": "f4d9740276b4fa5461bf799ca4738a306c7170ee3d536fc8f3b9e61f35cbe626",
+              "source_revision": "81028d52fcec2332f6c885aa7bad17a81f8c0af3",
+              "source_selection_policy": "sec-pit-v1",
+              "supplemental_filing_policy": "sec-equity-award-coverage.v3",
+              "taxonomy_manifest_id": "issue612-sec-ad77a4354c95",
+              "taxonomy_version": "us-gaap-2020-2026",
+              "ticker": "CVR",
+              "validation_profile_id": "sec-efm-us-dqc-v31.0.3",
+              "valuation_timestamp": "2026-12-16T13:02:47Z"
+            },
+            {
+              "cik": "0000019871",
+              "contract_version": "fundamental.v1",
+              "coverage_profile": "issue500-fcff-source-v1",
+              "evaluator_id": "issue500-cvr-mapping-machine",
+              "filing": {
+                "accession_number": "0000950170-25-046656",
+                "forms": [
+                  "10-K"
+                ],
+                "lookback_days": 3650
+              },
+              "fiscal_period_selector": {
+                "count": 5,
+                "mode": "latest_complete",
+                "periods": [],
+                "version": "fundamental.fiscal-period-selector.v1"
+              },
+              "identity": {
+                "currency": "USD",
+                "domicile": "US",
+                "issuer_id": "0000019871",
+                "issuer_name": "Chicago Rivet & Machine Co.",
+                "reporting_basis": "us-gaap",
+                "security_id": "CVR",
+                "share_class": "Common Stock, par value $1.00 per share"
+              },
+              "identity_basis": "original-filing-dei-v1",
+              "legal_use_profile": "sec-public-us-v1",
+              "mapping_policy_digest": "fc0e20c009cdbb6f998a80075fb22fe3801c71a693bed41f60125643b35d527a",
+              "mapping_version": "annual-statements-v1",
+              "model_id": "fcff_dcf",
+              "model_version": "fcff_dcf-v2",
+              "original_preparation": {
+                "artifact_id": "original-preparation:6bc54e2d9f39642f0d9a49b86c29b4602a646cd25189821739d90767d52100cb",
+                "content_hash": "205c1b001cfc7d10cfe97139f34386aa990744e0108b4b66dc7f5e41e79afad3",
+                "media_type": "application/json",
+                "role": "sec-original-preparation-v1"
+              },
+              "parser_version": "2.47.4",
+              "policy_version": "issue500-source-plan-v2",
+              "protocol": "automatic-sec-ingestion-v1",
+              "required_fields": [
+                "revenue",
+                "operating_income",
+                "income_before_tax",
+                "income_tax_expense",
+                "depreciation_and_amortization",
+                "capital_expenditure",
+                "operating_current_receivables",
+                "inventory",
+                "contract_assets",
+                "operating_current_payables",
+                "accrued_operating_liabilities",
+                "deferred_revenue",
+                "cash_and_equivalents",
+                "non_operating_assets",
+                "current_interest_bearing_debt",
+                "long_term_interest_bearing_debt",
+                "current_operating_lease_liabilities",
+                "long_term_operating_lease_liabilities",
+                "current_finance_lease_liabilities",
+                "long_term_finance_lease_liabilities",
+                "preferred_claims",
+                "noncontrolling_interests",
+                "convertible_instruments",
+                "common_shares_outstanding",
+                "other_share_classes"
+              ],
+              "requirements_digest": "f4d9740276b4fa5461bf799ca4738a306c7170ee3d536fc8f3b9e61f35cbe626",
+              "source_revision": "81028d52fcec2332f6c885aa7bad17a81f8c0af3",
+              "source_selection_policy": "sec-pit-v1",
+              "supplemental_filing_policy": "sec-equity-award-coverage.v3",
+              "taxonomy_manifest_id": "issue612-sec-ad77a4354c95",
+              "taxonomy_version": "us-gaap-2020-2026",
+              "ticker": "CVR",
+              "validation_profile_id": "sec-efm-us-dqc-v31.0.3",
+              "valuation_timestamp": "2026-12-16T13:02:47Z"
+            }
+          ],
+          "issuer_market_policy": {
+            "automatic_policy_identity": {
+              "compiler_request_digest": "70070f7d4a7f6a9ffd36bb4e4dcf406e808bb5cba5822ce8ae836aa68f1168f2",
+              "model_id": "fcff_dcf",
+              "model_version": "fcff_dcf-v2",
+              "namespace": "fcff_dcf-us-gaap-public-v3",
+              "profile_id": "us-gaap-public-v1"
+            },
+            "classification_provider_id": "sec-submissions-classification-v1",
+            "classification_request": {
+              "accession_number": "0000019871-26-000004",
+              "issuer_id": "0000019871",
+              "report_period_end": "2025-12-31",
+              "valuation_at": "2026-12-16T13:02:47Z"
+            },
+            "country_policy": {
+              "mapping_digest": "45db7e67d16a3da7d7edc304842157af56df8f82892b2219c3843880fa71be53",
+              "mapping_version": "sec-us-state-to-country-v1",
+              "provider_id": "sec-state-country",
+              "source_scheme": "sec-state-country-v1",
+              "target_taxonomy": "damodaran-country-labels-v1"
+            },
+            "industry_policy": {
+              "mapping_digest": "82d5db2d68c67771006521a9ae029e011de4b03f0f32104e2aa44482bc30fda4",
+              "mapping_version": "sec-sic-damodaran-us-2025-v1",
+              "provider_id": "sec-sic-damodaran-us-industry",
+              "source_scheme": "sec-sic-v1",
+              "target_taxonomy": "damodaran-us-industry-labels-v1"
+            },
+            "market_policy": {
+              "currency": "USD",
+              "policy_version": "issue500-cvr-fcff-market-v1",
+              "risk_free_policy": {
+                "currency": "USD",
+                "maximum_age_days": 7,
+                "policy_version": "usd-treasury-10y-latest-daily-7d-v1",
+                "series_id": "us.treasury_par_yield_10y"
+              },
+              "terminal_growth_plan": {
+                "currency": "USD",
+                "gdp_horizon_years": 10,
+                "issuer_id": "0000019871",
+                "maximum_gdp_period_age_days": 500,
+                "policy_id": "fcff_dcf-us-gaap-public-v3:4622bfe5a350e210c3e4871b46387cea6d64f8b54f84a62699530a2c8082b896",
+                "protocol": "nominal-gdp-riskfree-ceiling-v1",
+                "risk_free_policy": {
+                  "currency": "USD",
+                  "maximum_age_days": 7,
+                  "policy_version": "usd-treasury-10y-latest-daily-7d-v1",
+                  "series_id": "us.treasury_par_yield_10y"
+                },
+                "valuation_at": "2026-12-16T13:02:47Z"
+              }
+            },
+            "protocol": "issuer-market-preparation-request-v1",
+            "reference_policy": {
+              "country_metrics": [
+                "country.equity_risk_premium"
+              ],
+              "industry_capital_policy": "usd-industry-capital-proxy-v1",
+              "industry_metrics": [
+                "industry.debt_weight",
+                "industry.equity_beta",
+                "industry.equity_weight",
+                "industry.pre_tax_cost_of_debt"
+              ],
+              "maximum_age_days": 730,
+              "policy_version": "issuer-reference-plan-v1"
+            },
+            "source_revision": "81028d52fcec2332f6c885aa7bad17a81f8c0af3"
+          },
+          "model_id": "fcff_dcf",
+          "protocol": "automatic-source-preparation-v1",
+          "public_sources": [
+            {
+              "protocol": "public-source-acquisition-v1",
+              "source_id": "damodaran-reference",
+              "source_profile": "damodaran-country-erp-tax-xlsx-v2",
+              "terms_reference": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/",
+              "uri": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/ctryprem.xlsx",
+              "valuation_timestamp": "2026-12-16T13:02:47Z"
+            },
+            {
+              "protocol": "public-source-acquisition-v1",
+              "source_id": "damodaran-use-terms",
+              "source_profile": "damodaran-use-terms-v1",
+              "terms_reference": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html",
+              "uri": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html",
+              "valuation_timestamp": "2026-12-16T13:02:47Z"
+            },
+            {
+              "protocol": "public-source-acquisition-v1",
+              "source_id": "damodaran-reference",
+              "source_profile": "damodaran-us-industry-capital-xls-v1",
+              "terms_reference": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/",
+              "uri": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/wacc.xls",
+              "valuation_timestamp": "2026-12-16T13:02:47Z"
+            },
+            {
+              "protocol": "public-source-acquisition-v1",
+              "source_id": "bea-nipa-current",
+              "source_profile": "bea-current-nipa-gdp-capture-v1",
+              "terms_reference": "https://www.bea.gov/help/guidelines-for-citing-bea",
+              "uri": "https://apps.bea.gov/national/Release/XLS/Survey/Section1All_xls.xlsx",
+              "valuation_timestamp": "2026-12-16T13:02:47Z"
+            },
+            {
+              "protocol": "public-source-acquisition-v1",
+              "source_id": "treasury-yields",
+              "source_profile": "treasury-par-yield-xml-10y-v1",
+              "terms_reference": "https://fiscaldata.treasury.gov/terms-of-use/",
+              "uri": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2026",
+              "valuation_timestamp": "2026-12-16T13:02:47Z"
+            },
+            {
+              "protocol": "public-source-acquisition-v1",
+              "source_id": "us-government-works-terms",
+              "source_profile": "us-government-works-terms-v1",
+              "terms_reference": "https://www.govinfo.gov/content/pkg/USCODE-2024-title17/html/USCODE-2024-title17-chap1-sec105.htm",
+              "uri": "https://www.govinfo.gov/content/pkg/USCODE-2024-title17/html/USCODE-2024-title17-chap1-sec105.htm",
+              "valuation_timestamp": "2026-12-16T13:02:47Z"
+            },
+            {
+              "protocol": "public-source-acquisition-v1",
+              "source_id": "bea-citation-terms",
+              "source_profile": "bea-citation-terms-v1",
+              "terms_reference": "https://www.bea.gov/help/guidelines-for-citing-bea",
+              "uri": "https://www.bea.gov/help/guidelines-for-citing-bea",
+              "valuation_timestamp": "2026-12-16T13:02:47Z"
+            }
+          ],
+          "release_profile_id": "issue500-cvr-fcff",
+          "source_admissions": [
+            {
+              "intended_use": "valuation_preparation",
+              "kind": "reference",
+              "metric_id": "country.equity_risk_premium",
+              "policy_digest": "e6b7b31dfd37f8d7c5b7c3547b4cccf86b24029db609ba05689e344b3fd2b597",
+              "policy_version": "free-market-source-use-v5",
+              "protocol": "public-source-admission-v1",
+              "provider_id": "damodaran-public-aggregates",
+              "source_request_digests": [
+                "039da924c140a4d24033bbf5cf88f2ae6f18963a0b6fa4c739f6a1fbeba439bc"
+              ],
+              "terms_request_digests": [
+                "181b928ef4a8cb0e5994e46830941790d280227569c2ba567429753652395a37"
+              ],
+              "valuation_at": "2026-12-16T13:02:47Z"
+            },
+            {
+              "intended_use": "valuation_preparation",
+              "kind": "reference",
+              "metric_id": "industry.pre_tax_cost_of_debt",
+              "policy_digest": "e6b7b31dfd37f8d7c5b7c3547b4cccf86b24029db609ba05689e344b3fd2b597",
+              "policy_version": "free-market-source-use-v5",
+              "protocol": "public-source-admission-v1",
+              "provider_id": "damodaran-public-aggregates",
+              "source_request_digests": [
+                "1d4eae733cb6245d1cf9fb04c79919e44f07ef38e98d40cf8e68ed7edc566b8c"
+              ],
+              "terms_request_digests": [
+                "181b928ef4a8cb0e5994e46830941790d280227569c2ba567429753652395a37"
+              ],
+              "valuation_at": "2026-12-16T13:02:47Z"
+            },
+            {
+              "intended_use": "valuation_preparation",
+              "kind": "reference",
+              "metric_id": "industry.debt_weight",
+              "policy_digest": "e6b7b31dfd37f8d7c5b7c3547b4cccf86b24029db609ba05689e344b3fd2b597",
+              "policy_version": "free-market-source-use-v5",
+              "protocol": "public-source-admission-v1",
+              "provider_id": "damodaran-public-aggregates",
+              "source_request_digests": [
+                "1d4eae733cb6245d1cf9fb04c79919e44f07ef38e98d40cf8e68ed7edc566b8c"
+              ],
+              "terms_request_digests": [
+                "181b928ef4a8cb0e5994e46830941790d280227569c2ba567429753652395a37"
+              ],
+              "valuation_at": "2026-12-16T13:02:47Z"
+            },
+            {
+              "intended_use": "valuation_preparation",
+              "kind": "macro",
+              "metric_id": "us.nominal_gdp",
+              "policy_digest": "e6b7b31dfd37f8d7c5b7c3547b4cccf86b24029db609ba05689e344b3fd2b597",
+              "policy_version": "free-market-source-use-v5",
+              "protocol": "public-source-admission-v1",
+              "provider_id": "bea-nipa-current",
+              "source_request_digests": [
+                "340ee91986ae99eb438fb5a0f5d70dbab55728d9050a07775991df439a7e3c24"
+              ],
+              "terms_request_digests": [
+                "9e23b77f79e5d60badef27b73abb6c047c058b6118c90df309e0d603d7c0a96a",
+                "fb6de8f30b88613f2cf24b925ecdd3a94579940f1bcb92cf21a525e328cda6b6"
+              ],
+              "valuation_at": "2026-12-16T13:02:47Z"
+            },
+            {
+              "intended_use": "valuation_preparation",
+              "kind": "macro",
+              "metric_id": "us.treasury_par_yield_10y",
+              "policy_digest": "e6b7b31dfd37f8d7c5b7c3547b4cccf86b24029db609ba05689e344b3fd2b597",
+              "policy_version": "free-market-source-use-v5",
+              "protocol": "public-source-admission-v1",
+              "provider_id": "us-treasury",
+              "source_request_digests": [
+                "957e15195790525c8d91b2a1421f624c51f2d70f735ede27355701af231f960b"
+              ],
+              "terms_request_digests": [
+                "9e23b77f79e5d60badef27b73abb6c047c058b6118c90df309e0d603d7c0a96a"
+              ],
+              "valuation_at": "2026-12-16T13:02:47Z"
+            },
+            {
+              "intended_use": "valuation_preparation",
+              "kind": "reference",
+              "metric_id": "industry.equity_weight",
+              "policy_digest": "e6b7b31dfd37f8d7c5b7c3547b4cccf86b24029db609ba05689e344b3fd2b597",
+              "policy_version": "free-market-source-use-v5",
+              "protocol": "public-source-admission-v1",
+              "provider_id": "damodaran-public-aggregates",
+              "source_request_digests": [
+                "1d4eae733cb6245d1cf9fb04c79919e44f07ef38e98d40cf8e68ed7edc566b8c"
+              ],
+              "terms_request_digests": [
+                "181b928ef4a8cb0e5994e46830941790d280227569c2ba567429753652395a37"
+              ],
+              "valuation_at": "2026-12-16T13:02:47Z"
+            },
+            {
+              "intended_use": "valuation_preparation",
+              "kind": "reference",
+              "metric_id": "industry.equity_beta",
+              "policy_digest": "e6b7b31dfd37f8d7c5b7c3547b4cccf86b24029db609ba05689e344b3fd2b597",
+              "policy_version": "free-market-source-use-v5",
+              "protocol": "public-source-admission-v1",
+              "provider_id": "damodaran-public-aggregates",
+              "source_request_digests": [
+                "1d4eae733cb6245d1cf9fb04c79919e44f07ef38e98d40cf8e68ed7edc566b8c"
+              ],
+              "terms_request_digests": [
+                "181b928ef4a8cb0e5994e46830941790d280227569c2ba567429753652395a37"
+              ],
+              "valuation_at": "2026-12-16T13:02:47Z"
+            }
+          ],
+          "source_revision": "81028d52fcec2332f6c885aa7bad17a81f8c0af3"
+        }
+      },
+      "retryable": true
+    }
+  },
+  {
+    "artifact_id": "source-preparation-acquisitions:15d1963dacc864faca801c9d58b5d6ab1a67a1a49ed8b4af84f08bb31b15acc3:ee7d8992b6f05754df4e37b53edf1f44c6ee521fad45614c9f78be5c4d5358ef",
+    "record": {
+      "artifact_id": "source-preparation-acquisitions:15d1963dacc864faca801c9d58b5d6ab1a67a1a49ed8b4af84f08bb31b15acc3:ee7d8992b6f05754df4e37b53edf1f44c6ee521fad45614c9f78be5c4d5358ef",
+      "content_hash": "ee7d8992b6f05754df4e37b53edf1f44c6ee521fad45614c9f78be5c4d5358ef",
+      "dependency_hashes": [
+        "15d1963dacc864faca801c9d58b5d6ab1a67a1a49ed8b4af84f08bb31b15acc3"
+      ],
+      "media_type": "application/json",
+      "status": "valid",
+      "retention": "evidence"
+    },
+    "payload": {
+      "plan_digest": "15d1963dacc864faca801c9d58b5d6ab1a67a1a49ed8b4af84f08bb31b15acc3",
+      "source_outcomes": [
+        {
+          "accession_number": "0000019871-26-000004",
+          "issue_codes": [
+            "SOURCE_NOT_REGISTERED"
+          ],
+          "manifest_digest": null,
+          "missing_evidence": [
+            "accrued_operating_liabilities",
+            "capital_expenditure",
+            "cash_and_equivalents",
+            "common_shares_outstanding",
+            "contract_assets",
+            "convertible_instruments",
+            "current_finance_lease_liabilities",
+            "current_interest_bearing_debt",
+            "current_operating_lease_liabilities",
+            "deferred_revenue",
+            "depreciation_and_amortization",
+            "income_before_tax",
+            "income_tax_expense",
+            "inventory",
+            "long_term_finance_lease_liabilities",
+            "long_term_interest_bearing_debt",
+            "long_term_operating_lease_liabilities",
+            "non_operating_assets",
+            "noncontrolling_interests",
+            "operating_current_payables",
+            "operating_current_receivables",
+            "operating_income",
+            "other_share_classes",
+            "preferred_claims",
+            "revenue"
+          ],
+          "quality_status": null,
+          "request_digest": "698fd5d60b93213bd985adc9764b41ed5cbe4a75a11c35e799b1b2bdbb419568",
+          "snapshot_id": null
+        },
+        {
+          "accession_number": "0000950170-25-046656",
+          "issue_codes": [
+            "SOURCE_NOT_REGISTERED"
+          ],
+          "manifest_digest": null,
+          "missing_evidence": [
+            "accrued_operating_liabilities",
+            "capital_expenditure",
+            "cash_and_equivalents",
+            "common_shares_outstanding",
+            "contract_assets",
+            "convertible_instruments",
+            "current_finance_lease_liabilities",
+            "current_interest_bearing_debt",
+            "current_operating_lease_liabilities",
+            "deferred_revenue",
+            "depreciation_and_amortization",
+            "income_before_tax",
+            "income_tax_expense",
+            "inventory",
+            "long_term_finance_lease_liabilities",
+            "long_term_interest_bearing_debt",
+            "long_term_operating_lease_liabilities",
+            "non_operating_assets",
+            "noncontrolling_interests",
+            "operating_current_payables",
+            "operating_current_receivables",
+            "operating_income",
+            "other_share_classes",
+            "preferred_claims",
+            "revenue"
+          ],
+          "quality_status": null,
+          "request_digest": "f4360bac2c941655c4781b72f579b4f888486d3202436f2af549bd3b9298230f",
+          "snapshot_id": null
+        }
+      ]
+    }
+  }
+]

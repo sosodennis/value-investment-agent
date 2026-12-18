@@ -2613,6 +2613,45 @@ def test_unauthorized_sec_ingestion_is_rejected_and_audited_in_postgres(
     )
 
 
+def test_sec_source_retry_diagnostics_are_retained_in_postgres_audit(
+    metadata: PostgresMetadataStore,
+):
+    correlation_id = f"sec-retry-diagnostic-{uuid4().hex}"
+    diagnostics = {
+        "protocol": "sec-source-failure-diagnostic-v1",
+        "source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+        "http_status": 429,
+        "attempt_number": 1,
+        "retry_after_header": "3600",
+        "retry_after_seconds": 3600.0,
+        "retry_delay_seconds": 3600.0,
+        "scheduled_retry_at": "2026-12-18T10:00:00+00:00",
+        "observed_at": "2026-12-18T09:00:00+00:00",
+    }
+    metadata.publish_source_audit(
+        acquisition_key="a" * 64,
+        caller_principal="retry-diagnostic-test",
+        organization_id="issue500-msft",
+        correlation_id=correlation_id,
+        source_hashes=(),
+        outcome="REQUEST_DEADLINE_EXCEEDED",
+        diagnostics=diagnostics,
+    )
+
+    async def read_diagnostics() -> dict[str, object]:
+        async with metadata._runner._engine.connect() as connection:
+            value = await connection.scalar(
+                text(
+                    "SELECT diagnostics FROM fundamental.source_acquisition_audits "
+                    "WHERE correlation_id=:correlation_id"
+                ),
+                {"correlation_id": correlation_id},
+            )
+            return dict(value)
+
+    assert metadata._runner.run(read_diagnostics()) == diagnostics
+
+
 def test_fifty_sec_ingestion_contenders_across_processes_publish_once(
     metadata: PostgresMetadataStore,
 ):

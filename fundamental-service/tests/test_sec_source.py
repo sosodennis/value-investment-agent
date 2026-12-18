@@ -184,6 +184,63 @@ def test_registered_plan_fallback_refuses_other_http_errors(status):
     assert len(calls) == (2 if status in {429, 500} else 1)
 
 
+def test_sec_rate_limit_deadline_error_retains_source_and_retry_metadata(monkeypatch):
+    uri = "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json"
+    now = datetime(2026, 12, 18, 9, 0, tzinfo=timezone.utc)
+    response_body = BytesIO(b"rate limited")
+
+    class FixedClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now
+
+    monkeypatch.setattr(sec_source, "datetime", FixedClock)
+
+    def opener(request, timeout):
+        headers = Message()
+        headers["Retry-After"] = "3600"
+        headers["Content-Type"] = "text/html"
+        raise HTTPError(
+            request.full_url, 429, "Too Many Requests", headers, response_body
+        )
+
+    provider = SecEdgarSourceAdapter(
+        SecRequestPolicy(
+            user_agent="value-agent test@example.com", min_interval_seconds=0
+        ),
+        opener=opener,
+        clock=lambda: now,
+    )
+
+    with pytest.raises(SecSourceError) as caught:
+        provider.capture_company_facts(
+            "0000320193", deadline_at=now + timedelta(seconds=60)
+        )
+
+    error = caught.value
+    assert error.code == "REQUEST_DEADLINE_EXCEEDED"
+    assert error.source_uri == uri
+    assert error.http_status == 429
+    assert error.attempt_number == 1
+    assert error.retry_after_header == "3600"
+    assert error.retry_after_seconds == 3600
+    assert error.retry_delay_seconds == 3600
+    assert error.scheduled_retry_at == now + timedelta(seconds=3600)
+    assert error.observed_at == now
+    assert error.audit_diagnostics == {
+        "protocol": "sec-source-failure-diagnostic-v1",
+        "source_uri": uri,
+        "http_status": 429,
+        "attempt_number": 1,
+        "retry_after_header": "3600",
+        "retry_after_seconds": 3600,
+        "retry_delay_seconds": 3600,
+        "scheduled_retry_at": (now + timedelta(seconds=3600)).isoformat(),
+        "observed_at": now.isoformat(),
+    }
+    assert response_body.tell() == 0
+
+
 @pytest.mark.parametrize(("slot_seconds", "expected_timeout"), [(2, None), (0.5, 0.5)])
 def test_zero_delay_sec_slot_rechecks_http_deadline(
     monkeypatch, slot_seconds, expected_timeout

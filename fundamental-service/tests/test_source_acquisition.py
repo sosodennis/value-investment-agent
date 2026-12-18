@@ -1,3 +1,4 @@
+import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import ContextVar
@@ -16,6 +17,7 @@ from fundamental_service.contracts import (
     SecFilingSelectorV1,
     SecIngestionRequestV1,
     SecMappingReferenceV1,
+    SourceRole,
 )
 from fundamental_service.operations import ServiceError
 from fundamental_service.historical_dqc import (
@@ -30,6 +32,131 @@ from fundamental_service.source_acquisition import (
     parse_supported_filing_years,
 )
 from fundamental_service.testsupport import auth_headers, make_internal_envelope
+
+
+def _retained_taxonomy_sources() -> tuple[
+    tuple[SimpleNamespace, ...], dict[str, bytes]
+]:
+    now = datetime(2026, 12, 18, tzinfo=UTC)
+    archive = b"immutable filing xbrl archive"
+    members = (b"issuer schema", b"calculation linkbase", b"presentation linkbase")
+    archive_hash = hashlib.sha256(archive).hexdigest()
+    base_uri = "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/xbrl.zip"
+    captured = [
+        SimpleNamespace(
+            source_id="sec-filing-archive",
+            uri=base_uri,
+            role=SourceRole.FILING,
+            media_type="application/zip",
+            http_status=200,
+            available_at=now,
+            captured_at=now,
+            publication_at=now,
+            accession_number="0000000001-26-000001",
+            form="10-K",
+            filed_at=now,
+            response_headers=(),
+            declared_size=len(archive),
+            received_size=len(archive),
+            content_hash=archive_hash,
+        )
+    ]
+    content_by_hash = {archive_hash: archive}
+    for filename, member in zip(
+        ("issuer.xsd", "issuer_cal.xml", "issuer_pre.xml"), members, strict=True
+    ):
+        member_hash = hashlib.sha256(member).hexdigest()
+        content_by_hash[member_hash] = member
+        captured.append(
+            SimpleNamespace(
+                source_id="sec-taxonomy",
+                uri=f"{base_uri}#member={filename}",
+                role=SourceRole.TAXONOMY,
+                media_type="application/xml",
+                http_status=200,
+                available_at=now,
+                captured_at=now,
+                publication_at=now,
+                accession_number="0000000001-26-000001",
+                form="10-K",
+                filed_at=now,
+                response_headers=(),
+                declared_size=len(archive),
+                received_size=len(archive),
+                content_hash=member_hash,
+            )
+        )
+    return tuple(captured), content_by_hash
+
+
+class _CountingContentStore:
+    def __init__(
+        self, content_by_hash: dict[str, bytes], *, corrupt_hash: str | None = None
+    ):
+        self.content_by_hash = content_by_hash
+        self.corrupt_hash = corrupt_hash
+        self.calls: list[tuple[str, str]] = []
+
+    def get(self, content_hash: str, *, media_type: str) -> bytes:
+        self.calls.append((content_hash, media_type))
+        payload = self.content_by_hash[content_hash]
+        if self.corrupt_hash == content_hash:
+            return payload[:-1] + bytes((payload[-1] ^ 1,))
+        return payload
+
+
+def _restore_taxonomy_sources(content_store, captured_sources):
+    use_case = object.__new__(SecAcquisitionUseCase)
+    use_case.content_store = content_store
+    return use_case._restore_original_sources(
+        SimpleNamespace(captured_sources=captured_sources),
+        SimpleNamespace(taxonomy_manifest_id="pinned-taxonomy"),
+        filing_date=date(2026, 12, 17),
+    )
+
+
+def test_restore_original_sources_reads_a_parent_archive_once_for_all_dts_members():
+    captured_sources, content_by_hash = _retained_taxonomy_sources()
+    content_store = _CountingContentStore(content_by_hash)
+
+    restored = _restore_taxonomy_sources(content_store, captured_sources)
+
+    parent = captured_sources[0]
+    assert content_store.calls.count((parent.content_hash, parent.media_type)) == 1
+    assert len(content_store.calls) == len(captured_sources)
+    assert len(restored) == len(captured_sources)
+    for source, retained in zip(restored, captured_sources, strict=True):
+        assert hashlib.sha256(source.content).hexdigest() == retained.content_hash
+        assert source.received_size == retained.received_size
+        assert source.media_type == retained.media_type
+
+
+@pytest.mark.parametrize("corrupt_index", (0, 1))
+def test_restore_original_sources_refuses_a_corrupt_parent_or_taxonomy_member(
+    corrupt_index,
+):
+    captured_sources, content_by_hash = _retained_taxonomy_sources()
+    content_store = _CountingContentStore(
+        content_by_hash, corrupt_hash=captured_sources[corrupt_index].content_hash
+    )
+
+    with pytest.raises(SnapshotError, match="retained source bytes differ") as error:
+        _restore_taxonomy_sources(content_store, captured_sources)
+
+    assert error.value.code == "ORIGINAL_PREPARATION_INVALID"
+
+
+def test_restore_original_sources_without_dts_reads_only_the_archive_once():
+    captured_sources, content_by_hash = _retained_taxonomy_sources()
+    archive_only = captured_sources[:1]
+    content_store = _CountingContentStore(content_by_hash)
+
+    restored = _restore_taxonomy_sources(content_store, archive_only)
+
+    assert len(restored) == 1
+    assert content_store.calls == [
+        (archive_only[0].content_hash, archive_only[0].media_type)
+    ]
 
 
 def test_sec_filing_index_selects_only_primary_schema_and_linkbases():
