@@ -7,7 +7,7 @@ repos:
         # These replay outputs are hashed byte-for-byte by their retained
         # acceptance receipts; normalizing their trailing newline invalidates
         # the evidence chain.
-        exclude: ^docs/acceptance/issue-500-evidence/retained-execution-v(17|18)/(?:.*/)?(?:historical-output|qualification-(?:executing-sources|input|output))\.json$
+        exclude: ^docs/acceptance/issue-500-evidence/retained-execution-v(17|18|19)/(?:.*/)?(?:historical-output|qualification-(?:executing-sources|input|output))\.json$
       - id: check-yaml
         # Compose's !override tag is valid to Docker Compose but not generic YAML.
         exclude: ^compose/verification/docker-compose\.issue126-verification\.yml$
