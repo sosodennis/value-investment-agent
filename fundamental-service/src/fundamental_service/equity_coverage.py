@@ -56,6 +56,9 @@ EMPTY_AWARD_COVERAGE_ROLE: Literal["reviewed-empty-equity-award-coverage-v1"] = 
 AUTOMATIC_EMPTY_AWARD_COVERAGE_ROLE: Literal[
     "automatic-empty-equity-award-coverage-v1"
 ] = "automatic-empty-equity-award-coverage-v1"
+EMPTY_AWARD_COVERAGE_ROLES = frozenset(
+    (EMPTY_AWARD_COVERAGE_ROLE, AUTOMATIC_EMPTY_AWARD_COVERAGE_ROLE)
+)
 AUTOMATIC_EMPTY_AWARD_COVERAGE_POLICY: Literal["source-bound-empty-award-scope-v1"] = (
     "source-bound-empty-award-scope-v1"
 )

@@ -55,6 +55,7 @@ from .equity_award_evidence import (
 )
 from .equity_coverage import (
     AUTOMATIC_EMPTY_AWARD_COVERAGE_ROLE,
+    EMPTY_AWARD_COVERAGE_ROLES,
     AutomaticEmptyAwardCoverageV1,
     SignedEmptyAwardCoverageV1,
     read_empty_award_coverage,
@@ -350,7 +351,7 @@ class SourcePreparationEvidenceV1(StrictModel):
             roles = tuple(ref.role for ref in self.prepared_release_refs)
             if (
                 sum(role in EQUITY_DILUTION_ARTIFACT_ROLES for role in roles) != 1
-                or roles.count("reviewed-empty-equity-award-coverage-v1") != 1
+                or sum(role in EMPTY_AWARD_COVERAGE_ROLES for role in roles) != 1
                 or roles.count("equity-quote-source-admission-v1") > 1
                 or any(
                     ref.media_type != "application/json"
@@ -358,13 +359,13 @@ class SourcePreparationEvidenceV1(StrictModel):
                     if ref.role
                     in {
                         *EQUITY_DILUTION_ARTIFACT_ROLES,
-                        "reviewed-empty-equity-award-coverage-v1",
+                        *EMPTY_AWARD_COVERAGE_ROLES,
                         "equity-quote-source-admission-v1",
                     }
                 )
             ):
                 raise ValueError(
-                    "empty-award release bundle requires one reviewed coverage and dilution artifact with at most one quote admission"
+                    "empty-award release bundle requires one supported coverage and dilution artifact with at most one quote admission"
                 )
         if self.preparation is not None and (
             self.snapshot_id is None or self.data_release_manifest_digest is None

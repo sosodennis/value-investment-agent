@@ -222,6 +222,9 @@ export function valuationReport(overrides: Partial<Contracts['FundamentalValuati
     };
 }
 export function uncertaintyReport(overrides: Partial<Contracts['FundamentalUncertaintyResultV1']> = {}): Contracts['FundamentalValuationReportV1'] {
+    const automaticPreparation = preparation();
+    if (automaticPreparation.input) automaticPreparation.input.input_digest = rootDigest;
+    if (automaticPreparation.capital_bridge_evidence) automaticPreparation.capital_bridge_evidence.input_digest = rootDigest;
     const result: Contracts['FundamentalUncertaintyResultV1'] = {
         status: 'provisional', input_digest: rootDigest, result_hash: rootHash, base: calculation(), scenario_results: [],
         sensitivity: { 'assumptions.wacc': ['24.1234567890123', '25.9876543210123'] },
@@ -235,6 +238,7 @@ export function uncertaintyReport(overrides: Partial<Contracts['FundamentalUncer
     return valuationReport({
         input_digest: rootDigest, result_hash: rootHash, quality_status: result.status, service_result: result,
         hashes: { input_digest: rootDigest, result_hash: rootHash, snapshot_manifest_digest: snapshotDigest, data_release_manifest_digest: sourceHash, source_content_hashes: [sourceHash] },
+        automatic_preparation: automaticPreparation,
     });
 }
 export function factsOnlyReport(): Contracts['FundamentalFactsOnlyReportV1'] {

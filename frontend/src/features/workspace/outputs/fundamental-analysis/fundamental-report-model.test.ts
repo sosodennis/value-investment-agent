@@ -180,7 +180,7 @@ describe('Fundamental report projection', () => {
         expect(wrongUnit.base.perShare).toBeNull();
     });
     it('links enterprise value through discount nodes to each WACC and terminal assumption', () => {
-        const automatic = preparation();
+        const automatic = preparation({ capital_bridge_evidence: capitalBridge({ input_digest: rootDigest }) });
         const baseAssumption = automatic.assumptions_evidence[0];
         if (!baseAssumption) throw new Error('Expected assumption fixture.');
         const paths = [
@@ -251,7 +251,8 @@ describe('Fundamental report projection', () => {
 
     it('binds result actions to their own base or scenario calculation and keeps manual origin', () => {
         const source = uncertaintyReport({ scenario_results: [calculation({ input_digest: rootDigest, result_hash: rootHash })] });
-        const automatic = preparation();
+        const automatic = source.automatic_preparation;
+        if (!automatic) throw new Error('Expected automatic preparation.');
         const original = automatic.assumptions_evidence[0];
         if (!original) throw new Error('Expected assumption.');
         automatic.assumptions_evidence = [{ ...original, method: 'manual', manual_provenance: { author: 'user-1', automatic_preparation_digest: baseDigest, modified_at: original.as_of, reason: 'Retained origin.' } }];
@@ -263,8 +264,8 @@ describe('Fundamental report projection', () => {
         expect(report.facts.every((fact) => fact.evidence.category === 'fact')).toBe(true);
         expect(report.preparationSummary?.assumptions[0]?.evidence.category).toBe('assumption');
         expect(report.uncertainty.scenarios[0]?.nodes.every((node) => node.evidence.category === 'scenario')).toBe(true);
-        expect(report.uncertainty.scenarios[0]?.perShare).toBeNull();
-        expect(report.uncertainty.scenarios[0]?.nodes.find((node) => node.id === 'per_share_value')?.evidence.displayValue).toBe('Withheld until eligible capital evidence is bound to this calculation');
+        expect(report.uncertainty.scenarios[0]?.perShare?.raw).toBe('25.1234567890123456789');
+        expect(report.uncertainty.scenarios[0]?.nodes.find((node) => node.id === 'per_share_value')?.evidence.displayValue).toBe('USD 25.12 / share');
         expect(report.base.perShare?.evidence.id).not.toBe(report.uncertainty.scenarios[0]?.perShare?.evidence.id);
         expect(report.preparationSummary?.assumptions[0]?.originalPreparationDigest).toBe(baseDigest);
     });
@@ -291,6 +292,28 @@ describe('Fundamental report projection', () => {
         expect(report.facts[0]?.evidence.displayValue).toBe('USD 1.00M');
         expect(report.facts[0]?.scale).toBe(6);
         expect(report.facts[0]?.dimensions).toEqual([{ name: 'SegmentAxis', member: 'CloudMember' }]);
+    });
+    it('binds bridge display through the uncertainty envelope to its base and scenarios', () => {
+        const automatic = preparation({ capital_bridge_evidence: capitalBridge({ input_digest: rootDigest }) });
+        const serviceResult = uncertaintyReport({
+            base: calculation({ input_digest: baseDigest }),
+            scenario_results: [calculation({ input_digest: baseDigest, result_hash: 'b'.repeat(64) })],
+        });
+        serviceResult.automatic_preparation = automatic;
+
+        const report = project(serviceResult);
+        if (report.kind !== 'valuation' || report.uncertainty.kind !== 'provided') throw new Error('Expected valuation.');
+
+        expect(report.preparationSummary?.capitalBridge).toMatchObject({
+            inputDigest: rootDigest,
+            boundToCalculation: true,
+            displayEquity: true,
+            displayPerShare: true,
+        });
+        expect(report.reportBinding.inputDigest).toBe(rootDigest);
+        expect(report.base.binding.inputDigest).toBe(baseDigest);
+        expect(report.base.perShare?.raw).toBe('25.1234567890123456789');
+        expect(report.uncertainty.scenarios[0]?.perShare?.raw).toBe('25.1234567890123456789');
     });
     it.each(['0', '-0.25', '1e400'])('retains exact amount %s even when plotting is unavailable', (raw) => {
         const report = project(valuationReport({ service_result: calculation({ intrinsic_value: raw, per_share_value: null }) }));
@@ -327,14 +350,15 @@ describe('Fundamental report projection', () => {
         expect(report).not.toHaveProperty('base');
     });
     it('builds one inventory with distinct automatic/manual and base/scenario evidence scopes', () => {
-        const automatic = preparation();
+        const source = uncertaintyReport({ scenario_results: [calculation(), calculation()] });
+        const automatic = source.automatic_preparation;
+        if (!automatic) throw new Error('Expected automatic preparation.');
         const assumption = automatic.assumptions_evidence[0];
         if (!assumption) throw new Error('Expected assumption fixture.');
         automatic.assumptions_evidence.push({ ...assumption, method: 'manual', value: '0.09', manual_provenance: {
             author: 'user-1', automatic_preparation_digest: automatic.preparation_digest, modified_at: assumption.as_of, reason: 'Updated expectation.',
             forward_reference: { claim_id: 'claim-1', source_url: 'https://source.example/outlook', source_content_hash: rootHash, citation: 'The exact retained passage used for this revision.', license_reference: 'issuer-terms-v1' },
         } });
-        const source = uncertaintyReport({ scenario_results: [calculation(), calculation()] });
         source.automatic_preparation = automatic;
         const report = project(source);
         const inventory = buildFundamentalEvidenceInventory(report);

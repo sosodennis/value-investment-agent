@@ -355,10 +355,12 @@ function calculationModel(
     capitalBridge: CapitalBridgeModel | null,
     facts: FundamentalFactModel[],
     assumptions: PreparationSummary['assumptions'],
+    capitalBridgeBindingInputDigest?: string,
 ): CalculationModel {
     const timeline = result.assumptions.forecast?.timeline;
     const trace = result.trace;
-    const resultBoundToCapitalBridge = capitalBridge?.inputDigest === result.input_digest;
+    const resultBoundToCapitalBridge = capitalBridge !== null
+        && (capitalBridgeBindingInputDigest ?? result.input_digest) === capitalBridge.inputDigest;
     const allowEquity = showEquity && resultBoundToCapitalBridge;
     const allowPerShare = showPerShare && resultBoundToCapitalBridge;
     const factEvidenceIds = new Map(facts.map((fact) => [fact.id, fact.evidence.id]));
@@ -528,11 +530,12 @@ function capitalBridgeModel(
     identity: FundamentalReportIdentity,
     result: Calculation | null,
     expectedIdentity: { issuerId: string; securityId: string; modelId: string; modelVersion: string; snapshotId: string; snapshotDigest: string; releaseDigest: string | null } | null,
+    bridgeBindingInputDigest: string | null = result?.input_digest ?? null,
 ): CapitalBridgeModel | null {
     const bridge = preparation.capital_bridge_evidence;
     if (!bridge) return null;
     const boundToCalculation = result !== null && expectedIdentity !== null
-        && bridge.input_digest === result.input_digest
+        && bridge.input_digest === bridgeBindingInputDigest
         && bridge.issuer_id === expectedIdentity.issuerId
         && bridge.security_id === expectedIdentity.securityId
         && bridge.model_id === expectedIdentity.modelId
@@ -710,6 +713,7 @@ function preparationSummary(
     currency: string,
     result: Calculation | null = null,
     expectedIdentity: { issuerId: string; securityId: string; modelId: string; modelVersion: string; snapshotId: string; snapshotDigest: string; releaseDigest: string | null } | null = null,
+    bridgeBindingInputDigest?: string | null,
 ): PreparationSummary {
     const hasManualTerminalGrowth = preparation.assumptions_evidence.some((item) => item.path === 'assumptions.terminal_growth' && (item.method === 'manual' || item.manual_provenance != null));
     const assumptions = preparation.input?.assumptions;
@@ -719,7 +723,7 @@ function preparationSummary(
     return {
         digest: preparation.preparation_digest, status: preparation.status,
         capitalCompleteness: capitalCompleteness(preparation),
-        capitalBridge: capitalBridgeModel(preparation, identity, result, expectedIdentity),
+        capitalBridge: capitalBridgeModel(preparation, identity, result, expectedIdentity, bridgeBindingInputDigest),
         canApplyResearch: preparation.conditional_capital != null || preparation.conditional_operating != null,
         modelId: preparation.model_id, modelVersion: preparation.model_version,
         policyId: preparation.policy_id, policyVersion: preparation.policy_version,
@@ -811,6 +815,7 @@ export function projectFundamentalReport({ artifact, reference, threadId = null,
         case 'valuation': {
             const result = artifact.service_result;
             const baseResult = 'base' in result ? result.base : result;
+            const bridgeBindingInputDigest = 'base' in result ? result.input_digest : baseResult.input_digest;
             const currency = artifact.facts.identity.currency;
             const expectedBridgeIdentity = {
                 issuerId: artifact.facts.identity.issuer_id,
@@ -822,7 +827,7 @@ export function projectFundamentalReport({ artifact, reference, threadId = null,
                 releaseDigest: artifact.facts.data_release_manifest_digest ?? null,
             };
             const projectedPreparation = artifact.automatic_preparation == null ? null : preparationSummary(
-                artifact.automatic_preparation, identity, currency, baseResult, expectedBridgeIdentity,
+                artifact.automatic_preparation, identity, currency, baseResult, expectedBridgeIdentity, bridgeBindingInputDigest,
             );
             const showEquity = projectedPreparation?.capitalBridge?.displayEquity ?? false;
             const showPerShare = projectedPreparation?.capitalBridge?.displayPerShare ?? false;
@@ -831,7 +836,7 @@ export function projectFundamentalReport({ artifact, reference, threadId = null,
                 modelVersion: artifact.valuation_trace.model_version, calculationVersion: artifact.calculation_version,
                 snapshotId: artifact.snapshot_id, snapshotDigest: artifact.snapshot_manifest_digest,
                 releaseDigest: artifact.facts.data_release_manifest_digest ?? null,
-                reportBinding: binding(result), base: calculationModel(baseResult, currency, identity, 'base', showEquity, showPerShare, projectedPreparation?.capitalBridge ?? null, facts, projectedPreparation?.assumptions ?? []),
+                reportBinding: binding(result), base: calculationModel(baseResult, currency, identity, 'base', showEquity, showPerShare, projectedPreparation?.capitalBridge ?? null, facts, projectedPreparation?.assumptions ?? [], bridgeBindingInputDigest),
                 preparationSummary: projectedPreparation,
                 uncertainty: 'base' in result ? {
                     kind: 'provided', mode: result.requested_samples > 0 ? 'sampled' : 'scenarios', binding: binding(result), quality: result.status,
@@ -861,7 +866,7 @@ export function projectFundamentalReport({ artifact, reference, threadId = null,
                     },
                     sensitivity: showPerShare ? Object.entries(result.sensitivity ?? {}).map(([path, values]) => ({ path, values: values.map(exactNumber) })) : [],
                     dominantDrivers: result.dominant_drivers,
-                    scenarios: result.scenario_results.map((scenario, index) => calculationModel(scenario, currency, identity, `scenario:${index + 1}`, showEquity, showPerShare, projectedPreparation?.capitalBridge ?? null, facts, projectedPreparation?.assumptions ?? [])),
+                    scenarios: result.scenario_results.map((scenario, index) => calculationModel(scenario, currency, identity, `scenario:${index + 1}`, showEquity, showPerShare, projectedPreparation?.capitalBridge ?? null, facts, projectedPreparation?.assumptions ?? [], bridgeBindingInputDigest)),
                     evidenceReferences: result.artifact_references,
                 } : { kind: 'not-requested' },
             };

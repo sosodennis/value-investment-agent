@@ -328,6 +328,45 @@ def test_public_calculate_refuses_service_scenario_when_bridge_readiness_is_refu
     assert calls == []
 
 
+def test_prepared_service_monte_carlo_cannot_bypass_refused_bridge_readiness(
+    monkeypatch,
+):
+    preparation = _service_owned_scenario_preparation()
+    assert preparation.capital_bridge_evidence.calculation_readiness == "refused"
+    calls = []
+    monkeypatch.setattr(
+        FundamentalApplication,
+        "_require_released_calculator_model",
+        lambda self, value: None,
+    )
+    monkeypatch.setattr(
+        FundamentalApplication, "_data_release_manifest", lambda self, digest: None
+    )
+    monkeypatch.setattr(
+        FundamentalApplication,
+        "prepare_valuation",
+        lambda self, *args, **kwargs: preparation,
+    )
+    monkeypatch.setattr(
+        FundamentalApplication,
+        "_resolve_policy",
+        lambda self, value: (value, SimpleNamespace(input_digest=value.input_digest)),
+    )
+    monkeypatch.setattr(
+        FundamentalApplication,
+        "_calculate_resolved",
+        lambda self, *args, **kwargs: calls.append("calculator"),
+    )
+
+    with pytest.raises(ServiceError) as error:
+        object.__new__(FundamentalApplication)._calculate_prepared_scenario(
+            preparation, correlation_id="refused-service-monte-carlo"
+        )
+
+    assert error.value.code == "PROVISIONAL_CALCULATION_NOT_PREPARED"
+    assert calls == []
+
+
 def test_calculate_refuses_provisional_input_without_a_release_identity(monkeypatch):
     preparation = _prepared()
     context = preparation.input.valuation_context.model_copy(

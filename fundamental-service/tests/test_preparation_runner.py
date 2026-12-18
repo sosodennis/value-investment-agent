@@ -78,6 +78,7 @@ from fundamental_service.equity_award_evidence import (
     EquityDilutionEvidenceV1,
     EquityDilutionEvidenceV2,
 )
+from fundamental_service.equity_coverage import AUTOMATIC_EMPTY_AWARD_COVERAGE_ROLE
 from equity_award_fixtures import (
     award_evidence,
     quote_source_bytes,
@@ -379,6 +380,44 @@ def _reader(fixture, receipt):
     return SourcePreparationEvidenceV1.model_validate_json(
         fixture.artifacts.read(receipt.artifact.artifact_id)
     )
+
+
+def test_release_required_bundle_accepts_automatic_award_coverage_role():
+    plan_digest = "a" * 64
+    snapshot_digest = "b" * 64
+    refs = tuple(
+        sorted(
+            (
+                ArtifactRefV1(
+                    artifact_id="automatic-empty-award-coverage",
+                    content_hash="c" * 64,
+                    media_type="application/json",
+                    role=AUTOMATIC_EMPTY_AWARD_COVERAGE_ROLE,
+                ),
+                ArtifactRefV1(
+                    artifact_id="equity-dilution",
+                    content_hash="d" * 64,
+                    media_type="application/json",
+                    role=EQUITY_DILUTION_ARTIFACT_ROLE_V2,
+                ),
+            ),
+            key=lambda item: item.artifact_id,
+        )
+    )
+
+    evidence = SourcePreparationEvidenceV1(
+        source_revision=REVISION,
+        plan_digest=plan_digest,
+        status="release_required",
+        snapshot_id="snapshot-1",
+        snapshot_manifest_digest=snapshot_digest,
+        prepared_release_refs=refs,
+    )
+
+    assert {reference.role for reference in evidence.prepared_release_refs} == {
+        AUTOMATIC_EMPTY_AWARD_COVERAGE_ROLE,
+        EQUITY_DILUTION_ARTIFACT_ROLE_V2,
+    }
 
 
 def _runner(
@@ -2024,10 +2063,13 @@ def test_multi_original_plan_acquires_composes_then_reuses_trusted_history(
     assert _reader(fixture, approved).status == "prepared"
     assert _reader(fixture, approved).source_outcomes == first.source_outcomes
     assert tuple(calls) == calls_before
-    calculated = _run(_runner(fixture), plan, prepare_only=False)
-    assert _reader(fixture, calculated).calculation.base.per_share_value > 0
-    assert _reader(fixture, calculated).source_outcomes == first.source_outcomes
-    assert _run(_runner(fixture), plan, prepare_only=False).wrote is False
+    prepared = _reader(fixture, approved).preparation
+    assert prepared is not None
+    assert "HISTORY_WINDOW_PARTIALLY_UNAVAILABLE" in prepared.issue_codes
+    for _ in range(2):
+        with pytest.raises(ServiceError) as refused:
+            _run(_runner(fixture), plan, prepare_only=False)
+        assert refused.value.code == "PROVISIONAL_CALCULATION_NOT_PREPARED"
     assert tuple(calls) == calls_before
     altered = _changed(originals[0], policy_version="tampered")
     (fixture.snapshots.root / f"{originals[0].snapshot_id}.json").write_bytes(

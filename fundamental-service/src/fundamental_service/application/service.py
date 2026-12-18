@@ -3091,7 +3091,6 @@ class FundamentalApplication:
             correlation_id=correlation_id,
             deadline_at=deadline_at,
             revision_actor=revision_actor,
-            allow_service_owned_scenario=True,
         )
 
     def _calculate_valuation(
@@ -3101,7 +3100,6 @@ class FundamentalApplication:
         correlation_id: str,
         deadline_at: datetime | None = None,
         revision_actor: RevisionActor | None = None,
-        allow_service_owned_scenario: bool = False,
     ) -> CalculationArtifactV1 | UncertaintyReportV1:
         guard_execution_deadline(deadline_at)
         self._require_released_calculator_model(value)
@@ -3163,10 +3161,7 @@ class FundamentalApplication:
             )
             exact_preparation = _is_exact_service_preparation(value, preparation)
             provisional_bridge = _is_exact_provisional_preparation(value, preparation)
-            runner_scenario = (
-                allow_service_owned_scenario and is_service_owned_monte_carlo(value)
-            )
-            if not exact_preparation or not (provisional_bridge or runner_scenario):
+            if not exact_preparation or not provisional_bridge:
                 raise ServiceError(
                     "PROVISIONAL_CALCULATION_NOT_PREPARED",
                     "provisional arithmetic requires an exact Service preparation and supported bridge readiness",

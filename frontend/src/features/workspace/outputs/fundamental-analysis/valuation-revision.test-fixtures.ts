@@ -26,8 +26,10 @@ export function revisedReport(value = '0.025') {
     const bridge = automatic.capital_bridge_evidence;
     const sourceRefs = bridge ? [`equity-bridge.v1:${bridge.evidence_digest}`] : [];
     result.automatic_preparation = {
-        ...automatic, preparation_digest: rootDigest,
-        input: { input_digest: bridge?.input_digest ?? null, assumptions: { terminal_growth: value, capital_bridge: { diluted_shares: '99500000' }, trace: { source_refs: sourceRefs } }, provenance: { conditional_revision_ref: 'retained-source' } },
+        ...automatic,
+        preparation_digest: rootDigest,
+        capital_bridge_evidence: bridge ? { ...bridge, input_digest: rootDigest } : null,
+        input: { input_digest: rootDigest, assumptions: { terminal_growth: value, capital_bridge: { diluted_shares: '99500000' }, trace: { source_refs: sourceRefs } }, provenance: { conditional_revision_ref: 'retained-source' } },
         assumptions_evidence: [original, { ...original, value, method: 'manual', manual_provenance: { author: 'user-1', automatic_preparation_digest: automatic.preparation_digest, modified_at: '2026-11-24T01:00:00Z', reason: 'Updated outlook.' } }],
     };
     return result;
