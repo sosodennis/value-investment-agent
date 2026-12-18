@@ -10,6 +10,7 @@ from fundamental_service.contracts import (
 )
 from fundamental_service.automatic_source_mapping import AutomaticSecIngestionRequestV1
 from fundamental_service.facts import FilesystemCanonicalFactRepository
+from fundamental_service.operations import ServiceError
 from fundamental_service.source_plan_contracts import (
     AutomaticSourcePreparationPlanV1,
     SourcePreparationPlanV2,
@@ -104,7 +105,7 @@ def _plan(
     )
 
 
-def test_explicit_composite_plan_uses_formal_flow_and_reuses_calculation(tmp_path):
+def test_explicit_composite_plan_refuses_unsupported_provisional_calculation(tmp_path):
     fixture = _valuation_fixture(tmp_path, sec_profile=True)
     plan = _plan(fixture)
     candidate, canary = _reviewed_candidate(fixture)
@@ -125,14 +126,15 @@ def test_explicit_composite_plan_uses_formal_flow_and_reuses_calculation(tmp_pat
         in plan.requirements_profile.supporting_fact_fields
     )
     assert "current_assets" in plan.resolution_request().required_fields
-    calculated = _run(runner, plan, prepare_only=False)
-    evidence = _reader(fixture, calculated)
-    assert evidence.status == "calculated"
-    assert evidence.calculation.base.per_share_value > 0
-    assert evidence.calculation.base.quality_status.value == "provisional"
+    bridge = prepared.preparation.capital_bridge_evidence
+    assert bridge.calculation_readiness == "refused"
+    assert "UNSUPPORTED_PROFILE" in bridge.calculation_limitations
     before = inventory(fixture.artifacts.root)
-    repeated = _run(_runner(fixture), plan, prepare_only=False, correlation="second")
-    assert repeated.artifact == calculated.artifact and repeated.wrote is False
+    with pytest.raises(
+        ServiceError, match="exact Service preparation and supported bridge readiness"
+    ) as error:
+        _run(runner, plan, prepare_only=False)
+    assert error.value.code == "PROVISIONAL_CALCULATION_NOT_PREPARED"
     assert inventory(fixture.artifacts.root) == before
 
 

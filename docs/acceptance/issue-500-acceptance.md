@@ -2,12 +2,24 @@
 
 ## Current status pointer, 2026-12-19
 
-PR #671 remains OPEN and Draft / `Refs #500`. Current pushed head before this
-continuation is `84d2cd36bdcc6c943932e9e93809bebce5eb5d3d`; its exact-head CI
+PR #671 remains OPEN and Draft / `Refs #500`. At the start of this continuation,
+the pushed head was `784f010cacab9dfecca26a4ca90696c2f7efe734`; its exact-head CI
 passed all 14 applicable checks, including `fundamental-service-contract-gate`
 and `fundamental-service-release-gate`. The conditional `fundamental-release-gate`
-was skipped. This head has no valuation-positive artifact, so CI does not satisfy
-product acceptance.
+was skipped. The local continuation adds V20 retained annual execution
+qualification for the two changed closure sources, `equity_coverage.py` and
+`preparation_runner.py`. The candidate and official replays match; bundle
+verification passed for 500 decisions, 4 publications and 20 classifications.
+The affected Service owner suite passed 298 tests with 5 skipped. The independent
+review's composite-workflow finding was checked against actual readiness evidence:
+those cases carry `UNSUPPORTED_PROFILE` and must refuse calculation. Regression
+tests now verify the refusal and no artifact writes. These checks do not produce
+a valuation-positive artifact or satisfy product acceptance.
+
+The current product result is still the V28 formal Service source-preparation
+artifact below, which is blocked. After this continuation is committed, pushed,
+independently reviewed and checked on its exact head, update this status pointer
+with that commit and CI result. Keep #500 open and PR #671 Draft / `Refs #500`.
 
 V28 resumed the current-policy source plan against the same five retained MSFT
 annual originals, model `fcff_dcf-v2`, source revision
