@@ -572,6 +572,48 @@ def test_validation_identity_reexecutes_retained_original_for_changed_parser_bui
     assert value.state.provider_calls == provider_calls
 
 
+@pytest.mark.parametrize("append_whitespace", [False, True])
+def test_read_legacy_validation_accepts_only_its_canonical_pre_build_bytes(
+    tmp_path, monkeypatch, append_whitespace
+):
+    value = case(tmp_path, monkeypatch)
+    build = ParserBuildIdentityV1(
+        implementation_digest="1" * 64,
+        runtime_digest="2" * 64,
+        output_schema_digest="3" * 64,
+    )
+    monkeypatch.setattr(ParserBuildChecks, "current", lambda self: build)
+    prepared, _ = execute(value)
+    current = value.service.read_validation(
+        prepared.filings[0].validation.artifact_id,
+        build_checks=ParserBuildChecks(),
+    )
+    legacy = current.model_copy(update={"execution_build": None})
+    legacy_payload = canonical_bytes(legacy.model_dump(exclude={"execution_build"}))
+    if append_whitespace:
+        legacy_payload += b" "
+    value.artifacts.put_bytes_with_receipt(
+        legacy.artifact_id,
+        legacy_payload,
+        legacy.dependencies,
+        media_type="application/json",
+    )
+
+    if append_whitespace:
+        with pytest.raises(SnapshotError) as captured:
+            value.service.read_validation(
+                legacy.artifact_id,
+                build_checks=ParserBuildChecks(),
+            )
+        assert captured.value.code == "ORIGINAL_PREPARATION_INVALID"
+    else:
+        retained = value.service.read_validation(
+            legacy.artifact_id,
+            build_checks=ParserBuildChecks(),
+        )
+        assert retained == legacy and retained.execution_build is None
+
+
 def test_regulatory_failure_is_retained_and_never_creates_snapshot(
     tmp_path, monkeypatch
 ):

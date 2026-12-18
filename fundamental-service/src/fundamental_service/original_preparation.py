@@ -583,9 +583,18 @@ class OriginalPreparation:
                 "ORIGINAL_PREPARATION_INVALID", "invalid retained validation"
             ) from error
         record = self._artifacts.get(artifact_id)
+        canonical_payload = canonical_bytes(evidence)
+        legacy_payload = canonical_bytes(
+            evidence.model_dump(exclude={"execution_build"})
+        )
+        legacy_build_identity_omitted = (
+            evidence.execution_build is None
+            and "execution_build" not in evidence.model_fields_set
+            and payload == legacy_payload
+        )
         if (
             reference.media_type != "application/json"
-            or payload != canonical_bytes(evidence)
+            or (payload != canonical_payload and not legacy_build_identity_omitted)
             or artifact_id != evidence.artifact_id
             or record.dependency_hashes != evidence.dependencies
         ):
