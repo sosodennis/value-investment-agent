@@ -177,6 +177,15 @@ class SecSourceCapturePort(SecRequestTransportPort, Protocol):
         captured_at: datetime | None = None,
     ) -> CapturedSource: ...
 
+    def capture_filing_index_html(
+        self,
+        *,
+        cik: str,
+        accession_number: str,
+        filed_at: datetime,
+        deadline_at: datetime | None = None,
+    ) -> CapturedSource: ...
+
     def capture_filing_submission(
         self,
         *,
@@ -292,6 +301,12 @@ def sec_source_register() -> SourceRegister:
             ),
             LegalSource(
                 "sec-filing-index", SourceRole.REFERENCE, SEC_TERMS, "indefinite"
+            ),
+            LegalSource(
+                "sec-filing-index-html",
+                SourceRole.REFERENCE,
+                SEC_TERMS,
+                "indefinite",
             ),
             LegalSource("sec-filing", SourceRole.FILING, SEC_TERMS, "indefinite"),
             LegalSource(
@@ -969,4 +984,46 @@ class SecEdgarSourceAdapter:
             form="SEC-FILING-INDEX",
             filed_at=filed_at,
             filing_version=accession_number,
+        )
+
+    def capture_filing_index_html(
+        self,
+        *,
+        cik: str,
+        accession_number: str,
+        filed_at: datetime,
+        deadline_at: datetime | None = None,
+    ) -> CapturedSource:
+        """Capture SEC's accession HTML document table for source cross-checks."""
+
+        normalized = cik.strip().lstrip("0") or "0"
+        accession_path = accession_number.replace("-", "")
+        if not normalized.isdigit() or len(normalized) > 10:
+            raise ValueError("CIK must be numeric and at most ten digits")
+        if not re.fullmatch(r"\d{10}-\d{2}-\d{6}", accession_number):
+            raise ValueError("accession number must be in SEC accession format")
+        if not accession_path.isdigit() or len(accession_path) != 18:
+            raise ValueError("accession number must be in SEC accession format")
+        uri = (
+            f"https://www.sec.gov/Archives/edgar/data/{int(normalized)}/"
+            f"{accession_path}/{accession_number}-index.html"
+        )
+        response = self._request(uri, deadline_at=deadline_at)
+        return CapturedSource(
+            source_id="sec-filing-index-html",
+            uri=uri,
+            role=SourceRole.REFERENCE,
+            content=response.content,
+            media_type=response.media_type or "text/html",
+            http_status=response.http_status,
+            available_at=filed_at,
+            captured_at=response.available_at,
+            publication_at=filed_at,
+            filed_at=filed_at,
+            accession_number=accession_number,
+            form="SEC-FILING-INDEX-HTML",
+            filing_version=accession_number,
+            response_headers=response.response_headers,
+            declared_size=response.declared_size,
+            received_size=len(response.content),
         )

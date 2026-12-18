@@ -45,11 +45,30 @@
       "raw_size": 400,
       "stored_path": "primary-404-headers.txt.gz",
       "uri": "https://www.sec.gov/Archives/edgar/data/789019/000103221000002405/0001.txt"
+    },
+    {
+      "captured_at": "2026-12-18T08:14:08.002447Z",
+      "compressed_sha256": "f34157e2afefed3e150693842310f86590d9d3758c652bc2d05c64b47fb67266",
+      "compressed_size": 2570,
+      "http_status": 200,
+      "media_type": "text/html",
+      "raw_sha256": "0c1b3b7e5d0c7f7c77971608ad9e7695ae6bce565afd822ebeb6ded9c3b620c1",
+      "raw_size": 7444,
+      "response_headers": {
+        "cache-control": "no-cache",
+        "content-length": "7444",
+        "content-type": "text/html",
+        "date": "Fri, 18 Dec 2026 08:14:08 GMT",
+        "last-modified": "Thu, 28 Dec 2000 05:00:00 GMT",
+        "x-akamai-transformed": "0 - 0 -"
+      },
+      "stored_path": "index.html.gz",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000103221000002405/0001032210-00-002405-index.html"
     }
   ],
   "primary_description": "POST-EFFECTIVE AMENDMENT NO. 2",
   "primary_document": "0001.txt",
   "protocol": "issue500-v24-msft-primary-document-404-source-freeze-v1",
-  "scope": "One registered-plan source case selected by the frozen MSFT v22 screen. The direct primary-document URI returned HTTP 404; the complete SEC submission, accession ZIP, and index were separately captured at HTTP 200.",
+  "scope": "One registered-plan source case selected by the frozen MSFT v22 screen. The accession HTML and JSON indexes, complete SEC submission, and accession ZIP were separately captured; the direct primary-document URI returned HTTP 404.",
   "source_cutoff": "2026-12-17T00:00:00Z"
 }

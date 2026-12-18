@@ -20,6 +20,7 @@ from fundamental_service.sec_legacy_document import (
     locate_named_submission_documents,
     project_legacy_submission_documents,
     visible_legacy_document_text,
+    verify_submission_index_html,
 )
 from fundamental_service.sec_submissions import SecRecentFilingsV1, SecSubmissionsV1
 from fundamental_service.source_acquisition import (
@@ -90,6 +91,140 @@ def test_all_five_retained_msft_submissions_replay_every_document():
             for value in locators
         )
         assert plan_text[item["accession"]] in text.upper()
+
+
+def test_all_five_retained_msft_index_html_rows_bind_every_submission_document():
+    index_manifest = json.loads((_ROOT / "award-index-html-manifest.json").read_bytes())
+    indexed = {item["accession"]: item for item in index_manifest["items"]}
+    assert len(indexed) == 5
+    for item in _MANIFEST["items"]:
+        raw, locators = _case(item)
+        index_item = indexed[item["accession"]]
+        html_raw = gzip.decompress((_ROOT / index_item["stored_path"]).read_bytes())
+        rows = verify_submission_index_html(
+            html_raw,
+            cik="0000789019",
+            accession_number=item["accession"],
+            source_uri=index_item["uri"],
+            locators=locators,
+        )
+        assert tuple(row.sequence for row in rows) == tuple(
+            locator.sequence for locator in locators
+        )
+        assert tuple(row.document_type for row in rows) == tuple(
+            locator.document_type for locator in locators
+        )
+        assert tuple(row.description for row in rows) == tuple(
+            locator.description for locator in locators
+        )
+        assert all(
+            raw[locator.body_byte_start : locator.body_byte_end]
+            and hashlib.sha256(
+                raw[locator.body_byte_start : locator.body_byte_end]
+            ).hexdigest()
+            == locator.body_sha256
+            for locator in locators
+        )
+    second = next(
+        item
+        for item in _MANIFEST["items"]
+        if item["accession"] == "0000891020-96-001496"
+    )
+    _, second_locators = _case(second)
+    assert second_locators[0].document_type == "S-8 POS"
+    assert second["form"] == "S-8"
+    assert second["form"] != second_locators[0].document_type
+
+
+@pytest.mark.parametrize(
+    ("mutate", "source_accession"),
+    [
+        (
+            lambda raw: raw.replace(
+                b"EDGAR Filing Documents for 0000891020-96-001495",
+                b"EDGAR Filing Documents for 0000891020-96-001496",
+                1,
+            ),
+            "0000891020-96-001495",
+        ),
+        (
+            lambda raw: raw.replace(
+                b'<td scope="row">2</td>',
+                b'<td scope="row">1</td>',
+                1,
+            ),
+            "0000891020-96-001495",
+        ),
+        (
+            lambda raw: raw.replace(
+                b"1997 EMPLOYEE STOCK PURCHASE PLAN",
+                b"WRONG PLAN DESCRIPTION",
+                1,
+            ),
+            "0000891020-96-001495",
+        ),
+        (
+            lambda raw: raw.replace(b"EX-4</td>", b"EX-99.1</td>", 1),
+            "0000891020-96-001495",
+        ),
+        (
+            lambda raw: raw.replace(b'<td scope="row">2</td>', b"", 1),
+            "0000891020-96-001495",
+        ),
+    ],
+    ids=(
+        "wrong-accession",
+        "duplicate-sequence",
+        "wrong-description",
+        "wrong-type",
+        "missing-row",
+    ),
+)
+def test_sec_filing_index_html_refuses_mismatched_document_rows(
+    mutate, source_accession
+):
+    item = next(
+        item for item in _MANIFEST["items"] if item["accession"] == source_accession
+    )
+    manifest = json.loads((_ROOT / "award-index-html-manifest.json").read_bytes())
+    index_item = next(
+        value for value in manifest["items"] if value["accession"] == source_accession
+    )
+    _, locators = _case(item)
+    changed_html = mutate(
+        gzip.decompress((_ROOT / index_item["stored_path"]).read_bytes())
+    )
+    with pytest.raises(SecLegacyDocumentError):
+        verify_submission_index_html(
+            changed_html,
+            cik="0000789019",
+            accession_number=source_accession,
+            source_uri=index_item["uri"],
+            locators=locators,
+        )
+
+
+def test_sec_filing_index_html_refuses_accession_uri_substitution():
+    item = _MANIFEST["items"][0]
+    index_item = next(
+        value
+        for value in json.loads(
+            (_ROOT / "award-index-html-manifest.json").read_bytes()
+        )["items"]
+        if value["accession"] == item["accession"]
+    )
+    raw = gzip.decompress((_ROOT / index_item["stored_path"]).read_bytes())
+    _, locators = _case(item)
+    with pytest.raises(SecLegacyDocumentError, match="URI"):
+        verify_submission_index_html(
+            raw,
+            cik="0000789019",
+            accession_number=item["accession"],
+            source_uri=index_item["uri"].replace(
+                item["accession"], "0000891020-96-001496"
+            ),
+            locators=locators,
+        )
 
 
 def test_legacy_disclosure_rebinds_joined_offset_to_exact_sequence_body():

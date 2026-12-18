@@ -11,6 +11,7 @@ import zipfile
 from fundamental_service.sec_legacy_document import (
     extract_legacy_document_body,
     locate_named_submission_documents,
+    verify_submission_index_html,
     visible_legacy_document_text,
 )
 
@@ -66,6 +67,19 @@ body = extract_legacy_document_body(submission, locator)
 assert hashlib.sha256(body).hexdigest() == locator.body_sha256
 visible = visible_legacy_document_text(body)
 assert "POST EFFECTIVE AMENDMENT NO. 2" in visible
+index_item = next(
+    item for item in freeze["items"] if item["stored_path"] == "index.html.gz"
+)
+index_html = gzip.decompress((root / index_item["stored_path"]).read_bytes())
+index_rows = verify_submission_index_html(
+    index_html,
+    cik=freeze["issuer_cik"],
+    accession_number=freeze["accession_number"],
+    source_uri=index_item["uri"],
+    locators=locators,
+)
+assert len(index_rows) == len(locators)
+assert index_rows[0].document_filename == "0001.txt"
 
 archive = gzip.decompress((root / "accession.zip.gz").read_bytes())
 with zipfile.ZipFile(io.BytesIO(archive)) as bundle:

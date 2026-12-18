@@ -129,6 +129,7 @@ from .sec_legacy_document import (
     SecLegacyDocumentError,
     locate_legacy_submission_documents,
     locate_named_submission_documents,
+    verify_submission_index_html,
 )
 from .sec_source import (
     SEC_TERMS,
@@ -2962,6 +2963,28 @@ class SecAcquisitionUseCase:
                         legacy_document_locators=locators,
                     )
                 )
+                index_html = adapter.capture_filing_index_html(
+                    cik=request.cik,
+                    accession_number=filing.accession_number,
+                    filed_at=filing.accepted_at,
+                    deadline_at=deadline_at,
+                )
+                try:
+                    verify_submission_index_html(
+                        index_html.content,
+                        cik=request.cik,
+                        accession_number=filing.accession_number,
+                        source_uri=index_html.uri,
+                        locators=locators,
+                    )
+                except SecLegacyDocumentError as error:
+                    raise ServiceError(
+                        "SEC_LEGACY_INDEX_IDENTITY_UNRESOLVED",
+                        "SEC accession index document identities differ from the complete submission",
+                        status_code=422,
+                        retryable=False,
+                    ) from error
+                sources.append(index_html)
                 continue
             if names.count(filing.primary_document) != 1:
                 raise ServiceError(
@@ -2985,6 +3008,75 @@ class SecAcquisitionUseCase:
                     amendment_scope="unknown" if filing.is_amendment else None,
                 )
             )
+            if (
+                request.supplemental_filing_policy == "sec-equity-award-coverage.v3"
+                and filing.form in {"S-8", "S-8/A", "S-8 POS"}
+            ):
+                index_html = adapter.capture_filing_index_html(
+                    cik=request.cik,
+                    accession_number=filing.accession_number,
+                    filed_at=filing.accepted_at,
+                    deadline_at=deadline_at,
+                )
+                submission = adapter.capture_filing_submission(
+                    cik=request.cik,
+                    accession_number=filing.accession_number,
+                    filed_at=filing.accepted_at,
+                    accepted_at=filing.accepted_at,
+                    filing_date=filing.filing_date,
+                    form=filing.form,
+                    is_amendment=filing.is_amendment,
+                    amendment_scope="unknown" if filing.is_amendment else None,
+                    deadline_at=deadline_at,
+                )
+                try:
+                    named_locators = locate_named_submission_documents(
+                        submission.content,
+                        cik=request.cik,
+                        accession_number=filing.accession_number,
+                        filing_form=filing.form,
+                        filing_date=filing.filing_date,
+                        source_uri=submission.uri,
+                        primary_document=filing.primary_document,
+                    )
+                    verify_submission_index_html(
+                        index_html.content,
+                        cik=request.cik,
+                        accession_number=filing.accession_number,
+                        source_uri=index_html.uri,
+                        locators=named_locators,
+                    )
+                except SecLegacyDocumentError as error:
+                    raise ServiceError(
+                        "SEC_NAMED_INDEX_IDENTITY_UNRESOLVED",
+                        "SEC accession index document identities differ from the complete submission",
+                        status_code=422,
+                        retryable=False,
+                    ) from error
+                sources.extend(
+                    (
+                        index_html,
+                        replace(
+                            submission,
+                            source_id="sec-equity-award-coverage-v3",
+                            legacy_document_locators=named_locators,
+                        ),
+                    )
+                )
+                adapter.capture_filing(
+                    cik=request.cik,
+                    accession_number=filing.accession_number,
+                    primary_document=filing.primary_document,
+                    filed_at=filing.accepted_at,
+                    accepted_at=filing.accepted_at,
+                    filing_date=filing.filing_date,
+                    form=filing.form,
+                    is_amendment=filing.is_amendment,
+                    amendment_scope="unknown" if filing.is_amendment else None,
+                    deadline_at=deadline_at,
+                    allow_not_found=True,
+                )
+                continue
             source = adapter.capture_filing(
                 cik=request.cik,
                 accession_number=filing.accession_number,

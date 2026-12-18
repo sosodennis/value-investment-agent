@@ -26,12 +26,17 @@ from fundamental_service.snapshots import FilesystemContentStore
 
 class FakeResponse:
     def __init__(
-        self, payload: bytes, *, status: int = 200, location: str | None = None
+        self,
+        payload: bytes,
+        *,
+        status: int = 200,
+        location: str | None = None,
+        media_type: str = "application/json",
     ):
         self._payload = payload
         self.status = status
         self.headers = Message()
-        self.headers["Content-Type"] = "application/json"
+        self.headers["Content-Type"] = media_type
         if location is not None:
             self.headers["Location"] = location
 
@@ -544,6 +549,38 @@ def test_filing_resource_capture_preserves_dts_role_and_metadata():
     assert source.uri.endswith("/aapl-20240928.xsd")
     assert source.filed_at == filed_at
     assert source.taxonomy_manifest_id == "manifest-v1"
+
+
+def test_filing_index_html_capture_is_accession_bound_reference_evidence():
+    calls = []
+    accepted = datetime(2000, 12, 28, 5, tzinfo=timezone.utc)
+
+    def opener(request, timeout):
+        calls.append(request.full_url)
+        return FakeResponse(b"<html>index</html>", media_type="text/html")
+
+    adapter = SecEdgarSourceAdapter(
+        SecRequestPolicy(
+            user_agent="value-agent test@example.com", min_interval_seconds=0
+        ),
+        opener=opener,
+    )
+
+    source = adapter.capture_filing_index_html(
+        cik="0000789019",
+        accession_number="0001032210-00-002405",
+        filed_at=accepted,
+    )
+
+    assert calls == [
+        "https://www.sec.gov/Archives/edgar/data/789019/"
+        "000103221000002405/0001032210-00-002405-index.html"
+    ]
+    assert source.source_id == "sec-filing-index-html"
+    assert source.role is SourceRole.REFERENCE
+    assert source.media_type == "text/html"
+    assert source.accession_number == "0001032210-00-002405"
+    assert source.available_at == source.publication_at == accepted
 
 
 def test_filing_submission_capture_is_accession_bound_and_preserves_original_bytes():

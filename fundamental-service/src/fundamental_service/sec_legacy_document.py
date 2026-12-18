@@ -7,6 +7,7 @@ import html
 import re
 from dataclasses import dataclass
 from datetime import date, datetime
+from html.parser import HTMLParser
 
 from .contracts import (
     SecLegacyDocumentLocatorV1,
@@ -39,6 +40,225 @@ class LegacyVisibleDocumentV1:
     text: str
     joined_start: int
     joined_end: int
+
+
+@dataclass(frozen=True)
+class SecFilingIndexDocumentV1:
+    sequence: int
+    description: str
+    document_text: str
+    document_filename: str | None
+    document_type: str
+
+
+@dataclass(frozen=True)
+class _IndexRowV1:
+    cells: tuple[str, ...]
+    hrefs: tuple[str, ...]
+
+
+class _SecIndexHtmlParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.title = ""
+        self._in_title = False
+        self._table_depth = 0
+        self._target_depth: int | None = None
+        self._target_table_count = 0
+        self._rows: list[_IndexRowV1] = []
+        self._row_cells: list[str] | None = None
+        self._row_hrefs: list[str] = []
+        self._cell_text: list[str] | None = None
+        self._cell_hrefs: list[str] = []
+
+    @property
+    def rows(self) -> tuple[_IndexRowV1, ...]:
+        if self._target_table_count != 1 or self._target_depth is not None:
+            raise SecLegacyDocumentError(
+                "SEC index HTML document table is missing, repeated or incomplete"
+            )
+        return tuple(self._rows)
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = dict(attrs)
+        if tag == "title":
+            self._in_title = True
+        if tag == "table":
+            self._table_depth += 1
+            if self._target_depth is None and (
+                "tableFile" in (attributes.get("class") or "").split()
+            ):
+                self._target_table_count += 1
+                self._target_depth = self._table_depth
+        if self._target_depth is None:
+            return
+        if tag == "tr" and self._table_depth == self._target_depth:
+            if self._row_cells is not None:
+                raise SecLegacyDocumentError("SEC index HTML rows are nested")
+            self._row_cells = []
+            self._row_hrefs = []
+        elif tag in {"th", "td"} and self._row_cells is not None:
+            if self._cell_text is not None:
+                raise SecLegacyDocumentError("SEC index HTML cells are nested")
+            self._cell_text = []
+            self._cell_hrefs = []
+        elif tag == "a" and self._cell_text is not None:
+            href = attributes.get("href")
+            if href is not None:
+                self._cell_hrefs.append(href)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "title":
+            self._in_title = False
+        if self._target_depth is not None and tag in {"th", "td"}:
+            if self._cell_text is None or self._row_cells is None:
+                raise SecLegacyDocumentError("SEC index HTML cell boundary is invalid")
+            self._row_cells.append(" ".join("".join(self._cell_text).split()))
+            self._row_hrefs.extend(self._cell_hrefs)
+            self._cell_text = None
+            self._cell_hrefs = []
+        elif self._target_depth is not None and tag == "tr":
+            if self._row_cells is None or self._cell_text is not None:
+                raise SecLegacyDocumentError("SEC index HTML row boundary is invalid")
+            if self._row_cells:
+                self._rows.append(
+                    _IndexRowV1(tuple(self._row_cells), tuple(self._row_hrefs))
+                )
+            self._row_cells = None
+            self._row_hrefs = []
+        if tag == "table":
+            if self._table_depth < 1:
+                raise SecLegacyDocumentError("SEC index HTML table boundary is invalid")
+            if self._target_depth == self._table_depth:
+                self._target_depth = None
+            self._table_depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if self._in_title:
+            self.title += data
+        if self._cell_text is not None:
+            self._cell_text.append(data)
+
+
+def verify_submission_index_html(
+    raw: bytes,
+    *,
+    cik: str,
+    accession_number: str,
+    source_uri: str,
+    locators: tuple[SecSubmissionDocumentLocator, ...],
+) -> tuple[SecFilingIndexDocumentV1, ...]:
+    """Bind SEC index document rows to exact submission sequence identities."""
+
+    if not 1 <= len(raw) <= 16 * 1024 * 1024:
+        raise SecLegacyDocumentError("SEC filing index HTML exceeds its byte budget")
+    expected_uri = (
+        "https://www.sec.gov/Archives/edgar/data/"
+        f"{int(cik)}/{accession_number.replace('-', '')}/"
+        f"{accession_number}-index.html"
+    )
+    if source_uri != expected_uri:
+        raise SecLegacyDocumentError("SEC filing index HTML URI is not accession-bound")
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError as error:
+        raise SecLegacyDocumentError(
+            "SEC filing index HTML encoding is unsupported"
+        ) from error
+    parser = _SecIndexHtmlParser()
+    try:
+        parser.feed(text)
+        parser.close()
+    except (AssertionError, ValueError) as error:
+        raise SecLegacyDocumentError("SEC filing index HTML is malformed") from error
+    if " ".join(parser.title.split()) != (
+        f"EDGAR Filing Documents for {accession_number}"
+    ):
+        raise SecLegacyDocumentError("SEC filing index HTML title accession differs")
+    rows = parser.rows
+    if not rows:
+        raise SecLegacyDocumentError("SEC filing index HTML document table is empty")
+    headers = tuple(item.casefold() for item in rows[0].cells)
+    required = ("seq", "description", "document", "type")
+    if any(name not in headers for name in required) or len(set(headers)) != len(
+        headers
+    ):
+        raise SecLegacyDocumentError("SEC filing index HTML columns are unsupported")
+    positions = {name: headers.index(name) for name in required}
+    index_documents: list[SecFilingIndexDocumentV1] = []
+    for row in rows[1:]:
+        if len(row.cells) != len(headers):
+            raise SecLegacyDocumentError("SEC filing index HTML row shape is invalid")
+        sequence_text = row.cells[positions["seq"]]
+        if not sequence_text:
+            continue
+        if not re.fullmatch(r"[1-9][0-9]*", sequence_text):
+            raise SecLegacyDocumentError("SEC filing index HTML sequence is invalid")
+        document_text = row.cells[positions["document"]]
+        href_filenames: list[str] = []
+        for href in row.hrefs:
+            if not href.strip():
+                continue
+            if href.endswith("/"):
+                continue
+            href_path = href.rsplit("/", maxsplit=1)[-1]
+            if href_path and not re.fullmatch(r"[A-Za-z0-9_.-]{1,200}", href_path):
+                raise SecLegacyDocumentError(
+                    "SEC filing index HTML document link is invalid"
+                )
+            if href_path:
+                href_filenames.append(href_path)
+        expected_index_filename = (
+            f"{accession_number}-{document_text}" if document_text else None
+        )
+        if len(href_filenames) > 1 or (
+            href_filenames
+            and document_text
+            and href_filenames[0] not in {document_text, expected_index_filename}
+        ):
+            raise SecLegacyDocumentError(
+                "SEC filing index HTML document links conflict"
+            )
+        document_filename = document_text or None
+        if document_filename is None and href_filenames:
+            href_filename = href_filenames[0]
+            accession_prefix = f"{accession_number}-"
+            if href_filename.startswith(accession_prefix):
+                document_filename = href_filename[len(accession_prefix) :]
+            elif not href_filename.startswith(f"{accession_number}."):
+                document_filename = href_filename
+        index_documents.append(
+            SecFilingIndexDocumentV1(
+                sequence=int(sequence_text),
+                description=row.cells[positions["description"]],
+                document_text=document_text,
+                document_filename=document_filename,
+                document_type=row.cells[positions["type"]],
+            )
+        )
+    if tuple(item.sequence for item in index_documents) != tuple(
+        range(1, len(index_documents) + 1)
+    ) or len(index_documents) != len(locators):
+        raise SecLegacyDocumentError(
+            "SEC index document rows are missing, repeated or out of sequence"
+        )
+    for index_document, locator in zip(index_documents, locators, strict=True):
+        if (
+            index_document.sequence != locator.sequence
+            or index_document.document_type != locator.document_type
+            or index_document.description != locator.description
+            or (
+                index_document.document_filename is not None
+                and (
+                    not isinstance(locator, SecSubmissionDocumentLocatorV1)
+                    or locator.document_filename != index_document.document_filename
+                )
+            )
+        ):
+            raise SecLegacyDocumentError(
+                "SEC filing index document identity differs from complete submission"
+            )
+    return tuple(index_documents)
 
 
 def _one_header_value(header: bytes, name: bytes) -> str:
