@@ -107,3 +107,31 @@ resource bytes together. Candidate and installed-loader replays must still
 reproduce the 500 decisions, four saved publications, and 20 classifications.
 V10 grants no authority to a new filing, publication, mapping approval, or
 valuation release.
+
+V11 requalifies the same canonical v9 predecessor after the MSFT named-award
+coverage owner changed `contracts.py`, `equity_coverage.py` and
+`source_acquisition.py`. It preserves V10 and reproduces the same 500 decisions,
+four publications and 20 classifications. V11 grants no new filing, mapping,
+publication or valuation authority.
+
+V12 preserves V11 and requalifies the SEC filename-free legacy-submission
+locator owner across the 72-file annual execution closure. Candidate and
+installed-loader replay retain the same 500 / 4 / 20 results. The formal CVR
+probe remains blocked at its frozen market-source input; it is not positive
+valuation evidence. See the [V12 evidence bundle](../../docs/acceptance/issue-500-evidence/retained-execution-v12/README.md).
+
+V13 preserves V12 and adds the retained HTTP 404 source-capture behavior for a
+named SEC primary with an accession-bound full submission. It is an interim
+candidate closure that reproduced the same replay set; the subsequent index
+HTML cross-check was not yet included, so V13 is a predecessor rather than the
+current loaded policy. Its candidate/installed outputs remain in the V14
+predecessor evidence.
+
+V14 preserves V13 and requalifies the SEC source/capture/selector owners after
+capturing each accession HTML index and requiring its ordered
+sequence/type/description rows to match the exact retained submission body
+locators. Candidate and installed-loader replay again reproduce 500 decisions,
+four publications and twenty classifications. The [V14 evidence bundle](../../docs/acceptance/issue-500-evidence/retained-execution-v14/README.md)
+records exact source maps and commands. It grants no new filing, publication,
+mapping approval, award coverage or valuation authority; the separate #500
+Service and product acceptance remains required.

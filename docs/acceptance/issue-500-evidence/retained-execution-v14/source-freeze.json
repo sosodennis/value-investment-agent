@@ -1,0 +1,26 @@
+{
+  "branch_base_revision": "31ea98590c0b4675e60f1499bc30a51491ec2ebd",
+  "candidate_revision": "d49ef0b8870c23c7a0cba61db97556cdef85136b",
+  "changed_executing_sources": {
+    "sec_legacy_document.py": {
+      "current_sha256": "38516856b705e9fa1ba2b5bdd859e9fe830716f70a483be7d351e094b2cfd64b",
+      "previous_sha256": "bf931515c4233524fb5c7cfe02ea5509faceaf78b7f40de29b28f9e024933875"
+    },
+    "sec_source.py": {
+      "current_sha256": "fd448ad6918196fbc8a3d7266907aee3689f768d761d306e492c0ba5a14b46f2",
+      "previous_sha256": "02236668bc7e661b19755bab4e9a040a6437fa75c6a8db7d859dba8c0ad3181d"
+    },
+    "source_acquisition.py": {
+      "current_sha256": "fd5b0c1752fe30feffa4c6a6600c6abdcb59972d0df6f612cfc44f9a183a2db6",
+      "previous_sha256": "1cea544fd20722250d109db0111d2e2fd9d1ca9616d01aa1a9699ce486459a4a"
+    }
+  },
+  "executing_closure_digest": "b5a4a3d1865966d6694f013dc4ea070ac2b9d8f91fb6ad82d60935fd44a68501",
+  "executing_source_count": 73,
+  "issue": 500,
+  "predecessor_qualification_id": "issue500-original31b-execution-v13",
+  "predecessor_resource": "retained-annual-mapping-31b-execution-500-v13.json",
+  "predecessor_resource_sha256": "58ba1409e68e0e5ebb36c5b79c21c887c0ec2efd7dfbbed5532effe78bcc3207",
+  "protocol": "issue500-retained-annual-source-freeze-v14",
+  "scope": "Requalify V13 closure for accession HTML index capture and exact document row binding to retained SEC submission locators. No new filing, publication or valuation authority."
+}

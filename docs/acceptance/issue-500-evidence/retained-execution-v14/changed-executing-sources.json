@@ -1,0 +1,14 @@
+{
+  "sec_legacy_document.py": {
+    "current_sha256": "38516856b705e9fa1ba2b5bdd859e9fe830716f70a483be7d351e094b2cfd64b",
+    "previous_sha256": "bf931515c4233524fb5c7cfe02ea5509faceaf78b7f40de29b28f9e024933875"
+  },
+  "sec_source.py": {
+    "current_sha256": "fd448ad6918196fbc8a3d7266907aee3689f768d761d306e492c0ba5a14b46f2",
+    "previous_sha256": "02236668bc7e661b19755bab4e9a040a6437fa75c6a8db7d859dba8c0ad3181d"
+  },
+  "source_acquisition.py": {
+    "current_sha256": "fd5b0c1752fe30feffa4c6a6600c6abdcb59972d0df6f612cfc44f9a183a2db6",
+    "previous_sha256": "1cea544fd20722250d109db0111d2e2fd9d1ca9616d01aa1a9699ce486459a4a"
+  }
+}
