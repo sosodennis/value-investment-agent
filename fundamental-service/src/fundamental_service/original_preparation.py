@@ -1105,6 +1105,15 @@ class _PreparationReadArtifacts:
             raise SnapshotError("ORIGINAL_PREPARATION_INVALID", "metadata changed")
         return record
 
+    def find_ids(self, prefix: str) -> tuple[str, ...]:
+        finder = getattr(self.store, "find_ids", None)
+        if finder is None:
+            return ()
+        artifact_ids = finder(prefix)
+        for artifact_id in artifact_ids:
+            self.get(artifact_id)
+        return artifact_ids
+
     def read(self, artifact_id: str) -> bytes:
         record = self.get(artifact_id)
         raw = self.store.read(artifact_id)

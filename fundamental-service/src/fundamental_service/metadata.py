@@ -2573,6 +2573,51 @@ class PostgresMetadataStore:
             for row in rows
         }
 
+    def retained_artifact_records_by_prefix(
+        self, prefix: str, *, limit: int
+    ) -> dict[str, _RetainedArtifactMetadata]:
+        """Load a bounded artifact identity family for immutable generation reuse."""
+        self._require_ready()
+        if not prefix or limit <= 0:
+            raise ValueError("artifact prefix and positive row bound are required")
+        rows = self._runner.run(
+            self._retained_artifact_records_by_prefix(prefix, limit=limit)
+        )
+        if len(rows) >= limit:
+            raise SnapshotError(
+                "RETAINED_METADATA_LIMIT",
+                "artifact identity family exceeds the bounded lookup limit",
+            )
+        return {
+            row["artifact_id"]: _RetainedArtifactMetadata(
+                canonical_bytes(
+                    {key: value for key, value in row.items() if key != "byte_length"}
+                ),
+                row["byte_length"],
+            )
+            for row in rows
+        }
+
+    async def _retained_artifact_records_by_prefix(
+        self, prefix: str, *, limit: int
+    ) -> list[dict[str, Any]]:
+        async with self._runner._engine.connect() as connection:
+            rows = await connection.execute(
+                text(
+                    "SELECT artifact.artifact_id, artifact.content_hash, "
+                    "artifact.media_type, artifact.dependency_hashes, "
+                    "artifact.status, artifact.retention, content.byte_length "
+                    "FROM fundamental.artifact_references AS artifact "
+                    "LEFT JOIN fundamental.content_objects AS content "
+                    "ON artifact.content_hash=content.content_hash "
+                    "AND artifact.media_type=content.media_type "
+                    "WHERE left(artifact.artifact_id, length(:prefix))=:prefix "
+                    "ORDER BY artifact.artifact_id LIMIT :row_limit"
+                ),
+                {"prefix": prefix, "row_limit": limit},
+            )
+            return [dict(row) for row in rows.mappings()]
+
     def _bounded_artifact_before(self, artifact_id: str) -> _BoundedArtifactObservation:
         self._require_ready()
         rows = self._runner.run(self._retained_artifact_records((artifact_id,)))
@@ -3358,6 +3403,13 @@ class PostgresArtifactStore:
             else self._metadata.get_artifact(artifact_id)
         )
 
+    def find_ids(self, prefix: str) -> tuple[str, ...]:
+        scoped = self._scoped_reads()
+        if scoped is not None:
+            return scoped.reader.find_ids(prefix)
+        records = self._metadata.retained_artifact_records_by_prefix(prefix, limit=513)
+        return tuple(sorted(records))
+
     def require_current_records(
         self,
         expected: tuple[tuple[str, ArtifactRecordV1 | None], ...],
@@ -3650,6 +3702,40 @@ class _RetainedPostgresArtifactReads:
 
     def get(self, artifact_id: str) -> ArtifactRecordV1:
         return self._entry(artifact_id).record()
+
+    def find_ids(self, prefix: str) -> tuple[str, ...]:
+        if self._closed:
+            raise RuntimeError("retained artifact read operation has ended")
+        if self._fallback:
+            records = self._artifacts._metadata.retained_artifact_records_by_prefix(
+                prefix, limit=self._max_entries + 1
+            )
+            if len(records) > self._max_entries:
+                raise SnapshotError(
+                    "RETAINED_METADATA_LIMIT",
+                    "artifact identity family exceeds the scoped lookup bound",
+                )
+            for artifact_id, entry in records.items():
+                self._witness(artifact_id, entry)
+            return tuple(sorted(records))
+        records = self._artifacts._metadata.retained_artifact_records_by_prefix(
+            prefix, limit=self._max_entries + 1
+        )
+        new_ids = set(records) - self._ids
+        if len(self._ids) + len(new_ids) > self._max_entries:
+            self._require_current()
+            self._discard_batch()
+            for artifact_id, entry in records.items():
+                self._witness(artifact_id, entry)
+            return tuple(sorted(records))
+        self._ids.update(new_ids)
+        self._records.update(records)
+        if self._over_budget():
+            self._require_current()
+            self._discard_batch()
+            for artifact_id, entry in records.items():
+                self._witness(artifact_id, entry)
+        return tuple(sorted(records))
 
     def _entry(self, artifact_id: str) -> _RetainedArtifactMetadata:
         entry = self._optional_entry(artifact_id)

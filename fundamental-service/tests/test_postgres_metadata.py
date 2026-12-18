@@ -548,6 +548,25 @@ def metadata() -> PostgresMetadataStore:
     store.close()
 
 
+def test_postgres_artifact_store_finds_bounded_prefix_inside_scoped_read(
+    metadata: PostgresMetadataStore, tmp_path
+):
+    writable = PostgresArtifactStore(
+        metadata, PostgresContentStore(tmp_path / "prefix-content", metadata)
+    )
+    prefix = f"original-preparation:{uuid4().hex}"
+    expected = tuple(f"{prefix}:{suffix}" for suffix in ("build-a", "build-b"))
+    for artifact_id in (*expected, f"other:{prefix}"):
+        writable.put_with_receipt(artifact_id, {"artifact_id": artifact_id})
+
+    read_only = writable.as_read_only()
+    with read_only.scoped_read_operation() as seal:
+        assert read_only.find_ids(prefix) == expected
+        for artifact_id in expected:
+            assert read_only.get(artifact_id).artifact_id == artifact_id
+        seal()
+
+
 def test_schema_and_snapshot_survive_restart(metadata: PostgresMetadataStore):
     snapshot = _snapshot(uuid4().hex)
     repository = PostgresSnapshotRepository(metadata)

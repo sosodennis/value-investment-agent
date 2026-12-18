@@ -565,6 +565,11 @@ def test_validation_identity_reexecutes_retained_original_for_changed_parser_bui
         and value.state.provider_calls == provider_calls
         and _inventory(tmp_path) == before
     )
+    value.artifacts.invalidate(repeated.artifact.artifact_id)
+    with pytest.raises(SnapshotError):
+        execute(value)
+    assert value.state.parser_calls == parser_calls
+    assert value.state.provider_calls == provider_calls
 
 
 def test_regulatory_failure_is_retained_and_never_creates_snapshot(
