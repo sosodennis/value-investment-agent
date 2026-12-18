@@ -1106,6 +1106,16 @@ class _PreparationReadArtifacts:
         return record
 
     def find_ids(self, prefix: str) -> tuple[str, ...]:
+        record_finder = getattr(self.store, "find_records_by_prefix", None)
+        if record_finder is not None:
+            records = record_finder(prefix)
+            for record in records:
+                previous = self.records.setdefault(record.artifact_id, record)
+                if previous != record:
+                    raise SnapshotError(
+                        "ORIGINAL_PREPARATION_INVALID", "metadata changed"
+                    )
+            return tuple(record.artifact_id for record in records)
         finder = getattr(self.store, "find_ids", None)
         if finder is None:
             return ()

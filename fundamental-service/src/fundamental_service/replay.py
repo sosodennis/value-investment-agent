@@ -401,15 +401,26 @@ class ArtifactStore:
 
     def find_ids(self, prefix: str) -> tuple[str, ...]:
         """Return retained artifact identities under an owner-defined prefix."""
+        return tuple(
+            record.artifact_id for record in self.find_records_by_prefix(prefix)
+        )
+
+    def find_records_by_prefix(
+        self, prefix: str, *, limit: int = 512
+    ) -> tuple[ArtifactRecordV1, ...]:
         with self._lock:
             self._load_records(force=True)
-            return tuple(
-                sorted(
-                    identity
-                    for identity in self._records
-                    if identity.startswith(prefix)
-                )
+            records = tuple(
+                self._records[identity]
+                for identity in sorted(self._records)
+                if identity.startswith(prefix)
             )
+            if len(records) > limit:
+                raise SnapshotError(
+                    "RETAINED_METADATA_LIMIT",
+                    "artifact identity family exceeds the bounded lookup limit",
+                )
+            return records
 
     def require_current_records(
         self,

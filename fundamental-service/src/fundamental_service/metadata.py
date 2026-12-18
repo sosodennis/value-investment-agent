@@ -3404,11 +3404,25 @@ class PostgresArtifactStore:
         )
 
     def find_ids(self, prefix: str) -> tuple[str, ...]:
+        return tuple(
+            record.artifact_id for record in self.find_records_by_prefix(prefix)
+        )
+
+    def find_records_by_prefix(
+        self, prefix: str, *, limit: int = 512
+    ) -> tuple[ArtifactRecordV1, ...]:
         scoped = self._scoped_reads()
         if scoped is not None:
-            return scoped.reader.find_ids(prefix)
-        records = self._metadata.retained_artifact_records_by_prefix(prefix, limit=513)
-        return tuple(sorted(records))
+            return scoped.reader.find_records_by_prefix(prefix)
+        records = self._metadata.retained_artifact_records_by_prefix(
+            prefix, limit=limit + 1
+        )
+        if len(records) > limit:
+            raise SnapshotError(
+                "RETAINED_METADATA_LIMIT",
+                "artifact identity family exceeds the bounded lookup limit",
+            )
+        return tuple(records[identity].record() for identity in sorted(records))
 
     def require_current_records(
         self,
@@ -3704,6 +3718,11 @@ class _RetainedPostgresArtifactReads:
         return self._entry(artifact_id).record()
 
     def find_ids(self, prefix: str) -> tuple[str, ...]:
+        return tuple(
+            record.artifact_id for record in self.find_records_by_prefix(prefix)
+        )
+
+    def find_records_by_prefix(self, prefix: str) -> tuple[ArtifactRecordV1, ...]:
         if self._closed:
             raise RuntimeError("retained artifact read operation has ended")
         if self._fallback:
@@ -3717,7 +3736,9 @@ class _RetainedPostgresArtifactReads:
                 )
             for artifact_id, entry in records.items():
                 self._witness(artifact_id, entry)
-            return tuple(sorted(records))
+            return tuple(
+                records[artifact_id].record() for artifact_id in sorted(records)
+            )
         records = self._artifacts._metadata.retained_artifact_records_by_prefix(
             prefix, limit=self._max_entries + 1
         )
@@ -3727,7 +3748,9 @@ class _RetainedPostgresArtifactReads:
             self._discard_batch()
             for artifact_id, entry in records.items():
                 self._witness(artifact_id, entry)
-            return tuple(sorted(records))
+            return tuple(
+                records[artifact_id].record() for artifact_id in sorted(records)
+            )
         self._ids.update(new_ids)
         self._records.update(records)
         if self._over_budget():
@@ -3735,7 +3758,7 @@ class _RetainedPostgresArtifactReads:
             self._discard_batch()
             for artifact_id, entry in records.items():
                 self._witness(artifact_id, entry)
-        return tuple(sorted(records))
+        return tuple(records[artifact_id].record() for artifact_id in sorted(records))
 
     def _entry(self, artifact_id: str) -> _RetainedArtifactMetadata:
         entry = self._optional_entry(artifact_id)
