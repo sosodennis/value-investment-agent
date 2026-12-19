@@ -4,8 +4,8 @@
 
 Issue #500 remains open. PR #671 remains Draft and uses `Refs #500`. The
 reviewed product code and source-comparison head is
-`eab376e1e7a4b03bc6cc1506db4a3e4dcd82922f`. This acceptance-index update is
-commit `929cc239`; its exact-head CI is pending. The V33 Service runtime executed at source commit
+`ac7b28f7882bcf5280306bfd0573b8bcde4be09e`. This acceptance-index update is
+the composite-debt owner fix; its exact-head CI is pending. The V33 Service runtime executed at source commit
 `51e40c4fec03e41aaa787efc88c29866337eab2e`; later branch changes do not
 replace that refusal result.
 
