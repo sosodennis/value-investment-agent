@@ -68,6 +68,17 @@ selects 3,185,000,000 shares at `2023-12-31`. This is a source-role fix, not a
 valuation positive. The remaining capital, award, FCFF, market, release, and
 workspace gates still apply.
 
+The debt owner also now recognizes a generic composite disclosure shape. Some
+issuers report `LongTermDebtAndFinanceLeasesCurrent` or
+`LongTermDebtAndFinanceLeasesNoncurrent` instead of the standard debt concept.
+The new source-bound selector subtracts the matching finance-lease liability
+once, retains both original facts, and refuses missing, conflicting, or
+negative residuals. On the retained Tesla normalized report it reproduces
+current debt `2,373 - 398 = 1,975` million and noncurrent debt
+`2,857 - 175 = 2,682` million. Focused composite-debt, common-stock, and
+current-debt tests pass 85 cases. The selector does not bypass the SEC parser
+quality gate and does not authorize a release by itself.
+
 There is no valuation-positive Service artifact, trusted release, calculation,
 complete EV-to-equity/share bridge, workspace waterfall, or real-artifact
 Decimal oracle. The first unproved owner decision is canonical admission of the
