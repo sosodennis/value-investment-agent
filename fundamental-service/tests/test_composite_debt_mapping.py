@@ -161,3 +161,22 @@ def test_composite_debt_refuses_invalid_identity_and_future_period(
 
     assert selection.rules is None
     assert selection.reason_codes == (reason,)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    (
+        {"value": "-1"},
+        {"unit": "iso4217:EUR"},
+        {"security_scope": "segmented"},
+        {"consolidation_scope": "segmented"},
+        {"decimals": "not-an-integer"},
+    ),
+)
+def test_composite_debt_refuses_invalid_accounting_shape(tmp_path, changes):
+    original = composite_case(tmp_path, changes=changes)
+
+    selection = select_composite_debt(original, "current_interest_bearing_debt")
+
+    assert selection.rules is None
+    assert selection.reason_codes == ("MAPPING_COMPOSITE_DEBT_COMPONENT_INVALID",)
