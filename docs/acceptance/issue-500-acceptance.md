@@ -4,23 +4,25 @@
 
 Issue #500 remains open. PR #671 remains Draft and uses `Refs #500`. The
 reviewed product code and source-comparison head is
-`006b9f51e3784eb4d7fa853de0ad17bab1a56b2c`. This acceptance-index update is
-the composite-debt owner fix; its exact-head CI is pending. The V33 Service runtime executed at source commit
+`d850eccbaf996ec716a28a10694413439d262222`. Exact-head CI is complete for this
+head. The V33 Service runtime executed at source commit
 `51e40c4fec03e41aaa787efc88c29866337eab2e`; later branch changes do not
 replace that refusal result.
 
 Exact-head Monorepo Contract Gates run
-[50469434306](https://github.com/sosodennis/value-investment-agent/actions/runs/50469434306)
+[50535227147](https://github.com/sosodennis/value-investment-agent/actions/runs/50535227147)
 passed all 14 applicable checks, including `fundamental-service-contract-gate`
 and `fundamental-service-release-gate`. The separate conditional
-`fundamental-release-gate` was skipped. Engineering runbooks also passed at the
-current head. PR #671 remains OPEN, Draft, and `Refs #500`.
+`fundamental-release-gate` was skipped. Engineering runbooks run
+[50535227130](https://github.com/sosodennis/value-investment-agent/actions/runs/50535227130)
+also passed. PR #671 remains OPEN, Draft, and `Refs #500`.
 
-The retained annual execution policy is V22, qualified for the exact V21
-predecessor and frozen mapping inputs. Candidate and installed-loader replays
-match 500 mapping decisions (490 approved, 10 abstained), four publications,
-and 20 classifications. V22 adds no filing, mapping, release, or valuation
-authority. Its replay evidence is in
+The retained annual deployment policy is V24, preserving the qualified V22
+replay and V23 predecessor while binding the final current common-share,
+standard-accounting, and composite-debt source closure. The official retained
+replay matches 500 mapping decisions (490 approved, 10 abstained), four
+publications, and 20 classifications. V24 adds no filing, mapping, release, or
+valuation authority. The V22 historical replay evidence is in
 [retained-execution-v22](issue-500-evidence/retained-execution-v22/README.md).
 
 The current composite-debt/common-share owner changes exposed a stale
