@@ -116,7 +116,7 @@ def select_common_stock(
             f
             for f in matches
             if Decimal(f.value) == selection.fact.value
-            and (None if f.decimals in {None, "INF"} else int(f.decimals))
+            and (None if f.decimals in {None, "INF"} else int(f.decimals or "0"))
             == selection.fact.decimals
         )
         selected.append(chosen)
