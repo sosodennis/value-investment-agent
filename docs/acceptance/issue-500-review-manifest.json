@@ -1,4 +1,5 @@
 {
+  "acceptance_head": "ab3c2c8870c8f61893273833e4d5c77351282978",
   "active_review_packet": [
     "docs/acceptance/issue-500-acceptance.md",
     "docs/acceptance/issue-500-review-manifest.json",
@@ -62,5 +63,5 @@
     "Capture approved market sources before a newly frozen valuation cutoff.",
     "Run official release and calculation, real workspace inspection, and an independent Decimal bridge oracle."
   ],
-  "source_revision": "bfe291a9ea79de5efcff0050d5b25d865d6f06ac"
+  "source_revision": "7cbc905103d09a07141d4f051f68d22f657c3fb4"
 }
