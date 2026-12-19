@@ -30,7 +30,9 @@ for this deployment`, after 7,455 tests passed. V23 now preserves V22 and adds
 the current `common_stock_mapping.py`, `standard_accounting_representations.py`,
 and new `composite_debt_mapping.py` hashes. Its official retained replay passed
 500 mapping decisions (490 approved/10 abstained), four historical publications,
-and 20 classifications using the current worktree. The qualification grants no
+and 20 classifications using the current worktree. A subsequent type-only
+closure update produced V24, preserving V23 and binding the final
+`common_stock_mapping.py` bytes. The qualification grants no
 new filing, release, or valuation authority; the affected owner suite passes
 206 tests locally. A fresh exact-head CI is required after this closure fix.
 
