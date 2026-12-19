@@ -341,11 +341,17 @@
   "protocol": "fundamental-issue-evidence-archive-v1",
   "pull_request": 671,
   "replay": {
-    "command": "PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=\"$PWD/docs/acceptance/issue-500-evidence/retained-execution-v20\" ISSUE500_REPLAY_INPUT_LOCATOR=\"<private locator with SHA-256 7f12e0ea46ada79ece8475c650225086e27404d4664b8988edb6386c93ddfecc>\" fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v20/tools/verify-qualification-bundle.py",
-    "post_cleanup_commit": "pending exact-commit archived replay before final CI.",
+    "archived_commit": "747c4a08bf7816825c70264cf3606f95a4e62907",
+    "command": "fundamental-service/.venv/bin/python <extracted-v20>/tools/verify-qualification-bundle.py",
+    "environment": {
+      "ISSUE500_QUALIFICATION_ROOT": "extracted V20 bundle",
+      "ISSUE500_REPLAY_INPUT_LOCATOR_SHA256": "7f12e0ea46ada79ece8475c650225086e27404d4664b8988edb6386c93ddfecc"
+    },
+    "exit_code": 0,
+    "extraction": "git archive 747c4a08bf7816825c70264cf3606f95a4e62907 docs/acceptance/issue-500-evidence/retained-execution-v20",
+    "interpretation": "The archived qualification package replays. It remains blocked and does not establish product-positive valuation eligibility.",
     "qualification": "retained-execution-v20",
-    "status": "rerun against the archived compact commit after cleanup; this index preserves the pre-cleanup source commit and tree identities.",
-    "working_tree_before_commit": "PASS: V20 verifier reported 248 integrity-bound files, 500 mapping decisions (490 approved, 10 abstained), 4 publications, 20 classifications, positive=false, source_status=blocked."
+    "result": "PASS v20 manifest=248 files mapping=500 approved=490 abstain=10 publications=4 classifications=20 probe=bound cutoff=2026-12-16T13:02:47Z positive=false source_status=blocked"
   },
   "retained_current_packet": [
     {
