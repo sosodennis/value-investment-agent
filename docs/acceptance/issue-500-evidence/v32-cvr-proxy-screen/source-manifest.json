@@ -1,0 +1,119 @@
+{
+  "accepted_at": "2026-04-02T23:35:29+00:00",
+  "accession": "0000019871-26-000010",
+  "filing_date": "2026-04-03",
+  "form": "DEF 14A",
+  "index_html_primary_row_count": 1,
+  "index_json_primary_name_count": 1,
+  "issuer_cik": "0000019871",
+  "primary_document": "cvr-20260402.htm",
+  "protocol": "issue500-cvr-proxy-source-screen-v1",
+  "sources": [
+    {
+      "accession": "0000019871-26-000010",
+      "available_at": "2026-04-03T00:00:00+00:00",
+      "captured_at": "2026-12-19T04:54:42.685667+00:00",
+      "filed_at": "2026-04-03",
+      "form": "DEF 14A",
+      "http_status": 200,
+      "media_type": "application/json",
+      "primary_document": "cvr-20260402.htm",
+      "received_bytes": 3423,
+      "response_headers": [
+        [
+          "content-length",
+          "3423"
+        ],
+        [
+          "content-type",
+          "application/json; charset=utf-8"
+        ],
+        [
+          "date",
+          "Sat, 19 Dec 2026 04:54:42 GMT"
+        ]
+      ],
+      "sha256": "09c612d395a7251f5377a50f895c88f7b1fc7ab92075efa6b03141f8ad0af1af",
+      "source_id": "sec-filing-index",
+      "stored_path": "sec-filing-index.json.gz",
+      "stored_sha256": "8b2589143a674f276a375d8786aadf744ae8739f86f435268c7c954ece97eb9a",
+      "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000010/index.json"
+    },
+    {
+      "accession": "0000019871-26-000010",
+      "available_at": "2026-04-03T00:00:00+00:00",
+      "captured_at": "2026-12-19T04:54:43.023495+00:00",
+      "filed_at": "2026-04-03",
+      "form": "DEF 14A",
+      "http_status": 200,
+      "media_type": "text/html",
+      "primary_document": "cvr-20260402.htm",
+      "received_bytes": 14348,
+      "response_headers": [
+        [
+          "cache-control",
+          "no-cache"
+        ],
+        [
+          "content-length",
+          "14348"
+        ],
+        [
+          "content-type",
+          "text/html"
+        ],
+        [
+          "date",
+          "Sat, 19 Dec 2026 04:54:43 GMT"
+        ],
+        [
+          "last-modified",
+          "Thu, 02 Apr 2026 23:35:29 GMT"
+        ],
+        [
+          "x-akamai-transformed",
+          "0 - 0 -"
+        ]
+      ],
+      "sha256": "d253370cb53a15c5544296cbf5f733be3857b2025569ddce54af72042bf18c00",
+      "source_id": "sec-filing-index-html",
+      "stored_path": "filing-index.html.gz",
+      "stored_sha256": "8383b3f5087ed2d7c01c5823ee7c1c7f330acfda9df33fdf122c767709039cc8",
+      "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000010/0000019871-26-000010-index.html"
+    },
+    {
+      "accession": "0000019871-26-000010",
+      "available_at": "2026-04-02T23:35:29+00:00",
+      "captured_at": "2026-12-19T04:54:43.815010+00:00",
+      "filed_at": "2026-04-03",
+      "form": "DEF 14A",
+      "http_status": 200,
+      "media_type": "text/html",
+      "primary_document": "cvr-20260402.htm",
+      "received_bytes": 631857,
+      "response_headers": [
+        [
+          "content-type",
+          "text/html"
+        ],
+        [
+          "date",
+          "Sat, 19 Dec 2026 04:54:43 GMT"
+        ],
+        [
+          "last-modified",
+          "Fri, 03 Apr 2026 10:03:04 GMT"
+        ],
+        [
+          "x-akamai-transformed",
+          "0 - 0 -"
+        ]
+      ],
+      "sha256": "5651f0b557a8c0db37f201c7afbd9724fd5252b5ad5592a926b7788f8f67b246",
+      "source_id": "sec-filing",
+      "stored_path": "proxy.html.gz",
+      "stored_sha256": "d28a3de05a1a95bc0ce424ef498eac4bae8a70c1b9a428ffca0212f46848338c",
+      "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000010/cvr-20260402.htm"
+    }
+  ]
+}

@@ -1,31 +1,77 @@
 # Issue #500 acceptance
 
-## Current status
+## Current status, 2026-12-19
 
-Issue #500 remains open. PR #671 remains Draft and uses `Refs #500`. The current
-branch contains the Fundamental Service bridge, its Core contract/client, and
-the report projection. The frontend displays Service artifacts and does not
-recompute enterprise value, equity value, or diluted shares.
+Issue #500 remains open. PR #671 remains Draft and uses `Refs #500`. The
+reviewed implementation head is `a50c89ed8ae669277df1821704b6f77e40ee8250`.
+The latest implementation change is `7cbc905103d09a07141d4f051f68d22f657c3fb4`.
+Later commits on the branch update acceptance evidence and the review packet.
 
-The current retained annual execution policy is V21. It requalifies the V20
-closure after the source-owned automatic award coverage fix and keeps the prior
-qualification immutable. The focused owner suite passed 430 tests with 5
-skips, including refusal controls for undated empty-award status and negative
-preferred claims. These checks preserve refusal semantics and do not produce a
-valuation-positive artifact.
+The Monorepo Contract Gates run
+[50441266565](https://github.com/sosodennis/value-investment-agent/actions/runs/50441266565)
+passed all 14 applicable checks at the implementation head. This includes
+`fundamental-service-contract-gate` and `fundamental-service-release-gate`.
+The conditional `fundamental-release-gate` was skipped. Engineering runbooks
+passed at the same head in
+[50441266690](https://github.com/sosodennis/value-investment-agent/actions/runs/50441266690).
+The retained annual execution policy is V21. The focused owner suite passed 430
+tests and skipped 5. It includes controls for undated empty-award statements and
+negative preferred claims. V21 changes the coverage decision to require dated,
+source-backed evidence before it admits an empty award inventory.
 
-The current source revision is
-`bfe291a9ea79de5efcff0050d5b25d865d6f06ac`. Its Monorepo CI run
-[50420621978](https://github.com/sosodennis/value-investment-agent/actions/runs/50420621978)
-passed all 14 applicable checks, including `fundamental-service-contract-gate`
-and `fundamental-service-release-gate`. The conditional
-`fundamental-release-gate` was skipped. CI must run again after this review
-packet cleanup.
+## Bounded CVR source-owner screen
 
-There is no valuation-eligible positive artifact. No trusted release,
-calculation, complete EV-to-equity bridge, diluted-share result, per-share
-value, positive workspace waterfall, or real-artifact Decimal oracle exists.
-Do not merge or close #500 on the partial and refusal controls.
+The candidate remains Chicago Rivet & Machine Co., CIK `0000019871`, security
+`CVR`, model `fcff_dcf-v2`, FY2025, with the V20 cutoff
+`2026-12-16T13:02:47Z`. Retained SEC submissions select one current proxy,
+accession `0000019871-26-000010`, filed April 3, 2026. The existing source
+selection owners produce six unique filings: one proxy, no S-8 plan filings,
+and five quarterly or current-event followups. This is below the 40-filing
+limit.
+
+The original proxy, accession index JSON, and accession index HTML were
+captured with the Service's `SecEdgarSourceAdapter`. All three returned HTTP
+200. Both indexes uniquely bind primary document `cvr-20260402.htm`. The proxy
+reports 966,132 common shares and no other class as of its March 13, 2026
+record date. It says the company did not provide stock or option awards to
+named executives or directors for the periods shown. The FY2024 and FY2025
+10-Ks say that the company has no equity compensation plans or arrangements.
+
+These disclosures do not state that no awards remained outstanding at
+`2025-12-31` or at the December 2026 valuation cutoff. They also do not make
+the March 2026 common-share count current at the December valuation date. The
+source-owner verifier found no dated, explicit outstanding-award statement.
+The result is insufficient for complete award and share-role admission. The
+full source identities and the verifier are in the [V32 CVR proxy screen](issue-500-evidence/v32-cvr-proxy-screen/README.md).
+
+CVR has no valuation-positive Service artifact. The FY2024 and FY2025 originals
+pass DQC `v31.0.3`, but the Service has not admitted their parser facts as
+canonical valuation roles. FY2023 remains refused by DQC. The previous formal
+run also lacked approved market inputs. Damodaran ERP, industry-capital, and
+terms sources were unavailable. Its BEA and Treasury observations arrived after
+the frozen cutoff. A current-cutoff, source-owned preparation has not run.
+
+## Current acceptance gaps
+
+No trusted release, calculation, complete EV-to-equity bridge, diluted-share
+result, per-share value, positive workspace waterfall, or real-artifact Decimal
+oracle exists. The actual Tesla workspace partial remains a refusal control.
+MSFT V28 remains blocked by the 40-filing limit for four annual periods and an
+unresolved FY2026 supplemental identity. The V29 screen attributes those
+limits; it does not resolve them.
+
+The first unproved judgment for CVR is whether the Service can admit canonical
+annual, capital, and share roles and source-complete award coverage from these
+originals. The retained proxy does not establish dated zero outstanding
+awards. The next bounded step requires an original that states the full
+issuer/security award scope as of the measurement date, or source-backed
+coverage evidence that proves that scope without assuming zero. A new cutoff
+must follow every market-source capture. If those inputs pass, run the official
+Service release and calculation, inspect the real workspace artifact, and
+compare each bridge row and total with an independent Decimal oracle.
+
+Until those gates pass, do not change the PR to `Closes #500`, merge it, or
+close the issue.
 
 ## Frozen CVR candidate and Service evidence
 
@@ -102,16 +148,18 @@ this bounded case.
 
 ## Review packet and historical evidence
 
-The current packet retains only the active V20 qualification bundle, CVR
-original diagnostics, source cases consumed by owner tests, the latest MSFT
-Service/source results, the actual partial workspace control, and the yfinance
-source check. The full pre-cleanup tree and its original failures remain
+The active packet retains the V21 qualification, CVR source diagnostics and
+proxy originals, the MSFT V28 and V29 results, the actual Tesla partial
+workspace control, and the yfinance source check. V20 remains an immutable
+predecessor. The full pre-cleanup tree and its original failures remain
 reachable at [verified commit `1b350f0c`](https://github.com/sosodennis/value-investment-agent/tree/1b350f0ca2e7966660857e94ae226d5357571bc4/docs/acceptance/issue-500-evidence).
 The archive index records removed paths, tree identities, and the exact commit.
-Historical GENC, WHLT, PRSI, and V1–V19 qualification screens remain available
-there; this packet does not present them as current positive cases.
+Historical GENC, WHLT, PRSI, and V1 through V19 qualification screens remain
+available there. This packet does not present them as positive cases.
 
 The machine-readable summary is
 [`issue-500-review-manifest.json`](issue-500-review-manifest.json). Exact-head
-CI, review outcome, and the current PR head are recorded in PR #671 and the
-latest #500 issue comment after the cleanup commit.
+CI at implementation head `a50c89ed8ae669277df1821704b6f77e40ee8250` passed
+all 14 applicable checks. The V32 source-screen evidence update requires a
+new exact-head CI run. The manifest records the current implementation head,
+current source disposition, and the checks that remain unrun.

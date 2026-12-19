@@ -1,29 +1,29 @@
 {
-  "acceptance_head": "ab3c2c8870c8f61893273833e4d5c77351282978",
+  "acceptance_head": "a50c89ed8ae669277df1821704b6f77e40ee8250",
   "active_review_packet": [
     "docs/acceptance/issue-500-acceptance.md",
     "docs/acceptance/issue-500-review-manifest.json",
-    "docs/acceptance/issue-500-evidence/retained-execution-v20/README.md",
     "docs/acceptance/issue-500-evidence/retained-execution-v21/README.md",
-    "docs/acceptance/issue-500-evidence/v18-source-diagnostics/README.md",
     "docs/acceptance/issue-500-evidence/v30-cvr-source-feasibility/README.md",
-    "docs/acceptance/issue-500-evidence/v22-msft-screen/README.md",
-    "docs/acceptance/issue-500-evidence/v24-msft-primary-404/",
-    "docs/acceptance/issue-500-evidence/v25-msft-service-preparation/README.md",
-    "docs/acceptance/issue-500-evidence/v26-msft-service-preparation/attempts.json",
+    "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/README.md",
+    "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/source-manifest.json",
+    "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/verify_cvr_proxy_source.py",
     "docs/acceptance/issue-500-evidence/v28-msft-service-preparation/README.md",
     "docs/acceptance/issue-500-evidence/v29-msft-source-owner-screen/README.md",
     "docs/acceptance/issue-500-evidence/workspace-e9bfb90d/receipt.json",
-    "docs/acceptance/issue-500-evidence/yfinance-share-history-probe.json"
+    "docs/acceptance/issue-500-evidence/yfinance-share-history-probe.json",
+    "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/submissions-source-manifest.json",
+    "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/verify_cvr_source_scope.py"
   ],
   "archived_evidence_index": "docs/acceptance/issue-500-evidence/archive-index.json",
   "blocking_evidence": [
-    "DQC v31.0.3 refuses the FY2023 10-K original.",
-    "The FY2024 and FY2025 revalidation attempt returned REQUEST_DEADLINE_EXCEEDED for both originals and ORIGINAL_SOURCE_PLAN_IDENTITY_MISSING for the source plan.",
-    "DQC_TAXONOMY_RULESET_UNAVAILABLE came from a profile that covers 2020-2022 and is not a valid decision on the FY2024 or FY2025 originals.",
-    "Damodaran ERP, industry-capital, and terms sources return SOURCE_UNAVAILABLE.",
-    "BEA and Treasury captures occur after the frozen cutoff and are refused.",
-    "No source snapshot, trusted release, calculation, workspace waterfall, or real-artifact Decimal oracle exists."
+    "The current source-owner rule requires dated, source-backed evidence that no awards remain outstanding. The CVR FY2024 and FY2025 10-Ks state no equity compensation plans or arrangements, but do not state that no awards remained outstanding at the measurement date.",
+    "The retained 2026 CVR definitive proxy (accession 0000019871-26-000010, SHA-256 5651f0b557a8c0db37f201c7afbd9724fd5252b5ad5592a926b7788f8f67b246) reports 966,132 common shares and no other class on the 2026-03-13 record date. It says the company did not provide stock or option awards to executives or directors for the periods shown. It does not establish issuer-wide no-award status at the valuation cutoff or a current December 2026 share count.",
+    "The bounded CVR SEC v3 selection contains six unique filings and is below the 40-filing bound. This screen used a submissions response captured at 2026-12-16T13:03:17.155417Z, after the V20 cutoff, so its counts do not qualify a point-in-time source set.",
+    "CVR FY2024 and FY2025 originals pass DQC v31.0.3, but the Service has not admitted their parser facts as canonical valuation roles. FY2023 remains refused under the same DQC profile.",
+    "The prior CVR source preparation could not admit Damodaran ERP, industry-capital, and terms sources. BEA and Treasury captures were after the frozen cutoff. No newly frozen market-source preparation has run.",
+    "No source-complete snapshot, trusted release, calculation, complete bridge, workspace waterfall, or real-artifact Decimal oracle exists.",
+    "The MSFT V28 formal result remains blocked by the 40-filing source bound for four years and unresolved FY2026 supplemental filing identity, as attributed in V29."
   ],
   "branch": "codex/issue-500-qualified-bridge",
   "candidate": {
@@ -33,6 +33,19 @@
     "period_end": "2025-12-31",
     "security_id": "CVR",
     "source_acquisition_artifact_id": "source-preparation-acquisitions:15d1963dacc864faca801c9d58b5d6ab1a67a1a49ed8b4af84f08bb31b15acc3:ee7d8992b6f05754df4e37b53edf1f44c6ee521fad45614c9f78be5c4d5358ef",
+    "source_owner_evidence_not_point_in_time_qualified": true,
+    "source_owner_proxy_accession": "0000019871-26-000010",
+    "source_owner_proxy_primary": "cvr-20260402.htm",
+    "source_owner_proxy_sha256": "5651f0b557a8c0db37f201c7afbd9724fd5252b5ad5592a926b7788f8f67b246",
+    "source_owner_screen": "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/README.md",
+    "source_owner_selected_filing_counts": {
+      "followup": 5,
+      "plan": 0,
+      "proxy": 1,
+      "unique": 6
+    },
+    "source_owner_selected_filings_within_limit": true,
+    "source_owner_submissions_sha256": "b8a0400ba113c2cd3c1bddd0b8ff212eb61eb20f15f3907c6f8b8838ea817cf4",
     "source_plan_artifact_id": "original-source-plan:70070f7d4a7f6a9ffd36bb4e4dcf406e808bb5cba5822ce8ae836aa68f1168f2",
     "valuation_timestamp": "2026-12-16T13:02:47Z"
   },
@@ -41,27 +54,32 @@
     "conditional_skipped": [
       "fundamental-release-gate"
     ],
-    "rerun_required_after_review_packet_cleanup": true,
-    "run_id": null
+    "engineering_runbooks_run_id": 50441266690,
+    "final_head_rerun_required_after_current_evidence_update": true,
+    "head": "a50c89ed8ae669277df1821704b6f77e40ee8250",
+    "run_id": 50441266565
   },
   "delivery_keyword": "Refs #500",
   "delivery_status": "blocked",
-  "first_unproved_judgment": "The Service has not admitted the CVR parsed annual facts as canonical valuation roles or produced source-complete award/share coverage.",
+  "first_unproved_judgment": "The Service has not admitted CVR parser facts as canonical model-required valuation roles or produced dated source-complete award/share coverage. The available annual reports and 2026 definitive proxy do not establish that no awards remain outstanding at the valuation instant. Approved market inputs are also unavailable for the frozen V20 cutoff.",
   "historical_evidence_commit": "1b350f0ca2e7966660857e94ae226d5357571bc4",
+  "implementation_head": "a50c89ed8ae669277df1821704b6f77e40ee8250",
   "issue": 500,
   "not_run": [
-    "current-head formal positive Service execution",
+    "formal five-year Service source preparation using V21 at a new cutoff after all admitted market and filing captures",
+    "trusted release and calculation from a source-complete snapshot",
     "positive workspace waterfall",
     "Decimal oracle against a real complete artifact",
-    "final-head CI after the review-packet cleanup"
+    "final-head CI after the V32 evidence update"
   ],
   "protocol": "fundamental-issue-review-manifest-v1",
   "pull_request": 671,
   "required_next_steps": [
-    "Resolve the source identity and deadline refusals, then reproduce FY2024 and FY2025 validation under the pinned DQC profile.",
-    "Admit annual, capital, and automatic empty-award roles through the owning Service source path.",
-    "Capture approved market sources before a newly frozen valuation cutoff.",
-    "Run official release and calculation, real workspace inspection, and an independent Decimal bridge oracle."
+    "Admit the CVR annual parser observations as canonical model-required roles through the owning Service source path, with original, period, unit, dimensions, and mapping evidence.",
+    "Obtain dated, source-backed complete award and share scope for the CVR security, or select one bounded issuer whose originals prove that scope. Preserve refusal when the evidence does not prove the full issuer/security scope.",
+    "Capture approved market sources before a newly frozen cutoff. Retain refusal if Damodaran or an approved alternative is unavailable.",
+    "Only after source preparation is complete, run the official release and calculation, inspect the real workspace artifact, and compare every bridge row and total with an independent Decimal oracle.",
+    "Run independent review and all applicable CI at the final head. Use Closes #500 only after every acceptance criterion passes."
   ],
   "source_revision": "7cbc905103d09a07141d4f051f68d22f657c3fb4"
 }

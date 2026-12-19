@@ -1,0 +1,14 @@
+{
+  "captured_at": "2026-12-16T13:03:17.155417Z",
+  "content_sha256": "b8a0400ba113c2cd3c1bddd0b8ff212eb61eb20f15f3907c6f8b8838ea817cf4",
+  "http_status": 200,
+  "issuer_cik": "0000019871",
+  "media_type": "application/json",
+  "raw_bytes": 63615,
+  "scope_protocol": "sec-original-annual-discovery-v1",
+  "source_id": "sec-submissions",
+  "stored_path": "submissions-response.json.gz",
+  "stored_sha256": "22e18431ff22dd7ad00719f494ca56635723560b438d04253e34b93645b3a1d5",
+  "uri": "https://data.sec.gov/submissions/CIK0000019871.json",
+  "valuation_cutoff": "2026-12-16T13:02:47Z"
+}
