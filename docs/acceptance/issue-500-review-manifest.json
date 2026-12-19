@@ -1,5 +1,5 @@
 {
-  "acceptance_head": "d2eab5337b36ab443bc8923cc11b0d88fabd7ace",
+  "acceptance_head": "f639b523f050ff0127c77f02feb9b60753f2cce8",
   "active_review_packet": [
     "docs/acceptance/issue-500-acceptance.md",
     "docs/acceptance/issue-500-review-manifest.json",
@@ -71,7 +71,7 @@
   "delivery_status": "blocked",
   "first_unproved_judgment": "The Service has not admitted CVR canonical capital/share roles, and the new-cutoff proxy still does not provide dated complete award/security scope. No trusted release, calculation or per-share artifact exists.",
   "historical_evidence_commit": "1b350f0ca2e7966660857e94ae226d5357571bc4",
-  "implementation_head": "d2eab5337b36ab443bc8923cc11b0d88fabd7ace",
+  "implementation_head": "f639b523f050ff0127c77f02feb9b60753f2cce8",
   "independent_review": {
     "base": "a50c89ed8ae669277df1821704b6f77e40ee8250",
     "record": "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/review.txt",
