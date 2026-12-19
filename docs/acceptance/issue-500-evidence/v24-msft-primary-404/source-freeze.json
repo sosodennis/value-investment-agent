@@ -1,0 +1,74 @@
+{
+  "accepted_at": "2000-12-28T05:00:00Z",
+  "accession_number": "0001032210-00-002405",
+  "capture_user_agent": "Value Investment Agent/1.0 (dw-inventory@dw.co)",
+  "filing_date": "2000-12-28",
+  "form": "S-8 POS",
+  "issuer_cik": "0000789019",
+  "items": [
+    {
+      "compressed_sha256": "ed8531eb00304cc63e8650b534e9bf13e2af1a6b4adbaebf37ecdc88f7e4fac0",
+      "http_status": 200,
+      "raw_sha256": "81067e93da3b6ccd1a3bfb274f9a8c220510a13abcfcd4d7677b9274b4169be6",
+      "raw_size": 9744,
+      "stored_path": "submission.txt.gz",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000103221000002405/0001032210-00-002405.txt"
+    },
+    {
+      "compressed_sha256": "3afa052d770529715240ee8abb4b9a288d2f5c453cd41e2ff66e051816a1db44",
+      "http_status": 200,
+      "raw_sha256": "3bd0708fff98ba1269eea340c4ffd0349aa824017ed9b31f7d42f764dec9bce2",
+      "raw_size": 7098,
+      "stored_path": "accession.zip.gz",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000103221000002405/0001032210-00-002405.zip"
+    },
+    {
+      "compressed_sha256": "37a9b9c7d4f76441f960ac1876f78b98f9807bdf6f286e46387be229007aa88d",
+      "http_status": 200,
+      "raw_sha256": "748a087b27d21211572743597775ebc5bf6680704d88e62f752ac38c0f1f18cc",
+      "raw_size": 773,
+      "stored_path": "index.json.gz",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000103221000002405/index.json"
+    },
+    {
+      "compressed_sha256": "f8a844ec14ffae06143f51a470d63e9be0f66b5c400d9f16ab7e44e909956f9a",
+      "http_status": 404,
+      "raw_sha256": "c06007e6c8e708097bb4f938dc986f42099a320142d951293aeeb65e73a1f201",
+      "raw_size": 316,
+      "stored_path": "primary-404-body.html.gz",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000103221000002405/0001.txt"
+    },
+    {
+      "compressed_sha256": "40e6292fb6b22ffbf2795c475ef15967a2dc7fa4c03de7145142e2c77e8fc813",
+      "http_status": 404,
+      "raw_sha256": "b8cf4a9dd6aa1c634653b723ed424234452914fdbecdafaf6cc1665911d46d02",
+      "raw_size": 400,
+      "stored_path": "primary-404-headers.txt.gz",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000103221000002405/0001.txt"
+    },
+    {
+      "captured_at": "2026-12-18T08:14:08.002447Z",
+      "compressed_sha256": "f34157e2afefed3e150693842310f86590d9d3758c652bc2d05c64b47fb67266",
+      "compressed_size": 2570,
+      "http_status": 200,
+      "media_type": "text/html",
+      "raw_sha256": "0c1b3b7e5d0c7f7c77971608ad9e7695ae6bce565afd822ebeb6ded9c3b620c1",
+      "raw_size": 7444,
+      "response_headers": {
+        "cache-control": "no-cache",
+        "content-length": "7444",
+        "content-type": "text/html",
+        "date": "Fri, 18 Dec 2026 08:14:08 GMT",
+        "last-modified": "Thu, 28 Dec 2000 05:00:00 GMT",
+        "x-akamai-transformed": "0 - 0 -"
+      },
+      "stored_path": "index.html.gz",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000103221000002405/0001032210-00-002405-index.html"
+    }
+  ],
+  "primary_description": "POST-EFFECTIVE AMENDMENT NO. 2",
+  "primary_document": "0001.txt",
+  "protocol": "issue500-v24-msft-primary-document-404-source-freeze-v1",
+  "scope": "One registered-plan source case selected by the frozen MSFT v22 screen. The accession HTML and JSON indexes, complete SEC submission, and accession ZIP were separately captured; the direct primary-document URI returned HTTP 404.",
+  "source_cutoff": "2026-12-17T00:00:00Z"
+}

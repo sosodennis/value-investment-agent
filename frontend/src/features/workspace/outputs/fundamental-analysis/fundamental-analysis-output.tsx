@@ -22,7 +22,7 @@ import {
 import { ValuationAssumptionsSection, ValuationKeyAssumptions } from './valuation-assumptions-section';
 import { ValuationForecast, ValuationHistory } from './valuation-series';
 import { ExactValue } from './report-value';
-import { ValuationSummary } from './valuation-summary';
+import { CapitalBridgeRows, ValuationSummary } from './valuation-summary';
 import { ValuationUncertainty } from './valuation-uncertainty';
 import { valuationRevisionAvailability, type FundamentalRevisionControl } from './valuation-revision';
 import { ValuationRevisionPanel } from './valuation-revision-panel';
@@ -254,6 +254,24 @@ export function FundamentalReport({
                         )}
                     </AlertDescription>
                 </Alert>
+            )}
+            {report.kind === 'preparation-outcome' && report.preparationSummary.capitalBridge && (
+                <section aria-label="Capital role evidence" className="space-y-3 border-b pb-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm font-semibold">Capital role evidence</h3>
+                        <Badge variant={report.preparationSummary.capitalBridge.status === 'complete' ? 'success' : 'warning'}>Required bridge roles · {report.preparationSummary.capitalBridge.status}</Badge>
+                        <Badge variant={report.preparationSummary.capitalBridge.supportingStatus === 'complete' ? 'outline' : 'warning'}>Supporting evidence · {report.preparationSummary.capitalBridge.supportingStatus}</Badge>
+                        <Badge variant="warning">Eligibility · {report.preparationSummary.capitalBridge.valuationEligibility.replaceAll('_', ' ')}</Badge>
+                    </div>
+                    <p className="text-xs text-muted-foreground">Calculation was skipped. These source and assumption rows do not establish an equity or per-share value.</p>
+                    {report.preparationSummary.capitalBridge.missingEvidence.length > 0 && <p className="text-xs text-muted-foreground">Missing evidence · {report.preparationSummary.capitalBridge.missingEvidence.join(', ')}</p>}
+                    {report.preparationSummary.capitalBridge.issueCodes.length > 0 && <p className="text-xs text-muted-foreground">Issues · {report.preparationSummary.capitalBridge.issueCodes.join(', ')}</p>}
+                    {report.preparationSummary.capitalBridge.supportingMissingEvidence.length > 0 && <p className="text-xs text-muted-foreground">Supporting evidence not established · {report.preparationSummary.capitalBridge.supportingMissingEvidence.join(', ')}</p>}
+                    {report.preparationSummary.capitalBridge.supportingIssueCodes.length > 0 && <p className="text-xs text-muted-foreground">Supporting evidence issues · {report.preparationSummary.capitalBridge.supportingIssueCodes.join(', ')}</p>}
+                    <dl className="divide-y rounded-md border text-sm">
+                        <CapitalBridgeRows bridge={report.preparationSummary.capitalBridge} onSelectEvidence={onSelectEvidence} />
+                    </dl>
+                </section>
             )}
             {report.kind === 'facts-only' && (
                 <Alert>

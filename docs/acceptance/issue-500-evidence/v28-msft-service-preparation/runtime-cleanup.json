@@ -1,0 +1,42 @@
+{
+  "command": [
+    "docker",
+    "compose",
+    "--env-file",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/runtime.env",
+    "-p",
+    "value-investment-agent-denniswong-500-v23-msft",
+    "-f",
+    "compose/verification/docker-compose.issue280-operations.yml",
+    "-f",
+    "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+    "-f",
+    "compose/verification/docker-compose.parser-actions.yml",
+    "-f",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/runtime.yml",
+    "-f",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/trust-overlay.yml",
+    "-f",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/source-plan-assets.yml",
+    "-f",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/ports.yml",
+    "-f",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/source-plan-v14-assets.yml",
+    "-f",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/trust-overlay-v27.yml",
+    "down",
+    "--rmi",
+    "local"
+  ],
+  "containers_remaining": [],
+  "exit_code": 0,
+  "networks_remaining": [],
+  "preserved_project_volumes": [
+    "value-investment-agent-denniswong-500-v23-msft_fundamental-parser-scratch",
+    "value-investment-agent-denniswong-500-v23-msft_fundamental-postgres-data",
+    "value-investment-agent-denniswong-500-v23-msft_fundamental-service-data"
+  ],
+  "protocol": "issue500-v28-runtime-cleanup-v1",
+  "retained_originals_modified": false,
+  "service_image_present": false
+}

@@ -962,17 +962,21 @@ or entity dimensions remain unsupported. Currency for a divided monetary unit
 comes from its numerator (`iso4217:USD/xbrli:shares` retains `USD` and the exact
 original unit); source facts are not rewritten to resemble prepared inputs.
 
-Publish canonical `EquityDilutionEvidenceV1` as an artifact with role
-`equity-dilution-evidence-v1`, and include the quote's original bytes as an artifact
-with role `equity-dilution-quote-source-v1` in the same signed data release. The
-bundle binds one snapshot manifest, issuer/security/currency, complete reviewed
-inventory, dated quote and explicit versioned freshness policy. Every inventory
+For a quote-backed inventory, publish canonical `EquityDilutionEvidenceV1` as an
+artifact with role `equity-dilution-evidence-v1`, and include the quote's original
+bytes as an artifact with role `equity-dilution-quote-source-v1` in the same
+signed data release. For a source-reviewed complete empty inventory, publish
+`EquityDilutionEvidenceV2` with role `equity-dilution-evidence-v2` and its signed
+coverage artifact. V1 retains its quote-required contract for existing releases.
+The bundle binds one snapshot manifest, issuer/security/currency, complete
+reviewed inventory, and explicit versioned dilution policy. Every inventory
 fact must match the release's reviewed fact and mapping; every released award
 observation must appear in the inventory. The read-only release canary and serving
 path reject mismatches and missing source bytes. The formal composer applies the
 treasury-stock method under the existing Decimal policy and preserves per-class
-anti-dilution exclusions. Unknown performance conditions, missing inventory or
-quote, stale/future evidence and unsupported share scope refuse per-share preparation.
+anti-dilution exclusions. Unknown performance conditions, missing inventory,
+missing quotes for nonempty awards, stale/future evidence, and unsupported share
+scope refuse per-share preparation.
 The full bundle digest participates in the prepared input;
 equal numerical share counts do not make different quote evidence interchangeable.
 These contracts provide no independent review or release authority themselves.

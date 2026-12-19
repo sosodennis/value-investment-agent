@@ -1,0 +1,36 @@
+{
+  "protocol": "issue500-v25-runtime-cleanup-v1",
+  "v23_service_runtime": {
+    "compose_project": "value-investment-agent-denniswong-500-v23-msft",
+    "command": "docker compose --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/runtime.env -p value-investment-agent-denniswong-500-v23-msft -f compose/verification/docker-compose.issue280-operations.yml -f compose/verification/docker-compose.issue312-sec-ingestion.yml -f compose/verification/docker-compose.parser-actions.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/runtime.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/trust-overlay.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/source-plan-assets.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/ports.yml down --rmi local",
+    "working_directory": "/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent/compose/verification",
+    "exit_code": 0,
+    "containers_remaining": false,
+    "network_remaining": false,
+    "local_image_removed": true,
+    "preserved_named_volumes": [
+      "value-investment-agent-denniswong-500-v23-msft_fundamental-parser-scratch",
+      "value-investment-agent-denniswong-500-v23-msft_fundamental-postgres-data",
+      "value-investment-agent-denniswong-500-v23-msft_fundamental-service-data"
+    ]
+  },
+  "retry_diagnostics_test_runtime": {
+    "compose_project": "value-investment-agent-denniswong-500-retry-diagnostics",
+    "cleanup_command": "COMPOSE_PROJECT_NAME=value-investment-agent-denniswong-500-retry-diagnostics FUNDAMENTAL_POSTGRES_HOST_PORT=19942 docker compose -p value-investment-agent-denniswong-500-retry-diagnostics -f compose/verification/docker-compose.issue280-operations.yml down --volumes",
+    "exit_code": 0,
+    "containers_remaining": false,
+    "network_remaining": false,
+    "volume_remaining": false
+  },
+  "retained_private_inputs": {
+    "directory": "/Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft",
+    "reason": "pre-existing retained #500 source and runtime evidence",
+    "contents_or_secrets_copied_to_repository": false
+  },
+  "preexisting_worktree_env": {
+    "path": "/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent/.env",
+    "ignored_by_git": true,
+    "removed": false,
+    "reason": "pre-existing private worktree configuration containing user credentials"
+  }
+}

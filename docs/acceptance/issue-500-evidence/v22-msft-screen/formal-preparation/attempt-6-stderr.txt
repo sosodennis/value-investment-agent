@@ -1,0 +1,1 @@
+fundamental_service.preparation_runner failed with exit 2: source preparation failed: SEC award filing metadata is incomplete or invalid

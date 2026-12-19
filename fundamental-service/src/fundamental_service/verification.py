@@ -219,7 +219,7 @@ def independent_calculate(
                 "historical revenue fact",
                 forecast.base_revenue,
                 "currency",
-                tuple(request.historical_facts),
+                ("assumptions.forecast.base_revenue",),
             ),
         ]
         revenue = forecast.base_revenue
@@ -371,6 +371,13 @@ def independent_calculate(
         nodes.extend(
             (
                 _node(
+                    "diluted_shares",
+                    "as-of diluted shares from capital bridge assumptions",
+                    bridge.diluted_shares,
+                    "shares",
+                    ("assumptions.capital_bridge.diluted_shares",),
+                ),
+                _node(
                     "enterprise_value",
                     "sum(discounted_fcff) + discounted_terminal_value",
                     enterprise,
@@ -388,14 +395,22 @@ def independent_calculate(
                     "enterprise_value + cash + non_operating_assets - debt - preferred - leases - NCI",
                     equity,
                     "currency",
-                    ("enterprise_value",),
+                    (
+                        "enterprise_value",
+                        "assumptions.capital_bridge.cash",
+                        "assumptions.capital_bridge.non_operating_assets",
+                        "assumptions.capital_bridge.debt",
+                        "assumptions.capital_bridge.lease_liabilities",
+                        "assumptions.capital_bridge.preferred_stock",
+                        "assumptions.capital_bridge.non_controlling_interest",
+                    ),
                 ),
                 _node(
                     "per_share_value",
                     "equity_value / diluted_shares",
                     per_share,
                     "currency/share",
-                    ("equity_value",),
+                    ("equity_value", "diluted_shares"),
                 ),
             )
         )
@@ -477,6 +492,7 @@ def invariant_findings(
         "cost_of_equity": "rate",
         "after_tax_debt": "rate",
         "wacc": "rate",
+        "diluted_shares": "shares",
         "per_share_value": "currency/share",
     }
     for node in result.nodes:

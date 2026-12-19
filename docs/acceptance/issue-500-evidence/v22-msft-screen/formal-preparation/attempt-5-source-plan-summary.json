@@ -1,0 +1,70 @@
+{
+  "protocol": "issue500-v22-formal-source-plan-result-v1",
+  "original_preparation": {
+    "artifact_id": "original-preparation:5b840e3c00c60891403f7634d6010347a582e33b94b6ad53e7fc5c247c8655c6",
+    "content_hash": "358aa8b0c79f3bfea68884a5ae872ba3176e4d0e9e8e7f298ff49c6ec7a79366",
+    "issue_codes": [],
+    "filings": []
+  },
+  "source_plan_compilation": {
+    "artifact_id": "original-source-plan:f966c89174b22c8c34aaff4ecf79732b5b99f57e535dd5fc43567801c9051209",
+    "content_hash": "876d1ff16328b84b3d1abdf1483f8205e42f8fe0c6940f5cc51f4bedbb827957",
+    "issue_codes": [],
+    "has_plan": true,
+    "plan_digest": null,
+    "source_revision": "85220fff31bb2eb5555846d4ca5b3096f4fa2ed2",
+    "model_id": "fcff_dcf",
+    "filings": [
+      {
+        "accession": "0000950170-23-035122",
+        "validation_profile_id": "sec-efm-us-dqc-v31.0.3",
+        "original_preparation": {
+          "artifact_id": "original-preparation:5b840e3c00c60891403f7634d6010347a582e33b94b6ad53e7fc5c247c8655c6",
+          "content_hash": "358aa8b0c79f3bfea68884a5ae872ba3176e4d0e9e8e7f298ff49c6ec7a79366",
+          "media_type": "application/json",
+          "role": "sec-original-preparation-v1"
+        }
+      },
+      {
+        "accession": "0000950170-24-087843",
+        "validation_profile_id": "sec-efm-us-dqc-v31.0.3",
+        "original_preparation": {
+          "artifact_id": "original-preparation:5b840e3c00c60891403f7634d6010347a582e33b94b6ad53e7fc5c247c8655c6",
+          "content_hash": "358aa8b0c79f3bfea68884a5ae872ba3176e4d0e9e8e7f298ff49c6ec7a79366",
+          "media_type": "application/json",
+          "role": "sec-original-preparation-v1"
+        }
+      },
+      {
+        "accession": "0000950170-25-100235",
+        "validation_profile_id": "sec-efm-us-dqc-v31.0.3",
+        "original_preparation": {
+          "artifact_id": "original-preparation:5b840e3c00c60891403f7634d6010347a582e33b94b6ad53e7fc5c247c8655c6",
+          "content_hash": "358aa8b0c79f3bfea68884a5ae872ba3176e4d0e9e8e7f298ff49c6ec7a79366",
+          "media_type": "application/json",
+          "role": "sec-original-preparation-v1"
+        }
+      },
+      {
+        "accession": "0001193125-26-323660",
+        "validation_profile_id": "sec-efm-us-dqc-v31.0.3",
+        "original_preparation": {
+          "artifact_id": "original-preparation:5b840e3c00c60891403f7634d6010347a582e33b94b6ad53e7fc5c247c8655c6",
+          "content_hash": "358aa8b0c79f3bfea68884a5ae872ba3176e4d0e9e8e7f298ff49c6ec7a79366",
+          "media_type": "application/json",
+          "role": "sec-original-preparation-v1"
+        }
+      },
+      {
+        "accession": "0001564590-22-026876",
+        "validation_profile_id": "sec-efm-us-dqc-v18-xule30055-build-v1",
+        "original_preparation": {
+          "artifact_id": "original-preparation:5b840e3c00c60891403f7634d6010347a582e33b94b6ad53e7fc5c247c8655c6",
+          "content_hash": "358aa8b0c79f3bfea68884a5ae872ba3176e4d0e9e8e7f298ff49c6ec7a79366",
+          "media_type": "application/json",
+          "role": "sec-original-preparation-v1"
+        }
+      }
+    ]
+  }
+}

@@ -27,6 +27,7 @@ from .contracts import (
     StrictModel,
 )
 from .data_releases import ArtifactRefV1
+from .equity_dilution import TreasuryStockPolicyV1
 from .issuer_classification import IssuerClassificationRequestV1
 from .issuer_country_crosswalk import CountryCrosswalkPolicyV1
 from .issuer_identity import original_history_identity_key
@@ -40,6 +41,7 @@ from .original_preparation import (
     OriginalPreparation,
     OriginalPreparationReads,
     OriginalPreparationRequestV1,
+    ValuationOriginalPreparationRequestV1,
 )
 from .policies import ModelSpecV1, executable_model_specs
 from .public_acquisition import PublicSourceAcquisitionRequestV1
@@ -346,9 +348,19 @@ class AutomaticSourcePlanConfigurationV1(StrictModel):
     conditional_reinvestment_recipe: ConditionalReinvestmentRecipeV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    equity_dilution_policy: TreasuryStockPolicyV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def supported_model(self) -> AutomaticSourcePlanConfigurationV1:
+        if (
+            self.equity_dilution_policy is not None
+            and self.conditional_capital_recipe is not None
+        ):
+            raise ValueError(
+                "automatic empty coverage requires unconditioned capital scope"
+            )
         if not any(
             (model.model_id, model.model_version)
             == (self.model_id, self.resolved_model_version)
@@ -554,7 +566,10 @@ class OriginalSourcePlan:
             if self._original_reads is not None
             else self._originals.read_with_validations(reference.artifact_id)
         )
-        if not isinstance(prepared.request, OriginalPreparationRequestV1):
+        if not isinstance(
+            prepared.request,
+            (OriginalPreparationRequestV1, ValuationOriginalPreparationRequestV1),
+        ):
             raise SnapshotError(
                 "ORIGINAL_SOURCE_PLAN_PURPOSE_MISMATCH",
                 "valuation source plans require their own original preparation purpose",
@@ -602,7 +617,6 @@ class OriginalSourcePlan:
                 if (model.model_id, model.model_version)
                 == (configuration.model_id, configuration.resolved_model_version)
             )
-            runtime = prepared.request.runtime
             ingestions = []
             history_identities: dict[tuple[date, datetime, str], IdentityV1] = {}
             recipe_filings: list[tuple[str, date]] = []
@@ -610,6 +624,7 @@ class OriginalSourcePlan:
             market_original: tuple[str, date] | None = None
             for item, validated in zip(prepared.filings, validations, strict=True):
                 original = validated.request
+                runtime = prepared.request.runtime_for(original.filing.accession_number)
                 identity = item.identity
                 if identity is None:
                     raise SnapshotError(
@@ -635,7 +650,11 @@ class OriginalSourcePlan:
                         ),
                         required_fields=profile.required_fact_fields,
                         source_selection_policy=original.source_selection_policy,
-                        supplemental_filing_policy="sec-equity-award-proxy.v2",
+                        supplemental_filing_policy=(
+                            "sec-equity-award-coverage.v3"
+                            if configuration.equity_dilution_policy is not None
+                            else "sec-equity-award-proxy.v2"
+                        ),
                         coverage_profile=configuration.coverage_profile,
                         legal_use_profile="sec-public-us-v1",
                         filing=SecFilingSelectorV1(
@@ -799,6 +818,7 @@ class OriginalSourcePlan:
                         valuation_working_capital_recipe=recipe,
                         conditional_capital_recipe=configuration.conditional_capital_recipe,
                         conditional_reinvestment_recipe=configuration.conditional_reinvestment_recipe,
+                        equity_dilution_policy=configuration.equity_dilution_policy,
                         issuer_market_policy=market_policy_request,
                     )
         return OriginalSourcePlanEvidenceV1(

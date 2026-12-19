@@ -6,14 +6,14 @@ import hashlib
 import json
 import platform
 import re
+from collections.abc import Iterator
 from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
-from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from functools import partial
-from pathlib import Path
 from importlib.metadata import version
+from pathlib import Path
 from typing import Literal
 
 from pydantic import (
@@ -22,33 +22,31 @@ from pydantic import (
     ValidationError,
 )
 
+from .annual_discovery import AnnualFilingV1
+from .annual_discovery_service import AnnualDiscovery
 from .arelle_parser import (
     ArelleParserError,
     ArelleValidationProfileV1,
     ParserResourcePolicy,
     _directory_hash,
 )
-from .annual_discovery_service import AnnualDiscovery
-from .annual_discovery import AnnualFilingV1
-from .companyfacts_observations import (
-    CompanyFactsRoleEvidenceV1,
-    parse_companyfacts_role_evidence,
-    refused_companyfacts_role_evidence,
-)
-from .dqc_rulesets import DQC_V18_PROFILE_ID, DqcRulesetCatalogV1
-from .dqc_applicability import dqc_applicability_policy_digest
-from .automatic_source_mapping import (
-    AutomaticSecIngestionRequestV1,
-    AutomaticStatementSecIngestionRequestV1,
-    AutomaticSourceRequestV1,
-    AutomaticSourceMappingAuthority,
-    original_selection_at,
-)
 from .automatic_mapping_batch import (
     AutomaticMappingBatchDecisionV1,
     AutomaticMappingBatchRequestV1,
     StatementMappingBatchDecisionV1,
     StatementMappingBatchRequestV1,
+)
+from .automatic_source_mapping import (
+    AutomaticSecIngestionRequestV1,
+    AutomaticSourceMappingAuthority,
+    AutomaticSourceRequestV1,
+    AutomaticStatementSecIngestionRequestV1,
+    original_selection_at,
+)
+from .companyfacts_observations import (
+    CompanyFactsRoleEvidenceV1,
+    parse_companyfacts_role_evidence,
+    refused_companyfacts_role_evidence,
 )
 from .contracts import (
     IdentityResolutionRequestV1,
@@ -61,14 +59,16 @@ from .contracts import (
     SecIngestionResponseV1,
     SecIngestionSourceV1,
     SecSourceRequestV1,
-    SourceSnapshotV1,
     Severity,
     SourceRole,
+    SourceSnapshotV1,
 )
 from .data_releases import ArtifactRefV1, DataReleaseError
+from .dqc_applicability import dqc_applicability_policy_digest
+from .dqc_rulesets import DQC_V18_PROFILE_ID, DqcRulesetCatalogV1
 from .facts import CanonicalFactRepository, CanonicalMappingV1
-from .fiscal_discovery import FiscalDiscovery, FiscalDiscoveryStore
 from .fiscal_diagnostic_focus import run_fiscal_diagnostic_focus
+from .fiscal_discovery import FiscalDiscovery, FiscalDiscoveryStore
 from .fiscal_focus_witness import (
     FiscalDiagnosticFocusWitnessOwner,
     configured_focus_authority,
@@ -88,9 +88,6 @@ from .fiscal_validation_contracts import (
 from .historical_dqc import historical_profile
 from .ingestion import SecIngestionService, read_sec_xbrl_archive
 from .ingestion_mapping import ValidatedOriginalV1
-from .mapping_input_storage import read_mapping_batch_input
-from .parser_actions import postgres_parser_actions
-from .parser_action_identity import ParserBuildChecks
 from .inline_xbrl import (
     InlineDocumentSetError,
     inline_document_metadata,
@@ -98,10 +95,11 @@ from .inline_xbrl import (
 )
 from .issuer_identity import (
     IdentityResolutionError,
+    original_history_identity_key,
     resolve_issuer_cik,
     resolve_issuer_identity,
-    original_history_identity_key,
 )
+from .mapping_input_storage import read_mapping_batch_input
 from .metadata import (
     PostgresArtifactStore,
     PostgresContentStore,
@@ -109,6 +107,7 @@ from .metadata import (
     metadata_operation_budget,
 )
 from .operations import ServiceError, guard_execution_deadline
+from .original_issuer import OriginalOperatingSourceV1, evaluate_original_issuer
 from .original_preparation import (
     OriginalPreparation,
     OriginalPreparationReads,
@@ -117,23 +116,31 @@ from .original_preparation import (
     OriginalValidationRuntimeV1,
     StatementOriginalPreparationRequestV1,
     StatementRuntimeSelectionV1,
+    ValuationOriginalPreparationRequestV1,
 )
-from .original_issuer import OriginalOperatingSourceV1, evaluate_original_issuer
+from .parser_action_identity import IncompleteParserClosure, ParserBuildChecks
+from .parser_actions import postgres_parser_actions
 from .public_acquisition import read_public_source_acquisition
 from .sec_capture import (
     RetainedSecSourceAdapter,
     SecCaptureScopeV1,
 )
-from .sec_taxonomy_namespace import package_us_gaap_namespace
-from .sec_submissions import SecRecentFilingsV1, SecSubmissionsV1
+from .sec_legacy_document import (
+    SecLegacyDocumentError,
+    locate_legacy_submission_documents,
+    locate_named_submission_documents,
+    verify_submission_index_html,
+)
 from .sec_source import (
     SEC_TERMS,
-    sec_deadline_exceeded,
     SecEdgarSourceAdapter,
     SecRequestPolicy,
     SecSourceCapturePort,
     SecSourceError,
+    sec_deadline_exceeded,
 )
+from .sec_submissions import SecRecentFilingsV1, SecSubmissionsV1
+from .sec_taxonomy_namespace import package_us_gaap_namespace
 from .serialization import sha256_digest
 from .snapshots import (
     CapturedSource,
@@ -145,8 +152,18 @@ from .snapshots import (
 IDENTITY_MAPPING_VERSION: Literal["sec-issuer-identity-v1"] = "sec-issuer-identity-v1"
 _SUPPORTED_SEC_FILING_FORMS = frozenset({"10-K", "10-K/A", "10-Q", "10-Q/A"})
 _AWARD_PROXY_LOOKBACK_DAYS = 548
+MAX_AUTOMATIC_AWARD_SOURCE_FILINGS = 40
 _AWARD_PROXY_BASE_FORM = "DEF 14A"
 _AWARD_PROXY_COMPANION_FORMS = frozenset({"DEF 14A/A", "DEFA14A", "DEFA14A/A"})
+
+
+def _legacy_submission_index_is_bound(names: list[str], accession_number: str) -> bool:
+    """Require the accession's listed index JSON and complete submission member."""
+
+    return (
+        names.count(f"{accession_number}-index.json") == 1
+        and names.count(f"{accession_number}.txt") == 1
+    )
 
 
 class _SecPayload(BaseModel):
@@ -278,7 +295,7 @@ class _SelectedFiling:
     form: str
     filing_date: date
     accepted_at: datetime
-    primary_document: str
+    primary_document: str | None
     is_inline_xbrl: bool | None = None
 
     @property
@@ -328,6 +345,7 @@ class SecIdentityResolutionUseCase:
         correlation_id: str,
         sources: list[CapturedSource],
         outcome: str,
+        diagnostics: dict[str, object] | None = None,
     ) -> None:
         acquisition_key = sha256_digest(
             {
@@ -345,6 +363,7 @@ class SecIdentityResolutionUseCase:
                 sorted(hashlib.sha256(source.content).hexdigest() for source in sources)
             ),
             outcome=outcome,
+            diagnostics=diagnostics,
         )
 
     def _store_source(self, source: CapturedSource) -> IdentitySourceEvidenceV1:
@@ -483,6 +502,7 @@ class SecIdentityResolutionUseCase:
                 correlation_id=correlation_id,
                 sources=captured,
                 outcome=error.code,
+                diagnostics=error.audit_diagnostics,
             )
             if error.code == "REQUEST_DEADLINE_EXCEEDED":
                 raise ServiceError(
@@ -913,6 +933,12 @@ class SecAcquisitionUseCase:
                 raise SnapshotError(
                     "TAXONOMY_PACKAGE_INVALID", "parser taxonomy release differs"
                 )
+            execution_build = None
+            if build_checks is not None:
+                try:
+                    execution_build = build_checks.current()
+                except (IncompleteParserClosure, OSError):
+                    execution_build = None
             original = evaluate_original_issuer(
                 validated.parser_report,
                 source=OriginalOperatingSourceV1(
@@ -936,6 +962,7 @@ class SecAcquisitionUseCase:
                 codes.add("ORIGINAL_CATALOG_PERIOD_MISMATCH")
             return OriginalValidationEvidenceV1(
                 request=request,
+                execution_build=execution_build,
                 responses=adapter.observed_responses,
                 captured_sources=validated.captured_sources,
                 original=original,
@@ -980,8 +1007,15 @@ class SecAcquisitionUseCase:
                 if isinstance(error, ArelleParserError)
                 else error.retryable
             )
+            execution_build = None
+            if build_checks is not None:
+                try:
+                    execution_build = build_checks.current()
+                except (IncompleteParserClosure, OSError):
+                    execution_build = None
             return OriginalValidationEvidenceV1(
                 request=request,
+                execution_build=execution_build,
                 responses=adapter.observed_responses,
                 failure_evidence=failure,
                 issue_codes=(error.code,),
@@ -1180,9 +1214,11 @@ class SecAcquisitionUseCase:
             declared_source_revision=request.source_revision,
             validation_profile_id=request.validation_profile_id,
         )
-        if isinstance(
-            prepared.request, StatementOriginalPreparationRequestV1
-        ) and not isinstance(request, AutomaticStatementSecIngestionRequestV1):
+        if (
+            isinstance(prepared.request, StatementOriginalPreparationRequestV1)
+            and not isinstance(prepared.request, ValuationOriginalPreparationRequestV1)
+            and not isinstance(request, AutomaticStatementSecIngestionRequestV1)
+        ):
             raise SnapshotError(
                 "ORIGINAL_PREPARATION_PURPOSE_MISMATCH",
                 "statement original preparation cannot authorize valuation ingestion",
@@ -1254,23 +1290,29 @@ class SecAcquisitionUseCase:
     ) -> tuple[CapturedSource, ...]:
         sources = []
         by_uri = {item.uri: item for item in validated.captured_sources}
+        verified_content: dict[tuple[str, str], bytes] = {}
+
+        def read_verified(content_hash: str, media_type: str) -> bytes:
+            identity = (content_hash, media_type)
+            if identity not in verified_content:
+                payload = self.content_store.get(content_hash, media_type=media_type)
+                if hashlib.sha256(payload).hexdigest() != content_hash:
+                    raise SnapshotError(
+                        "ORIGINAL_PREPARATION_INVALID",
+                        "retained source bytes differ",
+                    )
+                verified_content[identity] = payload
+            return verified_content[identity]
+
         for retained in validated.captured_sources:
-            content = self.content_store.get(
-                retained.content_hash, media_type=retained.media_type
-            )
-            if hashlib.sha256(content).hexdigest() != retained.content_hash:
-                raise SnapshotError(
-                    "ORIGINAL_PREPARATION_INVALID", "retained source bytes differ"
-                )
+            content = read_verified(retained.content_hash, retained.media_type)
             response = (
                 by_uri[retained.uri.split("#member=", 1)[0]]
                 if retained.source_id == "sec-taxonomy"
                 else retained
             )
             response_content = (
-                self.content_store.get(
-                    response.content_hash, media_type=response.media_type
-                )
+                read_verified(response.content_hash, response.media_type)
                 if response is not retained
                 else content
             )
@@ -1426,6 +1468,7 @@ class SecAcquisitionUseCase:
                     hashlib.sha256(item.content).hexdigest() for item in captured
                 ),
                 outcome=error.code,
+                diagnostics=error.audit_diagnostics,
             )
             return result
         except SnapshotError as error:
@@ -1651,6 +1694,7 @@ class SecAcquisitionUseCase:
                 )
                 raise
             except SecSourceError as error:
+                diagnostics = self._source_failure_diagnostics(error, request)
                 self.metadata.publish_source_audit(
                     acquisition_key=acquisition_key,
                     caller_principal=caller_principal,
@@ -1658,6 +1702,7 @@ class SecAcquisitionUseCase:
                     correlation_id=correlation_id,
                     source_hashes=(),
                     outcome=error.code,
+                    diagnostics=diagnostics,
                 )
                 status_code = 429 if error.code == "SOURCE_RATE_LIMITED" else 503
                 raise ServiceError(
@@ -1718,6 +1763,19 @@ class SecAcquisitionUseCase:
                 ) from error
         finally:
             self.metadata.release_ingestion_lock(lease)
+
+    @staticmethod
+    def _source_failure_diagnostics(
+        error: SecSourceError,
+        request: SecIngestionRequestV1 | AutomaticSourceRequestV1,
+    ) -> dict[str, object]:
+        return {
+            **error.audit_diagnostics,
+            "issuer_cik": request.cik,
+            "requested_accession_number": request.filing.accession_number,
+            "valuation_timestamp": request.valuation_timestamp.isoformat(),
+            "ingestion_request_digest": sha256_digest(request),
+        }
 
     def _reuse_response(
         self,
@@ -2115,6 +2173,13 @@ class SecAcquisitionUseCase:
         filing: _SelectedFiling,
         deadline_at: datetime,
     ) -> _OriginalPackage:
+        if filing.primary_document is None:
+            raise ServiceError(
+                "FILING_METADATA_INVALID",
+                "valuation originals require an SEC-declared primary document filename",
+                status_code=422,
+                retryable=False,
+            )
         index_source = adapter.capture_filing_index(
             cik=cik,
             accession_number=filing.accession_number,
@@ -2391,7 +2456,7 @@ class SecAcquisitionUseCase:
             ],
             isXBRL=[value for rows in row_sets for value in rows.isXBRL],
         )
-        cutoff_date = valuation_timestamp.date() - timedelta(
+        cutoff_date = valuation_timestamp.astimezone(UTC).date() - timedelta(
             days=_AWARD_PROXY_LOOKBACK_DAYS
         )
         eligible: list[_SelectedFiling] = []
@@ -2403,10 +2468,7 @@ class SecAcquisitionUseCase:
                 continue
             try:
                 filing_date = date.fromisoformat(recent.filingDate[index])
-                if (
-                    filing_date < cutoff_date
-                    or filing_date > valuation_timestamp.date()
-                ):
+                if filing_date < cutoff_date:
                     continue
                 accession = recent.accessionNumber[index]
                 accepted_raw = recent.acceptanceDateTime[index]
@@ -2498,6 +2560,256 @@ class SecAcquisitionUseCase:
             )
         return selected, ()
 
+    @staticmethod
+    def _report_period_end_from_submissions(
+        source_rows: tuple[SecRecentFilingsV1, ...], accession_number: str
+    ) -> date:
+        values: set[date] = set()
+        for rows in source_rows:
+            require_aligned = getattr(rows, "require_aligned_columns", None)
+            if require_aligned is not None:
+                require_aligned()
+            if rows.reportDate is None:
+                continue
+            for index, accession in enumerate(rows.accessionNumber):
+                if accession != accession_number:
+                    continue
+                try:
+                    raw_date = rows.reportDate[index]
+                    if not raw_date:
+                        raise ValueError("reportDate is missing")
+                    values.add(date.fromisoformat(raw_date))
+                except (IndexError, ValueError, TypeError) as error:
+                    raise ServiceError(
+                        "EQUITY_COVERAGE_SOURCE_UNRESOLVED",
+                        "SEC annual filing does not declare one exact report period",
+                        status_code=422,
+                        retryable=False,
+                    ) from error
+        if len(values) != 1:
+            raise ServiceError(
+                "EQUITY_COVERAGE_SOURCE_UNRESOLVED",
+                "SEC annual filing period is missing or conflicting in submission history",
+                status_code=422,
+                retryable=False,
+            )
+        return next(iter(values))
+
+    @staticmethod
+    def _select_award_plan_filings(
+        source_rows: tuple[SecRecentFilingsV1, ...],
+        valuation_timestamp: datetime,
+    ) -> tuple[_SelectedFiling, ...]:
+        """Select every registered equity plan through the valuation cutoff."""
+        return SecAcquisitionUseCase._select_scoped_award_filings(
+            source_rows,
+            valuation_timestamp=valuation_timestamp,
+            forms=frozenset({"S-8", "S-8/A", "S-8 POS"}),
+            allow_legacy_sequence_identity=True,
+        )
+
+    @staticmethod
+    def _select_award_followup_filings(
+        source_rows: tuple[SecRecentFilingsV1, ...],
+        period_end: date | None,
+        valuation_timestamp: datetime,
+    ) -> tuple[_SelectedFiling, ...]:
+        """Select quarterly, current-event and amendment evidence after a 10-K."""
+        if period_end is None:
+            raise ServiceError(
+                "EQUITY_COVERAGE_SOURCE_UNRESOLVED",
+                "automatic award coverage requires the exact annual period end",
+                status_code=422,
+                retryable=False,
+            )
+        return SecAcquisitionUseCase._select_scoped_award_filings(
+            source_rows,
+            valuation_timestamp=valuation_timestamp,
+            forms=frozenset({"10-K/A", "10-Q", "10-Q/A", "8-K", "8-K/A"}),
+            filed_on_or_after=period_end,
+        )
+
+    @staticmethod
+    def _select_scoped_award_filings(
+        source_rows: tuple[SecRecentFilingsV1, ...],
+        *,
+        valuation_timestamp: datetime,
+        forms: frozenset[str],
+        filed_on_or_after: date | None = None,
+        allow_legacy_sequence_identity: bool = False,
+    ) -> tuple[_SelectedFiling, ...]:
+        selected: dict[str, _SelectedFiling] = {}
+        for rows in source_rows:
+            require_aligned = getattr(rows, "require_aligned_columns", None)
+            if require_aligned is not None:
+                require_aligned()
+            elif (
+                len(
+                    {
+                        len(rows.accessionNumber),
+                        len(rows.filingDate),
+                        len(rows.acceptanceDateTime),
+                        len(rows.form),
+                        len(rows.primaryDocument),
+                    }
+                )
+                != 1
+            ):
+                raise ServiceError(
+                    "SOURCE_PAYLOAD_INVALID",
+                    "SEC filing metadata columns are not aligned",
+                    status_code=502,
+                    retryable=False,
+                )
+            for index, form in enumerate(rows.form):
+                if form not in forms:
+                    continue
+                try:
+                    filing_date = date.fromisoformat(rows.filingDate[index])
+                except (IndexError, ValueError, TypeError) as error:
+                    raise ServiceError(
+                        "FILING_METADATA_INVALID",
+                        "SEC award filing metadata is incomplete or invalid",
+                        status_code=502,
+                        retryable=False,
+                    ) from error
+                try:
+                    accession = rows.accessionNumber[index]
+                    accepted_raw = rows.acceptanceDateTime[index]
+                    if accepted_raw is None:
+                        raise ValueError("acceptanceDateTime is missing")
+                    accepted_at = datetime.fromisoformat(
+                        accepted_raw.replace("Z", "+00:00")
+                    )
+                    primary_document = rows.primaryDocument[index]
+                except (IndexError, ValueError, TypeError) as error:
+                    raise ServiceError(
+                        "FILING_METADATA_INVALID",
+                        "SEC award filing metadata is incomplete or invalid",
+                        status_code=502,
+                        retryable=False,
+                    ) from error
+                if accepted_at.tzinfo is None or not re.fullmatch(
+                    r"\d{10}-\d{2}-\d{6}", accession
+                ):
+                    raise ServiceError(
+                        "FILING_METADATA_INVALID",
+                        "SEC award filing metadata is incomplete or invalid",
+                        status_code=502,
+                        retryable=False,
+                    )
+                if accepted_at > valuation_timestamp or (
+                    filed_on_or_after is not None and filing_date < filed_on_or_after
+                ):
+                    continue
+                legacy_missing_document = (
+                    allow_legacy_sequence_identity
+                    and form in {"S-8", "S-8/A", "S-8 POS"}
+                    and primary_document == ""
+                )
+                if not legacy_missing_document and (
+                    not re.fullmatch(r"[A-Za-z0-9_.-]{1,200}", primary_document)
+                    or primary_document in {".", ".."}
+                ):
+                    raise ServiceError(
+                        "FILING_METADATA_INVALID",
+                        "SEC award filing metadata is incomplete or invalid",
+                        status_code=502,
+                        retryable=False,
+                    )
+                candidate = _SelectedFiling(
+                    accession_number=accession,
+                    form=form,
+                    filing_date=filing_date,
+                    accepted_at=accepted_at.astimezone(UTC),
+                    primary_document=(
+                        None if legacy_missing_document else primary_document
+                    ),
+                )
+                previous = selected.setdefault(accession, candidate)
+                if previous != candidate:
+                    raise ServiceError(
+                        "FILING_METADATA_CONFLICT",
+                        "SEC submission histories disagree on award filing metadata",
+                        status_code=502,
+                        retryable=False,
+                    )
+        return tuple(
+            sorted(
+                selected.values(),
+                key=lambda item: (item.accepted_at, item.accession_number),
+            )
+        )
+
+    @staticmethod
+    def _select_explicit_supplemental_filings(
+        submissions: SecSubmissionsV1,
+        valuation_timestamp: datetime,
+        *,
+        accessions: tuple[str, ...],
+        history_rows: tuple[SecRecentFilingsV1, ...] = (),
+    ) -> tuple[_SelectedFiling, ...]:
+        selected = []
+        for accession in accessions:
+            matches = []
+            for rows in (submissions.filings.recent, *history_rows):
+                rows.require_aligned_columns()
+                for index, value in enumerate(rows.accessionNumber):
+                    if value != accession:
+                        continue
+                    try:
+                        form = rows.form[index]
+                        accepted_raw = rows.acceptanceDateTime[index]
+                        if accepted_raw is None:
+                            raise ValueError("missing acceptance timestamp")
+                        accepted = datetime.fromisoformat(
+                            accepted_raw.replace("Z", "+00:00")
+                        )
+                        filed = date.fromisoformat(rows.filingDate[index])
+                        document = rows.primaryDocument[index]
+                    except (IndexError, ValueError, TypeError) as error:
+                        raise ServiceError(
+                            "EQUITY_COVERAGE_SOURCE_SCOPE_INVALID",
+                            "supplemental disclosure metadata is incomplete",
+                            status_code=422,
+                            retryable=False,
+                        ) from error
+                    if (
+                        form
+                        not in {
+                            "S-8",
+                            "S-8 POS",
+                            "10-K",
+                            "10-K/A",
+                            "DEF 14A",
+                            "DEFA14A",
+                            "8-K",
+                            "8-K/A",
+                        }
+                        or accepted.tzinfo is None
+                        or accepted > valuation_timestamp
+                        or not re.fullmatch(r"[A-Za-z0-9_.-]{1,200}", document)
+                        or document in {".", ".."}
+                    ):
+                        raise ServiceError(
+                            "EQUITY_COVERAGE_SOURCE_SCOPE_INVALID",
+                            "supplemental disclosure metadata is outside the declared source scope",
+                            status_code=422,
+                            retryable=False,
+                        )
+                    matches.append(
+                        _SelectedFiling(accession, form, filed, accepted, document)
+                    )
+            if not matches or any(item != matches[0] for item in matches):
+                raise ServiceError(
+                    "EQUITY_COVERAGE_SOURCE_UNRESOLVED",
+                    "supplemental disclosure requires unambiguous issuer submission metadata",
+                    status_code=422,
+                    retryable=False,
+                )
+            selected.append(matches[0])
+        return tuple(selected)
+
     def _capture_award_proxy_sources(
         self,
         request: SecSourceRequestV1,
@@ -2510,17 +2822,77 @@ class SecAcquisitionUseCase:
             return (), ()
         sources: list[CapturedSource] = []
         history_rows: tuple[SecRecentFilingsV1, ...] = ()
-        if request.supplemental_filing_policy == "sec-equity-award-proxy.v2":
+        if request.supplemental_filing_policy in {
+            "sec-equity-award-proxy.v2",
+            "sec-equity-award-coverage.v3",
+        }:
             history_sources, history_rows = self._capture_award_proxy_history(
                 request,
                 submissions,
                 annual_accession=annual_accession,
                 deadline_at=deadline_at,
+                include_full_history=(
+                    request.supplemental_filing_policy == "sec-equity-award-coverage.v3"
+                ),
             )
             sources.extend(history_sources)
         selected, issues = self._select_award_proxy_filings(
             submissions, request.valuation_timestamp, history_rows=history_rows
         )
+        selected_by_accession = {item.accession_number: item for item in selected}
+        if request.supplemental_filing_policy == "sec-equity-award-coverage.v3":
+            source_rows = (submissions.filings.recent, *history_rows)
+            period_end = self._report_period_end_from_submissions(
+                source_rows, annual_accession
+            )
+            automatic_sources = (
+                *self._select_award_plan_filings(
+                    source_rows, request.valuation_timestamp
+                ),
+                *self._select_award_followup_filings(
+                    source_rows,
+                    period_end,
+                    request.valuation_timestamp,
+                ),
+            )
+            for item in automatic_sources:
+                prior = selected_by_accession.setdefault(item.accession_number, item)
+                if prior != item:
+                    raise ServiceError(
+                        "FILING_METADATA_CONFLICT",
+                        "SEC award coverage source selection conflicts on accession metadata",
+                        status_code=502,
+                        retryable=False,
+                    )
+        for item in self._select_explicit_supplemental_filings(
+            submissions,
+            request.valuation_timestamp,
+            accessions=request.supplemental_filing_accessions,
+            history_rows=history_rows,
+        ):
+            prior = selected_by_accession.setdefault(item.accession_number, item)
+            if prior != item:
+                raise ServiceError(
+                    "EQUITY_COVERAGE_SOURCE_UNRESOLVED",
+                    "supplemental disclosure conflicts with selected proxy metadata",
+                    status_code=422,
+                    retryable=False,
+                )
+        selected = tuple(
+            selected_by_accession[key] for key in sorted(selected_by_accession)
+        )
+        selection_limit = (
+            MAX_AUTOMATIC_AWARD_SOURCE_FILINGS
+            if request.supplemental_filing_policy == "sec-equity-award-coverage.v3"
+            else 12
+        )
+        if len(selected) > selection_limit:
+            raise ServiceError(
+                "SEC_SUPPLEMENTAL_SOURCE_LIMIT",
+                "SEC award source set exceeds the bounded filing limit",
+                status_code=422,
+                retryable=False,
+            )
         if not selected:
             return tuple(sources), issues
 
@@ -2567,6 +2939,92 @@ class SecAcquisitionUseCase:
                     status_code=502,
                     retryable=False,
                 ) from error
+            if filing.primary_document is None:
+                if (
+                    request.supplemental_filing_policy != "sec-equity-award-coverage.v3"
+                    or filing.form not in {"S-8", "S-8/A", "S-8 POS"}
+                    or not _legacy_submission_index_is_bound(
+                        names, filing.accession_number
+                    )
+                ):
+                    raise ServiceError(
+                        "FILING_METADATA_INVALID",
+                        "legacy SEC submission is outside the supported registered-plan scope",
+                        status_code=502,
+                        retryable=False,
+                    )
+                sources.append(
+                    replace(
+                        index,
+                        source_id="sec-supplemental-filing-index",
+                        available_at=filing.accepted_at,
+                        publication_at=filing.accepted_at,
+                        accession_number=filing.accession_number,
+                        form=filing.form,
+                        filing_date=filing.filing_date,
+                        filed_at=filing.accepted_at,
+                        filing_version=filing.accession_number,
+                        is_amendment=filing.is_amendment,
+                        amendment_scope="unknown" if filing.is_amendment else None,
+                    )
+                )
+                submission = adapter.capture_filing_submission(
+                    cik=request.cik,
+                    accession_number=filing.accession_number,
+                    filed_at=filing.accepted_at,
+                    accepted_at=filing.accepted_at,
+                    filing_date=filing.filing_date,
+                    form=filing.form,
+                    is_amendment=filing.is_amendment,
+                    amendment_scope="unknown" if filing.is_amendment else None,
+                    deadline_at=deadline_at,
+                )
+                try:
+                    locators = locate_legacy_submission_documents(
+                        submission.content,
+                        cik=request.cik,
+                        accession_number=filing.accession_number,
+                        filing_form=filing.form,
+                        filing_date=filing.filing_date,
+                        source_uri=submission.uri,
+                    )
+                except SecLegacyDocumentError as error:
+                    raise ServiceError(
+                        "SEC_LEGACY_DOCUMENT_IDENTITY_UNRESOLVED",
+                        "retained SEC submission has no supported unique document locator",
+                        status_code=422,
+                        retryable=False,
+                    ) from error
+                sources.append(
+                    replace(
+                        submission,
+                        source_id="sec-equity-award-coverage-v3",
+                        legacy_document_locators=locators,
+                    )
+                )
+                index_html = adapter.capture_filing_index_html(
+                    cik=request.cik,
+                    accession_number=filing.accession_number,
+                    filed_at=filing.accepted_at,
+                    deadline_at=deadline_at,
+                )
+                try:
+                    verify_submission_index_html(
+                        index_html.content,
+                        cik=request.cik,
+                        accession_number=filing.accession_number,
+                        source_uri=index_html.uri,
+                        locators=locators,
+                    )
+                except SecLegacyDocumentError as error:
+                    raise ServiceError(
+                        "SEC_LEGACY_INDEX_IDENTITY_UNRESOLVED",
+                        "SEC accession index document identities differ from the complete submission",
+                        status_code=422,
+                        retryable=False,
+                    ) from error
+                sources.append(index_html)
+                continue
             if names.count(filing.primary_document) != 1:
                 raise ServiceError(
                     "FILING_INDEX_ENTRY_MISMATCH",
@@ -2589,6 +3047,75 @@ class SecAcquisitionUseCase:
                     amendment_scope="unknown" if filing.is_amendment else None,
                 )
             )
+            if (
+                request.supplemental_filing_policy == "sec-equity-award-coverage.v3"
+                and filing.form in {"S-8", "S-8/A", "S-8 POS"}
+            ):
+                index_html = adapter.capture_filing_index_html(
+                    cik=request.cik,
+                    accession_number=filing.accession_number,
+                    filed_at=filing.accepted_at,
+                    deadline_at=deadline_at,
+                )
+                submission = adapter.capture_filing_submission(
+                    cik=request.cik,
+                    accession_number=filing.accession_number,
+                    filed_at=filing.accepted_at,
+                    accepted_at=filing.accepted_at,
+                    filing_date=filing.filing_date,
+                    form=filing.form,
+                    is_amendment=filing.is_amendment,
+                    amendment_scope="unknown" if filing.is_amendment else None,
+                    deadline_at=deadline_at,
+                )
+                try:
+                    named_locators = locate_named_submission_documents(
+                        submission.content,
+                        cik=request.cik,
+                        accession_number=filing.accession_number,
+                        filing_form=filing.form,
+                        filing_date=filing.filing_date,
+                        source_uri=submission.uri,
+                        primary_document=filing.primary_document,
+                    )
+                    verify_submission_index_html(
+                        index_html.content,
+                        cik=request.cik,
+                        accession_number=filing.accession_number,
+                        source_uri=index_html.uri,
+                        locators=named_locators,
+                    )
+                except SecLegacyDocumentError as error:
+                    raise ServiceError(
+                        "SEC_NAMED_INDEX_IDENTITY_UNRESOLVED",
+                        "SEC accession index document identities differ from the complete submission",
+                        status_code=422,
+                        retryable=False,
+                    ) from error
+                sources.extend(
+                    (
+                        index_html,
+                        replace(
+                            submission,
+                            source_id="sec-equity-award-coverage-v3",
+                            legacy_document_locators=named_locators,
+                        ),
+                    )
+                )
+                adapter.capture_filing(
+                    cik=request.cik,
+                    accession_number=filing.accession_number,
+                    primary_document=filing.primary_document,
+                    filed_at=filing.accepted_at,
+                    accepted_at=filing.accepted_at,
+                    filing_date=filing.filing_date,
+                    form=filing.form,
+                    is_amendment=filing.is_amendment,
+                    amendment_scope="unknown" if filing.is_amendment else None,
+                    deadline_at=deadline_at,
+                    allow_not_found=True,
+                )
+                continue
             source = adapter.capture_filing(
                 cik=request.cik,
                 accession_number=filing.accession_number,
@@ -2600,8 +3127,73 @@ class SecAcquisitionUseCase:
                 is_amendment=filing.is_amendment,
                 amendment_scope="unknown" if filing.is_amendment else None,
                 deadline_at=deadline_at,
+                allow_not_found=True,
             )
-            sources.append(replace(source, source_id="sec-supplemental-filing"))
+            source_id = (
+                "sec-equity-award-coverage-v3"
+                if request.supplemental_filing_policy == "sec-equity-award-coverage.v3"
+                else "sec-supplemental-filing"
+            )
+            if source.http_status == 404:
+                if (
+                    request.supplemental_filing_policy != "sec-equity-award-coverage.v3"
+                    or filing.form not in {"S-8", "S-8/A", "S-8 POS"}
+                ):
+                    raise ServiceError(
+                        "SEC_SUPPLEMENTAL_SOURCE_NOT_FOUND",
+                        "SEC filing primary document returned HTTP 404 outside registered-plan fallback scope",
+                        status_code=502,
+                        retryable=False,
+                    )
+                submission = adapter.capture_filing_submission(
+                    cik=request.cik,
+                    accession_number=filing.accession_number,
+                    filed_at=filing.accepted_at,
+                    accepted_at=filing.accepted_at,
+                    filing_date=filing.filing_date,
+                    form=filing.form,
+                    is_amendment=filing.is_amendment,
+                    amendment_scope="unknown" if filing.is_amendment else None,
+                    deadline_at=deadline_at,
+                )
+                try:
+                    named_locators = locate_named_submission_documents(
+                        submission.content,
+                        cik=request.cik,
+                        accession_number=filing.accession_number,
+                        filing_form=filing.form,
+                        filing_date=filing.filing_date,
+                        source_uri=submission.uri,
+                        primary_document=filing.primary_document,
+                    )
+                except SecLegacyDocumentError as error:
+                    raise ServiceError(
+                        "SEC_NAMED_DOCUMENT_IDENTITY_UNRESOLVED",
+                        "SEC complete submission does not reproduce the unique indexed primary document",
+                        status_code=422,
+                        retryable=False,
+                    ) from error
+                sources.append(
+                    replace(
+                        submission,
+                        source_id=source_id,
+                        legacy_document_locators=named_locators,
+                    )
+                )
+                continue
+            if source.http_status != 200:
+                raise ServiceError(
+                    "SEC_SUPPLEMENTAL_SOURCE_INVALID",
+                    "SEC filing primary document returned an unsupported HTTP status",
+                    status_code=502,
+                    retryable=False,
+                )
+            sources.append(
+                replace(
+                    source,
+                    source_id=source_id,
+                )
+            )
         return tuple(sources), issues
 
     def _capture_award_proxy_history(
@@ -2611,8 +3203,9 @@ class SecAcquisitionUseCase:
         *,
         annual_accession: str,
         deadline_at: datetime,
+        include_full_history: bool = False,
     ) -> tuple[tuple[CapturedSource, ...], tuple[SecRecentFilingsV1, ...]]:
-        cutoff = request.valuation_timestamp.date() - timedelta(
+        cutoff = request.valuation_timestamp.astimezone(UTC).date() - timedelta(
             days=_AWARD_PROXY_LOOKBACK_DAYS
         )
         try:
@@ -2629,6 +3222,13 @@ class SecAcquisitionUseCase:
             ) from error
         references = submissions.filings.files
         if references is None:
+            if include_full_history:
+                raise ServiceError(
+                    "EQUITY_AWARD_PROXY_HISTORY_INCOMPLETE",
+                    "SEC submission history does not prove complete registered-plan coverage",
+                    status_code=502,
+                    retryable=False,
+                )
             if recent_dates and min(recent_dates) <= cutoff:
                 return (), ()
             raise ServiceError(
@@ -2652,15 +3252,15 @@ class SecAcquisitionUseCase:
             (
                 item
                 for item in references
-                if item.filingTo >= cutoff
-                and item.filingFrom <= request.valuation_timestamp.date()
+                if include_full_history or item.filingTo >= cutoff
             ),
             key=lambda item: (item.filingFrom, item.filingTo, item.name),
         )
-        if len(overlapping) > 12:
+        shard_limit = 32 if include_full_history else 12
+        if len(overlapping) > shard_limit:
             raise ServiceError(
                 "SEC_SUPPLEMENTAL_SOURCE_LIMIT",
-                "SEC award-source window exceeds the pinned historical shard limit",
+                "SEC award-source history exceeds the pinned historical shard limit",
                 status_code=422,
                 retryable=False,
             )

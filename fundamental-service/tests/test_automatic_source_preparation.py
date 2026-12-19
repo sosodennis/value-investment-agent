@@ -11,6 +11,8 @@ import pytest
 from pydantic import ValidationError
 
 from fundamental_service.data_releases import DataReleaseError
+from fundamental_service.data_releases import ArtifactRefV1
+from fundamental_service.automatic_source_mapping import AutomaticSecIngestionRequestV1
 from fundamental_service.operations import ServiceError
 from fundamental_service.snapshots import SnapshotError
 from fundamental_service.preparation_runner import (
@@ -358,6 +360,57 @@ def test_plan_rejects_incoherent_model_or_source_revision(
     with pytest.raises(ValidationError):
         AutomaticSourcePreparationPlanV1.model_validate(
             {**plan.model_dump(), **changes}
+        )
+
+
+def test_history_plan_allows_pinned_per_filing_dqc_profiles_only(tmp_path, monkeypatch):
+    plan, _, _, _, _ = runner_case(tmp_path, monkeypatch)
+    request = plan.ingestions[0]
+    original = ArtifactRefV1(
+        artifact_id="original-preparation:history",
+        content_hash="a" * 64,
+        media_type="application/json",
+        role="sec-original-preparation-v1",
+    )
+    common = request.model_dump()
+    first = AutomaticSecIngestionRequestV1.model_validate(
+        {
+            **common,
+            "filing": {
+                **request.filing.model_dump(),
+                "accession_number": "0000000001-24-000001",
+            },
+            "validation_profile_id": "sec-efm-us-dqc-v18-xule30055-build-v1",
+            "original_preparation": original.model_dump(),
+        }
+    )
+    second = AutomaticSecIngestionRequestV1.model_validate(
+        {
+            **common,
+            "filing": {
+                **request.filing.model_dump(),
+                "accession_number": "0000000001-25-000002",
+            },
+            "original_preparation": original.model_dump(),
+        }
+    )
+    mixed = AutomaticSourcePreparationPlanV1.model_validate(
+        {**plan.model_dump(), "ingestions": (first, second)}
+    )
+    assert tuple(item.validation_profile_id for item in mixed.ingestions) == (
+        "sec-efm-us-dqc-v18-xule30055-build-v1",
+        "sec-efm-us-dqc-v31.0.3",
+    )
+
+    without_original = first.model_copy(update={"original_preparation": None})
+    with pytest.raises(ValidationError, match="share issuer, date and parser runtime"):
+        AutomaticSourcePreparationPlanV1.model_validate(
+            {**plan.model_dump(), "ingestions": (without_original, second)}
+        )
+    changed_parser = second.model_copy(update={"parser_version": "2.47.3"})
+    with pytest.raises(ValidationError, match="share issuer, date and parser runtime"):
+        AutomaticSourcePreparationPlanV1.model_validate(
+            {**plan.model_dump(), "ingestions": (first, changed_parser)}
         )
 
 

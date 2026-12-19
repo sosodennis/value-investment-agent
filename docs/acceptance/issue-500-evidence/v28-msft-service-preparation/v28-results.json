@@ -1,0 +1,61 @@
+{
+  "accession_outcomes": {
+    "0000950170-23-035122": "SEC_SUPPLEMENTAL_SOURCE_LIMIT",
+    "0000950170-24-087843": "SEC_SUPPLEMENTAL_SOURCE_LIMIT",
+    "0000950170-25-100235": "SEC_SUPPLEMENTAL_SOURCE_LIMIT",
+    "0001193125-26-323660": "SEC_NAMED_INDEX_IDENTITY_UNRESOLVED",
+    "0001564590-22-026876": "SEC_SUPPLEMENTAL_SOURCE_LIMIT"
+  },
+  "annual_source_outcomes": 5,
+  "calculation_produced": false,
+  "compiled_source_plan_digest": "a7aad5eb975dfaf05812da57bde486c6dcc4a8cead6cdc21301b0f6688b0be3c",
+  "decimal_oracle_run": false,
+  "issue_codes": [
+    "BEA_CURRENT_GDP_SOURCE_INVALID",
+    "SEC_NAMED_INDEX_IDENTITY_UNRESOLVED",
+    "SEC_SUPPLEMENTAL_SOURCE_LIMIT",
+    "SOURCE_ADMISSION_CAPTURE_FAILED",
+    "SOURCE_NOT_AVAILABLE_AT_VALUATION",
+    "SOURCE_REPRODUCTION_FAILED",
+    "SOURCE_UNAVAILABLE"
+  ],
+  "issuer_cik": "0000789019",
+  "missing_required_roles": 25,
+  "model_id": "fcff_dcf",
+  "model_version": "fcff_dcf-v2",
+  "preserved_volumes": [
+    "value-investment-agent-denniswong-500-v23-msft_fundamental-parser-scratch",
+    "value-investment-agent-denniswong-500-v23-msft_fundamental-postgres-data",
+    "value-investment-agent-denniswong-500-v23-msft_fundamental-service-data"
+  ],
+  "process_trace": {
+    "duration_seconds": 630.298,
+    "limit": "process rchar is syscall bytes, not unique source bytes; no stage attribution or PostgreSQL read bytes recorded",
+    "processes_observed": 15,
+    "root_rchar": 31862648585,
+    "root_read_bytes": 4096,
+    "root_syscr": 132378,
+    "sample_count": 2253
+  },
+  "protocol": "issue500-v28-source-preparation-result-v1",
+  "runner_plan_bytes": 20851,
+  "runner_plan_digest": "f2f3988f4b5d838b0aac90c8583b0016727d56a38cdb14b3a75832b08e70d34e",
+  "runner_plan_id": "source-preparation-plan:f2f3988f4b5d838b0aac90c8583b0016727d56a38cdb14b3a75832b08e70d34e",
+  "runtime_cleanup_exit_code": 0,
+  "runtime_image_id": "sha256:a4a1b0344234da194a71a9697cd47a9e58f71ba7a1ecac503a259f453677fe5d",
+  "runtime_uid": 10001,
+  "service_artifact_content_hash": "16ff28829f8788900b8bceb915559f88fb26f10dd7e1d6203b25ce8c9de99717",
+  "service_artifact_id": "source-preparation:16ff28829f8788900b8bceb915559f88fb26f10dd7e1d6203b25ce8c9de99717",
+  "service_artifact_payload_bytes": 78336,
+  "service_artifact_payload_sha256": "16ff28829f8788900b8bceb915559f88fb26f10dd7e1d6203b25ce8c9de99717",
+  "service_artifact_status": "blocked",
+  "service_runner_exit_code": 0,
+  "source_commit": "84d2cd36bdcc6c943932e9e93809bebce5eb5d3d",
+  "source_plan_evidence_id": "original-source-plan:1917b13d2a18926a54f282cf1ab5b1831e6a76ab145ed698333d85fd5ddc0bcd",
+  "source_revision": "2bad057b427de70bb4273e4c933dce4e7719b1bc",
+  "ticker": "MSFT",
+  "trust_root_sha256": "240fb32b9c440a43b513b22b485a40b8ff73774d364195324bd7832abda860ec",
+  "trusted_release_produced": false,
+  "valuation_timestamp": "2026-12-17T00:00:00Z",
+  "workspace_waterfall_produced": false
+}

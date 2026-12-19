@@ -1,0 +1,69 @@
+{
+  "command": "docker exec value-investment-agent-denniswong-500-v10-fundamental-fundamental-service-1 sh -lc 'cd /app && /app/.venv/bin/python /tmp/issue500-v18-third-original-parser-replay.py'",
+  "container_id": "87fb69ee26b615f375889d21a2171ed01006ccac10b9ecd6b8a896c58c1c5294",
+  "container_started_at": "2026-12-17T05:17:19.628955543Z",
+  "exit_code": 0,
+  "image_id": "sha256:c5169adec88987d55a44744013bfaab55c728413ccd26ec8602448d1e1300a4c",
+  "limitations": [
+    "Fact-semantic digest and blocking finding counts/codes match the official rejection artifact.",
+    "The independent full parser replay digest did not match either parser-action replay digest retained by the Service. This run reproduces source facts and classified findings but is not an exact parser-action replay identity.",
+    "No release, valuation calculation, or workspace operation was executed."
+  ],
+  "postgres_container_id": "a6b0f7af7789e989cf39139e1d62c2c1d60ce3bd99b6911fd2f7d0acbf99532c",
+  "postgres_image_id": "sha256:c54a696c68013b2f8f42f479e00a2b6ad24c5ef10ee31cdfb8972cec3dad7eb7",
+  "protocol": "issue500-v18-accession-bound-full-dts-parser-replay-run-v1",
+  "report_artifact": {
+    "bytes": 39158,
+    "path": "parser-report-replay-v18.json",
+    "sha256": "087a13cd7791806580f16c2ca664355c51eab5c98383caa0a7c9ad00e1eb9ac8"
+  },
+  "runner_path": "replay-third-original-v18.py",
+  "runner_sha256": "fad561e9b38d31c671d5dbef8ac14a529c125fb078787c312b2711209b0efa4b",
+  "source": {
+    "accession_number": "0001193125-24-080560",
+    "archive_member": "d45311d10k.htm",
+    "archive_sha256": "49f1e271dd8d9ad32ca6b48c5c7b61dc68899208917c24a1ad197c5b5f69ddc0",
+    "source_content_hash": "405c67db81cf8015601c5fac98031d578bc5aea82b04fde9d51e1509a372fbff",
+    "source_sha256": "405c67db81cf8015601c5fac98031d578bc5aea82b04fde9d51e1509a372fbff"
+  },
+  "stderr": {
+    "bytes": 0,
+    "path": "parser-report-replay-v18.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stdout": {
+    "bytes": 2886,
+    "path": "parser-report-replay-v18.stdout",
+    "sha256": "a306507625cd2bf8ab4befd52d3bce4dfacd011bb7937acb1bf84a41cf7796ef"
+  },
+  "validation": {
+    "archive_replay_digest_matches_official": false,
+    "blocking_codes": [
+      "DQC.US.0043.7488",
+      "DQC.US.0057.9728",
+      "DQC.US.0067.7644",
+      "DQC.US.0109.9566",
+      "DQC.US.0121.9581"
+    ],
+    "blocking_finding_count": 18,
+    "dqc_filing_context": {
+      "accession_number": "0001193125-24-080560",
+      "filing_date": "2024-03-28",
+      "issuer_id": "0000019871",
+      "policy_digest": "58b4712c9ba643b28f23e98fbf69dc52a206f968522c954daad420808b6fcc94",
+      "protocol": "dqc-sec-filing-date-applicability-v1"
+    },
+    "fact_count": 479,
+    "fact_semantic_digest": "e92694f1cdcae5210797a6ba65a06d0cd00de43499179ca91c9f4b700b30cc88",
+    "finding_count": 48,
+    "normalized_replay_digest_matches_official": false,
+    "official_parser_replay_digests": [
+      "1b0f824441ae7a9dbef4461ae5c4da156c5604347709d9d6cd71b0a22654187b",
+      "46e4aed28063178272b40417c9beb10ea7e88a8108177504057bb58851f5ffd3"
+    ],
+    "parser_replay_digest": "15635215d25cbfcc82ed5a615537f6fd0eb511343daf049bfc52b14ac5de231e",
+    "profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+    "profile_id": "sec-efm-us-dqc-v31.0.3",
+    "taxonomy_cache_sha256": "ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82"
+  }
+}

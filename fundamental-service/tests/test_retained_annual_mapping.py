@@ -7,6 +7,7 @@ import pytest
 
 from fundamental_service.automatic_mapping import evaluate_automatic_mapping
 from fundamental_service.data_releases import DataReleaseError
+import fundamental_service.retained_annual_mapping as retained
 from fundamental_service.retained_annual_mapping import retained_annual_mapping_policy
 from fundamental_service.serialization import sha256_digest
 
@@ -55,7 +56,162 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     assert set(primary["executing_sources"]) <= set(
         typed_dimension["executing_sources"]
     )
-    assert policy._executing_sources == typed_dimension["executing_sources"]
+    bridge_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500.json"
+    ).read_bytes()
+    assert (
+        hashlib.sha256(bridge_raw).hexdigest()
+        == "b1980666218f1e58c25f541f95b7e3d98574c29df04d139ceb502da1f1581134"
+    )
+    bridge = json.loads(bridge_raw)
+    assert bridge["qualification_id"] == "issue500-original31b-execution-v1"
+    assert set(typed_dimension["executing_sources"]) <= set(bridge["executing_sources"])
+    successor_path = resource_root / "retained-annual-mapping-31b-execution-500-v2.json"
+    successor_raw = successor_path.read_bytes()
+    assert (
+        hashlib.sha256(successor_raw).hexdigest()
+        == "4d315a42c1ed0918e9036ff4ef943427dcb48a4b0d9736557f471b36969944ff"
+    )
+    successor = json.loads(successor_raw)
+    assert successor["qualification_id"] == "issue500-original31b-execution-v2"
+    assert set(bridge["executing_sources"]) <= set(successor["executing_sources"])
+    final_path = resource_root / "retained-annual-mapping-31b-execution-500-v4.json"
+    final_raw = final_path.read_bytes()
+    assert (
+        hashlib.sha256(final_raw).hexdigest()
+        == retained._BRIDGE_AUTOMATIC_COVERAGE_QUALIFICATION_SHA256
+    )
+    final = json.loads(final_raw)
+    assert final["qualification_id"] == "issue500-original31b-execution-v4"
+    assert set(successor["executing_sources"]) <= set(final["executing_sources"])
+    reviewed_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v5.json"
+    ).read_bytes()
+    assert (
+        hashlib.sha256(reviewed_raw).hexdigest()
+        == retained._BRIDGE_COVERAGE_REVIEW_QUALIFICATION_SHA256
+    )
+    reviewed = json.loads(reviewed_raw)
+    assert reviewed["qualification_id"] == "issue500-original31b-execution-v5"
+    assert set(final["executing_sources"]) <= set(reviewed["executing_sources"])
+    direct_award_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v9.json"
+    ).read_bytes()
+    assert (
+        hashlib.sha256(direct_award_raw).hexdigest()
+        == retained._BRIDGE_DIRECT_AWARD_QUALIFICATION_SHA256
+    )
+    direct_award = json.loads(direct_award_raw)
+    assert direct_award["qualification_id"] == "issue500-original31b-execution-v9"
+    assert set(reviewed["executing_sources"]) <= set(direct_award["executing_sources"])
+    successor_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v10.json"
+    ).read_bytes()
+    successor = json.loads(successor_raw)
+    assert (
+        hashlib.sha256(successor_raw).hexdigest()
+        == retained._BRIDGE_DIRECT_AWARD_V10_QUALIFICATION_SHA256
+    )
+    assert successor["qualification_id"] == "issue500-original31b-execution-v10"
+    assert set(direct_award["executing_sources"]) <= set(successor["executing_sources"])
+    latest_path = resource_root / "retained-annual-mapping-31b-execution-500-v11.json"
+    latest_raw = latest_path.read_bytes()
+    latest = json.loads(latest_raw)
+    assert (
+        hashlib.sha256(latest_raw).hexdigest()
+        == retained._BRIDGE_DIRECT_AWARD_V11_QUALIFICATION_SHA256
+    )
+    assert latest["qualification_id"] == "issue500-original31b-execution-v11"
+    assert set(successor["executing_sources"]) <= set(latest["executing_sources"])
+    v12_path = resource_root / "retained-annual-mapping-31b-execution-500-v12.json"
+    v12_raw = v12_path.read_bytes()
+    assert hashlib.sha256(v12_raw).hexdigest() == (
+        "cb8319b15931b90a5a681bbe40a259dc36670c95b146da54928aae4802dc95d9"
+    )
+    v12 = json.loads(v12_raw)
+    assert v12["qualification_id"] == "issue500-original31b-execution-v12"
+    assert set(latest["executing_sources"]) <= set(v12["executing_sources"])
+    v13_path = resource_root / "retained-annual-mapping-31b-execution-500-v13.json"
+    v13_raw = v13_path.read_bytes()
+    assert hashlib.sha256(v13_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V13_QUALIFICATION_SHA256
+    )
+    v13 = json.loads(v13_raw)
+    assert v13["qualification_id"] == "issue500-original31b-execution-v13"
+    assert set(v12["executing_sources"]) <= set(v13["executing_sources"])
+    v14_path = resource_root / "retained-annual-mapping-31b-execution-500-v14.json"
+    v14_raw = v14_path.read_bytes()
+    assert hashlib.sha256(v14_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V14_QUALIFICATION_SHA256
+    )
+    v14 = json.loads(v14_raw)
+    assert v14["qualification_id"] == "issue500-original31b-execution-v14"
+    assert set(v13["executing_sources"]) <= set(v14["executing_sources"])
+    v15_path = resource_root / "retained-annual-mapping-31b-execution-500-v15.json"
+    v15_raw = v15_path.read_bytes()
+    assert hashlib.sha256(v15_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V15_QUALIFICATION_SHA256
+    )
+    v15 = json.loads(v15_raw)
+    assert v15["qualification_id"] == "issue500-original31b-execution-v15"
+    assert set(v14["executing_sources"]) <= set(v15["executing_sources"])
+    v16_path = resource_root / "retained-annual-mapping-31b-execution-500-v16.json"
+    v16_raw = v16_path.read_bytes()
+    assert hashlib.sha256(v16_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V16_QUALIFICATION_SHA256
+    )
+    v16 = json.loads(v16_raw)
+    assert v16["qualification_id"] == "issue500-original31b-execution-v16"
+    assert set(v15["executing_sources"]) <= set(v16["executing_sources"])
+    v17_path = resource_root / "retained-annual-mapping-31b-execution-500-v17.json"
+    v17_raw = v17_path.read_bytes()
+    assert hashlib.sha256(v17_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V17_QUALIFICATION_SHA256
+    )
+    v17 = json.loads(v17_raw)
+    assert v17["qualification_id"] == "issue500-original31b-execution-v17"
+    assert set(v16["executing_sources"]) <= set(v17["executing_sources"])
+    v18_path = resource_root / "retained-annual-mapping-31b-execution-500-v18.json"
+    v18_raw = v18_path.read_bytes()
+    assert hashlib.sha256(v18_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V18_QUALIFICATION_SHA256
+    )
+    v18 = json.loads(v18_raw)
+    assert v18["qualification_id"] == "issue500-original31b-execution-v18"
+    assert set(v17["executing_sources"]) <= set(v18["executing_sources"])
+    v19_path = resource_root / "retained-annual-mapping-31b-execution-500-v19.json"
+    v19_raw = v19_path.read_bytes()
+    assert hashlib.sha256(v19_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V19_QUALIFICATION_SHA256
+    )
+    v19 = json.loads(v19_raw)
+    assert v19["qualification_id"] == "issue500-original31b-execution-v19"
+    assert set(v18["executing_sources"]) <= set(v19["executing_sources"])
+    v20_path = resource_root / "retained-annual-mapping-31b-execution-500-v20.json"
+    v20_raw = v20_path.read_bytes()
+    assert hashlib.sha256(v20_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V20_QUALIFICATION_SHA256
+    )
+    v20 = json.loads(v20_raw)
+    assert v20["qualification_id"] == "issue500-original31b-execution-v20"
+    assert set(v19["executing_sources"]) <= set(v20["executing_sources"])
+    v21_path = resource_root / "retained-annual-mapping-31b-execution-500-v21.json"
+    v21_raw = v21_path.read_bytes()
+    assert hashlib.sha256(v21_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V21_QUALIFICATION_SHA256
+    )
+    v21 = json.loads(v21_raw)
+    assert v21["qualification_id"] == "issue500-original31b-execution-v21"
+    assert set(v20["executing_sources"]) <= set(v21["executing_sources"])
+    v22_path = resource_root / "retained-annual-mapping-31b-execution-500-v22.json"
+    v22_raw = v22_path.read_bytes()
+    assert hashlib.sha256(v22_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V22_QUALIFICATION_SHA256
+    )
+    v22 = json.loads(v22_raw)
+    assert v22["qualification_id"] == "issue500-original31b-execution-v22"
+    assert set(v21["executing_sources"]) <= set(v22["executing_sources"])
+    assert policy._executing_sources == v22["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
@@ -128,8 +284,12 @@ def test_only_deployment_loader_can_issue_retained_capability():
         )
 
 
+@pytest.mark.parametrize(
+    "source", ["primary_statement_scope.py", "preparation_runner.py"]
+)
 def test_execution_qualification_preserves_original_certificate_and_refuses_new_dependency_drift(
     monkeypatch,
+    source,
 ):
     root = Path(__file__).parent.parent / "src/fundamental_service"
     original = root / "resources/retained-annual-mapping-31b.json"
@@ -142,7 +302,7 @@ def test_execution_qualification_preserves_original_certificate_and_refuses_new_
 
     def changed(path):
         raw = read(path)
-        return raw + b"\n" if path.name == "primary_statement_scope.py" else raw
+        return raw + b"\n" if path.name == source else raw
 
     monkeypatch.setattr(Path, "read_bytes", changed)
     with pytest.raises(DataReleaseError):
@@ -160,6 +320,16 @@ def test_execution_qualification_preserves_original_certificate_and_refuses_new_
         "retained-annual-mapping-31b-execution-639.json",
         "retained-annual-mapping-31b-execution-632.json",
         "retained-annual-mapping-31b-execution-662.json",
+        "retained-annual-mapping-31b-execution-500.json",
+        "retained-annual-mapping-31b-execution-500-v2.json",
+        "retained-annual-mapping-31b-execution-500-v3.json",
+        "retained-annual-mapping-31b-execution-500-v4.json",
+        "retained-annual-mapping-31b-execution-500-v5.json",
+        "retained-annual-mapping-31b-execution-500-v9.json",
+        "retained-annual-mapping-31b-execution-500-v10.json",
+        "retained-annual-mapping-31b-execution-500-v11.json",
+        "retained-annual-mapping-31b-execution-500-v13.json",
+        "retained-annual-mapping-31b-execution-500-v14.json",
     ],
 )
 def test_execution_qualification_cannot_be_changed_by_untrusted_resource_bytes(

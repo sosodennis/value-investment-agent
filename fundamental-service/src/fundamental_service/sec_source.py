@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import time
 from collections.abc import Callable
 from contextlib import AbstractContextManager
 from dataclasses import dataclass, replace
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from email.message import Message
 from email.utils import parsedate_to_datetime
 from http.client import IncompleteRead
@@ -37,6 +38,57 @@ _RETAINED_RESPONSE_HEADERS = frozenset(
 
 class SecSourceError(SnapshotError):
     """Stable failures from the free SEC source boundary."""
+
+    def __init__(
+        self,
+        code: str,
+        message: str,
+        *,
+        retryable: bool = False,
+        source_uri: str | None = None,
+        http_status: int | None = None,
+        attempt_number: int | None = None,
+        retry_after_header: str | None = None,
+        retry_after_seconds: float | None = None,
+        retry_delay_seconds: float | None = None,
+        scheduled_retry_at: datetime | None = None,
+        observed_at: datetime | None = None,
+    ) -> None:
+        super().__init__(code, message, retryable=retryable)
+        self.source_uri = source_uri
+        self.http_status = http_status
+        self.attempt_number = attempt_number
+        self.retry_after_header = retry_after_header
+        self.retry_after_seconds = retry_after_seconds
+        self.retry_delay_seconds = retry_delay_seconds
+        self.scheduled_retry_at = scheduled_retry_at
+        self.observed_at = observed_at
+
+    @property
+    def audit_diagnostics(self) -> dict[str, object]:
+        """Safe transport facts for append-only acquisition audit rows."""
+        values: dict[str, object] = {"protocol": "sec-source-failure-diagnostic-v1"}
+        for key, value in (
+            ("source_uri", self.source_uri),
+            ("http_status", self.http_status),
+            ("attempt_number", self.attempt_number),
+            ("retry_after_header", self.retry_after_header),
+            ("retry_after_seconds", self.retry_after_seconds),
+            ("retry_delay_seconds", self.retry_delay_seconds),
+            (
+                "scheduled_retry_at",
+                self.scheduled_retry_at.isoformat()
+                if self.scheduled_retry_at is not None
+                else None,
+            ),
+            (
+                "observed_at",
+                self.observed_at.isoformat() if self.observed_at is not None else None,
+            ),
+        ):
+            if value is not None:
+                values[key] = value
+        return values
 
 
 def sec_deadline_exceeded() -> SecSourceError:
@@ -106,13 +158,37 @@ class _SecResponse:
     declared_size: int | None
 
 
+class SecNotFoundError(SecSourceError):
+    """A bounded, source-bound HTTP 404 retained without treating it as data."""
+
+    def __init__(self, uri: str, response: _SecResponse) -> None:
+        super().__init__(
+            "SOURCE_UNAVAILABLE",
+            "SEC request returned HTTP 404",
+            source_uri=uri,
+            http_status=404,
+            observed_at=response.available_at,
+        )
+        self.uri = uri
+        self.response = response
+
+
+def require_sec_response(uri: str, response: _SecResponse) -> _SecResponse:
+    if response.http_status == 404:
+        raise SecNotFoundError(uri, response)
+    return response
+
+
 class SecRequestTransportPort(Protocol):
     """HTTP implementation injected beneath SEC URL and response policies."""
 
     policy: SecRequestPolicy
 
     def _request(
-        self, uri: str, *, deadline_at: datetime | None = None
+        self,
+        uri: str,
+        *,
+        deadline_at: datetime | None = None,
     ) -> _SecResponse: ...
 
 
@@ -159,6 +235,15 @@ class SecSourceCapturePort(SecRequestTransportPort, Protocol):
         captured_at: datetime | None = None,
     ) -> CapturedSource: ...
 
+    def capture_filing_index_html(
+        self,
+        *,
+        cik: str,
+        accession_number: str,
+        filed_at: datetime,
+        deadline_at: datetime | None = None,
+    ) -> CapturedSource: ...
+
     def capture_filing_submission(
         self,
         *,
@@ -192,6 +277,7 @@ class SecSourceCapturePort(SecRequestTransportPort, Protocol):
         accepted_at: datetime | None = None,
         filing_date: date | None = None,
         deadline_at: datetime | None = None,
+        allow_not_found: bool = False,
     ) -> CapturedSource: ...
 
     def capture_filing_archive(
@@ -274,6 +360,12 @@ def sec_source_register() -> SourceRegister:
             LegalSource(
                 "sec-filing-index", SourceRole.REFERENCE, SEC_TERMS, "indefinite"
             ),
+            LegalSource(
+                "sec-filing-index-html",
+                SourceRole.REFERENCE,
+                SEC_TERMS,
+                "indefinite",
+            ),
             LegalSource("sec-filing", SourceRole.FILING, SEC_TERMS, "indefinite"),
             LegalSource(
                 "sec-inline-document", SourceRole.FILING, SEC_TERMS, "indefinite"
@@ -284,6 +376,12 @@ def sec_source_register() -> SourceRegister:
             LegalSource(
                 "sec-supplemental-filing-index",
                 SourceRole.REFERENCE,
+                SEC_TERMS,
+                "indefinite",
+            ),
+            LegalSource(
+                "sec-equity-award-coverage-v3",
+                SourceRole.FILING,
                 SEC_TERMS,
                 "indefinite",
             ),
@@ -302,7 +400,8 @@ def _parse_retry_after(value: str | None) -> float | None:
     if not value:
         return None
     try:
-        return max(0.0, float(value))
+        seconds = float(value)
+        return max(0.0, seconds) if math.isfinite(seconds) else None
     except ValueError:
         try:
             target = parsedate_to_datetime(value)
@@ -311,6 +410,15 @@ def _parse_retry_after(value: str | None) -> float | None:
         if target.tzinfo is None:
             target = target.replace(tzinfo=timezone.utc)
         return max(0.0, (target - datetime.now(timezone.utc)).total_seconds())
+
+
+def _scheduled_retry_at(observed_at: datetime, delay_seconds: float) -> datetime | None:
+    if not math.isfinite(delay_seconds):
+        return None
+    try:
+        return observed_at + timedelta(seconds=delay_seconds)
+    except OverflowError:
+        return None
 
 
 class SecEdgarSourceAdapter:
@@ -337,7 +445,10 @@ class SecEdgarSourceAdapter:
         self._last_request_at: float | None = None
 
     def _request(
-        self, uri: str, *, deadline_at: datetime | None = None
+        self,
+        uri: str,
+        *,
+        deadline_at: datetime | None = None,
     ) -> _SecResponse:
         last_error: Exception | None = None
         for attempt in range(self.policy.max_attempts):
@@ -430,6 +541,37 @@ class SecEdgarSourceAdapter:
                         "SEC source redirects are not permitted",
                         retryable=False,
                     ) from error
+                if error.code == 404:
+                    payload = self._read_bounded(
+                        error, deadline_at, self.policy.response_limit(uri)
+                    )
+                    response_headers = tuple(
+                        sorted(
+                            (str(name).lower(), str(value).strip())
+                            for name, value in error.headers.items()
+                            if str(name).lower() in _RETAINED_RESPONSE_HEADERS
+                        )
+                    )
+                    declared_header = error.headers.get("Content-Length")
+                    declared_size = (
+                        int(declared_header)
+                        if declared_header is not None and declared_header.isdecimal()
+                        else None
+                    )
+                    if declared_size is not None and declared_size != len(payload):
+                        raise SecSourceError(
+                            "SOURCE_RESPONSE_SIZE_MISMATCH",
+                            "SEC not-found response length does not match Content-Length",
+                        ) from error
+                    response_404 = _SecResponse(
+                        content=payload,
+                        http_status=404,
+                        media_type=error.headers.get_content_type(),
+                        available_at=self._clock(),
+                        response_headers=response_headers,
+                        declared_size=declared_size,
+                    )
+                    raise SecNotFoundError(uri, response_404) from error
                 last_error = error
                 retryable = error.code == 429 or 500 <= error.code < 600
                 if not retryable or attempt + 1 >= self.policy.max_attempts:
@@ -438,14 +580,37 @@ class SecEdgarSourceAdapter:
                         if error.code == 429
                         else "SOURCE_UNAVAILABLE"
                     )
+                    retry_after = _parse_retry_after(error.headers.get("Retry-After"))
+                    observed_at = self._clock()
                     raise SecSourceError(
                         code,
                         f"SEC request returned HTTP {error.code}",
                         retryable=retryable,
+                        source_uri=uri,
+                        http_status=error.code,
+                        attempt_number=attempt + 1,
+                        retry_after_header=error.headers.get("Retry-After"),
+                        retry_after_seconds=retry_after,
+                        retry_delay_seconds=retry_after,
+                        scheduled_retry_at=(
+                            _scheduled_retry_at(observed_at, retry_after)
+                            if retry_after is not None
+                            else None
+                        ),
+                        observed_at=observed_at,
                     ) from error
-                retry_after = _parse_retry_after(error.headers.get("Retry-After"))
+                retry_after_header = error.headers.get("Retry-After")
+                retry_after = _parse_retry_after(retry_after_header)
+                retry_delay = retry_after if retry_after is not None else 2**attempt
                 self._sleep_with_deadline(
-                    retry_after if retry_after is not None else 2**attempt, deadline_at
+                    retry_delay,
+                    deadline_at,
+                    source_uri=uri,
+                    http_status=error.code,
+                    attempt_number=attempt + 1,
+                    retry_after_header=retry_after_header,
+                    retry_after_seconds=retry_after,
+                    observed_at=self._clock(),
                 )
             except (URLError, TimeoutError, OSError, IncompleteRead) as error:
                 last_error = error
@@ -496,7 +661,16 @@ class SecEdgarSourceAdapter:
                 )
 
     def _sleep_with_deadline(
-        self, delay_seconds: float, deadline_at: datetime | None
+        self,
+        delay_seconds: float,
+        deadline_at: datetime | None,
+        *,
+        source_uri: str | None = None,
+        http_status: int | None = None,
+        attempt_number: int | None = None,
+        retry_after_header: str | None = None,
+        retry_after_seconds: float | None = None,
+        observed_at: datetime | None = None,
     ) -> None:
         if deadline_at is not None:
             remaining = (deadline_at - datetime.now(timezone.utc)).total_seconds()
@@ -505,6 +679,18 @@ class SecEdgarSourceAdapter:
                     "REQUEST_DEADLINE_EXCEEDED",
                     "SEC retry delay exceeds the request deadline",
                     retryable=True,
+                    source_uri=source_uri,
+                    http_status=http_status,
+                    attempt_number=attempt_number,
+                    retry_after_header=retry_after_header,
+                    retry_after_seconds=retry_after_seconds,
+                    retry_delay_seconds=delay_seconds,
+                    scheduled_retry_at=(
+                        _scheduled_retry_at(observed_at, delay_seconds)
+                        if observed_at is not None
+                        else None
+                    ),
+                    observed_at=observed_at,
                 )
         self._sleep(delay_seconds)
 
@@ -667,6 +853,7 @@ class SecEdgarSourceAdapter:
         accepted_at: datetime | None = None,
         filing_date: date | None = None,
         deadline_at: datetime | None = None,
+        allow_not_found: bool = False,
     ) -> CapturedSource:
         normalized = cik.strip().lstrip("0") or "0"
         accession_path = accession_number.replace("-", "")
@@ -677,7 +864,12 @@ class SecEdgarSourceAdapter:
         if not re.fullmatch(r"[A-Za-z0-9_.-]{1,200}", primary_document):
             raise ValueError("primary document must be a simple SEC archive filename")
         uri = f"https://www.sec.gov/Archives/edgar/data/{int(normalized)}/{accession_path}/{primary_document}"
-        response = self._request(uri, deadline_at=deadline_at)
+        try:
+            response = self._request(uri, deadline_at=deadline_at)
+        except SecNotFoundError as error:
+            if not allow_not_found or error.uri != uri:
+                raise
+            response = error.response
         payload = response.content
         return CapturedSource(
             source_id="sec-filing",
@@ -904,4 +1096,46 @@ class SecEdgarSourceAdapter:
             form="SEC-FILING-INDEX",
             filed_at=filed_at,
             filing_version=accession_number,
+        )
+
+    def capture_filing_index_html(
+        self,
+        *,
+        cik: str,
+        accession_number: str,
+        filed_at: datetime,
+        deadline_at: datetime | None = None,
+    ) -> CapturedSource:
+        """Capture SEC's accession HTML document table for source cross-checks."""
+
+        normalized = cik.strip().lstrip("0") or "0"
+        accession_path = accession_number.replace("-", "")
+        if not normalized.isdigit() or len(normalized) > 10:
+            raise ValueError("CIK must be numeric and at most ten digits")
+        if not re.fullmatch(r"\d{10}-\d{2}-\d{6}", accession_number):
+            raise ValueError("accession number must be in SEC accession format")
+        if not accession_path.isdigit() or len(accession_path) != 18:
+            raise ValueError("accession number must be in SEC accession format")
+        uri = (
+            f"https://www.sec.gov/Archives/edgar/data/{int(normalized)}/"
+            f"{accession_path}/{accession_number}-index.html"
+        )
+        response = self._request(uri, deadline_at=deadline_at)
+        return CapturedSource(
+            source_id="sec-filing-index-html",
+            uri=uri,
+            role=SourceRole.REFERENCE,
+            content=response.content,
+            media_type=response.media_type or "text/html",
+            http_status=response.http_status,
+            available_at=filed_at,
+            captured_at=response.available_at,
+            publication_at=filed_at,
+            filed_at=filed_at,
+            accession_number=accession_number,
+            form="SEC-FILING-INDEX-HTML",
+            filing_version=accession_number,
+            response_headers=response.response_headers,
+            declared_size=response.declared_size,
+            received_size=len(response.content),
         )

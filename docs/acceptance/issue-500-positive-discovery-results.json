@@ -1,0 +1,70 @@
+{
+  "schema": "issue500-positive-discovery-results-v1",
+  "implementation_commit": "6b3905c5b097fed72b9c2cbbe303fb0c7b6bf47a",
+  "scope": "Source-screen results only; no parser qualification, canonical admission, release or product-positive claim",
+  "cases": [
+    {
+      "issuer": "NWPX",
+      "accession": "0001437749-26-005861",
+      "period_end": "2025-12-31",
+      "valuation_timestamp": "2026-12-14T21:54:00Z",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1001385/000143774926005861/nwpx20251231_10k.htm",
+      "source_sha256": "8d0f59a6a7bf6ff38ce2183e730683916ec45baadd11d4d4a2f880a68ceb615e",
+      "source_bytes": 2174049,
+      "capture_receipt_path": "/Users/denniswong/.codex/issue-evidence/500-qualified/research/nwpx-current/source-capture.json",
+      "capture_receipt_sha256": "c420f1581d49424cbc2da2d6dad39af92668636ff96a3860e2dde267b801ed4e",
+      "status": "rejected_at_source_discovery",
+      "first_unproved_judgment": "complete supported award inventory and performance conditions at the required common-share date",
+      "findings": {
+        "unvested_rsu_psa_quantity": "229797",
+        "psa_target_quantity_approximate": "172000",
+        "psa_payout_range_percent": [
+          "0",
+          "200"
+        ],
+        "unrecognized_compensation_usd_approximate": "4100000",
+        "location": "Note 13 Share-based compensation, printed pages F-23/F-24",
+        "reason": "The original gives a pooled RSU/PSA inventory and unresolved performance payout. It cannot support complete empty awards, exact instrument-level quantities, or resolved performance conditions."
+      },
+      "no_source_nondisclosure_inferred": true
+    },
+    {
+      "issuer": "BWEN",
+      "accession": "0001437749-26-007742",
+      "period_end": "2025-12-31",
+      "valuation_timestamp": "2026-12-14T21:54:00Z",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1120370/000143774926007742/bwen20251231_10k.htm",
+      "source_sha256": "9b2d6a1fdead73d88f52b1f68e8635c5e4445b3d14ebdf8ba41465c1eb307404",
+      "source_bytes": 1803081,
+      "capture_receipt_path": "/Users/denniswong/.codex/issue-evidence/500-qualified/research/bwen-candidate/source-capture.json",
+      "capture_receipt_sha256": "2e1ce5b18c875efc2775786a054cf20c17b111e7c9416ef636ff1451818ce62d",
+      "status": "rejected_at_source_discovery",
+      "first_unproved_judgment": "complete supported award inventory and performance conditions at the required common-share date",
+      "findings": {
+        "unvested_rsu_psu_quantity": "717266",
+        "weighted_average_grant_date_fair_value_usd_per_share": "2.28",
+        "location": "Note 16 Share-based compensation, printed pages 65/66",
+        "reason": "No options are outstanding, but pooled RSU/PSU awards remain. The grant-date fair value is not a strike. The original does not prove resolved performance conditions or a complete current-date exact dilution inventory.",
+        "additional_limitation": "The source describes Section 382 preferred purchase rights. No absence or zero claim is inferred."
+      },
+      "no_source_nondisclosure_inferred": true
+    }
+  ],
+  "screened_issuers": 2,
+  "positive_issuers": 0,
+  "retained_controls": [
+    "Tesla FY2023 exact selector refusal FISCAL_PERIODS_UNAVAILABLE",
+    "Tesla prior official workspace partial with ten missing required capital roles"
+  ],
+  "not_executed": [
+    "formal source/parser/canonical/release path for the rejected NWPX and BWEN discovery candidates",
+    "positive Service calculation",
+    "positive workspace flow",
+    "Decimal oracle against real complete official EV/equity/share/per-share totals"
+  ],
+  "restart_conditions": [
+    "A named issuer/model/cutoff with qualified source and disjoint capital roles.",
+    "A source-owned coverage decision that supports the exact share date and complete awards/convertibles/other-class scope; unresolved material claims continue to refuse.",
+    "A sanctioned complete automatic preparation, then official provisional/verified calculation, workspace inspection, independent Decimal oracle, review and final-head CI."
+  ]
+}

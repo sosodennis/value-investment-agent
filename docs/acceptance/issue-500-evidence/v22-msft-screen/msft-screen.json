@@ -1,0 +1,102 @@
+{
+  "protocol": "issue500-v22-msft-sec-metadata-screen-v1",
+  "candidate": {
+    "issuer": "Microsoft Corporation",
+    "cik": "0000789019",
+    "ticker": "MSFT",
+    "model": "fcff_dcf-v2",
+    "valuation_cutoff": "2026-12-17T00:00:00Z"
+  },
+  "filters": {
+    "form": [
+      "10-K",
+      "10-K/A"
+    ],
+    "accepted_at_lte_cutoff": true,
+    "required_annual_count": 5,
+    "required_xbrl": true,
+    "security_metadata": "SEC submissions identity, ticker and exchange only; not filing-wide class admission"
+  },
+  "source": {
+    "url": "https://data.sec.gov/submissions/CIK0000789019.json",
+    "http_status": 200,
+    "bytes": 186996,
+    "sha256": "79ffac766dceefdf0106ec4152e1b7d401cb804c791cf99c05abe3f59dbf1ff4",
+    "stored_path": "msft-submissions.json.gz",
+    "stored_bytes": 19967,
+    "stored_sha256": "653458a87dc15d3a00aeb4f07108e3ce5a2df17361e16e4c104142dcc047b3f6"
+  },
+  "entity": {
+    "name": "MICROSOFT CORP",
+    "cik": "0000789019",
+    "entity_type": "operating",
+    "sic": "7372",
+    "sic_description": "Services-Prepackaged Software",
+    "fiscal_year_end": "0630",
+    "tickers": [
+      "MSFT"
+    ],
+    "exchanges": [
+      "Nasdaq"
+    ],
+    "state_of_incorporation": "WA"
+  },
+  "selected_annuals": [
+    {
+      "form": "10-K",
+      "accession": "0001193125-26-323660",
+      "primary_document": "msft-20260630.htm",
+      "report_date": "2026-06-30",
+      "filed_at": "2026-07-29",
+      "accepted_at": "2026-07-29T20:08:01.000Z",
+      "is_xbrl": 1,
+      "is_inline_xbrl": 1
+    },
+    {
+      "form": "10-K",
+      "accession": "0000950170-25-100235",
+      "primary_document": "msft-20250630.htm",
+      "report_date": "2025-06-30",
+      "filed_at": "2025-07-30",
+      "accepted_at": "2025-07-30T20:11:40.000Z",
+      "is_xbrl": 1,
+      "is_inline_xbrl": 1
+    },
+    {
+      "form": "10-K",
+      "accession": "0000950170-24-087843",
+      "primary_document": "msft-20240630.htm",
+      "report_date": "2024-06-30",
+      "filed_at": "2024-07-30",
+      "accepted_at": "2024-07-30T20:06:22.000Z",
+      "is_xbrl": 1,
+      "is_inline_xbrl": 1
+    },
+    {
+      "form": "10-K",
+      "accession": "0000950170-23-035122",
+      "primary_document": "msft-20230630.htm",
+      "report_date": "2023-06-30",
+      "filed_at": "2023-07-27",
+      "accepted_at": "2023-07-27T20:01:56.000Z",
+      "is_xbrl": 1,
+      "is_inline_xbrl": 1
+    },
+    {
+      "form": "10-K",
+      "accession": "0001564590-22-026876",
+      "primary_document": "msft-10k_20220630.htm",
+      "report_date": "2022-06-30",
+      "filed_at": "2022-07-28",
+      "accepted_at": "2022-07-28T20:06:19.000Z",
+      "is_xbrl": 1,
+      "is_inline_xbrl": 1
+    }
+  ],
+  "selection_status": "metadata_candidate_pass",
+  "limitations": [
+    "This screen does not admit canonical facts or capital roles.",
+    "It does not prove award or convertible completeness.",
+    "Formal Service source preparation must validate the originals and market policy."
+  ]
+}

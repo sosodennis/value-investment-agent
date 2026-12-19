@@ -1,0 +1,42 @@
+Traceback (most recent call last):
+  File "<stdin>", line 6, in traced_run
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/app/src/fundamental_service/preparation_runner.py", line 3249, in _run_command
+    publication = runner.run(
+                  ^^^^^^^^^^^
+  File "/app/src/fundamental_service/preparation_runner.py", line 2232, in run
+    return self._run(
+           ^^^^^^^^^^
+  File "/app/src/fundamental_service/preparation_runner.py", line 2351, in _run
+    _, outcomes = self._acquire_sources(
+                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/fundamental_service/preparation_runner.py", line 1467, in _acquire_sources
+    acquired = self._acquisition.execute(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/fundamental_service/source_acquisition.py", line 1504, in execute
+    return self._execute(
+           ^^^^^^^^^^^^^^
+  File "/app/src/fundamental_service/source_acquisition.py", line 1624, in _execute
+    result = self._acquire_and_publish(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/fundamental_service/source_acquisition.py", line 1899, in _acquire_and_publish
+    supplemental_sources, supplemental_issues = self._capture_award_proxy_sources(
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/fundamental_service/source_acquisition.py", line 2773, in _capture_award_proxy_sources
+    *self._select_award_plan_filings(
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/fundamental_service/source_acquisition.py", line 2542, in _select_award_plan_filings
+    return SecAcquisitionUseCase._select_scoped_award_filings(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/fundamental_service/source_acquisition.py", line 2636, in _select_scoped_award_filings
+    raise ServiceError(
+fundamental_service.operations.ServiceError: SEC award filing metadata is incomplete or invalid
+source preparation failed: SEC award filing metadata is incomplete or invalid

@@ -1,0 +1,20 @@
+[
+  {
+    "command": "ISSUE500_QUALIFICATION_ROOT=\"$PWD/docs/acceptance/issue-500-evidence/retained-execution-v22\" ISSUE500_REPLAY_INPUT_LOCATOR=\"/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json\" uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v22/tools/replay-scripts/candidate-replay.py",
+    "exit_code": 0,
+    "name": "candidate-mapping",
+    "stderr_path": "logs/candidate-mapping.stderr",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_path": "logs/candidate-mapping.stdout",
+    "stdout_sha256": "59d83baa1de7827631c3d6446e4a1ddbdaae13b754073960bacad2309a8971f6"
+  },
+  {
+    "command": "ISSUE500_QUALIFICATION_ROOT=\"$PWD/docs/acceptance/issue-500-evidence/retained-execution-v22\" ISSUE500_REPLAY_INPUT_LOCATOR=\"/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json\" uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v22/tools/replay-scripts/candidate-historical.py",
+    "exit_code": 0,
+    "name": "candidate-historical",
+    "stderr_path": "logs/candidate-historical.stderr",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_path": "logs/candidate-historical.stdout",
+    "stdout_sha256": "29a117d62c45d42c0c37c9dbb0a0d79ce5813bb2cabec0444325b3a1dd8f1299"
+  }
+]

@@ -1,0 +1,65 @@
+{
+  "protocol": "issue500-v28-retained-validation-outcomes-v1",
+  "validation_artifacts": [
+    {
+      "accession": "0000950170-23-035122",
+      "artifact_bytes": 17186935,
+      "artifact_content_hash": "c4aa5bf5cb39960e850b82059c29066e1b52ab346aa347b136664abfae6ab652",
+      "capture_count": 9,
+      "execution_build_present": false,
+      "original_status": "matched",
+      "parser_action_count": 9,
+      "quality_decision": "pass",
+      "validation_issue_codes": [],
+      "validation_retryable": false
+    },
+    {
+      "accession": "0000950170-24-087843",
+      "artifact_bytes": 20904213,
+      "artifact_content_hash": "193cd80afadb2b9462990ce33457c03632daafb5e066be8a36e32cdd0cf3b727",
+      "capture_count": 5,
+      "execution_build_present": false,
+      "original_status": "matched",
+      "parser_action_count": 7,
+      "quality_decision": "pass",
+      "validation_issue_codes": [],
+      "validation_retryable": false
+    },
+    {
+      "accession": "0000950170-25-100235",
+      "artifact_bytes": 20033205,
+      "artifact_content_hash": "31b1602286e09af1342ab223c78e0ca759426c007f64e975194e4caeb33884a6",
+      "capture_count": 5,
+      "execution_build_present": false,
+      "original_status": "matched",
+      "parser_action_count": 7,
+      "quality_decision": "pass",
+      "validation_issue_codes": [],
+      "validation_retryable": false
+    },
+    {
+      "accession": "0001193125-26-323660",
+      "artifact_bytes": 17679420,
+      "artifact_content_hash": "211465de9e9369488083d91ef9afd075b2ab55ef35e5ed20539355b464886f89",
+      "capture_count": 5,
+      "execution_build_present": false,
+      "original_status": "matched",
+      "parser_action_count": 7,
+      "quality_decision": "pass",
+      "validation_issue_codes": [],
+      "validation_retryable": false
+    },
+    {
+      "accession": "0001564590-22-026876",
+      "artifact_bytes": 21560158,
+      "artifact_content_hash": "58faf1b70b2753e8e4257dd1504e9ce1fbac47230d673b473e1f1e16901372df",
+      "capture_count": 9,
+      "execution_build_present": false,
+      "original_status": "matched",
+      "parser_action_count": 7,
+      "quality_decision": "pass",
+      "validation_issue_codes": [],
+      "validation_retryable": false
+    }
+  ]
+}
