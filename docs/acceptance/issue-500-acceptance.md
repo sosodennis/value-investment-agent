@@ -21,6 +21,17 @@ artifact below, which is blocked. After this continuation is committed, pushed,
 independently reviewed and checked on its exact head, update this status pointer
 with that commit and CI result. Keep #500 open and PR #671 Draft / `Refs #500`.
 
+The V29 bounded source-owner screen inspected the retained SEC submissions without
+network or a full Service rerun. The existing selector produced 85, 76, 60 and 49
+unique filings for FY2022 through FY2025, respectively; those four
+`SEC_SUPPLEMENTAL_SOURCE_LIMIT` results therefore hit the explicit 40 selected-
+filing guard. FY2026 produced 37 and did not hit that guard. Its retained annual
+index has a unique `msft-20260630.htm` identity, but the supplemental pair that
+triggered `SEC_NAMED_INDEX_IDENTITY_UNRESOLVED` is not retained as a uniquely
+recoverable source, so no filename was inferred. See the [V29 source-owner
+screen](issue-500-evidence/v29-msft-source-owner-screen/README.md) and [evidence
+inventory](issue-500-evidence/v29-msft-source-owner-screen/inventory.json).
+
 V28 resumed the current-policy source plan against the same five retained MSFT
 annual originals, model `fcff_dcf-v2`, source revision
 `2bad057b427de70bb4273e4c933dce4e7719b1bc`, and cutoff
