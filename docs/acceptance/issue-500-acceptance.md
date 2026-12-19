@@ -3,7 +3,7 @@
 ## Current status, 2026-12-19
 
 Issue #500 remains open. PR #671 remains Draft and uses `Refs #500`. The
-reviewed implementation/evidence head before this packet is `51e40c4fec03e41aaa787efc88c29866337eab2e`.
+reviewed implementation/evidence head is `d2eab5337b36ab443bc8923cc11b0d88fabd7ace`; the V33 Service runtime executed at source commit `51e40c4fec03e41aaa787efc88c29866337eab2e`.
 Later commits on the branch update acceptance evidence and the review packet.
 
 The Monorepo Contract Gates run
