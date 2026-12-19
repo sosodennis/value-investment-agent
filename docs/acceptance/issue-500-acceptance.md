@@ -79,6 +79,17 @@ current debt `2,373 - 398 = 1,975` million and noncurrent debt
 current-debt tests pass 85 cases. The selector does not bypass the SEC parser
 quality gate and does not authorize a release by itself.
 
+A bounded SEC screen then inspected Ennis, Inc. (EBF, CIK `0000033002`) across
+five annual originals (`0000950170-22-008563`, `0000950170-23-021681`,
+`0000950170-24-057691`, `0000950170-25-070268`, and
+`0001193125-26-213764`). All five originals returned HTTP 200 and were bound by
+accession and primary document. The filings disclose non-empty stock-option,
+restricted-stock, and RSU scope, including unvested quantities, so this
+candidate is refused before formal Service preparation. The compact result is
+in [v34-ennis-screen](issue-500-evidence/v34-ennis-screen/README.md), with raw
+source bytes and result hash retained outside the repository. This screen does
+not infer zero awards, promote parser facts, or create a valuation input.
+
 There is no valuation-positive Service artifact, trusted release, calculation,
 complete EV-to-equity/share bridge, workspace waterfall, or real-artifact
 Decimal oracle. The first unproved owner decision is canonical admission of the
