@@ -1,0 +1,28 @@
+{
+  "authority_limit": "No new filing, mapping, release, publication or valuation authority. Candidate stage only; installed loader replay pending.",
+  "candidate_revision": "34217fca4e6f929ef974d9cee7a33bd324b7e960",
+  "executing_closure_digest": "be004369cccb5e52e16ee253b866cf05ce1826761f35d00ec35168d4388d1704",
+  "executing_source_count": 73,
+  "historical_classifications": 20,
+  "historical_publications": 4,
+  "main_base_commit": "31ea98590c0b4675e60f1499bc30a51491ec2ebd",
+  "mapping_decisions": 500,
+  "mapping_statuses": {
+    "abstain": 10,
+    "approved": 490
+  },
+  "positive": false,
+  "predecessor": {
+    "qualification_id": "issue500-original31b-execution-v21",
+    "resource_sha256": "fac88c220b943c1e3065ebc03f9fce3684393a7e04711d68d5561b591ee38507"
+  },
+  "protocol": "issue500-retained-annual-replay-receipt-v22",
+  "status": "PASS_CANDIDATE_500_AND_FOUR_AND_20_CLASSIFICATIONS",
+  "successor": {
+    "qualification_id": "issue500-original31b-execution-v22",
+    "qualification_input_digest": "a62f5f333f90354e283eb9eb8f09338e99fd8ac1440b20ee8cf7bf62bcf4d617",
+    "qualification_output_digest": "61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4",
+    "resource": "retained-annual-mapping-31b-execution-500-v22.json",
+    "resource_sha256": "018a7b0a14de39f283bd6e46afc8b9a840d07efbc55918c9f30dbec1c435df65"
+  }
+}
