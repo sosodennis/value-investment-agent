@@ -13,7 +13,8 @@
     "docs/acceptance/issue-500-evidence/workspace-e9bfb90d/receipt.json",
     "docs/acceptance/issue-500-evidence/yfinance-share-history-probe.json",
     "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/submissions-source-manifest.json",
-    "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/verify_cvr_source_scope.py"
+    "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/verify_cvr_source_scope.py",
+    "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/review.txt"
   ],
   "archived_evidence_index": "docs/acceptance/issue-500-evidence/archive-index.json",
   "blocking_evidence": [
@@ -64,6 +65,12 @@
   "first_unproved_judgment": "The Service has not admitted CVR parser facts as canonical model-required valuation roles or produced dated source-complete award/share coverage. The available annual reports and 2026 definitive proxy do not establish that no awards remain outstanding at the valuation instant. Approved market inputs are also unavailable for the frozen V20 cutoff.",
   "historical_evidence_commit": "1b350f0ca2e7966660857e94ae226d5357571bc4",
   "implementation_head": "a50c89ed8ae669277df1821704b6f77e40ee8250",
+  "independent_review": {
+    "base": "a50c89ed8ae669277df1821704b6f77e40ee8250",
+    "record": "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/review.txt",
+    "result": "no findings",
+    "scope": "V32 source evidence, manifests, and offline verification scripts"
+  },
   "issue": 500,
   "not_run": [
     "formal five-year Service source preparation using V21 at a new cutoff after all admitted market and filing captures",

@@ -43,6 +43,8 @@ the March 2026 common-share count current at the December valuation date. The
 source-owner verifier found no dated, explicit outstanding-award statement.
 The result is insufficient for complete award and share-role admission. The
 full source identities and the verifier are in the [V32 CVR proxy screen](issue-500-evidence/v32-cvr-proxy-screen/README.md).
+The independent review found no evidence or verification findings. Its result
+is recorded in [`review.txt`](issue-500-evidence/v32-cvr-proxy-screen/review.txt).
 
 CVR has no valuation-positive Service artifact. The FY2024 and FY2025 originals
 pass DQC `v31.0.3`, but the Service has not admitted their parser facts as

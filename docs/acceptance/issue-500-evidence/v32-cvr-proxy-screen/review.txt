@@ -1,0 +1,5 @@
+Independent review
+Base: a50c89ed8ae669277df1821704b6f77e40ee8250
+Command: codex review --base a50c89ed8ae669277df1821704b6f77e40ee8250 --title 'Issue #500 CVR source-owner evidence review'
+Result: no findings. The reviewer found the evidence, manifests, and offline verifiers internally consistent. The patch preserves blocked acceptance status and adds no production-code regression.
+Scope: documentation, captured SEC source manifests and originals, and offline verification scripts added after the implementation head.

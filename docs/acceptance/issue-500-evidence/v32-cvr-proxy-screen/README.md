@@ -89,6 +89,9 @@ returned one proxy, no plan filings, five followups, and six unique filings.
 Neither check proves that awards exist or do not exist, and neither replaces
 formal source admission.
 
+The [independent review record](review.txt) reports no findings for this
+evidence-only change.
+
 The first unproved judgment remains source-owned complete capital/share role
 admission for the CVR model. Restart formal preparation only when retained
 originals and a dated, source-backed complete award/share scope can be admitted
