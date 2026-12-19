@@ -88,6 +88,37 @@ Run tests that exercise behavior at the layer that owns it. Run type checks, lin
 
 Verify the exact commit that will merge. If the pull request changes after a check, identify changed inputs and rerun affected checks, including required final integration gates. Evidence for unchanged inputs may remain applicable when the PR records the dependency analysis and original identities. Do not present an older run as a check executed on the new commit. Use [selective revalidation](engineering-runbook.md#revalidate-what-a-change-can-affect) to document that distinction. Exact-commit acceptance policies below still govern their declared checks. If a required acceptance criterion needs deployment, track deployment as a separate release or rollout issue unless deployment is explicitly part of the issue's outcome.
 
+### Select PR evidence for Fundamental changes
+
+Fundamental PR evidence must let a reviewer trace each delivery claim to its owner, the check that supports it, and the exact commit or runtime that produced it. Submit that review packet. Do not add every intermediate output from the investigation.
+
+For each evidence item, record its claim, owner, identity, result, and location. Include the exact PR head, relevant source revision, issuer and security, model, valuation date and cutoff, accession or source identity, artifact IDs and digests, runtime image, commands and exit codes, skipped checks, and the first unresolved decision when product acceptance stops. Include a field only when that change or run has one. Redact credentials, personal data, and secret configuration.
+
+Classify evidence before adding files to the PR:
+
+- **Review packet.** Keep the current acceptance summary and a compact machine-readable manifest in `docs/acceptance/`. Link successful CI runs instead of copying their logs. Record distinct failures and refusals with their exact input and result. Group repeated attempts that have identical inputs and outcome, and link the retained record that establishes the cause.
+- **Executable evidence.** Keep a resource, fixture, schema, or verifier input in the source tree when runtime code, CI, or the current qualification loads it. The PR must include its owner tests and integrity checks. Do not move an active dependency to an archive to shrink the diff.
+- **Retained source originals.** Reuse the owning content store and cite exact content hashes. Add source bytes to the PR only when the source or qualification contract requires a committed fixture and repository retention is permitted. Do not copy an original into multiple evidence directories.
+- **Qualification history.** Keep each predecessor that the active loader, current qualification, or required replay consumes. A historical bundle that has no active consumer may move only after checking all code, verifier, manifest, and recovery references. Preserve its immutable locator and digest, update the index, and run the affected replay from the archived bytes before removing the repository copy.
+- **Execution receipts.** Retain the first causal failure, a corrected run when one exists, the terminal product result, and required cleanup evidence. Keep additional raw output only when it proves a distinct decision, preserves a holdout, or lets a verifier reproduce a claim. A temporary CI artifact is not a long-term archive unless its retention covers the required recovery period.
+
+Choose checks by the changed owner. Keep required final-head CI gates in force.
+
+| Change | Evidence to submit |
+| --- | --- |
+| Fundamental Service behavior or calculation eligibility | Owner tests, refusal and positive controls that cover the changed rule, and independent arithmetic checks when numeric output changes |
+| Service contract or Core client | Schema and generated-contract checks, Service and client boundary tests, and a binding test for the changed request or response |
+| Source, parser, mapping, or retained qualification | Exact original and parser/resource identities, candidate and installed-loader replay results, qualification manifest, affected owner tests, and each distinct refusal that defines the boundary |
+| Frontend parser or report UI | Official artifact identity, parser/render tests, and a real workspace action when the user-visible flow changes |
+| Formal product acceptance | Runtime tuple, exact input and artifact identities, observed positive or partial/refusal result, independent oracle when required, and cleanup result |
+| CI or verification workflow | The workflow entrypoint, affected gates, before/after run links and measured time when efficiency is claimed |
+
+When a product run refuses before calculation, report the first unproved decision and its restart condition. Label later stages as not run. A passing refusal test proves that refusal path only; it does not prove positive capability.
+
+Before adding a large evidence directory, check each file against the classifications above and identify its active consumer. Keep one canonical copy. If a file supports no current claim, runtime input, holdout, recovery step, or required historical replay, leave it out of the PR. Do not delete or archive evidence whose ownership or references are unknown; resolve those dependencies first and preserve the recorded failures.
+
+The PR description links the current review packet and states which criteria remain blocked. The issue retains the durable acceptance record. The source tree contains only evidence needed by reviewers or active runtime and verification dependencies.
+
 ## Reset disposable data during refactors
 
 When disposable data blocks a large refactor or schema migration, rebuild it in the target shape. Do not add migrations, aliases, backfills, or shims whose only purpose is preserving obsolete disposable records.
