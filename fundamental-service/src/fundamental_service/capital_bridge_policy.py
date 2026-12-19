@@ -25,6 +25,7 @@ _NONNEGATIVE_CAPITAL_FIELDS = {
     "current_interest_bearing_debt",
     "long_term_interest_bearing_debt",
     "convertible_instruments",
+    "preferred_claims",
     "current_operating_lease_liabilities",
     "long_term_operating_lease_liabilities",
     "current_finance_lease_liabilities",

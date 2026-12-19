@@ -722,6 +722,29 @@ def test_capital_bridge_refuses_negative_debt_instead_of_reversing_its_sign() ->
     assert debt.value is None
 
 
+def test_capital_bridge_refuses_negative_preferred_claims_instead_of_adding_equity() -> (
+    None
+):
+    facts = list(_facts())
+    index = next(
+        index
+        for index, fact in enumerate(facts)
+        if fact.normalized_field == "preferred_claims"
+    )
+    facts[index] = facts[index].model_copy(update={"value": Decimal("-10")})
+
+    result = _prepare(tuple(facts), market_policy=_market_policy())
+
+    assert result.status == "abstained"
+    assert result.input is None
+    assert "CAPITAL_FACT_SIGN_INVALID" in result.issue_codes
+    evidence = result.capital_bridge_evidence
+    assert evidence is not None and evidence.status == "refused"
+    preferred = next(row for row in evidence.roles if row.role == "preferred_claims")
+    assert preferred.status == "refused"
+    assert preferred.value is None
+
+
 def test_transition_filing_evidence_can_be_non_numeric_but_remains_release_bound() -> (
     None
 ):

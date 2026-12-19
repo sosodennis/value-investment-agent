@@ -7,6 +7,13 @@ branch contains the Fundamental Service bridge, its Core contract/client, and
 the report projection. The frontend displays Service artifacts and does not
 recompute enterprise value, equity value, or diluted shares.
 
+The current retained annual execution policy is V21. It requalifies the V20
+closure after the source-owned automatic award coverage fix and keeps the prior
+qualification immutable. The focused owner suite passed 430 tests with 5
+skips, including refusal controls for undated empty-award status and negative
+preferred claims. These checks preserve refusal semantics and do not produce a
+valuation-positive artifact.
+
 The last verified source revision before this evidence cleanup was
 `1b350f0ca2e7966660857e94ae226d5357571bc4`. Its Monorepo CI run
 [50420621978](https://github.com/sosodennis/value-investment-agent/actions/runs/50420621978)

@@ -35,6 +35,7 @@
     "docs/acceptance/issue-500-acceptance.md",
     "docs/acceptance/issue-500-review-manifest.json",
     "docs/acceptance/issue-500-evidence/retained-execution-v20/README.md",
+    "docs/acceptance/issue-500-evidence/retained-execution-v21/README.md",
     "docs/acceptance/issue-500-evidence/v18-source-diagnostics/README.md",
     "docs/acceptance/issue-500-evidence/v30-cvr-source-feasibility/README.md",
     "docs/acceptance/issue-500-evidence/v22-msft-screen/README.md",

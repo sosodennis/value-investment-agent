@@ -27,6 +27,7 @@ def _automatic_fixture(
     proxy_suffix="",
     direct=False,
     direct_statement="The Company does not have any equity compensation plans or arrangements.",
+    direct_award_status="No equity awards remain outstanding as of December 31, 2025.",
 ):
     snapshot = _original(2025)
     content = FilesystemContentStore(tmp_path / "content")
@@ -54,9 +55,10 @@ def _automatic_fixture(
     )
     if direct:
         proxy_text = (
-            "The Company does not provide stock awards, option awards, "
+            "As of December 31, 2025. The Company does not provide stock awards, option awards, "
             "other long-term incentive plan awards or defined benefit pension "
             "or non-qualified deferred compensation to its executive officers. "
+            + direct_award_status
             + proxy_suffix
         )
     plan_text = (
@@ -279,6 +281,15 @@ def test_direct_issuer_wide_no_arrangements_replays_without_inventing_plan(tmp_p
         released_facts=fixture.facts,
     )
     assert _produce(fixture) == (ref, inventory, coverage)
+
+
+def test_direct_no_arrangements_requires_dated_outstanding_award_status(tmp_path):
+    fixture = _automatic_fixture(tmp_path, direct=True, direct_award_status="")
+
+    with pytest.raises(DilutionError) as error:
+        _produce(fixture)
+
+    assert error.value.code == "DILUTION_COVERAGE_AUTO_SCOPE_UNRESOLVED"
 
 
 def test_direct_issuer_wide_absence_cannot_hide_current_awards(tmp_path):

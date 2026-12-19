@@ -152,3 +152,12 @@ The standalone V1–V19 evidence directories are archived at commit
 The [archive index](../../docs/acceptance/issue-500-evidence/archive-index.json)
 records the removed paths and tree identities. The current V20 package retains
 the predecessor chain that its verifier consumes.
+
+V21 is the current loaded policy after the automatic award coverage owner added
+an explicit, dated outstanding-award status requirement to direct
+no-arrangements coverage. Its packaged resource SHA-256 is
+`fac88c220b943c1e3065ebc03f9fce3684393a7e04711d68d5561b591ee38507` and its
+execution closure digest is
+`a94c37a2736c09f785f2b09ba71deb18d99f979c5a889771d087e272c5cacac2`. V20
+remains immutable as the predecessor. V21 grants no new filing, mapping,
+release, or valuation authority.

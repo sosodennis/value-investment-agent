@@ -1015,11 +1015,42 @@ def _automatic_coverage_assertions(
                 "DILUTION_COVERAGE_PLAN_CLOSURE_UNRESOLVED",
                 "direct no-arrangements coverage cannot resolve retained registered-plan evidence",
             )
-        if not any(source.form == "DEF 14A" for source in source_scope):
+        cutoff_proxy = max(
+            (
+                source
+                for source in source_scope
+                if source.form == "DEF 14A"
+                and source.available_at <= valuation_timestamp
+            ),
+            key=lambda item: (item.available_at, item.accession_number or ""),
+            default=None,
+        )
+        if cutoff_proxy is None:
             raise DilutionError(
                 "DILUTION_COVERAGE_PROXY_UNAVAILABLE",
                 "direct coverage requires the current retained definitive proxy",
             )
+        proxy_text = texts[cutoff_proxy.source.content_hash]
+        date_label = inventory.period_end.strftime("%B %d, %Y").replace(" 0", " ")
+        period_as_of = _coverage_disclosure(
+            source=cutoff_proxy.source,
+            text=proxy_text,
+            section="capitalization",
+            pattern=rf"\bas of {re.escape(date_label)}\b",
+            original_location="Proxy statement, capitalization date",
+        )
+        award_status = _coverage_disclosure(
+            source=cutoff_proxy.source,
+            text=proxy_text,
+            section="award_terms",
+            pattern=(
+                rf"\bno equity awards remain outstanding as of "
+                rf"{re.escape(date_label)}\b"
+            ),
+            original_location=(
+                "Proxy statement, equity award status at the common-share date"
+            ),
+        )
         for digest, text in texts.items():
             if digest == annual.source.content_hash:
                 text = text[: direct_absence.start(1)] + text[direct_absence.end() :]
@@ -1039,6 +1070,13 @@ def _automatic_coverage_assertions(
                     r"The Company does not provide stock awards, option awards, "
                     r"other long-term incentive plan awards or defined benefit pension "
                     r"or non-qualified deferred compensation to its (?:executive officers|directors)\.",
+                    sentence.strip(),
+                    re.IGNORECASE,
+                ):
+                    continue
+                if re.fullmatch(
+                    rf"No equity awards remain outstanding as of "
+                    rf"{re.escape(inventory.period_end.strftime('%B %d, %Y').replace(' 0', ' '))}\.",
                     sentence.strip(),
                     re.IGNORECASE,
                 ):
@@ -1069,6 +1107,8 @@ def _automatic_coverage_assertions(
                         ).hexdigest(),
                         original_location="Annual report, Item 12, issuer-wide equity compensation arrangements",
                     ),
+                    period_as_of,
+                    award_status,
                 ),
             ),
         )

@@ -356,7 +356,11 @@
   "retained_current_packet": [
     {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/",
-      "reason": "Active qualification bundle, verifier, loader predecessor chain, and pinned V20 resource."
+      "reason": "V20 immutable predecessor qualification package, verifier, loader chain, and V20 resource."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v21/",
+      "reason": "Current V21 retained annual closure qualification after the automatic award coverage owner repair."
     },
     {
       "path": "docs/acceptance/issue-500-evidence/v18-source-diagnostics/",
