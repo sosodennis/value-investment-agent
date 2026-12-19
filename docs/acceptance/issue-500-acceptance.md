@@ -3,20 +3,69 @@
 ## Current status, 2026-12-19
 
 Issue #500 remains open. PR #671 remains Draft and uses `Refs #500`. The
-reviewed implementation/evidence head before this pointer update is `239cafcd`; the V33 Service runtime executed at source commit `51e40c4fec03e41aaa787efc88c29866337eab2e`.
-Later commits on the branch update acceptance evidence and the review packet.
+reviewed product code and source-comparison head is
+`eab376e1e7a4b03bc6cc1506db4a3e4dcd82922f`. This acceptance-index update is
+commit `929cc239`; its exact-head CI is pending. The V33 Service runtime executed at source commit
+`51e40c4fec03e41aaa787efc88c29866337eab2e`; later branch changes do not
+replace that refusal result.
 
-The Monorepo Contract Gates run
-[50441266565](https://github.com/sosodennis/value-investment-agent/actions/runs/50441266565)
-passed all 14 applicable checks at the implementation head. This includes
-`fundamental-service-contract-gate` and `fundamental-service-release-gate`.
-The conditional `fundamental-release-gate` was skipped. Engineering runbooks
-passed at the same head in
-[50441266690](https://github.com/sosodennis/value-investment-agent/actions/runs/50441266690).
-The retained annual execution policy is V21. The focused owner suite passed 430
-tests and skipped 5. It includes controls for undated empty-award statements and
-negative preferred claims. V21 changes the coverage decision to require dated,
-source-backed evidence before it admits an empty award inventory.
+Exact-head Monorepo Contract Gates run
+[50469434306](https://github.com/sosodennis/value-investment-agent/actions/runs/50469434306)
+passed all 14 applicable checks, including `fundamental-service-contract-gate`
+and `fundamental-service-release-gate`. The separate conditional
+`fundamental-release-gate` was skipped. Engineering runbooks also passed at the
+current head. PR #671 remains OPEN, Draft, and `Refs #500`.
+
+The retained annual execution policy is V22, qualified for the exact V21
+predecessor and frozen mapping inputs. Candidate and installed-loader replays
+match 500 mapping decisions (490 approved, 10 abstained), four publications,
+and 20 classifications. V22 adds no filing, mapping, release, or valuation
+authority. Its replay evidence is in
+[retained-execution-v22](issue-500-evidence/retained-execution-v22/README.md).
+
+A read-only CompanyFacts-to-original check is recorded in
+[the #669 source-owner finding](https://github.com/sosodennis/value-investment-agent/issues/669#issuecomment-7865007619).
+The retained CompanyFacts response has one FY2023 cash observation for accession
+`0001628280-24-002390`. The retained 10-K has two matching Inline XBRL
+occurrences (`f-41` and `f-619`) in context `c-5`. Both report USD 16,398
+million, but CompanyFacts does not preserve the source occurrence or its
+selection decision. The source snapshot also lacks resolved fiscal periods, and
+the Service has no CompanyFacts-to-canonical-fact admission producer. The
+observation remains a candidate; no release or valuation input was created.
+
+The direct #507 Arelle refusal is tied to its own source hash and parser input.
+The separate #625 statement execution used the Service's registered terminal
+SEC script normalization: raw source hash `44669c793cbd649e0f55fc3e395d5b5a2a2beaa162eb135f807470c12d86ce39`
+and parser input hash `7118ce954b12dd5f43597f3939f0be4500b23f37086b2bd845653d9fb308f7ed`,
+which matches the retained SEC XBRL ZIP member. Its inactive statement
+publication selected cash occurrence `f-41` and remains
+`valuation_eligibility=not_evaluated`. This proves that the #507 direct refusal
+does not describe every approved source path. It still does not admit a
+CompanyFacts candidate as a canonical valuation fact. The next owner check must
+reuse this exact normalization/parser lineage and bind both duplicate cash
+occurrences to the selected statement witness. See [the #669 normalization
+lineage finding](https://github.com/sosodennis/value-investment-agent/issues/669#issuecomment-7869220970).
+
+A follow-up Decimal comparison found that this cash value already exists as a
+canonical fact in the retained #625 statement release input. Fact
+`sec-fact-ff50b39703e64e80787087ff` uses mapping decision
+`automatic-mapping-429f9d1c3d004ac7885bdd82db5c44b3dbeae2e349143ae498089048be0b4971`,
+accession `0001628280-24-002390`, original hash `44669…`, instant
+`2023-12-31`, USD unit, and `decimals=-6`. Its value exactly matches the single
+CompanyFacts row at USD 16,398,000,000. This establishes that CompanyFacts
+admission is unnecessary for this cash role. The statement publication remains
+inactive and `valuation_eligibility=not_evaluated`; the comparison does not
+qualify any other required role or create a valuation input. The source-owner
+receipt is in [#669 comment 7870457838](https://github.com/sosodennis/value-investment-agent/issues/669#issuecomment-7870457838).
+
+There is no valuation-positive Service artifact, trusted release, calculation,
+complete EV-to-equity/share bridge, workspace waterfall, or real-artifact
+Decimal oracle. The first unproved owner decision is canonical admission of the
+model-required roles with source occurrence/context, period, unit, and cutoff
+evidence. The next attempt must use the Service-owned admission path and retain
+duplicate, conflict, missing, and unsupported refusals. Do not infer zero
+awards. Do not claim full #499 coverage. The latest #500 handoff is recorded in
+[issue comment 7865011419](https://github.com/sosodennis/value-investment-agent/issues/500#issuecomment-7865011419).
 
 ## Bounded CVR source-owner screen
 
