@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "V22 loader and trust-root integration",
+    "V21 predecessor immutability",
+    "changed executing source refusal",
+    "unknown policy/source/manifest refusal",
+    "retained annual transfer and semantic edge controls"
+  ],
+  "command": "PYTHONDONTWRITEBYTECODE=1 .venv/bin/pytest -p no:cacheprovider tests/test_retained_annual_mapping.py tests/test_retained_annual_transfer.py tests/test_api.py::test_runtime_injects_deployment_data_release_trust_roots tests/test_equity_bridge.py tests/test_provisional_preparation_gate.py tests/test_preparation_runner.py::test_multi_original_plan_acquires_composes_then_reuses_trusted_history -q",
+  "exit_code": 0,
+  "protocol": "issue500-v22-owner-test-receipt-v1",
+  "result": "96 passed"
+}
