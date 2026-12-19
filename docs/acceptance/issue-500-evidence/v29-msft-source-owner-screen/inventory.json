@@ -1,0 +1,23 @@
+{
+  "base": "origin/main",
+  "categories": {
+    "active-qualification": 329,
+    "current-v28-claim": 28,
+    "historical-or-refusal": 1536,
+    "implementation-contract": 77,
+    "other": 6,
+    "runtime": 42
+  },
+  "disposition": {
+    "active-qualification": "retain; loader/resource/verifier dependencies checked",
+    "current-v28-claim": "retain; current blocked decision",
+    "historical-or-refusal": "retain unless future archive has hash+replay; no deletion in this change",
+    "implementation-contract": "retain; product implementation and tests",
+    "other": "review individually",
+    "runtime": "retain; runtime identities and cleanup locators"
+  },
+  "file_count": 2018,
+  "head": "f9c5096f",
+  "protocol": "issue500-evidence-inventory-v1",
+  "source": "git diff --name-only origin/main...HEAD"
+}
