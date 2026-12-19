@@ -58,6 +58,16 @@ inactive and `valuation_eligibility=not_evaluated`; the comparison does not
 qualify any other required role or create a valuation input. The source-owner
 receipt is in [#669 comment 7870457838](https://github.com/sosodennis/value-investment-agent/issues/669#issuecomment-7870457838).
 
+The share-role owner also had a concrete source-shape defect. Tesla's retained
+`CommonStockSharesOutstanding` fact is an unsegmented issuer fact with exact
+XBRL precision `decimals=INF`. The selector previously rejected every `INF`
+value before mapping. It now accepts `INF` only for the unsegmented issuer
+shape; segmented or class-specific components retain the previous refusal.
+The owner suite passes 45 tests, and the retained normalized Tesla report now
+selects 3,185,000,000 shares at `2023-12-31`. This is a source-role fix, not a
+valuation positive. The remaining capital, award, FCFF, market, release, and
+workspace gates still apply.
+
 There is no valuation-positive Service artifact, trusted release, calculation,
 complete EV-to-equity/share bridge, workspace waterfall, or real-artifact
 Decimal oracle. The first unproved owner decision is canonical admission of the

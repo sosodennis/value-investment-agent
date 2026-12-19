@@ -64,7 +64,10 @@ def _eligible(fact: ParsedXbrlFactV1, cik: str) -> bool:
         and fact.instant is not None
         and fact.period_start is None
         and fact.period_end is None
-        and re.fullmatch(r"-?[0-9]+", fact.decimals or "") is not None
+        and (
+            re.fullmatch(r"-?[0-9]+", fact.decimals or "") is not None
+            or (fact.decimals == "INF" and not fact.dimensions)
+        )
     )
 
 
@@ -113,7 +116,8 @@ def select_common_stock(
             f
             for f in matches
             if Decimal(f.value) == selection.fact.value
-            and int(f.decimals or "0") == selection.fact.decimals
+            and (None if f.decimals in {None, "INF"} else int(f.decimals))
+            == selection.fact.decimals
         )
         selected.append(chosen)
         periods.append(
