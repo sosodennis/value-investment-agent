@@ -15,7 +15,7 @@ preferred claims. These checks preserve refusal semantics and do not produce a
 valuation-positive artifact.
 
 The current source revision is
-`7cbc9051c7cc0fd7e7f5dcb8b05327e3a9f9fe0f`. Its Monorepo CI run
+`bfe291a9ea79de5efcff0050d5b25d865d6f06ac`. Its Monorepo CI run
 [50420621978](https://github.com/sosodennis/value-investment-agent/actions/runs/50420621978)
 passed all 14 applicable checks, including `fundamental-service-contract-gate`
 and `fundamental-service-release-gate`. The conditional
