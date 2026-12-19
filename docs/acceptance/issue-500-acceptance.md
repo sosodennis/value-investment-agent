@@ -4,7 +4,7 @@
 
 Issue #500 remains open. PR #671 remains Draft and uses `Refs #500`. The
 reviewed product code and source-comparison head is
-`ac7b28f7882bcf5280306bfd0573b8bcde4be09e`. This acceptance-index update is
+`006b9f51e3784eb4d7fa853de0ad17bab1a56b2c`. This acceptance-index update is
 the composite-debt owner fix; its exact-head CI is pending. The V33 Service runtime executed at source commit
 `51e40c4fec03e41aaa787efc88c29866337eab2e`; later branch changes do not
 replace that refusal result.
@@ -76,7 +76,7 @@ once, retains both original facts, and refuses missing, conflicting, or
 negative residuals. On the retained Tesla normalized report it reproduces
 current debt `2,373 - 398 = 1,975` million and noncurrent debt
 `2,857 - 175 = 2,682` million. Focused composite-debt, common-stock, and
-current-debt tests pass 85 cases. The selector does not bypass the SEC parser
+current-debt and automatic-mapping tests pass 162 cases. The selector does not bypass the SEC parser
 quality gate and does not authorize a release by itself.
 
 A bounded SEC screen then inspected Ennis, Inc. (EBF, CIK `0000033002`) across
