@@ -1,0 +1,63 @@
+{
+  "protocol": "fundamental-issue-review-manifest-v1",
+  "issue": 500,
+  "pull_request": 671,
+  "branch": "codex/issue-500-qualified-bridge",
+  "source_revision": "1b350f0ca2e7966660857e94ae226d5357571bc4",
+  "delivery_status": "blocked",
+  "delivery_keyword": "Refs #500",
+  "candidate": {
+    "issuer_id": "0000019871",
+    "security_id": "CVR",
+    "model_id": "fcff_dcf-v2",
+    "period_end": "2025-12-31",
+    "valuation_timestamp": "2026-12-16T13:02:47Z",
+    "original_preparation_artifact_id": "original-preparation:6bc54e2d9f39642f0d9a49b86c29b4602a646cd25189821739d90767d52100cb",
+    "source_plan_artifact_id": "original-source-plan:70070f7d4a7f6a9ffd36bb4e4dcf406e808bb5cba5822ce8ae836aa68f1168f2",
+    "source_acquisition_artifact_id": "source-preparation-acquisitions:15d1963dacc864faca801c9d58b5d6ab1a67a1a49ed8b4af84f08bb31b15acc3:ee7d8992b6f05754df4e37b53edf1f44c6ee521fad45614c9f78be5c4d5358ef"
+  },
+  "first_unproved_judgment": "The Service has not admitted the CVR parsed annual facts as canonical valuation roles or produced source-complete award/share coverage.",
+  "blocking_evidence": [
+    "DQC v31.0.3 refuses the FY2023 10-K original.",
+    "The FY2024 and FY2025 revalidation attempt returned REQUEST_DEADLINE_EXCEEDED for both originals and ORIGINAL_SOURCE_PLAN_IDENTITY_MISSING for the source plan.",
+    "DQC_TAXONOMY_RULESET_UNAVAILABLE came from a profile that covers 2020-2022 and is not a valid decision on the FY2024 or FY2025 originals.",
+    "Damodaran ERP, industry-capital, and terms sources return SOURCE_UNAVAILABLE.",
+    "BEA and Treasury captures occur after the frozen cutoff and are refused.",
+    "No source snapshot, trusted release, calculation, workspace waterfall, or real-artifact Decimal oracle exists."
+  ],
+  "required_next_steps": [
+    "Resolve the source identity and deadline refusals, then reproduce FY2024 and FY2025 validation under the pinned DQC profile.",
+    "Admit annual, capital, and automatic empty-award roles through the owning Service source path.",
+    "Capture approved market sources before a newly frozen valuation cutoff.",
+    "Run official release and calculation, real workspace inspection, and an independent Decimal bridge oracle."
+  ],
+  "active_review_packet": [
+    "docs/acceptance/issue-500-acceptance.md",
+    "docs/acceptance/issue-500-review-manifest.json",
+    "docs/acceptance/issue-500-evidence/retained-execution-v20/README.md",
+    "docs/acceptance/issue-500-evidence/v18-source-diagnostics/README.md",
+    "docs/acceptance/issue-500-evidence/v30-cvr-source-feasibility/README.md",
+    "docs/acceptance/issue-500-evidence/v22-msft-screen/README.md",
+    "docs/acceptance/issue-500-evidence/v24-msft-primary-404/",
+    "docs/acceptance/issue-500-evidence/v25-msft-service-preparation/README.md",
+    "docs/acceptance/issue-500-evidence/v26-msft-service-preparation/attempts.json",
+    "docs/acceptance/issue-500-evidence/v28-msft-service-preparation/README.md",
+    "docs/acceptance/issue-500-evidence/v29-msft-source-owner-screen/README.md",
+    "docs/acceptance/issue-500-evidence/workspace-e9bfb90d/receipt.json",
+    "docs/acceptance/issue-500-evidence/yfinance-share-history-probe.json"
+  ],
+  "historical_evidence_commit": "1b350f0ca2e7966660857e94ae226d5357571bc4",
+  "archived_evidence_index": "docs/acceptance/issue-500-evidence/archive-index.json",
+  "ci_at_source_revision": {
+    "run_id": "50420621978",
+    "applicable_checks_passed": 14,
+    "conditional_skipped": ["fundamental-release-gate"],
+    "rerun_required_after_review_packet_cleanup": true
+  },
+  "not_run": [
+    "current-head formal positive Service execution",
+    "positive workspace waterfall",
+    "Decimal oracle against a real complete artifact",
+    "final-head CI after the review-packet cleanup"
+  ]
+}

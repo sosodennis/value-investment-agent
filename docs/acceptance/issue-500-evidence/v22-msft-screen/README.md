@@ -213,7 +213,7 @@ The updated Service owner suite passed 100 tests, changed-source mypy passed for
 five source files, and pinned Ruff/format and the architecture guard passed.
 The retained annual execution closure then correctly refused five tests against
 stale v10; the v11 successor replays are recorded in the sibling
-[`retained-execution-v11`](../retained-execution-v11/README.md) record.
+[`retained-execution-v11`](https://github.com/sosodennis/value-investment-agent/blob/1b350f0ca2e7966660857e94ae226d5357571bc4/docs/acceptance/issue-500-evidence/retained-execution-v11/README.md) record.
 
 To verify the frozen MSFT case against current code, I built a second isolated
 runtime with fresh Postgres and Fundamental named volumes rather than reusing

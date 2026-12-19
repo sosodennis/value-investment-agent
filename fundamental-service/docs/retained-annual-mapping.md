@@ -12,7 +12,7 @@ The #500 bridge readiness change updates `preparation_runner.py` in that executi
 closure. The separate `issue500-original31b-execution-v1` resource follows the
 #662 qualification and preserves every predecessor. Its candidate and deployed
 loader replay the same 500 decisions, four saved publications and 20
-classifications. The [#500 qualification receipt](../../docs/acceptance/issue-500-evidence/retained-execution/summary.json)
+classifications. The [#500 qualification receipt](https://github.com/sosodennis/value-investment-agent/blob/1b350f0ca2e7966660857e94ae226d5357571bc4/docs/acceptance/issue-500-evidence/retained-execution/summary.json)
 records exact sources, commands and limits. It grants no new publication or
 valuation authority.
 
@@ -22,7 +22,7 @@ The `issue500-original31b-execution-v2` successor preserves v1 and replays the
 same retained set against the updated 66-file source closure. Its candidate and
 deployed loader must reproduce all 500 decisions, four publications, and 20
 classifications before deployment may load the retained policy. The [successor
-receipt](../../docs/acceptance/issue-500-evidence/retained-execution-v2/summary.json)
+receipt](https://github.com/sosodennis/value-investment-agent/blob/1b350f0ca2e7966660857e94ae226d5357571bc4/docs/acceptance/issue-500-evidence/retained-execution-v2/summary.json)
 records the exact closure and replay identities. This qualification grants no
 new filing admission, publication, or valuation authority.
 
@@ -31,7 +31,7 @@ loader refused the changed 66-file closure. The
 `issue500-original31b-execution-v3` resource preserves v1 and v2 and adds the
 current hash for `preparation_runner.py`. Candidate and installed-loader replays
 must reproduce the same 500 decisions, four saved publications, and 20
-classifications. The [v3 receipt](../../docs/acceptance/issue-500-evidence/retained-execution-v3/summary.json)
+classifications. The [v3 receipt](https://github.com/sosodennis/value-investment-agent/blob/1b350f0ca2e7966660857e94ae226d5357571bc4/docs/acceptance/issue-500-evidence/retained-execution-v3/summary.json)
 records the exact source closure, replays, failures, and authority limits. V3
 grants no new filing admission, publication, or valuation authority.
 
@@ -40,7 +40,7 @@ closure again. The `issue500-original31b-execution-v4` successor preserves v3
 and binds 69 sources, including `equity_award_evidence.py`, `equity_coverage.py`,
 and `source_acquisition.py`. Candidate and installed-loader replays each
 reproduced the same 500 decisions, four publications, and 20 classifications.
-The [v4 integrity manifest](../../docs/acceptance/issue-500-evidence/retained-execution-v4/integrity-manifest.json)
+The [v4 integrity manifest](https://github.com/sosodennis/value-investment-agent/blob/1b350f0ca2e7966660857e94ae226d5357571bc4/docs/acceptance/issue-500-evidence/retained-execution-v4/integrity-manifest.json)
 pins the frozen sources, replay tools, qualification input/output, and saved
 results. This successor authorizes only that retained replay; it does not
 resolve capital coverage or authorize a new valuation release.
@@ -49,7 +49,7 @@ The source-cutoff and award-disclosure review changed `equity_coverage.py` and
 `source_acquisition.py`. The `issue500-original31b-execution-v5` successor keeps
 v4 intact and qualifies those final 69 executing sources. Candidate and installed
 loader replays reproduce all 500 decisions, four saved publications, and 20
-classifications. The [v5 integrity manifest](../../docs/acceptance/issue-500-evidence/retained-execution-v5/integrity-manifest.json)
+classifications. The [v5 integrity manifest](https://github.com/sosodennis/value-investment-agent/blob/1b350f0ca2e7966660857e94ae226d5357571bc4/docs/acceptance/issue-500-evidence/retained-execution-v5/integrity-manifest.json)
 retains the frozen source map, replay tools, qualification input/output, and
 results. It does not admit a new issuer, capital inventory, or valuation release.
 
@@ -58,7 +58,7 @@ The `issue500-original31b-execution-v6` successor preserves v5 and binds the
 same 69 executing sources with the direct-source rule's current hash. Candidate
 and installed-loader mapping replays reproduce the same 500 decisions. The
 candidate and installed-loader historical replays reproduce four saved
-publications and 20 classifications. The [v6 integrity manifest](../../docs/acceptance/issue-500-evidence/retained-execution-v6/integrity-manifest.json)
+publications and 20 classifications. The [v6 integrity manifest](https://github.com/sosodennis/value-investment-agent/blob/1b350f0ca2e7966660857e94ae226d5357571bc4/docs/acceptance/issue-500-evidence/retained-execution-v6/integrity-manifest.json)
 records exact inputs and results. This qualification grants no authority to a
 new issuer, filing, award inventory, or valuation release.
 
@@ -66,7 +66,7 @@ The producer/verifier parity guard changes `equity_coverage.py` again. The v7
 attempt claims to preserve v6 and binds an updated 69-source closure. The
 candidate and installed loader each reproduce
 500 mapping decisions, four retained publications, and 20 classifications.
-The [v7 integrity manifest](../../docs/acceptance/issue-500-evidence/retained-execution-v7/integrity-manifest.json)
+The [v7 integrity manifest](https://github.com/sosodennis/value-investment-agent/blob/1b350f0ca2e7966660857e94ae226d5357571bc4/docs/acceptance/issue-500-evidence/retained-execution-v7/integrity-manifest.json)
 pins the replay inputs, scripts, results, and installed resource. The rule
 refuses an artifact if its retained v3 filings differ from SEC submission
 selection before publication. This qualification does not grant authority to
@@ -76,7 +76,7 @@ The cutoff-safe award follow-up selector changes `source_acquisition.py`. The
 v8 attempt binds the v7 resource as its predecessor and the updated 69-source
 closure. Candidate and deployment-loader replays reproduce
 the same 500 mapping decisions, four historical publications, and 20
-classifications. The [v8 integrity manifest](../../docs/acceptance/issue-500-evidence/retained-execution-v8/integrity-manifest.json)
+classifications. The [v8 integrity manifest](https://github.com/sosodennis/value-investment-agent/blob/1b350f0ca2e7966660857e94ae226d5357571bc4/docs/acceptance/issue-500-evidence/retained-execution-v8/integrity-manifest.json)
 preserves those results. The selector skips only rows filed before the annual
 inventory date before requiring primary-document metadata; every in-scope row
 still must pass the acceptance cutoff and metadata checks. This qualification
@@ -93,7 +93,7 @@ resource SHA-256
 requalifies the current 69-file closure. Only `equity_coverage.py` and
 `source_acquisition.py` differ from v6. Candidate and installed-loader replays
 each reproduce 500 decisions, four saved publications, and 20 classifications.
-The [v9 integrity manifest](../../docs/acceptance/issue-500-evidence/retained-execution-v9/integrity-manifest.json)
+The [v9 integrity manifest](https://github.com/sosodennis/value-investment-agent/blob/1b350f0ca2e7966660857e94ae226d5357571bc4/docs/acceptance/issue-500-evidence/retained-execution-v9/integrity-manifest.json)
 binds their input identities, output hashes, and replay tools. V9 grants no
 authority to a new filing, publication, mapping approval, or valuation release.
 
@@ -118,7 +118,7 @@ V12 preserves V11 and requalifies the SEC filename-free legacy-submission
 locator owner across the 72-file annual execution closure. Candidate and
 installed-loader replay retain the same 500 / 4 / 20 results. The formal CVR
 probe remains blocked at its frozen market-source input; it is not positive
-valuation evidence. See the [V12 evidence bundle](../../docs/acceptance/issue-500-evidence/retained-execution-v12/README.md).
+valuation evidence. See the [V12 evidence bundle](https://github.com/sosodennis/value-investment-agent/blob/1b350f0ca2e7966660857e94ae226d5357571bc4/docs/acceptance/issue-500-evidence/retained-execution-v12/README.md).
 
 V13 preserves V12 and adds the retained HTTP 404 source-capture behavior for a
 named SEC primary with an accession-bound full submission. It is an interim
@@ -131,7 +131,24 @@ V14 preserves V13 and requalifies the SEC source/capture/selector owners after
 capturing each accession HTML index and requiring its ordered
 sequence/type/description rows to match the exact retained submission body
 locators. Candidate and installed-loader replay again reproduce 500 decisions,
-four publications and twenty classifications. The [V14 evidence bundle](../../docs/acceptance/issue-500-evidence/retained-execution-v14/README.md)
-records exact source maps and commands. It grants no new filing, publication,
-mapping approval, award coverage or valuation authority; the separate #500
-Service and product acceptance remains required.
+four publications and twenty classifications. The [V14 evidence bundle](https://github.com/sosodennis/value-investment-agent/blob/1b350f0ca2e7966660857e94ae226d5357571bc4/docs/acceptance/issue-500-evidence/retained-execution-v14/README.md)
+records its source maps and commands. V14 is a historical predecessor, not the
+current loaded policy.
+
+## Current V20 qualification
+
+The current loaded policy is `issue500-original31b-execution-v20`. Its packaged
+resource SHA-256 is
+`76c1a78bc50a6f41df5dc7ad6b064319626748cd354b2c789eeec7543d6d2c64`. The
+candidate and installed-loader replays reproduce 500 decisions, with 490
+approved and 10 abstained, plus four publications and 20 classifications. The
+V20 bundle verifier passes with 248 integrity-bound files. The probe remains
+`positive=false` and `source_status=blocked`; the qualification grants no new
+filing, mapping, release, or valuation authority. See the [V20 qualification
+record](../../docs/acceptance/issue-500-evidence/retained-execution-v20/README.md).
+
+The standalone V1–V19 evidence directories are archived at commit
+[`1b350f0ca2e7966660857e94ae226d5357571bc4`](https://github.com/sosodennis/value-investment-agent/tree/1b350f0ca2e7966660857e94ae226d5357571bc4/docs/acceptance/issue-500-evidence).
+The [archive index](../../docs/acceptance/issue-500-evidence/archive-index.json)
+records the removed paths and tree identities. The current V20 package retains
+the predecessor chain that its verifier consumes.

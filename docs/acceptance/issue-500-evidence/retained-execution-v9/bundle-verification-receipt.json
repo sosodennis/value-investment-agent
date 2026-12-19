@@ -1,8 +1,0 @@
-{
-  "command": "python docs/acceptance/issue-500-evidence/retained-execution-v9/tools/verify-qualification-bundle.py",
-  "exit_code": 0,
-  "log": "logs/bundle-verification.log",
-  "protocol": "issue500-retained-bundle-verification-receipt-v1",
-  "stdout_bytes": 133,
-  "stdout_sha256": "94babe94277bf07aa95bec9c75b2998b1400d92db6601374f8f08d690ac81cc4"
-}

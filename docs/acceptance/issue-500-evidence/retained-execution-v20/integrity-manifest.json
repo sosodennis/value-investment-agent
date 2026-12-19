@@ -629,8 +629,8 @@
     },
     {
       "path": "predecessors/v15/README.md",
-      "sha256": "5cb3da5647d130f64c13827ce7645aadc1c5aa34534634360b705ad49e79d328",
-      "size": 4239
+      "sha256": "5cd285e17c7e072917b7051d449cd06303e83104a5bf6d066b57b226a717ecf8",
+      "size": 4671
     },
     {
       "path": "predecessors/v15/candidate/historical-output.json",
