@@ -3,8 +3,7 @@
 ## Current status, 2026-12-19
 
 Issue #500 remains open. PR #671 remains Draft and uses `Refs #500`. The
-reviewed implementation head is `a50c89ed8ae669277df1821704b6f77e40ee8250`.
-The latest implementation change is `7cbc905103d09a07141d4f051f68d22f657c3fb4`.
+reviewed implementation/evidence head before this packet is `51e40c4fec03e41aaa787efc88c29866337eab2e`.
 Later commits on the branch update acceptance evidence and the review packet.
 
 The Monorepo Contract Gates run
@@ -148,6 +147,31 @@ rule does not claim support for complex awards, convertibles, or multiple
 share classes. No #499 full inventory or #376 history study is required for
 this bounded case.
 
+## V33 new-cutoff CVR formal refusal
+
+The V33 bounded slice used the same named CVR issuer/model but a new cutoff
+`2026-12-19T06:06:00Z`. Four newly captured SEC originals (submissions,
+accession JSON/HTML indexes, and DEF 14A proxy) passed raw hash and primary
+identity verification. The source selector returned one proxy, zero plan
+filings, five followups and six unique filings. The proxy still has no dated
+statement that awards remained absent at the measurement date, so the V21
+empty-award rule remains refused.
+
+An isolated Service runtime then executed the official issuer preparation. The
+five-annual attempt blocked with `FILING_RUNTIME_INCOMPATIBLE` and
+`ORIGINAL_SOURCE_PLAN_FILINGS_MISSING`. One bounded two-annual rerun first
+exposed a stale deployment trust root; after the runtime root was updated to the
+current V21 mapping digest, the same rerun reached source acquisition and
+returned `status=blocked`. Its two annual outcomes were `quality_status=abstain`
+with DQC/EFM/mapping refusals and missing canonical capital/share roles. No
+release, calculation, bridge, workspace waterfall or Decimal oracle was
+produced. The exact commands, stdout, artifact digest and cleanup are in the
+[V33 packet](issue-500-evidence/v33-cvr-cutoff/README.md).
+
+V33 therefore supplies a formal refusal control at the new cutoff; it is not a
+positive case and does not change the first unproved judgment: source-owned
+canonical capital/share admission plus dated complete award/security scope.
+
 ## Review packet and historical evidence
 
 The active packet retains the V21 qualification, CVR source diagnostics and
@@ -161,7 +185,7 @@ available there. This packet does not present them as positive cases.
 
 The machine-readable summary is
 [`issue-500-review-manifest.json`](issue-500-review-manifest.json). Exact-head
-CI at implementation head `a50c89ed8ae669277df1821704b6f77e40ee8250` passed
-all 14 applicable checks. The V32 source-screen evidence update requires a
-new exact-head CI run. The manifest records the current implementation head,
+CI at implementation head `51e40c4fec03e41aaa787efc88c29866337eab2e` passed
+all 14 applicable checks before this V33 packet. The V33 evidence update requires
+a new exact-head CI run. The manifest records the current implementation head,
 current source disposition, and the checks that remain unrun.
