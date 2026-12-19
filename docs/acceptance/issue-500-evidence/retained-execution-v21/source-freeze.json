@@ -1,5 +1,5 @@
 {
-  "candidate_revision": "pending-current-head",
+  "candidate_revision": "7cbc9051c7cc0fd7e7f5dcb8b05327e3a9f9fe0f",
   "changed_executing_sources": {
     "equity_coverage.py": {
       "current_sha256": "3a00a9284f85a29ddf634be920fc063c6eaca28499f64655bb991297ff88fbd5",

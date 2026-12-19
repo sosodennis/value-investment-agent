@@ -14,8 +14,8 @@ skips, including refusal controls for undated empty-award status and negative
 preferred claims. These checks preserve refusal semantics and do not produce a
 valuation-positive artifact.
 
-The last verified source revision before this evidence cleanup was
-`1b350f0ca2e7966660857e94ae226d5357571bc4`. Its Monorepo CI run
+The current source revision is
+`7cbc9051c7cc0fd7e7f5dcb8b05327e3a9f9fe0f`. Its Monorepo CI run
 [50420621978](https://github.com/sosodennis/value-investment-agent/actions/runs/50420621978)
 passed all 14 applicable checks, including `fundamental-service-contract-gate`
 and `fundamental-service-release-gate`. The conditional
