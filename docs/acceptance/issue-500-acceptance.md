@@ -23,6 +23,17 @@ and 20 classifications. V22 adds no filing, mapping, release, or valuation
 authority. Its replay evidence is in
 [retained-execution-v22](issue-500-evidence/retained-execution-v22/README.md).
 
+The current composite-debt/common-share owner changes exposed a stale
+deployment closure: exact-head run `50523879577` failed ten retained annual
+mapping/transfer/API tests with `retained annual mapping policy is not approved
+for this deployment`, after 7,455 tests passed. V23 now preserves V22 and adds
+the current `common_stock_mapping.py`, `standard_accounting_representations.py`,
+and new `composite_debt_mapping.py` hashes. Its official retained replay passed
+500 mapping decisions (490 approved/10 abstained), four historical publications,
+and 20 classifications using the current worktree. The qualification grants no
+new filing, release, or valuation authority; the affected owner suite passes
+206 tests locally. A fresh exact-head CI is required after this closure fix.
+
 A read-only CompanyFacts-to-original check is recorded in
 [the #669 source-owner finding](https://github.com/sosodennis/value-investment-agent/issues/669#issuecomment-7865007619).
 The retained CompanyFacts response has one FY2023 cash observation for accession
