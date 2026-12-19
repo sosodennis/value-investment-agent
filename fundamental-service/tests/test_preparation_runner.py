@@ -1927,10 +1927,10 @@ def test_multi_original_plan_acquires_composes_then_reuses_trusted_history(
     if partial_case not in {
         "complete",
         "complete_with_supplemental_filings",
-        "earlier_capital_gap",
     }:
         assert first.status == "blocked"
         expected_issue = {
+            "earlier_capital_gap": "REQUIRED_FACTS_UNAVAILABLE",
             "aggregate_capital_gap": "VALUATION_REQUIRED_FACTS_MISSING",
             "future_capital_fact": "VALUATION_REQUIRED_FACTS_MISSING",
             "foreign_mapping": "VALUATION_REQUIRED_FACTS_MISSING",
@@ -2066,10 +2066,12 @@ def test_multi_original_plan_acquires_composes_then_reuses_trusted_history(
     prepared = _reader(fixture, approved).preparation
     assert prepared is not None
     assert "HISTORY_WINDOW_PARTIALLY_UNAVAILABLE" in prepared.issue_codes
-    for _ in range(2):
-        with pytest.raises(ServiceError) as refused:
-            _run(_runner(fixture), plan, prepare_only=False)
-        assert refused.value.code == "PROVISIONAL_CALCULATION_NOT_PREPARED"
+    calculated = _reader(fixture, _run(_runner(fixture), plan, prepare_only=False))
+    assert calculated.status == "calculated"
+    assert calculated.calculation is not None
+    assert calculated.calculation.base.quality_status is QualityStatus.PROVISIONAL
+    repeated = _run(_runner(fixture), plan, prepare_only=False)
+    assert repeated.wrote is False
     assert tuple(calls) == calls_before
     altered = _changed(originals[0], policy_version="tampered")
     (fixture.snapshots.root / f"{originals[0].snapshot_id}.json").write_bytes(

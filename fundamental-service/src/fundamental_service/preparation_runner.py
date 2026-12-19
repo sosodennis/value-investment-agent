@@ -328,7 +328,6 @@ class SourcePreparationEvidenceV1(StrictModel):
             raise ValueError("source outcomes must retain distinct requests")
         if self.status != "blocked" and any(
             outcome.quality_status is not QualityStatus.VERIFIED
-            and outcome.source_coverage_status is not QualityStatus.VERIFIED
             for outcome in self.source_outcomes
         ):
             raise ValueError("unavailable source integrity requires a blocked outcome")
@@ -2485,6 +2484,44 @@ class SourcePreparationRunner:
                                 snapshot_manifest_digest=snapshot.manifest_digest,
                                 issue_codes=issues,
                                 missing_evidence=missing,
+                                source_outcomes=outcomes,
+                            ),
+                            prepared_facts=prepared_facts,
+                        )
+                    if any(
+                        outcome.quality_status is not QualityStatus.VERIFIED
+                        for outcome in outcomes
+                    ):
+                        return self._persist(
+                            plan,
+                            SourcePreparationEvidenceV1(
+                                source_revision=plan.source_revision,
+                                public_source_outcomes=public_outcomes,
+                                public_source_cutoff=plan.public_source_cutoff,
+                                source_admission_outcomes=admission_outcomes,
+                                plan_digest=plan.digest,
+                                status="blocked",
+                                snapshot_id=snapshot.snapshot_id,
+                                snapshot_manifest_digest=snapshot.manifest_digest,
+                                issue_codes=tuple(
+                                    sorted(
+                                        {
+                                            code
+                                            for outcome in outcomes
+                                            for code in outcome.issue_codes
+                                        }
+                                    )
+                                )
+                                or ("REQUIRED_FACTS_UNAVAILABLE",),
+                                missing_evidence=tuple(
+                                    sorted(
+                                        {
+                                            field
+                                            for outcome in outcomes
+                                            for field in outcome.missing_evidence
+                                        }
+                                    )
+                                ),
                                 source_outcomes=outcomes,
                             ),
                             prepared_facts=prepared_facts,
