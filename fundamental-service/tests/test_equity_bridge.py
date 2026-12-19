@@ -265,38 +265,22 @@ def test_provisional_quality_with_unapproved_limitations_is_not_calculable():
     assert bridge.calculation_limitations == ("INSUFFICIENT_QUALITY",)
 
 
-def test_partially_unavailable_history_cannot_use_the_provisional_bridge_path():
-    preparation = _prepare(_facts(), market_policy=_market_policy())
-    quality_issue_codes = (
-        "HISTORY_THRESHOLD_UNVALIDATED",
-        "HISTORY_WINDOW_PARTIALLY_UNAVAILABLE",
-    )
-    value = preparation.input.model_copy(
-        update={
-            "quality": preparation.input.quality.model_copy(
-                update={"issue_codes": quality_issue_codes}
-            ),
-            "input_digest": None,
-        }
-    ).with_digest()
-    altered = preparation.model_copy(
-        update={
-            "input": value,
-            "quality_status": QualityStatus.PROVISIONAL,
-            "issue_codes": quality_issue_codes,
-            "preparation_digest": "0" * 64,
-        }
-    )
+def test_three_of_five_history_can_bind_a_provisional_bridge():
+    facts = tuple(fact for fact in _facts() if fact.period_end.year >= 2023)
+    preparation = _prepare(facts, market_policy=_market_policy())
     model = initial_model_specs()[0].model_copy(
-        update={"profile_id": value.valuation_context.coverage_profile}
+        update={"profile_id": preparation.input.valuation_context.coverage_profile}
     )
 
-    assessed = assess_prepared_valuation(altered, model=model, facts=_facts())
+    assessed = assess_prepared_valuation(preparation, model=model, facts=facts)
 
     bridge = assessed.capital_bridge_evidence
     assert bridge.valuation_eligibility == "not_eligible"
-    assert bridge.calculation_readiness == "refused"
-    assert bridge.calculation_limitations == ("INSUFFICIENT_QUALITY",)
+    assert bridge.calculation_readiness == "provisional"
+    assert bridge.calculation_limitations == (
+        "HISTORY_THRESHOLD_UNVALIDATED",
+        "HISTORY_WINDOW_PARTIALLY_UNAVAILABLE",
+    )
 
 
 def test_refused_readiness_preserves_partial_supporting_roles():

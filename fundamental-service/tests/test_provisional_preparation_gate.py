@@ -24,8 +24,12 @@ from fundamental_service.valuation_preparation import (
 from test_valuation_preparation import _facts, _market_policy, _prepare
 
 
-def _prepared():
-    facts = _facts()
+def _three_of_five_facts():
+    return tuple(fact for fact in _facts() if fact.period_end.year >= 2023)
+
+
+def _prepared(facts=None):
+    facts = _facts() if facts is None else facts
     preparation = _prepare(facts, market_policy=_market_policy())
     model = initial_model_specs()[0].model_copy(
         update={"profile_id": preparation.input.valuation_context.coverage_profile}
@@ -71,73 +75,35 @@ def test_exact_service_preparation_authorizes_only_a_bound_provisional_input():
     assert _is_exact_provisional_preparation(preparation.input, preparation)
 
 
-def test_partial_history_cannot_authorize_service_provisional_calculation(monkeypatch):
-    preparation = _prepared()
-    issue_codes = (
+def test_three_of_five_history_authorizes_only_bound_provisional_readiness():
+    preparation = _prepared(_three_of_five_facts())
+
+    assert preparation.status == "prepared"
+    assert preparation.quality_status is QualityStatus.PROVISIONAL
+    assert preparation.issue_codes == (
         "HISTORY_THRESHOLD_UNVALIDATED",
         "HISTORY_WINDOW_PARTIALLY_UNAVAILABLE",
     )
-    value = preparation.input.model_copy(
-        update={
-            "quality": preparation.input.quality.model_copy(
-                update={"issue_codes": issue_codes}
-            ),
-            "input_digest": None,
-        }
-    ).with_digest()
-    altered = preparation.model_copy(
-        update={
-            "input": value,
-            "quality_status": QualityStatus.PROVISIONAL,
-            "issue_codes": issue_codes,
-        }
+    assert preparation.missing_evidence == ()
+    assert preparation.capital_bridge_evidence.status == "complete"
+    assert preparation.capital_bridge_evidence.supporting_status == "complete"
+    assert preparation.capital_bridge_evidence.valuation_eligibility == "not_eligible"
+    assert preparation.capital_bridge_evidence.calculation_readiness == "provisional"
+    assert set(preparation.capital_bridge_evidence.calculation_limitations) == set(
+        preparation.issue_codes
     )
-    model = initial_model_specs()[0].model_copy(
-        update={"profile_id": value.valuation_context.coverage_profile}
-    )
+    assert _is_exact_provisional_preparation(preparation.input, preparation)
 
-    assessed = assess_prepared_valuation(altered, model=model, facts=_facts())
 
-    assert assessed.capital_bridge_evidence.calculation_readiness == "refused"
-    assert not _is_exact_provisional_preparation(assessed.input, assessed)
+def test_two_of_five_history_remains_abstained():
+    facts = tuple(fact for fact in _facts() if fact.period_end.year >= 2024)
 
-    reached_calculator = []
-    monkeypatch.setattr(
-        FundamentalApplication,
-        "_require_released_calculator_model",
-        lambda self, request: None,
-    )
-    monkeypatch.setattr(
-        FundamentalApplication,
-        "_data_release_manifest",
-        lambda self, digest: None,
-    )
-    monkeypatch.setattr(
-        FundamentalApplication,
-        "prepare_valuation",
-        lambda self, request, *, policy_id, deadline_at=None: assessed,
-    )
-    monkeypatch.setattr(
-        FundamentalApplication,
-        "_resolve_policy",
-        lambda self, request: (
-            request,
-            SimpleNamespace(input_digest=request.input_digest),
-        ),
-    )
-    monkeypatch.setattr(
-        FundamentalApplication,
-        "_calculate_resolved",
-        lambda self, *args, **kwargs: reached_calculator.append(True),
-    )
+    preparation = _prepare(facts, market_policy=_market_policy())
 
-    with pytest.raises(ServiceError) as error:
-        object.__new__(FundamentalApplication).calculate_valuation(
-            assessed.input, correlation_id="partial-history"
-        )
-
-    assert error.value.code == "PROVISIONAL_CALCULATION_NOT_PREPARED"
-    assert reached_calculator == []
+    assert preparation.status == "abstained"
+    assert preparation.input is None
+    assert preparation.quality_status is QualityStatus.ABSTAIN
+    assert "HISTORY_MINIMUM_PERIODS_UNAVAILABLE" in preparation.issue_codes
 
 
 def test_changed_provisional_input_cannot_reuse_preparation_authority():
@@ -167,7 +133,7 @@ def test_incomplete_or_refused_bridge_cannot_authorize_provisional_calculation()
 def test_calculate_reprepares_the_exact_service_input_before_allowing_provisional_math(
     monkeypatch,
 ):
-    preparation = _prepared()
+    preparation = _prepared(_three_of_five_facts())
     calls = {}
 
     def prepare(self, request, *, policy_id, deadline_at=None):
