@@ -881,6 +881,20 @@ def _award_mention_is_explicitly_negative(text: str, match: re.Match[str]) -> bo
 
 
 def _require_no_positive_award_occurrence(texts: tuple[str, ...]) -> None:
+    conditional = re.compile(
+        r"(?:performance\s+(?:stock|based)\s+(?:rsu|award)|"
+        r"(?:rsu|restricted stock unit).{0,180}(?:convert|conversion).{0,120}"
+        r"(?:option|ownership requirement)|"
+        r"payout.{0,80}(?:0\s*%|130\s*%|maximum|target))",
+        re.IGNORECASE | re.DOTALL,
+    )
+    for text in texts:
+        if conditional.search(text) is not None:
+            raise DilutionError(
+                "DILUTION_COVERAGE_CONDITIONAL_AWARD_UNSUPPORTED",
+                "retained filing contains conditional performance or RSU-to-option terms; "
+                "the source owner requires cutoff-bound V3 evidence before dilution calculation",
+            )
     pattern = re.compile(
         r"\b(?:stock options?|equity awards?|restricted stock(?: units?)?|"
         r"performance stock awards?|share-based compensation|stock-based payment agreements?)\b"

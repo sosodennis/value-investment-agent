@@ -9,6 +9,7 @@ import pytest
 
 from fundamental_service.contracts import SourceRole
 from fundamental_service.equity_coverage import (
+    _require_no_positive_award_occurrence,
     produce_automatic_empty_award_coverage,
     verify_empty_award_coverage,
 )
@@ -350,3 +351,15 @@ def test_direct_rule_refuses_nonzero_original_bound_award_fact(tmp_path):
     with pytest.raises(DilutionError) as error:
         _produce(fixture)
     assert error.value.code == "DILUTION_COVERAGE_AUTO_AWARD_CONFLICT"
+
+
+def test_conditional_award_shape_has_typed_source_owner_refusal():
+    with pytest.raises(DilutionError) as error:
+        _require_no_positive_award_occurrence(
+            (
+                "198,827 performance RSUs remained outstanding; payout ranges from 0% to 130%. "
+                "Time RSUs may convert 50% to common shares and 50% to two options on vesting.",
+            )
+        )
+
+    assert error.value.code == "DILUTION_COVERAGE_CONDITIONAL_AWARD_UNSUPPORTED"
