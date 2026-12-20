@@ -4,17 +4,17 @@
 
 Issue #500 remains open. PR #671 remains Draft and uses `Refs #500`. The
 reviewed product code and source-comparison head is
-`19d8e6b087596cbc221b43234bb1a1e2ea17ea33`. Exact-head CI is complete for this
+`188ccb7043b946e74f2133b1a8afe369aea5851e`. Exact-head CI is complete for this
 head. The V33 Service runtime executed at source commit
 `51e40c4fec03e41aaa787efc88c29866337eab2e`; later branch changes do not
 replace that refusal result.
 
 Exact-head Monorepo Contract Gates run
-[50538081401](https://github.com/sosodennis/value-investment-agent/actions/runs/50538081401)
+[50570446603](https://github.com/sosodennis/value-investment-agent/actions/runs/50570446603)
 passed all 14 applicable checks, including `fundamental-service-contract-gate`
 and `fundamental-service-release-gate`. The separate conditional
 `fundamental-release-gate` was skipped. Engineering runbooks run
-[50538081334](https://github.com/sosodennis/value-investment-agent/actions/runs/50538081334)
+[50570446594](https://github.com/sosodennis/value-investment-agent/actions/runs/50570446594)
 also passed. PR #671 remains OPEN, Draft, and `Refs #500`.
 
 The retained annual deployment policy is V24, preserving the qualified V22
