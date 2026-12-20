@@ -60,6 +60,9 @@ def _calculate(client, value):
 def test_conditional_http_preparation_and_approved_scenarios_save_and_replay(tmp_path):
     fixture, client, candidate, prepared = _prepared_case(tmp_path)
     assert prepared.quality_status.value == "provisional"
+    assert prepared.capital_bridge_evidence.calculation_readiness == "refused"
+    assert prepared.capital_bridge_evidence.status == "partial"
+    assert prepared.capital_bridge_evidence.supporting_status == "unsupported"
     assert set(prepared.conditional_capital.policy.unknowns) <= set(
         prepared.missing_evidence
     )

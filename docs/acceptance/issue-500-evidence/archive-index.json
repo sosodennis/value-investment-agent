@@ -1,0 +1,438 @@
+{
+  "archive_scope": {
+    "bytes": 25693080,
+    "file_count": 1490,
+    "paths_sha256": "7eaf6ad952f6c134e72fb1852dc4735271e491119dad458b303d7628186001a5",
+    "scopes": [
+      {
+        "bytes": 5626,
+        "file_count": 1,
+        "git_object": "c3931ec8632af5772d41b36d6a81a17d56fe545b",
+        "path": "docs/acceptance/issue-500-bwen-candidate-freeze.json",
+        "removed_paths_sha256": "033bad5d03d29daf7f3fa943c32dee8dd7005b2721d4a2250a83eed4bb3b0aaf"
+      },
+      {
+        "bytes": 4119,
+        "file_count": 1,
+        "git_object": "5588930eb33c9656cab9823c22757ea367245765",
+        "path": "docs/acceptance/issue-500-cases.json",
+        "removed_paths_sha256": "50809c63ce450c5c8e3652c86a0d42d68d52ef853f48e8783dd0a55a6232a775"
+      },
+      {
+        "bytes": 312,
+        "file_count": 1,
+        "git_object": "f476b864e70d1197775a84ea38edf6d69c2657a9",
+        "path": "docs/acceptance/issue-500-evidence/brid-shares-out-2024.json.xz",
+        "removed_paths_sha256": "24a74f4a6bfbb32f50bfb8d6baefd0d4e9d62367293d89c407ca9644b58c751b"
+      },
+      {
+        "bytes": 6696,
+        "file_count": 1,
+        "git_object": "66dd64b79e755dedaa041457d22e9346486f6a56",
+        "path": "docs/acceptance/issue-500-evidence/capture_yfinance_share_history_probe.py",
+        "removed_paths_sha256": "fcca06c47c52c5943d6f575d7b76a03e3bf2d36c375ddea8faf7ec5ac2ba3e55"
+      },
+      {
+        "bytes": 9679,
+        "file_count": 1,
+        "git_object": "994701ad2c9f8315917c6ef2b83f3976d2468aa8",
+        "path": "docs/acceptance/issue-500-evidence/compose-cleanup-40ea6472.json",
+        "removed_paths_sha256": "22d952bc08beb9286007408273551b23b17771d98904de7fe82937417a03012f"
+      },
+      {
+        "bytes": 2426,
+        "file_count": 1,
+        "git_object": "5b4fbf6ab1ab389f6d5639b71f59bfaddeb9494a",
+        "path": "docs/acceptance/issue-500-evidence/continuation-v19.tsv",
+        "removed_paths_sha256": "a7063dc298c9073f6372fe344a76068f01c58798c49ffcada987c6604e606a18"
+      },
+      {
+        "bytes": 2144,
+        "file_count": 1,
+        "git_object": "5730fdecb89e59a2347a3388735cb66ff9ab748b",
+        "path": "docs/acceptance/issue-500-evidence/final-head-ci-0597a5c9.json",
+        "removed_paths_sha256": "b6f1af49b29a12b690fe012c4959151e2666c3bf9155e0a5400feb81c16af21b"
+      },
+      {
+        "bytes": 1626,
+        "file_count": 1,
+        "git_object": "ac370fb3f11ca6f2574c544b381c12d43d0d595f",
+        "path": "docs/acceptance/issue-500-evidence/recovery-route-test-40ea6472.json",
+        "removed_paths_sha256": "e8fa9fd67693466aaadda2847e521cb93b5d966855461e9e3e4a7896644084bf"
+      },
+      {
+        "bytes": 90095,
+        "file_count": 23,
+        "git_object": "cdf55b32a72d743d3ad70ee7163096fac5483c96",
+        "path": "docs/acceptance/issue-500-evidence/retained-execution",
+        "removed_paths_sha256": "03e72805e4ee33683b542ab44153241a67f79fa823e798f28cee0123e99987e4"
+      },
+      {
+        "bytes": 951019,
+        "file_count": 71,
+        "git_object": "5df8e76656dfdcb151713f6ed468a96dadcd0f13",
+        "path": "docs/acceptance/issue-500-evidence/retained-execution-v10",
+        "removed_paths_sha256": "602c3c97144397ee39f9e04062859f3c2e8d98e03d30373124552544898c3139"
+      },
+      {
+        "bytes": 933258,
+        "file_count": 69,
+        "git_object": "11a31e792d6a41ebb4cbd1542193f30f67dc0360",
+        "path": "docs/acceptance/issue-500-evidence/retained-execution-v11",
+        "removed_paths_sha256": "37aafb73c981daa7751d474220249521d3496356756d8fd8199049553664e7f0"
+      },
+      {
+        "bytes": 1149518,
+        "file_count": 80,
+        "git_object": "541aac170ae83557d4cf2b4f5e3cf680265fe05e",
+        "path": "docs/acceptance/issue-500-evidence/retained-execution-v12",
+        "removed_paths_sha256": "c7597db3d2dd01408db4fe6c182dc0c29a931bb2c186c5e7c721e04baf0125fe"
+      },
+      {
+        "bytes": 1141590,
+        "file_count": 83,
+        "git_object": "c5853579c59d306db4c6affdc55cf83a996b744a",
+        "path": "docs/acceptance/issue-500-evidence/retained-execution-v13",
+        "removed_paths_sha256": "d9f76083f9bc4d35699f52d0ed81bea1830f684024d56b1b90659ff684e33a7e"
+      },
+      {
+        "bytes": 1606407,
+        "file_count": 104,
+        "git_object": "0bd17643fce56619e75918c8899b69181ca253f0",
+        "path": "docs/acceptance/issue-500-evidence/retained-execution-v14",
+        "removed_paths_sha256": "9eee0f4dcb3bfe64e19ab88dfa0d49581f4dacf389d442df792bd48476be4d4d"
+      },
+      {
+        "bytes": 1605734,
+        "file_count": 100,
+        "git_object": "4a06a64dae6f001c039c5e8303421ddd63a89e41",
+        "path": "docs/acceptance/issue-500-evidence/retained-execution-v15",
+        "removed_paths_sha256": "7257d71261e762412456e4a01b6e775de6ab40743ca53d780e0475898c851068"
+      },
+      {
+        "bytes": 2100505,
+        "file_count": 123,
+        "git_object": "a5f0e036c94b529a0be4130d9f281d4caf8895bd",
+        "path": "docs/acceptance/issue-500-evidence/retained-execution-v16",
+        "removed_paths_sha256": "83970d02bb5ff67d162f308b380c2c99d697d6afb7c2968d7860ab94fe3aeab5"
+      },
+      {
+        "bytes": 2589193,
+        "file_count": 141,
+        "git_object": "3287a8ce4899677e703124c8fc44a22706e6645c",
+        "path": "docs/acceptance/issue-500-evidence/retained-execution-v17",
+        "removed_paths_sha256": "258cec52217ee263f02601db88eec0659be2abed40616764f801d6e274af3992"
+      },
+      {
+        "bytes": 3079746,
+        "file_count": 159,
+        "git_object": "e0799177e4833f9fc170abcb8703023bd4a5c20e",
+        "path": "docs/acceptance/issue-500-evidence/retained-execution-v18",
+        "removed_paths_sha256": "645ae8fd54e55bd240a987ea60d7c0ac700257c182dbe2dd4465cb6281737161"
+      },
+      {
+        "bytes": 4403912,
+        "file_count": 231,
+        "git_object": "1ce74b2610194c7d999089468fa1e3fa6afa6995",
+        "path": "docs/acceptance/issue-500-evidence/retained-execution-v19",
+        "removed_paths_sha256": "88d5a825686e6869224c1532b3289d680f4555d101e79268c7222ed3b379ed88"
+      },
+      {
+        "bytes": 107305,
+        "file_count": 21,
+        "git_object": "437a37b533cb50c792cc7225ee89ff3187d0fc50",
+        "path": "docs/acceptance/issue-500-evidence/retained-execution-v2",
+        "removed_paths_sha256": "85bacacbd40240f38083de3361eb352cb515e626e5f043f9dcae305ef559b3a2"
+      },
+      {
+        "bytes": 70545,
+        "file_count": 15,
+        "git_object": "39cb0138fbae9f1e14f5f646c8106784f413ad4c",
+        "path": "docs/acceptance/issue-500-evidence/retained-execution-v3",
+        "removed_paths_sha256": "3e1cee25bcb1de86b951236d134134761043e7e80301d48731f2707e74663dfe"
+      },
+      {
+        "bytes": 95213,
+        "file_count": 28,
+        "git_object": "5b9ea611ee1bd53b521f26024f67b174de57be83",
+        "path": "docs/acceptance/issue-500-evidence/retained-execution-v4",
+        "removed_paths_sha256": "1f66fbbeb47605b1d02b11f98da9c0e0a4377dfda2111b5349021790aff86b8c"
+      },
+      {
+        "bytes": 98454,
+        "file_count": 32,
+        "git_object": "582666c51b87f8f9e92a784100338fb736fd4c9b",
+        "path": "docs/acceptance/issue-500-evidence/retained-execution-v5",
+        "removed_paths_sha256": "b9b14ba5e3f6eef67622cc9559e1cba2d0008d95ac2711525efc006e3a29fba8"
+      },
+      {
+        "bytes": 290599,
+        "file_count": 22,
+        "git_object": "0057a4dcc15b767e03cd784a1b1ac1df094f7ab0",
+        "path": "docs/acceptance/issue-500-evidence/retained-execution-v7",
+        "removed_paths_sha256": "8f33dbee9ed5cc7382ec2b700cd664a466b90a42b3a96f093e5dad88de8d315e"
+      },
+      {
+        "bytes": 290631,
+        "file_count": 22,
+        "git_object": "25c794710379dd266c43a7880a34a1c477340ab2",
+        "path": "docs/acceptance/issue-500-evidence/retained-execution-v8",
+        "removed_paths_sha256": "3bf57694b6abf6391fd692835209ba0c6d4f07682f905f3bf972e2eb0a58dfff"
+      },
+      {
+        "bytes": 584655,
+        "file_count": 51,
+        "git_object": "26fb9ccbd341fb6ae97fea6e070b2aa9c452b32e",
+        "path": "docs/acceptance/issue-500-evidence/retained-execution-v9",
+        "removed_paths_sha256": "2a09f78bd7744cc7bfcbad4259869759ec5de10588cd395e5a3fdd094df772a3"
+      },
+      {
+        "bytes": 592,
+        "file_count": 1,
+        "git_object": "9799dac49270ed5edff07f82d9cd990936309d12",
+        "path": "docs/acceptance/issue-500-evidence/tsla-shares-out-2023-2024.json.xz",
+        "removed_paths_sha256": "9b42f06b6d0e3a0b43f0b766563e10978fe389938294cfcd8d550837c0db81df"
+      },
+      {
+        "bytes": 851955,
+        "file_count": 15,
+        "git_object": "c06de4ee7f946b5a1053fb139eac049160303735",
+        "path": "docs/acceptance/issue-500-evidence/v19-candidate-screen",
+        "removed_paths_sha256": "0c43b6a9689070ce3d87d1bda63d2b964c5da204c7b775c2cc14c4d635fe4c75"
+      },
+      {
+        "bytes": 5161,
+        "file_count": 1,
+        "git_object": "dc7d6362a120f70afdfba07aa9d71bdd52c84fa2",
+        "path": "docs/acceptance/issue-500-evidence/v19-service-readiness.json",
+        "removed_paths_sha256": "4121a52273e9a5674ff707e636745e1fabd5bbcfca80c90e275150b4aeb1c20a"
+      },
+      {
+        "bytes": 371245,
+        "file_count": 12,
+        "git_object": "5b039793dcf5de2221f29deb141907df19c34bfb",
+        "path": "docs/acceptance/issue-500-evidence/v20-candidate-screen",
+        "removed_paths_sha256": "855c027c1b57e0e52c6ef868fdc98e18e3b69b822130c8c1c226f921ed51ac02"
+      },
+      {
+        "bytes": 2996617,
+        "file_count": 72,
+        "git_object": "e9df72135afaccf9c4e74531c843ea3f980e1186",
+        "path": "docs/acceptance/issue-500-evidence/v21-candidate-screen",
+        "removed_paths_sha256": "44008d58a1cb2bb7fe422a518e5bfcde6b79eca73f9f3cdc49a121aee3bc79ab"
+      },
+      {
+        "bytes": 10451,
+        "file_count": 3,
+        "git_object": "b3023b18d29bdf7d810fab4270de26dbf953be34",
+        "path": "docs/acceptance/issue-500-evidence/v23-msft-legacy-locators",
+        "removed_paths_sha256": "d256a87b6b89f37e54d19f94deda50599143d0b6398c4f77ad25a4251cfc8ed0"
+      },
+      {
+        "bytes": 4402,
+        "file_count": 1,
+        "git_object": "0a1dba9dd88112a449b824aeb7c5d6d90a696f44",
+        "path": "docs/acceptance/issue-500-evidence/v27-msft-service-preparation",
+        "removed_paths_sha256": "eade34ccc757b4fca0219ec0da37927af88c2bf4736aec77924a62a479686ac6"
+      },
+      {
+        "bytes": 3476,
+        "file_count": 1,
+        "git_object": "985001d48c87276016c3f7b1eeeb86bf7be13de5",
+        "path": "docs/acceptance/issue-500-evidence/validate_yfinance_share_history_probe.py",
+        "removed_paths_sha256": "45fa365c3dc2dfc7d20008dabe86699588bf2c51b0ec54e3b5f2c2561d422764"
+      },
+      {
+        "bytes": 228174,
+        "file_count": 1,
+        "git_object": "1ee8e589162da52b024af3793004e93f843a3b68",
+        "path": "docs/acceptance/issue-500-runtime.json",
+        "removed_paths_sha256": "d7a04b15c6b96f54523bf5a8c4a859a008acf779a92ef514b5bda0349487cc48"
+      }
+    ]
+  },
+  "byte_identical_relocations": [
+    {
+      "archived_path": "docs/acceptance/issue-500-evidence/retained-execution-v10/market-source-probe/issuer-preparation-v13.stdout",
+      "retained_path": "docs/acceptance/issue-500-evidence/retained-execution-v20/attempts/frozen-revision-mismatch/candidate-mapping.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_match": "same empty-output digest",
+      "size": 0
+    },
+    {
+      "archived_path": "docs/acceptance/issue-500-evidence/retained-execution-v10/market-source-probe/issuer-preparation-v14.stdout",
+      "retained_path": "docs/acceptance/issue-500-evidence/retained-execution-v20/attempts/pre-final-closure-replay/candidate-mapping.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_match": "same empty-output digest",
+      "size": 0
+    },
+    {
+      "archived_path": "docs/acceptance/issue-500-evidence/retained-execution-v7/logs/candidate-historical.log",
+      "retained_path": "docs/acceptance/issue-500-evidence/retained-execution-v20/attempts/pre-final-loader-closure-replay/candidate-historical.log",
+      "sha256": "29a117d62c45d42c0c37c9dbb0a0d79ce5813bb2cabec0444325b3a1dd8f1299",
+      "sha256_match": "same V20 receipt digest",
+      "size": 8466
+    },
+    {
+      "archived_path": "docs/acceptance/issue-500-evidence/retained-execution-v7/logs/candidate-mapping.log",
+      "retained_path": "docs/acceptance/issue-500-evidence/retained-execution-v20/attempts/pre-final-loader-closure-replay/candidate-mapping.log",
+      "sha256": "59d83baa1de7827631c3d6446e4a1ddbdaae13b754073960bacad2309a8971f6",
+      "sha256_match": "same V20 receipt digest",
+      "size": 2241
+    },
+    {
+      "archived_path": "docs/acceptance/issue-500-evidence/retained-execution-v8/logs/candidate-historical.log",
+      "retained_path": "docs/acceptance/issue-500-evidence/retained-execution-v20/logs/candidate-historical.log",
+      "sha256": "29a117d62c45d42c0c37c9dbb0a0d79ce5813bb2cabec0444325b3a1dd8f1299",
+      "sha256_match": "same V20 receipt digest",
+      "size": 8466
+    },
+    {
+      "archived_path": "docs/acceptance/issue-500-evidence/retained-execution-v8/logs/candidate-mapping.log",
+      "retained_path": "docs/acceptance/issue-500-evidence/retained-execution-v20/logs/candidate-mapping.log",
+      "sha256": "59d83baa1de7827631c3d6446e4a1ddbdaae13b754073960bacad2309a8971f6",
+      "sha256_match": "same V20 receipt digest",
+      "size": 2241
+    },
+    {
+      "archived_path": "docs/acceptance/issue-500-evidence/retained-execution-v7/logs/official-historical.log",
+      "retained_path": "docs/acceptance/issue-500-evidence/retained-execution-v20/logs/official-historical.log",
+      "sha256": "2a1dd94aa5a13592e244c82cbe28fbe0402b01b1c40d257b4622603a37ad9580",
+      "sha256_match": "same V20 receipt digest",
+      "size": 8448
+    },
+    {
+      "archived_path": "docs/acceptance/issue-500-evidence/retained-execution-v7/logs/official-mapping.log",
+      "retained_path": "docs/acceptance/issue-500-evidence/retained-execution-v20/logs/official-mapping.log",
+      "sha256": "7bfef1366c2e9c1d0e808fc440f62031774c9473ff00cf1257bade1538aff3ca",
+      "sha256_match": "same V20 receipt digest",
+      "size": 2223
+    },
+    {
+      "archived_path": "docs/acceptance/issue-500-evidence/retained-execution-v9/logs/candidate-historical.log",
+      "retained_path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v14/logs/candidate-historical.log",
+      "sha256": "29a117d62c45d42c0c37c9dbb0a0d79ce5813bb2cabec0444325b3a1dd8f1299",
+      "sha256_match": "same V20 receipt digest",
+      "size": 8466
+    },
+    {
+      "archived_path": "docs/acceptance/issue-500-evidence/retained-execution-v9/logs/candidate-mapping.log",
+      "retained_path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v14/logs/candidate-mapping.log",
+      "sha256": "59d83baa1de7827631c3d6446e4a1ddbdaae13b754073960bacad2309a8971f6",
+      "sha256_match": "same V20 receipt digest",
+      "size": 2241
+    },
+    {
+      "archived_path": "docs/acceptance/issue-500-evidence/retained-execution-v8/logs/official-historical.log",
+      "retained_path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v14/logs/official-historical.log",
+      "sha256": "2a1dd94aa5a13592e244c82cbe28fbe0402b01b1c40d257b4622603a37ad9580",
+      "sha256_match": "same V20 receipt digest",
+      "size": 8448
+    },
+    {
+      "archived_path": "docs/acceptance/issue-500-evidence/retained-execution-v8/logs/official-mapping.log",
+      "retained_path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v14/logs/official-mapping.log",
+      "sha256": "7bfef1366c2e9c1d0e808fc440f62031774c9473ff00cf1257bade1538aff3ca",
+      "sha256_match": "same V20 receipt digest",
+      "size": 2223
+    }
+  ],
+  "current_head": "ab3c2c8870c8f61893273833e4d5c77351282978",
+  "implementation_commit": "7cbc905103d09a07141d4f051f68d22f657c3fb4",
+  "issue": 500,
+  "protocol": "fundamental-issue-evidence-archive-v1",
+  "pull_request": 671,
+  "replay": {
+    "archived_commit": "747c4a08bf7816825c70264cf3606f95a4e62907",
+    "command": "fundamental-service/.venv/bin/python <extracted-v20>/tools/verify-qualification-bundle.py",
+    "environment": {
+      "ISSUE500_QUALIFICATION_ROOT": "extracted V20 bundle",
+      "ISSUE500_REPLAY_INPUT_LOCATOR_SHA256": "7f12e0ea46ada79ece8475c650225086e27404d4664b8988edb6386c93ddfecc"
+    },
+    "exit_code": 0,
+    "extraction": "git archive 747c4a08bf7816825c70264cf3606f95a4e62907 docs/acceptance/issue-500-evidence/retained-execution-v20",
+    "interpretation": "The archived qualification package replays. It remains blocked and does not establish product-positive valuation eligibility.",
+    "post_cleanup_commit": "pending exact-head CI",
+    "qualification": "retained-execution-v20",
+    "result": "PASS v20 manifest=248 files mapping=500 approved=490 abstain=10 publications=4 classifications=20 probe=bound cutoff=2026-12-16T13:02:47Z positive=false source_status=blocked",
+    "working_tree_before_commit": "PASS: V20 verifier reported 248 integrity-bound files, 500 mapping decisions (490 approved, 10 abstained), 4 publications, 20 classifications, positive=false, source_status=blocked."
+  },
+  "retained_current_packet": [
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/",
+      "reason": "V20 immutable predecessor qualification package, verifier, loader chain, and V20 resource."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v21/",
+      "reason": "Current V21 retained annual closure qualification after the automatic award coverage owner repair."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/v18-source-diagnostics/",
+      "reason": "Exact CVR original parser and DQC refusal identities cited by the current CVR record."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/v22-msft-screen/",
+      "reason": "Fixture inputs consumed by test_sec_legacy_document.py and exact MSFT award-source controls."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/v24-msft-primary-404/",
+      "reason": "Original submission fixture consumed by test_sec_legacy_document.py."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/v25-msft-service-preparation/",
+      "reason": "Current MSFT retry and process-read findings summarized in the acceptance packet."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/v26-msft-service-preparation/",
+      "reason": "Current-build parser refusal attempt summary."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/v28-msft-service-preparation/",
+      "reason": "Latest formal MSFT Service refusal and exact source/artifact/runtime identities."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/v29-msft-source-owner-screen/",
+      "reason": "Source-owner attribution for the 40-filing limit and unresolved supplemental identity."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/v30-cvr-source-feasibility/",
+      "reason": "Current bounded CVR source-feasibility and restart condition."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/workspace-e9bfb90d/",
+      "reason": "Observed product partial/refusal workspace control."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/yfinance-share-history-probe.json",
+      "reason": "Current Yahoo provider feasibility refusal referenced by the acceptance packet."
+    },
+    {
+      "path": "docs/acceptance/issue-500-positive-discovery-results.json",
+      "reason": "Source screen cited by blocker issue #674."
+    }
+  ],
+  "retained_packet_edits": [
+    {
+      "archive_commit_sha256": "5cb3da5647d130f64c13827ce7645aadc1c5aa34534634360b705ad49e79d328",
+      "current_sha256": "5cd285e17c7e072917b7051d449cd06303e83104a5bf6d066b57b226a717ecf8",
+      "current_size": 4671,
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/README.md",
+      "reason": "Replace broken relative links to archived V14/V15 records with immutable commit links."
+    },
+    {
+      "archive_commit_sha256": "d9bed3c072eb35cad7a9a4f5e115e9c94db17ee6936fc1800f3978f743298d7b",
+      "current_sha256": "77895d31e7b1f2501b0002ae24424d67a7c2cb353507d964394631ed85187d9f",
+      "current_size": 45575,
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/integrity-manifest.json",
+      "reason": "Update the file digest and size for the edited V15 README; the V20 verifier consumes this manifest."
+    }
+  ],
+  "source_commit": "1b350f0ca2e7966660857e94ae226d5357571bc4",
+  "source_tree": {
+    "bytes": 32064898,
+    "file_count": 1916,
+    "git_tree_oid": "1a4fecc13beab4ecec7232b8db6197fa28dcd002",
+    "path": "docs/acceptance/issue-500-evidence",
+    "paths_sha256": "4a420327f22e6f474f32132039a345120b2e5473f2914f03ac9ed96e73cc0741"
+  }
+}

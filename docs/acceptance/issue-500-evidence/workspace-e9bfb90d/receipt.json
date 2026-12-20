@@ -1,0 +1,316 @@
+{
+  "base_commit": "baefe4c0e798f9fca654e9b1a7cf801c199550d0",
+  "branch": "codex/issue-500-qualified-bridge",
+  "ci": {
+    "new_head_runs": "pending"
+  },
+  "commands": [
+    {
+      "command": "docker compose --env-file /tmp/issue500-qualified-recovered-runtime-v3.env -p value-investment-agent-denniswong-500-acceptance -f compose/verification/docker-compose.issue280-operations.yml -f compose/verification/issue-500-tesla-fy2023.yml config --quiet",
+      "exit_code": 0
+    },
+    {
+      "command": "docker compose --env-file /tmp/issue500-qualified-recovered-runtime-v3.env -p value-investment-agent-denniswong-500-acceptance -f compose/verification/docker-compose.issue280-operations.yml -f compose/verification/issue-500-tesla-fy2023.yml up -d --build fundamental-service",
+      "exit_code": 0
+    },
+    {
+      "command": "docker compose --env-file /tmp/issue500-qualified-app-recovered-v2.env -p value-investment-agent-denniswong-500-app -f docker-compose.yml -f docker-compose.override.yml -f compose/verification/docker-compose.issue325-app-fundamental.yml config --quiet",
+      "exit_code": 0
+    },
+    {
+      "command": "docker compose --env-file /tmp/issue500-qualified-app-recovered-v2.env -p value-investment-agent-denniswong-500-app -f docker-compose.yml -f docker-compose.override.yml -f compose/verification/docker-compose.issue325-app-fundamental.yml up -d --build backend frontend",
+      "exit_code": 0
+    },
+    {
+      "command": "workspace UI: enter TSLA; Start analysis; open Fundamental tab; inspect selected cash row",
+      "exit_code": 0,
+      "result": "run completed; official artifact abstained/partial; totals withheld"
+    }
+  ],
+  "commit": "e9bfb90d7bdd92722192db0124eefd1e4abf2f82",
+  "issue": 500,
+  "pull_request": 671,
+  "related_blockers": {
+    "669": "open; CompanyFacts candidate observations remain unadmitted to canonical valuation roles",
+    "672": "owner overlap fix and retained control tests are on branch; final CI pending",
+    "673": "Service-bound provisional readiness exists; no source-complete provisional product positive obtained",
+    "674": "no trusted human mapping reviewer private key; cannot publish BRID reviewed-empty-award coverage artifact"
+  },
+  "runtime": {
+    "active_release": {
+      "activated_at": "2026-12-13T18:08:54.612044+00:00",
+      "manifest_digest": "d81cbdd6e2a3f91b33bde24d6e06aee84ca2f27d36617ca50d889aeb8656d3ff",
+      "profile_id": "annual-statements:0d3630cc13f229a73eabb1fa9bedc5f8fd8e22fc1b83ad23b4f02e63d0e146a9",
+      "release_id": "annual-statement-release-131e88ffcdbd8a394bd6ab14a46c531ed5e0572274ce00e5bf625ebb91d38977",
+      "revision": 1,
+      "snapshot_id": "snapshot-2c3526d005743b715251256f9e5b8d40",
+      "snapshot_manifest_digest": "6c6b2f89828727c1efb224c5243f22184ae5c067ce29014cd261c1b7095adf68"
+    },
+    "app_compose_files": [
+      "docker-compose.yml",
+      "docker-compose.override.yml",
+      "compose/verification/docker-compose.issue325-app-fundamental.yml"
+    ],
+    "app_compose_sha256": {
+      "compose/verification/docker-compose.issue325-app-fundamental.yml": "ca735fd3f59e70d68c6e0c2d2d9816d3e4df4ce00d3b031440b4c75fb41464e4",
+      "docker-compose.override.yml": "7c417d85984d7ff5f300e523cdc42ef942f5352883a579f4934fa3e83fd293ee",
+      "docker-compose.yml": "b7089aa7d869bebfe7c9741f7b724c51a45f7aec9c8231a08542f64e02623b92"
+    },
+    "app_containers": [
+      {
+        "container_id": "0a708856929d108bf204cdd7ede221f0c9ebabb336b692f822f6961ce2b335c6",
+        "health": "healthy",
+        "image_id": "sha256:ed1b02b9045d919dc3196bf20ebda5a4ba1ef8be55e6ede96c4ff7b6c208fd1b",
+        "name": "value-investment-agent-denniswong-500-app-backend-1",
+        "ports": {
+          "8000/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "18980"
+            }
+          ]
+        },
+        "started_at": "2026-12-15T17:39:24.93164509Z",
+        "state": "running"
+      },
+      {
+        "container_id": "1e7161a28bc829a90fed4f6bda5e3ff0eeea1dc2575a74fb5667318d0235abbc",
+        "health": "healthy",
+        "image_id": "sha256:8183b30eba25ea15d3e330ec891d488587b1d1d34f7529e1cc5b64681bfcb00f",
+        "name": "value-investment-agent-denniswong-500-app-frontend-1",
+        "ports": {
+          "3000/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "18981"
+            }
+          ]
+        },
+        "started_at": "2026-12-15T17:26:08.617172888Z",
+        "state": "running"
+      },
+      {
+        "container_id": "d00d52c9fc22b13136b7dc3a7db2863e7b61a7dca0acfe420a0b8628f1746b2c",
+        "health": "healthy",
+        "image_id": "sha256:31dafe329e0fc16a6eb516dfdfb18aeb419687d9956aa32e9ce68d2e87a6fedd",
+        "name": "value-investment-agent-denniswong-500-app-llm-provider-service-1",
+        "ports": {
+          "8002/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "18984"
+            }
+          ]
+        },
+        "started_at": "2026-12-15T17:25:26.316387466Z",
+        "state": "running"
+      },
+      {
+        "container_id": "be994fa3d649b86e0e19d8113bea0f411f3a94238786a6b28687ef49dd742fd8",
+        "health": "healthy",
+        "image_id": "sha256:c54a696c68013b2f8f42f479e00a2b6ad24c5ef10ee31cdfb8972cec3dad7eb7",
+        "name": "value-investment-agent-denniswong-500-app-postgres-1",
+        "ports": {
+          "5432/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "18982"
+            }
+          ]
+        },
+        "started_at": "2026-12-15T17:25:18.633927545Z",
+        "state": "running"
+      },
+      {
+        "container_id": "1c5c4927a9f5f938f983a3e03dbb2f88e4a1d43b975d3bfa8e6c61c8fdc3a3e2",
+        "health": "healthy",
+        "image_id": "sha256:49898aa0365c1577275e77a57b9ffa8a6ebd9d13eb981610a679e64185eaf0f2",
+        "name": "value-investment-agent-denniswong-500-app-redis-1",
+        "ports": {
+          "6379/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "18983"
+            }
+          ]
+        },
+        "started_at": "2026-12-15T17:25:19.578851171Z",
+        "state": "running"
+      }
+    ],
+    "app_env_file": "/tmp/issue500-qualified-app-recovered-v2.env",
+    "app_env_sha256": "49613c5693cb26f03ca0fc553d6fc6b68d669fdc6de88a960b5e8a0156d5f363",
+    "app_project": "value-investment-agent-denniswong-500-app",
+    "app_url": "http://127.0.0.1:18981/workspace",
+    "fundamental_service_container": {
+      "container_id": "49bd9fb3c0df9e4ce5ff25b7e549f0633e965470e4f1458b46e695d7fc3a63d4",
+      "health": "healthy",
+      "image_id": "sha256:05e374dc31076b71c1cdfde3741abe95ca8a663676e0b23405df22bf21c8ea6a",
+      "name": "value-investment-agent-denniswong-500-acceptance-fundamental-service-1",
+      "ports": {
+        "8080/tcp": [
+          {
+            "HostIp": "0.0.0.0",
+            "HostPort": "18991"
+          },
+          {
+            "HostIp": "::",
+            "HostPort": "18991"
+          }
+        ]
+      },
+      "started_at": "2026-12-15T17:34:11.080429958Z",
+      "state": "running"
+    },
+    "ports": {
+      "app_postgres": 18982,
+      "backend": 18980,
+      "frontend": 18981,
+      "fundamental_postgres": 18992,
+      "fundamental_service": 18991,
+      "llm_provider": 18984,
+      "redis": 18983
+    },
+    "retained_volumes": [
+      "value-investment-agent-denniswong-500-app_pg_data",
+      "value-investment-agent-denniswong-500-app_redis_data",
+      "value-investment-agent-denniswong-500-acceptance_fundamental-postgres-data",
+      "value-investment-agent-denniswong-500-acceptance_fundamental-service-data"
+    ],
+    "service_compose_files": [
+      "compose/verification/docker-compose.issue280-operations.yml",
+      "compose/verification/issue-500-tesla-fy2023.yml"
+    ],
+    "service_compose_sha256": {
+      "compose/verification/docker-compose.issue280-operations.yml": "9aa39254d0c2dfe4359587fbbae4c7aa527da71e1669ec9719fe5ff9d0fad264",
+      "compose/verification/issue-500-tesla-fy2023.yml": "f59557e9eeeef82f43e866d806465854c84bbfc02cef6ecfd61379aaf2b30e97"
+    },
+    "service_env_file": "/tmp/issue500-qualified-recovered-runtime-v3.env",
+    "service_env_sha256": "eebf422467b2fc5af10aca3b97e2b6bc26a4b129a54a79789c5ea3bf3d91fc81",
+    "service_project": "value-investment-agent-denniswong-500-acceptance",
+    "service_url": "http://127.0.0.1:18991",
+    "worktree": "/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent"
+  },
+  "workspace": {
+    "account": "issue669-ui-acceptance@example.test",
+    "actions": [
+      "Open workspace",
+      "enter TSLA",
+      "Start analysis",
+      "wait for workflow completed",
+      "open Fundamental tab",
+      "inspect cash_and_equivalents source and selected candidate"
+    ],
+    "artifact_id": "56df76a8-265a-4479-90c4-07554e8b68a7",
+    "artifact_path": "docs/acceptance/issue-500-evidence/workspace-e9bfb90d/official-preparation-artifact.json",
+    "artifact_sha256": "6d2e3554a81868826477e1501dd558378707b3804be1b0eede2645dbe455da12",
+    "cash_provenance": {
+      "availability_cutoff": "2024-03-01T00:00:00Z",
+      "available_at": "2024-01-27T02:00:20Z",
+      "candidate_status": "selected",
+      "capture_at": "2026-12-07T11:48:53.336362Z",
+      "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+      "currency": "USD",
+      "displayed_value": "USD 16.40B",
+      "eligibility": "not_evaluated",
+      "filed_at": "2024-01-27T02:00:20Z",
+      "instant": "2023-12-31",
+      "mapping_confidence": "high",
+      "mapping_decision_id": "automatic-mapping-429f9d1c3d004ac7885bdd82db5c44b3dbeae2e349143ae498089048be0b4971",
+      "original_content_hash": "44669c793cbd649e0f55fc3e395d5b5a2a2beaa162eb135f807470c12d86ce39",
+      "parser_version": "2.47.4",
+      "period": "2023-12-31",
+      "point_in_time_policy": "pit-v1",
+      "raw_decimal_value": "16398000000",
+      "selection_reason": "latest_available_then_highest_xbrl_decimals",
+      "source_accession": "0001628280-24-002390",
+      "source_identity": "0001628280-24-002390",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm",
+      "taxonomy_version": "us-gaap-2020-2026",
+      "unit": "iso4217:USD"
+    },
+    "first_unproven_positive_judgment": "source-complete capital and model evidence for a valuation-eligible positive; exact retained Tesla refusal remains partial",
+    "independent_decimal_check": {
+      "equal": true,
+      "official_artifact_value": "16398000000",
+      "scope": "cash row only; no EV/equity/share/per-share arithmetic because required roles are missing",
+      "source_oracle": "Decimal(\"16398000000\")"
+    },
+    "observed_report": {
+      "bridge_rows": 18,
+      "bridge_status": "partial",
+      "calculation_output_present": false,
+      "calculation_readiness": "not_evaluated",
+      "diluted_share_total_visible": false,
+      "equity_value_visible": false,
+      "issue_codes": [
+        "VALUATION_REQUIRED_FACTS_MISSING"
+      ],
+      "missing_required_roles": [
+        "common_shares_outstanding",
+        "current_finance_lease_liabilities",
+        "current_interest_bearing_debt",
+        "current_operating_lease_liabilities",
+        "long_term_finance_lease_liabilities",
+        "long_term_interest_bearing_debt",
+        "long_term_operating_lease_liabilities",
+        "non_operating_assets",
+        "noncontrolling_interests",
+        "preferred_claims"
+      ],
+      "missing_supporting_roles": [
+        "convertible_instruments",
+        "equity_award_exercise_price",
+        "equity_award_inventory",
+        "equity_award_quantity",
+        "equity_award_unrecognized_compensation",
+        "other_share_classes",
+        "valuation_date_common_share_quote"
+      ],
+      "model_id": "fcff_dcf",
+      "model_version": "fcff_dcf-v2",
+      "per_share_value_visible": false,
+      "preparation_digest": "8fb0e7a817143aeef546c49f26592ad792767bbbeffe271517a7876325c48b08",
+      "quality_status": "abstain",
+      "required_roles": [
+        "cash_and_equivalents",
+        "non_operating_assets",
+        "current_interest_bearing_debt",
+        "long_term_interest_bearing_debt",
+        "current_operating_lease_liabilities",
+        "long_term_operating_lease_liabilities",
+        "current_finance_lease_liabilities",
+        "long_term_finance_lease_liabilities",
+        "preferred_claims",
+        "noncontrolling_interests",
+        "common_shares_outstanding"
+      ],
+      "status": "abstained",
+      "supporting_status": "missing",
+      "valuation_eligibility": "not_evaluated",
+      "valuation_status": "abstained"
+    },
+    "organization_id": "1fd24a0e-6a3d-4e3e-b9fc-2c7a56e0b0f0",
+    "positive_case_obtained": false,
+    "preserved_failures": [
+      "empty-input workspace showed Disconnected; no analysis started",
+      "run cdf37759-c3b6-4187-aa40-7042cd9216ae ended invalid_request because browser organization lacked Service identity-resolution authorization",
+      "run 0590a432-0297-43f0-93bf-ba14708585dc ended invalid_request because runtime used sec-pit-v1 instead of resolve-snapshot contract pit-v1",
+      "run 8edac045-7cc0-4327-ade0-3e2b478f1170 completed with the expected partial/refusal artifact"
+    ],
+    "route": "/workspace",
+    "run_id": "8edac045-7cc0-4327-ade0-3e2b478f1170",
+    "runtime_cleanup": "pending; after checks and CI run compose down without --volumes for these two task projects; retain all named volumes",
+    "thread_id": "thread_faf18f41-393c-4e8c-9d87-3ac1e0e66c3c",
+    "ticker": "TSLA",
+    "unexecuted": [
+      "positive eligible EV-to-equity and equity-to-per-share Decimal oracles",
+      "human-reviewed BRID empty-award coverage publication without a trusted reviewer key",
+      "valuation-positive workspace acceptance"
+    ],
+    "viewport_css_px": [
+      1280,
+      720
+    ]
+  }
+}

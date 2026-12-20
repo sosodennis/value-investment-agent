@@ -1,0 +1,38 @@
+{
+  "protocol": "issue500-v25-process-io-observation-v1",
+  "request": {
+    "issuer_cik": "0000789019",
+    "ticker": "MSFT",
+    "model_id": "fcff_dcf",
+    "valuation_timestamp": "2026-12-17T00:00:00Z",
+    "source_plan_digest": "ab8e1db0a344267bc03aead4b29a5acc8b24a67fe285e8cee8b364d66a0b8752"
+  },
+  "observation_scope": {
+    "compose_project": "value-investment-agent-denniswong-500-v23-msft",
+    "service_image_sha256": "f211eb2827bc3e87312d149fb898dd925a633b45b7f13280dbefca2abaec1113",
+    "container_pid": 12641,
+    "host_pid_reported_by_docker_top": 53981,
+    "process": "fundamental_service.preparation_runner --prepare-only --timeout-seconds 600",
+    "duration_at_sample": "00:08:50",
+    "process_cpu_at_sample": "00:06:32",
+    "sampled_during_attempt": true,
+    "stage_identity": "not instrumented"
+  },
+  "proc_pid_io_bytes": {
+    "rchar": 17877317072,
+    "wchar": 899081,
+    "syscr": 89512,
+    "syscw": 8250,
+    "read_bytes": 4206592,
+    "write_bytes": 249856,
+    "cancelled_write_bytes": 4096
+  },
+  "docker_stats_at_sample": {
+    "service_container_block_io_read": "596 MB, rounded display",
+    "service_container_block_io_write": "5.28 MB, rounded display",
+    "counter_start_sample_available": false,
+    "postgres_io_sampled": false
+  },
+  "interpretation": "rchar is the process lifetime count of bytes returned by read-like syscalls and can include SEC socket reads. read_bytes counts storage-layer reads. The Docker block-I/O value is a container counter without a start sample. None of these counters attributes bytes to SEC originals, validation artifacts, parser work, PostgreSQL, or network. Do not add these counters together or call rchar source-file bytes.",
+  "formal_attempt_outcome": "exit 2: SEC retry delay exceeds the request deadline; no SEC ingestion acquisition or source-preparation artifact"
+}

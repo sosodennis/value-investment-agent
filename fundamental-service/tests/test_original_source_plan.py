@@ -36,6 +36,7 @@ from fundamental_service.treasury_source import (
     TREASURY_TERMS,
 )
 from fundamental_service.arelle_parser import ArelleParserError
+from fundamental_service.equity_dilution import TreasuryStockPolicyV1
 from fundamental_service.issuer_identity import DEFAULT_ORIGINAL_HISTORY_IDENTITY_POLICY
 from fundamental_service.operations import ServiceError
 from fundamental_service.original_source_plan import (
@@ -48,6 +49,12 @@ from fundamental_service.original_source_plan import (
     OriginalSourcePlan,
     OriginalSourcePlanRequestV1,
 )
+from fundamental_service.original_preparation import (
+    OriginalFilingRuntimeV1,
+    StatementOriginalPreparationRequestV1,
+    ValuationOriginalPreparationRequestV1,
+)
+from fundamental_service.data_releases import ArtifactRefV1
 from fundamental_service.preparation_runner import (
     SourcePreparationEvidenceV1,
     SourcePreparationRunner,
@@ -97,6 +104,35 @@ def configuration(
         working_capital_recipe_template=working_capital_recipe_template,
         issuer_market_policy_template=issuer_market_policy_template,
     )
+
+
+def test_valuation_original_preparation_pins_runtime_per_filing(tmp_path, monkeypatch):
+    value = case(tmp_path, monkeypatch)
+    runtime = value.request.runtime
+    second = runtime.model_copy(
+        update={"validation_profile_id": "sec-efm-us-dqc-v18-xule30055-build-v1"}
+    )
+    request = ValuationOriginalPreparationRequestV1(
+        annual=ArtifactRefV1(
+            artifact_id="annual",
+            content_hash="a" * 64,
+            media_type="application/json",
+            role="sec-original-annual-discovery-v1",
+        ),
+        original_runtimes=(
+            OriginalFilingRuntimeV1(
+                accession_number="0000000001-24-000001", runtime=runtime
+            ),
+            OriginalFilingRuntimeV1(
+                accession_number="0000000001-25-000002", runtime=second
+            ),
+        ),
+        ticker="MSFT",
+        share_class="Common stock",
+    )
+    assert request.runtime_for("0000000001-24-000001") == runtime
+    assert request.runtime_for("0000000001-25-000002") == second
+    assert not isinstance(request, StatementOriginalPreparationRequestV1)
 
 
 def working_capital_recipe_template():
@@ -359,6 +395,39 @@ def test_compiled_historical_annual_executes_and_reuses_the_frozen_selection(
     again = acquire(ingestion, value.acquisition, "replay")
     assert again.reused and again.snapshot_id == result.snapshot_id
     assert (value.state.provider_calls, value.state.parser_calls) == calls
+
+
+@pytest.mark.parametrize("automatic_coverage", [False, True])
+def test_compiler_routes_deployment_dilution_policy_to_existing_source_owner(
+    tmp_path, monkeypatch, automatic_coverage
+):
+    value = case(tmp_path, monkeypatch, historical_annual=True)
+    prepared, _ = execute(value)
+    policy = (
+        TreasuryStockPolicyV1(
+            policy_version="sbc-dilution-v1", max_quote_age_seconds=86400
+        )
+        if automatic_coverage
+        else None
+    )
+    config = configuration().model_copy(update={"equity_dilution_policy": policy})
+    compiler, request = compiler_case(value, prepared, config)
+    compiled, publication = compiler.execute(request)
+    assert publication.wrote
+    assert compiled.plan is not None
+    assert compiled.plan.equity_dilution_policy == policy
+    assert compiled.plan.empty_award_coverage_ref is None
+    expected = (
+        "sec-equity-award-coverage.v3"
+        if automatic_coverage
+        else "sec-equity-award-proxy.v2"
+    )
+    assert {item.supplemental_filing_policy for item in compiled.plan.ingestions} == {
+        expected
+    }
+    assert compiler.read(compiled.artifact_id) == compiled
+    if not automatic_coverage:
+        assert "equity_dilution_policy" not in config.model_dump(mode="json")
 
 
 def test_compile_consumes_checked_originals_and_next_compile_rechecks_storage(

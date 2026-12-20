@@ -39,8 +39,8 @@ from .issuer_identity import (
 )
 from .original_issuer import OriginalIssuerEvidenceChecks, OriginalIssuerEvidenceV1
 from .parser_action_evidence import require_parser_action_evidence
-from .parser_action_contracts import parser_action_markers
-from .parser_action_identity import ParserBuildChecks
+from .parser_action_contracts import ParserBuildIdentityV1, parser_action_markers
+from .parser_action_identity import IncompleteParserClosure, ParserBuildChecks
 from .regulatory_validation import require_sec_validation_evidence
 from .replay import ArtifactPublicationV1, ArtifactRecordV1
 from .sec_capture import (
@@ -127,6 +127,9 @@ class OriginalValidationRequestV1(StrictModel):
 
 class OriginalValidationEvidenceV1(StrictModel):
     request: OriginalValidationRequestV1
+    # Bind derived validation evidence to the exact parser build that created it.
+    # Legacy retained evidence may omit this field and keeps its old identity.
+    execution_build: ParserBuildIdentityV1 | None = None
     responses: tuple[SecResponseReceiptV1, ...] = ()
     captured_sources: tuple[SecCapturedSourceEvidenceV1, ...] = ()
     original: OriginalIssuerEvidenceV1 | None = None
@@ -234,6 +237,11 @@ class OriginalValidationEvidenceV1(StrictModel):
     def artifact_id(self) -> str:
         if self.retryable:
             return f"original-validation-attempt:{self.digest}"
+        if self.execution_build is not None:
+            return (
+                f"original-validation:{self.request.digest}:"
+                f"{sha256_digest(self.execution_build)}"
+            )
         return f"original-validation:{self.request.digest}"
 
     @property
@@ -244,6 +252,8 @@ class OriginalValidationEvidenceV1(StrictModel):
             *(sha256_digest(r) for r in self.responses),
             *(s.content_hash for s in self.captured_sources),
         }
+        if self.execution_build is not None:
+            values.add(sha256_digest(self.execution_build))
         if self.integrity is not None:
             values.update(self.integrity.parser_content_hashes)
         if self.original is not None:
@@ -333,17 +343,16 @@ class OriginalFilingRuntimeV1(StrictModel):
         return self
 
 
-class StatementOriginalPreparationRequestV1(OriginalSecuritySelectionV1):
-    protocol: Literal["sec-statement-original-preparation-v1"] = (
-        "sec-statement-original-preparation-v1"
-    )
+class _MultiRuntimeOriginalPreparationRequestV1(OriginalSecuritySelectionV1):
     annual: ArtifactRefV1
     original_runtimes: tuple[OriginalFilingRuntimeV1, ...] = Field(
         min_length=1, max_length=6
     )
 
     @model_validator(mode="after")
-    def annual_and_runtimes_are_pinned(self) -> StatementOriginalPreparationRequestV1:
+    def annual_and_runtimes_are_pinned(
+        self,
+    ) -> _MultiRuntimeOriginalPreparationRequestV1:
         accessions = tuple(item.accession_number for item in self.original_runtimes)
         if (
             self.annual.role != "sec-original-annual-discovery-v1"
@@ -351,7 +360,7 @@ class StatementOriginalPreparationRequestV1(OriginalSecuritySelectionV1):
             or accessions != tuple(sorted(set(accessions)))
         ):
             raise ValueError(
-                "statement preparation requires annual evidence and distinct ordered original runtimes"
+                "original preparation requires annual evidence and distinct ordered original runtimes"
             )
         return self
 
@@ -368,8 +377,24 @@ class StatementOriginalPreparationRequestV1(OriginalSecuritySelectionV1):
         )
 
 
+class StatementOriginalPreparationRequestV1(_MultiRuntimeOriginalPreparationRequestV1):
+    protocol: Literal["sec-statement-original-preparation-v1"] = (
+        "sec-statement-original-preparation-v1"
+    )
+
+
+class ValuationOriginalPreparationRequestV1(_MultiRuntimeOriginalPreparationRequestV1):
+    """Valuation-owned originals with one validation runtime per filing."""
+
+    protocol: Literal["sec-valuation-original-preparation-v1"] = (
+        "sec-valuation-original-preparation-v1"
+    )
+
+
 OriginalPreparationRequest = Annotated[
-    OriginalPreparationRequestV1 | StatementOriginalPreparationRequestV1,
+    OriginalPreparationRequestV1
+    | StatementOriginalPreparationRequestV1
+    | ValuationOriginalPreparationRequestV1,
     Field(discriminator="protocol"),
 ]
 _PREPARATION_REQUEST = TypeAdapter(OriginalPreparationRequest)
@@ -405,6 +430,15 @@ class OriginalPreparationEvidenceV1(StrictModel):
     def artifact_id(self) -> str:
         if self.retryable:
             return f"original-preparation-attempt:{self.digest}"
+        if any(
+            filing.validation.artifact_id.startswith("original-validation:")
+            and filing.validation.artifact_id.count(":") > 1
+            for filing in self.filings
+        ):
+            return (
+                f"original-preparation:{self.request.digest}:"
+                f"{sha256_digest(tuple(f.validation.artifact_id for f in self.filings))}"
+            )
         return f"original-preparation:{self.request.digest}"
 
     @property
@@ -422,7 +456,11 @@ class OriginalPreparationEvidenceV1(StrictModel):
                             if item.namespace_selection is not None
                         )
                         if isinstance(
-                            self.request, StatementOriginalPreparationRequestV1
+                            self.request,
+                            (
+                                StatementOriginalPreparationRequestV1,
+                                ValuationOriginalPreparationRequestV1,
+                            ),
                         )
                         else ()
                     ),
@@ -545,13 +583,35 @@ class OriginalPreparation:
                 "ORIGINAL_PREPARATION_INVALID", "invalid retained validation"
             ) from error
         record = self._artifacts.get(artifact_id)
+        canonical_payload = canonical_bytes(evidence)
+        legacy_payload = canonical_bytes(
+            evidence.model_dump(exclude={"execution_build"})
+        )
+        legacy_build_identity_omitted = (
+            evidence.execution_build is None
+            and "execution_build" not in evidence.model_fields_set
+            and payload == legacy_payload
+        )
         if (
             reference.media_type != "application/json"
-            or payload != canonical_bytes(evidence)
+            or (payload != canonical_payload and not legacy_build_identity_omitted)
             or artifact_id != evidence.artifact_id
             or record.dependency_hashes != evidence.dependencies
         ):
             raise SnapshotError("ORIGINAL_PREPARATION_INVALID", "validation differs")
+        if evidence.execution_build is not None and build_checks is not None:
+            try:
+                current_build = build_checks.current()
+            except (IncompleteParserClosure, OSError) as error:
+                raise SnapshotError(
+                    "PARSER_ACTION_EVIDENCE_INVALID",
+                    "current parser build is unavailable",
+                ) from error
+            if current_build != evidence.execution_build:
+                raise SnapshotError(
+                    "PARSER_ACTION_EVIDENCE_STALE_BUILD",
+                    "validation was produced by an older parser build",
+                )
         request_id = f"original-validation-request:{evidence.request.digest}"
         if self._bytes(
             self.reference(request_id, "original-validation-request-v1")
@@ -571,10 +631,25 @@ class OriginalPreparation:
             *((s.content_hash, s.media_type) for s in evidence.responses),
             *((s.content_hash, s.media_type) for s in evidence.captured_sources),
         )
-        for content_hash, media_type in sources:
+
+        # A scoped read operation rechecks each consumed content identity at
+        # close. Reuse its first in-scope validation across duplicate references
+        # here; standalone reads keep checking every occurrence.
+        reuse_until_close = isinstance(self._content, _PreparationReadContent)
+        checked_content: set[tuple[str, str]] = set()
+
+        def verify_content(content_hash: str, media_type: str, message: str) -> None:
+            identity = (content_hash, media_type)
+            if reuse_until_close and identity in checked_content:
+                return
             payload = self._content.get(content_hash, media_type=media_type)
             if hashlib.sha256(payload).hexdigest() != content_hash:
-                raise SnapshotError("ORIGINAL_PREPARATION_INVALID", "source differs")
+                raise SnapshotError("ORIGINAL_PREPARATION_INVALID", message)
+            if reuse_until_close:
+                checked_content.add(identity)
+
+        for content_hash, media_type in sources:
+            verify_content(content_hash, media_type, "source differs")
         if evidence.integrity is not None:
             if evidence.original is not None:
                 require_parser_action_evidence(
@@ -585,17 +660,14 @@ class OriginalPreparation:
                     build_checks=build_checks,
                 )
             for digest in evidence.integrity.parser_content_hashes:
-                payload = self._content.get(
+                verify_content(
                     digest,
-                    media_type="application/json"
+                    "application/json"
                     if evidence.integrity.inline_documents
                     and digest == evidence.integrity.parser_input_hash
                     else evidence.primary_media_type or "application/octet-stream",
+                    "parser input differs",
                 )
-                if hashlib.sha256(payload).hexdigest() != digest:
-                    raise SnapshotError(
-                        "ORIGINAL_PREPARATION_INVALID", "parser input differs"
-                    )
         if evidence.failure_evidence is not None:
             self._bytes(evidence.failure_evidence)
         return evidence
@@ -603,14 +675,49 @@ class OriginalPreparation:
     def _completed_validation(
         self, request: OriginalValidationRequestV1, build_checks: ParserBuildChecks
     ) -> OriginalValidationEvidenceV1 | None:
-        artifact_id = f"original-validation:{request.digest}"
+        legacy_artifact_id = f"original-validation:{request.digest}"
+        # Preserve the lightweight test/offline path when no retained artifact
+        # exists.  We only need the immutable build identity to look for a
+        # versioned successor after a legacy artifact is present or rejected.
         try:
-            self._artifacts.get(artifact_id)
+            self._artifacts.get(legacy_artifact_id)
+        except SnapshotError as error:
+            if error.code != "ARTIFACT_NOT_FOUND":
+                raise
+        else:
+            try:
+                evidence = self.read_validation(
+                    legacy_artifact_id, build_checks=build_checks
+                )
+            except SnapshotError as error:
+                if error.code != "PARSER_ACTION_EVIDENCE_STALE_BUILD":
+                    raise
+            else:
+                build_checks.verify()
+                if evidence.request != request:
+                    raise SnapshotError(
+                        "ORIGINAL_PREPARATION_INVALID", "request differs"
+                    )
+                return evidence
+
+        try:
+            current_build = build_checks.current()
+        except (IncompleteParserClosure, OSError):
+            return None
+        build_artifact_id = (
+            f"original-validation:{request.digest}:{sha256_digest(current_build)}"
+        )
+        try:
+            self._artifacts.get(build_artifact_id)
         except SnapshotError as error:
             if error.code != "ARTIFACT_NOT_FOUND":
                 raise
             return None
-        evidence = self.read_validation(artifact_id, build_checks=build_checks)
+        artifact_id = build_artifact_id
+        try:
+            evidence = self.read_validation(artifact_id, build_checks=build_checks)
+        except SnapshotError:
+            raise
         build_checks.verify()
         if evidence.request != request:
             raise SnapshotError("ORIGINAL_PREPARATION_INVALID", "request differs")
@@ -653,12 +760,24 @@ class OriginalPreparation:
         codes = set(annual.selection.issue_codes)
         runtimes = (
             tuple(item.runtime for item in request.original_runtimes)
-            if isinstance(request, StatementOriginalPreparationRequestV1)
+            if isinstance(
+                request,
+                (
+                    StatementOriginalPreparationRequestV1,
+                    ValuationOriginalPreparationRequestV1,
+                ),
+            )
             else (request.runtime,)
         )
-        if isinstance(request, StatementOriginalPreparationRequestV1) and {
-            item.accession_number for item in request.original_runtimes
-        } != {filing.accession_number for filing in annual.selection.selected}:
+        if isinstance(
+            request,
+            (
+                StatementOriginalPreparationRequestV1,
+                ValuationOriginalPreparationRequestV1,
+            ),
+        ) and {item.accession_number for item in request.original_runtimes} != {
+            filing.accession_number for filing in annual.selection.selected
+        }:
             codes.add("ORIGINAL_RUNTIME_SELECTION_MISMATCH")
         for runtime in runtimes:
             if (
@@ -688,7 +807,13 @@ class OriginalPreparation:
         self, request: OriginalPreparationRequest, annual: AnnualDiscoveryEvidenceV1
     ) -> dict[str, str]:
         namespaces: dict[str, str] = {}
-        if not isinstance(request, StatementOriginalPreparationRequestV1):
+        if not isinstance(
+            request,
+            (
+                StatementOriginalPreparationRequestV1,
+                ValuationOriginalPreparationRequestV1,
+            ),
+        ):
             return namespaces
         for item in request.original_runtimes:
             reference = item.namespace_selection
@@ -873,19 +998,36 @@ class OriginalPreparation:
         request: OriginalPreparationRequest,
         reads: OriginalPreparationReads | None = None,
     ) -> tuple[OriginalPreparationEvidenceV1, ArtifactPublicationV1] | None:
-        artifact_id = f"original-preparation:{request.digest}"
-        try:
-            record = self._artifacts.get(artifact_id)
-        except SnapshotError as error:
-            if error.code != "ARTIFACT_NOT_FOUND":
+        prefix = f"original-preparation:{request.digest}"
+        artifact_ids = [prefix]
+        find_ids = getattr(self._artifacts, "find_ids", None)
+        if find_ids is not None:
+            artifact_ids.extend(
+                identity
+                for identity in find_ids(prefix + ":")
+                if identity not in artifact_ids
+            )
+        for artifact_id in artifact_ids:
+            try:
+                record = self._artifacts.get(artifact_id)
+            except SnapshotError as error:
+                if error.code != "ARTIFACT_NOT_FOUND":
+                    raise
+                continue
+            try:
+                evidence = (
+                    reads.read(artifact_id)[0]
+                    if reads is not None
+                    else self.read(artifact_id)
+                )
+            except SnapshotError as error:
+                if error.code == "PARSER_ACTION_EVIDENCE_STALE_BUILD":
+                    continue
                 raise
-            return None
-        evidence = (
-            reads.read(artifact_id)[0] if reads is not None else self.read(artifact_id)
-        )
-        if evidence.request != request:
-            raise SnapshotError("ORIGINAL_PREPARATION_INVALID", "request differs")
-        return evidence, ArtifactPublicationV1(artifact=record, wrote=False)
+            if evidence.request != request:
+                raise SnapshotError("ORIGINAL_PREPARATION_INVALID", "request differs")
+            return evidence, ArtifactPublicationV1(artifact=record, wrote=False)
+        return None
 
     def execute(
         self,
@@ -971,6 +1113,25 @@ class _PreparationReadArtifacts:
         if previous != record:
             raise SnapshotError("ORIGINAL_PREPARATION_INVALID", "metadata changed")
         return record
+
+    def find_ids(self, prefix: str) -> tuple[str, ...]:
+        record_finder = getattr(self.store, "find_records_by_prefix", None)
+        if record_finder is not None:
+            records = record_finder(prefix)
+            for record in records:
+                previous = self.records.setdefault(record.artifact_id, record)
+                if previous != record:
+                    raise SnapshotError(
+                        "ORIGINAL_PREPARATION_INVALID", "metadata changed"
+                    )
+            return tuple(record.artifact_id for record in records)
+        finder = getattr(self.store, "find_ids", None)
+        if finder is None:
+            return ()
+        artifact_ids = finder(prefix)
+        for artifact_id in artifact_ids:
+            self.get(artifact_id)
+        return artifact_ids
 
     def read(self, artifact_id: str) -> bytes:
         record = self.get(artifact_id)

@@ -1,0 +1,22 @@
+{
+  "branch_base_revision": "31ea98590c0b4675e60f1499bc30a51491ec2ebd",
+  "candidate_revision": "4bc929acffd2c113d02eaf44d4bd1806c732e4a8",
+  "changed_executing_sources": {
+    "equity_coverage.py": {
+      "current_sha256": "3578840eb7f81c4efe7b39176b965887983fa5d0458752ed9c145edd37eabde3",
+      "previous_sha256": "dc24070596003876ef531ef7d19f99b98a8e2e94b7a48563d6efc0eae6d418d5"
+    },
+    "preparation_runner.py": {
+      "current_sha256": "8ae794664029891cbf7a4e0bd8e96b365558425d95205de8b6f2e46c22894b70",
+      "previous_sha256": "3889221ce417cef045a7448717e4203941a46addadbe10526544ff3092a9ff23"
+    }
+  },
+  "executing_closure_digest": "a291b4b34ebc2d28e1545d7a2f0771699e9864362e4ab6678de4c1b9969cea03",
+  "executing_source_count": 73,
+  "issue": 500,
+  "predecessor_qualification_id": "issue500-original31b-execution-v19",
+  "predecessor_resource": "retained-annual-mapping-31b-execution-500-v19.json",
+  "predecessor_resource_sha256": "162aa7d5ea4bef836eaa970e174ef1444939f61ed66e6d4c6ba89b1a04170896",
+  "protocol": "issue500-retained-annual-source-freeze-v20",
+  "scope": "Requalify V19 retained annual execution closure after the issue-500 bridge binding/readiness and automatic award release-contract owners changed. No new filing, publication, mapping approval, or valuation authority."
+}

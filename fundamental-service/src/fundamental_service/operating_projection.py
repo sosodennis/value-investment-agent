@@ -55,6 +55,7 @@ def project_operating_nodes(
     *,
     tax_rate: Decimal,
     historical_fact_ids: tuple[str, ...],
+    base_revenue_inputs: tuple[str, ...] | None = None,
 ) -> tuple[CalculationNodeV1, ...]:
     """Evaluate operating targets without requiring capital or discount inputs."""
 
@@ -85,7 +86,12 @@ def project_operating_nodes(
 
     revenue = forecast.base_revenue
     nodes = [
-        node("base_revenue", "historical revenue fact", revenue, historical_fact_ids)
+        node(
+            "base_revenue",
+            "historical revenue fact",
+            revenue,
+            base_revenue_inputs or historical_fact_ids,
+        )
     ]
     for index, (growth, margin, reinvestment) in enumerate(
         zip(

@@ -1,0 +1,80 @@
+{
+  "protocol": "issue500-msft-empty-primary-s8-originals-v1",
+  "items": [
+    {
+      "accession": "0000891020-96-001495",
+      "form": "S-8",
+      "filing_date": "1996-11-22",
+      "acceptance_datetime": "1996-11-22T05:00:00.000Z",
+      "primary_document": "",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000089102096001495/0000891020-96-001495.txt",
+      "http_status": 200,
+      "media_type": "text/plain",
+      "captured_at": "2026-12-17T15:47:31.930831+00:00",
+      "uncompressed_bytes": 36020,
+      "uncompressed_sha256": "e8f8c2cfde710d679eb297edff1c5239626c0b3c7be04b793b5c92d19310503b",
+      "stored_path": "award-submissions/000089102096001495.txt.gz",
+      "stored_sha256": "77535c0c91f2044e377fd8b255e03be15033a78a4219122c9a0ce2a9b9c21dae"
+    },
+    {
+      "accession": "0000891020-96-001496",
+      "form": "S-8",
+      "filing_date": "1996-11-22",
+      "acceptance_datetime": "1996-11-22T05:00:00.000Z",
+      "primary_document": "",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000089102096001496/0000891020-96-001496.txt",
+      "http_status": 200,
+      "media_type": "text/plain",
+      "captured_at": "2026-12-17T15:47:34.229655+00:00",
+      "uncompressed_bytes": 38893,
+      "uncompressed_sha256": "735bc74a91fca49ddffe07fbdc68ca632ed976684152c22a765ba46dd80a69f6",
+      "stored_path": "award-submissions/000089102096001496.txt.gz",
+      "stored_sha256": "a5dee05bdc63dd97da5d2fbe7e2430dcfc1c9494489873833b2f6e2ad3b7dc9a"
+    },
+    {
+      "accession": "0001032210-98-000956",
+      "form": "S-8",
+      "filing_date": "1998-08-18",
+      "acceptance_datetime": "1998-08-18T04:00:00.000Z",
+      "primary_document": "",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000103221098000956/0001032210-98-000956.txt",
+      "http_status": 200,
+      "media_type": "text/plain",
+      "captured_at": "2026-12-17T15:47:35.594948+00:00",
+      "uncompressed_bytes": 23720,
+      "uncompressed_sha256": "37062ba7c24872c82101b0018c8dd15e2ac3f55ac5bc4d4fa8f8001670e861a9",
+      "stored_path": "award-submissions/000103221098000956.txt.gz",
+      "stored_sha256": "7293ae3f4f7e95ab05086698d18c9e724f71c74481543b0c9797ec06aa722ab7"
+    },
+    {
+      "accession": "0001032210-99-000435",
+      "form": "S-8",
+      "filing_date": "1999-03-30",
+      "acceptance_datetime": "1999-03-30T05:00:00.000Z",
+      "primary_document": "",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000103221099000435/0001032210-99-000435.txt",
+      "http_status": 200,
+      "media_type": "text/plain",
+      "captured_at": "2026-12-17T15:47:38.808025+00:00",
+      "uncompressed_bytes": 219248,
+      "uncompressed_sha256": "8672be3e2442e450e89e6800bdeac13fd2864b50886cacb5fb7e7ebae212dd06",
+      "stored_path": "award-submissions/000103221099000435.txt.gz",
+      "stored_sha256": "fb5153d72a8d628bafdab51be79149f9a9796263b7b721f191c80fbe05b18deb"
+    },
+    {
+      "accession": "0001032210-99-001676",
+      "form": "S-8",
+      "filing_date": "1999-11-30",
+      "acceptance_datetime": "1999-11-30T05:00:00.000Z",
+      "primary_document": "",
+      "uri": "https://www.sec.gov/Archives/edgar/data/789019/000103221099001676/0001032210-99-001676.txt",
+      "http_status": 200,
+      "media_type": "text/plain",
+      "captured_at": "2026-12-17T15:47:40.002062+00:00",
+      "uncompressed_bytes": 35018,
+      "uncompressed_sha256": "653b3746c22c926b48b925478d23cce506252d8a12fa2cca331210fa2ce380b1",
+      "stored_path": "award-submissions/000103221099001676.txt.gz",
+      "stored_sha256": "a80eae7af427fb935e4db3606dcf846cfaa263673de5be4de67bd6acf5fd95b2"
+    }
+  ]
+}

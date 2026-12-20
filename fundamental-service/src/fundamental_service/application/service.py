@@ -72,6 +72,7 @@ from ..data_releases import (
     DataReleaseCandidateReceiptV1,
     DataReleaseError,
     DataReleaseManifestV1,
+    DataReleaseTrustRootsV1,
     DataReleaseVerificationV1,
     ReleaseResolutionCacheKeyV1,
 )
@@ -96,6 +97,7 @@ from ..equity_award_evidence import (
     load_release_conditional_quote,
 )
 from ..equity_dilution import DilutionError
+from ..equity_bridge import PROVISIONAL_CALCULATION_LIMITATIONS
 from ..quote_providers import QuoteSourceProviderPort
 from ..macro_series import MacroSeriesProviderPort
 from ..market_reference import MarketReferenceProviderPort
@@ -216,6 +218,7 @@ from ..valuation_preparation import (
     AutomaticValuationPreparationV1,
     ManualValuationOverrideRequestV1,
     apply_manual_override,
+    assess_prepared_valuation,
     prepare_automatic_valuation,
 )
 from ..valuation_requirements import (
@@ -477,6 +480,59 @@ def _data_release_error(error: DataReleaseError) -> ServiceError:
     )
 
 
+def _is_exact_service_preparation(
+    value: ValuationInputV1,
+    preparation: AutomaticValuationPreparationV1,
+) -> bool:
+    """Match a caller input to the current Service-owned composition."""
+    prepared = preparation.input
+    bridge = preparation.capital_bridge_evidence
+    if (
+        preparation.status != "prepared"
+        or prepared is None
+        or bridge is None
+        or preparation.model_id != value.model_id
+        or preparation.model_version != value.model_version
+        or preparation.policy_id != value.policy_id
+        or preparation.quality_status is not QualityStatus.PROVISIONAL
+        or preparation.missing_evidence
+        or prepared.input_digest is None
+        or value.input_digest != prepared.input_digest
+        or value.model_id != prepared.model_id
+        or value.model_version != prepared.model_version
+        or value.policy_id != prepared.policy_id
+        or value.quality.status is not QualityStatus.PROVISIONAL
+        or bridge.status != "complete"
+        or bridge.supporting_status != "complete"
+        or bridge.input_digest != prepared.input_digest
+        or prepared.assumptions.trace is None
+    ):
+        return False
+    return bridge.is_bound_to_input(
+        prepared.input_digest, prepared.assumptions.trace.source_refs
+    )
+
+
+def _is_exact_provisional_preparation(
+    value: ValuationInputV1,
+    preparation: AutomaticValuationPreparationV1,
+) -> bool:
+    bridge = preparation.capital_bridge_evidence
+    return (
+        _is_exact_service_preparation(value, preparation)
+        and bridge is not None
+        and bridge.calculation_readiness == "provisional"
+        and bridge.valuation_eligibility == "not_eligible"
+        and bridge.status == "complete"
+        and bridge.supporting_status == "complete"
+        and set(bridge.calculation_limitations) == set(preparation.issue_codes)
+        and not preparation.missing_evidence
+        and bool(preparation.issue_codes)
+        and set(preparation.issue_codes) <= PROVISIONAL_CALCULATION_LIMITATIONS
+        and "HISTORY_THRESHOLD_UNVALIDATED" in preparation.issue_codes
+    )
+
+
 @dataclass(frozen=True)
 class AnnualReadDependencies:
     artifacts: EvidenceArtifactReader
@@ -503,6 +559,7 @@ class FundamentalApplication:
     macro_providers: tuple[MacroSeriesProviderPort, ...] = ()
     reference_providers: tuple[MarketReferenceProviderPort, ...] = ()
     source_use_policy: SourceUsePolicyV1 | None = None
+    data_release_trust_roots: DataReleaseTrustRootsV1 | None = None
     statement_originals: OriginalPreparation | None = None
     annual_reads: Callable[[], AnnualReadDependencies] | None = None
     fiscal_reads: FiscalStatementsReaderPort | None = None
@@ -2245,6 +2302,7 @@ class FundamentalApplication:
                     released_facts=evidence.facts,
                     quote_providers=self.quote_providers,
                     source_use_policy=self.source_use_policy,
+                    trust_roots=self.data_release_trust_roots,
                 )
         except (DataReleaseError, DilutionError, SnapshotError, ValueError) as error:
             raise ServiceError(
@@ -2277,6 +2335,17 @@ class FundamentalApplication:
             else None,
         )
         guard_execution_deadline(deadline_at)
+        if preparation.input is not None and self.policy_registry is not None:
+            model = self.policy_registry.model(
+                preparation.model_id, preparation.model_version
+            )
+            if model is not None:
+                preparation = assess_prepared_valuation(
+                    preparation,
+                    model=model,
+                    facts=evidence.facts,
+                    release_issue_codes=self._model_release_issues(preparation.input),
+                )
         return preparation
 
     def _reproduce_conditional_preparation(
@@ -2993,6 +3062,37 @@ class FundamentalApplication:
             revision_actor=revision_actor,
         )
 
+    def _calculate_prepared_scenario(
+        self,
+        preparation: AutomaticValuationPreparationV1,
+        *,
+        correlation_id: str,
+        deadline_at: datetime | None = None,
+        revision_actor: RevisionActor | None = None,
+    ) -> CalculationArtifactV1 | UncertaintyReportV1:
+        """Run runner-owned Monte Carlo after exact source re-preparation."""
+        value = preparation.input
+        if preparation.status != "prepared" or value is None:
+            raise ServiceError(
+                "PROVISIONAL_CALCULATION_NOT_PREPARED",
+                "service scenarios require a prepared automatic valuation",
+                status_code=422,
+                retryable=False,
+            )
+        if not is_service_owned_monte_carlo(value):
+            return self.calculate_valuation(
+                value,
+                correlation_id=correlation_id,
+                deadline_at=deadline_at,
+                revision_actor=revision_actor,
+            )
+        return self._calculate_valuation(
+            value,
+            correlation_id=correlation_id,
+            deadline_at=deadline_at,
+            revision_actor=revision_actor,
+        )
+
     def _calculate_valuation(
         self,
         value: ValuationInputV1,
@@ -3010,6 +3110,65 @@ class FundamentalApplication:
                 status_code=422,
                 retryable=False,
             )
+        allow_assessed_provisional = False
+        valuation_context = value.valuation_context
+        release_manifest = (
+            self._data_release_manifest(valuation_context.data_release_manifest_digest)
+            if valuation_context.data_release_manifest_digest is not None
+            else None
+        )
+        released_conditional_path = bool(
+            release_manifest
+            and (
+                release_manifest.conditional_capital_policies
+                or release_manifest.conditional_reinvestment_policies
+            )
+        )
+        # Released conditional compositions and retained revisions use the separate
+        # exact recomposition gate in _is_released_conditional_input. Their refused
+        # bridge state remains visible so the workspace withholds equity and shares.
+        if (
+            value.quality.status is QualityStatus.PROVISIONAL
+            and value.provenance.conditional_revision_ref is None
+            and not released_conditional_path
+        ):
+            context = value.valuation_context
+            if context.data_release_manifest_digest is None:
+                raise ServiceError(
+                    "PROVISIONAL_CALCULATION_NOT_PREPARED",
+                    "provisional calculation requires an exact Service prepared input",
+                    status_code=422,
+                    retryable=False,
+                )
+            if value.model_id == "fcff_dcf" or value.model_id == "transition_fcff_dcf":
+                prepared_model_id = value.model_id
+            else:
+                raise ServiceError(
+                    "PROVISIONAL_CALCULATION_NOT_PREPARED",
+                    "provisional bridge calculations require an FCFF model",
+                    status_code=422,
+                    retryable=False,
+                )
+            preparation = self.prepare_valuation(
+                ValuationEvidenceReadRequestV1(
+                    contract_version="fundamental.v1",
+                    snapshot_id=context.data_snapshot_id,
+                    data_release_manifest_digest=context.data_release_manifest_digest,
+                    model_id=prepared_model_id,
+                ),
+                policy_id=value.policy_id,
+                deadline_at=deadline_at,
+            )
+            exact_preparation = _is_exact_service_preparation(value, preparation)
+            provisional_bridge = _is_exact_provisional_preparation(value, preparation)
+            if not exact_preparation or not provisional_bridge:
+                raise ServiceError(
+                    "PROVISIONAL_CALCULATION_NOT_PREPARED",
+                    "provisional arithmetic requires an exact Service preparation and supported bridge readiness",
+                    status_code=422,
+                    retryable=False,
+                )
+            allow_assessed_provisional = True
         resolved, resolution = self._resolve_policy(value)
         return self._calculate_resolved(
             resolved,
@@ -3017,6 +3176,7 @@ class FundamentalApplication:
             correlation_id=correlation_id,
             deadline_at=deadline_at,
             revision_actor=revision_actor,
+            allow_assessed_provisional=allow_assessed_provisional,
         )
 
     def calculate_with_policy(
@@ -3029,6 +3189,16 @@ class FundamentalApplication:
     ) -> CalculationArtifactV1 | UncertaintyReportV1:
         guard_execution_deadline(deadline_at)
         resolved, resolution = self._resolve_policy_overrides(value)
+        if (
+            resolved.quality.status is QualityStatus.PROVISIONAL
+            and resolved.provenance.conditional_revision_ref is None
+        ):
+            raise ServiceError(
+                "PROVISIONAL_CALCULATION_NOT_PREPARED",
+                "caller policy overrides cannot authorize provisional arithmetic",
+                status_code=422,
+                retryable=False,
+            )
         return self._calculate_resolved(
             resolved,
             resolution,
@@ -3129,6 +3299,7 @@ class FundamentalApplication:
         correlation_id: str,
         deadline_at: datetime | None = None,
         revision_actor: RevisionActor | None = None,
+        allow_assessed_provisional: bool = False,
     ) -> CalculationArtifactV1 | UncertaintyReportV1:
         guard_execution_deadline(deadline_at)
         if resolution.input_digest != resolved.input_digest:
@@ -3183,7 +3354,9 @@ class FundamentalApplication:
             )
         try:
             service_owned_uncertainty = (
-                released_conditional or is_service_owned_monte_carlo(resolved)
+                allow_assessed_provisional
+                or released_conditional
+                or is_service_owned_monte_carlo(resolved)
             )
             guard_execution_deadline(deadline_at)
             with valuation_stage("calculation.raw_result"):
@@ -3315,6 +3488,13 @@ class FundamentalApplication:
                 status_code=422,
                 retryable=False,
             )
+        if value.quality.status is QualityStatus.PROVISIONAL:
+            raise ServiceError(
+                "PROVISIONAL_CALCULATION_NOT_PREPARED",
+                "uncertainty calculations require a separately prepared verified input",
+                status_code=422,
+                retryable=False,
+            )
         try:
             validate_uncertainty_controls(
                 value.base_input(),
@@ -3367,6 +3547,7 @@ class FundamentalApplication:
                 sensitivity=value.sensitivity,
                 base_result=base,
                 input_digest=resolved_value.input_digest,
+                allow_provisional=resolved.quality.status is QualityStatus.PROVISIONAL,
             )
         except (CalculationRefusal, ValueError) as error:
             raise ServiceError(

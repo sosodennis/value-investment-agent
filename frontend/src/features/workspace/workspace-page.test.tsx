@@ -129,23 +129,26 @@ describe('Workspace Fundamental revision lifecycle', () => {
     it('keeps the draft and previous result through pending, then adopts only the parsed matching manual report', async () => {
         const { pending, showRun } = await startRevision(revisedReport());
         showRun({ connectionState: 'reconnecting', isLoading: true });
-        within(screen.getByRole('article', { name: 'Fundamental valuation report' })).getByText('USD 25.12 / share');
+        const previousReport = within(screen.getByRole('article', { name: 'Fundamental valuation report' })).getByLabelText('Valuation result');
+        expect(within(previousReport).getAllByText('USD 25.12 / share').length).toBeGreaterThanOrEqual(1);
         expect(screen.getByLabelText('Terminal growth (%)')).toHaveProperty('value', '2.5');
         expect(screen.getByRole('button', { name: 'Recalculating…' }).hasAttribute('disabled')).toBe(true);
         expect(screen.queryByText('USD 168.92 / share')).toBeNull();
         showRun();
         await act(async () => pending.resolve({ kind: 'started', threadId: 'thread-1', runId: 'run-2' }));
         const comparison = await screen.findByRole('region', { name: 'Revision comparison' });
-        within(comparison).getByText('USD 25.12 / share');
-        within(comparison).getByText('USD 168.92 / share');
-        within(comparison).getByText('USD 150.00 / share');
+        const previousResult = within(comparison).getByRole('heading', { name: 'Previous result' }).parentElement!;
+        const newResult = within(comparison).getByRole('heading', { name: 'New result' }).parentElement!;
+        expect(within(previousResult).getAllByText('USD 25.12 / share').length).toBeGreaterThanOrEqual(1);
+        expect(within(newResult).getAllByText('USD 168.92 / share').length).toBeGreaterThanOrEqual(1);
+        expect(within(comparison).getAllByText('USD 150.00 / share').length).toBeGreaterThanOrEqual(1);
         screen.getByText('Revised and manual reports are read-only. Start from an original automatic report for one revision.');
         expect(screen.queryByLabelText('Terminal growth (%)')).toBeNull();
-        fireEvent.click(within(comparison).getAllByRole('button', { name: 'Inspect Deterministic base per share' })[0]);
+        fireEvent.click(within(previousResult).getByRole('button', { name: 'Inspect Deterministic base per share' }));
         const inspector = within(screen.getByLabelText('Evidence inspector'));
         expect(inspector.getByLabelText('Original value · full precision')).toHaveProperty('value', '25.1234567890123456789');
         inspector.getByText('run-1');
-        fireEvent.click(within(comparison).getAllByRole('button', { name: 'Inspect Deterministic base per share' })[1]);
+        fireEvent.click(within(newResult).getByRole('button', { name: 'Inspect Deterministic base per share' }));
         expect(inspector.getByLabelText('Original value · full precision')).toHaveProperty('value', '168.92123456789');
         inspector.getByText('run-2');
     });
@@ -155,7 +158,7 @@ describe('Workspace Fundamental revision lifecycle', () => {
         showRun();
         await act(async () => pending.resolve({ kind: 'started', threadId: 'thread-1', runId: 'run-2' }));
         await screen.findByText('MANUAL_OVERRIDE_INVALID · Terminal growth must be at most 0.04.');
-        within(screen.getByRole('article', { name: 'Fundamental valuation report' })).getByText('USD 25.12 / share');
+        expect(within(within(screen.getByRole('article', { name: 'Fundamental valuation report' })).getByLabelText('Valuation result')).getAllByText('USD 25.12 / share').length).toBeGreaterThanOrEqual(1);
         expect(screen.getByLabelText('Terminal growth (%)')).toHaveProperty('value', '2.5');
         expect(screen.getByLabelText('Reason for change')).toHaveProperty('value', 'Updated outlook.');
         expect(screen.getByRole('button', { name: 'Recalculate' }).hasAttribute('disabled')).toBe(true);
@@ -172,7 +175,7 @@ describe('Workspace Fundamental revision lifecycle', () => {
 
         const alert = screen.getByRole('alert');
         within(alert).getByText('Input required to continue');
-        within(screen.getByRole('article', { name: 'Fundamental valuation report' })).getByText('USD 25.12 / share');
+        expect(within(within(screen.getByRole('article', { name: 'Fundamental valuation report' })).getByLabelText('Valuation result')).getAllByText('USD 25.12 / share').length).toBeGreaterThanOrEqual(1);
         expect(screen.getByRole('button', { name: 'Recalculating…' }).hasAttribute('disabled')).toBe(true);
         fireEvent.click(within(alert).getByRole('button', { name: 'Open Activity' }));
         const activityTab = screen.getByRole('tab', { name: 'Activity' });
@@ -189,7 +192,7 @@ describe('Workspace Fundamental revision lifecycle', () => {
         expect(screen.queryByRole('button', { name: 'Open Activity' })).toBeNull();
         expect(screen.getByLabelText('Terminal growth (%)')).toHaveProperty('value', '2.5');
         expect(screen.getByLabelText('Reason for change')).toHaveProperty('value', 'Updated outlook.');
-        within(screen.getByRole('article', { name: 'Fundamental valuation report' })).getByText('USD 25.12 / share');
+        expect(within(within(screen.getByRole('article', { name: 'Fundamental valuation report' })).getByLabelText('Valuation result')).getAllByText('USD 25.12 / share').length).toBeGreaterThanOrEqual(1);
         expect(screen.getByRole('button', { name: 'Recalculating…' }).hasAttribute('disabled')).toBe(true);
         showRun();
         await screen.findByRole('region', { name: 'Revision comparison' });
@@ -206,7 +209,7 @@ describe('Workspace Fundamental revision lifecycle', () => {
         showRun();
         await act(async () => pending.resolve({ kind: 'started', threadId: 'thread-1', runId: 'run-2' }));
         await screen.findByText(/REVISION_RESULT_UNCONFIRMED|REVISION_ARTIFACT_ERROR/);
-        within(screen.getByRole('article', { name: 'Fundamental valuation report' })).getByText('USD 25.12 / share');
+        expect(within(within(screen.getByRole('article', { name: 'Fundamental valuation report' })).getByLabelText('Valuation result')).getAllByText('USD 25.12 / share').length).toBeGreaterThanOrEqual(1);
         expect(screen.queryByRole('region', { name: 'Revision comparison' })).toBeNull();
         expect(screen.queryByText('USD 168.92 / share')).toBeNull();
     });
@@ -629,7 +632,7 @@ describe('WorkspacePage', () => {
         await waitFor(() => expect(within(inspector).getByRole('button', { name: /Assumption · assumptions.wacc/ })).toBeTruthy());
         within(inspector).getByText('Fact ID');
         fireEvent.click(within(inspector).getByRole('button', { name: /Calculation · equity_value/ }));
-        within(inspector).getByText('enterprise_value, cash, debt');
+        within(inspector).getByText('enterprise_value, assumptions.capital_bridge.cash, assumptions.capital_bridge.non_operating_assets, assumptions.capital_bridge.debt, assumptions.capital_bridge.lease_liabilities, assumptions.capital_bridge.preferred_stock, assumptions.capital_bridge.non_controlling_interest');
         within(inspector).getByText('run-1');
         if (width < 1440) {
             fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close evidence inspector' }));
@@ -668,7 +671,7 @@ describe('WorkspacePage', () => {
         hook.value = defaultHook({ threadId: 'thread-1', runId: 'run-2', agentOutputs: {}, agentStatuses: { fundamental_analysis: 'running' }, isLoading: true });
         rerender(page());
         screen.getByText('Previous result');
-        within(screen.getByRole('article', { name: 'Fundamental valuation report' })).getByText('USD 25.12 / share');
+        expect(within(within(screen.getByRole('article', { name: 'Fundamental valuation report' })).getByLabelText('Valuation result')).getAllByText('USD 25.12 / share').length).toBeGreaterThanOrEqual(1);
         expect(screen.getByLabelText('Terminal growth (%)')).toHaveProperty('value', '2.51234567890123456789');
         expect(screen.getByRole('button', { name: 'Recalculating…' }).hasAttribute('disabled')).toBe(true);
         expect(screen.queryByRole('button', { name: 'Recalculate' })).toBeNull();

@@ -255,6 +255,7 @@ def create_app(
     macro_providers: tuple[MacroSeriesProviderPort, ...] | None = None,
     reference_providers: tuple[MarketReferenceProviderPort, ...] | None = None,
     source_use_policy: SourceUsePolicyV1 | None = None,
+    data_release_trust_roots: DataReleaseTrustRootsV1 | None = None,
     statement_originals: OriginalPreparation | None = None,
     annual_reads: Callable[[], AnnualReadDependencies] | None = None,
     fiscal_reads: FiscalStatementsReaderPort | None = None,
@@ -310,6 +311,7 @@ def create_app(
         source_use_policy=free_market_source_policy()
         if source_use_policy is None
         else source_use_policy,
+        data_release_trust_roots=data_release_trust_roots,
     )
 
     @asynccontextmanager
@@ -1707,14 +1709,15 @@ def create_runtime_app() -> FastAPI:
         "FUNDAMENTAL_DATA_RELEASE_TRUST_ROOTS_FILE"
     )
     with ExitStack() as cleanup:
+        data_release_roots = (
+            DataReleaseTrustRootsV1.from_file(Path(data_release_trust_roots_file))
+            if data_release_trust_roots_file
+            else None
+        )
         metadata_store = PostgresMetadataStore(
             database_url,
             auto_migrate=os.getenv("FUNDAMENTAL_SERVICE_AUTO_MIGRATE", "0") == "1",
-            data_release_trust_roots=(
-                DataReleaseTrustRootsV1.from_file(Path(data_release_trust_roots_file))
-                if data_release_trust_roots_file
-                else None
-            ),
+            data_release_trust_roots=data_release_roots,
         )
         cleanup.callback(metadata_store.close)
         trust_roots_value = os.getenv("FUNDAMENTAL_MODEL_TRUST_ROOTS_FILE")
@@ -1886,6 +1889,7 @@ def create_runtime_app() -> FastAPI:
             annual_reads=annual_reads,
             identity_resolution=identity_resolution,
             source_use_policy=source_use_policy,
+            data_release_trust_roots=data_release_roots,
         )
         cleanup.pop_all()
         return app

@@ -22,6 +22,8 @@ from fundamental_service.original_preparation import (
     OriginalPreparation,
     OriginalPreparationRequestV1,
 )
+from fundamental_service.parser_action_contracts import ParserBuildIdentityV1
+from fundamental_service.parser_action_identity import ParserBuildChecks
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.sec_source import SecSourceError, _SecResponse
 from fundamental_service.serialization import canonical_bytes, sha256_digest
@@ -524,9 +526,92 @@ def test_resource_retry_retains_attempt_and_captures_without_poisoning_cache(
     assert value.state.provider_calls == calls
     assert value.service.read(attempt.artifact_id) == attempt
     assert value.service.read(result.artifact_id) == result
+
+
+def test_validation_identity_reexecutes_retained_original_for_changed_parser_build(
+    tmp_path, monkeypatch
+):
+    value = case(tmp_path, monkeypatch)
+    first_build = ParserBuildIdentityV1(
+        implementation_digest="1" * 64,
+        runtime_digest="2" * 64,
+        output_schema_digest="3" * 64,
+    )
+    second_build = first_build.model_copy(update={"implementation_digest": "4" * 64})
+    active = [first_build]
+    monkeypatch.setattr(ParserBuildChecks, "current", lambda self: active[0])
+    first, _ = execute(value)
+    first_validation_id = first.filings[0].validation.artifact_id
+    provider_calls = value.state.provider_calls
+    assert value.state.parser_calls == 1
+    active[0] = second_build
+    second, _ = execute(value)
+    second_validation_id = second.filings[0].validation.artifact_id
+    assert second_validation_id != first_validation_id
+    assert value.state.parser_calls == 2
+    assert value.state.provider_calls == provider_calls
+    active[0] = first_build
+    first_validation = value.service.read_validation(first_validation_id)
+    active[0] = second_build
+    second_validation = value.service.read_validation(second_validation_id)
+    assert first_validation.request == second_validation.request
+    parser_calls = value.state.parser_calls
+    provider_calls = value.state.provider_calls
     before = _inventory(tmp_path)
     _, repeated = execute(value)
-    assert not repeated.wrote and _inventory(tmp_path) == before
+    assert (
+        not repeated.wrote
+        and value.state.parser_calls == parser_calls
+        and value.state.provider_calls == provider_calls
+        and _inventory(tmp_path) == before
+    )
+    value.artifacts.invalidate(repeated.artifact.artifact_id)
+    with pytest.raises(SnapshotError):
+        execute(value)
+    assert value.state.parser_calls == parser_calls
+    assert value.state.provider_calls == provider_calls
+
+
+@pytest.mark.parametrize("append_whitespace", [False, True])
+def test_read_legacy_validation_accepts_only_its_canonical_pre_build_bytes(
+    tmp_path, monkeypatch, append_whitespace
+):
+    value = case(tmp_path, monkeypatch)
+    build = ParserBuildIdentityV1(
+        implementation_digest="1" * 64,
+        runtime_digest="2" * 64,
+        output_schema_digest="3" * 64,
+    )
+    monkeypatch.setattr(ParserBuildChecks, "current", lambda self: build)
+    prepared, _ = execute(value)
+    current = value.service.read_validation(
+        prepared.filings[0].validation.artifact_id,
+        build_checks=ParserBuildChecks(),
+    )
+    legacy = current.model_copy(update={"execution_build": None})
+    legacy_payload = canonical_bytes(legacy.model_dump(exclude={"execution_build"}))
+    if append_whitespace:
+        legacy_payload += b" "
+    value.artifacts.put_bytes_with_receipt(
+        legacy.artifact_id,
+        legacy_payload,
+        legacy.dependencies,
+        media_type="application/json",
+    )
+
+    if append_whitespace:
+        with pytest.raises(SnapshotError) as captured:
+            value.service.read_validation(
+                legacy.artifact_id,
+                build_checks=ParserBuildChecks(),
+            )
+        assert captured.value.code == "ORIGINAL_PREPARATION_INVALID"
+    else:
+        retained = value.service.read_validation(
+            legacy.artifact_id,
+            build_checks=ParserBuildChecks(),
+        )
+        assert retained == legacy and retained.execution_build is None
 
 
 def test_regulatory_failure_is_retained_and_never_creates_snapshot(

@@ -1,0 +1,114 @@
+{
+  "protocol": "issue500-content-addressed-retention-receipt-v1",
+  "container_id": "faf8e56be0b8f574a64bed628574453a43ab2c3ac299d4e46f891000a753ef4c",
+  "volume": "value-investment-agent-issue500-v22-msft_fundamental-service-data",
+  "checks": [
+    {
+      "argv": [
+        "docker",
+        "exec",
+        "value-investment-agent-issue500-v22-msft-fundamental-service-1",
+        "sha256sum",
+        "/var/lib/fundamental/content/f0/f03c7ac1a51797ff8151c0b7d7deb0d4307b195cbf03cd0c66084b6222fcd57f.json"
+      ],
+      "exit_code": 0,
+      "stdout": "f03c7ac1a51797ff8151c0b7d7deb0d4307b195cbf03cd0c66084b6222fcd57f  /var/lib/fundamental/content/f0/f03c7ac1a51797ff8151c0b7d7deb0d4307b195cbf03cd0c66084b6222fcd57f.json\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "docker",
+        "exec",
+        "value-investment-agent-issue500-v22-msft-fundamental-service-1",
+        "sha256sum",
+        "/var/lib/fundamental/content/45/45e79dbb441e8a9a5c67f219a50de566a703b9dc8ce9466e4d7a22803705fc1c.json"
+      ],
+      "exit_code": 0,
+      "stdout": "45e79dbb441e8a9a5c67f219a50de566a703b9dc8ce9466e4d7a22803705fc1c  /var/lib/fundamental/content/45/45e79dbb441e8a9a5c67f219a50de566a703b9dc8ce9466e4d7a22803705fc1c.json\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "docker",
+        "exec",
+        "value-investment-agent-issue500-v22-msft-fundamental-service-1",
+        "sha256sum",
+        "/var/lib/fundamental/content/72/7269013f3ca558ceded41b17eea29a17a4eaa1d54ea77bac55a8afadfebf7761.json"
+      ],
+      "exit_code": 0,
+      "stdout": "7269013f3ca558ceded41b17eea29a17a4eaa1d54ea77bac55a8afadfebf7761  /var/lib/fundamental/content/72/7269013f3ca558ceded41b17eea29a17a4eaa1d54ea77bac55a8afadfebf7761.json\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "docker",
+        "exec",
+        "value-investment-agent-issue500-v22-msft-fundamental-service-1",
+        "sha256sum",
+        "/var/lib/fundamental/content/fa/fa6af5de9b55c757f98ee8de2189af3ced58898dc98b76dac14be8651455c62e.json"
+      ],
+      "exit_code": 0,
+      "stdout": "fa6af5de9b55c757f98ee8de2189af3ced58898dc98b76dac14be8651455c62e  /var/lib/fundamental/content/fa/fa6af5de9b55c757f98ee8de2189af3ced58898dc98b76dac14be8651455c62e.json\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "docker",
+        "exec",
+        "value-investment-agent-issue500-v22-msft-fundamental-service-1",
+        "sha256sum",
+        "/var/lib/fundamental/content/78/780d060e10481392e30af8f9af62a9cc1946644ad86d39364735cb76397a324e.json"
+      ],
+      "exit_code": 0,
+      "stdout": "780d060e10481392e30af8f9af62a9cc1946644ad86d39364735cb76397a324e  /var/lib/fundamental/content/78/780d060e10481392e30af8f9af62a9cc1946644ad86d39364735cb76397a324e.json\n",
+      "stderr": ""
+    }
+  ],
+  "items": [
+    {
+      "period_end": "2023-06-30",
+      "accession": "0000950170-23-035122",
+      "artifact_id": "original-validation:bbb74f45bca73989b4907b19d612005acab47aee3941d8fb72f963f28cbcc37a",
+      "content_hash": "f03c7ac1a51797ff8151c0b7d7deb0d4307b195cbf03cd0c66084b6222fcd57f",
+      "content_addressed_path": "/var/lib/fundamental/content/f0/f03c7ac1a51797ff8151c0b7d7deb0d4307b195cbf03cd0c66084b6222fcd57f.json",
+      "retained_in_volume": "value-investment-agent-issue500-v22-msft_fundamental-service-data",
+      "repository_payload": "validation-f03c7ac1a51797ff8151c0b7d7deb0d4307b195cbf03cd0c66084b6222fcd57f.json.gz"
+    },
+    {
+      "period_end": "2024-06-30",
+      "accession": "0000950170-24-087843",
+      "artifact_id": "original-validation:5ef16eb7ccbbb29a7f881fee9f2ab6d399b43161343661b6f5fd76166d2c88f1",
+      "content_hash": "45e79dbb441e8a9a5c67f219a50de566a703b9dc8ce9466e4d7a22803705fc1c",
+      "content_addressed_path": "/var/lib/fundamental/content/45/45e79dbb441e8a9a5c67f219a50de566a703b9dc8ce9466e4d7a22803705fc1c.json",
+      "retained_in_volume": "value-investment-agent-issue500-v22-msft_fundamental-service-data",
+      "repository_payload": "validation-45e79dbb441e8a9a5c67f219a50de566a703b9dc8ce9466e4d7a22803705fc1c.json.gz"
+    },
+    {
+      "period_end": "2025-06-30",
+      "accession": "0000950170-25-100235",
+      "artifact_id": "original-validation:0a81816bf241f147bc41c05141e79acf2e972088048008405b5cb99bece29e26",
+      "content_hash": "7269013f3ca558ceded41b17eea29a17a4eaa1d54ea77bac55a8afadfebf7761",
+      "content_addressed_path": "/var/lib/fundamental/content/72/7269013f3ca558ceded41b17eea29a17a4eaa1d54ea77bac55a8afadfebf7761.json",
+      "retained_in_volume": "value-investment-agent-issue500-v22-msft_fundamental-service-data",
+      "repository_payload": "validation-7269013f3ca558ceded41b17eea29a17a4eaa1d54ea77bac55a8afadfebf7761.json.gz"
+    },
+    {
+      "period_end": "2026-06-30",
+      "accession": "0001193125-26-323660",
+      "artifact_id": "original-validation:7ae85fe63a7f165179711a893c9f7ffc2bed1bd230d3be102e7eb201ab439da5",
+      "content_hash": "fa6af5de9b55c757f98ee8de2189af3ced58898dc98b76dac14be8651455c62e",
+      "content_addressed_path": "/var/lib/fundamental/content/fa/fa6af5de9b55c757f98ee8de2189af3ced58898dc98b76dac14be8651455c62e.json",
+      "retained_in_volume": "value-investment-agent-issue500-v22-msft_fundamental-service-data",
+      "repository_payload": "validation-fa6af5de9b55c757f98ee8de2189af3ced58898dc98b76dac14be8651455c62e.json.gz"
+    },
+    {
+      "period_end": "2022-06-30",
+      "accession": "0001564590-22-026876",
+      "artifact_id": "original-validation:1bdc60aef12454190db1958536a3c32f4a631293347ca695785232c06cc5f5ae",
+      "content_hash": "780d060e10481392e30af8f9af62a9cc1946644ad86d39364735cb76397a324e",
+      "content_addressed_path": "/var/lib/fundamental/content/78/780d060e10481392e30af8f9af62a9cc1946644ad86d39364735cb76397a324e.json",
+      "retained_in_volume": "value-investment-agent-issue500-v22-msft_fundamental-service-data",
+      "repository_payload": "validation-780d060e10481392e30af8f9af62a9cc1946644ad86d39364735cb76397a324e.json.gz"
+    }
+  ]
+}

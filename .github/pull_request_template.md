@@ -5,6 +5,7 @@
 - Acceptance status: `WIP`, `BLOCKED`, or `VERIFIED`
 - Verified implementation commit SHA: `<required only for VERIFIED; later commits may change acceptance metadata only>`
 - [ ] This PR remains draft while acceptance status is `WIP` or `BLOCKED`.
+- [ ] For Fundamental changes, the evidence packet follows [Fundamental PR evidence selection](https://github.com/sosodennis/value-investment-agent/blob/main/docs/issue-worktree-lifecycle.md#select-pr-evidence-for-fundamental-changes).
 
 ## Scope
 - [ ] This PR follows the backend guideline: `docs/backend-guideline.md`.

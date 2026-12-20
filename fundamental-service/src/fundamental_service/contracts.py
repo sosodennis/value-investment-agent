@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from enum import Enum
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import (
     BaseModel,
@@ -16,13 +16,13 @@ from pydantic import (
     model_validator,
 )
 
-from .historical_dqc import V1_PROFILE, V3_PROFILE, V3_2013_PROFILE
-from .numerical_policy import using_valuation_context
-from .serialization import is_digest, sha256_digest
 from .accounting_roles import AccountingRoleEvidenceV1, accounting_reported_decimals
 from .dqc_applicability import DqcFilingContextV1, DqcRuleApplicabilityV1
-from .inline_xbrl import InlineDocumentInputV1, InlineDocumentSetInputV1
 from .forecast_timeline_contracts import ForecastTimelineV1
+from .historical_dqc import V1_PROFILE, V3_2013_PROFILE, V3_PROFILE
+from .inline_xbrl import InlineDocumentInputV1, InlineDocumentSetInputV1
+from .numerical_policy import using_valuation_context
+from .serialization import is_digest, sha256_digest
 
 _MANIFEST_STRINGS = TypeAdapter(tuple[str, ...])
 
@@ -444,6 +444,60 @@ class XbrlContextV1(StrictModel):
         return self
 
 
+class SecSubmissionDocumentLocatorBaseV1(StrictModel):
+    """Shared accession-bound location for a retained SEC document body."""
+
+    accession_number: str = Field(pattern=r"^[0-9]{10}-[0-9]{2}-[0-9]{6}$")
+    sequence: int = Field(ge=1)
+    document_type: str = Field(min_length=1, max_length=64)
+    description: str = Field(min_length=1, max_length=1024)
+    source_submission_uri: str = Field(min_length=1)
+    source_submission_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    body_byte_start: int = Field(ge=0)
+    body_byte_end: int = Field(gt=0)
+    body_range_convention: Literal["start-inclusive-end-exclusive-v1"] = (
+        "start-inclusive-end-exclusive-v1"
+    )
+    body_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    transform_version: Literal["sec-legacy-visible-text-v1"] = (
+        "sec-legacy-visible-text-v1"
+    )
+
+    @model_validator(mode="after")
+    def byte_range_is_valid(self) -> SecSubmissionDocumentLocatorBaseV1:
+        if self.body_byte_end <= self.body_byte_start:
+            raise ValueError("SEC document body range must be non-empty")
+        return self
+
+
+class SecLegacyDocumentLocatorV1(SecSubmissionDocumentLocatorBaseV1):
+    """Accession-bound byte locator for legacy documents with no FILENAME."""
+
+    protocol: Literal["sec-legacy-document-locator.v1"] = (
+        "sec-legacy-document-locator.v1"
+    )
+    parser_version: Literal["sec-legacy-submission-document-v1"] = (
+        "sec-legacy-submission-document-v1"
+    )
+
+
+class SecSubmissionDocumentLocatorV1(SecSubmissionDocumentLocatorBaseV1):
+    """Accession-bound byte locator for a filename-identified SEC document."""
+
+    protocol: Literal["sec-submission-document-locator.v1"] = (
+        "sec-submission-document-locator.v1"
+    )
+    document_filename: str = Field(pattern=r"^[A-Za-z0-9_.-]{1,200}$")
+    parser_version: Literal["sec-filename-submission-document-v1"] = (
+        "sec-filename-submission-document-v1"
+    )
+
+
+SecSubmissionDocumentLocator = (
+    SecLegacyDocumentLocatorV1 | SecSubmissionDocumentLocatorV1
+)
+
+
 class SourceRecordV1(StrictModel):
     source_id: str = Field(min_length=1)
     uri: str = Field(min_length=1)
@@ -470,6 +524,9 @@ class SourceRecordV1(StrictModel):
     response_headers: tuple[tuple[str, str], ...] = ()
     declared_size: int | None = Field(default=None, ge=0)
     received_size: int | None = Field(default=None, ge=0)
+    legacy_document_locators: tuple[SecSubmissionDocumentLocator, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
     # Retained so manifests written before SourceRole.ACQUISITION remain readable.
     # New snapshots use the role as the authoritative source classification.
     point_in_time_relevant: bool = True
@@ -486,6 +543,49 @@ class SourceRecordV1(StrictModel):
                 value.tzinfo is None or value.utcoffset() is None
             ):
                 raise ValueError(f"{name} must include a timezone")
+        if self.legacy_document_locators:
+            locators = self.legacy_document_locators
+            if (
+                self.source_id != "sec-equity-award-coverage-v3"
+                or self.role is not SourceRole.FILING
+                or self.media_type != "text/plain"
+                or self.accession_number is None
+                or tuple(item.sequence for item in locators)
+                != tuple(range(1, len(locators) + 1))
+                or any(
+                    item.accession_number != self.accession_number
+                    or item.source_submission_uri != self.uri
+                    or item.source_submission_sha256 != self.content_hash
+                    or item.body_byte_end > (self.received_size or 0)
+                    for item in locators
+                )
+            ):
+                raise ValueError(
+                    "legacy SEC document locators must bind the complete retained award submission"
+                )
+            if (
+                len(
+                    {
+                        item.document_filename
+                        for item in locators
+                        if isinstance(item, SecSubmissionDocumentLocatorV1)
+                    }
+                )
+                != sum(
+                    isinstance(item, SecSubmissionDocumentLocatorV1)
+                    for item in locators
+                )
+                or any(
+                    isinstance(item, SecLegacyDocumentLocatorV1) for item in locators
+                )
+                and any(
+                    isinstance(item, SecSubmissionDocumentLocatorV1)
+                    for item in locators
+                )
+            ):
+                raise ValueError(
+                    "SEC document locators must have unique filenames and one identity protocol"
+                )
         return self
 
 
@@ -1191,8 +1291,16 @@ class SecSourceRequestV1(StrictModel):
     required_fields: tuple[str, ...] = Field(min_length=1, max_length=64)
     source_selection_policy: Literal["sec-pit-v1"]
     supplemental_filing_policy: (
-        Literal["sec-equity-award-proxy.v1", "sec-equity-award-proxy.v2"] | None
+        Literal[
+            "sec-equity-award-proxy.v1",
+            "sec-equity-award-proxy.v2",
+            "sec-equity-award-coverage.v3",
+        ]
+        | None
     ) = None
+    supplemental_filing_accessions: tuple[
+        Annotated[str, Field(pattern=r"^\d{10}-\d{2}-\d{6}$")], ...
+    ] = Field(default=(), max_length=16, exclude_if=lambda value: not value)
     coverage_profile: str = Field(min_length=1, max_length=128)
     legal_use_profile: Literal["sec-public-us-v1"]
     filing: SecFilingSelectorV1
@@ -1215,6 +1323,20 @@ class SecSourceRequestV1(StrictModel):
 
     @model_validator(mode="after")
     def source_is_canonical(self) -> "SecSourceRequestV1":
+        if self.supplemental_filing_accessions and (
+            self.supplemental_filing_policy != "sec-equity-award-proxy.v2"
+            or self.supplemental_filing_accessions
+            != tuple(sorted(set(self.supplemental_filing_accessions)))
+        ):
+            raise ValueError(
+                "explicit supplemental filings require canonical accessions and the history-aware source policy"
+            )
+        if self.supplemental_filing_policy == "sec-equity-award-coverage.v3" and (
+            self.supplemental_filing_accessions
+        ):
+            raise ValueError(
+                "automatic award coverage source selection cannot use caller accession lists"
+            )
         if self.identity_basis == "original-filing-dei-v1" and (
             self.filing.accession_number is None or self.filing.forms != ("10-K",)
         ):

@@ -1,16 +1,19 @@
 """Release-bound award and quote evidence consumed by the formal composer."""
 
+from __future__ import annotations
+
 from collections.abc import Iterable
 from hashlib import sha256
 from typing import Literal, Protocol
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from .artifact_evidence import read_retained_artifact
 from .replay import ArtifactRecordV1
 from .contracts import CanonicalFactV1, QualityStatus, SourceRole, SourceSnapshotV1
 from .conditional_capital_contracts import ConditionalCapitalPolicyV1
-from .data_releases import DataReleaseManifestV1
+from .data_releases import ArtifactRefV1, DataReleaseManifestV1, DataReleaseTrustRootsV1
+from .equity_coverage import read_empty_award_coverage, verify_empty_award_coverage
 from .equity_dilution import (
     AWARD_FACT_FIELDS,
     CommonShareQuoteV1,
@@ -38,14 +41,22 @@ from .source_evidence import RetainedSourceV1
 EQUITY_DILUTION_ARTIFACT_ROLE: Literal["equity-dilution-evidence-v1"] = (
     "equity-dilution-evidence-v1"
 )
+EQUITY_DILUTION_ARTIFACT_ROLE_V2: Literal["equity-dilution-evidence-v2"] = (
+    "equity-dilution-evidence-v2"
+)
+EQUITY_DILUTION_ARTIFACT_ROLES = frozenset(
+    {EQUITY_DILUTION_ARTIFACT_ROLE, EQUITY_DILUTION_ARTIFACT_ROLE_V2}
+)
 
 
-class EquityDilutionEvidenceV1(DilutionModel):
-    protocol: Literal["equity-dilution-evidence-v1"] = EQUITY_DILUTION_ARTIFACT_ROLE
+class _EquityDilutionEvidence(DilutionModel):
     snapshot_manifest_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     inventory: EquityAwardInventoryV1
-    quote: CommonShareQuoteV1
+    quote: CommonShareQuoteV1 | None
     policy: TreasuryStockPolicyV1
+    empty_award_coverage_ref: ArtifactRefV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @property
     def digest(self) -> str:
@@ -58,6 +69,30 @@ class EquityDilutionEvidenceV1(DilutionModel):
         )
 
 
+class EquityDilutionEvidenceV1(_EquityDilutionEvidence):
+    protocol: Literal["equity-dilution-evidence-v1"] = EQUITY_DILUTION_ARTIFACT_ROLE
+    quote: CommonShareQuoteV1
+
+
+class EquityDilutionEvidenceV2(_EquityDilutionEvidence):
+    protocol: Literal["equity-dilution-evidence-v2"] = EQUITY_DILUTION_ARTIFACT_ROLE_V2
+
+    @model_validator(mode="after")
+    def quote_is_not_applicable(self) -> EquityDilutionEvidenceV2:
+        if (
+            self.quote is not None
+            or self.inventory.instruments
+            or self.empty_award_coverage_ref is None
+        ):
+            raise ValueError(
+                "v2 dilution evidence requires an empty inventory with reviewed coverage and no quote"
+            )
+        return self
+
+
+EquityDilutionEvidence = EquityDilutionEvidenceV1 | EquityDilutionEvidenceV2
+
+
 class DilutionArtifactReader(Protocol):
     def get(self, artifact_id: str) -> ArtifactRecordV1: ...
 
@@ -65,7 +100,7 @@ class DilutionArtifactReader(Protocol):
 
 
 def verify_dilution_fact_bindings(
-    evidence: EquityDilutionEvidenceV1,
+    evidence: EquityDilutionEvidence,
     *,
     snapshot: SourceSnapshotV1,
     released_facts: Iterable[CanonicalFactV1],
@@ -77,8 +112,14 @@ def verify_dilution_fact_bindings(
         or evidence.inventory.issuer_id != identity.issuer_id
         or evidence.inventory.security_id != identity.security_id
         or evidence.inventory.currency != identity.currency
-        or evidence.quote.issuer_id != identity.issuer_id
-        or evidence.quote.security_id != identity.security_id
+        or (
+            evidence.quote is not None
+            and (
+                evidence.quote.issuer_id != identity.issuer_id
+                or evidence.quote.security_id != identity.security_id
+                or evidence.quote.currency != identity.currency
+            )
+        )
     ):
         raise DilutionError(
             "DILUTION_SNAPSHOT_MISMATCH",
@@ -113,6 +154,43 @@ def verify_dilution_fact_bindings(
         if source.role is SourceRole.FILING
         and source.available_at <= snapshot.valuation_timestamp
     }
+    for role in ("common_shares_outstanding", "other_share_classes"):
+        candidates = tuple(
+            fact
+            for fact in declared.values()
+            if fact.normalized_field == role
+            and fact.issuer_id == identity.issuer_id
+            and fact.security_id in {None, identity.security_id}
+            and fact.source.content_hash in sources
+            and fact.available_at <= snapshot.valuation_timestamp
+            and fact.quality is QualityStatus.VERIFIED
+            and fact.instant is not None
+            and fact.context.period_type.value == "instant"
+            and fact.context.entity_scope.lstrip("0") == identity.issuer_id.lstrip("0")
+            and fact.context.consolidation_scope == "consolidated"
+        )
+        if not candidates:
+            continue
+        latest_instant = max(
+            fact.instant for fact in candidates if fact.instant is not None
+        )
+        latest_candidates = tuple(
+            fact for fact in candidates if fact.instant == latest_instant
+        )
+        latest_available = max(fact.available_at for fact in latest_candidates)
+        latest = tuple(
+            fact for fact in latest_candidates if fact.available_at == latest_available
+        )
+        if latest_instant != evidence.inventory.period_end:
+            raise DilutionError(
+                "DILUTION_SHARE_PERIOD_MISMATCH",
+                f"{role} must use the same balance date as the reviewed award inventory",
+            )
+        if len({(fact.value, fact.period_end, fact.instant) for fact in latest}) != 1:
+            raise DilutionError(
+                "DILUTION_SHARE_PERIOD_CONFLICT",
+                f"{role} has conflicting latest observations at the award inventory date",
+            )
     traces = (
         evidence.inventory.coverage_evidence,
         *(
@@ -160,11 +238,13 @@ def load_release_dilution_evidence(
     released_facts: Iterable[CanonicalFactV1],
     quote_providers: tuple[QuoteSourceProviderPort, ...],
     source_use_policy: SourceUsePolicyV1 | None,
-) -> EquityDilutionEvidenceV1 | None:
+    trust_roots: DataReleaseTrustRootsV1 | None = None,
+) -> EquityDilutionEvidence | None:
     """Read immutable signed-release artifacts; never obtain external evidence."""
+    released_facts = tuple(released_facts)
     matches = []
     for reference in sorted(manifest.artifact_refs, key=lambda item: item.artifact_id):
-        if reference.role != EQUITY_DILUTION_ARTIFACT_ROLE:
+        if reference.role not in EQUITY_DILUTION_ARTIFACT_ROLES:
             continue
         raw = read_retained_artifact(artifacts, reference)
         if (
@@ -175,7 +255,11 @@ def load_release_dilution_evidence(
                 "DILUTION_ARTIFACT_MISMATCH",
                 "award artifact differs from the pinned release",
             )
-        evidence = EquityDilutionEvidenceV1.model_validate_json(raw)
+        evidence = (
+            EquityDilutionEvidenceV1.model_validate_json(raw)
+            if reference.role == EQUITY_DILUTION_ARTIFACT_ROLE
+            else EquityDilutionEvidenceV2.model_validate_json(raw)
+        )
         if canonical_bytes(evidence) != raw:
             raise DilutionError(
                 "DILUTION_ARTIFACT_NONCANONICAL",
@@ -194,14 +278,48 @@ def load_release_dilution_evidence(
     verify_dilution_fact_bindings(
         evidence, snapshot=snapshot, released_facts=released_facts
     )
-    verify_release_quote(
-        evidence.quote,
-        manifest=manifest,
-        snapshot=snapshot,
-        artifacts=artifacts,
-        quote_providers=quote_providers,
-        source_use_policy=source_use_policy,
-    )
+    if not evidence.inventory.instruments:
+        ref = evidence.empty_award_coverage_ref
+        if ref is None or ref not in manifest.artifact_refs:
+            raise DilutionError(
+                "DILUTION_COVERAGE_REVIEW_MISSING",
+                "empty award inventory requires a released independent source review",
+            )
+        review = read_empty_award_coverage(ref, artifacts=artifacts)
+        coverage_source_refs = (
+            review.statement.source_refs
+            if hasattr(review, "statement")
+            else tuple(item.source for item in review.source_scope)
+            + tuple(item.source for item in review.submission_scope_sources)
+        )
+        if any(item not in manifest.artifact_refs for item in coverage_source_refs):
+            raise DilutionError(
+                "DILUTION_COVERAGE_SOURCE_SCOPE_MISMATCH",
+                "coverage originals must be in the signed release",
+            )
+        verify_empty_award_coverage(
+            review,
+            inventory=evidence.inventory,
+            snapshot=snapshot,
+            artifacts=artifacts,
+            trust_roots=trust_roots,
+            released_facts=tuple(released_facts),
+        )
+    if evidence.quote is None:
+        if evidence.inventory.instruments:
+            raise DilutionError(
+                "DILUTION_QUOTE_ADMISSION_MISSING",
+                "nonempty award inventories require a released valuation quote",
+            )
+    else:
+        verify_release_quote(
+            evidence.quote,
+            manifest=manifest,
+            snapshot=snapshot,
+            artifacts=artifacts,
+            quote_providers=quote_providers,
+            source_use_policy=source_use_policy,
+        )
     return evidence
 
 
@@ -259,7 +377,9 @@ def load_release_conditional_quote(
 ) -> CommonShareQuoteV1:
     """Select an admitted quote without asserting a complete award inventory."""
 
-    if any(ref.role == EQUITY_DILUTION_ARTIFACT_ROLE for ref in manifest.artifact_refs):
+    if any(
+        ref.role in EQUITY_DILUTION_ARTIFACT_ROLES for ref in manifest.artifact_refs
+    ):
         raise DilutionError(
             "CONDITIONAL_CAPITAL_INVENTORY_CONFLICT",
             "conditional hypotheses cannot also assert a complete award inventory",

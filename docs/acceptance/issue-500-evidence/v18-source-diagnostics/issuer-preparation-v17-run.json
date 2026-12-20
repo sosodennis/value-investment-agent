@@ -1,0 +1,50 @@
+{
+  "command": [
+    "docker",
+    "exec",
+    "value-investment-agent-denniswong-500-v10-fundamental-fundamental-service-1",
+    "python",
+    "-m",
+    "fundamental_service.issuer_preparation_runner",
+    "--cik",
+    "0000019871",
+    "--valuation-timestamp",
+    "2026-12-17T01:00:00Z",
+    "--current",
+    "--source-revision",
+    "0c39b64fb0964ee1075a3aa8b15ce1d96b828813",
+    "--source-plan-configuration",
+    "/tmp/issue500-automatic-source-plan-v2.json",
+    "--configuration-digest",
+    "277f7def767133c3da19820163bed3e90e356694b183355990b562728a36d401",
+    "--original-count",
+    "3",
+    "--timeout-seconds",
+    "900",
+    "--ticker",
+    "CVR",
+    "--validation-profile-id",
+    "sec-efm-us-dqc-v31.0.3",
+    "--actor",
+    "issue500-v10-source-probe",
+    "--organization",
+    "issue500-cvr",
+    "--machine-private-key",
+    "/tmp/issue500-automatic-mapping-machine-key.pem",
+    "--prepare-only"
+  ],
+  "exit_code": 2,
+  "finished_at": "2026-12-17T00:53:14.985401Z",
+  "protocol": "issue500-v10-formal-source-reprobe-run-v1",
+  "started_at": "2026-12-17T00:53:08.481504Z",
+  "stderr": {
+    "bytes": 129,
+    "path": "docs/acceptance/issue-500-evidence/v18-source-diagnostics/issuer-preparation-v17.stderr",
+    "sha256": "14660c49d9201e2e757d0c78bbdb49e58edd1125ffec2f01e9647807020e90ec"
+  },
+  "stdout": {
+    "bytes": 0,
+    "path": "docs/acceptance/issue-500-evidence/v18-source-diagnostics/issuer-preparation-v17.json",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

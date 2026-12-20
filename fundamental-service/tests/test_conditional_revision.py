@@ -127,6 +127,8 @@ def test_revision_retains_complete_preparation_and_reproduces_authenticated_arti
 ):
     fixture, client, automatic, revised = _revised(tmp_path)
     original_bytes = canonical_bytes(automatic)
+    assert automatic.capital_bridge_evidence.calculation_readiness == "refused"
+    assert revised.capital_bridge_evidence.calculation_readiness == "refused"
     for field in (
         "conditional_capital",
         "conditional_operating",

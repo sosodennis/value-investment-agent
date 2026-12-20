@@ -7,13 +7,20 @@ import pytest
 
 from fundamental_service import registered_liability_residuals as policy
 from fundamental_service.arelle_parser import fact_semantic_digest
+from fundamental_service.capital_bridge_policy import (
+    capital_role_overlap_pairs,
+    require_disjoint_capital_roles,
+)
 from fundamental_service.automatic_mapping import (
     AutomaticMappingApprovalV1,
     AutomaticMappingDecisionV1,
     automatic_mapping_proposal,
     verify_automatic_mapping_replay,
 )
-from fundamental_service.sec_rebuild import parsed_facts_to_candidates
+from fundamental_service.sec_rebuild import (
+    parsed_facts_to_candidates,
+    select_canonical_fact,
+)
 from fundamental_service.serialization import sha256_digest
 from test_automatic_mapping import approve, case, evaluate
 from test_issuer_operating_release import inventory
@@ -130,6 +137,41 @@ def test_zero_partition_retains_all_components_and_signed_replay(
         )
     )
     assert inventory(store.root) == before
+
+
+def test_zero_principal_roles_can_share_their_partition_proof(
+    tmp_path, monkeypatch, principal_role
+):
+    request, store, _, _ = liability_case(tmp_path, monkeypatch, role=principal_role)
+    partition = next(p for p in policy.PARTITIONS if principal_role in p.roles)
+    role_facts = {}
+    for role in sorted(partition.roles):
+        proposal = automatic_mapping_proposal(
+            role,
+            original=request.original,
+            mapping_version=request.proposal.mapping_version,
+        )
+        decision = evaluate(request.model_copy(update={"proposal": proposal}), store)
+        assert decision.status == "approved"
+        candidates = parsed_facts_to_candidates(
+            request.original.report,
+            source=request.original.source,
+            issuer_id=request.original.source.cik,
+            normalized_field=role,
+            mapping=decision.mapping,
+        )
+        selected = select_canonical_fact(
+            candidates, max(candidate.available_at for candidate in candidates)
+        ).fact
+        assert selected is not None and selected.value == Decimal(0)
+        assert selected.accounting_evidence.period_rule.disposition == "derived"
+        assert len(selected.accounting_evidence.source_facts) == len(
+            partition.components
+        )
+        role_facts[role] = (selected,)
+
+    assert capital_role_overlap_pairs(role_facts) == {}
+    require_disjoint_capital_roles(role_facts)
 
 
 @pytest.mark.parametrize(

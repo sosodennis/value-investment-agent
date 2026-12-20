@@ -1,0 +1,7 @@
+BEGIN
+msft_ingestion_acquisitions|0
+msft_source_acquisition_audits|8
+source_preparation_artifacts|0
+original_preparation_artifacts|2
+original_validation_artifacts|10
+COMMIT

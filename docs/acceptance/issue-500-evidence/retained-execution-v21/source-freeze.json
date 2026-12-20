@@ -1,0 +1,16 @@
+{
+  "candidate_revision": "7cbc905103d09a07141d4f051f68d22f657c3fb4",
+  "changed_executing_sources": {
+    "equity_coverage.py": {
+      "current_sha256": "3a00a9284f85a29ddf634be920fc063c6eaca28499f64655bb991297ff88fbd5",
+      "previous_sha256": "3578840eb7f81c4efe7b39176b965887983fa5d0458752ed9c145edd37eabde3"
+    }
+  },
+  "executing_closure_digest": "a94c37a2736c09f785f2b09ba71deb18d99f979c5a889771d087e272c5cacac2",
+  "issue": 500,
+  "predecessor_qualification_id": "issue500-original31b-execution-v20",
+  "predecessor_resource": "retained-annual-mapping-31b-execution-500-v20.json",
+  "predecessor_resource_sha256": "76c1a78bc50a6f41df5dc7ad6b064319626748cd354b2c789eeec7543d6d2c64",
+  "protocol": "issue500-retained-annual-source-freeze-v21",
+  "scope": "Requalify V20 retained annual execution closure after the source-owned automatic award coverage refusal repair. No new filing, publication, mapping approval, or valuation authority."
+}

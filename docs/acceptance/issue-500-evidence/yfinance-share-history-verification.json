@@ -1,0 +1,17 @@
+{
+  "decision": "The raw observations reproduce the candidate conflict and do not establish diluted-share eligibility.",
+  "observations": {
+    "BRID_2024-11-01_sec_common_shares": 9076832,
+    "BRID_2024-11-01_yahoo_shares_out": 9076830,
+    "BRID_yahoo_minus_sec": "-2",
+    "TSLA_2024-02-01": [
+      3257910016,
+      3184790016
+    ],
+    "TSLA_2024-03-01": [
+      3184790016
+    ]
+  },
+  "raw_sources_verified": 2,
+  "schema": "issue500-yfinance-share-history-verification-v1"
+}

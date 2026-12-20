@@ -1,0 +1,518 @@
+{
+  "protocol": "issue500-msft-award-metadata-analysis-v1",
+  "cutoff": "2026-12-17T00:00:00+00:00",
+  "outcomes": [
+    {
+      "scope": "registered-plans",
+      "status": "refused",
+      "code": "FILING_METADATA_INVALID",
+      "message": "SEC award filing metadata is incomplete or invalid",
+      "bad_rows": [
+        {
+          "source_index": 2,
+          "row_index": 1449,
+          "form": "S-8",
+          "accession": "0001032210-99-001676",
+          "filing_date": "1999-11-30",
+          "acceptance_datetime": "1999-11-30T05:00:00.000Z",
+          "primary_document": "",
+          "invalid_field": "primaryDocument"
+        },
+        {
+          "source_index": 2,
+          "row_index": 1465,
+          "form": "S-8",
+          "accession": "0001032210-99-000435",
+          "filing_date": "1999-03-30",
+          "acceptance_datetime": "1999-03-30T05:00:00.000Z",
+          "primary_document": "",
+          "invalid_field": "primaryDocument"
+        },
+        {
+          "source_index": 2,
+          "row_index": 1486,
+          "form": "S-8",
+          "accession": "0001032210-98-000956",
+          "filing_date": "1998-08-18",
+          "acceptance_datetime": "1998-08-18T04:00:00.000Z",
+          "primary_document": "",
+          "invalid_field": "primaryDocument"
+        },
+        {
+          "source_index": 2,
+          "row_index": 1525,
+          "form": "S-8",
+          "accession": "0000891020-96-001496",
+          "filing_date": "1996-11-22",
+          "acceptance_datetime": "1996-11-22T05:00:00.000Z",
+          "primary_document": "",
+          "invalid_field": "primaryDocument"
+        },
+        {
+          "source_index": 2,
+          "row_index": 1526,
+          "form": "S-8",
+          "accession": "0000891020-96-001495",
+          "filing_date": "1996-11-22",
+          "acceptance_datetime": "1996-11-22T05:00:00.000Z",
+          "primary_document": "",
+          "invalid_field": "primaryDocument"
+        }
+      ]
+    },
+    {
+      "scope": "award-followups",
+      "status": "selected",
+      "filings": [
+        {
+          "accession_number": "0001193125-22-202034",
+          "form": "8-K",
+          "filing_date": "2022-07-26",
+          "accepted_at": "2022-07-26 20:02:59+00:00",
+          "primary_document": "d372382d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-22-268356",
+          "form": "8-K",
+          "filing_date": "2022-10-25",
+          "accepted_at": "2022-10-25 20:02:59+00:00",
+          "primary_document": "d361432d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001564590-22-035087",
+          "form": "10-Q",
+          "filing_date": "2022-10-25",
+          "accepted_at": "2022-10-25 20:08:55+00:00",
+          "primary_document": "msft-10q_20220930.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-22-306591",
+          "form": "8-K",
+          "filing_date": "2022-12-16",
+          "accepted_at": "2022-12-16 14:01:06+00:00",
+          "primary_document": "d434535d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-23-009934",
+          "form": "8-K",
+          "filing_date": "2023-01-18",
+          "accepted_at": "2023-01-18 14:15:37+00:00",
+          "primary_document": "d447690d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-23-014230",
+          "form": "8-K",
+          "filing_date": "2023-01-24",
+          "accepted_at": "2023-01-24 21:28:00+00:00",
+          "primary_document": "d406070d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001564590-23-000733",
+          "form": "10-Q",
+          "filing_date": "2023-01-24",
+          "accepted_at": "2023-01-24 21:34:20+00:00",
+          "primary_document": "msft-10q_20221231.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-23-115280",
+          "form": "8-K",
+          "filing_date": "2023-04-25",
+          "accepted_at": "2023-04-25 20:03:03+00:00",
+          "primary_document": "d321368d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0000950170-23-014423",
+          "form": "10-Q",
+          "filing_date": "2023-04-25",
+          "accepted_at": "2023-04-25 20:07:43+00:00",
+          "primary_document": "msft-20230331.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-23-181341",
+          "form": "8-K",
+          "filing_date": "2023-07-03",
+          "accepted_at": "2023-07-03 20:05:34+00:00",
+          "primary_document": "d288670d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0000950170-23-034400",
+          "form": "8-K",
+          "filing_date": "2023-07-25",
+          "accepted_at": "2023-07-25 20:02:47+00:00",
+          "primary_document": "msft-20230725.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-23-254151",
+          "form": "8-K",
+          "filing_date": "2023-10-11",
+          "accepted_at": "2023-10-11 20:17:04+00:00",
+          "primary_document": "d530324d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-23-255762",
+          "form": "8-K",
+          "filing_date": "2023-10-13",
+          "accepted_at": "2023-10-13 12:37:32+00:00",
+          "primary_document": "d537928d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001104659-23-109428",
+          "form": "8-K",
+          "filing_date": "2023-10-16",
+          "accepted_at": "2023-10-16 21:30:10+00:00",
+          "primary_document": "tm2328507d1_8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0000950170-23-054848",
+          "form": "8-K",
+          "filing_date": "2023-10-24",
+          "accepted_at": "2023-10-24 20:03:29+00:00",
+          "primary_document": "msft-20231024.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0000950170-23-054855",
+          "form": "10-Q",
+          "filing_date": "2023-10-24",
+          "accepted_at": "2023-10-24 20:07:40+00:00",
+          "primary_document": "msft-20230930.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-23-265616",
+          "form": "8-K",
+          "filing_date": "2023-10-30",
+          "accepted_at": "2023-10-30 10:04:32+00:00",
+          "primary_document": "d572684d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-23-271376",
+          "form": "8-K",
+          "filing_date": "2023-11-06",
+          "accepted_at": "2023-11-06 21:14:08+00:00",
+          "primary_document": "d566386d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-23-291720",
+          "form": "8-K",
+          "filing_date": "2023-12-08",
+          "accepted_at": "2023-12-08 21:31:05+00:00",
+          "primary_document": "d636199d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-24-011295",
+          "form": "8-K",
+          "filing_date": "2024-01-19",
+          "accepted_at": "2024-01-19 21:39:35+00:00",
+          "primary_document": "d708866d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0000950170-24-008809",
+          "form": "8-K",
+          "filing_date": "2024-01-30",
+          "accepted_at": "2024-01-30 21:03:17+00:00",
+          "primary_document": "msft-20240130.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0000950170-24-008814",
+          "form": "10-Q",
+          "filing_date": "2024-01-30",
+          "accepted_at": "2024-01-30 21:05:46+00:00",
+          "primary_document": "msft-20231231.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-24-062997",
+          "form": "8-K/A",
+          "filing_date": "2024-03-08",
+          "accepted_at": "2024-03-08 13:58:04+00:00",
+          "primary_document": "d808756d8ka.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0000950170-24-048268",
+          "form": "8-K",
+          "filing_date": "2024-04-25",
+          "accepted_at": "2024-04-25 20:03:19+00:00",
+          "primary_document": "msft-20240425.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0000950170-24-048288",
+          "form": "10-Q",
+          "filing_date": "2024-04-25",
+          "accepted_at": "2024-04-25 20:06:24+00:00",
+          "primary_document": "msft-20240331.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0000950170-24-087835",
+          "form": "8-K",
+          "filing_date": "2024-07-30",
+          "accepted_at": "2024-07-30 20:03:22+00:00",
+          "primary_document": "msft-20240730.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-24-204403",
+          "form": "8-K",
+          "filing_date": "2024-08-21",
+          "accepted_at": "2024-08-21 20:08:55+00:00",
+          "primary_document": "d846847d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0000950170-24-118955",
+          "form": "8-K",
+          "filing_date": "2024-10-30",
+          "accepted_at": "2024-10-30 20:04:07+00:00",
+          "primary_document": "msft-20241030.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0000950170-24-118967",
+          "form": "10-Q",
+          "filing_date": "2024-10-30",
+          "accepted_at": "2024-10-30 20:07:17+00:00",
+          "primary_document": "msft-20240930.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0000950170-24-132722",
+          "form": "8-K",
+          "filing_date": "2024-12-03",
+          "accepted_at": "2024-12-03 21:00:37+00:00",
+          "primary_document": "msft-20241203.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-24-275524",
+          "form": "8-K",
+          "filing_date": "2024-12-11",
+          "accepted_at": "2024-12-11 21:01:27+00:00",
+          "primary_document": "d865252d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-25-010492",
+          "form": "8-K",
+          "filing_date": "2025-01-22",
+          "accepted_at": "2025-01-22 22:15:39+00:00",
+          "primary_document": "d929748d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0000950170-25-010484",
+          "form": "8-K",
+          "filing_date": "2025-01-29",
+          "accepted_at": "2025-01-29 21:08:56+00:00",
+          "primary_document": "msft-20250129.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0000950170-25-010491",
+          "form": "10-Q",
+          "filing_date": "2025-01-29",
+          "accepted_at": "2025-01-29 21:11:54+00:00",
+          "primary_document": "msft-20241231.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0000950170-25-061032",
+          "form": "8-K",
+          "filing_date": "2025-04-30",
+          "accepted_at": "2025-04-30 20:06:03+00:00",
+          "primary_document": "msft-20250430.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0000950170-25-061046",
+          "form": "10-Q",
+          "filing_date": "2025-04-30",
+          "accepted_at": "2025-04-30 20:08:52+00:00",
+          "primary_document": "msft-20250331.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-25-154103",
+          "form": "8-K",
+          "filing_date": "2025-07-01",
+          "accepted_at": "2025-07-01 21:00:47+00:00",
+          "primary_document": "d84624d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0000950170-25-100226",
+          "form": "8-K",
+          "filing_date": "2025-07-30",
+          "accepted_at": "2025-07-30 20:08:53+00:00",
+          "primary_document": "msft-20250730.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-25-225125",
+          "form": "8-K",
+          "filing_date": "2025-09-30",
+          "accepted_at": "2025-09-30 20:37:10+00:00",
+          "primary_document": "d863209d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-25-256310",
+          "form": "8-K",
+          "filing_date": "2025-10-29",
+          "accepted_at": "2025-10-29 20:07:42+00:00",
+          "primary_document": "msft-20251028.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-25-256321",
+          "form": "10-Q",
+          "filing_date": "2025-10-29",
+          "accepted_at": "2025-10-29 20:10:48+00:00",
+          "primary_document": "msft-20250930.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-25-311196",
+          "form": "8-K",
+          "filing_date": "2025-12-08",
+          "accepted_at": "2025-12-08 21:00:35+00:00",
+          "primary_document": "d34077d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-26-027198",
+          "form": "8-K",
+          "filing_date": "2026-01-28",
+          "accepted_at": "2026-01-28 21:04:38+00:00",
+          "primary_document": "msft-20260128.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-26-027207",
+          "form": "10-Q",
+          "filing_date": "2026-01-28",
+          "accepted_at": "2026-01-28 21:07:34+00:00",
+          "primary_document": "msft-20251231.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-26-191457",
+          "form": "8-K",
+          "filing_date": "2026-04-29",
+          "accepted_at": "2026-04-29 20:03:31+00:00",
+          "primary_document": "msft-20260429.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-26-191507",
+          "form": "10-Q",
+          "filing_date": "2026-04-29",
+          "accepted_at": "2026-04-29 20:06:24+00:00",
+          "primary_document": "msft-20260331.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-26-224155",
+          "form": "8-K",
+          "filing_date": "2026-05-14",
+          "accepted_at": "2026-05-14 20:28:48+00:00",
+          "primary_document": "d125909d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-26-258667",
+          "form": "8-K",
+          "filing_date": "2026-06-05",
+          "accepted_at": "2026-06-05 14:36:56+00:00",
+          "primary_document": "d26760d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-26-323632",
+          "form": "8-K",
+          "filing_date": "2026-07-29",
+          "accepted_at": "2026-07-29 20:04:53+00:00",
+          "primary_document": "msft-20260729.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-26-380280",
+          "form": "8-K",
+          "filing_date": "2026-09-02",
+          "accepted_at": "2026-09-02 20:30:24+00:00",
+          "primary_document": "d291965d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-26-436122",
+          "form": "8-K",
+          "filing_date": "2026-10-28",
+          "accepted_at": "2026-10-28 20:04:44+00:00",
+          "primary_document": "msft-20261028.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-26-436133",
+          "form": "10-Q",
+          "filing_date": "2026-10-28",
+          "accepted_at": "2026-10-28 20:07:39+00:00",
+          "primary_document": "msft-20260930.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-26-436149",
+          "form": "8-K",
+          "filing_date": "2026-10-28",
+          "accepted_at": "2026-10-28 20:11:03+00:00",
+          "primary_document": "msft-20261028.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-26-447173",
+          "form": "8-K",
+          "filing_date": "2026-11-04",
+          "accepted_at": "2026-11-04 21:01:27+00:00",
+          "primary_document": "d178557d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-26-448357",
+          "form": "8-K",
+          "filing_date": "2026-11-05",
+          "accepted_at": "2026-11-05 11:01:52+00:00",
+          "primary_document": "d177209d8k.htm",
+          "is_inline_xbrl": null
+        },
+        {
+          "accession_number": "0001193125-26-492053",
+          "form": "8-K",
+          "filing_date": "2026-12-09",
+          "accepted_at": "2026-12-09 21:11:18+00:00",
+          "primary_document": "d189247d8k.htm",
+          "is_inline_xbrl": null
+        }
+      ]
+    }
+  ]
+}

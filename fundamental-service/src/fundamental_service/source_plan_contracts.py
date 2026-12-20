@@ -17,7 +17,9 @@ from .contracts import (
     SnapshotResolutionRequestV1,
     StrictModel,
 )
-from .data_releases import DataReleaseError
+from .data_releases import ArtifactRefV1, DataReleaseError
+from .equity_dilution import TreasuryStockPolicyV1
+from .equity_coverage import EMPTY_AWARD_COVERAGE_ROLE
 from .issuer_market_preparation import IssuerMarketPreparationRequestV1
 from .public_acquisition import PublicSourceAcquisitionRequestV1, PublicSourceCutoffV1
 from .public_admission import PublicSourceAdmissionRequestV1
@@ -65,6 +67,12 @@ class _SourcePreparationPlan(StrictModel, Generic[SourceRequestT]):
     conditional_reinvestment_recipe: ConditionalReinvestmentRecipeV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    empty_award_coverage_ref: ArtifactRefV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    equity_dilution_policy: TreasuryStockPolicyV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @property
     def working_capital_spec(
@@ -91,6 +99,28 @@ class _SourcePreparationPlan(StrictModel, Generic[SourceRequestT]):
 
     @model_validator(mode="after")
     def requirements_match(self) -> _SourcePreparationPlan[SourceRequestT]:
+        coverage = self.empty_award_coverage_ref
+        automatic_source_coverage = (
+            isinstance(self, AutomaticSourcePreparationPlanV1)
+            and coverage is None
+            and self.equity_dilution_policy is not None
+            and getattr(self.ingestions[0], "supplemental_filing_policy", None)
+            == "sec-equity-award-coverage.v3"
+        )
+        if (
+            not automatic_source_coverage
+            and (coverage is None) != (self.equity_dilution_policy is None)
+        ) or (
+            coverage is not None
+            and (
+                coverage.role != EMPTY_AWARD_COVERAGE_ROLE
+                or coverage.media_type != "application/json"
+                or self.conditional_capital_recipe is not None
+            )
+        ):
+            raise ValueError(
+                "exact empty coverage requires its review, dilution policy and unconditioned capital scope"
+            )
         profile = self.requirements_profile
         recipe = self.valuation_working_capital_recipe
         for conditional in (
@@ -207,6 +237,23 @@ class _SourcePreparationPlan(StrictModel, Generic[SourceRequestT]):
             raise ValueError(
                 "composite source inputs must pin the plan issuer and filings"
             )
+        retained_original_history = (
+            len(self.ingestions) > 1
+            and all(
+                isinstance(request, AutomaticSecIngestionRequestV1)
+                and request.original_preparation is not None
+                and request.original_preparation.role == "sec-original-preparation-v1"
+                for request in self.ingestions
+            )
+            and len(
+                {
+                    request.original_preparation
+                    for request in self.ingestions
+                    if isinstance(request, AutomaticSecIngestionRequestV1)
+                }
+            )
+            == 1
+        )
         for request in self.ingestions:
             if any(
                 getattr(request, field) != getattr(first, field)
@@ -224,11 +271,11 @@ class _SourcePreparationPlan(StrictModel, Generic[SourceRequestT]):
                     "policy_version",
                     "taxonomy_manifest_id",
                     "taxonomy_version",
-                    "validation_profile_id",
+                    *(() if retained_original_history else ("validation_profile_id",)),
                 )
             ):
                 raise ValueError(
-                    "source plan components must share issuer, date and runtime profile"
+                    "source plan components must share issuer, date and parser runtime"
                 )
         if len(self.ingestions) > 1:
             accessions = tuple(

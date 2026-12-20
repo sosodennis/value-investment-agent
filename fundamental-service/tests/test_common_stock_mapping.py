@@ -427,3 +427,22 @@ def test_accounting_owner_rejects_forged_classification_scope(tmp_path, change):
     )
     with pytest.raises(AccountingRoleError):
         evaluate_period_rule(selection.rules, changed_rule, (fact,))
+
+
+def test_issuer_common_shares_accepts_exact_infinite_precision(tmp_path):
+    request, _, _ = shares_case(
+        tmp_path,
+        change={
+            "context_id": "issuer-common-shares",
+            "dimensions": (),
+            "consolidation_scope": "consolidated",
+            "security_scope": "issuer",
+            "decimals": "INF",
+        },
+    )
+
+    selection = select_common_stock(request.original)
+
+    assert selection.rules is not None
+    assert len(selection.selected) == 1
+    assert selection.selected[0].decimals == "INF"

@@ -1,11 +1,11 @@
 import hashlib
 import json
-from io import BytesIO
 from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 from email.message import Message
 from http.client import IncompleteRead
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 from threading import Thread
 from urllib.error import HTTPError
 from urllib.request import Request
@@ -26,12 +26,17 @@ from fundamental_service.snapshots import FilesystemContentStore
 
 class FakeResponse:
     def __init__(
-        self, payload: bytes, *, status: int = 200, location: str | None = None
+        self,
+        payload: bytes,
+        *,
+        status: int = 200,
+        location: str | None = None,
+        media_type: str = "application/json",
     ):
         self._payload = payload
         self.status = status
         self.headers = Message()
-        self.headers["Content-Type"] = "application/json"
+        self.headers["Content-Type"] = media_type
         if location is not None:
             self.headers["Location"] = location
 
@@ -43,6 +48,197 @@ class FakeResponse:
 
     def __exit__(self, *_args):
         return False
+
+
+def test_registered_plan_primary_404_is_captured_and_replayed_with_exact_identity(
+    tmp_path,
+):
+    uri = "https://www.sec.gov/Archives/edgar/data/789019/000103221000002405/0001.txt"
+    payload = b"<html>primary not found</html>"
+    calls = []
+
+    def opener(request, timeout):
+        calls.append(request.full_url)
+        headers = Message()
+        headers["Content-Type"] = "text/html"
+        headers["Content-Length"] = str(len(payload))
+        raise HTTPError(request.full_url, 404, "Not Found", headers, BytesIO(payload))
+
+    provider = SecEdgarSourceAdapter(
+        SecRequestPolicy(
+            user_agent="value-agent test@example.com", min_interval_seconds=0
+        ),
+        opener=opener,
+    )
+    scope = SecCaptureScopeV1(
+        cik="0000789019",
+        accession_number="0001032210-00-002405",
+        valuation_timestamp=datetime(2026, 12, 17, tzinfo=timezone.utc),
+        source_profile="sec-equity-award-coverage.v3",
+    )
+    artifacts = ArtifactStore(tmp_path / "receipts")
+    content = FilesystemContentStore(tmp_path / "content")
+    adapter = RetainedSecSourceAdapter(
+        provider,
+        scope=scope,
+        receipts=artifacts,
+        content=content,
+        capture_lock=lambda _key: nullcontext(),
+    )
+
+    source = adapter.capture_filing(
+        cik=scope.cik,
+        accession_number=scope.accession_number,
+        primary_document="0001.txt",
+        filed_at=datetime(2000, 12, 28, tzinfo=timezone.utc),
+        accepted_at=datetime(2000, 12, 28, tzinfo=timezone.utc),
+        filing_date=datetime(2000, 12, 28, tzinfo=timezone.utc).date(),
+        form="S-8 POS",
+        allow_not_found=True,
+    )
+    assert source.http_status == 404
+    assert source.uri == uri
+    assert source.content == payload
+    source_hash = hashlib.sha256(source.content).hexdigest()
+
+    replay = RetainedSecSourceAdapter(
+        SecEdgarSourceAdapter(
+            SecRequestPolicy(
+                user_agent="value-agent test@example.com", min_interval_seconds=0
+            ),
+            opener=lambda *_args, **_kwargs: pytest.fail(
+                "retained 404 response must be replayed without provider I/O"
+            ),
+        ),
+        scope=scope,
+        receipts=artifacts,
+        content=content,
+        capture_lock=lambda _key: nullcontext(),
+    ).capture_filing(
+        cik=scope.cik,
+        accession_number=scope.accession_number,
+        primary_document="0001.txt",
+        filed_at=datetime(2000, 12, 28, tzinfo=timezone.utc),
+        accepted_at=datetime(2000, 12, 28, tzinfo=timezone.utc),
+        filing_date=datetime(2000, 12, 28, tzinfo=timezone.utc).date(),
+        form="S-8 POS",
+        allow_not_found=True,
+    )
+
+    assert replay.http_status == source.http_status
+    assert replay.uri == source.uri
+    assert hashlib.sha256(replay.content).hexdigest() == source_hash
+    assert calls == [uri]
+
+    with pytest.raises(SecSourceError) as error:
+        provider.capture_filing(
+            cik=scope.cik,
+            accession_number=scope.accession_number,
+            primary_document="0001.txt",
+            filed_at=datetime(2000, 12, 28, tzinfo=timezone.utc),
+            form="S-8 POS",
+        )
+    assert error.value.code == "SOURCE_UNAVAILABLE"
+    assert calls == [uri, uri]
+
+
+@pytest.mark.parametrize("status", [403, 429, 500])
+def test_registered_plan_fallback_refuses_other_http_errors(status):
+    calls = []
+
+    def opener(request, timeout):
+        calls.append(request.full_url)
+        headers = Message()
+        headers["Content-Type"] = "text/html"
+        raise HTTPError(
+            request.full_url,
+            status,
+            "Not Found",
+            headers,
+            BytesIO(b"not an eligible 404"),
+        )
+
+    provider = SecEdgarSourceAdapter(
+        SecRequestPolicy(
+            user_agent="value-agent test@example.com",
+            min_interval_seconds=0,
+            max_attempts=2,
+        ),
+        opener=opener,
+        sleep=lambda _seconds: None,
+    )
+
+    with pytest.raises(SecSourceError) as error:
+        provider.capture_filing(
+            cik="0000789019",
+            accession_number="0001032210-00-002405",
+            primary_document="0001.txt",
+            filed_at=datetime(2000, 12, 28, tzinfo=timezone.utc),
+            form="S-8 POS",
+            allow_not_found=True,
+        )
+
+    assert error.value.code == (
+        "SOURCE_RATE_LIMITED" if status == 429 else "SOURCE_UNAVAILABLE"
+    )
+    assert len(calls) == (2 if status in {429, 500} else 1)
+
+
+def test_sec_rate_limit_deadline_error_retains_source_and_retry_metadata(monkeypatch):
+    uri = "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json"
+    now = datetime(2026, 12, 18, 9, 0, tzinfo=timezone.utc)
+    response_body = BytesIO(b"rate limited")
+
+    class FixedClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now
+
+    monkeypatch.setattr(sec_source, "datetime", FixedClock)
+
+    def opener(request, timeout):
+        headers = Message()
+        headers["Retry-After"] = "3600"
+        headers["Content-Type"] = "text/html"
+        raise HTTPError(
+            request.full_url, 429, "Too Many Requests", headers, response_body
+        )
+
+    provider = SecEdgarSourceAdapter(
+        SecRequestPolicy(
+            user_agent="value-agent test@example.com", min_interval_seconds=0
+        ),
+        opener=opener,
+        clock=lambda: now,
+    )
+
+    with pytest.raises(SecSourceError) as caught:
+        provider.capture_company_facts(
+            "0000320193", deadline_at=now + timedelta(seconds=60)
+        )
+
+    error = caught.value
+    assert error.code == "REQUEST_DEADLINE_EXCEEDED"
+    assert error.source_uri == uri
+    assert error.http_status == 429
+    assert error.attempt_number == 1
+    assert error.retry_after_header == "3600"
+    assert error.retry_after_seconds == 3600
+    assert error.retry_delay_seconds == 3600
+    assert error.scheduled_retry_at == now + timedelta(seconds=3600)
+    assert error.observed_at == now
+    assert error.audit_diagnostics == {
+        "protocol": "sec-source-failure-diagnostic-v1",
+        "source_uri": uri,
+        "http_status": 429,
+        "attempt_number": 1,
+        "retry_after_header": "3600",
+        "retry_after_seconds": 3600,
+        "retry_delay_seconds": 3600,
+        "scheduled_retry_at": (now + timedelta(seconds=3600)).isoformat(),
+        "observed_at": now.isoformat(),
+    }
+    assert response_body.tell() == 0
 
 
 @pytest.mark.parametrize(("slot_seconds", "expected_timeout"), [(2, None), (0.5, 0.5)])
@@ -410,6 +606,38 @@ def test_filing_resource_capture_preserves_dts_role_and_metadata():
     assert source.uri.endswith("/aapl-20240928.xsd")
     assert source.filed_at == filed_at
     assert source.taxonomy_manifest_id == "manifest-v1"
+
+
+def test_filing_index_html_capture_is_accession_bound_reference_evidence():
+    calls = []
+    accepted = datetime(2000, 12, 28, 5, tzinfo=timezone.utc)
+
+    def opener(request, timeout):
+        calls.append(request.full_url)
+        return FakeResponse(b"<html>index</html>", media_type="text/html")
+
+    adapter = SecEdgarSourceAdapter(
+        SecRequestPolicy(
+            user_agent="value-agent test@example.com", min_interval_seconds=0
+        ),
+        opener=opener,
+    )
+
+    source = adapter.capture_filing_index_html(
+        cik="0000789019",
+        accession_number="0001032210-00-002405",
+        filed_at=accepted,
+    )
+
+    assert calls == [
+        "https://www.sec.gov/Archives/edgar/data/789019/"
+        "000103221000002405/0001032210-00-002405-index.html"
+    ]
+    assert source.source_id == "sec-filing-index-html"
+    assert source.role is SourceRole.REFERENCE
+    assert source.media_type == "text/html"
+    assert source.accession_number == "0001032210-00-002405"
+    assert source.available_at == source.publication_at == accepted
 
 
 def test_filing_submission_capture_is_accession_bound_and_preserves_original_bytes():

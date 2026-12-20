@@ -1,0 +1,30 @@
+{
+  "annual_periods": [
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "branch": "codex/issue-500-qualified-bridge",
+  "commit": "84d2cd36bdcc6c943932e9e93809bebce5eb5d3d",
+  "compose_project": "value-investment-agent-denniswong-500-v23-msft",
+  "configuration_digest": "a909c1027dbe0036636c1b866f33349451739ce4d8fc533071f127d7aa8d4e7e",
+  "image_id": "sha256:a4a1b0344234da194a71a9697cd47a9e58f71ba7a1ecac503a259f453677fe5d",
+  "issuer_cik": "0000789019",
+  "model_id": "fcff_dcf",
+  "plan_artifact_id": "source-preparation-plan:ab8e1db0a344267bc03aead4b29a5acc8b24a67fe285e8cee8b364d66a0b8752",
+  "plan_bytes": 20526,
+  "plan_sha256": "ab8e1db0a344267bc03aead4b29a5acc8b24a67fe285e8cee8b364d66a0b8752",
+  "ports": {
+    "postgres": "127.0.0.1:19932",
+    "service": "127.0.0.1:19931"
+  },
+  "protocol": "issue500-v28-formal-service-runtime-v1",
+  "source_revision": "2bad057b427de70bb4273e4c933dce4e7719b1bc",
+  "ticker": "MSFT",
+  "trust_root_sha256": "240fb32b9c440a43b513b22b485a40b8ff73774d364195324bd7832abda860ec",
+  "uid": 10001,
+  "valuation_timestamp": "2026-12-17T00:00:00Z",
+  "worktree": "/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent"
+}

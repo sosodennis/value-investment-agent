@@ -1,0 +1,31 @@
+Traceback (most recent call last):
+  File "<stdin>", line 6, in traced_run
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/app/src/fundamental_service/annual_discovery_runner.py", line 110, in _run_command
+    prepared, _ = original_reads.read(args.artifact_id)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/fundamental_service/original_preparation.py", line 1167, in read
+    entry = self._read(artifact_id)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/fundamental_service/original_preparation.py", line 1121, in _read
+    evidence, validations = reader.read_with_validations(artifact_id)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/fundamental_service/original_preparation.py", line 855, in read_with_validations
+    validations = tuple(
+                  ^^^^^^
+  File "/app/src/fundamental_service/original_preparation.py", line 856, in <genexpr>
+    self.read_validation(
+  File "/app/src/fundamental_service/original_preparation.py", line 590, in read_validation
+    require_parser_action_evidence(
+  File "/app/src/fundamental_service/parser_action_evidence.py", line 236, in require_parser_action_evidence
+    raise SnapshotError(
+fundamental_service.snapshots.SnapshotError: parser delivery binding differs
+{"error_code":"PARSER_ACTION_EVIDENCE_INVALID","retryable":false}

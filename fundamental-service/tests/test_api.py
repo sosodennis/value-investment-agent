@@ -2126,6 +2126,7 @@ def test_direct_calculation_rejects_withdrawn_release_dependencies(tmp_path, rol
 
 def test_valuation_evidence_read_uses_profile_roles_and_abstains_on_missing_facts(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ):
     snapshot = _SnapshotRepository().snapshot
     fact = _canonical_fact("fact-revenue", "revenue")
@@ -2188,11 +2189,52 @@ def test_valuation_evidence_read_uses_profile_roles_and_abstains_on_missing_fact
     assert preparation_result["quality_status"] == "abstain"
     assert preparation_result["input"] is None
     assert len(preparation_result["preparation_digest"]) == 64
+    bridge = preparation_result["capital_bridge_evidence"]
+    assert bridge["status"] == "missing"
+    assert bridge["supporting_status"] == "missing"
+    assert "equity_award_inventory" in bridge["supporting_roles"]
+    assert "equity_award_inventory" not in bridge["required_roles"]
+    assert bridge["valuation_eligibility"] == "not_evaluated"
+    assert "cash_and_equivalents" in bridge["missing_evidence"]
+    assert {row["role"] for row in bridge["roles"]} == (
+        set(bridge["required_roles"]) | set(bridge["supporting_roles"])
+    )
     operation = app.openapi()["paths"]["/v1/valuation/prepare"]["post"]
     assert operation["requestBody"]["content"]["application/json"]["schema"][
         "$ref"
     ].endswith("/FundamentalValuationPreparationRequestEnvelopeV1")
     assert "AutomaticValuationPreparationV1" in str(operation["responses"]["200"])
+
+    from test_valuation_preparation import _facts, _market_policy, _prepare
+
+    prepared = _prepare(_facts(), market_policy=_market_policy())
+    monkeypatch.setattr(
+        "fundamental_service.application.service.prepare_automatic_valuation",
+        lambda *_args, **_kwargs: prepared,
+    )
+    assessed = TestClient(app).post(
+        "/v1/valuation/prepare",
+        headers=auth_headers(),
+        json=make_internal_envelope(
+            {
+                "contract_version": "fundamental.v1",
+                "snapshot_id": snapshot.snapshot_id,
+                "data_release_manifest_digest": manifest.manifest_digest,
+                "model_id": "fcff_dcf",
+            }
+        ),
+    )
+    assert assessed.status_code == 200, assessed.text
+    assessment = assessed.json()["result"]
+    bridge = assessment["capital_bridge_evidence"]
+    assert bridge["valuation_eligibility"] == "not_eligible"
+    assert "INSUFFICIENT_QUALITY" in bridge["eligibility_report"]["issue_codes"]
+    assert "MISSING_REQUIRED_FACT" in bridge["eligibility_report"]["issue_codes"]
+    assert bridge["eligibility_policy_id"] == "quality-policy-v1"
+    assert bridge["model_spec_digest"] == sha256_digest(initial_model_specs()[0])
+    assert bridge["input_digest"] == assessment["input"]["input_digest"]
+    assert assessment["quality_status"] == "provisional"
+    assert assessment["preparation_digest"] != prepared.preparation_digest
 
 
 def test_valuation_preparation_embeds_pinned_companyfacts_role_evidence(

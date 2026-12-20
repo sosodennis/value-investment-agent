@@ -1,0 +1,20 @@
+{
+  "protocol": "issue500-v22-prior-ci-failure-receipt-v1",
+  "run_id": 50464599808,
+  "head": "34217fca4e6f929ef974d9cee7a33bd324b7e960",
+  "job": "fundamental-service-contract-gate",
+  "job_conclusion": "failure",
+  "service_tests": {
+    "passed": 7442,
+    "failed": 10,
+    "skipped": 872
+  },
+  "first_owner_error": "retained annual mapping policy is not approved for this deployment",
+  "failed_test_groups": [
+    "test_api.py::test_runtime_injects_deployment_data_release_trust_roots",
+    "test_retained_annual_mapping.py (6 tests)",
+    "test_retained_annual_transfer.py (4 tests)"
+  ],
+  "root_cause": "preparation_runner.py changed inside the 73-file execution closure, while deployment still loaded retained annual qualification V21",
+  "preserved_policy": "V21 policy guards were not weakened; V22 is a successor certificate over the changed closure"
+}

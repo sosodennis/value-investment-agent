@@ -1,5 +1,7 @@
 """Checked preparations retain exact results, live metadata and bounded lifetime."""
 
+from collections import Counter
+
 import pytest
 
 from fundamental_service.original_preparation import OriginalPreparationReads
@@ -195,6 +197,78 @@ def test_filing_lookup_reuses_one_complete_owner_validation(tmp_path, monkeypatc
     assert not scope.entries and scope.retained_bytes == 0
     with pytest.raises(RuntimeError, match="ended"):
         scope.read(prepared.artifact_id)
+
+
+def test_scoped_read_deduplicates_source_checks_and_rechecks_each_identity_at_close(
+    tmp_path, monkeypatch
+):
+    value = case(tmp_path, monkeypatch, multiple_originals=True)
+    prepared, _ = execute(value)
+    expected = value.service.read_with_validations(prepared.artifact_id)
+    _, validations = expected
+
+    expected_initial = Counter()
+    validation_references = []
+    has_duplicate_source_references = False
+    for validation in validations:
+        source_references = [
+            (source.content_hash, source.media_type)
+            for source in (*validation.responses, *validation.captured_sources)
+        ]
+        has_duplicate_source_references |= len(source_references) > len(
+            set(source_references)
+        )
+        references = list(source_references)
+        if validation.integrity is not None:
+            references.extend(
+                (
+                    digest,
+                    "application/json"
+                    if validation.integrity.inline_documents
+                    and digest == validation.integrity.parser_input_hash
+                    else validation.primary_media_type or "application/octet-stream",
+                )
+                for digest in validation.integrity.parser_content_hashes
+            )
+        validation_references.append(references)
+        expected_initial.update(set(references))
+    assert has_duplicate_source_references
+
+    reads = Counter()
+    content = value.service._content
+    original_get = content.get
+
+    def counted_get(content_hash, *, media_type):
+        reads[(content_hash, media_type)] += 1
+        return original_get(content_hash, media_type=media_type)
+
+    monkeypatch.setattr(content, "get", counted_get)
+    first_validation = validations[0]
+    assert (
+        value.service.read_validation(first_validation.artifact_id) == first_validation
+    )
+    assert reads == Counter(validation_references[0])
+    reads.clear()
+
+    scope = OriginalPreparationReads(value.service)
+    result = scope.read(prepared.artifact_id)
+    assert result == expected
+    after_read = reads.copy()
+    for identity, expected_calls in expected_initial.items():
+        assert after_read[identity] == expected_calls
+
+    original_verify = scope._verify_bytes
+    closing_reads = Counter()
+
+    def count_closing_reads(entry):
+        before = reads.copy()
+        original_verify(entry)
+        closing_reads.update(reads - before)
+
+    monkeypatch.setattr(scope, "_verify_bytes", count_closing_reads)
+    scope.finish()
+    for identity in expected_initial:
+        assert closing_reads[identity] == 1
 
 
 def test_current_dependency_revocation_refuses_a_warm_result(tmp_path, monkeypatch):

@@ -9,16 +9,18 @@ from contextlib import AbstractContextManager
 from datetime import UTC, datetime
 from typing import Literal, Protocol, TypeVar
 
-from pydantic import AwareDatetime, Field
+from pydantic import AwareDatetime, Field, field_validator
 
 from .artifact_evidence import EvidenceArtifactReader
 from .contracts import StrictModel
 from .replay import ArtifactRecordV1
 from .sec_source import (
     SecEdgarSourceAdapter,
-    SecSourceError,
+    SecNotFoundError,
     SecRequestTransportPort,
+    SecSourceError,
     _SecResponse,
+    require_sec_response,
 )
 from .serialization import canonical_bytes, sha256_digest
 from .snapshots import ContentAddressedStore, SnapshotError
@@ -50,12 +52,19 @@ class SecFiscalSubmissionsCaptureScopeV1(StrictModel):
 class SecStoredResponseV1(StrictModel):
     uri: str
     content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
-    http_status: int = Field(ge=200, lt=300)
+    http_status: int = Field(ge=200, lt=500)
     media_type: str
     captured_at: AwareDatetime
     response_headers: tuple[tuple[str, str], ...]
     declared_size: int | None = Field(default=None, ge=0)
     received_size: int = Field(ge=0)
+
+    @field_validator("http_status")
+    @classmethod
+    def successful_or_not_found(cls, value: int) -> int:
+        if value >= 300 and value != 404:
+            raise ValueError("retained SEC response must be successful or HTTP 404")
+        return value
 
 
 class SecResponseReceiptV1(SecStoredResponseV1):
@@ -146,7 +155,10 @@ class RetainedSecSourceAdapter(SecEdgarSourceAdapter):
         return tuple(self._observed[uri] for uri in sorted(self._observed))
 
     def _request(
-        self, uri: str, *, deadline_at: datetime | None = None
+        self,
+        uri: str,
+        *,
+        deadline_at: datetime | None = None,
     ) -> _SecResponse:
         self._check_deadline()
         if deadline_at is not None and deadline_at <= datetime.now(UTC):
@@ -160,7 +172,7 @@ class RetainedSecSourceAdapter(SecEdgarSourceAdapter):
         if retained is not None:
             receipt, _, response = retained
             self._observed[uri] = receipt
-            return response
+            return require_sec_response(uri, response)
         if self._replay_only:
             raise SnapshotError(
                 "SEC_CAPTURE_MISSING", "required scoped SEC capture is missing"
@@ -173,7 +185,7 @@ class RetainedSecSourceAdapter(SecEdgarSourceAdapter):
             if retained is not None:
                 receipt, _, response = retained
                 self._observed[uri] = receipt
-                return response
+                return require_sec_response(uri, response)
 
             archive_id = f"sec-archived-response:{archive_key}"
             retained_archive = (
@@ -200,7 +212,12 @@ class RetainedSecSourceAdapter(SecEdgarSourceAdapter):
                     )
                 )
             else:
-                response = self._delegate._request(uri, deadline_at=deadline_at)
+                try:
+                    response = self._delegate._request(uri, deadline_at=deadline_at)
+                except SecNotFoundError as error:
+                    if error.uri != uri:
+                        raise
+                    response = error.response
                 self._check_deadline()
                 content_hash = self._content.put(
                     response.content,
@@ -236,7 +253,7 @@ class RetainedSecSourceAdapter(SecEdgarSourceAdapter):
             self._publish_receipt(artifact_id, receipt, (stored.content_hash,))
             self._check_deadline()
             self._observed[uri] = receipt
-            return response
+            return require_sec_response(uri, response)
 
     def _archive_key(self, uri: str) -> str | None:
         if not isinstance(self.scope, SecCaptureScopeV1):
