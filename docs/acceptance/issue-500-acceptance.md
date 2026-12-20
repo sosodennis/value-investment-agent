@@ -4,17 +4,17 @@
 
 Issue #500 remains open. PR #671 remains Draft and uses `Refs #500`. The
 reviewed product code and source-comparison head is
-`d850eccbaf996ec716a28a10694413439d262222`. Exact-head CI is complete for this
+`19d8e6b087596cbc221b43234bb1a1e2ea17ea33`. Exact-head CI is complete for this
 head. The V33 Service runtime executed at source commit
 `51e40c4fec03e41aaa787efc88c29866337eab2e`; later branch changes do not
 replace that refusal result.
 
 Exact-head Monorepo Contract Gates run
-[50535227147](https://github.com/sosodennis/value-investment-agent/actions/runs/50535227147)
+[50538081401](https://github.com/sosodennis/value-investment-agent/actions/runs/50538081401)
 passed all 14 applicable checks, including `fundamental-service-contract-gate`
 and `fundamental-service-release-gate`. The separate conditional
 `fundamental-release-gate` was skipped. Engineering runbooks run
-[50535227130](https://github.com/sosodennis/value-investment-agent/actions/runs/50535227130)
+[50538081334](https://github.com/sosodennis/value-investment-agent/actions/runs/50538081334)
 also passed. PR #671 remains OPEN, Draft, and `Refs #500`.
 
 The retained annual deployment policy is V24, preserving the qualified V22
@@ -105,14 +105,32 @@ in [v34-ennis-screen](issue-500-evidence/v34-ennis-screen/README.md), with raw
 source bytes and result hash retained outside the repository. This screen does
 not infer zero awards, promote parser facts, or create a valuation input.
 
+Review of the retained FY2026 Ennis original narrowed this refusal to an
+unsupported conditional-award producer boundary. At 2026-02-28 it reports
+39,560 options, 40,061 unvested restricted shares, 67,976 time-based RSUs and
+198,827 performance-based RSUs, plus an estimated 55,037 additional RSUs at
+maximum achievement. Performance payout ranges from 0% to 130%; its measurement
+period ends 2027-02-28 and the committee deadline is 2027-03-15, both after the
+V34 cutoff. Time RSUs may convert conditionally to common shares and options
+for employees who have not met share-ownership requirements. The current
+Service inventory owner cannot represent that conditional scope, so Ennis is
+refused before formal preparation. Exact source identity and excerpts remain
+in the external V34 result JSON. The bounded candidate search is closed; #674
+must support cutoff-bound conditional performance awards and RSU-to-option
+conversion before Ennis can be reconsidered. Existing CVR evidence also fails
+the exact measurement-date award-status requirement and is not a positive.
+
 There is no valuation-positive Service artifact, trusted release, calculation,
 complete EV-to-equity/share bridge, workspace waterfall, or real-artifact
-Decimal oracle. The first unproved owner decision is canonical admission of the
-model-required roles with source occurrence/context, period, unit, and cutoff
-evidence. The next attempt must use the Service-owned admission path and retain
-duplicate, conflict, missing, and unsupported refusals. Do not infer zero
-awards. Do not claim full #499 coverage. The latest #500 handoff is recorded in
-[issue comment 7865011419](https://github.com/sosodennis/value-investment-agent/issues/500#issuecomment-7865011419).
+Decimal oracle. The first unproved owner decision is now #674's generic
+source-owned admission for conditional performance awards and time-RSU-to-
+option conversion at a fixed cutoff. Until that owner supports and qualifies
+the exact conditional terms, there is no eligible candidate in the bounded
+retained set. Restart only on that generic producer capability, then use an
+issuer with complete dated capital/share/award roles and approved market inputs.
+Retain duplicate, conflict, missing and unsupported refusals; do not infer zero
+awards or claim full #499 coverage. The current bounded decision is recorded in
+[#500 comment 7878955614](https://github.com/sosodennis/value-investment-agent/issues/500#issuecomment-7878955614).
 
 ## Bounded CVR source-owner screen
 
