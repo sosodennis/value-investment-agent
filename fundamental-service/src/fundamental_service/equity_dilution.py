@@ -53,6 +53,202 @@ class PerformanceStockAwardV1(DilutionModel):
     condition_evidence: TraceV1
 
 
+class ConditionalAwardConversionV2(DilutionModel):
+    """Source-described award conversion that the current calculator cannot price."""
+
+    rule: Literal["rsu_to_options_on_employee_ownership_condition"]
+    condition_text: str = Field(min_length=1)
+    share_fraction: Decimal = Field(ge=0, le=1, allow_inf_nan=False)
+    options_per_converted_rsu: Decimal = Field(gt=0, allow_inf_nan=False)
+    exercise_price_rule: Literal["closing_price_on_conversion_date"]
+    evidence: TraceV1
+
+    @model_validator(mode="after")
+    def conversion_has_original_evidence(self) -> ConditionalAwardConversionV2:
+        if not self.evidence.source_refs:
+            raise ValueError("conditional award conversion requires source evidence")
+        return self
+
+
+class ConditionalAwardEvidenceV2(DilutionModel):
+    """Source-bound outcome terms; unresolved terms cannot enter V1 arithmetic."""
+
+    protocol: Literal["conditional-award-evidence-v2"] = "conditional-award-evidence-v2"
+    instrument_id: str = Field(min_length=1)
+    issuer_id: str = Field(pattern=r"^[0-9]{10}$")
+    security_id: str = Field(min_length=1)
+    currency: str = Field(pattern=r"^[A-Z]{3}$")
+    as_of: date
+    valuation_cutoff: datetime
+    source_accession: str = Field(min_length=1)
+    source_content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    parser_input_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    source_occurrence_ids: tuple[str, ...] = Field(min_length=2)
+    quantity: CanonicalFactV1
+    unrecognized_compensation: CanonicalFactV1
+    minimum_quantity: Decimal = Field(ge=0, allow_inf_nan=False)
+    target_quantity: Decimal = Field(ge=0, allow_inf_nan=False)
+    maximum_quantity: Decimal = Field(ge=0, allow_inf_nan=False)
+    condition_text: str = Field(min_length=1)
+    condition_evidence: TraceV1
+    performance_period_end: date
+    determination_deadline: datetime
+    resolved_quantity: Decimal | None = Field(default=None, ge=0, allow_inf_nan=False)
+    resolved_at: datetime | None = None
+    conversion: ConditionalAwardConversionV2 | None = None
+
+    @model_validator(mode="after")
+    def source_bound_terms_are_consistent(self) -> ConditionalAwardEvidenceV2:
+        for name, value in (
+            ("valuation_cutoff", self.valuation_cutoff),
+            ("determination_deadline", self.determination_deadline),
+            ("resolved_at", self.resolved_at),
+        ):
+            if value is not None and (
+                value.tzinfo is None or value.utcoffset() is None
+            ):
+                raise ValueError(f"{name} must include a timezone")
+        if not (self.minimum_quantity <= self.target_quantity <= self.maximum_quantity):
+            raise ValueError(
+                "award quantity range must satisfy minimum <= target <= maximum"
+            )
+        if self.resolved_quantity is not None and not (
+            self.minimum_quantity <= self.resolved_quantity <= self.maximum_quantity
+        ):
+            raise ValueError(
+                "resolved award quantity must be inside its disclosed range"
+            )
+        if len(set(self.source_occurrence_ids)) != len(self.source_occurrence_ids):
+            raise ValueError("conditional award occurrence identities must be unique")
+        facts = (self.quantity, self.unrecognized_compensation)
+        expected_source_refs = {
+            self.source_content_hash,
+            self.parser_input_hash,
+        }
+        if (
+            set(self.condition_evidence.source_refs) != expected_source_refs
+            or len(self.condition_evidence.source_refs) != len(expected_source_refs)
+            or set(self.condition_evidence.source_ids)
+            != set(self.source_occurrence_ids)
+            or len(self.condition_evidence.source_ids)
+            != len(self.source_occurrence_ids)
+            or self.condition_evidence.as_of is None
+            or self.condition_evidence.as_of.date() != self.as_of
+            or self.condition_evidence.available_at is None
+            or self.condition_evidence.available_at > self.valuation_cutoff
+            or any(fact.available_at > self.valuation_cutoff for fact in facts)
+            or self.quantity.normalized_field != AWARD_FACT_FIELDS[0]
+            or self.unrecognized_compensation.normalized_field != AWARD_FACT_FIELDS[1]
+            or self.quantity.source.content_hash != self.source_content_hash
+            or self.unrecognized_compensation.source.content_hash
+            != self.source_content_hash
+            or self.quantity.source.accession_number != self.source_accession
+            or self.unrecognized_compensation.source.accession_number
+            != self.source_accession
+            or self.quantity.accession_number != self.source_accession
+            or self.unrecognized_compensation.accession_number != self.source_accession
+            or any(
+                fact.issuer_id != self.issuer_id
+                or fact.security_id != self.security_id
+                or fact.instant != self.as_of
+                or fact.period_end != self.as_of
+                or fact.period_start is not None
+                or fact.is_amendment
+                or fact.source.source_role is not SourceRole.FILING
+                or fact.context.period_type is not PeriodType.INSTANT
+                or fact.context.instant != self.as_of
+                or fact.context.start_date is not None
+                or fact.context.end_date is not None
+                or fact.context.entity_scope != self.issuer_id
+                or fact.context.concept_qname != fact.concept
+                or fact.context.dimensions != self.quantity.context.dimensions
+                for fact in facts
+            )
+            or self.quantity.unit != "xbrli:shares"
+            or self.quantity.currency is not None
+            or self.unrecognized_compensation.unit != f"iso4217:{self.currency}"
+            or self.unrecognized_compensation.currency != self.currency
+        ):
+            raise ValueError("conditional award evidence differs from its source scope")
+        if self.conversion is not None and not set(
+            self.conversion.evidence.source_refs
+        ) <= set(self.condition_evidence.source_refs):
+            raise ValueError(
+                "conversion evidence must be within the retained award sources"
+            )
+        if self.conversion is not None and (
+            not set(self.conversion.evidence.source_ids)
+            <= set(self.source_occurrence_ids)
+            or self.conversion.evidence.as_of is None
+            or self.conversion.evidence.as_of.date() != self.as_of
+            or self.conversion.evidence.available_at is None
+            or self.conversion.evidence.available_at > self.valuation_cutoff
+        ):
+            raise ValueError(
+                "conversion evidence differs from the retained award scope"
+            )
+        if (self.resolved_quantity is None) != (self.resolved_at is None):
+            raise ValueError(
+                "a resolved award requires both quantity and resolution time"
+            )
+        return self
+
+    @property
+    def readiness(self) -> Literal["resolved", "unresolved"]:
+        if (
+            self.resolved_quantity is None
+            or self.resolved_at is None
+            or self.performance_period_end > self.valuation_cutoff.date()
+            or self.determination_deadline > self.valuation_cutoff
+            or self.resolved_at > self.valuation_cutoff
+        ):
+            return "unresolved"
+        return "resolved"
+
+    def to_performance_stock_award(
+        self,
+        *,
+        issuer_id: str,
+        security_id: str,
+        currency: str,
+        period_end: date,
+        valuation_cutoff: datetime,
+    ) -> PerformanceStockAwardV1:
+        if (
+            valuation_cutoff.tzinfo is None
+            or valuation_cutoff.utcoffset() is None
+            or valuation_cutoff != self.valuation_cutoff
+            or (issuer_id, security_id, currency, period_end)
+            != (self.issuer_id, self.security_id, self.currency, self.as_of)
+        ):
+            raise DilutionError(
+                "DILUTION_CONDITIONAL_AWARD_SCOPE_MISMATCH",
+                "conditional award evidence differs from the calculation scope",
+            )
+        if self.readiness != "resolved":
+            raise DilutionError(
+                "DILUTION_PERFORMANCE_UNRESOLVED",
+                "conditional performance terms are not resolved by the valuation cutoff",
+            )
+        if self.conversion is not None:
+            raise DilutionError(
+                "DILUTION_CONDITIONAL_CONVERSION_UNSUPPORTED",
+                "conditional RSU-to-option conversion requires an explicitly supported dilution policy",
+            )
+        if self.quantity.value != self.resolved_quantity:
+            raise DilutionError(
+                "DILUTION_PERFORMANCE_RESOLUTION_MISMATCH",
+                "resolved quantity must equal the source-bound admitted quantity fact",
+            )
+        return PerformanceStockAwardV1(
+            instrument_id=self.instrument_id,
+            quantity=self.quantity,
+            unrecognized_compensation=self.unrecognized_compensation,
+            conditions_satisfied=True,
+            condition_evidence=self.condition_evidence,
+        )
+
+
 AwardV1 = Annotated[
     RestrictedStockAwardV1 | StockOptionAwardV1 | PerformanceStockAwardV1,
     Field(discriminator="kind"),
