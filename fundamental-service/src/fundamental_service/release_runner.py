@@ -856,6 +856,7 @@ class DataReleaseCanaryRunner:
                     quote_providers=self._quote_providers,
                     source_use_policy=self._source_use_policy,
                     trust_roots=self._trust_roots,
+                    originals=self._statement_originals,
                 )
                 declared_awards = {
                     fact.fact_id

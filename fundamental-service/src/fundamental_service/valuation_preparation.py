@@ -72,6 +72,7 @@ from .equity_award_evidence import (
     EquityDilutionEvidence,
     verify_dilution_fact_bindings,
 )
+from .original_preparation import OriginalPreparation
 from .forecast_timeline import ForecastTimelineError, build_forecast_timeline
 from .equity_dilution import (
     AWARD_FACT_FIELDS,
@@ -2142,6 +2143,7 @@ def _prepare_automatic_valuation(
     market_policy: ApprovedMarketPolicyInputsV1 | None = None,
     mapping_version: str = "sec-canonical-mapping-v1",
     equity_dilution_evidence: EquityDilutionEvidence | None = None,
+    originals: OriginalPreparation | None = None,
     working_capital_inputs: tuple[CompositeWorkingCapitalInputV1, ...] = (),
     conditional_capital_policy: ConditionalCapitalPolicyV1 | None = None,
     conditional_quote: CommonShareQuoteV1 | None = None,
@@ -2463,6 +2465,7 @@ def _prepare_automatic_valuation(
                 equity_dilution_evidence,
                 snapshot=snapshot,
                 released_facts=selected.facts,
+                originals=originals,
             )
             dilution = compute_treasury_stock_dilution(
                 equity_dilution_evidence.inventory,
@@ -3024,6 +3027,7 @@ def prepare_automatic_valuation(
     market_policy: ApprovedMarketPolicyInputsV1 | None = None,
     mapping_version: str = "sec-canonical-mapping-v1",
     equity_dilution_evidence: EquityDilutionEvidence | None = None,
+    originals: OriginalPreparation | None = None,
     working_capital_inputs: tuple[CompositeWorkingCapitalInputV1, ...] = (),
     conditional_capital_policy: ConditionalCapitalPolicyV1 | None = None,
     conditional_quote: CommonShareQuoteV1 | None = None,
@@ -3044,6 +3048,7 @@ def prepare_automatic_valuation(
         market_policy=market_policy,
         mapping_version=mapping_version,
         equity_dilution_evidence=equity_dilution_evidence,
+        originals=originals,
         working_capital_inputs=inputs,
         conditional_capital_policy=conditional_capital_policy,
         conditional_quote=conditional_quote,

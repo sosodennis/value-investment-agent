@@ -2303,6 +2303,7 @@ class FundamentalApplication:
                     quote_providers=self.quote_providers,
                     source_use_policy=self.source_use_policy,
                     trust_roots=self.data_release_trust_roots,
+                    originals=self.statement_originals,
                 )
         except (DataReleaseError, DilutionError, SnapshotError, ValueError) as error:
             raise ServiceError(
@@ -2325,6 +2326,7 @@ class FundamentalApplication:
             market_policy=market_policy,
             mapping_version=evidence.mapping_version or "sec-canonical-mapping-v1",
             equity_dilution_evidence=dilution,
+            originals=self.statement_originals,
             working_capital_inputs=working_capital_inputs,
             conditional_capital_policy=conditional.policy
             if conditional is not None

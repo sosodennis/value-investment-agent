@@ -3048,6 +3048,7 @@ async def _run_command(args: argparse.Namespace) -> ArtifactPublicationV1:
                 reference_providers=application.reference_providers,
                 source_use_policy=application.source_use_policy,
                 policy_registry=application.policy_registry,
+                statement_originals=application.statement_originals,
             )
         if isinstance(plan, AutomaticSourcePreparationPlanV1):
             from cryptography.hazmat.primitives import serialization

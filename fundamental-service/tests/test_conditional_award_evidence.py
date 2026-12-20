@@ -30,7 +30,8 @@ def evidence(*, resolved=False, conversion=None, changes=None):
         "source_accession": quantity.source.accession_number,
         "source_content_hash": quantity.source.content_hash,
         "parser_input_hash": "a" * 64,
-        "source_occurrence_ids": ("ix-quantity-1", "ix-compensation-1"),
+        "original_validation_artifact_id": "original-validation:test-only",
+        "source_occurrence_ids": (quantity.fact_id, compensation.fact_id),
         "quantity": quantity,
         "unrecognized_compensation": compensation,
         "minimum_quantity": Decimal(0),
@@ -39,7 +40,7 @@ def evidence(*, resolved=False, conversion=None, changes=None):
         "condition_text": "Performance goals determine the final award quantity.",
         "condition_evidence": TraceV1(
             source_refs=tuple(sorted({quantity.source.content_hash, "a" * 64})),
-            source_ids=("ix-quantity-1", "ix-compensation-1"),
+            source_ids=(quantity.fact_id, compensation.fact_id),
             as_of=datetime(2024, 6, 30, tzinfo=UTC),
             available_at=AVAILABLE,
             captured_at=AVAILABLE,
@@ -119,7 +120,18 @@ def test_conditional_rsu_to_option_conversion_remains_refused():
                         }
                     )
                 ),
-                source_ids=("ix-quantity-1", "ix-compensation-1"),
+                source_ids=tuple(
+                    sorted(
+                        (
+                            _observation(
+                                "performance-quantity", "120", "xbrli:shares"
+                            ).fact_id,
+                            _observation(
+                                "performance-compensation", "300", "iso4217:USD"
+                            ).fact_id,
+                        )
+                    )
+                ),
                 as_of=datetime(2024, 6, 30, tzinfo=UTC),
                 available_at=AVAILABLE,
                 captured_at=AVAILABLE,

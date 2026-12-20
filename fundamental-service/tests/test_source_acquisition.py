@@ -159,6 +159,54 @@ def test_restore_original_sources_without_dts_reads_only_the_archive_once():
     ]
 
 
+def test_conditional_award_source_reader_uses_checked_original_operation():
+    reference = SimpleNamespace(
+        artifact_id="original-preparation:test", role="sec-original-preparation-v1"
+    )
+    validation = SimpleNamespace(
+        retryable=False,
+        original=SimpleNamespace(report=SimpleNamespace(statement_structure=object())),
+        integrity=object(),
+    )
+    prepared = SimpleNamespace(issue_codes=(), retryable=False)
+    item = SimpleNamespace(issue_codes=())
+    owner = SimpleNamespace(reference=lambda artifact_id, role: reference)
+    scope = SimpleNamespace(
+        owner=owner,
+        filing=lambda artifact_id, accession: (prepared, item, validation),
+    )
+    acquisition = SecAcquisitionUseCase.__new__(SecAcquisitionUseCase)
+    acquisition._original_reads = ContextVar("test-original-reads", default=None)
+    acquisition.capture_store = object()
+    token = acquisition._original_reads.set(scope)
+    try:
+        assert (
+            acquisition.read_prepared_original_validation(
+                reference, "0000000001-25-000001"
+            )
+            is validation
+        )
+    finally:
+        acquisition._original_reads.reset(token)
+
+
+def test_conditional_award_source_reader_refuses_outside_original_operation():
+    acquisition = SecAcquisitionUseCase.__new__(SecAcquisitionUseCase)
+    acquisition._original_reads = ContextVar("test-original-reads", default=None)
+    acquisition.capture_store = object()
+
+    with pytest.raises(SnapshotError) as error:
+        acquisition.read_prepared_original_validation(
+            SimpleNamespace(
+                artifact_id="original-preparation:test",
+                role="sec-original-preparation-v1",
+            ),
+            "0000000001-25-000001",
+        )
+
+    assert error.value.code == "ORIGINAL_PREPARATION_SCOPE_REQUIRED"
+
+
 def test_sec_filing_index_selects_only_primary_schema_and_linkbases():
     payload = json.dumps(
         {

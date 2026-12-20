@@ -1170,6 +1170,41 @@ class SecAcquisitionUseCase:
         if scope is not None:
             scope.verify()
 
+    def read_prepared_original_validation(
+        self, preparation: ArtifactRefV1, accession_number: str
+    ) -> OriginalValidationEvidenceV1:
+        """Expose a checked parser report only inside this source operation."""
+        scope = self._original_reads.get()
+        if scope is None or self.capture_store is None:
+            raise SnapshotError(
+                "ORIGINAL_PREPARATION_SCOPE_REQUIRED",
+                "source-bound award production requires the active original-validation operation",
+            )
+        if (
+            scope.owner.reference(preparation.artifact_id, preparation.role)
+            != preparation
+        ):
+            raise SnapshotError(
+                "ORIGINAL_PREPARATION_INVALID", "prepared original reference differs"
+            )
+        prepared, item, validation = scope.filing(
+            preparation.artifact_id, accession_number
+        )
+        if (
+            prepared.issue_codes
+            or prepared.retryable
+            or item.issue_codes
+            or validation.retryable
+            or validation.original is None
+            or validation.integrity is None
+            or validation.original.report.statement_structure is None
+        ):
+            raise SnapshotError(
+                "ORIGINAL_PREPARATION_INVALID",
+                "source-bound award production requires a complete validated parser report",
+            )
+        return validation
+
     def _prepared_filing(
         self, request: SecIngestionRequestV1 | AutomaticSourceRequestV1
     ) -> _PreparedFiling | None:

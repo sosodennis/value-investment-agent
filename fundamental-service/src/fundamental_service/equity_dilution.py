@@ -83,6 +83,7 @@ class ConditionalAwardEvidenceV2(DilutionModel):
     source_accession: str = Field(min_length=1)
     source_content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     parser_input_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    original_validation_artifact_id: str = Field(min_length=1)
     source_occurrence_ids: tuple[str, ...] = Field(min_length=2)
     quantity: CanonicalFactV1
     unrecognized_compensation: CanonicalFactV1
