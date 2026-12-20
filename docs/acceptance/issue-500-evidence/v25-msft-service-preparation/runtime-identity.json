@@ -1,0 +1,55 @@
+{
+  "protocol": "issue500-v25-formal-service-runtime-v1",
+  "worktree": "/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent",
+  "branch": "codex/issue-500-qualified-bridge",
+  "source_revision": "2bad057b427de70bb4273e4c933dce4e7719b1bc",
+  "origin_main": "31ea98590c0b4675e60f1499bc30a51491ec2ebd",
+  "compose_project": "value-investment-agent-denniswong-500-v23-msft",
+  "compose_version": "5.3.0",
+  "compose_files": [
+    "compose/verification/docker-compose.issue280-operations.yml",
+    "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+    "compose/verification/docker-compose.parser-actions.yml",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/runtime.yml",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/trust-overlay.yml",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/source-plan-assets.yml",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/ports.yml"
+  ],
+  "environment_file": {
+    "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/v23-msft/runtime.env",
+    "sha256": "3d5fb5f6ed90ca7bec0232dc8d6743b4a4d6a12edc02968c517f6ab4aa9ed204",
+    "contents_recorded": false
+  },
+  "compose_overlay_hashes": {
+    "runtime.yml": "b8b41f073056397d47e6ae8c49916b67864086d38e7b9c5109c49b854ca02b78",
+    "trust-overlay.yml": "c7c10cb5fede594a40ae99df166eeba20d47e3916ec6c6ea7b5e29682761011b",
+    "source-plan-assets.yml": "4df082b63897152c5d642f2ac524028135ce63cef4aba5ff7ab74ede77c23a29",
+    "ports.yml": "7e3fed10a2a9633d5985c20794ae4dc7f648a3f65df2aeab34e96cc22a3983c4"
+  },
+  "published_ports": {
+    "fundamental-service": "127.0.0.1:19931->8080",
+    "fundamental-postgres": "127.0.0.1:19932->5432"
+  },
+  "service_image_sha256": "f211eb2827bc3e87312d149fb898dd925a633b45b7f13280dbefca2abaec1113",
+  "service_readiness": {
+    "url": "http://127.0.0.1:19931/readyz",
+    "http_status": 200,
+    "status": "ready",
+    "contract_version": "internal.v1",
+    "identity_resolution_configured": true,
+    "observed_at": "2026-12-18T09:29:48Z"
+  },
+  "valuation_request": {
+    "issuer_cik": "0000789019",
+    "ticker": "MSFT",
+    "model_id": "fcff_dcf",
+    "valuation_timestamp": "2026-12-17T00:00:00Z",
+    "original_count": 5,
+    "annual_periods": [2022, 2023, 2024, 2025, 2026],
+    "source_plan_configuration_digest": "a909c1027dbe0036636c1b866f33349451739ce4d8fc533071f127d7aa8d4e7e",
+    "compiled_source_plan_artifact_id": "source-preparation-plan:ab8e1db0a344267bc03aead4b29a5acc8b24a67fe285e8cee8b364d66a0b8752",
+    "compiled_source_plan_digest": "ab8e1db0a344267bc03aead4b29a5acc8b24a67fe285e8cee8b364d66a0b8752",
+    "original_preparation_artifact_id": "original-preparation:55c1940e60a3b1ff7cee5e6f77eb5eb0f963e19596c3183c605f0e3bf1df3d19",
+    "source_revision": "2bad057b427de70bb4273e4c933dce4e7719b1bc"
+  }
+}

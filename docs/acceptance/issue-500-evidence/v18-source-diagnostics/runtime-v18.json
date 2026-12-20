@@ -1,0 +1,158 @@
+{
+  "acceptance_operation": {
+    "artifact_diagnostic_command_exit_code": 0,
+    "authenticated_service_artifact_http_statuses": [
+      200
+    ],
+    "authenticated_service_artifact_reads": 12,
+    "browser_or_workspace_positive": "not_reached",
+    "formal_runner_exit_code": 0,
+    "issuer_cik": "0000019871",
+    "model": "fcff_dcf-v2",
+    "product_outcome": "blocked_after_source_plan_compilation_before_release",
+    "reason": "The source-plan compiler wrote its artifact with plan=null because FY2023 original validation was blocked; no downstream preparation, market acquisition, release, calculation, or workspace was reached.",
+    "required_history_count": 3,
+    "source_plan_configuration_sha256": "277f7def767133c3da19820163bed3e90e356694b183355990b562728a36d401",
+    "ticker": "CVR",
+    "validation_profile": "sec-efm-us-dqc-v31.0.3",
+    "valuation_cutoff": "2026-12-17T00:54:00Z"
+  },
+  "artifact_read_runtime": {
+    "postgres_container": {
+      "health": "healthy during artifact GETs",
+      "id": "13f957f00dd7b4f9b92b9f874a761f1097c01d5c0f00e2a59711cd70e05e443d",
+      "image_id": "sha256:c54a696c68013b2f8f42f479e00a2b6ad24c5ef10ee31cdfb8972cec3dad7eb7",
+      "started_at": "2026-12-17T00:51:40.083585714Z"
+    },
+    "role": "Authenticated 12 artifact GETs and official v18 runner",
+    "service_container": {
+      "health": "healthy during artifact GETs",
+      "id": "5e8644a60b2a97e4409517f2ba936b61b52c5b17e805d44a8c7a6e0b90f532a5",
+      "image_id": "sha256:c5169adec88987d55a44744013bfaab55c728413ccd26ec8602448d1e1300a4c",
+      "started_at": "2026-12-17T00:51:45.775536133Z"
+    }
+  },
+  "branch": "codex/issue-500-qualified-bridge",
+  "cleanup": {
+    "down_command_exit_code": 0,
+    "followup_scope": "Superseded by runtime-cleanup-v19.json. The project value previously recorded here did not match the live Docker project label, so this receipt's empty post-down query did not prove that the live project had stopped.",
+    "performed": true,
+    "post_down_containers": null,
+    "post_down_networks": null,
+    "preserved_volumes": [
+      "value-investment-agent-denniswong-500-v10-fundamental_fundamental-parser-scratch",
+      "value-investment-agent-denniswong-500-v10-fundamental_fundamental-postgres-data",
+      "value-investment-agent-denniswong-500-v10-fundamental_fundamental-service-data"
+    ],
+    "volumes_removed": null,
+    "corrected_cleanup_receipt": "runtime-cleanup-v19.json"
+  },
+  "compose": {
+    "container_service_url": "http://127.0.0.1:8080",
+    "environment_file": "~/.codex/issue-evidence/500-qualified/retained-v10/source-probe.env",
+    "environment_file_sha256": "8344a9d1c262254f7cdcfb0e2340433faf79246037f7ac56a37df39ad875d3dc",
+    "file_sha256": {
+      "compose/verification/docker-compose.issue280-operations.yml": "9aa39254d0c2dfe4359587fbbae4c7aa527da71e1669ec9719fe5ff9d0fad264",
+      "compose/verification/docker-compose.issue312-sec-ingestion.yml": "80a1d825662d3f39c7c91b9d83c954b1bc818c89d150b3da19f30b3f46a432d9",
+      "compose/verification/docker-compose.parser-actions.yml": "9189f122cdb4b7e68ac962a5209c502dae1ef9e3172a0b6dadd8a19b9a032898",
+      "compose/verification/issue-500-tesla-fy2023.yml": "f59557e9eeeef82f43e866d806465854c84bbfc02cef6ecfd61379aaf2b30e97",
+      "~/.codex/issue-evidence/500-qualified/retained-v10/source-probe-runtime.yml": "3a6f9069a4dd759a6c8a0ed6b0143bfbd2f4bc2cc7df788b356e6f6a80fbda2f",
+      "~/.codex/issue-evidence/500-qualified/retained-v10/source-probe.yml": "188930c637d02c80ab6f258ff6776f1ac0f113681fa822625ec343fced7d5062"
+    },
+    "files_in_order": [
+      "compose/verification/docker-compose.issue280-operations.yml",
+      "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+      "compose/verification/docker-compose.parser-actions.yml",
+      "compose/verification/issue-500-tesla-fy2023.yml",
+      "~/.codex/issue-evidence/500-qualified/retained-v10/source-probe.yml",
+      "~/.codex/issue-evidence/500-qualified/retained-v10/source-probe-runtime.yml"
+    ],
+    "ports": {
+      "postgres_container_5432": "127.0.0.1:18783",
+      "service_container_8080": "127.0.0.1:18782"
+    },
+    "postgres_container": {
+      "health": "healthy during replay",
+      "id": "a6b0f7af7789e989cf39139e1d62c2c1d60ce3bd99b6911fd2f7d0acbf99532c",
+      "image": "postgres:16-alpine",
+      "image_id": "sha256:c54a696c68013b2f8f42f479e00a2b6ad24c5ef10ee31cdfb8972cec3dad7eb7"
+    },
+    "profiles": [],
+    "project": "value-investment-agent-denniswong-500-v10-fundamental",
+    "readiness": {
+      "http_status": 200,
+      "response": {
+        "capabilities": {
+          "identity_resolution_configured": true
+        },
+        "contract_version": "internal.v1",
+        "status": "ready"
+      },
+      "response_sha256": "e5b12f7680d416cecf134657afc958a8f45f10a5ea78a46021f5e6132bc7d892"
+    },
+    "resolved_config_validation_command_exit_code": 0,
+    "service_container": {
+      "health": "healthy during replay",
+      "id": "87fb69ee26b615f375889d21a2171ed01006ccac10b9ecd6b8a896c58c1c5294",
+      "image": "value-investment-agent-issue500-v10-fundamental-fundamental-service",
+      "image_id": "sha256:c5169adec88987d55a44744013bfaab55c728413ccd26ec8602448d1e1300a4c",
+      "started_at": "2026-12-17T05:17:19.628955543Z"
+    },
+    "service_url": "http://127.0.0.1:18782",
+    "services": [
+      "fundamental-postgres",
+      "fundamental-service"
+    ],
+    "task_project_volumes": [
+      "value-investment-agent-denniswong-500-v10-fundamental_fundamental-parser-scratch",
+      "value-investment-agent-denniswong-500-v10-fundamental_fundamental-postgres-data",
+      "value-investment-agent-denniswong-500-v10-fundamental_fundamental-service-data"
+    ]
+  },
+  "direct_parser_replay": {
+    "archive_member": "d45311d10k.htm",
+    "archive_replay_digest_match": false,
+    "archive_sha256": "49f1e271dd8d9ad32ca6b48c5c7b61dc68899208917c24a1ad197c5b5f69ddc0",
+    "blocking_code_counts": {
+      "DQC.US.0043.7488": 5,
+      "DQC.US.0057.9728": 1,
+      "DQC.US.0067.7644": 4,
+      "DQC.US.0109.9566": 5,
+      "DQC.US.0121.9581": 3
+    },
+    "blocking_finding_count": 18,
+    "command": "docker exec value-investment-agent-denniswong-500-v10-fundamental-fundamental-service-1 sh -lc 'cd /app && /app/.venv/bin/python /tmp/issue500-v18-third-original-parser-replay.py'",
+    "exit_code": 0,
+    "fact_count": 479,
+    "fact_semantic_digest": "e92694f1cdcae5210797a6ba65a06d0cd00de43499179ca91c9f4b700b30cc88",
+    "finding_count": 48,
+    "independent_parser_replay_digest": "15635215d25cbfcc82ed5a615537f6fd0eb511343daf049bfc52b14ac5de231e",
+    "normalized_replay_digest_match": false,
+    "official_parser_replay_digests": [
+      "1b0f824441ae7a9dbef4461ae5c4da156c5604347709d9d6cd71b0a22654187b",
+      "46e4aed28063178272b40417c9beb10ea7e88a8108177504057bb58851f5ffd3"
+    ],
+    "parser_input_sha256": "405c67db81cf8015601c5fac98031d578bc5aea82b04fde9d51e1509a372fbff",
+    "profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+    "profile_id": "sec-efm-us-dqc-v31.0.3",
+    "report_file": "parser-report-replay-v18.json",
+    "report_file_bytes": 39158,
+    "report_file_sha256": "087a13cd7791806580f16c2ca664355c51eab5c98383caa0a7c9ad00e1eb9ac8",
+    "runner_sha256": "fad561e9b38d31c671d5dbef8ac14a529c125fb078787c312b2711209b0efa4b",
+    "stderr": {
+      "bytes": 0,
+      "path": "parser-report-replay-v18.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 2886,
+      "path": "parser-report-replay-v18.stdout",
+      "sha256": "a306507625cd2bf8ab4befd52d3bce4dfacd011bb7937acb1bf84a41cf7796ef"
+    }
+  },
+  "origin_main": "31ea98590c0b4675e60f1499bc30a51491ec2ebd",
+  "protocol": "issue500-v18-formal-service-diagnostics-runtime-v1",
+  "service_source_revision": "0c39b64fb0964ee1075a3aa8b15ce1d96b828813",
+  "worktree": "~/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent",
+  "worktree_commit": "6ebfa055f67698fbb31ba6c6d4691b47c78d77b5"
+}

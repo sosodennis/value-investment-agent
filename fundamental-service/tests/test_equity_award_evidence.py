@@ -71,7 +71,7 @@ def _manifest(fixture, references):
     return manifest
 
 
-def _prepare(fixture, evidence):
+def _prepare(fixture, evidence, *, originals=None):
     return prepare_automatic_valuation(
         fixture.facts.list(),
         snapshot=fixture.snapshot,
@@ -82,6 +82,7 @@ def _prepare(fixture, evidence):
         data_release_manifest_digest=fixture.manifest.manifest_digest,
         market_policy=_market_policy(),
         equity_dilution_evidence=evidence,
+        originals=originals,
     )
 
 

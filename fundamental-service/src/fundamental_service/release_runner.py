@@ -75,7 +75,7 @@ from .facts import (
     select_fact_groups,
 )
 from .equity_award_evidence import (
-    EQUITY_DILUTION_ARTIFACT_ROLE,
+    EQUITY_DILUTION_ARTIFACT_ROLES,
     load_release_dilution_evidence,
     load_release_conditional_quote,
 )
@@ -801,7 +801,7 @@ class DataReleaseCanaryRunner:
         references = tuple(
             ref
             for ref in manifest.artifact_refs
-            if ref.role == EQUITY_DILUTION_ARTIFACT_ROLE
+            if ref.role in EQUITY_DILUTION_ARTIFACT_ROLES
         )
         if manifest.conditional_capital_policies:
             try:
@@ -855,6 +855,8 @@ class DataReleaseCanaryRunner:
                     released_facts=facts,
                     quote_providers=self._quote_providers,
                     source_use_policy=self._source_use_policy,
+                    trust_roots=self._trust_roots,
+                    originals=self._statement_originals,
                 )
                 declared_awards = {
                     fact.fact_id

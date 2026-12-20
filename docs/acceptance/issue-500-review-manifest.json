@@ -1,0 +1,98 @@
+{
+  "acceptance_head": "239cafcd",
+  "active_review_packet": [
+    "docs/acceptance/issue-500-acceptance.md",
+    "docs/acceptance/issue-500-review-manifest.json",
+    "docs/acceptance/issue-500-evidence/retained-execution-v21/README.md",
+    "docs/acceptance/issue-500-evidence/v30-cvr-source-feasibility/README.md",
+    "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/README.md",
+    "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/source-manifest.json",
+    "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/verify_cvr_proxy_source.py",
+    "docs/acceptance/issue-500-evidence/v28-msft-service-preparation/README.md",
+    "docs/acceptance/issue-500-evidence/v29-msft-source-owner-screen/README.md",
+    "docs/acceptance/issue-500-evidence/workspace-e9bfb90d/receipt.json",
+    "docs/acceptance/issue-500-evidence/yfinance-share-history-probe.json",
+    "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/submissions-source-manifest.json",
+    "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/verify_cvr_source_scope.py",
+    "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/review.txt",
+    "docs/acceptance/issue-500-evidence/v33-cvr-cutoff/README.md",
+    "docs/acceptance/issue-500-evidence/v33-cvr-cutoff/source-manifest.json",
+    "docs/acceptance/issue-500-evidence/v33-cvr-cutoff/verify_v33_cvr_sources.py",
+    "docs/acceptance/issue-500-evidence/v33-cvr-cutoff/verify.stdout",
+    "docs/acceptance/issue-500-evidence/v33-cvr-cutoff/source-acquisition-artifact.json",
+    "docs/acceptance/issue-500-evidence/v33-cvr-cutoff/runtime-tuple.json"
+  ],
+  "archived_evidence_index": "docs/acceptance/issue-500-evidence/archive-index.json",
+  "blocking_evidence": [
+    "The current source-owner rule requires dated, source-backed evidence that no awards remain outstanding. The CVR FY2024 and FY2025 10-Ks state no equity compensation plans or arrangements, but do not state that no awards remained outstanding at the measurement date.",
+    "The retained 2026 CVR definitive proxy (accession 0000019871-26-000010, SHA-256 5651f0b557a8c0db37f201c7afbd9724fd5252b5ad5592a926b7788f8f67b246) reports 966,132 common shares and no other class on the 2026-03-13 record date. It says the company did not provide stock or option awards to executives or directors for the periods shown. It does not establish issuer-wide no-award status at the valuation cutoff or a current December 2026 share count.",
+    "The bounded CVR SEC v3 selection contains six unique filings and is below the 40-filing bound. This screen used a submissions response captured at 2026-12-16T13:03:17.155417Z, after the V20 cutoff, so its counts do not qualify a point-in-time source set.",
+    "CVR FY2024 and FY2025 originals pass DQC v31.0.3, but the Service has not admitted their parser facts as canonical valuation roles. FY2023 remains refused under the same DQC profile.",
+    "The prior CVR source preparation could not admit Damodaran ERP, industry-capital, and terms sources. BEA and Treasury captures were after the frozen cutoff. No newly frozen market-source preparation has run.",
+    "No source-complete snapshot, trusted release, calculation, complete bridge, workspace waterfall, or real-artifact Decimal oracle exists.",
+    "The MSFT V28 formal result remains blocked by the 40-filing source bound for four years and unresolved FY2026 supplemental filing identity, as attributed in V29.",
+    "V33 new-cutoff SEC capture and Service source-owner execution remain blocked: the fresh proxy has no dated outstanding-award claim, and the official two-annual source-acquisition artifact is abstained with DQC/EFM/mapping refusals and missing canonical capital/share roles."
+  ],
+  "branch": "codex/issue-500-qualified-bridge",
+  "candidate": {
+    "issuer_id": "0000019871",
+    "model_id": "fcff_dcf-v2",
+    "original_preparation_artifact_id": "original-preparation:6bc54e2d9f39642f0d9a49b86c29b4602a646cd25189821739d90767d52100cb",
+    "period_end": "2025-12-31",
+    "security_id": "CVR",
+    "source_acquisition_artifact_id": "source-preparation-acquisitions:ac2374ab1e280e98cc21e12b233e104e70a46c6bfad135e3cc5260dd60fff1ac",
+    "source_owner_evidence_not_point_in_time_qualified": false,
+    "source_owner_proxy_accession": "0000019871-26-000010",
+    "source_owner_proxy_primary": "cvr-20260402.htm",
+    "source_owner_proxy_sha256": "5651f0b557a8c0db37f201c7afbd9724fd5252b5ad5592a926b7788f8f67b246",
+    "source_owner_screen": "docs/acceptance/issue-500-evidence/v33-cvr-cutoff/README.md",
+    "source_owner_selected_filing_counts": {
+      "followup": 5,
+      "plan": 0,
+      "proxy": 1,
+      "unique": 6
+    },
+    "source_owner_selected_filings_within_limit": true,
+    "source_owner_submissions_sha256": "b8a0400ba113c2cd3c1bddd0b8ff212eb61eb20f15f3907c6f8b8838ea817cf4",
+    "source_plan_artifact_id": "original-source-plan:70070f7d4a7f6a9ffd36bb4e4dcf406e808bb5cba5822ce8ae836aa68f1168f2",
+    "valuation_timestamp": "2026-12-19T06:06:00Z"
+  },
+  "ci_at_source_revision": {
+    "applicable_checks_passed": 14,
+    "conditional_skipped": [
+      "fundamental-release-gate"
+    ],
+    "engineering_runbooks_run_id": 50448425448,
+    "final_head_rerun_required_after_current_evidence_update": true,
+    "head": "51e40c4fec03e41aaa787efc88c29866337eab2e",
+    "run_id": 50448425449
+  },
+  "delivery_keyword": "Refs #500",
+  "delivery_status": "blocked",
+  "first_unproved_judgment": "The Service has not admitted CVR canonical capital/share roles, and the new-cutoff proxy still does not provide dated complete award/security scope. No trusted release, calculation or per-share artifact exists.",
+  "historical_evidence_commit": "1b350f0ca2e7966660857e94ae226d5357571bc4",
+  "implementation_head": "239cafcd",
+  "independent_review": {
+    "base": "a50c89ed8ae669277df1821704b6f77e40ee8250",
+    "record": "docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/review.txt",
+    "result": "no findings",
+    "scope": "V32 source evidence, manifests, and offline verification scripts"
+  },
+  "issue": 500,
+  "not_run": [
+    "trusted release and calculation from a source-complete snapshot",
+    "positive workspace waterfall",
+    "Decimal oracle against a real complete artifact",
+    "final-head CI after the V33 evidence update"
+  ],
+  "protocol": "fundamental-issue-review-manifest-v1",
+  "pull_request": 671,
+  "required_next_steps": [
+    "Provide source-backed canonical annual/capital/share roles for this issuer or select one bounded eligible issuer/model.",
+    "Provide dated complete award/security scope without assuming zero; preserve refusal when the original does not prove it.",
+    "Only after source preparation is complete, run official release/calculation, real workspace waterfall and independent Decimal oracle.",
+    "Run independent review and all applicable CI at final head. Use Closes #500 only after every acceptance criterion passes."
+  ],
+  "runtime_execution_commit": "51e40c4fec03e41aaa787efc88c29866337eab2e",
+  "source_revision": "51e40c4fec03e41aaa787efc88c29866337eab2e"
+}

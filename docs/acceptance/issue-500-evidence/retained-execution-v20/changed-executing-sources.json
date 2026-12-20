@@ -1,0 +1,10 @@
+{
+  "equity_coverage.py": {
+    "current_sha256": "3578840eb7f81c4efe7b39176b965887983fa5d0458752ed9c145edd37eabde3",
+    "previous_sha256": "dc24070596003876ef531ef7d19f99b98a8e2e94b7a48563d6efc0eae6d418d5"
+  },
+  "preparation_runner.py": {
+    "current_sha256": "8ae794664029891cbf7a4e0bd8e96b365558425d95205de8b6f2e46c22894b70",
+    "previous_sha256": "3889221ce417cef045a7448717e4203941a46addadbe10526544ff3092a9ff23"
+  }
+}

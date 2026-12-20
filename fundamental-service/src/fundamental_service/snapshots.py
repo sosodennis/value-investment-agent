@@ -18,15 +18,16 @@ from .content_publication import (
     prepare_publication_fd,
 )
 from .contracts import (
+    FiscalPeriodSelectorV1,
     IdentityV1,
     IssueV1,
     QualityStatus,
     SecIntegrityEvidenceV1,
+    SecSubmissionDocumentLocator,
     Severity,
     SourceRecordV1,
     SourceRole,
     SourceSnapshotV1,
-    FiscalPeriodSelectorV1,
 )
 from .serialization import canonical_bytes, is_digest, sha256_digest
 
@@ -323,6 +324,7 @@ class CapturedSource:
     response_headers: tuple[tuple[str, str], ...] = ()
     declared_size: int | None = None
     received_size: int | None = None
+    legacy_document_locators: tuple[SecSubmissionDocumentLocator, ...] = ()
 
 
 class SnapshotBuilder:
@@ -509,6 +511,7 @@ class SnapshotBuilder:
                         if source.received_size is not None
                         else len(source.content)
                     ),
+                    legacy_document_locators=source.legacy_document_locators,
                 )
             )
         records.sort(

@@ -1,0 +1,19 @@
+{
+  "worktree": "/Users/denniswong/.codex/worktrees/issue-500-qualified-bridge/value-investment-agent",
+  "branch": "codex/issue-500-qualified-bridge",
+  "commit": "51e40c4fec03e41aaa787efc88c29866337eab2e",
+  "compose_project": "value-investment-agent-denniswong-500-cvr-v33",
+  "compose_files": [
+    "compose/verification/docker-compose.issue280-operations.yml",
+    "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+    "compose/verification/docker-compose.parser-actions.yml",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.yml"
+  ],
+  "env_file": "/Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.env",
+  "host_ports": {
+    "service": 19941,
+    "postgres": 19942
+  },
+  "service_url": "http://127.0.0.1:19941",
+  "identity_resolution_required": true
+}

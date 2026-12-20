@@ -1,0 +1,84 @@
+{
+  "protocol": "issue500-compose-runtime-cleanup-v1",
+  "receipt_recorded_at": "2026-12-17T06:18:37Z",
+  "post_cleanup_recheck": {
+    "verified_at": "2026-12-17T06:46:40Z",
+    "container_query_exit_code": 0,
+    "containers": [],
+    "network_query_exit_code": 0,
+    "networks": [],
+    "volume_inspection_exit_code": 0,
+    "preserved_named_volumes": [
+      "value-investment-agent-denniswong-500-v10-fundamental_fundamental-parser-scratch",
+      "value-investment-agent-denniswong-500-v10-fundamental_fundamental-postgres-data",
+      "value-investment-agent-denniswong-500-v10-fundamental_fundamental-service-data"
+    ]
+  },
+  "worktree_commit": "6ebfa055f67698fbb31ba6c6d4691b47c78d77b5",
+  "working_directory": "compose/verification",
+  "compose_project": "value-investment-agent-denniswong-500-v10-fundamental",
+  "ports": {
+    "fundamental_service": "127.0.0.1:18782",
+    "fundamental_postgres": "127.0.0.1:18783"
+  },
+  "compose_files_in_order": [
+    "compose/verification/docker-compose.issue280-operations.yml",
+    "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+    "compose/verification/docker-compose.parser-actions.yml",
+    "compose/verification/issue-500-tesla-fy2023.yml",
+    "~/.codex/issue-evidence/500-qualified/retained-v10/source-probe.yml",
+    "~/.codex/issue-evidence/500-qualified/retained-v10/source-probe-runtime.yml"
+  ],
+  "compose_file_sha256_in_order": [
+    "9aa39254d0c2dfe4359587fbbae4c7aa527da71e1669ec9719fe5ff9d0fad264",
+    "80a1d825662d3f39c7c91b9d83c954b1bc818c89d150b3da19f30b3f46a432d9",
+    "9189f122cdb4b7e68ac962a5209c502dae1ef9e3172a0b6dadd8a19b9a032898",
+    "f59557e9eeeef82f43e866d806465854c84bbfc02cef6ecfd61379aaf2b30e97",
+    "188930c637d02c80ab6f258ff6776f1ac0f113681fa822625ec343fced7d5062",
+    "3a6f9069a4dd759a6c8a0ed6b0143bfbd2f4bc2cc7df788b356e6f6a80fbda2f"
+  ],
+  "environment_file": "~/.codex/issue-evidence/500-qualified/retained-v10/source-probe.env",
+  "environment_file_sha256": "8344a9d1c262254f7cdcfb0e2340433faf79246037f7ac56a37df39ad875d3dc",
+  "pre_down_containers": [
+    {
+      "id": "b8fd872a14c5e9e774139599d563edea2747061c93fba1d8ce793342614b10e1",
+      "name": "value-investment-agent-denniswong-500-v10-fundamental-fundamental-service-1",
+      "status": "running",
+      "health": "healthy"
+    },
+    {
+      "id": "2782774bdc09e2ab3c838fb83baff76b0b4f5bcdcc0d5e31b1d235f0459c8254",
+      "name": "value-investment-agent-denniswong-500-v10-fundamental-fundamental-postgres-1",
+      "status": "running",
+      "health": "healthy"
+    }
+  ],
+  "commands": [
+    {
+      "command": "docker compose --env-file ~/.codex/issue-evidence/500-qualified/retained-v10/source-probe.env -p value-investment-agent-denniswong-500-v10-fundamental -f docker-compose.issue280-operations.yml -f docker-compose.issue312-sec-ingestion.yml -f docker-compose.parser-actions.yml -f issue-500-tesla-fy2023.yml -f ~/.codex/issue-evidence/500-qualified/retained-v10/source-probe.yml -f ~/.codex/issue-evidence/500-qualified/retained-v10/source-probe-runtime.yml config --quiet",
+      "exit_code": 0
+    },
+    {
+      "command": "docker compose --env-file ~/.codex/issue-evidence/500-qualified/retained-v10/source-probe.env -p value-investment-agent-denniswong-500-v10-fundamental -f docker-compose.issue280-operations.yml -f docker-compose.issue312-sec-ingestion.yml -f docker-compose.parser-actions.yml -f issue-500-tesla-fy2023.yml -f ~/.codex/issue-evidence/500-qualified/retained-v10/source-probe.yml -f ~/.codex/issue-evidence/500-qualified/retained-v10/source-probe-runtime.yml down",
+      "exit_code": 0
+    },
+    {
+      "command": "docker ps -a --filter label=com.docker.compose.project=value-investment-agent-denniswong-500-v10-fundamental",
+      "exit_code": 0,
+      "result": []
+    },
+    {
+      "command": "docker network ls --filter label=com.docker.compose.project=value-investment-agent-denniswong-500-v10-fundamental",
+      "exit_code": 0,
+      "result": []
+    }
+  ],
+  "preserved_named_volumes": [
+    "value-investment-agent-denniswong-500-v10-fundamental_fundamental-parser-scratch",
+    "value-investment-agent-denniswong-500-v10-fundamental_fundamental-postgres-data",
+    "value-investment-agent-denniswong-500-v10-fundamental_fundamental-service-data"
+  ],
+  "volume_inspection_exit_code": 0,
+  "volumes_removed": false,
+  "prior_receipt_correction": "The initial cleanup query used project value-investment-agent-issue500-v10-fundamental. The live Docker labels showed value-investment-agent-denniswong-500-v10-fundamental. This receipt records the exact project that was running and the scoped cleanup that stopped it."
+}

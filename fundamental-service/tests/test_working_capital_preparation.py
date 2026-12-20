@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from fundamental_service.automatic_source_mapping import AutomaticSecIngestionRequestV1
 from fundamental_service.facts import FilesystemCanonicalFactRepository
+from fundamental_service.operations import ServiceError
 from fundamental_service.source_plan_contracts import (
     AutomaticSourcePreparationPlanV1,
     SOURCE_PREPARATION_PLAN,
@@ -68,7 +69,7 @@ def _recipe_plan(fixture):
     )
 
 
-def test_recipe_acquires_then_binds_formal_inputs_and_reuses_numerical_result(tmp_path):
+def test_recipe_acquires_and_binds_inputs_but_refuses_unsupported_calculation(tmp_path):
     fixture = _valuation_fixture(tmp_path, sec_profile=True)
     plan = _recipe_plan(fixture)
     assert b"fact_id" not in canonical_bytes(plan.valuation_working_capital_recipe)
@@ -90,18 +91,20 @@ def test_recipe_acquires_then_binds_formal_inputs_and_reuses_numerical_result(tm
     )
     assert prepared.status == "prepared"
     assert prepared.working_capital_binding_ref == binding_ref
-    calculated = _run(_runner(fixture), plan, prepare_only=False)
-    result = _reader(fixture, calculated)
-    assert result.calculation.base.per_share_value > 0
-    assert result.calculation.base.quality_status.value == "provisional"
     assert (
-        result.preparation.historical_metrics.working_capital_inputs
+        prepared.preparation.historical_metrics.working_capital_inputs
         == binding.policy.inputs
     )
     assert plan.requirements_profile.supported_history_threshold is None
+    bridge = prepared.preparation.capital_bridge_evidence
+    assert bridge.calculation_readiness == "refused"
+    assert "UNSUPPORTED_PROFILE" in bridge.calculation_limitations
     before = inventory(fixture.artifacts.root)
-    repeated = _run(_runner(fixture), plan, prepare_only=False, correlation="reopened")
-    assert repeated.artifact == calculated.artifact and not repeated.wrote
+    with pytest.raises(
+        ServiceError, match="exact Service preparation and supported bridge readiness"
+    ) as error:
+        _run(_runner(fixture), plan, prepare_only=False)
+    assert error.value.code == "PROVISIONAL_CALCULATION_NOT_PREPARED"
     assert inventory(fixture.artifacts.root) == before
 
 

@@ -1,0 +1,82 @@
+{
+  "protocol": "issue500-content-addressed-retention-receipt-v1",
+  "volume": "value-investment-agent-issue500-v22-msft_fundamental-service-data",
+  "container_id": "696b9d50ff33e14e261d07a60f3da47782c1f2dfef45bd42af0ec337d53f311a",
+  "checks": [
+    {
+      "artifact_id": "original-validation:1c765b07c938a14180d57ea646dc38b4c916a6073e16910bcb20f474ac20ecc2",
+      "content_hash": "b36806531ab6cb94f7308d48e3c5e5bbd23a084b402185657540a1374b8ab923",
+      "path": "/var/lib/fundamental/content/b3/b36806531ab6cb94f7308d48e3c5e5bbd23a084b402185657540a1374b8ab923.json",
+      "argv": [
+        "docker",
+        "exec",
+        "value-investment-agent-issue500-v22-msft-fundamental-service-1",
+        "sha256sum",
+        "/var/lib/fundamental/content/b3/b36806531ab6cb94f7308d48e3c5e5bbd23a084b402185657540a1374b8ab923.json"
+      ],
+      "exit_code": 0,
+      "stdout": "b36806531ab6cb94f7308d48e3c5e5bbd23a084b402185657540a1374b8ab923  /var/lib/fundamental/content/b3/b36806531ab6cb94f7308d48e3c5e5bbd23a084b402185657540a1374b8ab923.json\n",
+      "stderr": ""
+    },
+    {
+      "artifact_id": "original-validation:391c0cf3712038cb7f60d280dc3434a931f9bc5081c83307d016ba81285ead19",
+      "content_hash": "376e71c460800d6c8f37f8fb494e730031ec407cc659f09e7dd12f9bc8cd7d9d",
+      "path": "/var/lib/fundamental/content/37/376e71c460800d6c8f37f8fb494e730031ec407cc659f09e7dd12f9bc8cd7d9d.json",
+      "argv": [
+        "docker",
+        "exec",
+        "value-investment-agent-issue500-v22-msft-fundamental-service-1",
+        "sha256sum",
+        "/var/lib/fundamental/content/37/376e71c460800d6c8f37f8fb494e730031ec407cc659f09e7dd12f9bc8cd7d9d.json"
+      ],
+      "exit_code": 0,
+      "stdout": "376e71c460800d6c8f37f8fb494e730031ec407cc659f09e7dd12f9bc8cd7d9d  /var/lib/fundamental/content/37/376e71c460800d6c8f37f8fb494e730031ec407cc659f09e7dd12f9bc8cd7d9d.json\n",
+      "stderr": ""
+    },
+    {
+      "artifact_id": "original-validation:b858a91ac64d6613dcb9d8aee396a5bd670d841ebc6a7b87e44e91583d4b7fdf",
+      "content_hash": "ef4dbb2149427ba45f29b997355703b87137e6fdd98f16fb6e251ee3156aa699",
+      "path": "/var/lib/fundamental/content/ef/ef4dbb2149427ba45f29b997355703b87137e6fdd98f16fb6e251ee3156aa699.json",
+      "argv": [
+        "docker",
+        "exec",
+        "value-investment-agent-issue500-v22-msft-fundamental-service-1",
+        "sha256sum",
+        "/var/lib/fundamental/content/ef/ef4dbb2149427ba45f29b997355703b87137e6fdd98f16fb6e251ee3156aa699.json"
+      ],
+      "exit_code": 0,
+      "stdout": "ef4dbb2149427ba45f29b997355703b87137e6fdd98f16fb6e251ee3156aa699  /var/lib/fundamental/content/ef/ef4dbb2149427ba45f29b997355703b87137e6fdd98f16fb6e251ee3156aa699.json\n",
+      "stderr": ""
+    },
+    {
+      "artifact_id": "original-validation:d6258391d6c27bc8518054f20fdc37470175e1f903495a09a5fd95eb1de74420",
+      "content_hash": "15b4e629469beab95179ae7044af91dde004062472fbd71c11c842ca9a2097f7",
+      "path": "/var/lib/fundamental/content/15/15b4e629469beab95179ae7044af91dde004062472fbd71c11c842ca9a2097f7.json",
+      "argv": [
+        "docker",
+        "exec",
+        "value-investment-agent-issue500-v22-msft-fundamental-service-1",
+        "sha256sum",
+        "/var/lib/fundamental/content/15/15b4e629469beab95179ae7044af91dde004062472fbd71c11c842ca9a2097f7.json"
+      ],
+      "exit_code": 0,
+      "stdout": "15b4e629469beab95179ae7044af91dde004062472fbd71c11c842ca9a2097f7  /var/lib/fundamental/content/15/15b4e629469beab95179ae7044af91dde004062472fbd71c11c842ca9a2097f7.json\n",
+      "stderr": ""
+    },
+    {
+      "artifact_id": "original-validation:8a127a250662335d10a2e81edfdcad33f826b5f46a2e8ce05862b9bb66458372",
+      "content_hash": "76e95661f9694e4e691cd8251eb0a71c75b4ee3b93f21ca66026c12fb23f948a",
+      "path": "/var/lib/fundamental/content/76/76e95661f9694e4e691cd8251eb0a71c75b4ee3b93f21ca66026c12fb23f948a.json",
+      "argv": [
+        "docker",
+        "exec",
+        "value-investment-agent-issue500-v22-msft-fundamental-service-1",
+        "sha256sum",
+        "/var/lib/fundamental/content/76/76e95661f9694e4e691cd8251eb0a71c75b4ee3b93f21ca66026c12fb23f948a.json"
+      ],
+      "exit_code": 0,
+      "stdout": "76e95661f9694e4e691cd8251eb0a71c75b4ee3b93f21ca66026c12fb23f948a  /var/lib/fundamental/content/76/76e95661f9694e4e691cd8251eb0a71c75b4ee3b93f21ca66026c12fb23f948a.json\n",
+      "stderr": ""
+    }
+  ]
+}

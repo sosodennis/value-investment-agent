@@ -1,7 +1,8 @@
+import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import ContextVar
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -16,6 +17,7 @@ from fundamental_service.contracts import (
     SecFilingSelectorV1,
     SecIngestionRequestV1,
     SecMappingReferenceV1,
+    SourceRole,
 )
 from fundamental_service.operations import ServiceError
 from fundamental_service.historical_dqc import (
@@ -30,6 +32,179 @@ from fundamental_service.source_acquisition import (
     parse_supported_filing_years,
 )
 from fundamental_service.testsupport import auth_headers, make_internal_envelope
+
+
+def _retained_taxonomy_sources() -> tuple[
+    tuple[SimpleNamespace, ...], dict[str, bytes]
+]:
+    now = datetime(2026, 12, 18, tzinfo=UTC)
+    archive = b"immutable filing xbrl archive"
+    members = (b"issuer schema", b"calculation linkbase", b"presentation linkbase")
+    archive_hash = hashlib.sha256(archive).hexdigest()
+    base_uri = "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/xbrl.zip"
+    captured = [
+        SimpleNamespace(
+            source_id="sec-filing-archive",
+            uri=base_uri,
+            role=SourceRole.FILING,
+            media_type="application/zip",
+            http_status=200,
+            available_at=now,
+            captured_at=now,
+            publication_at=now,
+            accession_number="0000000001-26-000001",
+            form="10-K",
+            filed_at=now,
+            response_headers=(),
+            declared_size=len(archive),
+            received_size=len(archive),
+            content_hash=archive_hash,
+        )
+    ]
+    content_by_hash = {archive_hash: archive}
+    for filename, member in zip(
+        ("issuer.xsd", "issuer_cal.xml", "issuer_pre.xml"), members, strict=True
+    ):
+        member_hash = hashlib.sha256(member).hexdigest()
+        content_by_hash[member_hash] = member
+        captured.append(
+            SimpleNamespace(
+                source_id="sec-taxonomy",
+                uri=f"{base_uri}#member={filename}",
+                role=SourceRole.TAXONOMY,
+                media_type="application/xml",
+                http_status=200,
+                available_at=now,
+                captured_at=now,
+                publication_at=now,
+                accession_number="0000000001-26-000001",
+                form="10-K",
+                filed_at=now,
+                response_headers=(),
+                declared_size=len(archive),
+                received_size=len(archive),
+                content_hash=member_hash,
+            )
+        )
+    return tuple(captured), content_by_hash
+
+
+class _CountingContentStore:
+    def __init__(
+        self, content_by_hash: dict[str, bytes], *, corrupt_hash: str | None = None
+    ):
+        self.content_by_hash = content_by_hash
+        self.corrupt_hash = corrupt_hash
+        self.calls: list[tuple[str, str]] = []
+
+    def get(self, content_hash: str, *, media_type: str) -> bytes:
+        self.calls.append((content_hash, media_type))
+        payload = self.content_by_hash[content_hash]
+        if self.corrupt_hash == content_hash:
+            return payload[:-1] + bytes((payload[-1] ^ 1,))
+        return payload
+
+
+def _restore_taxonomy_sources(content_store, captured_sources):
+    use_case = object.__new__(SecAcquisitionUseCase)
+    use_case.content_store = content_store
+    return use_case._restore_original_sources(
+        SimpleNamespace(captured_sources=captured_sources),
+        SimpleNamespace(taxonomy_manifest_id="pinned-taxonomy"),
+        filing_date=date(2026, 12, 17),
+    )
+
+
+def test_restore_original_sources_reads_a_parent_archive_once_for_all_dts_members():
+    captured_sources, content_by_hash = _retained_taxonomy_sources()
+    content_store = _CountingContentStore(content_by_hash)
+
+    restored = _restore_taxonomy_sources(content_store, captured_sources)
+
+    parent = captured_sources[0]
+    assert content_store.calls.count((parent.content_hash, parent.media_type)) == 1
+    assert len(content_store.calls) == len(captured_sources)
+    assert len(restored) == len(captured_sources)
+    for source, retained in zip(restored, captured_sources, strict=True):
+        assert hashlib.sha256(source.content).hexdigest() == retained.content_hash
+        assert source.received_size == retained.received_size
+        assert source.media_type == retained.media_type
+
+
+@pytest.mark.parametrize("corrupt_index", (0, 1))
+def test_restore_original_sources_refuses_a_corrupt_parent_or_taxonomy_member(
+    corrupt_index,
+):
+    captured_sources, content_by_hash = _retained_taxonomy_sources()
+    content_store = _CountingContentStore(
+        content_by_hash, corrupt_hash=captured_sources[corrupt_index].content_hash
+    )
+
+    with pytest.raises(SnapshotError, match="retained source bytes differ") as error:
+        _restore_taxonomy_sources(content_store, captured_sources)
+
+    assert error.value.code == "ORIGINAL_PREPARATION_INVALID"
+
+
+def test_restore_original_sources_without_dts_reads_only_the_archive_once():
+    captured_sources, content_by_hash = _retained_taxonomy_sources()
+    archive_only = captured_sources[:1]
+    content_store = _CountingContentStore(content_by_hash)
+
+    restored = _restore_taxonomy_sources(content_store, archive_only)
+
+    assert len(restored) == 1
+    assert content_store.calls == [
+        (archive_only[0].content_hash, archive_only[0].media_type)
+    ]
+
+
+def test_conditional_award_source_reader_uses_checked_original_operation():
+    reference = SimpleNamespace(
+        artifact_id="original-preparation:test", role="sec-original-preparation-v1"
+    )
+    validation = SimpleNamespace(
+        retryable=False,
+        original=SimpleNamespace(report=SimpleNamespace(statement_structure=object())),
+        integrity=object(),
+    )
+    prepared = SimpleNamespace(issue_codes=(), retryable=False)
+    item = SimpleNamespace(issue_codes=())
+    owner = SimpleNamespace(reference=lambda artifact_id, role: reference)
+    scope = SimpleNamespace(
+        owner=owner,
+        filing=lambda artifact_id, accession: (prepared, item, validation),
+    )
+    acquisition = SecAcquisitionUseCase.__new__(SecAcquisitionUseCase)
+    acquisition._original_reads = ContextVar("test-original-reads", default=None)
+    acquisition.capture_store = object()
+    token = acquisition._original_reads.set(scope)
+    try:
+        assert (
+            acquisition.read_prepared_original_validation(
+                reference, "0000000001-25-000001"
+            )
+            is validation
+        )
+    finally:
+        acquisition._original_reads.reset(token)
+
+
+def test_conditional_award_source_reader_refuses_outside_original_operation():
+    acquisition = SecAcquisitionUseCase.__new__(SecAcquisitionUseCase)
+    acquisition._original_reads = ContextVar("test-original-reads", default=None)
+    acquisition.capture_store = object()
+
+    with pytest.raises(SnapshotError) as error:
+        acquisition.read_prepared_original_validation(
+            SimpleNamespace(
+                artifact_id="original-preparation:test",
+                role="sec-original-preparation-v1",
+            ),
+            "0000000001-25-000001",
+        )
+
+    assert error.value.code == "ORIGINAL_PREPARATION_SCOPE_REQUIRED"
 
 
 def test_sec_filing_index_selects_only_primary_schema_and_linkbases():
@@ -167,6 +342,146 @@ def test_award_proxy_selection_retains_missing_original_diagnostic():
 
     assert selected == ()
     assert tuple(issue.code for issue in issues) == ("EQUITY_AWARD_PROXY_UNAVAILABLE",)
+
+
+def test_automatic_award_plan_selection_reads_all_point_in_time_s8_filings():
+    cutoff = datetime(2025, 3, 5, tzinfo=UTC)
+    history = _submissions_with_filings(
+        {
+            "accession": "0000320193-99-000001",
+            "filing_date": "1999-05-28",
+            "accepted_at": "1999-05-28T14:22:00Z",
+            "form": "S-8",
+            "primary_document": "plan.htm",
+        },
+        {
+            "accession": "0000320193-10-000002",
+            "filing_date": "2010-03-10",
+            "accepted_at": "2010-03-10T21:52:57Z",
+            "form": "S-8 POS",
+            "primary_document": "termination.htm",
+        },
+        {
+            "accession": "0000320193-25-000003",
+            "filing_date": "2025-03-06",
+            "accepted_at": "2025-03-06T14:22:00Z",
+            "form": "S-8 POS",
+            "primary_document": "future-termination.htm",
+        },
+        {
+            "accession": "0000320193-24-000004",
+            "filing_date": "2024-11-01",
+            "accepted_at": "2024-11-01T14:22:00Z",
+            "form": "10-K",
+            "primary_document": "annual.htm",
+        },
+    )
+
+    selected = SecAcquisitionUseCase._select_award_plan_filings(
+        (history.filings.recent,), cutoff
+    )
+
+    assert tuple(item.accession_number for item in selected) == (
+        "0000320193-99-000001",
+        "0000320193-10-000002",
+    )
+    assert tuple(item.form for item in selected) == ("S-8", "S-8 POS")
+
+
+def test_award_followup_selection_ignores_pre_period_rows_before_validating_document():
+    source_rows = _submissions_with_filings(
+        {
+            "accession": "0000950137-00-002315",
+            "filing_date": "2000-05-12",
+            "accepted_at": "2000-05-12T04:00:00Z",
+            "form": "10-Q",
+            "primary_document": "",
+        },
+        {
+            "accession": "0000019871-26-000012",
+            "filing_date": "2026-04-03",
+            "accepted_at": "2026-04-03T14:22:00Z",
+            "form": "8-K",
+            "primary_document": "current-event.htm",
+        },
+    )
+
+    selected = SecAcquisitionUseCase._select_award_followup_filings(
+        (source_rows.filings.recent,),
+        date(2025, 12, 31),
+        datetime(2026, 4, 15, tzinfo=UTC),
+    )
+
+    assert tuple(item.accession_number for item in selected) == (
+        "0000019871-26-000012",
+    )
+
+
+def test_automatic_award_plan_selection_rejects_conflicting_accession_metadata():
+    filing = {
+        "accession": "0000320193-10-000002",
+        "filing_date": "2010-03-10",
+        "accepted_at": "2010-03-10T21:52:57Z",
+        "form": "S-8 POS",
+        "primary_document": "termination.htm",
+    }
+    first = _submissions_with_filings(filing).filings.recent
+    second = _submissions_with_filings(
+        {**filing, "primary_document": "different.htm"}
+    ).filings.recent
+
+    with pytest.raises(ServiceError) as error:
+        SecAcquisitionUseCase._select_award_plan_filings(
+            (first, second), datetime(2025, 3, 5, tzinfo=UTC)
+        )
+    assert error.value.code == "FILING_METADATA_CONFLICT"
+
+
+def test_automatic_award_plan_selection_keeps_legacy_identity_scoped_to_s8():
+    cutoff = datetime(2026, 12, 17, tzinfo=UTC)
+    source_rows = _submissions_with_filings(
+        {
+            "accession": "0000789019-96-001495",
+            "filing_date": "1996-11-22",
+            "accepted_at": "1996-11-22T05:00:00Z",
+            "form": "S-8",
+            "primary_document": "",
+        },
+        {
+            "accession": "0000789019-26-000002",
+            "filing_date": "2026-12-18",
+            "accepted_at": "2026-12-18T05:00:00Z",
+            "form": "S-8",
+            "primary_document": "",
+        },
+    )
+
+    selected = SecAcquisitionUseCase._select_award_plan_filings(
+        (source_rows.filings.recent,), cutoff
+    )
+
+    assert len(selected) == 1
+    assert selected[0].accession_number == "0000789019-96-001495"
+    assert selected[0].primary_document is None
+
+
+def test_automatic_award_proxy_does_not_allow_legacy_sequence_identity():
+    submissions = _submissions_with_filings(
+        {
+            "accession": "0000789019-26-000001",
+            "filing_date": "2026-11-22",
+            "accepted_at": "2026-11-22T05:00:00Z",
+            "form": "DEF 14A",
+            "primary_document": "",
+        }
+    )
+
+    with pytest.raises(ServiceError) as error:
+        SecAcquisitionUseCase._select_award_proxy_filings(
+            submissions, datetime(2026, 12, 17, tzinfo=UTC)
+        )
+
+    assert error.value.code == "FILING_METADATA_INVALID"
 
 
 def _submissions_with_filings(*filings: dict[str, object]):
@@ -1306,3 +1621,82 @@ def test_v3_acquisition_binds_its_own_official_package_and_runtime_key():
     use_case.settings.historical_dqc_sha256 = OFFICIAL_SOURCE_SHA256
     with pytest.raises(ValueError, match="pinned official package"):
         use_case._validation_profile(request)
+
+
+def _explicit_disclosure_metadata(**changes):
+    from fundamental_service.sec_submissions import SecRecentFilingsV1
+
+    row = {
+        "accession": "0001437749-10-000622",
+        "filing_date": "2010-03-10",
+        "accepted_at": "2010-03-10T21:52:57Z",
+        "form": "S-8 POS",
+        "primary_document": "plan-termination.htm",
+    }
+    row.update(changes)
+    source = _submissions_with_filings(row)
+    source.filings.recent = SecRecentFilingsV1.model_validate(
+        vars(source.filings.recent)
+    )
+    return source
+
+
+def test_explicit_historical_plan_source_uses_issuer_metadata_and_cutoff():
+    selected = SecAcquisitionUseCase._select_explicit_supplemental_filings(
+        _explicit_disclosure_metadata(),
+        datetime(2025, 3, 1, tzinfo=UTC),
+        accessions=("0001437749-10-000622",),
+    )
+    assert len(selected) == 1
+    assert selected[0].form == "S-8 POS"
+    assert selected[0].primary_document == "plan-termination.htm"
+    assert selected[0].accepted_at == datetime(2010, 3, 10, 21, 52, 57, tzinfo=UTC)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"accepted_at": "2025-03-02T00:00:00Z"},
+        {"accepted_at": None},
+        {"primary_document": "../different-issuer.htm"},
+        {"form": "UNSUPPORTED"},
+    ],
+)
+def test_explicit_plan_source_refuses_invalid_or_future_metadata(changes):
+    with pytest.raises(ServiceError) as error:
+        SecAcquisitionUseCase._select_explicit_supplemental_filings(
+            _explicit_disclosure_metadata(**changes),
+            datetime(2025, 3, 1, tzinfo=UTC),
+            accessions=("0001437749-10-000622",),
+        )
+    assert error.value.code == "EQUITY_COVERAGE_SOURCE_SCOPE_INVALID"
+
+
+def test_explicit_plan_source_uses_acceptance_cutoff_not_later_filing_date():
+    selected = SecAcquisitionUseCase._select_explicit_supplemental_filings(
+        _explicit_disclosure_metadata(
+            filing_date="2025-03-02", accepted_at="2025-03-01T00:00:00Z"
+        ),
+        datetime(2025, 3, 1, tzinfo=UTC),
+        accessions=("0001437749-10-000622",),
+    )
+    assert selected[0].accepted_at == datetime(2025, 3, 1, tzinfo=UTC)
+
+
+def test_explicit_plan_source_refuses_unavailable_or_conflicting_records():
+    source = _explicit_disclosure_metadata()
+    conflicting = _explicit_disclosure_metadata(
+        primary_document="different.htm"
+    ).filings.recent
+    for accessions, history in [
+        (("0000000001-25-123456",), ()),
+        (("0001437749-10-000622",), (conflicting,)),
+    ]:
+        with pytest.raises(ServiceError) as error:
+            SecAcquisitionUseCase._select_explicit_supplemental_filings(
+                source,
+                datetime(2025, 3, 1, tzinfo=UTC),
+                accessions=accessions,
+                history_rows=history,
+            )
+        assert error.value.code == "EQUITY_COVERAGE_SOURCE_UNRESOLVED"

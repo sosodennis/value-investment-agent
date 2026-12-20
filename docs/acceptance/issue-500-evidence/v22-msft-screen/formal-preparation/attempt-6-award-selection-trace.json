@@ -1,0 +1,12 @@
+{
+  "protocol": "issue500-award-selection-row-trace-v1",
+  "error_code": "FILING_METADATA_INVALID",
+  "message": "SEC award filing metadata is incomplete or invalid",
+  "forms": [
+    "S-8",
+    "S-8 POS",
+    "S-8/A"
+  ],
+  "filed_on_or_after": null,
+  "bad_rows": []
+}

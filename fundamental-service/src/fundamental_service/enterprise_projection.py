@@ -32,6 +32,7 @@ def project_enterprise_nodes(
     wacc: WaccAssumptionsV1,
     terminal_growth: Decimal,
     historical_fact_ids: tuple[str, ...],
+    base_revenue_inputs: tuple[str, ...] | None = None,
 ) -> tuple[CalculationNodeV1, ...]:
     """Evaluate the existing DCF subgraph without an equity bridge or share price."""
     if wacc.debt_weight + wacc.equity_weight != Decimal(1):
@@ -49,6 +50,7 @@ def project_enterprise_nodes(
         forecast,
         tax_rate=wacc.tax_rate,
         historical_fact_ids=historical_fact_ids,
+        base_revenue_inputs=base_revenue_inputs,
     )
     nodes = [
         _node(

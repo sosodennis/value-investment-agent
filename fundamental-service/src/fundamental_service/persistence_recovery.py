@@ -152,7 +152,9 @@ class PersistenceBackupV2(StrictModel):
     source_revision: str = Field(pattern=r"^[0-9a-f]{40}$")
     migration_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     schema_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
-    schema_version: Literal["fundamental-metadata-v2"] = "fundamental-metadata-v2"
+    schema_version: Literal["fundamental-metadata-v2", "fundamental-metadata-v3"] = (
+        "fundamental-metadata-v3"
+    )
     postgres_major: int = Field(ge=14)
     tables: tuple[BackupTableV1, ...] = Field(min_length=1)
     objects: tuple[BackupFileV1, ...]

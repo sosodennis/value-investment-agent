@@ -2970,6 +2970,173 @@ export interface components {
              */
             valuation_timestamp: string;
         };
+        /** FundamentalBridgeAssumptionV1 */
+        FundamentalBridgeAssumptionV1: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /** Assumption Path */
+            assumption_path: string;
+            /** Expression */
+            expression: string;
+            /**
+             * Fact Ids
+             * @default []
+             */
+            fact_ids: string[];
+            /** Manual Author */
+            manual_author?: string | null;
+            /** Manual Modified At */
+            manual_modified_at?: string | null;
+            /** Manual Reason */
+            manual_reason?: string | null;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "derived" | "approved_source" | "approved_policy" | "manual";
+            /** Policy Version */
+            policy_version: string;
+            /**
+             * Source Refs
+             * @default []
+             */
+            source_refs: string[];
+            /** Transform Id */
+            transform_id: string;
+        };
+        /** FundamentalBridgeDimensionV1 */
+        FundamentalBridgeDimensionV1: {
+            /** Member */
+            member: string;
+            /** Name */
+            name: string;
+        };
+        /** FundamentalBridgeEligibilityReportV1 */
+        FundamentalBridgeEligibilityReportV1: {
+            /**
+             * Candidates
+             * @default []
+             */
+            candidates: string[];
+            /**
+             * Contract Version
+             * @constant
+             */
+            contract_version: "fundamental.v1";
+            /**
+             * Forbidden Conditions
+             * @default []
+             */
+            forbidden_conditions: string[];
+            /**
+             * Issue Codes
+             * @default []
+             */
+            issue_codes: string[];
+            /**
+             * Missing Fields
+             * @default []
+             */
+            missing_fields: string[];
+            /** Rationale */
+            rationale: string;
+            /** Selected Model */
+            selected_model?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "verified" | "provisional" | "degraded" | "unsupported" | "abstain" | "error";
+        };
+        /** FundamentalBridgeSourceWitnessV1 */
+        FundamentalBridgeSourceWitnessV1: {
+            /** Accession Number */
+            accession_number?: string | null;
+            /**
+             * Available At
+             * Format: date-time
+             */
+            available_at: string;
+            /**
+             * Candidate Status
+             * @default selected
+             * @enum {string}
+             */
+            candidate_status: "selected" | "rejected" | "conflicting";
+            /**
+             * Captured At
+             * Format: date-time
+             */
+            captured_at: string;
+            /** Concept */
+            concept?: string | null;
+            /** Content Hash */
+            content_hash: string;
+            /** Currency */
+            currency?: string | null;
+            /**
+             * Dimensions
+             * @default []
+             */
+            dimensions: components["schemas"]["FundamentalBridgeDimensionV1"][];
+            /** Fact Id */
+            fact_id?: string | null;
+            /** Filed At */
+            filed_at?: string | null;
+            /** Instant */
+            instant?: string | null;
+            /** Issuer Id */
+            issuer_id: string;
+            /** Mapping Confidence */
+            mapping_confidence?: ("high" | "medium" | "low" | "unresolved") | null;
+            /** Mapping Decision Id */
+            mapping_decision_id?: string | null;
+            /** Normalized Field */
+            normalized_field?: string | null;
+            /** Parser Version */
+            parser_version?: string | null;
+            /** Period End */
+            period_end?: string | null;
+            /** Period Start */
+            period_start?: string | null;
+            /**
+             * Period Type
+             * @enum {string}
+             */
+            period_type: "instant" | "duration" | "observation" | "assumption";
+            /** Point In Time Policy */
+            point_in_time_policy?: string | null;
+            /** Rejection Reason */
+            rejection_reason?: string | null;
+            /** Scale */
+            scale?: number | null;
+            /** Security Id */
+            security_id?: string | null;
+            /** Selection Reason */
+            selection_reason?: string | null;
+            /** Source Id */
+            source_id: string;
+            /**
+             * Source Kind
+             * @enum {string}
+             */
+            source_kind: "filing" | "market" | "policy" | "manual";
+            /** Source Uri */
+            source_uri: string;
+            /** Source Version */
+            source_version?: string | null;
+            /** Taxonomy Version */
+            taxonomy_version?: string | null;
+            /** Terms Reference */
+            terms_reference?: string | null;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value?: string | null;
+        };
         /** FundamentalCalculationAssumptionsV1 */
         FundamentalCalculationAssumptionsV1: {
             /** Forecast */
@@ -3223,6 +3390,131 @@ export interface components {
             unit: string;
             /** Value */
             value: string | boolean | components["schemas"]["FundamentalMissingValueV1"];
+        };
+        /** FundamentalCapitalBridgeEvidenceV1 */
+        FundamentalCapitalBridgeEvidenceV1: {
+            /** Calculation Limitations */
+            calculation_limitations: string[];
+            /**
+             * Calculation Readiness
+             * @enum {string}
+             */
+            calculation_readiness: "verified" | "provisional" | "refused" | "not_evaluated";
+            /**
+             * Contract Version
+             * @constant
+             */
+            contract_version: "equity-bridge.v1";
+            /** Currency */
+            currency: string;
+            /** Data Release Manifest Digest */
+            data_release_manifest_digest: string;
+            /** Eligibility Policy Id */
+            eligibility_policy_id?: string | null;
+            eligibility_report?: components["schemas"]["FundamentalBridgeEligibilityReportV1"] | null;
+            /** Evidence Digest */
+            evidence_digest: string;
+            /** Input Digest */
+            input_digest?: string | null;
+            /**
+             * Issue Codes
+             * @default []
+             */
+            issue_codes: string[];
+            /** Issuer Id */
+            issuer_id: string;
+            /**
+             * Missing Evidence
+             * @default []
+             */
+            missing_evidence: string[];
+            /**
+             * Model Id
+             * @enum {string}
+             */
+            model_id: "fcff_dcf" | "transition_fcff_dcf";
+            /** Model Spec Digest */
+            model_spec_digest?: string | null;
+            /** Model Version */
+            model_version: string;
+            /** Preparation Profile Digest */
+            preparation_profile_digest: string;
+            /** Preparation Profile Id */
+            preparation_profile_id: string;
+            /** Profile Digest */
+            profile_digest: string;
+            /** Profile Id */
+            profile_id: string;
+            /** Required Roles */
+            required_roles: string[];
+            /** Roles */
+            roles: components["schemas"]["FundamentalCapitalBridgeRoleV1"][];
+            /** Security Id */
+            security_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Snapshot Manifest Digest */
+            snapshot_manifest_digest: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "complete" | "partial" | "missing" | "conflict" | "unsupported" | "refused";
+            /** Supporting Issue Codes */
+            supporting_issue_codes: string[];
+            /** Supporting Missing Evidence */
+            supporting_missing_evidence: string[];
+            /** Supporting Roles */
+            supporting_roles: string[];
+            /**
+             * Supporting Status
+             * @enum {string}
+             */
+            supporting_status: "complete" | "partial" | "missing" | "conflict" | "unsupported" | "refused";
+            /**
+             * Valuation Eligibility
+             * @enum {string}
+             */
+            valuation_eligibility: "eligible" | "not_evaluated" | "not_eligible";
+            /**
+             * Valuation Timestamp
+             * Format: date-time
+             */
+            valuation_timestamp: string;
+        };
+        /** FundamentalCapitalBridgeRoleV1 */
+        FundamentalCapitalBridgeRoleV1: {
+            assumption?: components["schemas"]["FundamentalBridgeAssumptionV1"] | null;
+            /** Calculation Path */
+            calculation_path?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /**
+             * Fact Candidates
+             * @default []
+             */
+            fact_candidates: components["schemas"]["FundamentalBridgeSourceWitnessV1"][];
+            /**
+             * Issue Codes
+             * @default []
+             */
+            issue_codes: string[];
+            /**
+             * Movement
+             * @enum {string}
+             */
+            movement: "add" | "subtract" | "denominator" | "memo";
+            /** Role */
+            role: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "present" | "not_applicable" | "missing" | "conflict" | "unsupported" | "refused";
+            /** Unit */
+            unit?: string | null;
+            /** Value */
+            value?: string | null;
         };
         /** FundamentalCompanyFactsCaptureV1 */
         FundamentalCompanyFactsCaptureV1: {
@@ -4452,6 +4744,7 @@ export interface components {
             assumptions_evidence: components["schemas"]["FundamentalAssumptionEvidenceV1"][];
             /** Base Preparation Digest */
             base_preparation_digest?: string | null;
+            capital_bridge_evidence?: components["schemas"]["FundamentalCapitalBridgeEvidenceV1"] | null;
             companyfacts_role_evidence?: components["schemas"]["FundamentalCompanyFactsRoleEvidenceV1"] | null;
             /** Conditional Capital */
             conditional_capital?: {

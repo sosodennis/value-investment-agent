@@ -15,6 +15,12 @@ from .common_stock_mapping import (
     common_stock_component_present,
     select_common_stock,
 )
+from .composite_debt_mapping import (
+    ROLE_CURRENT as COMPOSITE_CURRENT_DEBT,
+    ROLE_NONCURRENT as COMPOSITE_NONCURRENT_DEBT,
+    composite_debt_present,
+    select_composite_debt,
+)
 from .current_debt_mapping import (
     CURRENT_DEBT,
     current_debt_components_present,
@@ -64,6 +70,16 @@ def standard_accounting_representation(
             CURRENT_DEBT,
             lambda evidence, security: select_current_debt(
                 evidence, security_id=security
+            ),
+        )
+    if normalized_field in {
+        COMPOSITE_CURRENT_DEBT,
+        COMPOSITE_NONCURRENT_DEBT,
+    } and composite_debt_present(original, normalized_field):
+        return AccountingRepresentation(
+            f"components:{normalized_field}:composite-debt-minus-finance-lease",
+            lambda evidence, security: select_composite_debt(
+                evidence, normalized_field, security_id=security
             ),
         )
     if (
