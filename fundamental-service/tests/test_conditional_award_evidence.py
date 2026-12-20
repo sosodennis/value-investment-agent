@@ -166,6 +166,24 @@ def test_conditional_conversion_rejects_unbound_source_occurrence():
         evidence(conversion=conversion)
 
 
+def test_conditional_conversion_requires_source_occurrence_identity():
+    with pytest.raises(ValueError, match="requires source evidence"):
+        ConditionalAwardConversionV2(
+            rule="rsu_to_options_on_employee_ownership_condition",
+            condition_text="Employee has not met the applicable stock ownership requirement.",
+            share_fraction=Decimal("0.5"),
+            options_per_converted_rsu=Decimal(2),
+            exercise_price_rule="closing_price_on_conversion_date",
+            evidence=TraceV1(
+                source_refs=("a" * 64,),
+                as_of=datetime(2024, 6, 30, tzinfo=UTC),
+                available_at=AVAILABLE,
+                captured_at=AVAILABLE,
+                description="Conditional conversion term in the filed plan.",
+            ),
+        )
+
+
 def test_resolved_award_cannot_be_reused_for_another_valuation_scope():
     case = evidence(
         resolved=True,

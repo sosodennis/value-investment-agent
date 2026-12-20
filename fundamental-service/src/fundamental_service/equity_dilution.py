@@ -65,7 +65,7 @@ class ConditionalAwardConversionV2(DilutionModel):
 
     @model_validator(mode="after")
     def conversion_has_original_evidence(self) -> ConditionalAwardConversionV2:
-        if not self.evidence.source_refs:
+        if not self.evidence.source_refs or not self.evidence.source_ids:
             raise ValueError("conditional award conversion requires source evidence")
         return self
 
