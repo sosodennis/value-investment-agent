@@ -159,10 +159,10 @@ is V31; V20 and V21 are historical predecessors, not the active resource. V31
 preserves V30 and requalifies the retained annual replay after
 `equity_coverage.py` changed the direct no-arrangements award-absence rule. Its
 resource SHA-256 is
-`78459a6486505404185929e848463a83e1497cb80eab0a16802e3979d4ba8b1d` and its
+`4ce6f5a56680ac16bfe4a04c1f0e7aca953b2c0f3822230971d46633d2e683a3` and its
 74-file execution closure digest is
-`683fe1183e13bd12daff9a80b60958a4a6eb82f1892ec7dca52268682dee98d5`. Candidate
+`1b64e13e2a8a228365c0e7833659d3517342aa10294da1f3bc7eed7fbb71a792`. Candidate
 and installed-loader replay reproduce 500 mapping decisions (490 approved, 10
 abstained), four retained publications, and 20 classifications. V31 grants no
 new filing, mapping, release, publication, or valuation authority. See the
-[V31 qualification record](../../docs/acceptance/issue-500-evidence/retained-execution-v31/README.md).
+[V32 qualification record](../../docs/acceptance/issue-500-evidence/retained-execution-v32/README.md).
