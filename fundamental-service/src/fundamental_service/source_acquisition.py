@@ -1678,6 +1678,17 @@ class SecAcquisitionUseCase:
                 supported_filing_years=self.settings.supported_filing_years,
                 supported_filing_forms=self.settings.supported_filing_forms,
             )
+            if filing.form == "10-Q":
+                form: Literal["10-Q", "10-Q/A"] = "10-Q"
+            elif filing.form == "10-Q/A":
+                form = "10-Q/A"
+            else:
+                raise ServiceError(
+                    "SEC_PARSER_PREPARATION_FILING_FORM_UNSUPPORTED",
+                    "quarterly parser preparation requires a 10-Q or 10-Q/A",
+                    status_code=422,
+                    retryable=False,
+                )
             package = self._capture_original_package(
                 adapter=adapter,
                 cik=request.cik,
@@ -1723,12 +1734,21 @@ class SecAcquisitionUseCase:
                 dts_filenames=package.dts_filenames,
                 inline_documents=package.inline_documents,
                 profile=validation_profile,
-                form=filing.form,
+                form=form,
                 is_amendment=filing.is_amendment,
                 deadline_at=deadline_at,
             )
+            current_action_refs = tuple(
+                ArtifactRefV1(
+                    artifact_id=reference.artifact_id,
+                    content_hash=reference.content_hash,
+                    media_type=reference.media_type,
+                    role=reference.role,
+                )
+                for reference in validated.parser_action_refs
+            )
             require_current_parser_action_refs(
-                validated.parser_action_refs,
+                current_action_refs,
                 artifacts=self.ingestion.parser_actions.artifacts,
                 build_checks=ParserBuildChecks(),
             )
@@ -1748,7 +1768,7 @@ class SecAcquisitionUseCase:
             result = SecParserPreparationResponseV1(
                 cik=request.cik,
                 accession_number=filing.accession_number,
-                form=filing.form,
+                form=form,
                 primary_document=package.xbrl_entrypoint,
                 cutoff_at=request.cutoff_at,
                 accepted_at=filing.accepted_at,

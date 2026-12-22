@@ -572,10 +572,19 @@ class SecIngestionService:
         )
         parser_action_filing_binding = None
         if parser_action_expected_build is not None:
+            if form == "10-Q":
+                parser_action_form: Literal["10-Q", "10-Q/A"] = "10-Q"
+            elif form == "10-Q/A":
+                parser_action_form = "10-Q/A"
+            else:
+                raise SnapshotError(
+                    "PARSER_ACTION_FILING_SCOPE_INVALID",
+                    "persisted manual parser actions require a quarterly filing",
+                )
             parser_action_filing_binding = ParserActionFilingBindingV1(
                 cik=cik,
                 accession_number=accession_number,
-                form=form,
+                form=parser_action_form,
                 primary_document=primary_document,
                 sources=tuple(
                     ParserActionSourceBindingV1(
