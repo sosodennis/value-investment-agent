@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal, Protocol
@@ -25,15 +26,19 @@ from .parser_action_identity import (
     parser_action_input,
 )
 from .parser_action_contracts import (
+    ParserActionFilingBindingV1,
     ParserActionInput,
     ParserActionInputV1,
+    ParserActionInputV4,
     ParserActionInputV3,
+    ParserActionArtifactReferenceV1,
     ParserActionResult,
     ParserActionResultV1,
     ParserActionResultV2,
     ParserActionUseV1,
     ParserActionUseV2,
     ParserActionDeliveryV2,
+    ParserBuildIdentityV1,
 )
 from .regulatory_validation import (
     require_sec_validation_evidence,
@@ -42,6 +47,12 @@ from .serialization import canonical_bytes, sha256_digest
 from .snapshots import SnapshotError
 
 _LOG = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class ParserActionExecutionV1:
+    report: ArelleParseReportV1
+    references: tuple[ParserActionArtifactReferenceV1, ...] = ()
 
 
 class ParserActionIndex(Protocol):
@@ -98,7 +109,7 @@ class ParserActions:
 
         same_profile = (
             logical_profile(report.validation_profile) == logical_profile(profile)
-            if isinstance(request, ParserActionInputV3)
+            if isinstance(request, (ParserActionInputV3, ParserActionInputV4))
             else report.validation_profile == profile
         )
         if result.request != request or not same_profile:
@@ -120,8 +131,43 @@ class ParserActions:
         source_content_hash: str,
         deadline_at: datetime,
         build_checks: ParserBuildChecks | None = None,
+        expected_build: ParserBuildIdentityV1 | None = None,
+        filing_binding: ParserActionFilingBindingV1 | None = None,
     ) -> ArelleParseReportV1:
+        return self.parse_with_evidence(
+            path,
+            representation=representation,
+            delivery_revision=delivery_revision,
+            normalization_inputs=normalization_inputs,
+            profile=profile,
+            taxonomy_version=taxonomy_version,
+            taxonomy_cache_dir=taxonomy_cache_dir,
+            source_content_hash=source_content_hash,
+            deadline_at=deadline_at,
+            build_checks=build_checks,
+            expected_build=expected_build,
+            filing_binding=filing_binding,
+        ).report
+
+    def parse_with_evidence(
+        self,
+        path: Path,
+        *,
+        representation: Literal["normalized", "archive"],
+        delivery_revision: str,
+        normalization_inputs: tuple[str, ...],
+        profile: ArelleValidationProfileV1,
+        taxonomy_version: str,
+        taxonomy_cache_dir: Path,
+        source_content_hash: str,
+        deadline_at: datetime,
+        build_checks: ParserBuildChecks | None = None,
+        expected_build: ParserBuildIdentityV1 | None = None,
+        filing_binding: ParserActionFilingBindingV1 | None = None,
+    ) -> ParserActionExecutionV1:
         """Derive the work identity from actual owner-read dependencies."""
+        if (expected_build is None) != (filing_binding is None):
+            raise ValueError("filing-bound parser actions require an expected build")
 
         def execute() -> ArelleParseReportV1:
             return parse_filing_offline(
@@ -143,22 +189,41 @@ class ParserActions:
                 taxonomy_version=taxonomy_version,
                 taxonomy_cache_dir=taxonomy_cache_dir,
                 source_content_hash=source_content_hash,
+                filing_binding=filing_binding,
                 build_checks=build_checks or ParserBuildChecks(),
             )
 
         # Acquisition is composed before the metadata lifespan starts. Decide
         # from current schema capability at execution, never at construction.
         if not self.index.parser_action_reuse_configured:
-            return execute()
+            if expected_build is not None:
+                raise SnapshotError(
+                    "PARSER_ACTION_PERSISTENCE_UNAVAILABLE",
+                    "requested parser action persistence is unavailable",
+                )
+            return ParserActionExecutionV1(report=execute())
         try:
             request = identity()
-        except (IncompleteParserClosure, OSError):
+        except (IncompleteParserClosure, OSError) as error:
+            if expected_build is not None:
+                raise SnapshotError(
+                    "PARSER_ACTION_INPUT_UNAVAILABLE",
+                    "requested parser action inputs are incomplete",
+                ) from error
             _LOG.info(
                 "sec_parser_action_uncacheable",
                 extra={"reason": "incomplete_dependency_closure"},
             )
-            return execute()
-        return self._perform(
+            return ParserActionExecutionV1(report=execute())
+        if expected_build is not None and (
+            not isinstance(request, ParserActionInputV4)
+            or request.build != expected_build
+        ):
+            raise SnapshotError(
+                "PARSER_BUILD_MISMATCH",
+                "requested parser build differs from the current service build",
+            )
+        return self._perform_with_evidence(
             request=request,
             profile=profile,
             deadline_at=deadline_at,
@@ -177,6 +242,25 @@ class ParserActions:
         check_inputs: Callable[[], ParserActionInput],
         delivery_revision: str | None = None,
     ) -> ArelleParseReportV1:
+        return self._perform_with_evidence(
+            request=request,
+            profile=profile,
+            deadline_at=deadline_at,
+            execute=execute,
+            check_inputs=check_inputs,
+            delivery_revision=delivery_revision,
+        ).report
+
+    def _perform_with_evidence(
+        self,
+        *,
+        request: ParserActionInput,
+        profile: ArelleValidationProfileV1,
+        deadline_at: datetime,
+        execute: Callable[[], ArelleParseReportV1],
+        check_inputs: Callable[[], ParserActionInput],
+        delivery_revision: str | None = None,
+    ) -> ParserActionExecutionV1:
         self._deadline(deadline_at)
         lease = self.index.try_acquire_ingestion_lock(request.digest)
         while lease is None:
@@ -293,7 +377,7 @@ class ParserActions:
                     build=request.build,
                 )
                 binding_digest = sha256_digest(binding)
-                self.artifacts.put_with_receipt(
+                delivery_publication = self.artifacts.put_with_receipt(
                     f"sec-parser-action-delivery-v2:{binding_digest}",
                     binding,
                     (request.digest, result.report_content_hash, sha256_digest(result)),
@@ -309,7 +393,7 @@ class ParserActions:
                     reused=reused,
                 )
             use_version = "v1" if isinstance(use, ParserActionUseV1) else "v2"
-            self.artifacts.put_with_receipt(
+            use_publication = self.artifacts.put_with_receipt(
                 f"sec-parser-action-use-{use_version}:{sha256_digest(use)}",
                 use,
                 (
@@ -333,7 +417,58 @@ class ParserActions:
             payload["validation_evidence"].append(marker)
             bound = ArelleParseReportV1.model_validate(payload)
             self._deadline(deadline_at)
-            return bound
+            result_record = self.artifacts.get(result.artifact_id)
+            report_record = self.artifacts.get(
+                f"sec-parser-action-report-v1:{result.report_content_hash}"
+            )
+            references = [
+                ParserActionArtifactReferenceV1(
+                    artifact_id=result_record.artifact_id,
+                    content_hash=result_record.content_hash,
+                    media_type=result_record.media_type,
+                    role=(
+                        "sec-parser-action-result-v1"
+                        if isinstance(result, ParserActionResultV1)
+                        else "sec-parser-action-result-v2"
+                    ),
+                ),
+                ParserActionArtifactReferenceV1(
+                    artifact_id=report_record.artifact_id,
+                    content_hash=report_record.content_hash,
+                    media_type=report_record.media_type,
+                    role="sec-parser-action-report-v1",
+                ),
+                ParserActionArtifactReferenceV1(
+                    artifact_id=use_publication.artifact.artifact_id,
+                    content_hash=use_publication.artifact.content_hash,
+                    media_type=use_publication.artifact.media_type,
+                    role=(
+                        "sec-parser-action-use-v1"
+                        if isinstance(use, ParserActionUseV1)
+                        else "sec-parser-action-use-v2"
+                    ),
+                ),
+            ]
+            if isinstance(request, ParserActionInputV1):
+                if not isinstance(use, ParserActionUseV1):
+                    raise AssertionError("v1 parser action use has an unexpected type")
+            else:
+                if not isinstance(use, ParserActionUseV2):
+                    raise AssertionError("v2 parser action use has an unexpected type")
+                references.append(
+                    ParserActionArtifactReferenceV1(
+                        artifact_id=delivery_publication.artifact.artifact_id,
+                        content_hash=delivery_publication.artifact.content_hash,
+                        media_type=delivery_publication.artifact.media_type,
+                        role="sec-parser-action-delivery-v2",
+                    )
+                )
+            return ParserActionExecutionV1(
+                report=bound,
+                references=tuple(
+                    sorted(references, key=lambda reference: reference.artifact_id)
+                ),
+            )
         finally:
             self.index.release_ingestion_lock(lease)
 

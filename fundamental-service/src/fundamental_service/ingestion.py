@@ -57,6 +57,12 @@ from .inline_xbrl import (
     archive_inline_document_names,
     select_inline_document_set,
 )
+from .parser_action_contracts import (
+    ParserActionArtifactReferenceV1,
+    ParserActionFilingBindingV1,
+    ParserActionSourceBindingV1,
+    ParserBuildIdentityV1,
+)
 from .original_issuer import OriginalOperatingSourceV1, evaluate_original_issuer
 from .mapping_input_identity import MappingInputDigests
 from .parser_actions import ParserActions
@@ -287,6 +293,7 @@ class ValidatedSecFiling:
     parser_report: ArelleParseReportV1
     integrity_evidence: SecIntegrityEvidenceV1
     inline_sources: tuple[CapturedSource, ...] = ()
+    parser_action_refs: tuple[ParserActionArtifactReferenceV1, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -351,6 +358,7 @@ class SecIngestionService:
         amendment_scope: Literal["valuation_relevant", "unrelated", "unknown"]
         | None = None,
         parser_delivery_revision: str | None = None,
+        parser_action_expected_build: ParserBuildIdentityV1 | None = None,
         build_checks: ParserBuildChecks | None = None,
         retained_fiscal: RetainedFiscalValidation | None = None,
         fiscal_publications: EvidenceArtifactStore | None = None,
@@ -381,6 +389,13 @@ class SecIngestionService:
             raise SnapshotError(
                 "SEC_VALIDATION_REQUIRED",
                 "SEC ingestion requires the pinned sec-efm-dqc profile",
+            )
+        if parser_action_expected_build is not None and (
+            parser_delivery_revision is None or parser_actions is None
+        ):
+            raise SnapshotError(
+                "PARSER_ACTION_PERSISTENCE_UNAVAILABLE",
+                "requested parser action persistence is unavailable",
             )
         if submission_source is not None:
             submission_uri = (
@@ -555,6 +570,26 @@ class SecIngestionService:
             )
             for item in evidence_sources
         )
+        parser_action_filing_binding = None
+        if parser_action_expected_build is not None:
+            parser_action_filing_binding = ParserActionFilingBindingV1(
+                cik=cik,
+                accession_number=accession_number,
+                form=form,
+                primary_document=primary_document,
+                sources=tuple(
+                    ParserActionSourceBindingV1(
+                        source_id=item.source_id,
+                        uri=item.uri,
+                        accession_number=item.accession_number or "",
+                        content_hash=item.content_hash,
+                    )
+                    for item in sorted(
+                        captured_sources,
+                        key=lambda source: (source.source_id, source.uri),
+                    )
+                ),
+            )
         assessment = assess_filing_response(
             raw_response=source,
             archive_index=index_source,
@@ -668,6 +703,7 @@ class SecIngestionService:
 
             del members
             build_checks = build_checks or ParserBuildChecks()
+            parser_action_refs: list[ParserActionArtifactReferenceV1] = []
 
             def parse_representation(
                 path: Path,
@@ -711,7 +747,7 @@ class SecIngestionService:
                 ):
                     return execute()
 
-                return parser_actions.parse(
+                action = parser_actions.parse_with_evidence(
                     path,
                     representation=representation,
                     delivery_revision=parser_delivery_revision,
@@ -724,7 +760,11 @@ class SecIngestionService:
                     source_content_hash=content_hash,
                     deadline_at=deadline_at,
                     build_checks=build_checks,
+                    expected_build=parser_action_expected_build,
+                    filing_binding=parser_action_filing_binding,
                 )
+                parser_action_refs.extend(action.references)
+                return action.report
 
             report = parse_representation(
                 normalized_path, "normalized", parser_input_hash
@@ -934,6 +974,12 @@ class SecIngestionService:
             parser_report=report,
             integrity_evidence=integrity_evidence,
             inline_sources=inline_sources,
+            parser_action_refs=tuple(
+                sorted(
+                    {ref.artifact_id: ref for ref in parser_action_refs}.values(),
+                    key=lambda ref: ref.artifact_id,
+                )
+            ),
         )
 
     def prepare_filing(
@@ -974,6 +1020,7 @@ class SecIngestionService:
         identity_basis: SecIdentityBasis = "current-sec-ticker-v1",
         identity_ticker: str | None = None,
         parser_delivery_revision: str | None = None,
+        parser_action_expected_build: ParserBuildIdentityV1 | None = None,
         build_checks: ParserBuildChecks | None = None,
     ) -> SecIngestionResult:
         if mapping_resolver is not None and (
@@ -993,6 +1040,7 @@ class SecIngestionService:
         validated = self.validate_filing(
             build_checks=build_checks,
             parser_delivery_revision=parser_delivery_revision,
+            parser_action_expected_build=parser_action_expected_build,
             cik=cik,
             accession_number=accession_number,
             primary_document=primary_document,

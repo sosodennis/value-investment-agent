@@ -23,7 +23,9 @@ from .arelle_parser import (
 )
 from .parser_action_contracts import (
     ParserActionInput,
+    ParserActionFilingBindingV1,
     ParserActionInputV1,
+    ParserActionInputV4,
     ParserActionInputV3,
     ParserBuildIdentityV1,
 )
@@ -1356,8 +1358,13 @@ def parser_action_input(
     taxonomy_version: str,
     taxonomy_cache_dir: Path,
     source_content_hash: str,
+    filing_binding: ParserActionFilingBindingV1 | None = None,
     build_checks: ParserBuildChecks | None = None,
 ) -> ParserActionInput:
+    if filing_binding is not None and build_checks is None:
+        raise IncompleteParserClosure(
+            "accession-bound parser actions require a checked parser build"
+        )
     operation = _RESOURCE_OPERATION.get()
     resources = (
         operation.observe(profile, taxonomy_cache_dir, build_checks, reuse=True)
@@ -1383,6 +1390,15 @@ def parser_action_input(
         except IncompleteParserClosure:
             pass
         else:
+            if filing_binding is not None:
+                return ParserActionInputV4.model_validate(
+                    {
+                        **fields,
+                        "resources": resources.logical,
+                        "build": build,
+                        "filing": filing_binding,
+                    }
+                )
             return ParserActionInputV3.model_validate(
                 {
                     **fields,
