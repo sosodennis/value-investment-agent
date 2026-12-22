@@ -72,6 +72,108 @@ class ParserBuildIdentityV1(BaseModel):
     output_schema_digest: Digest
 
 
+class ParserActionDeliveryRequestV1(BaseModel):
+    """Requested delivery pins for an explicitly persisted parser action."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    protocol: Literal["sec-parser-action-delivery-request-v1"] = (
+        "sec-parser-action-delivery-request-v1"
+    )
+    delivery_revision: str = Field(pattern=r"^[0-9a-f]{40}$")
+    expected_build: ParserBuildIdentityV1
+
+
+class ParserActionArtifactReferenceV1(BaseModel):
+    """Immutable parser artifact identity returned by preparation operations."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    artifact_id: str = Field(min_length=1)
+    content_hash: Digest
+    media_type: str = Field(min_length=1)
+    role: Literal[
+        "sec-parser-action-result-v1",
+        "sec-parser-action-result-v2",
+        "sec-parser-action-report-v1",
+        "sec-parser-action-delivery-v2",
+        "sec-parser-action-use-v1",
+        "sec-parser-action-use-v2",
+    ]
+
+
+class ParserActionSourceBindingV1(BaseModel):
+    """Accession-bound identity for one captured filing dependency."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    source_id: str = Field(min_length=1, max_length=64)
+    uri: str = Field(min_length=1, max_length=2048)
+    accession_number: str = Field(pattern=r"^\d{10}-\d{2}-\d{6}$")
+    content_hash: Digest
+
+
+class ParserActionFilingBindingV1(BaseModel):
+    """Exact filing identity and source hashes consumed by a parser action."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    protocol: Literal["sec-parser-action-filing-binding-v1"] = (
+        "sec-parser-action-filing-binding-v1"
+    )
+    cik: str = Field(pattern=r"^\d{10}$")
+    accession_number: str = Field(pattern=r"^\d{10}-\d{2}-\d{6}$")
+    form: Literal["10-Q", "10-Q/A"]
+    primary_document: str = Field(min_length=1, max_length=200)
+    sources: tuple[ParserActionSourceBindingV1, ...] = Field(min_length=5)
+
+    @model_validator(mode="after")
+    def source_set_is_complete(self) -> Self:
+        if self.accession_number[:10] != self.cik:
+            raise ValueError("filing accession must match its CIK")
+        keys = tuple((source.source_id, source.uri) for source in self.sources)
+        if keys != tuple(sorted(set(keys))):
+            raise ValueError("filing source bindings must be sorted and unique")
+        if any(
+            source.accession_number != self.accession_number for source in self.sources
+        ):
+            raise ValueError("every filing source binding must match its accession")
+        accession_path = f"/{int(self.cik)}/{self.accession_number.replace('-', '')}/"
+        if any(accession_path not in source.uri for source in self.sources):
+            raise ValueError("every filing source URI must match its accession")
+        counts = {
+            source_id: sum(source.source_id == source_id for source in self.sources)
+            for source_id in (
+                "sec-filing-index",
+                "sec-filing-submission",
+                "sec-filing",
+                "sec-filing-archive",
+            )
+        }
+        if counts != {
+            "sec-filing-index": 1,
+            "sec-filing-submission": 1,
+            "sec-filing": 1,
+            "sec-filing-archive": 1,
+        } or not any(source.source_id == "sec-taxonomy" for source in self.sources):
+            raise ValueError("filing source bindings omit a required original")
+        taxonomy_uris = tuple(
+            source.uri for source in self.sources if source.source_id == "sec-taxonomy"
+        )
+        if taxonomy_uris != tuple(sorted(set(taxonomy_uris))):
+            raise ValueError("taxonomy source bindings must be unique and sorted")
+        primary = next(
+            source for source in self.sources if source.source_id == "sec-filing"
+        )
+        if not primary.uri.endswith("/" + self.primary_document):
+            raise ValueError("primary document must match its bound source URI")
+        return self
+
+    @property
+    def digest(self) -> str:
+        return sha256_digest(self)
+
+
 class ParserActionInputV2(_ParserActionInput):
     protocol: Literal["sec-parser-action-input-v2"] = "sec-parser-action-input-v2"
     build: ParserBuildIdentityV1
@@ -82,7 +184,18 @@ class ParserActionInputV3(_ParserActionInput):
     build: ParserBuildIdentityV1
 
 
-ParserActionInput = ParserActionInputV1 | ParserActionInputV2 | ParserActionInputV3
+class ParserActionInputV4(_ParserActionInput):
+    protocol: Literal["sec-parser-action-input-v4"] = "sec-parser-action-input-v4"
+    build: ParserBuildIdentityV1
+    filing: ParserActionFilingBindingV1
+
+
+ParserActionInput = (
+    ParserActionInputV1
+    | ParserActionInputV2
+    | ParserActionInputV3
+    | ParserActionInputV4
+)
 
 
 class ParserActionResultV1(BaseModel):
@@ -118,7 +231,7 @@ class ParserActionResultV2(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
     protocol: Literal["sec-parser-action-result-v2"] = "sec-parser-action-result-v2"
-    request: ParserActionInputV2 | ParserActionInputV3
+    request: ParserActionInputV2 | ParserActionInputV3 | ParserActionInputV4
     report_content_hash: Digest
 
     @property

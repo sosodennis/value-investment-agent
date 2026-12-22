@@ -10,12 +10,12 @@ from pydantic import BaseModel, Field, JsonValue, model_validator
 
 from .contracts import SecIntegrityEvidenceV1
 from .data_releases import ArtifactRefV1, DataReleaseError, ReleaseModel
+from .mapping_input_identity import MappingInputDigests
 from .original_issuer import (
     OriginalIssuerEvidenceChecks,
     OriginalIssuerEvidenceV1,
     OriginalOperatingSourceV1,
 )
-from .mapping_input_identity import MappingInputDigests
 from .replay import ArtifactPublicationV1, ArtifactRecordV1
 from .serialization import canonical_bytes
 from .snapshots import SnapshotError
@@ -33,6 +33,8 @@ class MappingInputReader(Protocol):
     def get(self, artifact_id: str) -> ArtifactRecordV1: ...
 
     def read(self, artifact_id: str) -> bytes: ...
+
+    def read_content(self, content_hash: str, *, media_type: str) -> bytes: ...
 
 
 class StoredMappingInputV2(ReleaseModel):

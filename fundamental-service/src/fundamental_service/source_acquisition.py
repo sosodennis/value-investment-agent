@@ -30,6 +30,7 @@ from .arelle_parser import (
     ParserResourcePolicy,
     _directory_hash,
 )
+from .artifact_evidence import retained_artifact_operation
 from .automatic_mapping_batch import (
     AutomaticMappingBatchDecisionV1,
     AutomaticMappingBatchRequestV1,
@@ -121,6 +122,11 @@ from .original_preparation import (
 from .parser_action_identity import IncompleteParserClosure, ParserBuildChecks
 from .parser_actions import postgres_parser_actions
 from .public_acquisition import read_public_source_acquisition
+from .quarterly_mapping import (
+    QuarterlyCurrentDebtMappingDecisionV1,
+    QuarterlyCurrentDebtMappingPreparationRequestV1,
+    prepare_quarterly_current_debt,
+)
 from .sec_capture import (
     RetainedSecSourceAdapter,
     SecCaptureScopeV1,
@@ -589,6 +595,72 @@ class SecAcquisitionUseCase:
         self.authorized_organizations = authorized_organizations
         self.capture_store = capture_store
         self.automatic_mapping_authority = automatic_mapping_authority
+
+    def prepare_quarterly_mapping(
+        self,
+        request: QuarterlyCurrentDebtMappingPreparationRequestV1,
+        *,
+        caller_principal: str,
+        organization_id: str,
+        correlation_id: str,
+        deadline_at: datetime,
+    ) -> QuarterlyCurrentDebtMappingDecisionV1:
+        """Resolve persisted parser evidence and emit one typed debt decision."""
+        if organization_id not in self.authorized_organizations:
+            raise ServiceError(
+                "QUARTERLY_MAPPING_NOT_AUTHORIZED",
+                "organization is not authorized for quarterly mapping preparation",
+                status_code=403,
+                retryable=False,
+            )
+        if self.capture_store is None:
+            raise ServiceError(
+                "QUARTERLY_MAPPING_PERSISTENCE_UNAVAILABLE",
+                "quarterly mapping requires the retained artifact store",
+                status_code=503,
+                retryable=False,
+            )
+        guard_execution_deadline(deadline_at)
+        artifact_ids = tuple(
+            sorted(
+                {
+                    ref.receipt_ref.artifact_id
+                    for package in (request.current, request.prior)
+                    for ref in package.source_receipt_refs
+                }
+                | {
+                    ref.artifact_id
+                    for package in (request.current, request.prior)
+                    for ref in package.parser_action_refs
+                }
+            )
+        )
+        with retained_artifact_operation(
+            self.capture_store, artifact_ids
+        ) as evidence_artifacts:
+            decision = prepare_quarterly_current_debt(
+                request,
+                artifacts=evidence_artifacts,
+            )
+        guard_execution_deadline(deadline_at)
+        self.capture_store.put_with_receipt(
+            decision.artifact_id,
+            decision,
+            dependency_hashes=tuple(sorted(set(decision.evidence_refs))),
+        )
+        self.metadata.publish_source_audit(
+            acquisition_key=sha256_digest(request),
+            caller_principal=caller_principal,
+            organization_id=organization_id,
+            correlation_id=correlation_id,
+            source_hashes=tuple(sorted(set(decision.evidence_refs))),
+            outcome=(
+                "quarterly-mapping-approved"
+                if decision.status == "approved"
+                else "quarterly-mapping-abstain"
+            ),
+        )
+        return decision
 
     @staticmethod
     def _canonical_key_payload(request: SecSourceRequestV1) -> dict[str, object]:

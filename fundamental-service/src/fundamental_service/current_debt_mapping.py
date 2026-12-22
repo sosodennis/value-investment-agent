@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
+import re
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
-import hashlib
 from html.parser import HTMLParser
-import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
@@ -18,11 +18,11 @@ from .accounting_roles import (
     AccountingPeriodV1,
     AccountingRoleError,
     AccountingRoleRules,
+    AccountingRoleRuleSetV1,
     CurrentDebtClassificationV1,
     CurrentDebtNarrativePassageV1,
     CurrentDebtPriorInstrumentEvidenceV1,
     CurrentDebtReferenceObservationV1,
-    AccountingRoleRuleSetV1,
     IssuerAccountingRoleRuleSetV1,
     evaluate_period_rule,
 )
@@ -199,6 +199,33 @@ class CurrentDebtParserSourceV1(BaseModel):
         ):
             raise ValueError("quarterly current debt source identity differs")
         return self
+
+
+def cvr_current_debt_parser_facts(
+    accession_number: str,
+    report_facts: tuple[ParsedXbrlFactV1, ...],
+) -> tuple[ParsedXbrlFactV1, ...]:
+    """Select the exact retained observations owned by the CVR debt rule."""
+    expected = (
+        _Q2_CURRENT_DEBT_FACTS
+        if accession_number == _Q2_ACCESSION
+        else _Q3_CURRENT_DEBT_FACTS
+        if accession_number == _Q3_ACCESSION
+        else None
+    )
+    if expected is None:
+        raise ValueError("unsupported CVR current-debt accession")
+    selected: dict[str, ParsedXbrlFactV1] = {}
+    for fact in report_facts:
+        digest = sha256_digest(fact)
+        if digest not in expected:
+            continue
+        if digest in selected:
+            raise ValueError("CVR current-debt parser evidence repeats an observation")
+        selected[digest] = fact
+    if set(selected) != set(expected):
+        raise ValueError("CVR current-debt parser evidence is incomplete")
+    return tuple(selected[digest] for digest in sorted(expected))
 
 
 class _VisibleText(HTMLParser):

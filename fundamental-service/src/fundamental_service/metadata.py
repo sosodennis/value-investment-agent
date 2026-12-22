@@ -24,7 +24,7 @@ from pathlib import Path
 from stat import S_ISDIR
 from threading import Event, Lock, Thread, get_ident, local
 from time import monotonic
-from typing import Any, BinaryIO, Literal, TypeVar
+from typing import TYPE_CHECKING, Any, BinaryIO, Literal, TypeVar
 from uuid import uuid4
 
 import asyncpg
@@ -42,6 +42,7 @@ from .contracts import (
     SourceSnapshotV1,
     StrictModel,
 )
+from .fiscal_release_contracts import FiscalReleaseManifestV2
 from .publication_codec import (
     ActivePublication,
     PublicationManifest,
@@ -51,12 +52,11 @@ from .publication_codec import (
     decode_release_verification,
     verify_publication_pair,
 )
-from .fiscal_release_contracts import FiscalReleaseManifestV2
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .fiscal_admission_history import FiscalActivationObservationV1
 
+from .content_publication import ContentPublicationAccess, PrivateContentPublication
 from .data_releases import (
     DATA_RELEASE_CAPABILITY,
     ActiveDataReleaseV1,
@@ -80,7 +80,6 @@ from .replay import (
     check_publication_budget,
 )
 from .serialization import canonical_bytes, sha256_digest
-from .content_publication import ContentPublicationAccess, PrivateContentPublication
 from .snapshots import FilesystemContentStore, SnapshotError, SnapshotRepository
 
 SCHEMA = "fundamental"
@@ -3453,6 +3452,19 @@ class PostgresArtifactStore:
         record = self.get(artifact_id)
         return self._content.get(record.content_hash, media_type=record.media_type)
 
+    def read_content(self, content_hash: str, *, media_type: str) -> bytes:
+        """Read immutable content after its hash has been retained in metadata."""
+        scoped = self._scoped_reads()
+        if scoped is not None:
+            return scoped.reader.read_content(content_hash, media_type=media_type)
+        length = self._metadata.content_byte_length(content_hash, media_type=media_type)
+        raw = self._content._filesystem.get(content_hash, media_type=media_type)
+        if len(raw) != length:
+            raise SnapshotError(
+                "CONTENT_METADATA_MISMATCH", "retained source byte length differs"
+            )
+        return raw
+
     def read_bounded(self, artifact_id: str, *, maximum_bytes: int) -> bytes:
         scoped = self._scoped_reads()
         if scoped is not None:
@@ -3913,6 +3925,21 @@ class _RetainedPostgresArtifactReads:
             raise SnapshotError(
                 "CONTENT_METADATA_MISMATCH",
                 "retained content registration differs from its checked bytes",
+            )
+        return raw
+
+    def read_content(self, content_hash: str, *, media_type: str) -> bytes:
+        if self._closed:
+            raise RuntimeError("retained artifact read operation has ended")
+        length = self._artifacts._metadata.content_byte_length(
+            content_hash, media_type=media_type
+        )
+        raw = self._artifacts._content._filesystem.get(
+            content_hash, media_type=media_type
+        )
+        if len(raw) != length:
+            raise SnapshotError(
+                "CONTENT_METADATA_MISMATCH", "retained source byte length differs"
             )
         return raw
 

@@ -165,6 +165,10 @@ from .forward_evidence import (
     ForwardEvidenceReviewRequestV1,
     ForwardEvidenceReviewResponseV1,
 )
+from .quarterly_mapping import (
+    QuarterlyCurrentDebtMappingDecisionV1,
+    QuarterlyCurrentDebtMappingPreparationRequestV1,
+)
 
 LOGGER = logging.getLogger("fundamental_service")
 P = ParamSpec("P")
@@ -1405,6 +1409,46 @@ def create_app(
         context = request.state.context
         result = await run_in_threadpool(
             use_case.execute,
+            value,
+            caller_principal=context.principal.subject_id,
+            organization_id=context.principal.organization_id,
+            correlation_id=context.correlation_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
+    @app.post(
+        "/v1/data/quarterly-mappings",
+        response_model=TypedFundamentalResponseEnvelopeV1[
+            QuarterlyCurrentDebtMappingDecisionV1
+        ],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/"
+                            "QuarterlyCurrentDebtMappingPreparationRequestV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def prepare_quarterly_mapping(request: Request) -> JSONResponse:
+        use_case = app.state.sec_acquisition
+        if not isinstance(use_case, SecAcquisitionUseCase):
+            raise ServiceError(
+                "SOURCE_ACQUISITION_UNAVAILABLE",
+                "quarterly mapping is not configured for this service deployment",
+                status_code=503,
+                retryable=True,
+            )
+        value = decode_input(request, QuarterlyCurrentDebtMappingPreparationRequestV1)
+        context = request.state.context
+        result = await run_in_threadpool(
+            use_case.prepare_quarterly_mapping,
             value,
             caller_principal=context.principal.subject_id,
             organization_id=context.principal.organization_id,

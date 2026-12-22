@@ -7,7 +7,10 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from fundamental_service.current_debt_mapping import CurrentDebtParserSourceV1
+from fundamental_service.current_debt_mapping import (
+    CurrentDebtParserSourceV1,
+    cvr_current_debt_parser_facts,
+)
 from fundamental_service.quarterly_mapping import (
     Q3_VALIDATION_PROFILE_DIGEST,
     QuarterlyCurrentDebtMappingRequestV1,
@@ -54,9 +57,29 @@ def test_quarterly_handoff_approves_only_the_bound_cvr_current_debt_role():
         0
     ].period.period_end.isoformat() == ("2026-09-30")
     assert len(decision.eligible_observation_digests) == 9
-    assert "sec-parser-action-result-v2:" in " ".join(decision.evidence_refs)
+    assert "sec-parser-action-result-v2:" in " ".join(decision.artifact_ids)
     persisted = decision.model_validate_json(decision.model_dump_json())
     assert persisted.artifact_id == decision.artifact_id
+
+
+def test_cvr_current_debt_fact_projection_uses_only_persisted_report_observations():
+    request = _request()
+    assert (
+        cvr_current_debt_parser_facts(
+            request.current.accession_number, request.current.facts
+        )
+        == request.current.facts
+    )
+
+    with pytest.raises(ValueError, match="incomplete"):
+        cvr_current_debt_parser_facts(
+            request.current.accession_number, request.current.facts[:-1]
+        )
+    with pytest.raises(ValueError, match="repeats"):
+        cvr_current_debt_parser_facts(
+            request.current.accession_number,
+            (*request.current.facts, request.current.facts[0]),
+        )
 
 
 @pytest.mark.parametrize(

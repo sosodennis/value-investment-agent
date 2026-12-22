@@ -1,0 +1,269 @@
+"""Service-owned quarterly mapping preparation boundary tests."""
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import pytest
+from fastapi.testclient import TestClient
+
+from fundamental_service.app import create_app
+from fundamental_service.data_releases import ArtifactRefV1
+from fundamental_service.parser_action_contracts import ParserBuildIdentityV1
+from fundamental_service.quarterly_mapping import (
+    QuarterlySourceReceiptRefV1,
+    _read_receipt,
+)
+from fundamental_service.replay import ArtifactStore
+from fundamental_service.sec_capture import (
+    SecCaptureScopeV1,
+    SecResponseReceiptV1,
+    sec_response_artifact_id,
+)
+from fundamental_service.serialization import canonical_bytes
+from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_acquisition import SecAcquisitionUseCase
+from fundamental_service.testsupport import auth_headers, make_internal_envelope
+
+BUILD = ParserBuildIdentityV1(
+    implementation_digest="b" * 64,
+    runtime_digest="c" * 64,
+    output_schema_digest="d" * 64,
+)
+CUTOFF = "2026-12-21T14:15:50.918044Z"
+
+
+class _Metadata:
+    def publish_source_audit(self, **_: object) -> None:
+        return None
+
+
+def _receipt_refs(prefix: str, *, accession: str) -> list[dict[str, object]]:
+    source_ids = (
+        "sec-filing-index",
+        "sec-filing-submission",
+        "sec-filing",
+        "sec-filing-archive",
+        "sec-taxonomy",
+    )
+    return [
+        {
+            "source_id": source_id,
+            "receipt_ref": ArtifactRefV1(
+                artifact_id=f"{prefix}-receipt-{index}",
+                content_hash=f"{index + 1:064x}",
+                media_type="application/json",
+                role="sec-response-receipt-v1",
+            ).model_dump(mode="json"),
+            "source_content_hash": f"{index + 11:064x}",
+            **(
+                {"member_name": f"cvr-{accession[-6:]}.xsd"}
+                if source_id == "sec-taxonomy"
+                else {}
+            ),
+        }
+        for index, source_id in enumerate(source_ids)
+    ]
+
+
+def _action_refs(prefix: str) -> list[dict[str, object]]:
+    roles = (
+        "sec-parser-action-delivery-v2",
+        "sec-parser-action-report-v1",
+        "sec-parser-action-result-v2",
+        "sec-parser-action-use-v2",
+    )
+    return [
+        ArtifactRefV1(
+            artifact_id=f"{prefix}-action-{index}",
+            content_hash=f"{index + 31:064x}",
+            media_type="application/json",
+            role=role,
+        ).model_dump(mode="json")
+        for index, role in enumerate(roles)
+    ]
+
+
+def _package(prefix: str, *, accession: str) -> dict[str, object]:
+    q3 = accession.endswith("000025")
+    return {
+        "protocol": "fundamental.quarterly-parser-evidence-package.v1",
+        "cik": "0000019871",
+        "accession_number": accession,
+        "form": "10-Q",
+        "primary_document": "cvr-20260930.htm" if q3 else "cvr-20260630.htm",
+        "period_end": "2026-09-30" if q3 else "2026-06-30",
+        "accepted_at": "2026-11-06T16:31:34Z" if q3 else "2026-08-06T21:07:25Z",
+        "available_at": "2026-11-06T16:31:34Z" if q3 else "2026-08-06T21:07:25Z",
+        "captured_at": (
+            "2026-12-21T15:34:56.157301Z" if q3 else "2026-12-21T16:53:19.424138Z"
+        ),
+        "cutoff_at": CUTOFF,
+        "source_profile": "sec-pit-v1",
+        "raw_content_hash": (
+            "fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce"
+            if q3
+            else "39c00fc5fb85ed012529d823cbce00ac90ee007b5269199e1b9a0128c44a34a7"
+        ),
+        "parser_input_hash": (
+            "f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e"
+            if q3
+            else "0c71ed6e3b3c056783aac9d4d584882b2f70c244156f2a8c12e167359ebe7af3"
+        ),
+        "parser_report_artifact_hash": (
+            "780112571aa7372083dc1dfcb93648c0c5788992007f9bbe59d81d2a2e1c930a"
+            if q3
+            else "e9a3d1786ab4821d951e922cfeb7a9ddd8b8d299d5d2783b0b12e0c39aa4359a"
+        ),
+        "parser_fact_digest": (
+            "ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b"
+            if q3
+            else "a52ee68942ff077f4877e243999a9b916f1aa928a875c1f5a72c14da52fc3dfe"
+        ),
+        "parser_version": "2.47.4",
+        "validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+        "parser_build": BUILD.model_dump(mode="json"),
+        "source_receipt_refs": _receipt_refs(prefix, accession=accession),
+        "parser_action_refs": _action_refs(prefix),
+    }
+
+
+def _request() -> dict[str, object]:
+    return {
+        "protocol": "fundamental.quarterly-current-debt-preparation.v1",
+        "source_revision": "1" * 40,
+        "evaluator_id": "quarterly-current-debt-owner-v1",
+        "cutoff_at": CUTOFF,
+        "expected_build": BUILD.model_dump(mode="json"),
+        "expected_validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+        "current": _package("q3", accession="0000019871-26-000025"),
+        "prior": _package("q2", accession="0000019871-26-000022"),
+    }
+
+
+def test_unpersisted_parser_refs_cannot_produce_an_approved_mapping():
+    use_case = object.__new__(SecAcquisitionUseCase)
+    use_case.authorized_organizations = frozenset({"organization-test"})
+    use_case.metadata = _Metadata()
+    with TemporaryDirectory() as root:
+        store = ArtifactStore(Path(root))
+        use_case.capture_store = store
+        response = TestClient(create_app(sec_acquisition=use_case)).post(
+            "/v1/data/quarterly-mappings",
+            headers=auth_headers(),
+            json=make_internal_envelope(_request()),
+        )
+
+    assert response.status_code == 200
+    assert response.json()["result"]["status"] == "abstain"
+    assert "PARSER_ACTION_EVIDENCE_INVALID" in response.json()["result"]["reason_codes"]
+    assert response.json()["result"].get("mapping") is None
+    assert [
+        item["accession_number"]
+        for item in response.json()["result"]["source_evidence"]
+    ] == ["0000019871-26-000022", "0000019871-26-000025"]
+    assert response.json()["result"]["source_evidence_status"] == "declared"
+    assert len(response.json()["result"]["artifact_ids"]) == 18
+    assert len(response.json()["result"]["evidence_refs"]) == 14
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    (
+        ("accession_number", "0000019871-26-000022"),
+        ("parser_build", {"implementation_digest": "e" * 64}),
+        ("validation_profile_digest", "e" * 64),
+        ("cutoff_at", "2026-12-22T14:15:50.918044Z"),
+    ),
+)
+def test_changed_current_package_identity_is_rejected(field, value):
+    request = _request()
+    if field == "parser_build":
+        request["current"][field]["implementation_digest"] = value[
+            "implementation_digest"
+        ]
+    else:
+        request["current"][field] = value
+    use_case = object.__new__(SecAcquisitionUseCase)
+    use_case.authorized_organizations = frozenset({"organization-test"})
+    use_case.metadata = _Metadata()
+    with TemporaryDirectory() as root:
+        use_case.capture_store = ArtifactStore(Path(root))
+        response = TestClient(create_app(sec_acquisition=use_case)).post(
+            "/v1/data/quarterly-mappings",
+            headers=auth_headers(),
+            json=make_internal_envelope(request),
+        )
+    assert response.status_code == 400
+
+
+@pytest.mark.parametrize("corrupt_receipt", (False, True))
+def test_retained_source_receipt_and_body_bytes_are_rechecked(
+    corrupt_receipt: bool,
+):
+    body = b"retained SEC index response"
+    body_hash = __import__("hashlib").sha256(body).hexdigest()
+    scope = SecCaptureScopeV1(
+        cik="0000019871",
+        accession_number="0000019871-26-000025",
+        valuation_timestamp=__import__("datetime").datetime.fromisoformat(
+            "2026-12-21T14:15:50.918044+00:00"
+        ),
+        source_profile="sec-pit-v1",
+    )
+    receipt = SecResponseReceiptV1(
+        uri="https://www.sec.gov/Archives/edgar/data/19871/000001987126000025/index.json",
+        content_hash=body_hash,
+        http_status=200,
+        media_type="application/json",
+        captured_at=scope.valuation_timestamp,
+        response_headers=(),
+        declared_size=len(body),
+        received_size=len(body),
+        scope=scope,
+    )
+    receipt_id = sec_response_artifact_id(scope, receipt.uri)
+    with TemporaryDirectory() as root:
+        store = ArtifactStore(Path(root))
+        source_id = f"retained-source-content:{body_hash}"
+        store.put_bytes_with_receipt(source_id, body, (), media_type="application/json")
+        receipt_raw = canonical_bytes(receipt)
+        store.put_with_receipt(
+            receipt_id,
+            receipt,
+            (body_hash,),
+            media_type="application/json",
+        )
+        ref = QuarterlySourceReceiptRefV1(
+            source_id="sec-filing-index",
+            receipt_ref=ArtifactRefV1(
+                artifact_id=receipt_id,
+                content_hash=__import__("hashlib").sha256(receipt_raw).hexdigest(),
+                media_type="application/json",
+                role="sec-response-receipt-v1",
+            ),
+            source_content_hash=body_hash,
+        )
+        assert _read_receipt(ref, artifacts=store)[1] == body
+        target_id = receipt_id if corrupt_receipt else source_id
+        record = store.get(target_id)
+        store._artifact_path(record.content_hash, record.media_type).write_bytes(
+            b"mutated retained bytes"
+        )
+        with pytest.raises(SnapshotError):
+            _read_receipt(ref, artifacts=store)
+
+
+def test_caller_supplied_facts_are_rejected_by_the_package_contract():
+    request = _request()
+    request["current"]["facts"] = []
+    use_case = object.__new__(SecAcquisitionUseCase)
+    use_case.authorized_organizations = frozenset({"organization-test"})
+    use_case.metadata = _Metadata()
+    with TemporaryDirectory() as root:
+        use_case.capture_store = ArtifactStore(Path(root))
+        response = TestClient(create_app(sec_acquisition=use_case)).post(
+            "/v1/data/quarterly-mappings",
+            headers=auth_headers(),
+            json=make_internal_envelope(request),
+        )
+    assert response.status_code == 400
