@@ -1,0 +1,19 @@
+{
+  "branch_base_revision": "064ae3315d49088f5cadafa7115bd4a634b9b849",
+  "candidate_revision": "f71c4bcffb592b5da124af789a038fef5a22a826",
+  "changed_executing_sources": {
+    "current_debt_mapping.py": {
+      "current_sha256": "44e9c01739b504a5c1c2e8b11a67af6511cb988ea278735659117cce07b39647",
+      "previous_sha256": "9fc483ddfa42a45bce895330b6f34adcb822d5cd63fa19e83b5d9488bbd14b86"
+    }
+  },
+  "executing_closure_digest": "07eed9fbee386836bb4a319442f7bc362cac47466dc3b21b7498314e2939707b",
+  "executing_source_count": 74,
+  "issue": 500,
+  "predecessor_qualification_id": "issue500-original31b-execution-v32",
+  "predecessor_resource": "retained-annual-mapping-31b-execution-500-v32.json",
+  "predecessor_resource_sha256": "4ce6f5a56680ac16bfe4a04c1f0e7aca953b2c0f3822230971d46633d2e683a3",
+  "protocol": "issue500-retained-annual-source-freeze-v33",
+  "scope": "Successor qualification after the typed current-debt unit narrowing fix. Preserves V32 and grants no new release, publication, or valuation authority.",
+  "working_tree_state": "executing source bytes are frozen by executing-sources-frozen.json; candidate revision identifies the pushed PR head."
+}
