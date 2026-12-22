@@ -34,8 +34,6 @@ class MappingInputReader(Protocol):
 
     def read(self, artifact_id: str) -> bytes: ...
 
-    def read_content(self, content_hash: str, *, media_type: str) -> bytes: ...
-
 
 class StoredMappingInputV2(ReleaseModel):
     protocol: Literal["fundamental.mapping-input-artifact.v2"] = PROTOCOL

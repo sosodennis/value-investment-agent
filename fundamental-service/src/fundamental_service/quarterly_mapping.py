@@ -404,7 +404,9 @@ def _verify_source_receipts(
         ref.source_id: _read_receipt(ref, artifacts=artifacts)
         for ref in package.source_receipt_refs
     }
-    receipts = {source_id: pair[0] for source_id, pair in pairs.items()}
+    receipts: dict[str, SecResponseReceiptV1] = {
+        source_id: pair[0] for source_id, pair in pairs.items()
+    }
     source_bytes = {source_id: pair[1] for source_id, pair in pairs.items()}
     scope = SecCaptureScopeV1(
         cik=package.cik,
