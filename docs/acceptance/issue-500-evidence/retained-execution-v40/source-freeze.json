@@ -1,0 +1,23 @@
+{
+  "branch_base_revision": "93d578fb60bb74a328337b7ddd17935e973d1ab0",
+  "candidate_revision": "17fb91e1eb1971fe62e5f908703c27b31302b251",
+  "changed_executing_sources": {
+    "accounting_roles.py": {
+      "current_sha256": "a423c0b71de79657cba8124ce71f3ae7f667b5f4f5769ed3b0c504aa12eb3130",
+      "previous_sha256": "ade6bfe11bc5e1924691726db6bb579d376be57745953b0a27b8f2170aba8375"
+    },
+    "current_debt_mapping.py": {
+      "current_sha256": "bf3bcef5e1c275bdc3e856737ed40dbd4d9eee3c0852b41caaab8829b83d692c",
+      "previous_sha256": "15edc83b444d1dd564b6550b09f23cd1a6b6cdccf04a20f60584c432de98f77e"
+    }
+  },
+  "executing_closure_digest": "bddf555aae98b79f7b53eab9a991045c589bbccd84f132666aa151c36b0b75cc",
+  "executing_source_count": 79,
+  "issue": 500,
+  "predecessor_qualification_id": "issue500-original31b-execution-v39",
+  "predecessor_resource": "retained-annual-mapping-31b-execution-500-v39.json",
+  "predecessor_resource_sha256": "e1097d2ded33dcccf1d94de44287e175eddf1ef9ef8b228020613bfb8479a02b",
+  "protocol": "issue500-retained-annual-source-freeze-v40",
+  "scope": "Successor qualification for current-build quarterly parser artifact admission and accounting evidence binding. Preserves V39; no new source, mapping, release, publication or valuation authority.",
+  "working_tree_state": "Executing source bytes are frozen by executing-sources-frozen.json; exact candidate code head is recorded."
+}
