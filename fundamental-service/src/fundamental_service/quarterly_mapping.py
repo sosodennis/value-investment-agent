@@ -532,8 +532,14 @@ def _verify_source_receipts(
 def _read_action_artifact(
     ref: ParserActionArtifactReferenceV1, *, artifacts: MappingInputReader
 ) -> tuple[ArtifactRecordV1, bytes]:
-    record = require_retained_artifact(artifacts, ref)
-    raw = read_retained_artifact(artifacts, ref)
+    retained_ref = ArtifactRefV1(
+        artifact_id=ref.artifact_id,
+        content_hash=ref.content_hash,
+        media_type=ref.media_type,
+        role=ref.role,
+    )
+    record = require_retained_artifact(artifacts, retained_ref)
+    raw = read_retained_artifact(artifacts, retained_ref)
     if hashlib.sha256(raw).hexdigest() != ref.content_hash:
         raise ValueError("quarterly parser action bytes changed")
     return record, raw
@@ -558,7 +564,17 @@ def _package_to_source(
     use_ref = next(ref for ref in action_refs if ref.role == "sec-parser-action-use-v2")
     if package.accession_number == Q3_ACCESSION:
         require_current_parser_action_refs(
-            action_refs, artifacts=artifacts, build_checks=build_checks
+            tuple(
+                ArtifactRefV1(
+                    artifact_id=ref.artifact_id,
+                    content_hash=ref.content_hash,
+                    media_type=ref.media_type,
+                    role=ref.role,
+                )
+                for ref in action_refs
+            ),
+            artifacts=artifacts,
+            build_checks=build_checks,
         )
     report, result, result_record = read_parser_action_result(
         result_ref.artifact_id, artifacts=artifacts
@@ -760,6 +776,8 @@ def prepare_quarterly_current_debt(
             "ARTIFACT_NOT_FOUND",
             "ARTIFACT_BYTES_UNAVAILABLE",
         }:
+            code = "PARSER_ACTION_EVIDENCE_INVALID"
+        if not isinstance(code, str):
             code = "PARSER_ACTION_EVIDENCE_INVALID"
         return QuarterlyCurrentDebtMappingDecisionV1(
             request_digest=sha256_digest(request),
