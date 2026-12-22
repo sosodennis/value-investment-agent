@@ -653,7 +653,7 @@ def select_cvr_current_debt(
         selected_fact_digest=sha256_digest(base),
         selected_context_id=base.context_id,
         selected_value=base.value,
-        selected_unit=base.unit,
+        selected_unit="iso4217:USD",
         selected_decimals=base.decimals,
         measurement_period_end=date(2026, 9, 30),
         note_identity="cvr:JulyTwoThousandTwentySixRelatedParyNoteMember",
