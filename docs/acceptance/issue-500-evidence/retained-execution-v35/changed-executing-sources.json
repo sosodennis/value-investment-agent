@@ -1,0 +1,10 @@
+{
+  "mapping_input_storage.py": {
+    "current_sha256": "5fdd524543d9ef8621999d20b2b3b9a22da22e4ff58728d71b130d5e19ed93f6",
+    "previous_sha256": "0f7a2958694cd3a84e736d13f4f98048d64e98093dde049cb43d9139b8454017"
+  },
+  "quarterly_mapping.py": {
+    "current_sha256": "ffa8603e616e222fd15750d20b33855b9dcbd201cb0cb2695b3b562f765ad4e9",
+    "previous_sha256": "84bab3910974800d9d0d0516b659881eb2394f6bf277f0aa08ca54acf8fbb85f"
+  }
+}

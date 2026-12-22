@@ -299,7 +299,23 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     v33 = json.loads(v33_raw)
     assert v33["qualification_id"] == "issue500-original31b-execution-v33"
     assert set(v32["executing_sources"]) <= set(v33["executing_sources"])
-    assert policy._executing_sources == v33["executing_sources"]
+    v34_path = resource_root / "retained-annual-mapping-31b-execution-500-v34.json"
+    v34_raw = v34_path.read_bytes()
+    assert hashlib.sha256(v34_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V34_QUALIFICATION_SHA256
+    )
+    v34 = json.loads(v34_raw)
+    assert v34["qualification_id"] == "issue500-original31b-execution-v34"
+    assert set(v33["executing_sources"]) <= set(v34["executing_sources"])
+    v35_path = resource_root / "retained-annual-mapping-31b-execution-500-v35.json"
+    v35_raw = v35_path.read_bytes()
+    assert hashlib.sha256(v35_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V35_QUALIFICATION_SHA256
+    )
+    v35 = json.loads(v35_raw)
+    assert v35["qualification_id"] == "issue500-original31b-execution-v35"
+    assert set(v34["executing_sources"]) <= set(v35["executing_sources"])
+    assert policy._executing_sources == v35["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
