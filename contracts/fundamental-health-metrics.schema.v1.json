@@ -61,6 +61,17 @@
           "default": null,
           "title": "Balance Sheet Location"
         },
+        "current_debt_classification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CurrentDebtClassificationV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "discontinued_depreciation_exclusion": {
           "anyOf": [
             {
@@ -848,6 +859,447 @@
         "quality"
       ],
       "title": "CanonicalFactV1",
+      "type": "object"
+    },
+    "CurrentDebtClassificationV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accession_number": {
+          "pattern": "^[0-9]{10}-[0-9]{2}-[0-9]{6}$",
+          "title": "Accession Number",
+          "type": "string"
+        },
+        "cutoff_at": {
+          "format": "date-time",
+          "title": "Cutoff At",
+          "type": "string"
+        },
+        "form": {
+          "const": "10-Q",
+          "title": "Form",
+          "type": "string"
+        },
+        "issuer_id": {
+          "pattern": "^[0-9]{10}$",
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "measurement_period_end": {
+          "format": "date",
+          "title": "Measurement Period End",
+          "type": "string"
+        },
+        "narrative_passages": {
+          "items": {
+            "$ref": "#/$defs/CurrentDebtNarrativePassageV1"
+          },
+          "maxItems": 5,
+          "minItems": 5,
+          "title": "Narrative Passages",
+          "type": "array"
+        },
+        "note_identity": {
+          "const": "cvr:JulyTwoThousandTwentySixRelatedParyNoteMember",
+          "title": "Note Identity",
+          "type": "string"
+        },
+        "parser_action_delivery_artifact_id": {
+          "minLength": 1,
+          "title": "Parser Action Delivery Artifact Id",
+          "type": "string"
+        },
+        "parser_action_use_artifact_id": {
+          "minLength": 1,
+          "title": "Parser Action Use Artifact Id",
+          "type": "string"
+        },
+        "parser_build": {
+          "$ref": "#/$defs/ParserBuildIdentityV1"
+        },
+        "parser_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parser Fact Digest",
+          "type": "string"
+        },
+        "parser_input_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parser Input Hash",
+          "type": "string"
+        },
+        "parser_report_artifact_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parser Report Artifact Hash",
+          "type": "string"
+        },
+        "parser_result_artifact_id": {
+          "minLength": 1,
+          "title": "Parser Result Artifact Id",
+          "type": "string"
+        },
+        "parser_version": {
+          "minLength": 1,
+          "title": "Parser Version",
+          "type": "string"
+        },
+        "primary_document": {
+          "minLength": 1,
+          "title": "Primary Document",
+          "type": "string"
+        },
+        "prior_instrument": {
+          "$ref": "#/$defs/CurrentDebtPriorInstrumentEvidenceV1"
+        },
+        "protocol": {
+          "const": "sec-current-debt-classification-v1",
+          "default": "sec-current-debt-classification-v1",
+          "title": "Protocol",
+          "type": "string"
+        },
+        "raw_content_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Raw Content Hash",
+          "type": "string"
+        },
+        "reference_observations": {
+          "items": {
+            "$ref": "#/$defs/CurrentDebtReferenceObservationV1"
+          },
+          "maxItems": 6,
+          "minItems": 6,
+          "title": "Reference Observations",
+          "type": "array"
+        },
+        "selected_context_id": {
+          "minLength": 1,
+          "title": "Selected Context Id",
+          "type": "string"
+        },
+        "selected_decimals": {
+          "pattern": "^-?[0-9]+$",
+          "title": "Selected Decimals",
+          "type": "string"
+        },
+        "selected_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Selected Fact Digest",
+          "type": "string"
+        },
+        "selected_unit": {
+          "const": "iso4217:USD",
+          "title": "Selected Unit",
+          "type": "string"
+        },
+        "selected_value": {
+          "minLength": 1,
+          "title": "Selected Value",
+          "type": "string"
+        },
+        "source_available_at": {
+          "format": "date-time",
+          "title": "Source Available At",
+          "type": "string"
+        },
+        "source_captured_at": {
+          "format": "date-time",
+          "title": "Source Captured At",
+          "type": "string"
+        },
+        "source_uri": {
+          "minLength": 1,
+          "title": "Source Uri",
+          "type": "string"
+        },
+        "validation_profile_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Validation Profile Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "accession_number",
+        "form",
+        "primary_document",
+        "source_uri",
+        "raw_content_hash",
+        "parser_input_hash",
+        "parser_report_artifact_hash",
+        "parser_action_delivery_artifact_id",
+        "parser_result_artifact_id",
+        "parser_action_use_artifact_id",
+        "parser_fact_digest",
+        "parser_version",
+        "parser_build",
+        "validation_profile_digest",
+        "source_available_at",
+        "source_captured_at",
+        "cutoff_at",
+        "selected_fact_digest",
+        "selected_context_id",
+        "selected_value",
+        "selected_unit",
+        "selected_decimals",
+        "measurement_period_end",
+        "note_identity",
+        "reference_observations",
+        "narrative_passages",
+        "prior_instrument"
+      ],
+      "title": "CurrentDebtClassificationV1",
+      "type": "object"
+    },
+    "CurrentDebtNarrativePassageV1": {
+      "additionalProperties": false,
+      "properties": {
+        "disposition": {
+          "enum": [
+            "supporting",
+            "excluded"
+          ],
+          "title": "Disposition",
+          "type": "string"
+        },
+        "exact_quote": {
+          "maxLength": 2048,
+          "minLength": 40,
+          "title": "Exact Quote",
+          "type": "string"
+        },
+        "parsed_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parsed Fact Digest",
+          "type": "string"
+        },
+        "quote_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Quote Sha256",
+          "type": "string"
+        },
+        "reason_code": {
+          "enum": [
+            "identifies_single_term_loan",
+            "states_period_end_outstanding_amount",
+            "identifies_related_party_lender",
+            "states_related_party_period_end_outstanding_amount",
+            "stale_fair_value_note_label"
+          ],
+          "title": "Reason Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "parsed_fact_digest",
+        "exact_quote",
+        "quote_sha256",
+        "disposition",
+        "reason_code"
+      ],
+      "title": "CurrentDebtNarrativePassageV1",
+      "type": "object"
+    },
+    "CurrentDebtPriorInstrumentEvidenceV1": {
+      "additionalProperties": false,
+      "properties": {
+        "accession_number": {
+          "pattern": "^[0-9]{10}-[0-9]{2}-[0-9]{6}$",
+          "title": "Accession Number",
+          "type": "string"
+        },
+        "cutoff_at": {
+          "format": "date-time",
+          "title": "Cutoff At",
+          "type": "string"
+        },
+        "debt_disclosure_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Debt Disclosure Fact Digest",
+          "type": "string"
+        },
+        "form": {
+          "const": "10-Q",
+          "title": "Form",
+          "type": "string"
+        },
+        "issuer_id": {
+          "pattern": "^[0-9]{10}$",
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "measurement_period_end": {
+          "format": "date",
+          "title": "Measurement Period End",
+          "type": "string"
+        },
+        "new_note_face_amount_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "New Note Face Amount Fact Digest",
+          "type": "string"
+        },
+        "old_facility_fact_digests": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "title": "Old Facility Fact Digests",
+          "type": "array"
+        },
+        "paid_off_at": {
+          "format": "date",
+          "title": "Paid Off At",
+          "type": "string"
+        },
+        "paid_off_quote": {
+          "maxLength": 1024,
+          "minLength": 40,
+          "title": "Paid Off Quote",
+          "type": "string"
+        },
+        "paid_off_quote_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Paid Off Quote Sha256",
+          "type": "string"
+        },
+        "parser_action_delivery_artifact_id": {
+          "minLength": 1,
+          "title": "Parser Action Delivery Artifact Id",
+          "type": "string"
+        },
+        "parser_action_use_artifact_id": {
+          "minLength": 1,
+          "title": "Parser Action Use Artifact Id",
+          "type": "string"
+        },
+        "parser_build": {
+          "$ref": "#/$defs/ParserBuildIdentityV1"
+        },
+        "parser_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parser Fact Digest",
+          "type": "string"
+        },
+        "parser_input_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parser Input Hash",
+          "type": "string"
+        },
+        "parser_report_artifact_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parser Report Artifact Hash",
+          "type": "string"
+        },
+        "parser_result_artifact_id": {
+          "minLength": 1,
+          "title": "Parser Result Artifact Id",
+          "type": "string"
+        },
+        "parser_version": {
+          "minLength": 1,
+          "title": "Parser Version",
+          "type": "string"
+        },
+        "primary_document": {
+          "minLength": 1,
+          "title": "Primary Document",
+          "type": "string"
+        },
+        "raw_content_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Raw Content Hash",
+          "type": "string"
+        },
+        "related_party_disclosure_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Related Party Disclosure Fact Digest",
+          "type": "string"
+        },
+        "source_available_at": {
+          "format": "date-time",
+          "title": "Source Available At",
+          "type": "string"
+        },
+        "source_captured_at": {
+          "format": "date-time",
+          "title": "Source Captured At",
+          "type": "string"
+        },
+        "source_uri": {
+          "minLength": 1,
+          "title": "Source Uri",
+          "type": "string"
+        },
+        "validation_profile_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Validation Profile Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "accession_number",
+        "form",
+        "primary_document",
+        "source_uri",
+        "raw_content_hash",
+        "parser_input_hash",
+        "parser_report_artifact_hash",
+        "parser_action_delivery_artifact_id",
+        "parser_result_artifact_id",
+        "parser_action_use_artifact_id",
+        "parser_fact_digest",
+        "parser_version",
+        "parser_build",
+        "validation_profile_digest",
+        "source_available_at",
+        "source_captured_at",
+        "cutoff_at",
+        "measurement_period_end",
+        "paid_off_at",
+        "old_facility_fact_digests",
+        "new_note_face_amount_fact_digest",
+        "debt_disclosure_fact_digest",
+        "related_party_disclosure_fact_digest",
+        "paid_off_quote",
+        "paid_off_quote_sha256"
+      ],
+      "title": "CurrentDebtPriorInstrumentEvidenceV1",
+      "type": "object"
+    },
+    "CurrentDebtReferenceObservationV1": {
+      "additionalProperties": false,
+      "properties": {
+        "disposition": {
+          "enum": [
+            "corroboration",
+            "excluded"
+          ],
+          "title": "Disposition",
+          "type": "string"
+        },
+        "parsed_fact_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parsed Fact Digest",
+          "type": "string"
+        },
+        "reason_code": {
+          "enum": [
+            "related_party_same_context",
+            "same_note_arrangement_dimension",
+            "same_note_counterparty_dimension",
+            "same_note_lines_of_credit_representation",
+            "face_amount_is_not_period_end_carrying_value",
+            "zero_lines_of_credit_is_not_the_term_loan"
+          ],
+          "title": "Reason Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "parsed_fact_digest",
+        "disposition",
+        "reason_code"
+      ],
+      "title": "CurrentDebtReferenceObservationV1",
       "type": "object"
     },
     "DatedDisclosureComponentV1": {
@@ -3872,6 +4324,39 @@
         "context_id"
       ],
       "title": "ParsedXbrlFactV1",
+      "type": "object"
+    },
+    "ParserBuildIdentityV1": {
+      "additionalProperties": false,
+      "properties": {
+        "implementation_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Implementation Digest",
+          "type": "string"
+        },
+        "output_schema_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Output Schema Digest",
+          "type": "string"
+        },
+        "protocol": {
+          "const": "sec-parser-build-v1",
+          "default": "sec-parser-build-v1",
+          "title": "Protocol",
+          "type": "string"
+        },
+        "runtime_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Runtime Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "implementation_digest",
+        "runtime_digest",
+        "output_schema_digest"
+      ],
+      "title": "ParserBuildIdentityV1",
       "type": "object"
     },
     "PeriodType": {
