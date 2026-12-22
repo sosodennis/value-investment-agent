@@ -15,9 +15,9 @@ V31 replays the retained annual mapping and publication set after the issuer-wid
 - Installed-loader code-identity artifact SHA-256 `7abdb5d6fc1608ff8242f93acc40c746d48a3332f7bc4dc91ab2ab82f11423ad`
 - Retained replay input manifest SHA-256 `45560bea1e06d809defecb87936ba1bdafe2b791bb9ce47d3c2518eb1fe03514`
 - Private replay locator SHA-256 `7f12e0ea46ada79ece8475c650225086e27404d4664b8988edb6386c93ddfecc`
-- Candidate mapping output SHA-256 `61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4`
-- Candidate historical output SHA-256 `b31249a542dbdb7769f06653c57664346ae33900db7216dfaa253d140c511b74`
-- Installed-loader historical output SHA-256 `d8823adcefe7402d7f7b4f2f40b6f5904f2ef6ef13735bb601f3b68ebc256974`
+- Candidate mapping replay output SHA-256 `60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225`
+- Candidate historical replay output SHA-256 `6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa`
+- Installed-loader historical replay output SHA-256 `bb5469da37f0c8bb50a0a10931eecc20b7462fe2d1bcfa4312ec5b1cc4f605e4`
 
 ## CVR source and role evidence
 
