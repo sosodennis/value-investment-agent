@@ -237,17 +237,8 @@ class CurrentDebtPriorInstrumentEvidenceV1(RoleModel):
             "source_uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000022/cvr-20260630.htm",
             "raw_content_hash": "39c00fc5fb85ed012529d823cbce00ac90ee007b5269199e1b9a0128c44a34a7",
             "parser_input_hash": "0c71ed6e3b3c056783aac9d4d584882b2f70c244156f2a8c12e167359ebe7af3",
-            "parser_report_artifact_hash": "e9a3d1786ab4821d951e922cfeb7a9ddd8b8d299d5d2783b0b12e0c39aa4359a",
-            "parser_action_delivery_artifact_id": "sec-parser-action-delivery-v2:e1a2ce07e89c76e762b5d549b8e05f090f844751e074fe9cf672a74e49a918db",
-            "parser_result_artifact_id": "sec-parser-action-result-v2:917964d2b44b14221c13ef0fbf505d612c1aa769f755f3378f25ef1ff56bb09f:9c61c914f9e12be8c4bce20f7449099113aad96d65fbb19b71aa750c3f789bf6",
-            "parser_action_use_artifact_id": "sec-parser-action-use-v2:c9d843415d2043adbcd84dfb2bdacf51c9a97a13ed91ecf25d4ac4e54e600d48",
             "parser_fact_digest": "a52ee68942ff077f4877e243999a9b916f1aa928a875c1f5a72c14da52fc3dfe",
             "parser_version": "2.47.4",
-            "parser_build": ParserBuildIdentityV1(
-                implementation_digest="a664a45a231bc7d31af32c75421199671a7cf1e5a5165e633a4a376bdc0d2db8",
-                runtime_digest="66e9405d80fa4189c0dfa367c1a68798cf1c4b3027f601336483948466a4949d",
-                output_schema_digest="2d0901c856da6b0e3ed317a445a479b47a63fdf003d5f3664f532ceed4b331a7",
-            ),
             "validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
             "source_available_at": datetime.fromisoformat("2026-08-06T21:07:25+00:00"),
             "source_captured_at": datetime.fromisoformat(
@@ -268,6 +259,25 @@ class CurrentDebtPriorInstrumentEvidenceV1(RoleModel):
         }
         if (
             any(getattr(self, name) != value for name, value in expected.items())
+            or not self.parser_action_delivery_artifact_id.startswith(
+                "sec-parser-action-delivery-v2:"
+            )
+            or not self.parser_result_artifact_id.startswith(
+                "sec-parser-action-result-v2:"
+            )
+            or not self.parser_action_use_artifact_id.startswith(
+                "sec-parser-action-use-v2:"
+            )
+            or len(
+                {
+                    self.parser_action_delivery_artifact_id,
+                    self.parser_result_artifact_id,
+                    self.parser_action_use_artifact_id,
+                }
+            )
+            != 3
+            or self.parser_build.output_schema_digest
+            != "2d0901c856da6b0e3ed317a445a479b47a63fdf003d5f3664f532ceed4b331a7"
             or any(
                 value.tzinfo is None or value.utcoffset() is None
                 for value in (
@@ -399,27 +409,32 @@ class CurrentDebtClassificationV1(RoleModel):
             != "fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce"
             or self.parser_input_hash
             != "f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e"
-            or self.parser_report_artifact_hash
-            != "780112571aa7372083dc1dfcb93648c0c5788992007f9bbe59d81d2a2e1c930a"
             or self.parser_fact_digest
             != "ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b"
             or self.form != "10-Q"
             or self.primary_document != "cvr-20260930.htm"
             or self.source_uri
             != "https://www.sec.gov/Archives/edgar/data/19871/000001987126000025/cvr-20260930.htm"
-            or self.parser_action_delivery_artifact_id
-            != "sec-parser-action-delivery-v2:dcaa59f859f7c45d3ce4d74cb117188d419e912a64ceb24a6df1025521f33f9b"
-            or self.parser_result_artifact_id
-            != "sec-parser-action-result-v2:5b727ae7f1371ad85a5aecba49cbbe60288115d7b1cce5507d37a2342f5e6dbd:875774c5a1d4d0fb625a53ad04e9dd39ef53a1497aeec508db93a7c34d5bd1df"
-            or self.parser_action_use_artifact_id
-            != "sec-parser-action-use-v2:118c01238d798c421aff612daa7bde60486bddaa983b7561305aafa6e2c5cbf6"
-            or self.parser_version != "2.47.4"
-            or self.parser_build
-            != ParserBuildIdentityV1(
-                implementation_digest="9d2182e7e1f4037ff46c6e81498a5f47356a14a4491837fcfd701e65b58f5f08",
-                runtime_digest="10ba9527255d9f016488b62aeb1d9ecbd67be42db7c754fee133e138e8341d85",
-                output_schema_digest="2d0901c856da6b0e3ed317a445a479b47a63fdf003d5f3664f532ceed4b331a7",
+            or not self.parser_action_delivery_artifact_id.startswith(
+                "sec-parser-action-delivery-v2:"
             )
+            or not self.parser_result_artifact_id.startswith(
+                "sec-parser-action-result-v2:"
+            )
+            or not self.parser_action_use_artifact_id.startswith(
+                "sec-parser-action-use-v2:"
+            )
+            or len(
+                {
+                    self.parser_action_delivery_artifact_id,
+                    self.parser_result_artifact_id,
+                    self.parser_action_use_artifact_id,
+                }
+            )
+            != 3
+            or self.parser_version != "2.47.4"
+            or self.parser_build.output_schema_digest
+            != "2d0901c856da6b0e3ed317a445a479b47a63fdf003d5f3664f532ceed4b331a7"
             or self.validation_profile_digest
             != "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018"
             or self.source_available_at

@@ -11,6 +11,7 @@ from fundamental_service.current_debt_mapping import (
     CurrentDebtParserSourceV1,
     cvr_current_debt_parser_facts,
 )
+from fundamental_service.parser_action_contracts import ParserBuildIdentityV1
 from fundamental_service.quarterly_mapping import (
     Q3_VALIDATION_PROFILE_DIGEST,
     QuarterlyCurrentDebtMappingRequestV1,
@@ -60,6 +61,50 @@ def test_quarterly_handoff_approves_only_the_bound_cvr_current_debt_role():
     assert "sec-parser-action-result-v2:" in " ".join(decision.artifact_ids)
     persisted = decision.model_validate_json(decision.model_dump_json())
     assert persisted.artifact_id == decision.artifact_id
+
+
+def test_quarterly_handoff_accepts_same_source_facts_from_current_parser_actions():
+    request = _request()
+    current_build = ParserBuildIdentityV1(
+        implementation_digest="a" * 64,
+        runtime_digest="b" * 64,
+        output_schema_digest=request.expected_build.output_schema_digest,
+    )
+    current = request.current.model_copy(
+        update={
+            "parser_report_artifact_hash": "c" * 64,
+            "parser_action_delivery_artifact_id": "sec-parser-action-delivery-v2:"
+            + "d" * 64,
+            "parser_result_artifact_id": "sec-parser-action-result-v2:"
+            + "e" * 64
+            + ":"
+            + "f" * 64,
+            "parser_action_use_artifact_id": "sec-parser-action-use-v2:" + "1" * 64,
+            "parser_build": current_build,
+        }
+    )
+
+    decision = map_quarterly_current_debt(
+        request.model_copy(update={"current": current, "expected_build": current_build})
+    )
+
+    assert decision.status == "approved", decision.reason_codes
+    assert decision.mapping is not None
+    assert decision.mapping.normalized_field == "current_interest_bearing_debt"
+    assert decision.mapping.accounting_rules is not None
+    assert (
+        decision.mapping.accounting_rules.periods[0]
+        .components[0]
+        .current_debt_classification
+        is not None
+    )
+    classification = (
+        decision.mapping.accounting_rules.periods[0]
+        .components[0]
+        .current_debt_classification
+    )
+    assert classification.parser_report_artifact_hash == "c" * 64
+    assert classification.parser_build == current_build
 
 
 def test_cvr_current_debt_fact_projection_uses_only_persisted_report_observations():

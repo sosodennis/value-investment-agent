@@ -395,7 +395,9 @@ def test_persisted_classification_rejects_parser_artifact_substitution():
     )
     assert classification is not None
     changed = classification.model_dump(mode="json")
-    changed["parser_action_use_artifact_id"] = "sec-parser-action-use-v2:" + "0" * 64
+    changed["parser_action_use_artifact_id"] = (
+        "sec-parser-action-delivery-v2:" + "0" * 64
+    )
 
     with pytest.raises(ValidationError):
         type(classification).model_validate(changed)

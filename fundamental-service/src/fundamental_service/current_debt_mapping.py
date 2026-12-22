@@ -48,8 +48,6 @@ _Q2_RAW_HASH = "39c00fc5fb85ed012529d823cbce00ac90ee007b5269199e1b9a0128c44a34a7
 _Q3_RAW_HASH = "fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce"
 _Q2_PARSER_HASH = "0c71ed6e3b3c056783aac9d4d584882b2f70c244156f2a8c12e167359ebe7af3"
 _Q3_PARSER_HASH = "f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e"
-_Q2_REPORT_HASH = "e9a3d1786ab4821d951e922cfeb7a9ddd8b8d299d5d2783b0b12e0c39aa4359a"
-_Q3_REPORT_HASH = "780112571aa7372083dc1dfcb93648c0c5788992007f9bbe59d81d2a2e1c930a"
 _Q2_FACT_DIGEST = "a52ee68942ff077f4877e243999a9b916f1aa928a875c1f5a72c14da52fc3dfe"
 _Q3_FACT_DIGEST = "ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b"
 _Q2_CURRENT_DEBT_FACTS = frozenset(
@@ -77,26 +75,10 @@ _Q3_CURRENT_DEBT_FACTS = frozenset(
 _Q3_BALANCE_SHEET_CURRENT_LIABILITY_FACT = (
     "e014ff111c5151975a4bc50c057fdd308b9d5ad658bb46dfb7322d6779cd6e0e"
 )
-_Q2_DELIVERY_ID = "sec-parser-action-delivery-v2:e1a2ce07e89c76e762b5d549b8e05f090f844751e074fe9cf672a74e49a918db"
-_Q2_RESULT_ID = "sec-parser-action-result-v2:917964d2b44b14221c13ef0fbf505d612c1aa769f755f3378f25ef1ff56bb09f:9c61c914f9e12be8c4bce20f7449099113aad96d65fbb19b71aa750c3f789bf6"
-_Q2_USE_ID = "sec-parser-action-use-v2:c9d843415d2043adbcd84dfb2bdacf51c9a97a13ed91ecf25d4ac4e54e600d48"
-_Q3_DELIVERY_ID = "sec-parser-action-delivery-v2:dcaa59f859f7c45d3ce4d74cb117188d419e912a64ceb24a6df1025521f33f9b"
-_Q3_RESULT_ID = "sec-parser-action-result-v2:5b727ae7f1371ad85a5aecba49cbbe60288115d7b1cce5507d37a2342f5e6dbd:875774c5a1d4d0fb625a53ad04e9dd39ef53a1497aeec508db93a7c34d5bd1df"
-_Q3_USE_ID = "sec-parser-action-use-v2:118c01238d798c421aff612daa7bde60486bddaa983b7561305aafa6e2c5cbf6"
 _VALIDATION_PROFILE_DIGEST = (
     "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018"
 )
 _CUTOFF = datetime.fromisoformat("2026-12-21T14:15:50.918044+00:00")
-_Q2_BUILD = ParserBuildIdentityV1(
-    implementation_digest="a664a45a231bc7d31af32c75421199671a7cf1e5a5165e633a4a376bdc0d2db8",
-    runtime_digest="66e9405d80fa4189c0dfa367c1a68798cf1c4b3027f601336483948466a4949d",
-    output_schema_digest="2d0901c856da6b0e3ed317a445a479b47a63fdf003d5f3664f532ceed4b331a7",
-)
-_Q3_BUILD = ParserBuildIdentityV1(
-    implementation_digest="9d2182e7e1f4037ff46c6e81498a5f47356a14a4491837fcfd701e65b58f5f08",
-    runtime_digest="10ba9527255d9f016488b62aeb1d9ecbd67be42db7c754fee133e138e8341d85",
-    output_schema_digest="2d0901c856da6b0e3ed317a445a479b47a63fdf003d5f3664f532ceed4b331a7",
-)
 
 
 class CurrentDebtParserSourceV1(BaseModel):
@@ -137,15 +119,10 @@ class CurrentDebtParserSourceV1(BaseModel):
                 "https://www.sec.gov/Archives/edgar/data/19871/000001987126000022/cvr-20260630.htm",
                 _Q2_RAW_HASH,
                 _Q2_PARSER_HASH,
-                _Q2_REPORT_HASH,
                 _Q2_FACT_DIGEST,
                 date(2026, 6, 30),
                 datetime.fromisoformat("2026-08-06T21:07:25+00:00"),
                 datetime.fromisoformat("2026-12-21T16:53:19.424138+00:00"),
-                _Q2_DELIVERY_ID,
-                _Q2_RESULT_ID,
-                _Q2_USE_ID,
-                _Q2_BUILD,
             )
             if self.accession_number == _Q2_ACCESSION
             else (
@@ -154,15 +131,10 @@ class CurrentDebtParserSourceV1(BaseModel):
                 "https://www.sec.gov/Archives/edgar/data/19871/000001987126000025/cvr-20260930.htm",
                 _Q3_RAW_HASH,
                 _Q3_PARSER_HASH,
-                _Q3_REPORT_HASH,
                 _Q3_FACT_DIGEST,
                 date(2026, 9, 30),
                 datetime.fromisoformat("2026-11-06T16:31:34+00:00"),
                 datetime.fromisoformat("2026-12-21T15:34:56.157301+00:00"),
-                _Q3_DELIVERY_ID,
-                _Q3_RESULT_ID,
-                _Q3_USE_ID,
-                _Q3_BUILD,
             )
         )
         expected_fact_digests = (
@@ -178,16 +150,30 @@ class CurrentDebtParserSourceV1(BaseModel):
             or self.uri != expected[2]
             or self.raw_content_hash != expected[3]
             or self.parser_input_hash != expected[4]
-            or self.parser_report_artifact_hash != expected[5]
-            or self.parser_fact_digest != expected[6]
-            or self.period_end != expected[7]
-            or self.available_at != expected[8]
-            or self.captured_at != expected[9]
+            or self.parser_fact_digest != expected[5]
+            or self.period_end != expected[6]
+            or self.available_at != expected[7]
+            or self.captured_at != expected[8]
             or self.cutoff_at != _CUTOFF
-            or self.parser_action_delivery_artifact_id != expected[10]
-            or self.parser_result_artifact_id != expected[11]
-            or self.parser_action_use_artifact_id != expected[12]
-            or self.parser_build != expected[13]
+            or not self.parser_action_delivery_artifact_id.startswith(
+                "sec-parser-action-delivery-v2:"
+            )
+            or not self.parser_result_artifact_id.startswith(
+                "sec-parser-action-result-v2:"
+            )
+            or not self.parser_action_use_artifact_id.startswith(
+                "sec-parser-action-use-v2:"
+            )
+            or len(
+                {
+                    self.parser_action_delivery_artifact_id,
+                    self.parser_result_artifact_id,
+                    self.parser_action_use_artifact_id,
+                }
+            )
+            != 3
+            or self.parser_build.output_schema_digest
+            != "2d0901c856da6b0e3ed317a445a479b47a63fdf003d5f3664f532ceed4b331a7"
             or self.parser_version != "2.47.4"
             or self.validation_profile_digest != _VALIDATION_PROFILE_DIGEST
             or self.available_at > self.cutoff_at
@@ -398,12 +384,7 @@ def _registered_source_refusal(
                 "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000025/cvr-20260930.htm",
                 "raw_content_hash": _Q3_RAW_HASH,
                 "parser_input_hash": _Q3_PARSER_HASH,
-                "parser_report_artifact_hash": _Q3_REPORT_HASH,
-                "parser_action_delivery_artifact_id": _Q3_DELIVERY_ID,
-                "parser_result_artifact_id": _Q3_RESULT_ID,
-                "parser_action_use_artifact_id": _Q3_USE_ID,
                 "parser_fact_digest": _Q3_FACT_DIGEST,
-                "parser_build": _Q3_BUILD,
                 "period_end": date(2026, 9, 30),
             }
             if expected_q3
@@ -412,12 +393,7 @@ def _registered_source_refusal(
                 "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000022/cvr-20260630.htm",
                 "raw_content_hash": _Q2_RAW_HASH,
                 "parser_input_hash": _Q2_PARSER_HASH,
-                "parser_report_artifact_hash": _Q2_REPORT_HASH,
-                "parser_action_delivery_artifact_id": _Q2_DELIVERY_ID,
-                "parser_result_artifact_id": _Q2_RESULT_ID,
-                "parser_action_use_artifact_id": _Q2_USE_ID,
                 "parser_fact_digest": _Q2_FACT_DIGEST,
-                "parser_build": _Q2_BUILD,
                 "period_end": date(2026, 6, 30),
             }
         )
