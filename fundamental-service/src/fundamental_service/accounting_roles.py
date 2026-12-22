@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+import hashlib
+from datetime import date, datetime, timedelta
 from decimal import (
     Context,
     Decimal,
@@ -11,12 +12,14 @@ from decimal import (
     localcontext,
     ROUND_HALF_EVEN,
 )
+from html.parser import HTMLParser
 import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .arelle_parser import ParsedXbrlFactV1
+from .parser_action_contracts import ParserBuildIdentityV1
 from .award_disclosures import (
     AWARD_DISCLOSURE_ROLES,
     AWARD_DISCLOSURE_SCOPE,
@@ -33,6 +36,21 @@ class AccountingRoleError(ValueError):
 
 class RoleModel(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class _VisibleAccountingText(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+
+    def handle_data(self, data: str) -> None:
+        self.parts.append(data)
+
+
+def _visible_accounting_text(value: str) -> str:
+    parser = _VisibleAccountingText()
+    parser.feed(value)
+    return " ".join("".join(parser.parts).split())
 
 
 class AccountingPeriodV1(RoleModel):
@@ -122,9 +140,351 @@ class DiscontinuedDepreciationExclusionV1(RoleModel):
         return self
 
 
+class CurrentDebtReferenceObservationV1(RoleModel):
+    parsed_fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    disposition: Literal["corroboration", "excluded"]
+    reason_code: Literal[
+        "related_party_same_context",
+        "same_note_arrangement_dimension",
+        "same_note_counterparty_dimension",
+        "same_note_lines_of_credit_representation",
+        "face_amount_is_not_period_end_carrying_value",
+        "zero_lines_of_credit_is_not_the_term_loan",
+    ]
+
+    @model_validator(mode="after")
+    def disposition_matches_reason(self) -> "CurrentDebtReferenceObservationV1":
+        excluded = self.reason_code in {
+            "face_amount_is_not_period_end_carrying_value",
+            "zero_lines_of_credit_is_not_the_term_loan",
+        }
+        if (self.disposition == "excluded") != excluded:
+            raise ValueError("current debt observation disposition differs from reason")
+        return self
+
+
+class CurrentDebtNarrativePassageV1(RoleModel):
+    parsed_fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    exact_quote: str = Field(min_length=40, max_length=2048)
+    quote_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    disposition: Literal["supporting", "excluded"]
+    reason_code: Literal[
+        "identifies_single_term_loan",
+        "states_period_end_outstanding_amount",
+        "identifies_related_party_lender",
+        "states_related_party_period_end_outstanding_amount",
+        "stale_fair_value_note_label",
+    ]
+
+    _EXPECTED_QUOTES = {
+        "identifies_single_term_loan": 'On July 31, 2026, the Company entered into a one-year loan and security agreement with a related party (the "July 2026 Related Party Note"), renewable annually, and consisting of one term loan in the amount of $1,500,000.',
+        "states_period_end_outstanding_amount": "As of September 30, 2026 there were $1,500,000 in borrowings outstanding under the July 2026 Related Party Note.",
+        "identifies_related_party_lender": "As described in Note 10. Debt above, on July 31, 2026, the Company entered into a one-year loan and security agreement with CRM Funding, LLC",
+        "states_related_party_period_end_outstanding_amount": "As of September 30, 2026 there were $1,500,000 in borrowings outstanding under the loan.",
+        "stale_fair_value_note_label": "The carrying amounts reported in the Condensed Consolidated Balance Sheets for borrowings outstanding under the March 2025 Credit Agreement and June 2026 Related Party Note approximate their fair value due to their short-term nature and being subject to variable interest rates.",
+    }
+
+    @model_validator(mode="after")
+    def quote_hash_matches(self) -> "CurrentDebtNarrativePassageV1":
+        if (
+            hashlib.sha256(self.exact_quote.encode("utf-8")).hexdigest()
+            != self.quote_sha256
+            or self.exact_quote != self._EXPECTED_QUOTES[self.reason_code]
+        ):
+            raise ValueError("current debt narrative quote hash differs")
+        if (self.disposition == "excluded") != (
+            self.reason_code == "stale_fair_value_note_label"
+        ):
+            raise ValueError("current debt narrative disposition and reason differ")
+        return self
+
+
+class CurrentDebtPriorInstrumentEvidenceV1(RoleModel):
+    issuer_id: str = Field(pattern=r"^[0-9]{10}$")
+    accession_number: str = Field(pattern=r"^[0-9]{10}-[0-9]{2}-[0-9]{6}$")
+    form: Literal["10-Q"]
+    primary_document: str = Field(min_length=1)
+    source_uri: str = Field(min_length=1)
+    raw_content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    parser_input_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    parser_report_artifact_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    parser_action_delivery_artifact_id: str = Field(min_length=1)
+    parser_result_artifact_id: str = Field(min_length=1)
+    parser_action_use_artifact_id: str = Field(min_length=1)
+    parser_fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    parser_version: str = Field(min_length=1)
+    parser_build: ParserBuildIdentityV1
+    validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    source_available_at: datetime
+    source_captured_at: datetime
+    cutoff_at: datetime
+    measurement_period_end: date
+    paid_off_at: date
+    old_facility_fact_digests: tuple[str, ...] = Field(min_length=2, max_length=2)
+    new_note_face_amount_fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    debt_disclosure_fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    related_party_disclosure_fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    paid_off_quote: str = Field(min_length=40, max_length=1024)
+    paid_off_quote_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+    @model_validator(mode="after")
+    def prior_facility_is_bound(self) -> "CurrentDebtPriorInstrumentEvidenceV1":
+        expected = {
+            "issuer_id": "0000019871",
+            "accession_number": "0000019871-26-000022",
+            "form": "10-Q",
+            "primary_document": "cvr-20260630.htm",
+            "source_uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000022/cvr-20260630.htm",
+            "raw_content_hash": "39c00fc5fb85ed012529d823cbce00ac90ee007b5269199e1b9a0128c44a34a7",
+            "parser_input_hash": "0c71ed6e3b3c056783aac9d4d584882b2f70c244156f2a8c12e167359ebe7af3",
+            "parser_report_artifact_hash": "e9a3d1786ab4821d951e922cfeb7a9ddd8b8d299d5d2783b0b12e0c39aa4359a",
+            "parser_action_delivery_artifact_id": "sec-parser-action-delivery-v2:e1a2ce07e89c76e762b5d549b8e05f090f844751e074fe9cf672a74e49a918db",
+            "parser_result_artifact_id": "sec-parser-action-result-v2:917964d2b44b14221c13ef0fbf505d612c1aa769f755f3378f25ef1ff56bb09f:9c61c914f9e12be8c4bce20f7449099113aad96d65fbb19b71aa750c3f789bf6",
+            "parser_action_use_artifact_id": "sec-parser-action-use-v2:c9d843415d2043adbcd84dfb2bdacf51c9a97a13ed91ecf25d4ac4e54e600d48",
+            "parser_fact_digest": "a52ee68942ff077f4877e243999a9b916f1aa928a875c1f5a72c14da52fc3dfe",
+            "parser_version": "2.47.4",
+            "parser_build": ParserBuildIdentityV1(
+                implementation_digest="a664a45a231bc7d31af32c75421199671a7cf1e5a5165e633a4a376bdc0d2db8",
+                runtime_digest="66e9405d80fa4189c0dfa367c1a68798cf1c4b3027f601336483948466a4949d",
+                output_schema_digest="2d0901c856da6b0e3ed317a445a479b47a63fdf003d5f3664f532ceed4b331a7",
+            ),
+            "validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+            "source_available_at": datetime.fromisoformat("2026-08-06T21:07:25+00:00"),
+            "source_captured_at": datetime.fromisoformat(
+                "2026-12-21T16:53:19.424138+00:00"
+            ),
+            "cutoff_at": datetime.fromisoformat("2026-12-21T14:15:50.918044+00:00"),
+            "measurement_period_end": date(2026, 6, 30),
+            "paid_off_at": date(2026, 7, 31),
+            "old_facility_fact_digests": (
+                "303664883b260e4fd904176065ba79be78021b88dd8b2c0fe640a7570c146b1e",
+                "d5c042973c2a99a8841bd8f95029789ff6eb76a1ca3727fb01f045d31564d30d",
+            ),
+            "new_note_face_amount_fact_digest": "bae6130bcbe9dcf42ce591e2f04193dd9bc6e6278ad06741a751215af5ca3f08",
+            "debt_disclosure_fact_digest": "4181f9355343327aff21324e890bbbdd16caa4bbc45ee514ab287a38a5f18441",
+            "related_party_disclosure_fact_digest": "d415f746a56fdfcc5005b0bdc8f464fe9877926eeea495d13cbdcbe7aaf23115",
+            "paid_off_quote": "On July 31, 2026, the Company paid off the amounts outstanding under the March 2025 Credit Agreement and terminated this agreement.",
+            "paid_off_quote_sha256": "6665857488006212d362ed96f17f46da12602064808996c3b5fd202426f58f93",
+        }
+        if (
+            any(getattr(self, name) != value for name, value in expected.items())
+            or any(
+                value.tzinfo is None or value.utcoffset() is None
+                for value in (
+                    self.source_available_at,
+                    self.source_captured_at,
+                    self.cutoff_at,
+                )
+            )
+            or self.source_available_at > self.cutoff_at
+            or self.source_available_at > self.source_captured_at
+            or hashlib.sha256(self.paid_off_quote.encode("utf-8")).hexdigest()
+            != self.paid_off_quote_sha256
+        ):
+            raise ValueError("prior CVR facility evidence identity differs")
+        return self
+
+
+class CurrentDebtClassificationV1(RoleModel):
+    protocol: Literal["sec-current-debt-classification-v1"] = (
+        "sec-current-debt-classification-v1"
+    )
+    issuer_id: str = Field(pattern=r"^[0-9]{10}$")
+    accession_number: str = Field(pattern=r"^[0-9]{10}-[0-9]{2}-[0-9]{6}$")
+    form: Literal["10-Q"]
+    primary_document: str = Field(min_length=1)
+    source_uri: str = Field(min_length=1)
+    raw_content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    parser_input_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    parser_report_artifact_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    parser_action_delivery_artifact_id: str = Field(min_length=1)
+    parser_result_artifact_id: str = Field(min_length=1)
+    parser_action_use_artifact_id: str = Field(min_length=1)
+    parser_fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    parser_version: str = Field(min_length=1)
+    parser_build: ParserBuildIdentityV1
+    validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    source_available_at: datetime
+    source_captured_at: datetime
+    cutoff_at: datetime
+    selected_fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    selected_context_id: str = Field(min_length=1)
+    selected_value: str = Field(min_length=1)
+    selected_unit: Literal["iso4217:USD"]
+    selected_decimals: str = Field(pattern=r"^-?[0-9]+$")
+    measurement_period_end: date
+    note_identity: Literal["cvr:JulyTwoThousandTwentySixRelatedParyNoteMember"]
+    reference_observations: tuple[CurrentDebtReferenceObservationV1, ...] = Field(
+        min_length=6, max_length=6
+    )
+    narrative_passages: tuple[CurrentDebtNarrativePassageV1, ...] = Field(
+        min_length=5, max_length=5
+    )
+    prior_instrument: CurrentDebtPriorInstrumentEvidenceV1
+
+    @model_validator(mode="after")
+    def classification_is_canonical(self) -> "CurrentDebtClassificationV1":
+        reference_digests = tuple(
+            item.parsed_fact_digest for item in self.reference_observations
+        )
+        passage_keys = tuple(
+            (item.parsed_fact_digest, item.quote_sha256)
+            for item in self.narrative_passages
+        )
+        expected_observations = {
+            "0e88a2f4a8aa5702e23cb5529aa86f4e0550fb9686ddc2c9c24ef8e1ab533756": (
+                "excluded",
+                "face_amount_is_not_period_end_carrying_value",
+            ),
+            "4e205fe3dd341c95266fdfa77152d212820adabc6236e4bb327459e911f21df8": (
+                "excluded",
+                "zero_lines_of_credit_is_not_the_term_loan",
+            ),
+            "b23878ced867ebda5efa2b6db7a49cbece84f73cd075d9441e924a7f6390791c": (
+                "corroboration",
+                "same_note_arrangement_dimension",
+            ),
+            "e66e3a8c15d73bb3d94f335785c433bd16f94d56e8d6ac2dca06dffec22fe2c5": (
+                "corroboration",
+                "same_note_counterparty_dimension",
+            ),
+            "afec9ce735b7221441ef7198b7b1784bc5f0b86c26205005f4d9271800b7c37e": (
+                "corroboration",
+                "same_note_lines_of_credit_representation",
+            ),
+            "f98ada6bd30ac46fa6124ccd6e44364403def6ceeee4a6af7e1fbc6d31b1749c": (
+                "corroboration",
+                "related_party_same_context",
+            ),
+        }
+        expected_passages = {
+            (
+                "1d1edd41ae145f7a16c2d3ca1517570479e21c9887f34ea85ab8d0f786268c8b",
+                "identifies_single_term_loan",
+                "supporting",
+            ),
+            (
+                "1d1edd41ae145f7a16c2d3ca1517570479e21c9887f34ea85ab8d0f786268c8b",
+                "states_period_end_outstanding_amount",
+                "supporting",
+            ),
+            (
+                "1d1edd41ae145f7a16c2d3ca1517570479e21c9887f34ea85ab8d0f786268c8b",
+                "stale_fair_value_note_label",
+                "excluded",
+            ),
+            (
+                "fb2f3639b8797a4caecd5fc7679f61b62f3925636f59f0375d03ba7233f30b54",
+                "identifies_related_party_lender",
+                "supporting",
+            ),
+            (
+                "fb2f3639b8797a4caecd5fc7679f61b62f3925636f59f0375d03ba7233f30b54",
+                "states_related_party_period_end_outstanding_amount",
+                "supporting",
+            ),
+        }
+        actual_observations = {
+            item.parsed_fact_digest: (item.disposition, item.reason_code)
+            for item in self.reference_observations
+        }
+        actual_passages = {
+            (item.parsed_fact_digest, item.reason_code, item.disposition)
+            for item in self.narrative_passages
+        }
+        if (
+            self.issuer_id != "0000019871"
+            or self.accession_number != "0000019871-26-000025"
+            or self.raw_content_hash
+            != "fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce"
+            or self.parser_input_hash
+            != "f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e"
+            or self.parser_report_artifact_hash
+            != "780112571aa7372083dc1dfcb93648c0c5788992007f9bbe59d81d2a2e1c930a"
+            or self.parser_fact_digest
+            != "ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b"
+            or self.form != "10-Q"
+            or self.primary_document != "cvr-20260930.htm"
+            or self.source_uri
+            != "https://www.sec.gov/Archives/edgar/data/19871/000001987126000025/cvr-20260930.htm"
+            or self.parser_action_delivery_artifact_id
+            != "sec-parser-action-delivery-v2:dcaa59f859f7c45d3ce4d74cb117188d419e912a64ceb24a6df1025521f33f9b"
+            or self.parser_result_artifact_id
+            != "sec-parser-action-result-v2:5b727ae7f1371ad85a5aecba49cbbe60288115d7b1cce5507d37a2342f5e6dbd:875774c5a1d4d0fb625a53ad04e9dd39ef53a1497aeec508db93a7c34d5bd1df"
+            or self.parser_action_use_artifact_id
+            != "sec-parser-action-use-v2:118c01238d798c421aff612daa7bde60486bddaa983b7561305aafa6e2c5cbf6"
+            or self.parser_version != "2.47.4"
+            or self.parser_build
+            != ParserBuildIdentityV1(
+                implementation_digest="9d2182e7e1f4037ff46c6e81498a5f47356a14a4491837fcfd701e65b58f5f08",
+                runtime_digest="10ba9527255d9f016488b62aeb1d9ecbd67be42db7c754fee133e138e8341d85",
+                output_schema_digest="2d0901c856da6b0e3ed317a445a479b47a63fdf003d5f3664f532ceed4b331a7",
+            )
+            or self.validation_profile_digest
+            != "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018"
+            or self.source_available_at
+            != datetime.fromisoformat("2026-11-06T16:31:34+00:00")
+            or self.source_captured_at
+            != datetime.fromisoformat("2026-12-21T15:34:56.157301+00:00")
+            or self.cutoff_at
+            != datetime.fromisoformat("2026-12-21T14:15:50.918044+00:00")
+            or self.selected_fact_digest
+            != "e014ff111c5151975a4bc50c057fdd308b9d5ad658bb46dfb7322d6779cd6e0e"
+            or self.selected_context_id != "C_4b135620-fb04-4b6e-9306-6dcd7cbea6b7"
+            or self.selected_unit != "iso4217:USD"
+            or self.note_identity != "cvr:JulyTwoThousandTwentySixRelatedParyNoteMember"
+            or self.measurement_period_end != date(2026, 9, 30)
+            or self.selected_value != "1500000"
+            or self.selected_decimals != "-3"
+            or any(
+                value.tzinfo is None or value.utcoffset() is None
+                for value in (
+                    self.source_available_at,
+                    self.source_captured_at,
+                    self.cutoff_at,
+                )
+            )
+            or self.source_available_at > self.cutoff_at
+            or self.source_available_at > self.source_captured_at
+            or self.prior_instrument.issuer_id != self.issuer_id
+            or self.prior_instrument.cutoff_at != self.cutoff_at
+            or self.prior_instrument.measurement_period_end
+            >= self.measurement_period_end
+            or self.prior_instrument.paid_off_at >= self.measurement_period_end
+            or len(set(reference_digests)) != len(reference_digests)
+            or actual_observations != expected_observations
+            or self.reference_observations
+            != tuple(
+                sorted(
+                    self.reference_observations,
+                    key=lambda item: item.parsed_fact_digest,
+                )
+            )
+            or len(set(passage_keys)) != len(passage_keys)
+            or len({item.reason_code for item in self.narrative_passages})
+            != len(self.narrative_passages)
+            or actual_passages != expected_passages
+        ):
+            raise ValueError("current debt classification identity differs")
+        return self
+
+    def source_reference_digests(self) -> tuple[str, ...]:
+        return tuple(
+            sorted(
+                {
+                    *(item.parsed_fact_digest for item in self.reference_observations),
+                    *(item.parsed_fact_digest for item in self.narrative_passages),
+                }
+            )
+        )
+
+
 class AccountingComponentV1(RoleModel):
     parsed_fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     sign: Literal[-1, 1] = 1
+    current_debt_classification: CurrentDebtClassificationV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     equity_component: Literal["common_stock"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -147,6 +507,18 @@ class AccountingComponentV1(RoleModel):
 
     @model_validator(mode="after")
     def swap_is_an_exclusion(self) -> AccountingComponentV1:
+        if self.current_debt_classification is not None and (
+            self.sign != 1
+            or self.equity_component is not None
+            or self.award_disclosure_scope is not None
+            or self.balance_sheet_location is not None
+            or self.accrued_interest_swap_exclusion is not None
+            or self.finance_lease_expense_location is not None
+            or self.discontinued_depreciation_exclusion is not None
+        ):
+            raise ValueError(
+                "current debt classification requires one plain positive fact"
+            )
         if self.award_disclosure_scope is not None and (
             self.sign != 1
             or self.equity_component is not None
@@ -360,6 +732,7 @@ class AccountingPeriodRuleV1(RoleModel):
                     self.components[0].balance_sheet_location is None
                     and self.components[0].equity_component is None
                     and self.components[0].award_disclosure_scope is None
+                    and self.components[0].current_debt_classification is None
                 )
                 or self.absence_passages
                 or self.disclosed_amount
@@ -431,6 +804,13 @@ class AccountingPeriodRuleV1(RoleModel):
                         for item in self.components
                         if isinstance(item, AccountingComponentV1)
                         and item.discontinued_depreciation_exclusion is not None
+                    ]
+                    + [
+                        source_digest
+                        for item in self.components
+                        if isinstance(item, AccountingComponentV1)
+                        and item.current_debt_classification is not None
+                        for source_digest in item.current_debt_classification.source_reference_digests()
                     ]
                 )
             )
@@ -569,6 +949,160 @@ def _validate_award_disclosure_classification(
         )
 
 
+def _validate_current_debt_classification(
+    rules: AccountingRoleRules,
+    rule: AccountingPeriodRuleV1,
+    component: AccountingComponentV1,
+    fact: ParsedXbrlFactV1,
+) -> None:
+    classification = component.current_debt_classification
+    if (
+        classification is None
+        or rules.normalized_field != "current_interest_bearing_debt"
+        or rules.unit != "iso4217:USD"
+        or rules.currency != "USD"
+        or rules.policy_version != "cvr-current-debt-source-bound-v1"
+        or rules.issuer_id != classification.issuer_id
+        or rules.accession_number != classification.accession_number
+        or rules.raw_content_hash != classification.raw_content_hash
+        or rules.parser_input_hash != classification.parser_input_hash
+        or rules.parser_fact_digest != classification.parser_fact_digest
+        or rule.disposition != "classified"
+        or not rule.period.instant
+        or len(rule.components) != 1
+        or component.sign != 1
+        or fact.concept != "us-gaap:OtherLiabilitiesCurrent"
+        or fact.namespace_uri != "http://fasb.org/us-gaap/2026"
+        or fact.consolidation_scope != "consolidated"
+        or fact.security_scope != "unspecified"
+        or fact.entity_scheme != "http://www.sec.gov/CIK"
+        or fact.dimensions
+        or fact.instant != classification.measurement_period_end
+        or fact.unit != classification.selected_unit
+        or fact.decimals != classification.selected_decimals
+        or fact.value != classification.selected_value
+        or fact.entity_identifier != classification.issuer_id
+        or classification.selected_context_id != fact.context_id
+        or classification.selected_fact_digest != sha256_digest(fact)
+    ):
+        raise AccountingRoleError(
+            "ACCOUNTING_ROLE_SCOPE_MISMATCH",
+            "current debt requires the exact source-bound other-current-liability fact",
+        )
+
+
+def _validate_current_debt_reference(
+    classification: CurrentDebtClassificationV1,
+    fact: ParsedXbrlFactV1,
+) -> None:
+    digest = sha256_digest(fact)
+    observation = next(
+        (
+            item
+            for item in classification.reference_observations
+            if item.parsed_fact_digest == digest
+        ),
+        None,
+    )
+    passages = tuple(
+        item
+        for item in classification.narrative_passages
+        if item.parsed_fact_digest == digest
+    )
+    if fact.entity_identifier != classification.issuer_id:
+        raise AccountingRoleError(
+            "ACCOUNTING_CURRENT_DEBT_SOURCE_MISMATCH",
+            "current debt references must retain the same issuer",
+        )
+    if observation is not None:
+        expected = {
+            "related_party_same_context": (
+                fact.concept
+                == "us-gaap:OtherLiabilityCurrentRelatedPartyTypeExtensibleEnumeration"
+                and fact.context_id == classification.selected_context_id
+                and not fact.is_numeric
+                and fact.value.endswith("#RelatedPartyMember")
+            ),
+            "same_note_arrangement_dimension": (
+                fact.concept == "us-gaap:DebtInstrumentCarryingAmount"
+                and fact.instant == classification.measurement_period_end
+                and ("us-gaap:TypeOfArrangementAxis", classification.note_identity)
+                in fact.dimensions
+                and fact.value == classification.selected_value
+                and fact.unit == classification.selected_unit
+            ),
+            "same_note_counterparty_dimension": (
+                fact.concept == "us-gaap:DebtInstrumentCarryingAmount"
+                and fact.instant == classification.measurement_period_end
+                and (
+                    "us-gaap:RelatedPartyTransactionsByRelatedPartyAxis",
+                    "cvr:CRMFundingLLCMember",
+                )
+                in fact.dimensions
+                and fact.value == classification.selected_value
+                and fact.unit == classification.selected_unit
+            ),
+            "same_note_lines_of_credit_representation": (
+                fact.concept == "us-gaap:LinesOfCreditCurrent"
+                and fact.instant == classification.measurement_period_end
+                and ("us-gaap:DebtInstrumentAxis", classification.note_identity)
+                in fact.dimensions
+                and fact.value == classification.selected_value
+                and fact.unit == classification.selected_unit
+            ),
+            "face_amount_is_not_period_end_carrying_value": (
+                fact.concept == "us-gaap:DebtInstrumentFaceAmount"
+                and fact.instant == date(2026, 7, 31)
+                and ("us-gaap:TypeOfArrangementAxis", classification.note_identity)
+                in fact.dimensions
+                and fact.value == classification.selected_value
+                and fact.unit == classification.selected_unit
+            ),
+            "zero_lines_of_credit_is_not_the_term_loan": (
+                fact.concept == "us-gaap:LinesOfCreditCurrent"
+                and fact.instant == classification.measurement_period_end
+                and not fact.dimensions
+                and fact.value == "0"
+                and fact.unit == classification.selected_unit
+            ),
+        }
+        if not expected[observation.reason_code]:
+            raise AccountingRoleError(
+                "ACCOUNTING_CURRENT_DEBT_REFERENCE_MISMATCH",
+                "current debt reference does not match its declared role",
+            )
+        return
+    if not passages:
+        raise AccountingRoleError(
+            "ACCOUNTING_CURRENT_DEBT_SOURCE_MISMATCH",
+            "current debt source reference has no declared accounting purpose",
+        )
+    if (
+        fact.is_numeric
+        or fact.unit is not None
+        or fact.dimensions
+        or fact.period_end != classification.measurement_period_end
+        or fact.period_start is None
+        or fact.period_start > classification.measurement_period_end
+        or fact.instant is not None
+        or fact.concept
+        not in {
+            "us-gaap:DebtDisclosureTextBlock",
+            "us-gaap:RelatedPartyTransactionsDisclosureTextBlock",
+        }
+    ):
+        raise AccountingRoleError(
+            "ACCOUNTING_CURRENT_DEBT_NARRATIVE_SCOPE_MISMATCH",
+            "current debt narrative must be a same-period issuer text block",
+        )
+    visible = _visible_accounting_text(fact.value)
+    if any(passage.exact_quote not in visible for passage in passages):
+        raise AccountingRoleError(
+            "ACCOUNTING_CURRENT_DEBT_NARRATIVE_MISMATCH",
+            "current debt passage is not present in its exact source text block",
+        )
+
+
 def evaluate_period_rule(
     rules: AccountingRoleRules,
     rule: AccountingPeriodRuleV1,
@@ -589,8 +1123,32 @@ def evaluate_period_rule(
             "role evidence does not match its exact source references",
         )
     components = {item.parsed_fact_digest: item for item in rule.components}
+    current_debt_classifications = tuple(
+        item.current_debt_classification
+        for item in rule.components
+        if isinstance(item, AccountingComponentV1)
+        and item.current_debt_classification is not None
+    )
+    if len(current_debt_classifications) > 1:
+        raise AccountingRoleError(
+            "ACCOUNTING_CURRENT_DEBT_COMPONENT_OVERLAP",
+            "one period can classify one current debt base fact",
+        )
+    current_debt_classification = (
+        current_debt_classifications[0] if current_debt_classifications else None
+    )
+    current_debt_reference_digests = (
+        set(current_debt_classification.source_reference_digests())
+        if current_debt_classification is not None
+        else set()
+    )
     for fact in source_facts:
-        component = components.get(sha256_digest(fact))
+        digest = sha256_digest(fact)
+        component = components.get(digest)
+        current_debt_reference = digest in current_debt_reference_digests
+        if current_debt_reference:
+            assert current_debt_classification is not None
+            _validate_current_debt_reference(current_debt_classification, fact)
         exclusion = (
             (
                 component.accrued_interest_swap_exclusion
@@ -621,9 +1179,16 @@ def evaluate_period_rule(
             isinstance(component, AccountingComponentV1)
             and component.award_disclosure_scope is not None
         )
+        classified_current_debt = (
+            isinstance(component, AccountingComponentV1)
+            and component.current_debt_classification is not None
+        )
         if classified_award:
             assert isinstance(component, AccountingComponentV1)
             _validate_award_disclosure_classification(rules, rule, component, fact)
+        if classified_current_debt:
+            assert isinstance(component, AccountingComponentV1)
+            _validate_current_debt_classification(rules, rule, component, fact)
         if classified_equity:
             assert isinstance(component, AccountingComponentV1)
             _validate_common_equity_classification(rules, rule, component, fact)
@@ -659,6 +1224,8 @@ def evaluate_period_rule(
                 and not classified_expense
                 and not classified_equity
                 and not classified_award
+                and not classified_current_debt
+                and not current_debt_reference
                 and not derivative_scope
                 and (fact.dimensions or fact.consolidation_scope != "consolidated")
             )
@@ -669,6 +1236,8 @@ def evaluate_period_rule(
                 and not classified_expense
                 and not classified_equity
                 and not classified_award
+                and not classified_current_debt
+                and not current_debt_reference
                 and fact.security_scope not in {"issuer", "consolidated", "unspecified"}
             )
         ):
@@ -861,6 +1430,27 @@ def accounting_reported_decimals(
 ) -> int | None:
     if rule.disclosed_amount is not None:
         return rule.disclosed_amount.reported_decimals
+    if (
+        rule.disposition == "classified"
+        and len(rule.components) == 1
+        and isinstance(component := rule.components[0], AccountingComponentV1)
+        and component.current_debt_classification is not None
+    ):
+        matches = tuple(
+            fact
+            for fact in source_facts
+            if sha256_digest(fact) == component.parsed_fact_digest
+        )
+        if len(matches) != 1:
+            return None
+        fact = matches[0]
+        if (
+            not fact.is_numeric
+            or fact.decimals is None
+            or not re.fullmatch(r"-?[0-9]+", fact.decimals)
+        ):
+            return None
+        return int(fact.decimals)
     if (
         rule.disposition == "classified"
         and len(rule.components) == 1
