@@ -1,0 +1,59 @@
+{
+  "branch_base_revision": "1cd21b1036d5d372b9a7e1b05c64ad523f4337",
+  "candidate_revision": "3285dc0270cb14d7985376240806be74a1f9a1e8",
+  "changed_executing_sources": {
+    "automatic_mapping.py": {
+      "current_sha256": "61ff0d184b4b86db5e5b037c22cf9de08ec5475e25cad422704950a7ff076b34",
+      "previous_sha256": "ffa48a8adda9f02287e4827bbc9d30c8db81d02bc609fbdf9df974116094bee5"
+    },
+    "common_stock_mapping.py": {
+      "current_sha256": "f918b7c0786bba6302b315550b181bb517b59809bc559c05b607e4c65a8db614",
+      "previous_sha256": "bdb76fe4b2d4795ba4da69135448871f96a88d9c994bba466715c641f2704ace"
+    },
+    "contracts.py": {
+      "current_sha256": "ef5ae794e72ece6ddf8d70467ff2aebc3368282b8281ec3edc0c7db1557532cb",
+      "previous_sha256": "7d40e6971a1ce021bf6fcd2b63fbe414d7d50200ad1d2c4fb176e3aa7575c65d"
+    },
+    "equity_coverage.py": {
+      "current_sha256": "3a00a9284f85a29ddf634be920fc063c6eaca28499f64655bb991297ff88fbd5",
+      "previous_sha256": "1f3e53224b968e10bebb49dac27425841e37350cd5f60ca3608acee3d731d2fb"
+    },
+    "parser_action_contracts.py": {
+      "current_sha256": "d7abc641632ece2636e3e2fe4f7f5cb37cda520e1d1fd84d842247d93f8966ab",
+      "previous_sha256": "9de7a72789b79c0788eb857b84f556414be56ba82c7a0398753e3ef878674163"
+    },
+    "parser_action_evidence.py": {
+      "current_sha256": "2d120d4f99e5c25a0fecb49987d13db1f5fdd4159644aa5cee576f360a88c737",
+      "previous_sha256": "ad40f3d3f470d4d87eec027ce876deb53a8607bdf16fb475a929a4075352963b"
+    },
+    "parser_action_identity.py": {
+      "current_sha256": "689dea3d4759d5c328a949fbdd74f71cd8275ebcd55296cc7c627145e1916e2d",
+      "previous_sha256": "d6cac2c9f5298c92df40e237e80dbacb113aaec37530333ccbe0d9b1edefe86b"
+    },
+    "parser_actions.py": {
+      "current_sha256": "df2f8483efd2941e8cb31e56e07d3e6b013b09daebfab7382ff4d0aee7bf1bf2",
+      "previous_sha256": "394085edb8273a22fbbc7fd0ee38a40e75c56c2807afc37c538adb79e52868fc"
+    },
+    "registered_capital_expenditure.py": {
+      "current_sha256": "5001580b8e5ae33ccf35aaf1c037a452e58d5dbe3e58d28e132d14bff75a507d",
+      "previous_sha256": "a56a601cdabacda3342eb9daac4d4e355bd08cf86822754824fc3bc710cb40c3"
+    },
+    "registered_depreciation.py": {
+      "current_sha256": "a0271fd8dcd1100d62f08fb5b668e46bdf37020702c0c79597751c6d7c26b201",
+      "previous_sha256": "dfc110bc8018a8be4a2ac9e1491d79fbeb5fc722f3991d511049cddf37c85111"
+    },
+    "source_acquisition.py": {
+      "current_sha256": "51228adf9fdbdff34c6991992dff79c47ec8927d8243ce5eeaedfbe7ece1e3ba",
+      "previous_sha256": "6ef795cc7247ed0681c2c9ff54be5be240d74e8eb78bf9a6ebbe287b0a3bd7c7"
+    }
+  },
+  "executing_closure_digest": "1b64e13e2a8a228365c0e7833659d3517342aa10294da1f3bc7eed7fbb71a792",
+  "executing_source_count": 74,
+  "issue": 500,
+  "predecessor_qualification_id": "issue500-original31b-execution-v31",
+  "predecessor_resource": "retained-annual-mapping-31b-execution-500-v31.json",
+  "predecessor_resource_sha256": "78459a6486505404185929e848463a83e1497cb80eab0a16802e3979d4ba8b1d",
+  "protocol": "issue500-retained-annual-source-freeze-v32",
+  "scope": "Successor qualification for the clean PR dependency closure. Preserves V31 and grants no new release, publication, or valuation authority.",
+  "working_tree_state": "executing source bytes are frozen by executing-sources-frozen.json; candidate revision identifies the pushed PR head."
+}
