@@ -1,0 +1,19 @@
+{
+  "branch_base_revision": "011f5a084d8589b534a4ded473735c13457f3f3a",
+  "candidate_revision": "7a742d64c040483de0b61288bed6e97925b61b6c",
+  "changed_executing_sources": {
+    "quarterly_mapping.py": {
+      "current_sha256": "8d9fb8b476934cccb6cc999fd31366ba7cdaabcf0d80e3e5efbc8e98600f946e",
+      "previous_sha256": "ffa8603e616e222fd15750d20b33855b9dcbd201cb0cb2695b3b562f765ad4e9"
+    }
+  },
+  "executing_closure_digest": "8046c90fb060a64f2556788ade462678fdeb32175d29e3238c1a82b488da80ec",
+  "executing_source_count": 78,
+  "issue": 500,
+  "predecessor_qualification_id": "issue500-original31b-execution-v35",
+  "predecessor_resource": "retained-annual-mapping-31b-execution-500-v35.json",
+  "predecessor_resource_sha256": "b79febf796b03090200f8215317be5713d614607be8d3c304f82840bcd6fcb1a",
+  "protocol": "issue500-retained-annual-source-freeze-v36",
+  "scope": "Successor qualification for parser-action reference adapters after V35. Preserves V35; no new filing, mapping, release, publication, or valuation authority.",
+  "working_tree_state": "executing source bytes are frozen by executing-sources-frozen.json; candidate revision identifies the exact committed owner fix."
+}

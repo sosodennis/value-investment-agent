@@ -1,0 +1,14 @@
+{
+  "branch_base_revision": "7a742d64c040483de0b61288bed6e97925b61b6c",
+  "candidate_revision": "7a742d64c040483de0b61288bed6e97925b61b6c",
+  "changed_executing_sources": {},
+  "executing_closure_digest": "8046c90fb060a64f2556788ade462678fdeb32175d29e3238c1a82b488da80ec",
+  "executing_source_count": 78,
+  "issue": 500,
+  "predecessor_qualification_id": "issue500-original31b-execution-v36",
+  "predecessor_resource": "retained-annual-mapping-31b-execution-500-v36.json",
+  "predecessor_resource_sha256": "ddffcd699fd2d72392665e4f99daced034a50c620531e1a7fd5eab8747dab5ca",
+  "protocol": "issue500-retained-annual-source-freeze-v37",
+  "scope": "Successor qualification for deployment loader transition after V36. Preserves V36; no new filing, mapping, release, publication, or valuation authority.",
+  "working_tree_state": "executing source bytes are frozen by executing-sources-frozen.json; candidate revision identifies the exact V37 candidate."
+}
