@@ -58,7 +58,7 @@ The retained parser fact arrays contain 664 and 722 facts. Neither contains a fa
 | Trusted release and formal calculation | NO-GO | Source preparation is blocked and has no preparation or calculation artifact. |
 | Workspace positive and refusal controls | NO-GO | No complete official valuation artifact exists for a positive bridge. |
 | Independent Decimal whole-bridge oracle | NO-GO | No real calculation artifact exists to compare. |
-| Exact-head CI, runtime tuple, and cleanup | PENDING | CI for the completed V43 PR head must pass. No positive valuation runtime was started. |
+| Exact-head CI, runtime tuple, and cleanup | PASS / bounded | Exact-head run 51383122548 passed every applicable check on head 446fa229890d82a932947e923021d7631965c872. The workflow-conditional fundamental-release-gate was skipped. No positive valuation runtime was started. |
 
 At the overall #500 level, the first unproved product judgment remains a cutoff-bound common-share denominator and issuer-wide award/convertible scope at the same measurement instant. All eight candidates in bounded-candidate-role-matrix-v1.md remain NO-GO. #500 remains OPEN and PR #682 remains Draft/Refs #500.
 

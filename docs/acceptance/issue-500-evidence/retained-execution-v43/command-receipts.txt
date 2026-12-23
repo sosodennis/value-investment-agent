@@ -97,3 +97,10 @@ Retained V43 file whitespace and newline check
 CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
 Command: Python stdlib scan over docs/acceptance/issue-500-evidence/retained-execution-v43
 Exit 0: 38 files checked, no missing final newline or trailing whitespace.
+
+Exact-head PR CI for implementation and V43 evidence commit
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: gh pr checks 682 --json name,state,description,link,startedAt,completedAt
+Head: 446fa229890d82a932947e923021d7631965c872
+Run: 51383122548
+Exit 0: every applicable check passed. fundamental-release-gate was skipped by workflow conditions.
