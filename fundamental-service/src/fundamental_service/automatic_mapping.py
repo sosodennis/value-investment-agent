@@ -1216,12 +1216,12 @@ def _evaluate_automatic_mapping(
             for fact, reason in classification.rejected
         )
     if registered_income_before_tax:
-        classification = _select_registered_income_before_tax(
+        pretax_selection = _select_registered_income_before_tax(
             original, source_concept=proposal.source_concept
         )
-        reasons.update(classification.reason_codes)
+        reasons.update(pretax_selection.reason_codes)
         assert rule is not None
-        for fact in classification.selected:
+        for fact in pretax_selection.selected:
             reason = _observation_rejection(fact, request, rule)
             if reason is None:
                 selected.append(fact)
@@ -1235,7 +1235,7 @@ def _evaluate_automatic_mapping(
             MappingObservationRejectionV1(
                 observation_digest=sha256_digest(fact), reason_code=reason
             )
-            for fact, reason in classification.rejected
+            for fact, reason in pretax_selection.rejected
         )
     if capital_expenditure:
         capex = select_registered_capital_expenditure(
