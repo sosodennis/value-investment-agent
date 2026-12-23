@@ -140,6 +140,33 @@ Do not prepare a valuation release, calculation, workspace positive, or
 Decimal oracle while that judgment is unresolved. Keep #500 OPEN and any PR on
 `Refs #500` until every acceptance row passes.
 
+## First required-role gate after cleanup
+
+The exact V43 owner-only source preparation remains the controlling source
+receipt. Its first missing role is `convertible_instruments`, so the bounded
+role walk stops there.
+
+| Period/source | Present | Eligible | Missing | Conflict | Unsupported | Owner |
+| --- | --- | --- | --- | --- | --- | --- |
+| FY2023, accession `0000950170-25-046656`, validation artifact `original-validation:4fe81400623c8316cfa64e6be6fee58e6a6c0f23368746f5981094105fad400a:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806`, artifact SHA `ef512e03ffab5c462c6e3379b15d2083e39359e7e238415158a91da2d62b260f`, raw SHA `9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503` | No qualifying convertible observation | No | `convertible_instruments` | None observed | The retained parsed fact set has zero concepts containing `convert` | automatic mapping source admission and `valuation_preparation` capital bridge gate |
+| FY2024/FY2025, accession `0000019871-26-000004`, validation artifact `original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806`, artifact SHA `f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223`, raw SHA `570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1` | No qualifying convertible observation | No | `convertible_instruments` | None observed | The retained parsed fact set has zero concepts containing `convert` | automatic mapping source admission and `valuation_preparation` capital bridge gate |
+
+Both originals are USD filings available before the frozen cutoff, but absence
+of a convertible concept does not prove issuer-wide absence. No zero or empty
+convertible rule is registered for CVR. The stop condition is therefore met.
+
+## Git cleanup receipt
+
+The shared Git common directory had one temporary object and one stale worktree
+`gc.log`. Both were moved without deletion to
+`work/git-gc-quarantine-82a2a12/`, with SHA-256 recorded in its manifest. A
+cruft repack used `git repack -ad --cruft --cruft-expiration=never`.
+
+The post-cleanup receipt records `garbage: 0`, 17,610 unreachable objects both
+before and after, unchanged 39-worktree inventory, and all worktree HEADs
+available. No `git prune`, worktree removal, reset, checkout, or cleanup of the
+Desktop checkout was performed.
+
 ## Commands
 
 Commands ran from

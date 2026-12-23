@@ -38,3 +38,13 @@ Retained annual loader regression after V42 installation
 CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/fundamental-service
 Command: PYTHONPATH=/Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/fundamental-service/src:/Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/finance-agent-core/src /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python -m pytest -p no:cacheprovider tests/test_retained_annual_mapping.py::test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_current -q --tb=short
 Exit 0: 1 passed.
+
+First required-role retained-source probe
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python - <<'PY' ... retained validations-v41.json ... PY
+Exit 0: both exact original parsed fact sets contain zero concepts containing `convert`; the V43 source-preparation artifact remains blocked at `convertible_instruments` and the role walk stopped.
+
+Git garbage quarantine
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Commands: moved the shared Git temporary object and stale worktree gc.log to `/Users/denniswong/Documents/Codex/2026-12-23/500-handoff-500-open-issue-comment/work/git-gc-quarantine-82a2a12/`; `git repack -ad --cruft --cruft-expiration=never`; `git fsck --unreachable --no-reflogs`; `git count-objects -vH`; `git worktree list --porcelain`
+Exit 0 for cleanup and verification. `garbage: 0`; unreachable object set unchanged at 17,610; 39 worktrees unchanged; every recorded worktree HEAD remained available. No prune or Desktop checkout cleanup was run.
