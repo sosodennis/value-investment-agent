@@ -190,7 +190,6 @@ def test_component_signs_rebuilds_with_original_scope_and_reuses(
         {"value": "Infinity"},
         {"is_numeric": False},
         {"decimals": None},
-        {"decimals": "INF"},
         {"entity_identifier": "999999"},
         {"entity_scheme": "https://example.test"},
         {"unit": "iso4217:USD"},
@@ -446,3 +445,52 @@ def test_issuer_common_shares_accepts_exact_infinite_precision(tmp_path):
     assert selection.rules is not None
     assert len(selection.selected) == 1
     assert selection.selected[0].decimals == "INF"
+
+
+def test_common_shares_accepts_equal_exact_common_dimension_and_issuer_total(
+    tmp_path,
+):
+    request, store, _ = shares_case(
+        tmp_path,
+        change={
+            "context_id": "dimensioned-common-shares",
+            "value": "966132",
+            "instant": date(2025, 12, 31),
+            "decimals": "INF",
+            "namespace_uri": "http://fasb.org/us-gaap/2025",
+        },
+        extras=(
+            {
+                "context_id": "dimensionless-common-shares",
+                "value": "966132",
+                "unit": "xbrli:shares",
+                "decimals": "INF",
+                "namespace_uri": "http://fasb.org/us-gaap/2025",
+                "dimensions": (),
+                "consolidation_scope": "consolidated",
+                "security_scope": "issuer",
+            },
+        ),
+    )
+
+    selection = select_common_stock(request.original, security_id="CVR")
+
+    assert selection.rules is not None
+    assert len(selection.selected) == 1
+    assert selection.selected[0].value == "966132"
+    assert selection.selected[0].instant == date(2025, 12, 31)
+
+    decision = evaluate(request, store)
+
+    assert decision.status == "approved", decision.reason_codes
+    assert decision.mapping is not None
+    candidates = parsed_facts_to_candidates(
+        request.original.report,
+        source=request.original.source,
+        issuer_id=request.original.source.cik,
+        normalized_field=ROLE,
+        mapping=decision.mapping,
+    )
+    assert len(candidates) == 1
+    assert candidates[0].value == Decimal("966132")
+    assert candidates[0].instant == date(2025, 12, 31)

@@ -66,7 +66,7 @@ def _eligible(fact: ParsedXbrlFactV1, cik: str) -> bool:
         and fact.period_end is None
         and (
             re.fullmatch(r"-?[0-9]+", fact.decimals or "") is not None
-            or (fact.decimals == "INF" and not fact.dimensions)
+            or fact.decimals == "INF"
         )
     )
 

@@ -137,6 +137,70 @@ publication authority. A current-build original validation and mapping run,
 canonical release, and all downstream role checks are still required before
 these observations can support a valuation.
 
+## CVR historical contract assets
+
+The retained annual originals report consolidated, dimensionless
+`us-gaap:ContractWithCustomerAssetNetCurrent` balances in USD at fiscal year-end.
+The FY2024 original, accession `0000950170-25-046656`, raw SHA-256
+`9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503`, reports
+USD 118,301 at December 31, 2023 and USD 48,811 at December 31, 2024. The
+FY2025 original, accession `0000019871-26-000004`, raw SHA-256
+`570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1`, reports
+USD 48,811 at December 31, 2024 and USD 55,497 at December 31, 2025.
+
+The parser report repeats the dimensionless fact with the same semantic digest.
+The automatic mapping owner keeps one observation digest. Segment-dimensioned
+amounts remain rejected and cannot replace the consolidated balance.
+
+## CVR deferred revenue
+
+The retained annual originals report consolidated, dimensionless
+`us-gaap:ContractWithCustomerLiabilityCurrent` balances in USD at fiscal
+year-end. The FY2024 original, accession `0000950170-25-046656`, raw SHA-256
+`9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503`, reports
+USD 430,179 at December 31, 2023 and USD 265,789 at December 31, 2024. The
+FY2025 original, accession `0000019871-26-000004`, raw SHA-256
+`570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1`, reports
+USD 262,950 at December 31, 2025 and repeats the FY2024 comparative.
+
+Their parser-input SHA-256 values are
+`02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226` and
+`59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d`. Their
+complete fact digests are
+`abb521df04690b9a3866f39e9553c3fc211ac0cced1e80ca4eaf97d233f8b405` and
+`650d99b99429f2960bc955310c533228e71e90f4afc190f8ab6aafe08a9a43a1`.
+
+The annual statement's `Unearned Revenue` balance corresponds to the current
+contract-liability fact. Duration facts for liability changes and revenue
+recognized on contracts remain separate and do not replace the instant balance.
+Repeated dimensionless facts are deduplicated by observation digest. Segment
+facts remain rejected.
+
+## CVR accrued operating liabilities
+
+The annual balance sheets report `Accrued Wages and Salaries` separately from
+`Other Accrued Expenses` and accounts payable. The registered role sums the
+consolidated `us-gaap:EmployeeRelatedLiabilitiesCurrent` and
+`us-gaap:AccruedLiabilitiesCurrent` facts for the same fiscal year-end. It
+keeps one observation for each repeated parser fact.
+
+The FY2024 and FY2025 originals use the parser-input and complete fact
+digests listed in the preceding sections. The selector pins both raw source
+hashes, parser-input hashes, and fact digests to the same exact original
+identities used for D&A and cash capex.
+
+| Original | Raw SHA-256 | Eligible instant | Wages and salaries | Other accrued expenses | Role total |
+| --- | --- | --- | ---: | ---: | ---: |
+| FY2024 accession `0000950170-25-046656` | `9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503` | 2023-12-31 | USD 514,900 | USD 129,963 | USD 644,863 |
+| FY2025 accession `0000019871-26-000004` | `570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1` | 2024-12-31 | USD 436,417 | USD 284,497 | USD 720,914 |
+| FY2025 accession `0000019871-26-000004` | `570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1` | 2025-12-31 | USD 491,913 | USD 248,431 | USD 740,344 |
+
+The `Other Accrued Expenses` subtotal includes separately tagged
+`OtherAccruedLiabilitiesCurrent` and `SettlementLiabilitiesCurrent` components.
+The selector retains those facts as overlap exclusions and does not add them to
+the subtotal. Segment facts, changed originals, unsupported periods, missing
+components and conflicting component totals remain ineligible.
+
 Re-evaluation binds a new mapping/signature to v15 and its executable policy
 digest. Prior mappings and failures remain retained. This identity correction
 does not expand accounting classifications, change the formal forecast formulas

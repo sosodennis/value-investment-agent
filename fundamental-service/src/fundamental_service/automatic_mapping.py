@@ -42,6 +42,11 @@ from .registered_capital_expenditure import (
     registered_capital_expenditure_concept,
     select_registered_capital_expenditure,
 )
+from .registered_accrued_operating_liabilities import (
+    ACCRUED_OPERATING_LIABILITIES,
+    registered_accrued_operating_liabilities_concept,
+    select_registered_accrued_operating_liabilities,
+)
 from .registered_depreciation import (
     ADJUSTED_DEPRECIATION,
     DEPRECIATION,
@@ -167,6 +172,12 @@ _RULES = {
     ),
     "cash_and_equivalents": DirectMappingRule(
         "us-gaap:CashAndCashEquivalentsAtCarryingValue", "instant"
+    ),
+    "contract_assets": DirectMappingRule(
+        "us-gaap:ContractWithCustomerAssetNetCurrent", "instant", nonnegative=True
+    ),
+    "deferred_revenue": DirectMappingRule(
+        "us-gaap:ContractWithCustomerLiabilityCurrent", "instant", nonnegative=True
     ),
     "cash_and_short_term_investments": DirectMappingRule(
         "us-gaap:CashCashEquivalentsAndShortTermInvestments",
@@ -390,6 +401,7 @@ def automatic_mapping_policy_digest() -> str:
         "preparation_runner.py",
         "source_plan_contracts.py",
         "automatic_mapping_disclosures.py",
+        "registered_accrued_operating_liabilities.py",
         "registered_depreciation.py",
         "registered_capital_expenditure.py",
         "registered_revenue.py",
@@ -530,6 +542,11 @@ def automatic_mapping_proposal(
             original is not None and _direct_balance_present(original, normalized_field)
         )
     )
+    registered_accrued_liabilities = (
+        registered_accrued_operating_liabilities_concept(original)
+        if normalized_field == "accrued_operating_liabilities" and original is not None
+        else None
+    )
     if option_cost and (
         original is None
         or select_option_compensation_disclosure(original).rules is None
@@ -558,11 +575,14 @@ def automatic_mapping_proposal(
         and not noncontrolling_equity
         and not liability_residual
         and not option_cost
+        and registered_accrued_liabilities is None
         and representation is None
     ):
         return None
     concept = STOCK_COMPENSATION_DISCLOSURE
-    if investment_assets:
+    if registered_accrued_liabilities is not None:
+        concept = registered_accrued_liabilities
+    elif investment_assets:
         concept = investment_asset_concept(normalized_field)
     if representation is not None:
         concept = representation.source_concept
@@ -575,6 +595,7 @@ def automatic_mapping_proposal(
         and not investment_assets
         and not option_cost
         and representation is None
+        and registered_accrued_liabilities is None
     ):
         assert rule is not None
         concept = rule.concept
@@ -944,6 +965,11 @@ def _evaluate_automatic_mapping(
         proposal.normalized_field == "capital_expenditure"
         and proposal.source_concept == registered_capital_expenditure_concept(original)
     )
+    registered_accrued_liabilities = (
+        proposal.normalized_field == "accrued_operating_liabilities"
+        and proposal.source_concept
+        == registered_accrued_operating_liabilities_concept(original)
+    )
     registered_revenue = (
         proposal.normalized_field == "revenue"
         and proposal.source_concept == CONTRACT_REVENUE
@@ -984,6 +1010,7 @@ def _evaluate_automatic_mapping(
         or liability_residual
         or option_cost
         or standard
+        or registered_accrued_liabilities
     )
     if (
         (
@@ -991,6 +1018,7 @@ def _evaluate_automatic_mapping(
             and not depreciation
             and not registered_income_before_tax
             and not capital_expenditure
+            and not registered_accrued_liabilities
             and not registered_revenue
             and not structured_statement
             and (rule is None or proposal.source_concept not in rule.concepts)
@@ -1219,6 +1247,20 @@ def _evaluate_automatic_mapping(
             )
             for fact, reason in capex.rejected
         )
+    if registered_accrued_liabilities:
+        accrued = select_registered_accrued_operating_liabilities(
+            original,
+            source_concept=proposal.source_concept,
+        )
+        reasons.update(accrued.reason_codes)
+        accounting_rules = accrued.rules
+        selected.extend(accrued.selected)
+        rejected.extend(
+            MappingObservationRejectionV1(
+                observation_digest=sha256_digest(fact), reason_code=reason
+            )
+            for fact, reason in accrued.rejected
+        )
     if registered_revenue:
         revenue = select_registered_revenue(original)
         reasons.update(revenue.reason_codes)
@@ -1271,6 +1313,7 @@ def _evaluate_automatic_mapping(
         or depreciation
         or registered_income_before_tax
         or capital_expenditure
+        or registered_accrued_liabilities
         or registered_revenue
         or registered_cash
         or investment_assets
@@ -1395,6 +1438,8 @@ def _evaluate_automatic_mapping(
             elif standard:
                 assert representation is not None
                 anchor = representation.source_concept
+            elif registered_accrued_liabilities:
+                anchor = ACCRUED_OPERATING_LIABILITIES
             payload.update(
                 {
                     "anchor_concept": anchor,
