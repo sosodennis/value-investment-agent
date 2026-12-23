@@ -128,6 +128,56 @@ def test_bound_operating_concept_excludes_the_cash_flow_aggregate(
     assert inventory(store.root) == before
 
 
+def test_repeated_identical_consolidated_fact_is_selected_once(tmp_path, monkeypatch):
+    template, _, _, _ = case(tmp_path / "template")
+    base = next(
+        fact
+        for fact in template.original.report.facts
+        if fact.concept == "us-gaap:Revenues"
+    )
+    repeated = base.model_copy(
+        update={
+            "concept": policy.FIXED_ASSET_DEPRECIATION,
+            "context_id": "cvr-consolidated-depreciation-2025",
+            "value": "1217647",
+            "period_start": date(2025, 1, 1),
+            "period_end": date(2025, 12, 31),
+            "dimensions": (),
+        }
+    )
+    request, _, _, _ = case(
+        tmp_path / "actual",
+        extra=(repeated, repeated),
+        proposal_changes={
+            "source_concept": policy.FIXED_ASSET_DEPRECIATION,
+            "normalized_field": "depreciation_and_amortization",
+        },
+    )
+    source = request.original.source
+    monkeypatch.setattr(
+        policy,
+        "_ORIGINALS",
+        {
+            (source.cik, source.accession_number): policy.OriginalClassification(
+                source.parser_input_hash,
+                fact_semantic_digest(request.original.report),
+                (2025,),
+                (),
+                policy.FIXED_ASSET_DEPRECIATION,
+            )
+        },
+    )
+
+    selection = policy.select_registered_depreciation(
+        request.original,
+        adjusted=False,
+        source_concept=policy.FIXED_ASSET_DEPRECIATION,
+    )
+
+    assert [fact.value for fact in selection.selected] == ["1217647"]
+    assert len({sha256_digest(fact) for fact in selection.selected}) == 1
+
+
 def test_bound_operating_scope_refuses_aggregate_even_when_one_period_agrees(
     tmp_path, monkeypatch
 ):

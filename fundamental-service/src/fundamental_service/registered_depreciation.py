@@ -76,6 +76,20 @@ _ORIGINALS = {
         (),
         FIXED_ASSET_DEPRECIATION,
     ),
+    ("0000019871", "0000019871-26-000004"): OriginalClassification(
+        "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+        "650d99b99429f2960bc955310c533228e71e90f4afc190f8ab6aafe08a9a43a1",
+        (2024, 2025),
+        (),
+        FIXED_ASSET_DEPRECIATION,
+    ),
+    ("0000019871", "0000950170-25-046656"): OriginalClassification(
+        "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226",
+        "abb521df04690b9a3866f39e9553c3fc211ac0cced1e80ca4eaf97d233f8b405",
+        (2023,),
+        (),
+        FIXED_ASSET_DEPRECIATION,
+    ),
 }
 
 
@@ -133,11 +147,12 @@ def select_registered_depreciation(
         if f.period_end is not None and f.period_end.year in entry.discontinued_years
     )
     if not adjusted:
-        direct = tuple(
-            f
-            for f in sorted(original.report.facts, key=sha256_digest)
+        direct_by_digest = {
+            sha256_digest(f): f
+            for f in original.report.facts
             if f.concept == entry.direct_concept and not f.dimensions and f.is_numeric
-        )
+        }
+        direct = tuple(direct_by_digest[key] for key in sorted(direct_by_digest))
         if entry.direct_concept != DEPRECIATION:
             rejected = tuple(
                 (f, "MAPPING_DA_DIFFERENT_ACCOUNTING_SCOPE") for f in totals

@@ -105,6 +105,38 @@ complete fact digest
 Other CVR accessions, changed parsed reports, units, dimensions, and periods
 remain outside this classification.
 
+## CVR annual depreciation and capex evidence
+
+The CVR registrations are limited to two retained, DQC-passing originals and
+their exact parser-input and complete fact-multiset digests. They authorize the
+reported `us-gaap:Depreciation` fact as the direct depreciation observation and
+`us-gaap:PaymentsToAcquireProductiveAssets` as cash capex. They do not authorize
+other CVR filings or generalize the productive-assets concept to other issuers.
+
+| Original | Parser-input SHA-256 | Fact digest | Eligible fiscal years |
+| --- | --- | --- | --- |
+| CIK `0000019871`, accession `0000019871-26-000004`, FY2025 | `59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d` | `650d99b99429f2960bc955310c533228e71e90f4afc190f8ab6aafe08a9a43a1` | 2024, 2025 |
+| CIK `0000019871`, accession `0000950170-25-046656`, FY2024 | `02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226` | `abb521df04690b9a3866f39e9553c3fc211ac0cced1e80ca4eaf97d233f8b405` | 2023 |
+
+At FY2025, consolidated depreciation is USD 1,173,476 for 2024 and USD
+1,217,647 for 2025. The parser report repeats each consolidated fact with the
+same semantic digest. The selector keeps one copy per digest. At FY2024,
+consolidated depreciation is USD 1,275,078 for 2023.
+
+At FY2025, cash payments for productive assets are USD 651,398 for 2024 and
+USD 331,669 for 2025. At FY2024, they are USD 1,078,367 for 2023. The FY2024
+original also reports a 2023 `PaymentsToAcquirePropertyPlantAndEquipment`
+total and segment representations. The 2023 total and its segment facts sum to
+the productive-assets total. The FY2024 original's 2024 PP&E segment rows are
+outside its registered eligible-year scope. The registered selector retains
+only the in-scope 2023 alternate facts as overlap exclusions and does not add
+them. For 2024, the selected source is the FY2025 original.
+
+These registrations bind retained parser identities, not current Service
+publication authority. A current-build original validation and mapping run,
+canonical release, and all downstream role checks are still required before
+these observations can support a valuation.
+
 Re-evaluation binds a new mapping/signature to v15 and its executable policy
 digest. Prior mappings and failures remain retained. This identity correction
 does not expand accounting classifications, change the formal forecast formulas

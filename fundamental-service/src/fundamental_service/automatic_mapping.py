@@ -39,6 +39,7 @@ from .original_issuer import (
 )
 from .registered_capital_expenditure import (
     CAPITAL_EXPENDITURE,
+    registered_capital_expenditure_concept,
     select_registered_capital_expenditure,
 )
 from .registered_depreciation import (
@@ -581,6 +582,8 @@ def automatic_mapping_proposal(
         concept = registered_depreciation_concept(original)
     if normalized_field == "income_before_tax" and original is not None:
         concept = registered_income_before_tax_concept(original) or concept
+    if normalized_field == "capital_expenditure" and original is not None:
+        concept = registered_capital_expenditure_concept(original)
     if normalized_field == "revenue" and original is not None:
         concept = (
             registered_primary_concept(original, normalized_field, structural=True)
@@ -939,7 +942,7 @@ def _evaluate_automatic_mapping(
     )
     capital_expenditure = (
         proposal.normalized_field == "capital_expenditure"
-        and proposal.source_concept == CAPITAL_EXPENDITURE
+        and proposal.source_concept == registered_capital_expenditure_concept(original)
     )
     registered_revenue = (
         proposal.normalized_field == "revenue"
@@ -987,6 +990,7 @@ def _evaluate_automatic_mapping(
             not computed
             and not depreciation
             and not registered_income_before_tax
+            and not capital_expenditure
             and not registered_revenue
             and not structured_statement
             and (rule is None or proposal.source_concept not in rule.concepts)
@@ -1193,7 +1197,9 @@ def _evaluate_automatic_mapping(
             for fact, reason in classification.rejected
         )
     if capital_expenditure:
-        capex = select_registered_capital_expenditure(original)
+        capex = select_registered_capital_expenditure(
+            original, source_concept=proposal.source_concept
+        )
         reasons.update(capex.reason_codes)
         for fact in capex.selected:
             reason = _observation_rejection(
@@ -1275,7 +1281,7 @@ def _evaluate_automatic_mapping(
     )
     candidates = (
         ()
-        if specialized
+        if specialized or capital_expenditure
         else tuple(
             fact
             for fact in original.report.facts
