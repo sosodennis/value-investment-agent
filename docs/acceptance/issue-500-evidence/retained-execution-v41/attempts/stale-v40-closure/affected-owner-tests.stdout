@@ -1,0 +1,174 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/fundamental-service
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collected 249 items
+
+tests/test_automatic_mapping.py ........................................ [ 16%]
+.....................................                                    [ 30%]
+tests/test_automatic_mapping_batch.py ...............s                   [ 37%]
+tests/test_registered_depreciation.py ...................                [ 44%]
+tests/test_registered_capital_expenditure.py ................            [ 51%]
+tests/test_retained_annual_mapping.py FF.F.FF..................          [ 61%]
+tests/test_common_stock_mapping.py ..................................... [ 76%]
+........                                                                 [ 79%]
+tests/test_annual_history.py .....                                       [ 81%]
+tests/test_operating_forecast.py ....................................... [ 97%]
+..                                                                       [ 97%]
+tests/test_registered_accrued_operating_liabilities.py .....             [100%]
+
+=================================== FAILURES ===================================
+_ test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_current _
+
+    def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_current():
+        descriptor = certificate()
+>       policy = retained_annual_mapping_policy()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_retained_annual_mapping.py:26:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/fundamental_service/retained_annual_mapping.py:1059: in retained_annual_mapping_policy
+    policy._require_current()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fundamental_service.retained_annual_mapping.RetainedAnnualMappingPolicy object at 0x115b28b10>
+
+    def _require_current(self) -> None:
+        root = Path(__file__).parent
+        for name, digest in self._executing_sources.items():
+            if hashlib.sha256((root / name).read_bytes()).hexdigest() != digest:
+>               raise _unavailable()
+E               fundamental_service.data_releases.DataReleaseError: retained annual mapping policy is not approved for this deployment
+
+src/fundamental_service/retained_annual_mapping.py:281: DataReleaseError
+________ test_changed_executing_source_refuses_without_running_mapping _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x115f94610>
+
+    def test_changed_executing_source_refuses_without_running_mapping(monkeypatch):
+>       policy = retained_annual_mapping_policy()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_retained_annual_mapping.py:367:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/fundamental_service/retained_annual_mapping.py:1059: in retained_annual_mapping_policy
+    policy._require_current()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fundamental_service.retained_annual_mapping.RetainedAnnualMappingPolicy object at 0x115f20950>
+
+    def _require_current(self) -> None:
+        root = Path(__file__).parent
+        for name, digest in self._executing_sources.items():
+            if hashlib.sha256((root / name).read_bytes()).hexdigest() != digest:
+>               raise _unavailable()
+E               fundamental_service.data_releases.DataReleaseError: retained annual mapping policy is not approved for this deployment
+
+src/fundamental_service/retained_annual_mapping.py:281: DataReleaseError
+___ test_retained_policy_rejects_unknown_policy_or_wrong_source_or_manifest ____
+
+    def test_retained_policy_rejects_unknown_policy_or_wrong_source_or_manifest():
+        from fundamental_service.statement_profiles import annual_statement_profile
+
+        descriptor = certificate()
+>       policy = retained_annual_mapping_policy()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_retained_annual_mapping.py:395:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/fundamental_service/retained_annual_mapping.py:1059: in retained_annual_mapping_policy
+    policy._require_current()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fundamental_service.retained_annual_mapping.RetainedAnnualMappingPolicy object at 0x10b8ba590>
+
+    def _require_current(self) -> None:
+        root = Path(__file__).parent
+        for name, digest in self._executing_sources.items():
+            if hashlib.sha256((root / name).read_bytes()).hexdigest() != digest:
+>               raise _unavailable()
+E               fundamental_service.data_releases.DataReleaseError: retained annual mapping policy is not approved for this deployment
+
+src/fundamental_service/retained_annual_mapping.py:281: DataReleaseError
+_ test_execution_qualification_preserves_original_certificate_and_refuses_new_dependency_drift[primary_statement_scope.py] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x115d203d0>
+source = 'primary_statement_scope.py'
+
+    @pytest.mark.parametrize(
+        "source", ["primary_statement_scope.py", "preparation_runner.py"]
+    )
+    def test_execution_qualification_preserves_original_certificate_and_refuses_new_dependency_drift(
+        monkeypatch,
+        source,
+    ):
+        root = Path(__file__).parent.parent / "src/fundamental_service"
+        original = root / "resources/retained-annual-mapping-31b.json"
+        assert (
+            hashlib.sha256(original.read_bytes()).hexdigest()
+            == "78c4c01d6839245905bc2b4fe4f344254b36712ac784e4408eb957f89d3802f8"
+        )
+>       policy = retained_annual_mapping_policy()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_retained_annual_mapping.py:444:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/fundamental_service/retained_annual_mapping.py:1059: in retained_annual_mapping_policy
+    policy._require_current()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fundamental_service.retained_annual_mapping.RetainedAnnualMappingPolicy object at 0x115d29750>
+
+    def _require_current(self) -> None:
+        root = Path(__file__).parent
+        for name, digest in self._executing_sources.items():
+            if hashlib.sha256((root / name).read_bytes()).hexdigest() != digest:
+>               raise _unavailable()
+E               fundamental_service.data_releases.DataReleaseError: retained annual mapping policy is not approved for this deployment
+
+src/fundamental_service/retained_annual_mapping.py:281: DataReleaseError
+_ test_execution_qualification_preserves_original_certificate_and_refuses_new_dependency_drift[preparation_runner.py] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x115ba02d0>
+source = 'preparation_runner.py'
+
+    @pytest.mark.parametrize(
+        "source", ["primary_statement_scope.py", "preparation_runner.py"]
+    )
+    def test_execution_qualification_preserves_original_certificate_and_refuses_new_dependency_drift(
+        monkeypatch,
+        source,
+    ):
+        root = Path(__file__).parent.parent / "src/fundamental_service"
+        original = root / "resources/retained-annual-mapping-31b.json"
+        assert (
+            hashlib.sha256(original.read_bytes()).hexdigest()
+            == "78c4c01d6839245905bc2b4fe4f344254b36712ac784e4408eb957f89d3802f8"
+        )
+>       policy = retained_annual_mapping_policy()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_retained_annual_mapping.py:444:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/fundamental_service/retained_annual_mapping.py:1059: in retained_annual_mapping_policy
+    policy._require_current()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fundamental_service.retained_annual_mapping.RetainedAnnualMappingPolicy object at 0x10b904590>
+
+    def _require_current(self) -> None:
+        root = Path(__file__).parent
+        for name, digest in self._executing_sources.items():
+            if hashlib.sha256((root / name).read_bytes()).hexdigest() != digest:
+>               raise _unavailable()
+E               fundamental_service.data_releases.DataReleaseError: retained annual mapping policy is not approved for this deployment
+
+src/fundamental_service/retained_annual_mapping.py:281: DataReleaseError
+=========================== short test summary info ============================
+FAILED tests/test_retained_annual_mapping.py::test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_current
+FAILED tests/test_retained_annual_mapping.py::test_changed_executing_source_refuses_without_running_mapping
+FAILED tests/test_retained_annual_mapping.py::test_retained_policy_rejects_unknown_policy_or_wrong_source_or_manifest
+FAILED tests/test_retained_annual_mapping.py::test_execution_qualification_preserves_original_certificate_and_refuses_new_dependency_drift[primary_statement_scope.py]
+FAILED tests/test_retained_annual_mapping.py::test_execution_qualification_preserves_original_certificate_and_refuses_new_dependency_drift[preparation_runner.py]
+================== 5 failed, 243 passed, 1 skipped in 24.60s ===================

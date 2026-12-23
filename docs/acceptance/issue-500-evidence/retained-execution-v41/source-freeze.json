@@ -1,0 +1,13 @@
+{
+  "branch_base_revision": "db1a760ec0e9a1c734afe465f8080825a3f8bd95",
+  "candidate_revision": "da2e6cf1868d9debfe87842dce80a90bf2d775e5",
+  "executing_closure_digest": "db25c4993801c78e94ef36d391d773ea4fc94d1c736d0d6a407a0f5673551c47",
+  "executing_source_count": 80,
+  "issue": 500,
+  "predecessor_qualification_id": "issue500-original31b-execution-v40",
+  "predecessor_resource": "retained-annual-mapping-31b-execution-500-v40.json",
+  "predecessor_resource_sha256": "c21f0cba48abb701120183ea216f71ae231e15627b8e5e85646d4c6c4e744d80",
+  "protocol": "issue500-retained-annual-source-freeze-v41",
+  "scope": "Successor qualification for the exact current owner code closure. Preserves V40 and adds registered annual roles only. No new filing, mapping, release, publication or valuation authority.",
+  "working_tree_state": "Candidate source commit is frozen; qualification receipt and installed loader successor follow."
+}

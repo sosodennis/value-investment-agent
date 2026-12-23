@@ -1,0 +1,22 @@
+{
+  "automatic_mapping.py": {
+    "current_sha256": "a47764d01132968a0cee2facae07b4cc8e1779240b03f172b0b8abb10d7f9ef1",
+    "previous_sha256": "61ff0d184b4b86db5e5b037c22cf9de08ec5475e25cad422704950a7ff076b34"
+  },
+  "common_stock_mapping.py": {
+    "current_sha256": "bdb76fe4b2d4795ba4da69135448871f96a88d9c994bba466715c641f2704ace",
+    "previous_sha256": "f918b7c0786bba6302b315550b181bb517b59809bc559c05b607e4c65a8db614"
+  },
+  "registered_accrued_operating_liabilities.py": {
+    "current_sha256": "36e2f9199479c4066a822a2c5d8acc23ec4852f2858e890e9c99fb859a34ac9e",
+    "previous_sha256": null
+  },
+  "registered_capital_expenditure.py": {
+    "current_sha256": "abaa484cbc4f6b8b58652ebeb4785db3a194c12bb4a7427ec39cf3181fdde6ff",
+    "previous_sha256": "5001580b8e5ae33ccf35aaf1c037a452e58d5dbe3e58d28e132d14bff75a507d"
+  },
+  "registered_depreciation.py": {
+    "current_sha256": "83cb3e7c518b0227310e0a3019a0b82956020d30b4ef8a3b48f72e355593b8b3",
+    "previous_sha256": "a0271fd8dcd1100d62f08fb5b668e46bdf37020702c0c79597751c6d7c26b201"
+  }
+}
