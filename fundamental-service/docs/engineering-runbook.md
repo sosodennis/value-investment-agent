@@ -46,6 +46,16 @@ When introducing or changing a taxonomy mapping, compare the complete official s
 
 For an edition-dependent mapping, include a changed-definition case and an unchanged-definition control where available. Derive their expected qualifiers from the official definitions independently of the production mapping. Verify both the scope values and the relations they permit; equal reported amounts do not establish that the definitions stayed equivalent.
 
+When an issuer-specific registered selector introduces a source concept outside
+the normalized field's default concept, verify the entire automatic-mapping
+path. A selector test can pass while proposal generation, dispatch predicates,
+or generic candidate filtering still rejects or drops its observations. Add a
+public-entrypoint regression for the registered original that checks the
+selected concept, approved or abstained decision, eligible observation digests,
+rejection reasons, and final candidate set. Include a changed-identity or
+competing-total refusal control. Keep an unchanged issuer/default-concept case
+to show the registration did not widen other issuers' semantics.
+
 When verifying source reproduction for a reconciled set of financial components, test a coordinated change that keeps every reconciliation equation balanced. Confirm that the owning preparation or release boundary rejects the changed evidence against the retained original, while the unchanged control passes and retained publications stay unchanged. A balance check alone cannot detect that substitution.
 
 ## Preserve holdout meaning after a failed attempt
