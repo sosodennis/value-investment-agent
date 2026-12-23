@@ -558,11 +558,12 @@ def automatic_mapping_proposal(
         is None
     ):
         return None
-    if investment_assets and (
-        original is None
-        or select_registered_investment_assets(original, normalized_field).rules is None
-    ):
-        return None
+    if investment_assets:
+        if original is None:
+            return None
+        selection = select_registered_investment_assets(original, normalized_field)
+        if selection.rules is None and not selection.selected:
+            return None
     if noncontrolling_equity and (
         original is None
         or select_registered_noncontrolling_equity(original).rules is None
@@ -986,6 +987,24 @@ def _evaluate_automatic_mapping(
         and proposal.source_concept
         == investment_asset_concept(proposal.normalized_field)
     )
+    investment_selection = (
+        select_registered_investment_assets(
+            original,
+            proposal.normalized_field,
+            security_id=(
+                request.security_identity.security_id
+                if request.security_identity is not None
+                else None
+            ),
+        )
+        if investment_assets
+        else None
+    )
+    direct_investment_observation = (
+        investment_selection is not None
+        and investment_selection.rules is None
+        and bool(investment_selection.selected)
+    )
     noncontrolling_equity = (
         proposal.normalized_field == "noncontrolling_interests"
         and proposal.source_concept == NONCONTROLLING_EQUITY
@@ -1005,7 +1024,7 @@ def _evaluate_automatic_mapping(
     computed = (
         disclosed
         or adjusted
-        or investment_assets
+        or (investment_assets and not direct_investment_observation)
         or noncontrolling_equity
         or liability_residual
         or option_cost
@@ -1021,6 +1040,7 @@ def _evaluate_automatic_mapping(
             and not registered_accrued_liabilities
             and not registered_revenue
             and not structured_statement
+            and not direct_investment_observation
             and (rule is None or proposal.source_concept not in rule.concepts)
         )
         or proposal.accounting_rules is not None
@@ -1132,15 +1152,8 @@ def _evaluate_automatic_mapping(
     if investment_assets:
         if _direct_balance_present(original, proposal.normalized_field):
             reasons.add("MAPPING_INVESTMENT_DIRECT_REPRESENTATION_REQUIRED")
-        assets = select_registered_investment_assets(
-            original,
-            proposal.normalized_field,
-            security_id=(
-                request.security_identity.security_id
-                if request.security_identity is not None
-                else None
-            ),
-        )
+        assert investment_selection is not None
+        assets = investment_selection
         reasons.update(assets.reason_codes)
         selected.extend(assets.selected)
         accounting_rules = assets.rules
@@ -1406,9 +1419,13 @@ def _evaluate_automatic_mapping(
         )
         payload: dict[str, object] = {
             "contract_version": "fundamental.v1",
-            "source_concept": f"computed:{proposal.normalized_field}"
-            if computed
-            else proposal.source_concept,
+            "source_concept": (
+                f"computed:{proposal.normalized_field}"
+                if computed
+                else selected[0].concept
+                if direct_investment_observation
+                else proposal.source_concept
+            ),
             "normalized_field": proposal.normalized_field,
             "mapping_version": proposal.mapping_version,
             "confidence": "high",

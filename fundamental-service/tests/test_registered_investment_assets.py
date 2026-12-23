@@ -157,6 +157,116 @@ def test_investment_assets_include_interest_and_exclude_cash_with_signed_replay(
     assert inventory(store.root) == before
 
 
+def test_cvr_short_term_investments_are_registered_to_exact_originals():
+    fy2024 = policy._ORIGINALS[("0000019871", "0000950170-25-046656")]
+    fy2025 = policy._ORIGINALS[("0000019871", "0000019871-26-000004")]
+
+    assert fy2024.parser_input_hash == (
+        "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226"
+    )
+    assert fy2024.fact_digest == (
+        "abb521df04690b9a3866f39e9553c3fc211ac0cced1e80ca4eaf97d233f8b405"
+    )
+    assert fy2024.raw_content_hash == (
+        "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503"
+    )
+    assert fy2024.instants == (date(2023, 12, 31), date(2024, 12, 31))
+    assert fy2024.roles == frozenset({"non_operating_assets"})
+    assert fy2024.role_components == (
+        ("non_operating_assets", ("us-gaap:ShortTermInvestments",)),
+    )
+
+    assert fy2025.parser_input_hash == (
+        "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d"
+    )
+    assert fy2025.fact_digest == (
+        "650d99b99429f2960bc955310c533228e71e90f4afc190f8ab6aafe08a9a43a1"
+    )
+    assert fy2025.raw_content_hash == (
+        "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1"
+    )
+    assert fy2025.instants == (date(2024, 12, 31), date(2025, 12, 31))
+    assert fy2025.roles == frozenset({"non_operating_assets"})
+    assert fy2025.role_components == (
+        ("non_operating_assets", ("us-gaap:ShortTermInvestments",)),
+    )
+
+
+def test_registered_cvr_investment_component_dispatches_through_public_mapping(
+    tmp_path, monkeypatch
+):
+    short_term_values = {2024: "247276", 2025: "0"}
+
+    def only_short_term_investments(facts):
+        return [
+            fact.model_copy(
+                update={
+                    "concept": "us-gaap:ShortTermInvestments",
+                    "value": short_term_values[fact.instant.year],
+                }
+            )
+            for fact in facts
+            if fact.concept == policy.COMPONENT_CONCEPTS[0]
+        ]
+
+    request, store, _, _ = asset_case(
+        tmp_path,
+        monkeypatch,
+        change=only_short_term_investments,
+    )
+    source = request.original.source
+    monkeypatch.setattr(
+        policy,
+        "_ORIGINALS",
+        {
+            (source.cik, source.accession_number): policy.OriginalClassification(
+                source.parser_input_hash,
+                fact_semantic_digest(request.original.report),
+                (date(2024, 12, 31), date(2025, 12, 31)),
+                frozenset({"non_operating_assets"}),
+                role_components=(
+                    ("non_operating_assets", ("us-gaap:ShortTermInvestments",)),
+                ),
+            )
+        },
+    )
+
+    decision = evaluate(request, store)
+
+    assert decision.status == "approved"
+    assert decision.mapping is not None
+    candidates = parsed_facts_to_candidates(
+        request.original.report,
+        source=request.original.source,
+        issuer_id=request.original.source.cik,
+        normalized_field="non_operating_assets",
+        mapping=decision.mapping,
+    )
+    assert {fact.instant.year: fact.value for fact in candidates} == {
+        2024: Decimal("247276"),
+        2025: Decimal("0"),
+    }
+    assert all(candidate.accounting_evidence is None for candidate in candidates)
+    assert all(
+        candidate.mapping is not None
+        and candidate.mapping.source_concept == "us-gaap:ShortTermInvestments"
+        for candidate in candidates
+    )
+    assert all(
+        candidate.mapping.observation_scope is not None
+        and candidate.mapping.observation_scope.observation_digests
+        == tuple(
+            sorted(
+                sha256_digest(fact)
+                for fact in request.original.report.facts
+                if fact.concept == "us-gaap:ShortTermInvestments"
+                and fact.instant in {date(2024, 12, 31), date(2025, 12, 31)}
+            )
+        )
+        for candidate in candidates
+    )
+
+
 @pytest.mark.parametrize(
     "change,reason",
     (

@@ -522,6 +522,35 @@ same fact regardless of input order. Signed approval and release replay repeat
 the classification. No source adapter, provider port, public schema, valuation
 formula, absence/award claim or history threshold changes.
 
+### Registered CVR short-term investments as non-operating assets
+
+The same owner registers `us-gaap:ShortTermInvestments` as the non-operating
+asset component for the two retained Chicago Rivet & Machine originals. The FY2024
+original has accession `0000950170-25-046656`, raw SHA-256
+`9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503`, parser-input
+SHA-256 `02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226`, and
+fact digest `abb521df04690b9a3866f39e9553c3fc211ac0cced1e80ca4eaf97d233f8b405`.
+It reports USD1,771,120 at 2023-12-31, observation digest
+`571f8b608553a06bd0a5982d3f94b58eca20c6e3018a2958ab20a8a93d5d7cc7`, and
+USD247,276 at 2024-12-31, observation digest
+`e4a3ae303d40537db43449aed5e3af13749c1dff754c988c26592e020c44b0c9`.
+
+The FY2025 original has accession `0000019871-26-000004`, raw SHA-256
+`570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1`, parser-input
+SHA-256 `59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d`, and
+fact digest `650d99b99429f2960bc955310c533228e71e90f4afc190f8ab6aafe08a9a43a1`.
+It reports USD247,276 at 2024-12-31, observation digest
+`90a873220b3dc2cdebbe12f4f1fe489807a1a700162c436985c32a1fb967080f`, and USD0 at
+2025-12-31, observation digest
+`ab499687eccb296919459b60a57c706f688e606825a6865eb2244ab5d0a96d6a`.
+
+Each selected fact is a consolidated USD instant in the retained FASB taxonomy,
+reported to USD1 precision. The selector binds the CIK, accession, raw bytes,
+parser input, complete fact multiset, and fiscal instant before automatic mapping
+admits the fact. Cash remains in the separate cash role. The owner admits only
+the tagged short-term investment amount from each exact annual original and does
+not infer other financial assets or an absence claim from it.
+
 ### Registered NVE cash and current-investment exclusion
 
 Automatic policy `source-bound-us-gaap-v12` extends the same investment selector
