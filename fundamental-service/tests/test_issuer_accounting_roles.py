@@ -11,7 +11,12 @@ from fundamental_service.arelle_parser import (
     ArelleValidationProfileV1,
     fact_semantic_digest,
 )
-from fundamental_service.contracts import CanonicalFactV1, QualityStatus
+from fundamental_service.contracts import (
+    CanonicalFactV1,
+    QualityStatus,
+    SourceRecordV1,
+    SourceRole,
+)
 from fundamental_service.facts import (
     CanonicalMappingV1,
     verify_accounting_role_evidence,
@@ -123,6 +128,43 @@ def test_issuer_accounting_reuses_evaluator_and_retains_sources(disposition, val
         verify_accounting_role_evidence(fact, mapping, security)
     assert error.value.code == "ACCOUNTING_ROLE_SCOPE_MISMATCH"
     assert candidates(view, mapping) == (candidate,)
+
+
+def test_issuer_accounting_accepts_snapshot_filing_without_security_authority():
+    view, mapping, security = issuer_rule()
+    original = view.originals[0]
+    source = original.source
+    snapshot_source = SourceRecordV1(
+        source_id="sec-filing",
+        uri=source.uri,
+        role=SourceRole.FILING,
+        available_at=source.available_at,
+        captured_at=source.captured_at,
+        http_status=200,
+        media_type="text/html",
+        terms_reference="https://www.sec.gov/edgar/terms",
+        content_hash=source.content_hash,
+        parser_input_hash=source.parser_input_hash,
+        parser_version=original.report.parser_version,
+        accession_number=source.accession_number,
+        form=source.form,
+        filed_at=source.available_at,
+        filing_version=source.accession_number,
+    )
+
+    selected = parsed_facts_to_candidates(
+        original.report,
+        source=snapshot_source,
+        issuer_id=original.source.cik,
+        security_id=security.identity.security_id,
+        normalized_field=mapping.normalized_field,
+        mapping=mapping,
+    )
+
+    assert len(selected) == 1
+    assert selected[0].security_id is None
+    assert selected[0].security_scope == "issuer"
+    assert selected[0].value == Decimal("120")
 
 
 @pytest.mark.parametrize("disposition", ("derived", "disclosed", "confirmed_absent"))
