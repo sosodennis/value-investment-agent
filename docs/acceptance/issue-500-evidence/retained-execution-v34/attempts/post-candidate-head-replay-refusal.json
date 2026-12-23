@@ -1,0 +1,11 @@
+{
+  "protocol": "issue500-retained-annual-replay-refusal-attempt-v1",
+  "qualification": "issue500-original31b-execution-v34",
+  "candidate_revision": "12907cf5028054d33f19430263d65b06c2741613",
+  "actual_head": "46fc017123feffaef931b452d47eab58b2546287",
+  "command": "PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v34 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v34/tools/replay-scripts/candidate-replay.py",
+  "cwd": "/Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation",
+  "exit_code": 1,
+  "first_error": "AssertionError: candidate source revision differs from the frozen source revision",
+  "interpretation": "Expected refusal because the V34 candidate head had advanced. No V34 output was produced by this attempt; V35 binds the later code closure."
+}

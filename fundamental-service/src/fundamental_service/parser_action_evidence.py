@@ -3,28 +3,29 @@
 from __future__ import annotations
 
 import hashlib
-from datetime import UTC, datetime
 from collections.abc import Iterable
+from datetime import UTC, datetime
 
 from .arelle_parser import ArelleParseReportV1, fact_semantic_digest
 from .artifact_evidence import read_retained_artifact, require_retained_artifact
-from .mapping_input_storage import MappingInputReader
 from .data_releases import ArtifactRefV1
+from .mapping_input_storage import MappingInputReader
 from .original_issuer import (
     OriginalIssuerEvidenceChecks,
     OriginalIssuerEvidenceV1,
     canonical_original_report,
 )
 from .parser_action_contracts import (
+    ParserActionDeliveryV2,
     ParserActionInputV1,
     ParserActionInputV2,
     ParserActionInputV3,
+    ParserActionInputV4,
     ParserActionResult,
-    ParserActionDeliveryV2,
     parser_action_markers,
     read_action_result,
 )
-from .parser_action_identity import ParserBuildChecks, IncompleteParserClosure
+from .parser_action_identity import IncompleteParserClosure, ParserBuildChecks
 from .regulatory_validation import (
     bind_dqc_filing_context,
     require_sec_validation_evidence,
@@ -72,7 +73,12 @@ def require_current_parser_action_refs(
                 try:
                     if (
                         not isinstance(
-                            request, (ParserActionInputV2, ParserActionInputV3)
+                            request,
+                            (
+                                ParserActionInputV2,
+                                ParserActionInputV3,
+                                ParserActionInputV4,
+                            ),
                         )
                         or request.build != build_checks.current()
                     ):
@@ -201,7 +207,10 @@ def require_parser_action_evidence(
             (artifact_id, f"sec-parser-action-result-{version}"),
             (body_id, "sec-parser-action-report-v1"),
         ]
-        if isinstance(result.request, (ParserActionInputV2, ParserActionInputV3)):
+        if isinstance(
+            result.request,
+            (ParserActionInputV2, ParserActionInputV3, ParserActionInputV4),
+        ):
             if version != "v2" or binding_digest is None:
                 raise SnapshotError(
                     "PARSER_ACTION_EVIDENCE_INVALID", "action protocol differs"

@@ -1,0 +1,10 @@
+{
+  "accounting_roles.py": {
+    "current_sha256": "a423c0b71de79657cba8124ce71f3ae7f667b5f4f5769ed3b0c504aa12eb3130",
+    "previous_sha256": "ade6bfe11bc5e1924691726db6bb579d376be57745953b0a27b8f2170aba8375"
+  },
+  "current_debt_mapping.py": {
+    "current_sha256": "bf3bcef5e1c275bdc3e856737ed40dbd4d9eee3c0852b41caaab8829b83d692c",
+    "previous_sha256": "15edc83b444d1dd564b6550b09f23cd1a6b6cdccf04a20f60584c432de98f77e"
+  }
+}

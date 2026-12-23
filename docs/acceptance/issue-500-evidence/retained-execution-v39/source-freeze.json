@@ -1,0 +1,23 @@
+{
+  "branch_base_revision": "e191dfa861b61e39d18b00d2a62b06972ca542ba",
+  "candidate_revision": "93d578fb60bb74a328337b7ddd17935e973d1ab0",
+  "changed_executing_sources": {
+    "ingestion.py": {
+      "current_sha256": "070a3c9a0932ffc49e72a428ec9e57e4105349110b6dc36f5148beb5e76d267e",
+      "previous_sha256": "dbc38db67d75679e9485eaba96f0cce9855e616e847775b04366b13a16c9691e"
+    },
+    "source_acquisition.py": {
+      "current_sha256": "05b9407f19622c80f1fd69186353d2ae9639bed32abc1775023775fb4018621c",
+      "previous_sha256": "61b569e9020d8b466fe28f7c447bf3b60c3495f6b611e9b807d31a41f5a23828"
+    }
+  },
+  "executing_closure_digest": "fe4e09d76033d77ddfdc01e87f4f735ba64604f0829bbde116df5c5fedd8def4",
+  "executing_source_count": 79,
+  "issue": 500,
+  "predecessor_qualification_id": "issue500-original31b-execution-v38",
+  "predecessor_resource": "retained-annual-mapping-31b-execution-500-v38.json",
+  "predecessor_resource_sha256": "2714efbc79011be26228c5cd47f8f4f6426be1feaa92cba3f1eb9153006eefb3",
+  "protocol": "issue500-retained-annual-source-freeze-v39",
+  "scope": "Successor qualification after the quarterly parser-preparation type-boundary fix. Preserves V38; no new filing, mapping, release, publication or valuation authority.",
+  "working_tree_state": "Executing source bytes are frozen by executing-sources-frozen.json; exact candidate code head is recorded."
+}

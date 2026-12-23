@@ -1,0 +1,394 @@
+{
+  "protocol": "issue500-cvr-current-debt-source-evidence-fixture-v1",
+  "sources": {
+    "Q2": {
+      "accession_number": "0000019871-26-000022",
+      "available_at": "2026-08-06T21:07:25Z",
+      "captured_at": "2026-12-21T16:53:19.424138Z",
+      "cik": "0000019871",
+      "cutoff_at": "2026-12-21T14:15:50.918044Z",
+      "facts": [
+        {
+          "concept": "us-gaap:LinesOfCreditCurrent",
+          "consolidation_scope": "segmented",
+          "context_id": "C_94360803-b2df-4dff-a351-2503da8f36e0",
+          "decimals": "-3",
+          "dimension_namespace_uris": [
+            [
+              "us-gaap:DebtInstrumentAxis",
+              "http://fasb.org/us-gaap/2026",
+              "http://chicagorivet.com/20260630"
+            ]
+          ],
+          "dimensions": [
+            [
+              "us-gaap:DebtInstrumentAxis",
+              "cvr:MarchTwentyTwentyFiveCreditAgreementMember"
+            ]
+          ],
+          "entity_identifier": "0000019871",
+          "entity_scheme": "http://www.sec.gov/CIK",
+          "instant": "2026-06-30",
+          "is_numeric": true,
+          "namespace_uri": "http://fasb.org/us-gaap/2026",
+          "period_end": null,
+          "period_start": null,
+          "scale": 0,
+          "security_scope": "segmented",
+          "unit": "iso4217:USD",
+          "value": "1500000"
+        },
+        {
+          "concept": "us-gaap:DebtDisclosureTextBlock",
+          "consolidation_scope": "consolidated",
+          "context_id": "C_c7bb8e6e-4e82-474f-84b7-83b6128c92ef",
+          "decimals": "None",
+          "dimensions": [],
+          "entity_identifier": "0000019871",
+          "entity_scheme": "http://www.sec.gov/CIK",
+          "instant": null,
+          "is_numeric": false,
+          "namespace_uri": "http://fasb.org/us-gaap/2026",
+          "period_end": "2026-06-30",
+          "period_start": "2026-01-01",
+          "scale": 0,
+          "security_scope": "unspecified",
+          "unit": null,
+          "value": "<p style=\"font-size:10pt;margin-top:10pt;font-family:Times New Roman;margin-bottom:0;text-align:left;\"><span style=\"color:#000000;white-space:pre-wrap;font-weight:bold;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">Note 10. Debt</span><span style=\"color:#000000;white-space:pre-wrap;font-weight:bold;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> </span></p><p style=\"font-size:10pt;margin-top:10pt;font-family:Times New Roman;margin-bottom:0;text-align:left;\"><span style=\"color:#000000;white-space:pre-wrap;font-weight:bold;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">March 2025 Credit Agreement.</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> On March 6, 2025, the Company entered into a </span><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">one-year</span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> $</span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">3,000,000</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> operating credit agreement (the “March 2025 Credit Agreement”), renewable annually, and consisting of a: (a) $</span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">2,500,000</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> revolving line of credit, and (b) $</span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">500,000</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> non-revolving line of credit. The non-revolving line of credit expired on </span><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">December 31, 2025</span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> and the Company did not renew it. </span><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">Borrowings under the March 2025 Credit Agreement bear interest at a fluctuating rate per annum equal to </span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">1</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">% plus the applicable </span><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"-sec-ix-hidden:F_46887540-0ea9-4845-855c-8d9ba8d3df00;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">prime rate subject to</span></span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> </span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">7</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">% floor.</span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> The agreement can be early terminated and amounts due repaid, at the Company's discretion, without prepayment penalties. As of </span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">June 30, 2026</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> there were $</span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">1,500,000</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> in borrowings outstanding under the March 2025 Credit Agreement. On July 31, 2026, the Company paid off the amounts outstanding under the March 2025 Credit Agreement and terminated this agreement.</span></p><p style=\"font-size:10pt;margin-top:10pt;font-family:Times New Roman;margin-bottom:0;text-align:left;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">The March 2025 Credit Agreement included certain financial covenants such as minimum profitability for the twelve months ended December 31, 2025, and minimum tangible net worth. As of December 31, 2025, March 31, 2026, and June 30, 2026, the Company was not in compliance with all such financial covenants. On February 27, 2026, the lender waived the covenant violation, and no new covenants were added to the credit agreement. As of March 31, 2026, the Company was not in compliance with the minimum net worth covenant, and the lender waived this covenant violation on May 6, 2026. As of June 30, 2026, the Company has made all required principal and interest payments under the March 2025 Credit Agreement.</span></p><p style=\"font-size:10pt;margin-top:10pt;font-family:Times New Roman;margin-bottom:0;text-align:left;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">The carrying amounts reported in the Condensed Consolidated Balance Sheets for borrowings outstanding under the March 2025 Credit Agreement approximate their fair value due to their short-term nature and being subject to variable  interest rates.</span></p><p style=\"font-size:10pt;margin-top:10pt;font-family:Times New Roman;margin-bottom:0;text-align:left;\"><span style=\"color:#000000;white-space:pre-wrap;font-weight:bold;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">July 2026 Related Party Note.</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> On July 31, 2026, the Company entered into a </span><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">one-year</span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> loan and security agreement with a related party (the \"July 2026 Related Party Note\"), renewable annually, and consisting of one term loan in the amount of $</span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">1,500,000</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">. </span><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">Borrowings under the July 2026 Related Party Note bear interest at a fluctuating rate per annum equal to </span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">1.25</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">% plus the applicable </span><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"-sec-ix-hidden:F_7cd9358d-5aad-4cbc-bb83-3af1d3cedcd3;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">prime rate</span></span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> subject to </span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">7</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">% floor.</span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> The agreement can be early terminated and amounts due repaid, at the Company's discretion, without prepayment penalties. The July 2026 Related Party Note contains a single financial covenant requiring the Company to obtain the lender's consent before paying any dividends.</span></p>"
+        },
+        {
+          "concept": "us-gaap:DebtInstrumentFaceAmount",
+          "consolidation_scope": "segmented",
+          "context_id": "C_ec0ac73f-3d17-42fa-846c-6f0316e27341",
+          "decimals": "-3",
+          "dimension_namespace_uris": [
+            [
+              "us-gaap:SubsequentEventTypeAxis",
+              "http://fasb.org/us-gaap/2026",
+              "http://fasb.org/us-gaap/2026"
+            ],
+            [
+              "us-gaap:TypeOfArrangementAxis",
+              "http://fasb.org/us-gaap/2026",
+              "http://chicagorivet.com/20260630"
+            ]
+          ],
+          "dimensions": [
+            [
+              "us-gaap:SubsequentEventTypeAxis",
+              "us-gaap:SubsequentEventMember"
+            ],
+            [
+              "us-gaap:TypeOfArrangementAxis",
+              "cvr:JulyTwoThousandTwentySixRelatedParyNoteMember"
+            ]
+          ],
+          "entity_identifier": "0000019871",
+          "entity_scheme": "http://www.sec.gov/CIK",
+          "instant": "2026-07-31",
+          "is_numeric": true,
+          "namespace_uri": "http://fasb.org/us-gaap/2026",
+          "period_end": null,
+          "period_start": null,
+          "scale": 0,
+          "security_scope": "segmented",
+          "unit": "iso4217:USD",
+          "value": "1500000"
+        },
+        {
+          "concept": "us-gaap:RelatedPartyTransactionsDisclosureTextBlock",
+          "consolidation_scope": "consolidated",
+          "context_id": "C_c7bb8e6e-4e82-474f-84b7-83b6128c92ef",
+          "decimals": "None",
+          "dimensions": [],
+          "entity_identifier": "0000019871",
+          "entity_scheme": "http://www.sec.gov/CIK",
+          "instant": null,
+          "is_numeric": false,
+          "namespace_uri": "http://fasb.org/us-gaap/2026",
+          "period_end": "2026-06-30",
+          "period_start": "2026-01-01",
+          "scale": 0,
+          "security_scope": "unspecified",
+          "unit": null,
+          "value": "<p style=\"font-size:10pt;margin-top:2pt;font-family:Times New Roman;margin-bottom:0;text-align:left;\"><span style=\"color:#000000;white-space:pre-wrap;font-weight:bold;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">Note 12. Related party</span><span style=\"color:#000000;white-space:pre-wrap;font-weight:bold;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> </span></p><p style=\"font-size:10pt;margin-top:10pt;font-family:Times New Roman;margin-bottom:8pt;text-align:left;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">On July 31, 2026, the Company entered into a loan agreement with CRM Funding, LLC, which is wholly-owned by John A. Morrissey, a beneficial owner of approximately </span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">10.35</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">% of the Company’s outstanding common stock.  Pursuant to the loan agreement, CRM Funding, LLC  agreed to provide the Company with a term loan in the principal amount of $</span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">1,500,000</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">.  Because Mr. Morrissey beneficially owns more than </span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">5</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">% of the Company’s voting securities and indirectly holds a material interest in the loan through his ownership of CRM Funding, LLC, the transaction constitutes a related person transaction under Item 404(a) of Regulation S-K.</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> </span></p><p style=\"font-size:10pt;margin-top:2pt;font-family:Times New Roman;margin-bottom:8pt;text-align:left;\"><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">The loan bears interest at a rate of </span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">1.25</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">% plus </span><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"-sec-ix-hidden:F_8e7d559f-f690-4d49-b991-30122c0b2798;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">prime per annum</span></span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">, with a floor of </span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">7.0</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">%, and matures on </span><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">July 31, 2027</span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">. Interest is payable monthly, and the Company may prepay the loan at any time without penalty.</span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> The loan is secured by a lien on all of the Company’s assets. The Company used the loan proceeds for working capital and general corporate purposes.</span></p><p style=\"font-size:10pt;margin-top:2pt;font-family:Times New Roman;margin-bottom:8pt;text-align:left;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">The Audit Committee and Board of Directors reviewed and approved the transaction in accordance with the Company’s related person transaction policy. In approving the transaction, the Audit Committee and Board of Directors considered, among other factors, the Company’s financing alternatives, prevailing market terms for comparable loans, the shareholder’s relationship with the Company, and the determination of management that the terms of the loan were consistent with market terms and were fair to, and in the best interests of, the Company and its shareholders.</span></p>"
+        },
+        {
+          "concept": "us-gaap:LinesOfCreditCurrent",
+          "consolidation_scope": "consolidated",
+          "context_id": "C_9fcda892-d901-4a90-b9c8-4ef156461290",
+          "decimals": "-3",
+          "dimensions": [],
+          "entity_identifier": "0000019871",
+          "entity_scheme": "http://www.sec.gov/CIK",
+          "instant": "2026-06-30",
+          "is_numeric": true,
+          "namespace_uri": "http://fasb.org/us-gaap/2026",
+          "period_end": null,
+          "period_start": null,
+          "scale": 0,
+          "security_scope": "unspecified",
+          "unit": "iso4217:USD",
+          "value": "1500000"
+        }
+      ],
+      "form": "10-Q",
+      "parser_action_delivery_artifact_id": "sec-parser-action-delivery-v2:e1a2ce07e89c76e762b5d549b8e05f090f844751e074fe9cf672a74e49a918db",
+      "parser_action_use_artifact_id": "sec-parser-action-use-v2:c9d843415d2043adbcd84dfb2bdacf51c9a97a13ed91ecf25d4ac4e54e600d48",
+      "parser_build": {
+        "implementation_digest": "a664a45a231bc7d31af32c75421199671a7cf1e5a5165e633a4a376bdc0d2db8",
+        "output_schema_digest": "2d0901c856da6b0e3ed317a445a479b47a63fdf003d5f3664f532ceed4b331a7",
+        "protocol": "sec-parser-build-v1",
+        "runtime_digest": "66e9405d80fa4189c0dfa367c1a68798cf1c4b3027f601336483948466a4949d"
+      },
+      "parser_fact_digest": "a52ee68942ff077f4877e243999a9b916f1aa928a875c1f5a72c14da52fc3dfe",
+      "parser_input_hash": "0c71ed6e3b3c056783aac9d4d584882b2f70c244156f2a8c12e167359ebe7af3",
+      "parser_report_artifact_hash": "e9a3d1786ab4821d951e922cfeb7a9ddd8b8d299d5d2783b0b12e0c39aa4359a",
+      "parser_result_artifact_id": "sec-parser-action-result-v2:917964d2b44b14221c13ef0fbf505d612c1aa769f755f3378f25ef1ff56bb09f:9c61c914f9e12be8c4bce20f7449099113aad96d65fbb19b71aa750c3f789bf6",
+      "parser_version": "2.47.4",
+      "period_end": "2026-06-30",
+      "primary_document": "cvr-20260630.htm",
+      "raw_content_hash": "39c00fc5fb85ed012529d823cbce00ac90ee007b5269199e1b9a0128c44a34a7",
+      "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000022/cvr-20260630.htm",
+      "validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018"
+    },
+    "Q3": {
+      "accession_number": "0000019871-26-000025",
+      "available_at": "2026-11-06T16:31:34Z",
+      "captured_at": "2026-12-21T15:34:56.157301Z",
+      "cik": "0000019871",
+      "cutoff_at": "2026-12-21T14:15:50.918044Z",
+      "facts": [
+        {
+          "concept": "us-gaap:DebtInstrumentFaceAmount",
+          "consolidation_scope": "segmented",
+          "context_id": "C_c70d596c-1139-4b49-b425-6afe87204fe2",
+          "decimals": "-3",
+          "dimension_namespace_uris": [
+            [
+              "us-gaap:TypeOfArrangementAxis",
+              "http://fasb.org/us-gaap/2026",
+              "http://chicagorivet.com/20260930"
+            ]
+          ],
+          "dimensions": [
+            [
+              "us-gaap:TypeOfArrangementAxis",
+              "cvr:JulyTwoThousandTwentySixRelatedParyNoteMember"
+            ]
+          ],
+          "entity_identifier": "0000019871",
+          "entity_scheme": "http://www.sec.gov/CIK",
+          "instant": "2026-07-31",
+          "is_numeric": true,
+          "namespace_uri": "http://fasb.org/us-gaap/2026",
+          "period_end": null,
+          "period_start": null,
+          "scale": 0,
+          "security_scope": "segmented",
+          "unit": "iso4217:USD",
+          "value": "1500000"
+        },
+        {
+          "concept": "us-gaap:DebtDisclosureTextBlock",
+          "consolidation_scope": "consolidated",
+          "context_id": "C_924ea0b2-998f-4a5a-a267-e90d802fba5c",
+          "decimals": "None",
+          "dimensions": [],
+          "entity_identifier": "0000019871",
+          "entity_scheme": "http://www.sec.gov/CIK",
+          "instant": null,
+          "is_numeric": false,
+          "namespace_uri": "http://fasb.org/us-gaap/2026",
+          "period_end": "2026-09-30",
+          "period_start": "2026-01-01",
+          "scale": 0,
+          "security_scope": "unspecified",
+          "unit": null,
+          "value": "<p style=\"tab-size:26.66px;font-size:10pt;margin-top:10pt;font-family:Arial;margin-bottom:0;text-align:left;\"><span style=\"color:#000000;white-space:pre-wrap;font-weight:bold;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">Note 10. Debt</span><span style=\"color:#000000;white-space:pre-wrap;font-weight:bold;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> </span></p><p style=\"tab-size:26.66px;font-size:10pt;margin-top:10pt;font-family:Arial;margin-bottom:0;text-align:left;\"><span style=\"color:#000000;white-space:pre-wrap;font-weight:bold;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">March 2025 Credit Agreement.</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> On March 6, 2025, the Company entered into a </span><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">one-year</span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> $</span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">3,000,000</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> operating credit agreement (the “March 2025 Credit Agreement”), renewable annually, and consisting of a: (a) $</span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">2,500,000</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> revolving line of credit, and (b) $</span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">500,000</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> non-revolving line of credit. The non-revolving line of credit expired on </span><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">December 31, 2025</span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> and the Company did not renew it. </span><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">Borrowings under the March 2025 Credit Agreement bear interest at a fluctuating rate per annum equal to </span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">1</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">% plus the applicable </span><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"-sec-ix-hidden:F_7a381e3b-768d-409f-9e49-b6640565e94e;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">prime rate subject to</span></span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> </span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">7</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">% floor.</span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> The agreement can be early terminated and amounts due repaid, at the Company's discretion, without prepayment penalties. On July 31, 2026, the Company paid off the amounts outstanding under the March 2025 Credit Agreement and terminated this agreement.</span></p><p style=\"tab-size:26.66px;font-size:10pt;margin-top:10pt;font-family:Arial;margin-bottom:0;text-align:left;\"><span style=\"color:#000000;white-space:pre-wrap;font-weight:bold;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">July 2026 Related Party Note.</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> On July 31, 2026, the Company entered into a </span><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">one-year</span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> loan and security agreement with a related party (the \"July 2026 Related Party Note\"), renewable annually, and consisting of one term loan in the amount of $</span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">1,500,000</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">. </span><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">Borrowings under the July 2026 Related Party Note bear interest at a fluctuating rate per annum equal to </span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">1.25</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">% plus the applicable </span><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"-sec-ix-hidden:F_f495ed3d-da9c-4fa0-9d9c-fd671f7f0301;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">prime rate</span></span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> subject to </span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">7</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">% floor.</span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> The agreement can be early terminated and amounts due repaid, at the Company's discretion, without prepayment penalties. The July 2026 Related Party Note contains a single financial covenant requiring the Company to obtain the lender's consent before paying any dividends, and is secured by a lien on all of the Company's assets. As of</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> September 30, 2026, the Company was in compliance with this covenant. As of September 30, 2026</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> there were $</span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">1,500,000</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> in borrowings outstanding under the July 2026 Related Party Note.</span></p><p style=\"tab-size:26.66px;font-size:10pt;margin-top:10pt;font-family:Arial;margin-bottom:0;text-align:left;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">The carrying amounts reported in the Condensed Consolidated Balance Sheets for borrowings outstanding under the March 2025 Credit Agreement and June 2026 Related Party Note approximate their fair value due to their short-term nature and being subject to variable interest rates.</span></p><p style=\"tab-size:26.66px;font-size:10pt;margin-top:0;font-family:Arial;margin-bottom:0;text-align:left;\"><span style=\"white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> </span></p>"
+        },
+        {
+          "concept": "us-gaap:LinesOfCreditCurrent",
+          "consolidation_scope": "consolidated",
+          "context_id": "C_4b135620-fb04-4b6e-9306-6dcd7cbea6b7",
+          "decimals": "0",
+          "dimensions": [],
+          "entity_identifier": "0000019871",
+          "entity_scheme": "http://www.sec.gov/CIK",
+          "instant": "2026-09-30",
+          "is_numeric": true,
+          "namespace_uri": "http://fasb.org/us-gaap/2026",
+          "period_end": null,
+          "period_start": null,
+          "scale": 0,
+          "security_scope": "unspecified",
+          "unit": "iso4217:USD",
+          "value": "0"
+        },
+        {
+          "concept": "us-gaap:LinesOfCreditCurrent",
+          "consolidation_scope": "segmented",
+          "context_id": "C_6317a984-dd5a-4e23-b53d-49fd4dfc0c65",
+          "decimals": "-3",
+          "dimension_namespace_uris": [
+            [
+              "us-gaap:DebtInstrumentAxis",
+              "http://fasb.org/us-gaap/2026",
+              "http://chicagorivet.com/20260930"
+            ]
+          ],
+          "dimensions": [
+            [
+              "us-gaap:DebtInstrumentAxis",
+              "cvr:JulyTwoThousandTwentySixRelatedParyNoteMember"
+            ]
+          ],
+          "entity_identifier": "0000019871",
+          "entity_scheme": "http://www.sec.gov/CIK",
+          "instant": "2026-09-30",
+          "is_numeric": true,
+          "namespace_uri": "http://fasb.org/us-gaap/2026",
+          "period_end": null,
+          "period_start": null,
+          "scale": 0,
+          "security_scope": "segmented",
+          "unit": "iso4217:USD",
+          "value": "1500000"
+        },
+        {
+          "concept": "us-gaap:DebtInstrumentCarryingAmount",
+          "consolidation_scope": "segmented",
+          "context_id": "C_31f0c632-daec-4e6e-8fe3-1d28435b585c",
+          "decimals": "-3",
+          "dimension_namespace_uris": [
+            [
+              "us-gaap:TypeOfArrangementAxis",
+              "http://fasb.org/us-gaap/2026",
+              "http://chicagorivet.com/20260930"
+            ]
+          ],
+          "dimensions": [
+            [
+              "us-gaap:TypeOfArrangementAxis",
+              "cvr:JulyTwoThousandTwentySixRelatedParyNoteMember"
+            ]
+          ],
+          "entity_identifier": "0000019871",
+          "entity_scheme": "http://www.sec.gov/CIK",
+          "instant": "2026-09-30",
+          "is_numeric": true,
+          "namespace_uri": "http://fasb.org/us-gaap/2026",
+          "period_end": null,
+          "period_start": null,
+          "scale": 0,
+          "security_scope": "segmented",
+          "unit": "iso4217:USD",
+          "value": "1500000"
+        },
+        {
+          "concept": "us-gaap:OtherLiabilitiesCurrent",
+          "consolidation_scope": "consolidated",
+          "context_id": "C_4b135620-fb04-4b6e-9306-6dcd7cbea6b7",
+          "decimals": "-3",
+          "dimensions": [],
+          "entity_identifier": "0000019871",
+          "entity_scheme": "http://www.sec.gov/CIK",
+          "instant": "2026-09-30",
+          "is_numeric": true,
+          "namespace_uri": "http://fasb.org/us-gaap/2026",
+          "period_end": null,
+          "period_start": null,
+          "scale": 0,
+          "security_scope": "unspecified",
+          "unit": "iso4217:USD",
+          "value": "1500000"
+        },
+        {
+          "concept": "us-gaap:DebtInstrumentCarryingAmount",
+          "consolidation_scope": "segmented",
+          "context_id": "C_7aab71c5-88e6-42d0-9f1b-24411ae9e38c",
+          "decimals": "-3",
+          "dimension_namespace_uris": [
+            [
+              "us-gaap:RelatedPartyTransactionsByRelatedPartyAxis",
+              "http://fasb.org/us-gaap/2026",
+              "http://chicagorivet.com/20260930"
+            ]
+          ],
+          "dimensions": [
+            [
+              "us-gaap:RelatedPartyTransactionsByRelatedPartyAxis",
+              "cvr:CRMFundingLLCMember"
+            ]
+          ],
+          "entity_identifier": "0000019871",
+          "entity_scheme": "http://www.sec.gov/CIK",
+          "instant": "2026-09-30",
+          "is_numeric": true,
+          "namespace_uri": "http://fasb.org/us-gaap/2026",
+          "period_end": null,
+          "period_start": null,
+          "scale": 0,
+          "security_scope": "segmented",
+          "unit": "iso4217:USD",
+          "value": "1500000"
+        },
+        {
+          "concept": "us-gaap:OtherLiabilityCurrentRelatedPartyTypeExtensibleEnumeration",
+          "consolidation_scope": "consolidated",
+          "context_id": "C_4b135620-fb04-4b6e-9306-6dcd7cbea6b7",
+          "decimals": "None",
+          "dimensions": [],
+          "entity_identifier": "0000019871",
+          "entity_scheme": "http://www.sec.gov/CIK",
+          "instant": "2026-09-30",
+          "is_numeric": false,
+          "namespace_uri": "http://fasb.org/us-gaap/2026",
+          "period_end": null,
+          "period_start": null,
+          "scale": 0,
+          "security_scope": "unspecified",
+          "unit": null,
+          "value": "http://fasb.org/us-gaap/2026#RelatedPartyMember"
+        },
+        {
+          "concept": "us-gaap:RelatedPartyTransactionsDisclosureTextBlock",
+          "consolidation_scope": "consolidated",
+          "context_id": "C_924ea0b2-998f-4a5a-a267-e90d802fba5c",
+          "decimals": "None",
+          "dimensions": [],
+          "entity_identifier": "0000019871",
+          "entity_scheme": "http://www.sec.gov/CIK",
+          "instant": null,
+          "is_numeric": false,
+          "namespace_uri": "http://fasb.org/us-gaap/2026",
+          "period_end": "2026-09-30",
+          "period_start": "2026-01-01",
+          "scale": 0,
+          "security_scope": "unspecified",
+          "unit": null,
+          "value": "<p style=\"tab-size:26.66px;font-size:10pt;margin-top:2pt;font-family:Arial;margin-bottom:0;text-align:left;\"><span style=\"color:#000000;white-space:pre-wrap;font-weight:bold;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">Note 12. Related party</span><span style=\"color:#000000;white-space:pre-wrap;font-weight:bold;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> </span></p><p style=\"tab-size:26.66px;font-size:10pt;margin-top:10pt;font-family:Arial;margin-bottom:8pt;text-align:left;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">As described in Note 10. Debt above, on July 31, 2026, the Company entered into a one-year loan and security agreement with CRM Funding, LLC, which is wholly-owned by John A. Morrissey, a beneficial owner of approximately</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> </span></p><p style=\"tab-size:26.66px;font-size:10pt;margin-top:10pt;font-family:Arial;margin-bottom:8pt;text-align:left;\"><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">10.35</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">% of the Company’s outstanding common stock. Pursuant to the loan agreement, CRM Funding, LLC  agreed to provide the Company with a one-year term loan in the principal amount of $</span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">1,500,000</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">. Because Mr. Morrissey beneficially owns more than </span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">5</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">% of the Company’s voting securities and indirectly holds a material interest in the loan through his ownership of CRM Funding, LLC, the transaction constitutes a related person transaction under Item 404(a) of Regulation S-K.</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> </span></p><p style=\"tab-size:26.66px;font-size:10pt;margin-top:2pt;font-family:Arial;margin-bottom:8pt;text-align:left;\"><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">The loan bears interest at a fluctuating rate of </span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">1.25</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">% plus </span><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"-sec-ix-hidden:F_7feb542c-ef65-4ebe-bf00-49688ff3525e;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">prime per annum</span></span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">, with a floor of </span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">7.0</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">%, and matures on </span><span style=\"font-size:10pt;font-family:Arial;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">July 31, 2027</span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">. Interest is payable monthly, and the Company may prepay the loan at any time without penalty.</span></span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> The loan is secured by a lien on all of the Company’s assets. As of </span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">September 30, 2026</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> there were $</span><span style=\"font-size:10pt;font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;min-width:fit-content;\">1,500,000</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> in borrowings outstanding under the loan.</span><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\"> The Company used the loan proceeds for working capital and general corporate purposes.</span></p><p style=\"tab-size:26.66px;font-size:10pt;margin-top:2pt;font-family:Arial;margin-bottom:8pt;text-align:left;\"><span style=\"color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;min-width:fit-content;\">The Audit Committee and Board of Directors reviewed and approved the transaction in accordance with the Company’s related person transaction policy. In approving the transaction, the Audit Committee and Board of Directors considered, among other factors, the Company’s financing alternatives, prevailing market terms for comparable loans, the shareholder’s relationship with the Company, and the determination of management that the terms of the loan were consistent with market terms and were fair to, and in the best interests of, the Company and its shareholders.</span></p>"
+        }
+      ],
+      "form": "10-Q",
+      "parser_action_delivery_artifact_id": "sec-parser-action-delivery-v2:dcaa59f859f7c45d3ce4d74cb117188d419e912a64ceb24a6df1025521f33f9b",
+      "parser_action_use_artifact_id": "sec-parser-action-use-v2:118c01238d798c421aff612daa7bde60486bddaa983b7561305aafa6e2c5cbf6",
+      "parser_build": {
+        "implementation_digest": "9d2182e7e1f4037ff46c6e81498a5f47356a14a4491837fcfd701e65b58f5f08",
+        "output_schema_digest": "2d0901c856da6b0e3ed317a445a479b47a63fdf003d5f3664f532ceed4b331a7",
+        "protocol": "sec-parser-build-v1",
+        "runtime_digest": "10ba9527255d9f016488b62aeb1d9ecbd67be42db7c754fee133e138e8341d85"
+      },
+      "parser_fact_digest": "ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b",
+      "parser_input_hash": "f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e",
+      "parser_report_artifact_hash": "780112571aa7372083dc1dfcb93648c0c5788992007f9bbe59d81d2a2e1c930a",
+      "parser_result_artifact_id": "sec-parser-action-result-v2:5b727ae7f1371ad85a5aecba49cbbe60288115d7b1cce5507d37a2342f5e6dbd:875774c5a1d4d0fb625a53ad04e9dd39ef53a1497aeec508db93a7c34d5bd1df",
+      "parser_version": "2.47.4",
+      "period_end": "2026-09-30",
+      "primary_document": "cvr-20260930.htm",
+      "raw_content_hash": "fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce",
+      "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000025/cvr-20260930.htm",
+      "validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018"
+    }
+  }
+}

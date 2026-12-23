@@ -2,6 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+import hashlib
 from pathlib import Path
 from threading import Lock
 from types import SimpleNamespace
@@ -13,8 +14,22 @@ from fundamental_service.arelle_parser import (
     ArelleParserError,
     ArelleValidationProfileV1,
 )
+from fundamental_service.contracts import (
+    SecFilingSelectorV1,
+    SecParserPreparationRequestV1,
+)
 from fundamental_service.metadata import IngestionLockLease
-from fundamental_service.parser_action_contracts import ParserActionInputV1
+from fundamental_service.parser_action_contracts import (
+    ParserActionFilingBindingV1,
+    ParserActionDeliveryRequestV1,
+    ParserActionInputV1,
+    ParserActionInputV4,
+    ParserActionResultV2,
+    ParserActionSourceBindingV1,
+    ParserActionUseV2,
+    ParserBuildIdentityV1,
+)
+from fundamental_service.parser_action_evidence import read_parser_action_result
 from fundamental_service.parser_action_evidence import require_parser_action_evidence
 from fundamental_service.parser_action_identity import _files, _runtime_tree
 from fundamental_service.parser_actions import (
@@ -117,6 +132,83 @@ def case(tmp_path):
     return SimpleNamespace(**locals())
 
 
+def _manual_q_filing_binding():
+    accession = "0000019871-26-000025"
+    cik = "0000019871"
+    base = "https://www.sec.gov/Archives/edgar/data/19871/000001987126000025/"
+    resources = (
+        ("sec-filing-index", base + "index.json", "1" * 64),
+        ("sec-filing-submission", base + accession + ".txt", "2" * 64),
+        (
+            "sec-filing",
+            base + "cvr-20260930.htm",
+            "fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce",
+        ),
+        (
+            "sec-filing-archive",
+            base + "0000019871-26-000025-xbrl.zip",
+            "4" * 64,
+        ),
+        (
+            "sec-taxonomy",
+            base + "0000019871-26-000025-xbrl.zip#member=cvr-20260930.xsd",
+            "5" * 64,
+        ),
+        (
+            "sec-taxonomy",
+            base + "0000019871-26-000025-xbrl.zip#member=cvr-20260930_cal.xml",
+            "6" * 64,
+        ),
+    )
+    return ParserActionFilingBindingV1(
+        cik=cik,
+        accession_number=accession,
+        form="10-Q",
+        primary_document="cvr-20260930.htm",
+        sources=tuple(
+            sorted(
+                (
+                    ParserActionSourceBindingV1(
+                        source_id=source_id,
+                        uri=uri,
+                        accession_number=accession,
+                        content_hash=content_hash,
+                    )
+                    for source_id, uri, content_hash in resources
+                ),
+                key=lambda source: (source.source_id, source.uri),
+            )
+        ),
+    )
+
+
+def _manual_q_action_input(path, *, filing, profile, build):
+    files = tuple(
+        sorted(
+            (
+                item.name,
+                hashlib.sha256(item.read_bytes()).hexdigest(),
+            )
+            for item in path.parent.iterdir()
+            if item.is_file()
+        )
+    )
+    return ParserActionInputV4(
+        representation="normalized",
+        entrypoint=path.name,
+        files=files,
+        normalization_inputs=tuple(
+            sorted({source.content_hash for source in filing.sources})
+        ),
+        resources=(("taxonomy", "5" * 64),),
+        profile_digest=profile.digest(),
+        taxonomy_version="cvr-q3-test",
+        source_content_hash=dict(files)[path.name],
+        build=build,
+        filing=filing,
+    )
+
+
 def issuer(c, report):
     from test_original_issuer import original
     from fundamental_service.original_issuer import evaluate_original_issuer
@@ -149,6 +241,246 @@ def test_reuse_survives_new_owner_without_changing_body_or_parsed_time(tmp_path)
     )
     assert len(c.calls) == 1 and len(c.index.results) == 1
     assert not c.index.held
+
+
+def test_manual_10q_action_persists_result_and_use_bound_to_filing_sources(
+    tmp_path, monkeypatch
+):
+    c = case(tmp_path)
+    path = tmp_path / "filing.htm"
+    path.write_bytes(b"manual q3 original")
+    build = ParserBuildIdentityV1(
+        implementation_digest="8" * 64,
+        runtime_digest="9" * 64,
+        output_schema_digest="a" * 64,
+    )
+    filing = _manual_q_filing_binding()
+    preparation_request = SecParserPreparationRequestV1(
+        cik=filing.cik,
+        cutoff_at=datetime(2026, 12, 19, 6, 6, tzinfo=UTC),
+        filing=SecFilingSelectorV1(
+            accession_number=filing.accession_number,
+            forms=("10-Q",),
+        ),
+        source_selection_policy="sec-pit-v1",
+        legal_use_profile="sec-public-us-v1",
+        parser_version="2.47.4",
+        validation_profile_id=c.profile.profile_id,
+        taxonomy_manifest_id="sec-us-gaap-2026",
+        taxonomy_version="cvr-q3-test",
+        policy_version="sec-public-pit-v1",
+        parser_action_delivery=ParserActionDeliveryRequestV1(
+            delivery_revision="d" * 40,
+            expected_build=build,
+        ),
+    )
+    assert not hasattr(preparation_request, "mappings")
+    build_checks = SimpleNamespace(current=lambda: build)
+
+    def action_input(_path, **kwargs):
+        return _manual_q_action_input(
+            _path,
+            filing=kwargs["filing_binding"],
+            profile=kwargs["profile"],
+            build=kwargs["build_checks"].current(),
+        )
+
+    request = _manual_q_action_input(
+        path, filing=filing, profile=c.profile, build=build
+    )
+    monkeypatch.setattr(
+        "fundamental_service.parser_actions.parser_action_input",
+        action_input,
+    )
+    monkeypatch.setattr(
+        "fundamental_service.parser_actions.parse_filing_offline",
+        lambda *args, **kwargs: c.execute().model_copy(
+            update={
+                "source_content_hash": kwargs["source_content_hash"],
+                "taxonomy_version": kwargs["taxonomy_version"],
+                "taxonomy_cache_hash": "5" * 64,
+            }
+        ),
+    )
+
+    execution = c.owner.parse_with_evidence(
+        path,
+        representation="normalized",
+        delivery_revision=(
+            preparation_request.parser_action_delivery.delivery_revision
+        ),
+        normalization_inputs=request.normalization_inputs,
+        profile=c.profile,
+        taxonomy_version=request.taxonomy_version,
+        taxonomy_cache_dir=tmp_path,
+        source_content_hash=request.source_content_hash,
+        deadline_at=datetime.now(UTC) + timedelta(seconds=10),
+        build_checks=build_checks,
+        expected_build=preparation_request.parser_action_delivery.expected_build,
+        filing_binding=filing,
+    )
+    report = execution.report
+
+    result_record = c.artifacts.find_records_by_prefix("sec-parser-action-result-v2:")[
+        0
+    ]
+    _, result, _ = read_parser_action_result(
+        result_record.artifact_id, artifacts=c.artifacts
+    )
+    assert isinstance(result, ParserActionResultV2)
+    assert isinstance(result.request, ParserActionInputV4)
+    assert result.request.filing == filing
+    use_record = c.artifacts.find_records_by_prefix("sec-parser-action-use-v2:")[0]
+    use = ParserActionUseV2.model_validate_json(
+        c.artifacts.read(use_record.artifact_id)
+    )
+    assert use.result_artifact_id == result_record.artifact_id
+    assert use.action_key == result.request.digest
+    assert use.build == build
+    assert {reference.role for reference in execution.references} == {
+        "sec-parser-action-result-v2",
+        "sec-parser-action-report-v1",
+        "sec-parser-action-delivery-v2",
+        "sec-parser-action-use-v2",
+    }
+    assert {reference.artifact_id for reference in execution.references} == {
+        record.artifact_id
+        for role in (
+            "sec-parser-action-result-v2:",
+            "sec-parser-action-report-v1:",
+            "sec-parser-action-delivery-v2:",
+            "sec-parser-action-use-v2:",
+        )
+        for record in c.artifacts.find_records_by_prefix(role)
+    }
+    assert any(
+        value.startswith("sec-parser-action-v2:normalized:")
+        for value in report.validation_evidence
+    )
+
+
+def test_manual_10q_action_rejects_wrong_build_before_parse(tmp_path, monkeypatch):
+    c = case(tmp_path)
+    path = tmp_path / "filing.htm"
+    path.write_bytes(b"manual q3 original")
+    build = ParserBuildIdentityV1(
+        implementation_digest="8" * 64,
+        runtime_digest="9" * 64,
+        output_schema_digest="a" * 64,
+    )
+    filing = _manual_q_filing_binding()
+    build_checks = SimpleNamespace(current=lambda: build)
+    request = _manual_q_action_input(
+        path, filing=filing, profile=c.profile, build=build
+    )
+    monkeypatch.setattr(
+        "fundamental_service.parser_actions.parser_action_input",
+        lambda _path, **kwargs: _manual_q_action_input(
+            _path,
+            filing=kwargs["filing_binding"],
+            profile=kwargs["profile"],
+            build=kwargs["build_checks"].current(),
+        ),
+    )
+
+    with pytest.raises(SnapshotError, match="requested parser build differs"):
+        c.owner.parse(
+            path,
+            representation="normalized",
+            delivery_revision="d" * 40,
+            normalization_inputs=request.normalization_inputs,
+            profile=c.profile,
+            taxonomy_version=request.taxonomy_version,
+            taxonomy_cache_dir=tmp_path,
+            source_content_hash=request.source_content_hash,
+            deadline_at=datetime.now(UTC) + timedelta(seconds=10),
+            build_checks=build_checks,
+            expected_build=build.model_copy(update={"runtime_digest": "f" * 64}),
+            filing_binding=filing,
+        )
+
+
+def test_manual_10q_action_refuses_when_persistence_is_unavailable(tmp_path):
+    c = case(tmp_path)
+    c.index.parser_action_reuse_configured = False
+    path = tmp_path / "filing.htm"
+    path.write_bytes(b"manual q3 original")
+    build = ParserBuildIdentityV1(
+        implementation_digest="8" * 64,
+        runtime_digest="9" * 64,
+        output_schema_digest="a" * 64,
+    )
+
+    with pytest.raises(SnapshotError) as error:
+        c.owner.parse(
+            path,
+            representation="normalized",
+            delivery_revision="d" * 40,
+            normalization_inputs=(),
+            profile=c.profile,
+            taxonomy_version="cvr-q3-test",
+            taxonomy_cache_dir=tmp_path,
+            source_content_hash="1" * 64,
+            deadline_at=datetime.now(UTC) + timedelta(seconds=10),
+            expected_build=build,
+            filing_binding=_manual_q_filing_binding(),
+        )
+
+    assert error.value.code == "PARSER_ACTION_PERSISTENCE_UNAVAILABLE"
+
+
+@pytest.mark.parametrize(
+    "source_id", ("sec-filing", "sec-filing-archive", "sec-taxonomy")
+)
+def test_manual_10q_source_change_changes_action_identity(tmp_path, source_id):
+    path = tmp_path / "filing.htm"
+    path.write_bytes(b"manual q3 original")
+    (tmp_path / "cvr-20260930.xsd").write_bytes(b"issuer schema")
+    (tmp_path / "cvr-20260930_cal.xml").write_bytes(b"calculation linkbase")
+    filing = _manual_q_filing_binding()
+    build = ParserBuildIdentityV1(
+        implementation_digest="8" * 64,
+        runtime_digest="9" * 64,
+        output_schema_digest="a" * 64,
+    )
+    c = case(tmp_path)
+    original = _manual_q_action_input(
+        path, filing=filing, profile=c.profile, build=build
+    )
+    changed_sources = tuple(
+        source.model_copy(update={"content_hash": "e" * 64})
+        if source.source_id == source_id
+        and (source_id != "sec-taxonomy" or source.uri.endswith("cvr-20260930.xsd"))
+        else source
+        for source in filing.sources
+    )
+    changed = filing.model_copy(update={"sources": changed_sources})
+    changed_action = _manual_q_action_input(
+        path, filing=changed, profile=c.profile, build=build
+    )
+
+    assert changed_action.digest != original.digest
+
+
+def test_manual_10q_filing_binding_rejects_cross_accession_source_substitution():
+    filing = _manual_q_filing_binding()
+    payload = filing.model_dump(mode="python")
+    source = payload["sources"][0]
+    source["accession_number"] = "0000019871-26-000028"
+
+    with pytest.raises(ValueError, match="must match its accession"):
+        ParserActionFilingBindingV1.model_validate(payload)
+
+
+def test_manual_10q_filing_binding_rejects_cross_accession_uri_substitution():
+    filing = _manual_q_filing_binding()
+    payload = filing.model_dump(mode="python")
+    payload["sources"][0]["uri"] = payload["sources"][0]["uri"].replace(
+        "000001987126000025", "000001987126000028"
+    )
+
+    with pytest.raises(ValueError, match="URI must match its accession"):
+        ParserActionFilingBindingV1.model_validate(payload)
 
 
 @pytest.mark.parametrize(

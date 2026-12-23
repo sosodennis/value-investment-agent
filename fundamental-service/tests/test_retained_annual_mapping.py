@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
+import fundamental_service.retained_annual_mapping as retained
 from fundamental_service.automatic_mapping import evaluate_automatic_mapping
 from fundamental_service.data_releases import DataReleaseError
-import fundamental_service.retained_annual_mapping as retained
 from fundamental_service.retained_annual_mapping import retained_annual_mapping_policy
 from fundamental_service.serialization import sha256_digest
 
@@ -227,7 +227,135 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     v24 = json.loads(v24_raw)
     assert v24["qualification_id"] == "issue500-original31b-execution-v24"
     assert set(v23["executing_sources"]) <= set(v24["executing_sources"])
-    assert policy._executing_sources == v24["executing_sources"]
+    v25_path = resource_root / "retained-annual-mapping-31b-execution-500-v25.json"
+    v25_raw = v25_path.read_bytes()
+    assert hashlib.sha256(v25_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V25_QUALIFICATION_SHA256
+    )
+    v25 = json.loads(v25_raw)
+    assert v25["qualification_id"] == "issue500-original31b-execution-v25"
+    assert set(v24["executing_sources"]) <= set(v25["executing_sources"])
+    v26_path = resource_root / "retained-annual-mapping-31b-execution-500-v26.json"
+    v26_raw = v26_path.read_bytes()
+    assert hashlib.sha256(v26_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V26_QUALIFICATION_SHA256
+    )
+    v26 = json.loads(v26_raw)
+    assert v26["qualification_id"] == "issue500-original31b-execution-v26"
+    assert set(v25["executing_sources"]) <= set(v26["executing_sources"])
+    v27_path = resource_root / "retained-annual-mapping-31b-execution-500-v27.json"
+    v27_raw = v27_path.read_bytes()
+    assert hashlib.sha256(v27_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V27_QUALIFICATION_SHA256
+    )
+    v27 = json.loads(v27_raw)
+    assert v27["qualification_id"] == "issue500-original31b-execution-v27"
+    assert set(v26["executing_sources"]) <= set(v27["executing_sources"])
+    v28_path = resource_root / "retained-annual-mapping-31b-execution-500-v28.json"
+    v28_raw = v28_path.read_bytes()
+    assert hashlib.sha256(v28_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V28_QUALIFICATION_SHA256
+    )
+    v28 = json.loads(v28_raw)
+    assert v28["qualification_id"] == "issue500-original31b-execution-v28"
+    assert set(v27["executing_sources"]) <= set(v28["executing_sources"])
+    v29_path = resource_root / "retained-annual-mapping-31b-execution-500-v29.json"
+    v29_raw = v29_path.read_bytes()
+    assert hashlib.sha256(v29_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V29_QUALIFICATION_SHA256
+    )
+    v29 = json.loads(v29_raw)
+    assert v29["qualification_id"] == "issue500-original31b-execution-v29"
+    assert set(v28["executing_sources"]) <= set(v29["executing_sources"])
+    v30_path = resource_root / "retained-annual-mapping-31b-execution-500-v30.json"
+    v30_raw = v30_path.read_bytes()
+    assert hashlib.sha256(v30_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V30_QUALIFICATION_SHA256
+    )
+    v30 = json.loads(v30_raw)
+    assert v30["qualification_id"] == "issue500-original31b-execution-v30"
+    assert set(v29["executing_sources"]) <= set(v30["executing_sources"])
+    v31_path = resource_root / "retained-annual-mapping-31b-execution-500-v31.json"
+    v31_raw = v31_path.read_bytes()
+    assert hashlib.sha256(v31_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V31_QUALIFICATION_SHA256
+    )
+    v31 = json.loads(v31_raw)
+    assert v31["qualification_id"] == "issue500-original31b-execution-v31"
+    assert set(v30["executing_sources"]) <= set(v31["executing_sources"])
+    v32_path = resource_root / "retained-annual-mapping-31b-execution-500-v32.json"
+    v32_raw = v32_path.read_bytes()
+    assert hashlib.sha256(v32_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V32_QUALIFICATION_SHA256
+    )
+    v32 = json.loads(v32_raw)
+    assert v32["qualification_id"] == "issue500-original31b-execution-v32"
+    assert set(v31["executing_sources"]) <= set(v32["executing_sources"])
+    v33_path = resource_root / "retained-annual-mapping-31b-execution-500-v33.json"
+    v33_raw = v33_path.read_bytes()
+    assert hashlib.sha256(v33_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V33_QUALIFICATION_SHA256
+    )
+    v33 = json.loads(v33_raw)
+    assert v33["qualification_id"] == "issue500-original31b-execution-v33"
+    assert set(v32["executing_sources"]) <= set(v33["executing_sources"])
+    v34_path = resource_root / "retained-annual-mapping-31b-execution-500-v34.json"
+    v34_raw = v34_path.read_bytes()
+    assert hashlib.sha256(v34_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V34_QUALIFICATION_SHA256
+    )
+    v34 = json.loads(v34_raw)
+    assert v34["qualification_id"] == "issue500-original31b-execution-v34"
+    assert set(v33["executing_sources"]) <= set(v34["executing_sources"])
+    v35_path = resource_root / "retained-annual-mapping-31b-execution-500-v35.json"
+    v35_raw = v35_path.read_bytes()
+    assert hashlib.sha256(v35_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V35_QUALIFICATION_SHA256
+    )
+    v35 = json.loads(v35_raw)
+    assert v35["qualification_id"] == "issue500-original31b-execution-v35"
+    assert set(v34["executing_sources"]) <= set(v35["executing_sources"])
+    v36_path = resource_root / "retained-annual-mapping-31b-execution-500-v36.json"
+    v36_raw = v36_path.read_bytes()
+    assert hashlib.sha256(v36_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V36_QUALIFICATION_SHA256
+    )
+    v36 = json.loads(v36_raw)
+    assert v36["qualification_id"] == "issue500-original31b-execution-v36"
+    assert set(v35["executing_sources"]) <= set(v36["executing_sources"])
+    v37_path = resource_root / "retained-annual-mapping-31b-execution-500-v37.json"
+    v37_raw = v37_path.read_bytes()
+    assert hashlib.sha256(v37_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V37_QUALIFICATION_SHA256
+    )
+    v37 = json.loads(v37_raw)
+    assert v37["qualification_id"] == "issue500-original31b-execution-v37"
+    assert set(v36["executing_sources"]) <= set(v37["executing_sources"])
+    v38_path = resource_root / "retained-annual-mapping-31b-execution-500-v38.json"
+    v38_raw = v38_path.read_bytes()
+    assert hashlib.sha256(v38_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V38_QUALIFICATION_SHA256
+    )
+    v38 = json.loads(v38_raw)
+    assert v38["qualification_id"] == "issue500-original31b-execution-v38"
+    assert set(v37["executing_sources"]) <= set(v38["executing_sources"])
+    v39_path = resource_root / "retained-annual-mapping-31b-execution-500-v39.json"
+    v39_raw = v39_path.read_bytes()
+    assert hashlib.sha256(v39_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V39_QUALIFICATION_SHA256
+    )
+    v39 = json.loads(v39_raw)
+    assert v39["qualification_id"] == "issue500-original31b-execution-v39"
+    assert set(v38["executing_sources"]) <= set(v39["executing_sources"])
+    v40_path = resource_root / "retained-annual-mapping-31b-execution-500-v40.json"
+    v40_raw = v40_path.read_bytes()
+    assert hashlib.sha256(v40_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V40_QUALIFICATION_SHA256
+    )
+    v40 = json.loads(v40_raw)
+    assert v40["qualification_id"] == "issue500-original31b-execution-v40"
+    assert set(v39["executing_sources"]) <= set(v40["executing_sources"])
+    assert policy._executing_sources == v40["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
@@ -269,13 +397,13 @@ def test_retained_policy_rejects_unknown_policy_or_wrong_source_or_manifest():
         executable_digest="1366c464dd6eaf91f5f948fe17e4758cf9087651e068d3dc3d996d6958eb3a95",
         profile_id="us-gaap-nonfinancial-annual-v1",
     )
-    context = dict(
-        policy_digest=policy.policy_digest,
-        source_revision=descriptor["source_revision"],
-        manifest_digest=descriptor["manifest_digests"][0],
-        profile=profile,
-        mapping_version=descriptor["mapping_version"],
-    )
+    context = {
+        "policy_digest": policy.policy_digest,
+        "source_revision": descriptor["source_revision"],
+        "manifest_digest": descriptor["manifest_digests"][0],
+        "profile": profile,
+        "mapping_version": descriptor["mapping_version"],
+    }
     policy.require_context(**context)
     for field in (
         "policy_digest",

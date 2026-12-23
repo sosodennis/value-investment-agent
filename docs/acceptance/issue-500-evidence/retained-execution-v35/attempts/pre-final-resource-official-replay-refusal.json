@@ -1,0 +1,11 @@
+{
+  "protocol": "issue500-retained-annual-replay-refusal-attempt-v1",
+  "qualification": "issue500-original31b-execution-v35",
+  "candidate_revision": "46fc017123feffaef931b452d47eab58b2546287",
+  "actual_head": "46fc017123feffaef931b452d47eab58b2546287",
+  "command": "PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v35 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v35/tools/replay-scripts/candidate-replay.py --official",
+  "cwd": "/Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation",
+  "exit_code": 1,
+  "first_error": "AssertionError: refusing to replace existing evidence official/code-identity.json",
+  "interpretation": "Expected stale-identity refusal after the installed V35 resource digest changed. The previous code identity is retained under attempts; the official replay was repeated and passed with the final resource."
+}

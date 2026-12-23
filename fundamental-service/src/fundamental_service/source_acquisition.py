@@ -29,7 +29,9 @@ from .arelle_parser import (
     ArelleValidationProfileV1,
     ParserResourcePolicy,
     _directory_hash,
+    fact_semantic_digest,
 )
+from .artifact_evidence import retained_artifact_operation
 from .automatic_mapping_batch import (
     AutomaticMappingBatchDecisionV1,
     AutomaticMappingBatchRequestV1,
@@ -58,6 +60,8 @@ from .contracts import (
     SecIngestionRequestV1,
     SecIngestionResponseV1,
     SecIngestionSourceV1,
+    SecParserPreparationRequestV1,
+    SecParserPreparationResponseV1,
     SecSourceRequestV1,
     Severity,
     SourceRole,
@@ -119,8 +123,14 @@ from .original_preparation import (
     ValuationOriginalPreparationRequestV1,
 )
 from .parser_action_identity import IncompleteParserClosure, ParserBuildChecks
+from .parser_action_evidence import require_current_parser_action_refs
 from .parser_actions import postgres_parser_actions
 from .public_acquisition import read_public_source_acquisition
+from .quarterly_mapping import (
+    QuarterlyCurrentDebtMappingDecisionV1,
+    QuarterlyCurrentDebtMappingPreparationRequestV1,
+    prepare_quarterly_current_debt,
+)
 from .sec_capture import (
     RetainedSecSourceAdapter,
     SecCaptureScopeV1,
@@ -589,6 +599,72 @@ class SecAcquisitionUseCase:
         self.authorized_organizations = authorized_organizations
         self.capture_store = capture_store
         self.automatic_mapping_authority = automatic_mapping_authority
+
+    def prepare_quarterly_mapping(
+        self,
+        request: QuarterlyCurrentDebtMappingPreparationRequestV1,
+        *,
+        caller_principal: str,
+        organization_id: str,
+        correlation_id: str,
+        deadline_at: datetime,
+    ) -> QuarterlyCurrentDebtMappingDecisionV1:
+        """Resolve persisted parser evidence and emit one typed debt decision."""
+        if organization_id not in self.authorized_organizations:
+            raise ServiceError(
+                "QUARTERLY_MAPPING_NOT_AUTHORIZED",
+                "organization is not authorized for quarterly mapping preparation",
+                status_code=403,
+                retryable=False,
+            )
+        if self.capture_store is None:
+            raise ServiceError(
+                "QUARTERLY_MAPPING_PERSISTENCE_UNAVAILABLE",
+                "quarterly mapping requires the retained artifact store",
+                status_code=503,
+                retryable=False,
+            )
+        guard_execution_deadline(deadline_at)
+        artifact_ids = tuple(
+            sorted(
+                {
+                    ref.receipt_ref.artifact_id
+                    for package in (request.current, request.prior)
+                    for ref in package.source_receipt_refs
+                }
+                | {
+                    ref.artifact_id
+                    for package in (request.current, request.prior)
+                    for ref in package.parser_action_refs
+                }
+            )
+        )
+        with retained_artifact_operation(
+            self.capture_store, artifact_ids
+        ) as evidence_artifacts:
+            decision = prepare_quarterly_current_debt(
+                request,
+                artifacts=evidence_artifacts,
+            )
+        guard_execution_deadline(deadline_at)
+        self.capture_store.put_with_receipt(
+            decision.artifact_id,
+            decision,
+            dependency_hashes=tuple(sorted(set(decision.evidence_refs))),
+        )
+        self.metadata.publish_source_audit(
+            acquisition_key=sha256_digest(request),
+            caller_principal=caller_principal,
+            organization_id=organization_id,
+            correlation_id=correlation_id,
+            source_hashes=tuple(sorted(set(decision.evidence_refs))),
+            outcome=(
+                "quarterly-mapping-approved"
+                if decision.status == "approved"
+                else "quarterly-mapping-abstain"
+            ),
+        )
+        return decision
 
     @staticmethod
     def _canonical_key_payload(request: SecSourceRequestV1) -> dict[str, object]:
@@ -1515,6 +1591,278 @@ class SecAcquisitionUseCase:
         self.verify_original_boundary()
         return result
 
+    def prepare_quarterly_parser(
+        self,
+        request: SecParserPreparationRequestV1,
+        *,
+        caller_principal: str,
+        organization_id: str,
+        correlation_id: str,
+        deadline_at: datetime,
+    ) -> SecParserPreparationResponseV1:
+        """Persist one accession-bound quarterly parser action without mappings."""
+        acquisition_key = sha256_digest(
+            {
+                "operation": request.protocol,
+                "request": request.model_dump(mode="json"),
+                "taxonomy_cache_sha256": self.settings.taxonomy_cache_sha256,
+            }
+        )
+        if organization_id not in self.authorized_organizations:
+            self.metadata.publish_source_audit(
+                acquisition_key=acquisition_key,
+                caller_principal=caller_principal,
+                organization_id=organization_id,
+                correlation_id=correlation_id,
+                source_hashes=(),
+                outcome="SEC_PARSER_PREPARATION_NOT_AUTHORIZED",
+            )
+            raise ServiceError(
+                "SEC_PARSER_PREPARATION_NOT_AUTHORIZED",
+                "organization is not authorized for SEC parser preparation",
+                status_code=403,
+                retryable=False,
+            )
+        if (
+            request.taxonomy_manifest_id != self.settings.taxonomy_manifest_id
+            or request.taxonomy_version != self.settings.taxonomy_version
+        ):
+            raise ServiceError(
+                "TAXONOMY_PACKAGE_INVALID",
+                "requested taxonomy release is not installed",
+                status_code=422,
+                retryable=False,
+            )
+        if self.ingestion.parser_actions is None:
+            raise ServiceError(
+                "PARSER_ACTION_PERSISTENCE_UNAVAILABLE",
+                "quarterly parser preparation requires persistent parser actions",
+                status_code=503,
+                retryable=False,
+            )
+        validation_profile = self._profile_for_id(request.validation_profile_id)
+        adapter = self.adapter
+        if self.capture_store is not None:
+            adapter = RetainedSecSourceAdapter(
+                adapter,
+                scope=SecCaptureScopeV1(
+                    cik=request.cik,
+                    accession_number=request.filing.accession_number or "",
+                    valuation_timestamp=request.cutoff_at,
+                    source_profile=request.source_selection_policy,
+                ),
+                receipts=self.capture_store,
+                content=self.content_store,
+                capture_lock=self._capture_lock,
+            )
+        captured: list[CapturedSource] = []
+        try:
+            guard_execution_deadline(deadline_at)
+            submissions_source = adapter.capture_submissions(
+                request.cik, deadline_at=deadline_at
+            )
+            captured.append(submissions_source)
+            self.content_store.put(
+                submissions_source.content,
+                media_type=(
+                    submissions_source.media_type.split(";", maxsplit=1)[0]
+                    .strip()
+                    .lower()
+                ),
+            )
+            submissions = self._decode_submissions(submissions_source.content, request)
+            filing = self._select_filing(
+                submissions,
+                request.filing,
+                request.cutoff_at,
+                supported_filing_years=self.settings.supported_filing_years,
+                supported_filing_forms=self.settings.supported_filing_forms,
+            )
+            if filing.form == "10-Q":
+                form: Literal["10-Q", "10-Q/A"] = "10-Q"
+            elif filing.form == "10-Q/A":
+                form = "10-Q/A"
+            else:
+                raise ServiceError(
+                    "SEC_PARSER_PREPARATION_FILING_FORM_UNSUPPORTED",
+                    "quarterly parser preparation requires a 10-Q or 10-Q/A",
+                    status_code=422,
+                    retryable=False,
+                )
+            package = self._capture_original_package(
+                adapter=adapter,
+                cik=request.cik,
+                filing=filing,
+                deadline_at=deadline_at,
+            )
+            captured.extend(
+                (
+                    package.index_source,
+                    package.submission_source,
+                )
+            )
+            captured_at = max(
+                item.captured_at or item.available_at
+                for item in (
+                    submissions_source,
+                    package.index_source,
+                    package.submission_source,
+                )
+            )
+            validated = self.ingestion.validate_filing(
+                build_checks=ParserBuildChecks(),
+                parser_delivery_revision=(
+                    request.parser_action_delivery.delivery_revision
+                ),
+                parser_action_expected_build=(
+                    request.parser_action_delivery.expected_build
+                ),
+                source_adapter=adapter,
+                cik=request.cik,
+                accession_number=filing.accession_number,
+                primary_document=package.xbrl_entrypoint,
+                filing_archive_filename=package.archive_filename,
+                filed_at=filing.accepted_at,
+                filing_date=filing.filing_date,
+                captured_at=captured_at,
+                accepted_at=filing.accepted_at,
+                taxonomy_manifest_id=request.taxonomy_manifest_id,
+                taxonomy_version=request.taxonomy_version,
+                taxonomy_cache_dir=self.settings.taxonomy_cache_dir,
+                reference_sources=(package.index_source,),
+                submission_source=package.submission_source,
+                dts_filenames=package.dts_filenames,
+                inline_documents=package.inline_documents,
+                profile=validation_profile,
+                form=form,
+                is_amendment=filing.is_amendment,
+                deadline_at=deadline_at,
+            )
+            current_action_refs = tuple(
+                ArtifactRefV1(
+                    artifact_id=reference.artifact_id,
+                    content_hash=reference.content_hash,
+                    media_type=reference.media_type,
+                    role=reference.role,
+                )
+                for reference in validated.parser_action_refs
+            )
+            require_current_parser_action_refs(
+                current_action_refs,
+                artifacts=self.ingestion.parser_actions.artifacts,
+                build_checks=ParserBuildChecks(),
+            )
+            source_evidence = tuple(
+                SecIngestionSourceV1(
+                    source_id=source.source_id,
+                    uri=source.uri,
+                    role=source.role,
+                    content_hash=source.content_hash,
+                    accession_number=source.accession_number,
+                    available_at=source.available_at,
+                    captured_at=source.captured_at,
+                    filed_at=source.filed_at,
+                )
+                for source in validated.captured_sources
+            )
+            result = SecParserPreparationResponseV1(
+                cik=request.cik,
+                accession_number=filing.accession_number,
+                form=form,
+                primary_document=package.xbrl_entrypoint,
+                cutoff_at=request.cutoff_at,
+                accepted_at=filing.accepted_at,
+                captured_at=captured_at,
+                source_evidence=source_evidence,
+                integrity_evidence=validated.integrity_evidence,
+                parser_version=request.parser_version,
+                validation_profile_digest=(
+                    validated.parser_report.validation_profile_digest
+                ),
+                parser_report_digest=sha256_digest(
+                    validated.parser_report.model_dump(mode="json")
+                ),
+                parser_fact_digest=fact_semantic_digest(validated.parser_report),
+                parser_finding_codes=tuple(
+                    sorted(validated.parser_report.finding_codes)
+                ),
+                parser_action_refs=validated.parser_action_refs,
+            )
+            self.metadata.publish_source_audit(
+                acquisition_key=acquisition_key,
+                caller_principal=caller_principal,
+                organization_id=organization_id,
+                correlation_id=correlation_id,
+                source_hashes=tuple(
+                    sorted(source.content_hash for source in validated.captured_sources)
+                ),
+                outcome="parser-prepared",
+            )
+            guard_execution_deadline(deadline_at)
+            return result
+        except ServiceError as error:
+            self.metadata.publish_source_audit(
+                acquisition_key=acquisition_key,
+                caller_principal=caller_principal,
+                organization_id=organization_id,
+                correlation_id=correlation_id,
+                source_hashes=tuple(
+                    sorted(
+                        hashlib.sha256(source.content).hexdigest()
+                        for source in captured
+                    )
+                ),
+                outcome=error.code,
+            )
+            raise
+        except SecSourceError as error:
+            self.metadata.publish_source_audit(
+                acquisition_key=acquisition_key,
+                caller_principal=caller_principal,
+                organization_id=organization_id,
+                correlation_id=correlation_id,
+                source_hashes=tuple(
+                    sorted(
+                        hashlib.sha256(source.content).hexdigest()
+                        for source in captured
+                    )
+                ),
+                outcome=error.code,
+                diagnostics=error.audit_diagnostics,
+            )
+            raise ServiceError(
+                error.code,
+                error.message,
+                status_code=429 if error.code == "SOURCE_RATE_LIMITED" else 503,
+                retryable=error.retryable,
+                retry_after_ms=1000 if error.code == "SOURCE_RATE_LIMITED" else None,
+            ) from error
+        except (SnapshotError, ArelleParserError) as error:
+            self.metadata.publish_source_audit(
+                acquisition_key=acquisition_key,
+                caller_principal=caller_principal,
+                organization_id=organization_id,
+                correlation_id=correlation_id,
+                source_hashes=tuple(
+                    sorted(
+                        hashlib.sha256(source.content).hexdigest()
+                        for source in captured
+                    )
+                ),
+                outcome=error.code,
+            )
+            retryable = isinstance(error, ArelleParserError) and error.code in {
+                "PARSER_CONCURRENCY_EXHAUSTED",
+                "PARSER_RESOURCE_EXHAUSTED",
+            }
+            raise ServiceError(
+                error.code,
+                error.message if isinstance(error, SnapshotError) else str(error),
+                status_code=503 if retryable else 422,
+                retryable=retryable,
+                retry_after_ms=1000 if retryable else None,
+            ) from error
+
     def execute(
         self,
         request: SecIngestionRequestV1 | AutomaticSourceRequestV1,
@@ -2015,6 +2363,31 @@ class SecAcquisitionUseCase:
                 if isinstance(request, SecIngestionRequestV1)
                 else ()
             )
+            if isinstance(
+                request,
+                (
+                    AutomaticSecIngestionRequestV1,
+                    AutomaticStatementSecIngestionRequestV1,
+                ),
+            ):
+                parser_delivery_revision = request.source_revision
+                parser_action_expected_build = None
+            elif request.parser_action_delivery is not None:
+                parser_delivery_revision = (
+                    request.parser_action_delivery.delivery_revision
+                )
+                parser_action_expected_build = (
+                    request.parser_action_delivery.expected_build
+                )
+            else:
+                parser_delivery_revision = None
+                parser_action_expected_build = None
+            if original_reads is not None:
+                parser_build_checks = original_reads.builds
+            elif parser_action_expected_build is not None:
+                parser_build_checks = ParserBuildChecks()
+            else:
+                parser_build_checks = None
             captured_at = (
                 max(
                     item.captured_at or item.available_at
@@ -2028,18 +2401,9 @@ class SecAcquisitionUseCase:
                 else datetime.now(UTC)
             )
             preparation = self.ingestion.prepare_filing(
-                build_checks=original_reads.builds
-                if original_reads is not None
-                else None,
-                parser_delivery_revision=request.source_revision
-                if isinstance(
-                    request,
-                    (
-                        AutomaticSecIngestionRequestV1,
-                        AutomaticStatementSecIngestionRequestV1,
-                    ),
-                )
-                else None,
+                build_checks=parser_build_checks,
+                parser_delivery_revision=parser_delivery_revision,
+                parser_action_expected_build=parser_action_expected_build,
                 source_adapter=adapter,
                 identity=request.identity,
                 identity_basis=request.identity_basis,
@@ -2284,7 +2648,8 @@ class SecAcquisitionUseCase:
 
     @staticmethod
     def _decode_submissions(
-        payload: bytes, request: SecSourceRequestV1
+        payload: bytes,
+        request: SecSourceRequestV1 | SecParserPreparationRequestV1,
     ) -> SecSubmissionsV1:
         try:
             submissions = SecSubmissionsV1.model_validate_json(payload)
@@ -2302,9 +2667,10 @@ class SecAcquisitionUseCase:
                 status_code=422,
                 retryable=False,
             )
-        if request.identity_basis == "current-sec-ticker-v1" and request.ticker not in {
-            item.upper() for item in submissions.tickers
-        }:
+        if not isinstance(request, SecParserPreparationRequestV1) and (
+            request.identity_basis == "current-sec-ticker-v1"
+            and request.ticker not in {item.upper() for item in submissions.tickers}
+        ):
             raise ServiceError(
                 "IDENTITY_AMBIGUOUS",
                 "requested ticker is not registered to the SEC issuer",

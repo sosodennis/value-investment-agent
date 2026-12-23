@@ -20,6 +20,11 @@ from fundamental_service.contracts import (
     SourceRole,
 )
 from fundamental_service.operations import ServiceError
+from fundamental_service.parser_action_contracts import (
+    ParserActionDeliveryRequestV1,
+    ParserBuildIdentityV1,
+)
+from fundamental_service.parser_action_identity import ParserBuildChecks
 from fundamental_service.historical_dqc import (
     HISTORICAL_PROFILE_ID,
     OFFICIAL_SOURCE_SHA256,
@@ -823,6 +828,56 @@ def _sec_request() -> SecIngestionRequestV1:
     )
 
 
+def test_manual_10q_request_carries_a_parser_delivery_revision():
+    payload = _sec_request().model_dump(mode="python")
+    payload["filing"] = {
+        **payload["filing"],
+        "accession_number": "0000789019-25-000001",
+        "forms": ("10-Q",),
+    }
+    payload["parser_action_delivery"] = ParserActionDeliveryRequestV1(
+        delivery_revision="a" * 40,
+        expected_build=ParserBuildIdentityV1(
+            implementation_digest="b" * 64,
+            runtime_digest="c" * 64,
+            output_schema_digest="d" * 64,
+        ),
+    ).model_dump(mode="python")
+
+    request = SecIngestionRequestV1.model_validate(payload)
+
+    assert request.filing.forms == ("10-Q",)
+    assert request.parser_action_delivery is not None
+    assert request.parser_action_delivery.delivery_revision == "a" * 40
+
+
+@pytest.mark.parametrize(
+    "filing",
+    (
+        {"accession_number": None, "forms": ("10-Q",)},
+        {"accession_number": "0000789019-25-000001", "forms": ("10-K",)},
+        {
+            "accession_number": "0000789019-25-000001",
+            "forms": ("10-K", "10-Q"),
+        },
+    ),
+)
+def test_manual_parser_action_delivery_requires_one_pinned_quarterly_filing(filing):
+    payload = _sec_request().model_dump(mode="python")
+    payload["filing"] = SecFilingSelectorV1(**filing)
+    payload["parser_action_delivery"] = ParserActionDeliveryRequestV1(
+        delivery_revision="a" * 40,
+        expected_build=ParserBuildIdentityV1(
+            implementation_digest="b" * 64,
+            runtime_digest="c" * 64,
+            output_schema_digest="d" * 64,
+        ),
+    )
+
+    with pytest.raises(ValidationError, match="one pinned 10-Q filing"):
+        SecIngestionRequestV1.model_validate(payload)
+
+
 def test_mapping_rejection_leaves_logging_to_the_http_boundary(caplog):
     class MissingMappingMetadata:
         @staticmethod
@@ -926,7 +981,14 @@ def _validation_profile(dqc_ruleset_sha256: str = "d" * 64):
     )
 
 
-def _partial_acquisition_fixture(tmp_path, *, empty=False, schema="msft-20240630.xsd"):
+def _partial_acquisition_fixture(
+    tmp_path,
+    *,
+    empty=False,
+    schema="msft-20240630.xsd",
+    form="10-K",
+    parser_action_delivery=None,
+):
     from fundamental_service.facts import CanonicalMappingV1
     from fundamental_service.sec_source import (
         SecEdgarSourceAdapter,
@@ -952,6 +1014,8 @@ def _partial_acquisition_fixture(tmp_path, *, empty=False, schema="msft-20240630
         update={
             "valuation_timestamp": datetime(2026, 2, 1, tzinfo=UTC),
             "required_fields": fields,
+            "filing": _sec_request().filing.model_copy(update={"forms": (form,)}),
+            "parser_action_delivery": parser_action_delivery,
             "mappings": tuple(
                 SecMappingReferenceV1(
                     decision_id=mapping.decision_id,
@@ -980,6 +1044,7 @@ def _partial_acquisition_fixture(tmp_path, *, empty=False, schema="msft-20240630
     snapshot = type(original)(**payload)
     facts = () if empty else (_fact_for_snapshot(snapshot, f"partial-{source_hash}"),)
     settings = _runtime_settings()
+    settings.supported_filing_forms = ("10-K", "10-Q")
     settings.taxonomy_cache_dir = tmp_path / "taxonomy"
     profile = _validation_profile()
     prepared = SimpleNamespace(
@@ -1001,10 +1066,10 @@ def _partial_acquisition_fixture(tmp_path, *, empty=False, schema="msft-20240630
     primary_bytes = _inline_original(schema).replace(
         b"<body>",
         b'<body><ix:nonNumeric xmlns:ix="http://www.xbrl.org/2013/inlineXBRL" '
-        b'name="dei:DocumentType" contextRef="c1">10-K</ix:nonNumeric>',
+        + f'name="dei:DocumentType" contextRef="c1">{form}</ix:nonNumeric>'.encode(),
     )
     submission_bytes = (
-        b"<SEC-DOCUMENT>synthetic.txt\n<DOCUMENT>\n<TYPE>10-K\n<FILENAME>"
+        f"<SEC-DOCUMENT>synthetic.txt\n<DOCUMENT>\n<TYPE>{form}\n<FILENAME>".encode()
         + primary.encode()
         + b"\n<TEXT>\n"
         + primary_bytes
@@ -1018,7 +1083,7 @@ def _partial_acquisition_fixture(tmp_path, *, empty=False, schema="msft-20240630
                 "accessionNumber": [accession],
                 "filingDate": ["2024-07-30"],
                 "acceptanceDateTime": ["2024-07-30T20:06:22Z"],
-                "form": ["10-K"],
+                "form": [form],
                 "primaryDocument": [primary],
                 "isXBRL": [1],
                 "isInlineXBRL": [1],
@@ -1115,6 +1180,62 @@ def test_incomplete_parsed_acquisition_retains_partial_evidence(
     assert fixture.state.parser_calls == 1
     assert fixture.state.parser_kwargs["dts_filenames"] == (schema,)
     assert fixture.state.parser_kwargs["primary_document"] == "msft-20240630.htm"
+
+
+def test_manual_10q_acquisition_passes_parser_delivery_and_build_pins(tmp_path):
+    build = ParserBuildIdentityV1(
+        implementation_digest="b" * 64,
+        runtime_digest="c" * 64,
+        output_schema_digest="d" * 64,
+    )
+    delivery = ParserActionDeliveryRequestV1(
+        delivery_revision="a" * 40,
+        expected_build=build,
+    )
+    fixture = _partial_acquisition_fixture(
+        tmp_path,
+        form="10-Q",
+        parser_action_delivery=delivery,
+    )
+    published = []
+
+    def publish(**kwargs):
+        published.append(kwargs)
+        return kwargs["result"]
+
+    metadata = SimpleNamespace(
+        get_mapping={
+            mapping.decision_id: mapping for mapping in fixture.mappings
+        }.__getitem__,
+        publish_sec_ingestion=publish,
+        publish_source_audit=lambda **kwargs: None,
+    )
+    use_case = SecAcquisitionUseCase(
+        adapter=fixture.provider,
+        ingestion=fixture.ingestion,
+        metadata=metadata,
+        content_store=fixture.content,
+        settings=fixture.settings,
+        authorized_organizations=frozenset({"org"}),
+    )
+
+    use_case._acquire_and_publish(
+        fixture.request,
+        acquisition_key="a" * 64,
+        key_payload={},
+        caller_principal="caller",
+        organization_id="org",
+        correlation_id="manual-10q-parser-action",
+        deadline_at=datetime.now(UTC) + timedelta(minutes=1),
+        validation_profile=_validation_profile(),
+    )
+
+    assert fixture.state.parser_calls == 1
+    assert fixture.state.parser_kwargs["form"] == "10-Q"
+    assert fixture.state.parser_kwargs["parser_delivery_revision"] == "a" * 40
+    assert fixture.state.parser_kwargs["parser_action_expected_build"] == build
+    assert isinstance(fixture.state.parser_kwargs["build_checks"], ParserBuildChecks)
+    assert published
 
 
 def test_canonical_acquisition_key_distinguishes_identity_cutoff_and_coverage():

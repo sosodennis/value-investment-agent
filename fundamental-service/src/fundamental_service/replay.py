@@ -523,6 +523,29 @@ class ArtifactStore:
                 return True
         return False
 
+    def read_content(self, content_hash: str, *, media_type: str) -> bytes:
+        """Read retained bytes by their content identity.
+
+        Source receipts identify response bytes by hash rather than by an
+        artifact id.  Consumers must still have a valid retained artifact
+        record for the hash before this method is used.
+        """
+        with self._lock:
+            self._load_records(force=True)
+            candidates = tuple(
+                record
+                for record in self._records.values()
+                if record.status == "valid"
+                and record.content_hash == content_hash
+                and record.media_type == media_type
+            )
+        if not candidates:
+            raise SnapshotError(
+                "ARTIFACT_NOT_FOUND",
+                f"retained content {content_hash} is unavailable",
+            )
+        return self.read(candidates[0].artifact_id)
+
     def invalidate_dependency(self, dependency_hash: str) -> tuple[str, ...]:
         invalidated: list[str] = []
         with self._lock:

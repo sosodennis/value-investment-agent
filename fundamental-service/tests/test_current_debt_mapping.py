@@ -4,6 +4,9 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
+from test_automatic_mapping import approve, case, evaluate
+from test_automatic_mapping_security import security_case, security_source
+from test_issuer_operating_release import inventory
 
 from fundamental_service.arelle_parser import fact_semantic_digest
 from fundamental_service.automatic_mapping import (
@@ -11,7 +14,11 @@ from fundamental_service.automatic_mapping import (
     automatic_mapping_proposal,
     verify_automatic_mapping_replay,
 )
-from fundamental_service.current_debt_mapping import CURRENT_DEBT
+from fundamental_service.current_debt_mapping import (
+    CURRENT_DEBT,
+    current_debt_components_present,
+    select_current_debt,
+)
 from fundamental_service.data_releases import (
     ArtifactRefV1,
     AutomaticMappingApprovalV1,
@@ -24,9 +31,9 @@ from fundamental_service.registered_liability_residuals import (
 from fundamental_service.sec_rebuild import parsed_facts_to_candidates
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import SnapshotError
-from test_automatic_mapping import approve, case, evaluate
-from test_automatic_mapping_security import security_case, security_source
-from test_issuer_operating_release import inventory
+from fundamental_service.standard_accounting_representations import (
+    standard_accounting_representation,
+)
 
 ROLE = "current_interest_bearing_debt"
 CONCEPTS = ("us-gaap:LongTermDebtCurrent", "us-gaap:ShortTermBorrowings")
@@ -120,6 +127,66 @@ def current_debt_case(
     )
 
 
+def dimensioned_related_party_debt_case(tmp_path):
+    template, _, _, _ = case(tmp_path / "template")
+    base = next(
+        fact
+        for fact in template.original.report.facts
+        if fact.is_numeric and fact.unit == "iso4217:USD"
+    )
+    debt_by_arrangement = base.model_copy(
+        update={
+            "concept": "us-gaap:DebtInstrumentCarryingAmount",
+            "context_id": "related-party-note-by-arrangement",
+            "instant": date(2026, 9, 30),
+            "period_start": None,
+            "period_end": None,
+            "value": "1500000",
+            "decimals": "-3",
+            "namespace_uri": "http://fasb.org/us-gaap/2026",
+            "dimensions": (
+                (
+                    "us-gaap:TypeOfArrangementAxis",
+                    "cvr:JulyTwoThousandTwentySixRelatedPartyNoteMember",
+                ),
+            ),
+        }
+    )
+    debt_by_counterparty = debt_by_arrangement.model_copy(
+        update={
+            "context_id": "related-party-note-by-counterparty",
+            "dimensions": (
+                (
+                    "us-gaap:RelatedPartyTransactionsByRelatedPartyAxis",
+                    "cvr:CRMFundingLLCMember",
+                ),
+            ),
+        }
+    )
+    reported_other_liability = debt_by_arrangement.model_copy(
+        update={
+            "concept": "us-gaap:OtherLiabilitiesCurrent",
+            "context_id": "related-party-note-balance-sheet-line",
+            "dimensions": (),
+        }
+    )
+    request, store, roots, _ = case(
+        tmp_path / "actual",
+        extra=(debt_by_arrangement, debt_by_counterparty, reported_other_liability),
+    )
+    return (
+        request.model_copy(
+            update={
+                "proposal": request.proposal.model_copy(
+                    update={"source_concept": CURRENT_DEBT, "normalized_field": ROLE}
+                )
+            }
+        ),
+        store,
+        roots,
+    )
+
+
 @pytest.mark.parametrize("year", (2023, 2024, 2025, 2026))
 @pytest.mark.parametrize("security", (False, True))
 def test_complete_totals_sign_rebuild_replay_and_reuse(tmp_path, year, security):
@@ -154,7 +221,7 @@ def test_complete_totals_sign_rebuild_replay_and_reuse(tmp_path, year, security)
         normalized_field=ROLE,
         mapping=mapping,
     )
-    assert len(candidates) == 1 and candidates[0].value == Decimal("10138000000")
+    assert len(candidates) == 1 and candidates[0].value == Decimal(10138000000)
     assert candidates[0].decimals is None
     assert {f.decimals for f in candidates[0].accounting_evidence.source_facts} == {
         "-6"
@@ -338,6 +405,45 @@ def test_missing_totals_do_not_propose_or_infer_zero(tmp_path):
     )
 
 
+def test_dimensioned_related_party_note_and_other_liabilities_stay_refused(tmp_path):
+    request, store, roots = dimensioned_related_party_debt_case(tmp_path)
+    debt_facts = tuple(
+        fact
+        for fact in request.original.report.facts
+        if fact.concept == "us-gaap:DebtInstrumentCarryingAmount"
+    )
+    other_liability_facts = tuple(
+        fact
+        for fact in request.original.report.facts
+        if fact.concept == "us-gaap:OtherLiabilitiesCurrent"
+    )
+
+    assert len(debt_facts) == 2
+    assert {Decimal(fact.value) for fact in debt_facts} == {Decimal(1500000)}
+    assert all(fact.dimensions for fact in debt_facts)
+    assert len(other_liability_facts) == 1
+    assert other_liability_facts[0].value == "1500000"
+    assert not other_liability_facts[0].dimensions
+    assert not current_debt_components_present(request.original)
+    assert select_current_debt(request.original).rules is None
+    assert standard_accounting_representation(request.original, ROLE) is None
+    assert (
+        automatic_mapping_proposal(
+            ROLE,
+            original=request.original,
+            mapping_version=request.proposal.mapping_version,
+        )
+        is None
+    )
+
+    decision = evaluate(request, store)
+    assert decision.status == "abstain"
+    assert decision.mapping is None
+    assert "MAPPING_AUTOMATIC_RULE_UNSUPPORTED" in decision.reason_codes
+    assert "MAPPING_NO_ELIGIBLE_OBSERVATIONS" in decision.reason_codes
+    assert approve(request, store, roots).approval_publication is None
+
+
 def test_explicit_zero_is_observed_and_both_future_components_refuse(tmp_path):
     request, store, _ = current_debt_case(
         tmp_path / "zero", changes={1: {"value": "0"}}
@@ -351,7 +457,7 @@ def test_explicit_zero_is_observed_and_both_future_components_refuse(tmp_path):
         normalized_field=ROLE,
         mapping=decision.mapping,
     )
-    assert candidates[0].value == Decimal("3542000000")
+    assert candidates[0].value == Decimal(3542000000)
     future, store, _ = current_debt_case(
         tmp_path / "future",
         changes={i: {"instant": date(2026, 12, 31)} for i in (0, 1)},

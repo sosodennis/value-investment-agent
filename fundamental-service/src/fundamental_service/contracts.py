@@ -22,6 +22,10 @@ from .forecast_timeline_contracts import ForecastTimelineV1
 from .historical_dqc import V1_PROFILE, V3_2013_PROFILE, V3_PROFILE
 from .inline_xbrl import InlineDocumentInputV1, InlineDocumentSetInputV1
 from .numerical_policy import using_valuation_context
+from .parser_action_contracts import (
+    ParserActionArtifactReferenceV1,
+    ParserActionDeliveryRequestV1,
+)
 from .serialization import is_digest, sha256_digest
 
 _MANIFEST_STRINGS = TypeAdapter(tuple[str, ...])
@@ -1356,6 +1360,9 @@ class SecIngestionRequestV1(SecSourceRequestV1):
     """Bounded acquisition with explicit pre-existing mapping decisions."""
 
     mappings: tuple[SecMappingReferenceV1, ...] = Field(min_length=1, max_length=64)
+    parser_action_delivery: ParserActionDeliveryRequestV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def mappings_are_complete(self) -> "SecIngestionRequestV1":
@@ -1365,6 +1372,59 @@ class SecIngestionRequestV1(SecSourceRequestV1):
             raise ValueError("each required field needs exactly one mapping")
         if len({item.normalized_field for item in self.mappings}) != len(self.mappings):
             raise ValueError("mappings must contain one reference per field")
+
+        return self
+
+    @model_validator(mode="after")
+    def manual_parser_action_is_quarterly(self) -> "SecIngestionRequestV1":
+        if self.parser_action_delivery is not None and (
+            self.filing.accession_number is None
+            or len(self.filing.forms) != 1
+            or self.filing.forms[0] not in {"10-Q", "10-Q/A"}
+        ):
+            raise ValueError(
+                "manual parser action delivery requires one pinned 10-Q filing"
+            )
+        return self
+
+
+class SecParserPreparationRequestV1(StrictModel):
+    """Persist parser evidence for one quarterly filing before mapping."""
+
+    protocol: Literal["sec-quarterly-parser-preparation-v1"] = (
+        "sec-quarterly-parser-preparation-v1"
+    )
+    cik: str = Field(pattern=r"^\d{10}$")
+    cutoff_at: datetime
+    filing: SecFilingSelectorV1
+    source_selection_policy: Literal["sec-pit-v1"]
+    legal_use_profile: Literal["sec-public-us-v1"]
+    parser_version: Literal["2.47.4"]
+    validation_profile_id: Literal[
+        "sec-efm-us-dqc-v31.0.3",
+        "sec-efm-us-dqc-v18-xule30055-build-v1",
+        "sec-efm-us-dqc-v1.0.0-historical",
+    ]
+    taxonomy_manifest_id: str = Field(min_length=1, max_length=128)
+    taxonomy_version: str = Field(min_length=1, max_length=128)
+    policy_version: str = Field(min_length=1, max_length=128)
+    parser_action_delivery: ParserActionDeliveryRequestV1
+
+    @field_validator("cutoff_at")
+    @classmethod
+    def cutoff_has_timezone(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("cutoff_at must include a timezone")
+        return value
+
+    @model_validator(mode="after")
+    def quarterly_parser_scope(self) -> "SecParserPreparationRequestV1":
+        if (
+            self.filing.accession_number is None
+            or len(self.filing.forms) != 1
+            or self.filing.forms[0] not in {"10-Q", "10-Q/A"}
+        ):
+            raise ValueError("quarterly parser preparation requires one pinned 10-Q")
         return self
 
 
@@ -1377,6 +1437,96 @@ class SecIngestionSourceV1(StrictModel):
     available_at: datetime
     captured_at: datetime
     filed_at: datetime | None = None
+
+
+class SecParserPreparationResponseV1(StrictModel):
+    """Original, integrity, and parser references without valuation facts."""
+
+    protocol: Literal["sec-quarterly-parser-preparation-result-v1"] = (
+        "sec-quarterly-parser-preparation-result-v1"
+    )
+    cik: str = Field(pattern=r"^\d{10}$")
+    accession_number: str = Field(pattern=r"^\d{10}-\d{2}-\d{6}$")
+    form: Literal["10-Q", "10-Q/A"]
+    primary_document: str = Field(min_length=1, max_length=200)
+    cutoff_at: datetime
+    accepted_at: datetime
+    captured_at: datetime
+    source_evidence: tuple[SecIngestionSourceV1, ...] = Field(min_length=5)
+    integrity_evidence: SecIntegrityEvidenceV1
+    parser_version: str = Field(min_length=1)
+    validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    parser_report_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    parser_fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    parser_finding_codes: tuple[str, ...] = ()
+    parser_action_refs: tuple[ParserActionArtifactReferenceV1, ...] = Field(
+        min_length=4
+    )
+
+    @model_validator(mode="after")
+    def source_and_parser_evidence_are_bound(self) -> "SecParserPreparationResponseV1":
+        refs = self.parser_action_refs
+        if refs != tuple(sorted(refs, key=lambda ref: ref.artifact_id)) or len(
+            {ref.artifact_id for ref in refs}
+        ) != len(refs):
+            raise ValueError("parser action references must be sorted and unique")
+        required_roles = {
+            "sec-parser-action-result-v2",
+            "sec-parser-action-report-v1",
+            "sec-parser-action-delivery-v2",
+            "sec-parser-action-use-v2",
+        }
+        if not required_roles <= {ref.role for ref in refs}:
+            raise ValueError(
+                "parser preparation requires result, report, delivery and use"
+            )
+        if (
+            self.integrity_evidence.accession_number != self.accession_number
+            or self.integrity_evidence.primary_document_uri
+            != next(
+                (
+                    source.uri
+                    for source in self.source_evidence
+                    if source.source_id == "sec-filing"
+                ),
+                None,
+            )
+            or any(
+                source.accession_number not in {None, self.accession_number}
+                for source in self.source_evidence
+            )
+        ):
+            raise ValueError("parser preparation source identity differs")
+        source_hashes = {
+            source.source_id: source.content_hash for source in self.source_evidence
+        }
+        if (
+            source_hashes.get("sec-filing") != self.integrity_evidence.raw_content_hash
+            or source_hashes.get("sec-filing-index")
+            != self.integrity_evidence.archive_index_hash
+            or source_hashes.get("sec-filing-archive")
+            != self.integrity_evidence.archive_hash
+            or (
+                self.integrity_evidence.submission_content_hash is not None
+                and source_hashes.get("sec-filing-submission")
+                != self.integrity_evidence.submission_content_hash
+            )
+        ):
+            raise ValueError("parser preparation source hashes differ")
+        primary = next(
+            source
+            for source in self.source_evidence
+            if source.source_id == "sec-filing"
+        )
+        if (
+            not primary.uri.endswith("/" + self.primary_document)
+            or primary.available_at != self.accepted_at
+            or self.integrity_evidence.captured_at != self.captured_at
+        ):
+            raise ValueError("parser preparation filing identity differs")
+        if any(source.available_at > self.cutoff_at for source in self.source_evidence):
+            raise ValueError("parser preparation source is after the cutoff")
+        return self
 
 
 class SecIngestionResponseV1(StrictModel):

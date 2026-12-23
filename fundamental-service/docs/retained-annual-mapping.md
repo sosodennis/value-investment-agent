@@ -153,11 +153,16 @@ The [archive index](../../docs/acceptance/issue-500-evidence/archive-index.json)
 records the removed paths and tree identities. The current V20 package retains
 the predecessor chain that its verifier consumes.
 
-V21 is the current loaded policy after the automatic award coverage owner added
-an explicit, dated outstanding-award status requirement to direct
-no-arrangements coverage. Its packaged resource SHA-256 is
-`fac88c220b943c1e3065ebc03f9fce3684393a7e04711d68d5561b591ee38507` and its
-execution closure digest is
-`a94c37a2736c09f785f2b09ba71deb18d99f979c5a889771d087e272c5cacac2`. V20
-remains immutable as the predecessor. V21 grants no new filing, mapping,
-release, or valuation authority.
+V21 and later successors preserve the explicit, dated outstanding-award status
+requirement added to direct no-arrangements coverage. The current loaded policy
+is V31; V20 and V21 are historical predecessors, not the active resource. V31
+preserves V30 and requalifies the retained annual replay after
+`equity_coverage.py` changed the direct no-arrangements award-absence rule. Its
+resource SHA-256 is
+`4ce6f5a56680ac16bfe4a04c1f0e7aca953b2c0f3822230971d46633d2e683a3` and its
+74-file execution closure digest is
+`1b64e13e2a8a228365c0e7833659d3517342aa10294da1f3bc7eed7fbb71a792`. Candidate
+and installed-loader replay reproduce 500 mapping decisions (490 approved, 10
+abstained), four retained publications, and 20 classifications. V31 grants no
+new filing, mapping, release, publication, or valuation authority. See the
+[V32 qualification record](../../docs/acceptance/issue-500-evidence/retained-execution-v32/README.md).

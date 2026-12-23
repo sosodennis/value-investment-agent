@@ -8,8 +8,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Literal, Protocol
 
-from .data_releases import DataReleaseError
 from .content_publication import configured_content_publication_access
+from .data_releases import DataReleaseError
 from .metadata import PostgresArtifactStore, PostgresContentStore, PostgresMetadataStore
 from .replay import (
     ArtifactPublicationV1,
@@ -32,6 +32,8 @@ class EvidenceArtifactStore(Protocol):
         ...
 
     def read(self, artifact_id: str) -> bytes: ...
+
+    def read_content(self, content_hash: str, *, media_type: str) -> bytes: ...
 
     def read_bounded(self, artifact_id: str, *, maximum_bytes: int) -> bytes: ...
 

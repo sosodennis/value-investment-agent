@@ -1,0 +1,10 @@
+{
+  "ingestion.py": {
+    "current_sha256": "070a3c9a0932ffc49e72a428ec9e57e4105349110b6dc36f5148beb5e76d267e",
+    "previous_sha256": "dbc38db67d75679e9485eaba96f0cce9855e616e847775b04366b13a16c9691e"
+  },
+  "source_acquisition.py": {
+    "current_sha256": "05b9407f19622c80f1fd69186353d2ae9639bed32abc1775023775fb4018621c",
+    "previous_sha256": "61b569e9020d8b466fe28f7c447bf3b60c3495f6b611e9b807d31a41f5a23828"
+  }
+}

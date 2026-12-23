@@ -64,6 +64,8 @@ from .contracts import (
     PolicyValuationInputV1,
     SecIngestionRequestV1,
     SecIngestionResponseV1,
+    SecParserPreparationRequestV1,
+    SecParserPreparationResponseV1,
     SnapshotResolutionRequestV1,
     ValuationEvidenceReadRequestV1,
     ValuationEvidenceReadResponseV1,
@@ -164,6 +166,10 @@ from .valuation_preparation import (
 from .forward_evidence import (
     ForwardEvidenceReviewRequestV1,
     ForwardEvidenceReviewResponseV1,
+)
+from .quarterly_mapping import (
+    QuarterlyCurrentDebtMappingDecisionV1,
+    QuarterlyCurrentDebtMappingPreparationRequestV1,
 )
 
 LOGGER = logging.getLogger("fundamental_service")
@@ -567,6 +573,7 @@ def create_app(
                     )
                 sec_acquisition_paths = {
                     "/v1/data/ingestions",
+                    "/v1/data/parser-preparations",
                     "/v1/identity/resolve",
                 }
                 if request.url.path in sec_acquisition_paths and not (
@@ -1413,6 +1420,88 @@ def create_app(
         )
         return success_response(request, result)
 
+    @app.post(
+        "/v1/data/quarterly-mappings",
+        response_model=TypedFundamentalResponseEnvelopeV1[
+            QuarterlyCurrentDebtMappingDecisionV1
+        ],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/"
+                            "QuarterlyCurrentDebtMappingPreparationRequestV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def prepare_quarterly_mapping(request: Request) -> JSONResponse:
+        use_case = app.state.sec_acquisition
+        if not isinstance(use_case, SecAcquisitionUseCase):
+            raise ServiceError(
+                "SOURCE_ACQUISITION_UNAVAILABLE",
+                "quarterly mapping is not configured for this service deployment",
+                status_code=503,
+                retryable=True,
+            )
+        value = decode_input(request, QuarterlyCurrentDebtMappingPreparationRequestV1)
+        context = request.state.context
+        result = await run_in_threadpool(
+            use_case.prepare_quarterly_mapping,
+            value,
+            caller_principal=context.principal.subject_id,
+            organization_id=context.principal.organization_id,
+            correlation_id=context.correlation_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
+    @app.post(
+        "/v1/data/parser-preparations",
+        response_model=TypedFundamentalResponseEnvelopeV1[
+            SecParserPreparationResponseV1
+        ],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": (
+                                "#/components/schemas/"
+                                "FundamentalQuarterlyParserPreparationRequestEnvelopeV1"
+                            )
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def prepare_quarterly_parser(request: Request) -> JSONResponse:
+        use_case = app.state.sec_acquisition
+        if not isinstance(use_case, SecAcquisitionUseCase):
+            raise ServiceError(
+                "SOURCE_ACQUISITION_UNAVAILABLE",
+                "SEC parser preparation is not configured for this service deployment",
+                status_code=503,
+                retryable=True,
+            )
+        value = decode_input(request, SecParserPreparationRequestV1)
+        context = request.state.context
+        result = await run_in_threadpool(
+            use_case.prepare_quarterly_parser,
+            value,
+            caller_principal=context.principal.subject_id,
+            organization_id=context.principal.organization_id,
+            correlation_id=context.correlation_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
     @app.get("/v1/artifacts/{artifact_id}", response_model=None)
     async def get_artifact(request: Request, artifact_id: str) -> JSONResponse:
         record = await run_valuation_operation(
@@ -1620,6 +1709,10 @@ def create_app(
             (
                 "FundamentalIngestionRequestEnvelopeV1",
                 TypedFundamentalRequestEnvelopeV1[SecIngestionRequestV1],
+            ),
+            (
+                "FundamentalQuarterlyParserPreparationRequestEnvelopeV1",
+                TypedFundamentalRequestEnvelopeV1[SecParserPreparationRequestV1],
             ),
             (
                 "FundamentalFiscalStatementsRequestEnvelopeV1",
