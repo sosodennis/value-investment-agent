@@ -78,6 +78,33 @@ The retained parser inputs for these existing classifications are:
 | `0000724910` | `0001376474-23-000283` | `fbab4403625d475d594960fc11a39ef1be6dd079a854647c11243dba9bdb3469` |
 | `0000724910` | `0001376474-24-000214` | `9b08f22245c6dbe458fdc90ff1484e87af5e8900b41774be6f4d0d7d7bd8ae57` |
 
+## CVR FY2023 income before tax
+
+CVR FY2024 accession `0000950170-25-046656` reports `Loss Before Income
+Taxes` of USD 5,729,012 for January 1 through December 31, 2023. The parser
+represents the consolidated, dimensionless observation as
+`us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic`, with
+context `C_3ac386dc-8c58-44f0-af49-c27ee1e4f4cc` and observation digest
+`a6cd8699137ef9c6ebcd2c95c1c02f8e321dcc3d46f39af5076ef2e6c3a3906a`. The
+fact appears twice with the same digest in the parser report. The selector
+keeps one observation.
+
+The 10-K's Item 1, Business, states that the company has no foreign operations.
+Sales to foreign customers do not indicate foreign operations. The issuer's
+income before tax therefore uses the domestic concept for FY2023. This
+classification is restricted to the exact original and the FY2023 period.
+The FY2024 domestic comparative is outside that registration. The FY2025
+original reports FY2024 and FY2025 using the direct total pretax concept.
+
+The registration binds raw content SHA-256
+`9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503`,
+parser-input SHA-256
+`02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226`, and
+complete fact digest
+`abb521df04690b9a3866f39e9553c3fc211ac0cced1e80ca4eaf97d233f8b405`.
+Other CVR accessions, changed parsed reports, units, dimensions, and periods
+remain outside this classification.
+
 Re-evaluation binds a new mapping/signature to v15 and its executable policy
 digest. Prior mappings and failures remain retained. This identity correction
 does not expand accounting classifications, change the formal forecast formulas

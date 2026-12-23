@@ -9,11 +9,13 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from fundamental_service.arelle_parser import fact_semantic_digest
+import fundamental_service.automatic_mapping as automatic_mapping
 from fundamental_service.automatic_mapping import (
     AutomaticMappingDecisionV1,
     AutomaticMappingRequestV1,
     automatic_mapping_policy_digest,
     automatic_mapping_proposal,
+    automatic_mapping_proposals,
     evaluate_automatic_mapping,
     verify_automatic_mapping_replay,
 )
@@ -975,3 +977,270 @@ def test_scoped_rebuild_hashes_only_the_mapped_concept(tmp_path, monkeypatch):
     )
     assert actual == expected and actual
     assert hashed_facts and set(hashed_facts) == {mapping.source_concept}
+
+
+def test_public_dispatch_uses_registered_domestic_pretax_for_one_year(
+    tmp_path, monkeypatch
+):
+    domestic_pretax = (
+        "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic"
+    )
+    template, _, _, _ = case(tmp_path / "template")
+    base = next(
+        fact
+        for fact in template.original.report.facts
+        if fact.concept == "us-gaap:Revenues"
+    )
+    fy2023 = base.model_copy(
+        update={
+            "concept": domestic_pretax,
+            "context_id": "registered-pretax-2023",
+            "value": "-5729012",
+            "period_start": date(2023, 1, 1),
+            "period_end": date(2023, 12, 31),
+            "instant": None,
+            "dimensions": (),
+        }
+    )
+    fy2024 = fy2023.model_copy(
+        update={
+            "context_id": "registered-pretax-out-of-scope-2024",
+            "value": "-5043388",
+            "period_start": date(2024, 1, 1),
+            "period_end": date(2024, 12, 31),
+        }
+    )
+    request, store, _, _ = case(
+        tmp_path / "actual",
+        extra=(fy2023, fy2024),
+        proposal_changes={"normalized_field": "income_before_tax"},
+    )
+    source = request.original.source
+    monkeypatch.setattr(
+        automatic_mapping,
+        "_REGISTERED_INCOME_BEFORE_TAX_ORIGINALS",
+        {
+            (source.cik, source.accession_number): (
+                automatic_mapping._RegisteredIncomeBeforeTaxOriginal(
+                    source.content_hash,
+                    source.parser_input_hash,
+                    fact_semantic_digest(request.original.report),
+                    ((date(2023, 1, 1), date(2023, 12, 31)),),
+                    domestic_pretax,
+                )
+            )
+        },
+    )
+
+    proposal = automatic_mapping_proposal(
+        "income_before_tax",
+        mapping_version=request.proposal.mapping_version,
+        original=request.original,
+    )
+    proposals = automatic_mapping_proposals(
+        "income_before_tax",
+        mapping_version=request.proposal.mapping_version,
+        original=request.original,
+        observed_only=True,
+    )
+
+    assert proposal is not None
+    assert proposal.source_concept == domestic_pretax
+    assert [item.source_concept for item in proposals] == [domestic_pretax]
+    decision = evaluate(request.model_copy(update={"proposal": proposal}), store)
+
+    assert decision.status == "approved", decision.reason_codes
+    assert decision.mapping is not None
+    candidates = parsed_facts_to_candidates(
+        request.original.report,
+        source=request.original.source,
+        issuer_id=request.original.source.cik,
+        normalized_field="income_before_tax",
+        mapping=decision.mapping,
+    )
+    assert [
+        (fact.period_start, fact.period_end, fact.value, fact.unit)
+        for fact in candidates
+    ] == [(date(2023, 1, 1), date(2023, 12, 31), Decimal("-5729012"), "iso4217:USD")]
+    assert [item.reason_code for item in decision.rejected_observations] == [
+        "MAPPING_INCOME_BEFORE_TAX_PERIOD_SCOPE_UNREVIEWED"
+    ]
+
+
+def test_cvr_pretax_registration_pins_original_and_fiscal_year():
+    entry = automatic_mapping._REGISTERED_INCOME_BEFORE_TAX_ORIGINALS[
+        ("0000019871", "0000950170-25-046656")
+    ]
+
+    assert entry == automatic_mapping._RegisteredIncomeBeforeTaxOriginal(
+        "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+        "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226",
+        "abb521df04690b9a3866f39e9553c3fc211ac0cced1e80ca4eaf97d233f8b405",
+        ((date(2023, 1, 1), date(2023, 12, 31)),),
+        "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic",
+    )
+
+
+def test_registered_domestic_pretax_rejects_a_different_raw_original(
+    tmp_path, monkeypatch
+):
+    domestic_pretax = (
+        "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic"
+    )
+    template, _, _, _ = case(tmp_path / "template")
+    base = next(
+        fact
+        for fact in template.original.report.facts
+        if fact.concept == "us-gaap:Revenues"
+    )
+    fact = base.model_copy(
+        update={
+            "concept": domestic_pretax,
+            "context_id": "registered-domestic-pretax-raw-pin",
+            "period_start": date(2023, 1, 1),
+            "period_end": date(2023, 12, 31),
+            "instant": None,
+            "dimensions": (),
+        }
+    )
+    request, _, _, _ = case(
+        tmp_path / "actual",
+        extra=(fact,),
+        proposal_changes={
+            "normalized_field": "income_before_tax",
+            "source_concept": domestic_pretax,
+        },
+    )
+    source = request.original.source
+    monkeypatch.setattr(
+        automatic_mapping,
+        "_REGISTERED_INCOME_BEFORE_TAX_ORIGINALS",
+        {
+            (source.cik, source.accession_number): (
+                automatic_mapping._RegisteredIncomeBeforeTaxOriginal(
+                    source.content_hash,
+                    source.parser_input_hash,
+                    fact_semantic_digest(request.original.report),
+                    ((date(2023, 1, 1), date(2023, 12, 31)),),
+                    domestic_pretax,
+                )
+            )
+        },
+    )
+    changed_source = source.model_copy(update={"content_hash": "f" * 64})
+    changed_original = request.original.model_copy(update={"source": changed_source})
+
+    proposal = automatic_mapping_proposal(
+        "income_before_tax",
+        mapping_version=request.proposal.mapping_version,
+        original=changed_original,
+    )
+
+    assert proposal is not None
+    assert proposal.source_concept == (
+        "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest"
+    )
+
+
+def test_unregistered_domestic_pretax_cannot_use_the_registered_scope(
+    tmp_path,
+):
+    domestic_pretax = (
+        "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic"
+    )
+    template, _, _, _ = case(tmp_path / "template")
+    base = next(
+        fact
+        for fact in template.original.report.facts
+        if fact.concept == "us-gaap:Revenues"
+    )
+    fact = base.model_copy(
+        update={
+            "concept": domestic_pretax,
+            "context_id": "unregistered-domestic-pretax-2023",
+            "value": "-5729012",
+            "period_start": date(2023, 1, 1),
+            "period_end": date(2023, 12, 31),
+            "instant": None,
+            "dimensions": (),
+        }
+    )
+    request, store, _, _ = case(
+        tmp_path / "actual",
+        extra=(fact,),
+        proposal_changes={
+            "normalized_field": "income_before_tax",
+            "source_concept": domestic_pretax,
+        },
+    )
+
+    decision = evaluate(request, store)
+
+    assert decision.status == "abstain"
+    assert decision.mapping is None
+    assert "MAPPING_AUTOMATIC_RULE_UNSUPPORTED" in decision.reason_codes
+
+
+def test_conflicting_registered_domestic_pretax_abstains(tmp_path, monkeypatch):
+    domestic_pretax = (
+        "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic"
+    )
+    template, _, _, _ = case(tmp_path / "template")
+    base = next(
+        fact
+        for fact in template.original.report.facts
+        if fact.concept == "us-gaap:Revenues"
+    )
+    first = base.model_copy(
+        update={
+            "concept": domestic_pretax,
+            "context_id": "conflicting-domestic-pretax-2023-a",
+            "value": "-5729012",
+            "period_start": date(2023, 1, 1),
+            "period_end": date(2023, 12, 31),
+            "instant": None,
+            "dimensions": (),
+        }
+    )
+    second = first.model_copy(
+        update={
+            "context_id": "conflicting-domestic-pretax-2023-b",
+            "value": "-5729013",
+        }
+    )
+    request, store, _, _ = case(
+        tmp_path / "actual",
+        extra=(first, second),
+        proposal_changes={"normalized_field": "income_before_tax"},
+    )
+    source = request.original.source
+    monkeypatch.setattr(
+        automatic_mapping,
+        "_REGISTERED_INCOME_BEFORE_TAX_ORIGINALS",
+        {
+            (source.cik, source.accession_number): (
+                automatic_mapping._RegisteredIncomeBeforeTaxOriginal(
+                    source.content_hash,
+                    source.parser_input_hash,
+                    fact_semantic_digest(request.original.report),
+                    ((date(2023, 1, 1), date(2023, 12, 31)),),
+                    domestic_pretax,
+                )
+            )
+        },
+    )
+    proposal = automatic_mapping_proposal(
+        "income_before_tax",
+        mapping_version=request.proposal.mapping_version,
+        original=request.original,
+    )
+    assert proposal is not None
+
+    decision = evaluate(request.model_copy(update={"proposal": proposal}), store)
+
+    assert decision.status == "abstain"
+    assert decision.mapping is None
+    assert decision.reason_codes == (
+        "MAPPING_INCOME_BEFORE_TAX_DUPLICATE_OR_CONFLICT",
+        "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+    )

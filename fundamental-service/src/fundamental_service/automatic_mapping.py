@@ -12,7 +12,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from .arelle_parser import ParsedXbrlFactV1
+from .arelle_parser import ParsedXbrlFactV1, fact_semantic_digest
 from .artifact_evidence import retained_artifact_operation
 from .automatic_mapping_disclosures import (
     select_option_compensation_disclosure,
@@ -33,7 +33,10 @@ from .mapping_computation import (
     MappingComputationIdentityV1,
     mapping_computation_digest,
 )
-from .original_issuer import OriginalIssuerEvidenceV1
+from .original_issuer import (
+    OriginalIssuerEvidenceV1,
+    parser_input_matches_registered_original,
+)
 from .registered_capital_expenditure import (
     CAPITAL_EXPENDITURE,
     select_registered_capital_expenditure,
@@ -228,6 +231,118 @@ _RULES = {
         "iso4217:USD/xbrli:shares",
     ),
 }
+
+_DOMESTIC_PRETAX = "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic"
+
+
+@dataclass(frozen=True)
+class _RegisteredIncomeBeforeTaxOriginal:
+    raw_content_hash: str
+    parser_input_hash: str
+    fact_digest: str
+    annual_periods: tuple[tuple[date, date], ...]
+    direct_concept: str
+
+
+_REGISTERED_INCOME_BEFORE_TAX_ORIGINALS = {
+    ("0000019871", "0000950170-25-046656"): _RegisteredIncomeBeforeTaxOriginal(
+        "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+        "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226",
+        "abb521df04690b9a3866f39e9553c3fc211ac0cced1e80ca4eaf97d233f8b405",
+        ((date(2023, 1, 1), date(2023, 12, 31)),),
+        _DOMESTIC_PRETAX,
+    ),
+}
+
+
+@dataclass(frozen=True)
+class _RegisteredIncomeBeforeTaxSelection:
+    selected: tuple[ParsedXbrlFactV1, ...] = ()
+    rejected: tuple[tuple[ParsedXbrlFactV1, str], ...] = ()
+    reason_codes: tuple[str, ...] = ()
+
+
+def registered_income_before_tax_concept(
+    original: OriginalIssuerEvidenceV1,
+) -> str | None:
+    entry = _REGISTERED_INCOME_BEFORE_TAX_ORIGINALS.get(
+        (original.source.cik, original.source.accession_number)
+    )
+    if (
+        entry is None
+        or original.source.content_hash != entry.raw_content_hash
+        or not parser_input_matches_registered_original(
+            original, entry.parser_input_hash
+        )
+        or fact_semantic_digest(original.report) != entry.fact_digest
+    ):
+        return None
+    return entry.direct_concept
+
+
+def _select_registered_income_before_tax(
+    original: OriginalIssuerEvidenceV1,
+    *,
+    source_concept: str,
+) -> _RegisteredIncomeBeforeTaxSelection:
+    source = original.source
+    entry = _REGISTERED_INCOME_BEFORE_TAX_ORIGINALS.get(
+        (source.cik, source.accession_number)
+    )
+    if (
+        entry is None
+        or source.content_hash != entry.raw_content_hash
+        or not parser_input_matches_registered_original(
+            original, entry.parser_input_hash
+        )
+    ):
+        return _RegisteredIncomeBeforeTaxSelection(
+            reason_codes=("MAPPING_INCOME_BEFORE_TAX_SCOPE_UNREVIEWED",)
+        )
+    if fact_semantic_digest(original.report) != entry.fact_digest:
+        return _RegisteredIncomeBeforeTaxSelection(
+            reason_codes=("MAPPING_INCOME_BEFORE_TAX_SOURCE_MISMATCH",)
+        )
+    if source_concept != entry.direct_concept:
+        return _RegisteredIncomeBeforeTaxSelection(
+            reason_codes=("MAPPING_INCOME_BEFORE_TAX_CONCEPT_SCOPE_UNREVIEWED",)
+        )
+
+    selected_by_digest: dict[str, ParsedXbrlFactV1] = {}
+    rejected = []
+    for fact in sorted(original.report.facts, key=sha256_digest):
+        if fact.concept != entry.direct_concept:
+            continue
+        period = (fact.period_start, fact.period_end)
+        if period not in entry.annual_periods or fact.instant is not None:
+            rejected.append((fact, "MAPPING_INCOME_BEFORE_TAX_PERIOD_SCOPE_UNREVIEWED"))
+        elif fact.dimensions or fact.consolidation_scope != "consolidated":
+            rejected.append((fact, "MAPPING_SCOPE_UNSUPPORTED"))
+        elif fact.is_numeric:
+            selected_by_digest[sha256_digest(fact)] = fact
+        else:
+            rejected.append((fact, "MAPPING_UNIT_UNSUPPORTED"))
+
+    selected = tuple(selected_by_digest.values())
+    if len(selected) > len(entry.annual_periods):
+        by_period: dict[tuple[date | None, date | None], set[str]] = {}
+        for fact in selected:
+            by_period.setdefault((fact.period_start, fact.period_end), set()).add(
+                sha256_digest(fact)
+            )
+        if any(len(digests) > 1 for digests in by_period.values()):
+            return _RegisteredIncomeBeforeTaxSelection(
+                rejected=tuple(rejected)
+                + tuple(
+                    (fact, "MAPPING_INCOME_BEFORE_TAX_DUPLICATE_OR_CONFLICT")
+                    for fact in selected
+                ),
+                reason_codes=("MAPPING_INCOME_BEFORE_TAX_DUPLICATE_OR_CONFLICT",),
+            )
+    return _RegisteredIncomeBeforeTaxSelection(
+        selected=selected, rejected=tuple(rejected)
+    )
+
 
 for _row in statement_row_definitions():
     if _row.row_id == "revenue":
@@ -464,6 +579,8 @@ def automatic_mapping_proposal(
         concept = rule.concept
     if normalized_field == "depreciation_and_amortization" and original is not None:
         concept = registered_depreciation_concept(original)
+    if normalized_field == "income_before_tax" and original is not None:
+        concept = registered_income_before_tax_concept(original) or concept
     if normalized_field == "revenue" and original is not None:
         concept = (
             registered_primary_concept(original, normalized_field, structural=True)
@@ -816,6 +933,10 @@ def _evaluate_automatic_mapping(
         and proposal.source_concept
         in {DEPRECIATION, ADJUSTED_DEPRECIATION, FIXED_ASSET_DEPRECIATION}
     )
+    registered_income_before_tax = (
+        proposal.normalized_field == "income_before_tax"
+        and proposal.source_concept == registered_income_before_tax_concept(original)
+    )
     capital_expenditure = (
         proposal.normalized_field == "capital_expenditure"
         and proposal.source_concept == CAPITAL_EXPENDITURE
@@ -865,6 +986,7 @@ def _evaluate_automatic_mapping(
         (
             not computed
             and not depreciation
+            and not registered_income_before_tax
             and not registered_revenue
             and not structured_statement
             and (rule is None or proposal.source_concept not in rule.concepts)
@@ -1048,6 +1170,28 @@ def _evaluate_automatic_mapping(
             )
             for fact, reason in classification.rejected
         )
+    if registered_income_before_tax:
+        classification = _select_registered_income_before_tax(
+            original, source_concept=proposal.source_concept
+        )
+        reasons.update(classification.reason_codes)
+        assert rule is not None
+        for fact in classification.selected:
+            reason = _observation_rejection(fact, request, rule)
+            if reason is None:
+                selected.append(fact)
+            else:
+                rejected.append(
+                    MappingObservationRejectionV1(
+                        observation_digest=sha256_digest(fact), reason_code=reason
+                    )
+                )
+        rejected.extend(
+            MappingObservationRejectionV1(
+                observation_digest=sha256_digest(fact), reason_code=reason
+            )
+            for fact, reason in classification.rejected
+        )
     if capital_expenditure:
         capex = select_registered_capital_expenditure(original)
         reasons.update(capex.reason_codes)
@@ -1119,6 +1263,7 @@ def _evaluate_automatic_mapping(
         structured_statement
         or disclosed
         or depreciation
+        or registered_income_before_tax
         or capital_expenditure
         or registered_revenue
         or registered_cash
