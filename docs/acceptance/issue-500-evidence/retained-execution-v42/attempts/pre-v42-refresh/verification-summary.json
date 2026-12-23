@@ -1,0 +1,23 @@
+{
+  "candidate_historical_sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+  "candidate_mapping_sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+  "executing_closure_digest": "db25c4993801c78e94ef36d391d773ea4fc94d1c736d0d6a407a0f5673551c47",
+  "executing_source_count": 80,
+  "historical_classifications": 20,
+  "historical_publications": 4,
+  "mapping_decisions": 500,
+  "mapping_statuses": {
+    "abstain": 10,
+    "approved": 490
+  },
+  "official_historical_sha256": "bb5469da37f0c8bb50a0a10931eecc20b7462fe2d1bcfa4312ec5b1cc4f605e4",
+  "official_loader_sha256": "092b1ae9c92bb1b77ca1092deddf1b11299b2c1abfbdd88fed1a10a2f663bee3",
+  "official_mapping_sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+  "predecessor_id": "issue500-original31b-execution-v40",
+  "predecessor_sha256": "c21f0cba48abb701120183ea216f71ae231e15627b8e5e85646d4c6c4e744d80",
+  "protocol": "issue500-retained-annual-verification-v42",
+  "qualification_id": "issue500-original31b-execution-v42",
+  "resource_sha256": "54109162894467c0b234af24bfd6d8b1d5aeaaf8f020cf7e2adbf7b7e9b436ca",
+  "source_probe_is_positive_valuation": false,
+  "status": "PASS_CANDIDATE_AND_INSTALLED_LOADER"
+}
