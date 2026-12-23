@@ -1,0 +1,13 @@
+{
+  "branch_base_revision": "db1a760ec0e9a1c734afe465f8080825a3f8bd95",
+  "candidate_revision": "fe733c03583a5a82bff2fb0649cda24e65c9869d",
+  "executing_closure_digest": "9f69cb4b8e37fdd1ae1bc912d34626e828777922ab1af21e802605a880777107",
+  "executing_source_count": 80,
+  "issue": 500,
+  "predecessor_qualification_id": "issue500-original31b-execution-v42",
+  "predecessor_resource": "retained-annual-mapping-31b-execution-500-v42.json",
+  "predecessor_resource_sha256": "55de5cf1715bdf6b5226cb2f6db4f036dd87761a8063b5e2c49942076314223f",
+  "protocol": "issue500-retained-annual-source-freeze-v43",
+  "scope": "Successor qualification for the single changed automatic-mapping source file. Replays retained CVR annual mapping and historical execution. Grants no new filing, mapping, release, publication, or valuation authority.",
+  "working_tree_state": "Exact candidate source revision frozen before V43 resource and loader installation."
+}

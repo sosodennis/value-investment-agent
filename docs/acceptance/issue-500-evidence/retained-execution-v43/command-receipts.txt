@@ -1,0 +1,99 @@
+Repository worktree for repository-root commands
+/Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+
+Candidate mapping replay
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v43 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v43/tools/replay-scripts/candidate-replay.py
+Exit 0: 500 decisions, 490 approved, 10 abstain, current_live_authorization=false.
+
+Candidate historical replay
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v43 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v43/tools/replay-scripts/candidate-historical.py
+Exit 0: 4 annual publications, 20 classifications.
+
+V43 resource builder
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v43/tools/build-candidate-resource.py
+Exit 0: resource SHA-256 97c07c6886a774457aecf18bb85ac13226f49965941d0fafce6721f1e112a58c; 500 decisions, 4 publications, 20 classifications.
+
+Installed-loader mapping replay
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v43 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v43/tools/replay-scripts/candidate-replay.py --official
+Exit 0: same 500 decisions and status counts.
+
+Installed-loader historical replay
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v43 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v43/tools/replay-scripts/candidate-historical.py --official
+Exit 0: same four publications and 20 classifications.
+
+V43 verifier
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v43 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v43/tools/verify-v43.py
+Exit 0: PASS_CANDIDATE_AND_INSTALLED_LOADER.
+
+CVR role disposition builder
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v43/tools/build-fcff-role-disposition.py --validations /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41/validations-v41.json --source-preparation /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41/source-preparation-v43-owner-only-artifact.json
+Exit 0: 18 period-role observations matched exact retained facts. First missing role is convertible_instruments. Preparation status is blocked.
+
+Focused owner suite
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/fundamental-service
+Command: PYTHONPATH=/Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/fundamental-service/src:/Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/finance-agent-core/src /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python -m pytest -p no:cacheprovider tests/test_automatic_mapping.py tests/test_automatic_mapping_batch.py tests/test_automatic_mapping_evidence.py tests/test_automatic_mapping_disclosures.py tests/test_automatic_mapping_security.py tests/test_registered_depreciation.py tests/test_registered_capital_expenditure.py tests/test_registered_investment_assets.py tests/test_retained_annual_mapping.py tests/test_common_stock_mapping.py tests/test_annual_history.py tests/test_operating_forecast.py tests/test_registered_accrued_operating_liabilities.py tests/test_issuer_accounting_roles.py tests/test_current_debt_mapping.py tests/test_cvr_current_debt_mapping.py -q --tb=short
+Exit 0: 432 passed, 1 skipped.
+
+V43 retained loader regression
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/fundamental-service
+Command: PYTHONPATH=/Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/fundamental-service/src:/Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/finance-agent-core/src /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python -m pytest -p no:cacheprovider tests/test_retained_annual_mapping.py::test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_current -q --tb=short
+Exit 1 before V43 installation: retained annual mapping policy refused the changed closure.
+Exit 0 after V43 resource and loader installation: 1 passed.
+
+Format check
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: uvx --from ruff==0.14.10 ruff format --check fundamental-service/src/fundamental_service/automatic_mapping.py fundamental-service/src/fundamental_service/retained_annual_mapping.py fundamental-service/tests/test_retained_annual_mapping.py docs/acceptance/issue-500-evidence/retained-execution-v43/tools/build-fcff-role-disposition.py
+Exit 0 after formatting the role-disposition builder.
+
+Type check
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: uv run --frozen --project fundamental-service --with mypy==1.19.1 mypy --no-incremental --follow-imports=silent --ignore-missing-imports fundamental-service/src/fundamental_service/automatic_mapping.py fundamental-service/src/fundamental_service/retained_annual_mapping.py
+Exit 0: Success, no issues found in 2 source files.
+
+Whitespace check
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: git diff --check
+Exit 0 before final evidence-document edits; rerun after final diff.
+
+Prior failed setup and formatting attempts are preserved in attempts/failed-attempts.txt.
+
+Installed-loader replay at the committed V43 owner source revision
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Source revision: 119294a5c68c469558c4e3d887454ec2d2186f00
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v43 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v43/tools/replay-scripts/candidate-replay.py --official
+Exit 0: 500 decisions, 490 approved, 10 abstain.
+
+Installed-loader historical replay at the committed V43 owner source revision
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Source revision: 119294a5c68c469558c4e3d887454ec2d2186f00
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v43 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v43/tools/replay-scripts/candidate-historical.py --official
+Exit 0: 4 annual publications, 20 classifications.
+
+V43 verifier after committed installation
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v43 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v43/tools/verify-v43.py
+Exit 0: PASS_CANDIDATE_AND_INSTALLED_LOADER.
+
+The previous official outputs made before revision 119294a5c68c469558c4e3d887454ec2d2186f00 were preserved under attempts/pre-v43-install-official/.
+
+Committed V43 owner change
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Commit 119294a5c68c469558c4e3d887454ec2d2186f00
+Git commit hooks exited 0. Fundamental Service Ruff and format hooks passed.
+
+Final staged evidence whitespace check
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: git diff --cached --check
+Exit 0.
+
+Retained V43 file whitespace and newline check
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: Python stdlib scan over docs/acceptance/issue-500-evidence/retained-execution-v43
+Exit 0: 38 files checked, no missing final newline or trailing whitespace.
