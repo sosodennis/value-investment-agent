@@ -387,7 +387,15 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     v44 = json.loads(v44_raw)
     assert v44["qualification_id"] == "issue500-original31b-execution-v44"
     assert set(v43["executing_sources"]) <= set(v44["executing_sources"])
-    assert policy._executing_sources == v44["executing_sources"]
+    v45_path = resource_root / "retained-annual-mapping-31b-execution-500-v45.json"
+    v45_raw = v45_path.read_bytes()
+    assert hashlib.sha256(v45_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V45_QUALIFICATION_SHA256
+    )
+    v45 = json.loads(v45_raw)
+    assert v45["qualification_id"] == "issue500-original31b-execution-v45"
+    assert set(v44["executing_sources"]) <= set(v45["executing_sources"])
+    assert policy._executing_sources == v45["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
