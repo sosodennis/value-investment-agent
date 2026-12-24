@@ -14,6 +14,12 @@ See [market inputs and replaceable sources](docs/market-input-providers.md) for
 the current parameter sources, provider ports, composition points and the
 distinction between source admission and financial-policy approval.
 
+See [conditional enterprise research](docs/conditional-enterprise-research.md)
+for the EV-only path when capital-claim, award or quote evidence is incomplete.
+It preserves unknown claims and does not produce equity or per-share values.
+See [FCFF evidence dependencies](docs/valuation-requirements.md) for the
+separate roles required by operating forecasts, capital bridges and dilution.
+
 See [公開來源、用途與固定 coverage](docs/source-use-coverage.md) for the
 source research matrix, frozen SEC cohort, evidence limits and downstream scope.
 Use [重跑來源核對](docs/reproduce-source-coverage.md) to replay the retained inputs.
