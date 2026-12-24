@@ -1,0 +1,36 @@
+CWD /Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint
+Command ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v45" ISSUE500_REPLAY_INPUT_LOCATOR="/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json" uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v45/tools/replay-scripts/candidate-replay.py
+Exit 0
+Result 500 decisions, 490 approved, 10 abstained, mapping SHA-256 60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225
+
+CWD /Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint
+Command ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v45" ISSUE500_REPLAY_INPUT_LOCATOR="/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json" uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v45/tools/replay-scripts/candidate-historical.py
+Exit 0
+Result 4 annual publications, 20 issuer classifications, historical SHA-256 6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa
+
+CWD /Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint
+Command uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v45/tools/build-candidate-resource.py
+Exit 0
+Result V45 resource SHA-256 d53e3ebcabdb82d46955aa991aa0b4eda96761fa4cbad6a0ece75ec6239c2c8d
+
+CWD /Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint/fundamental-service
+Command uv run --frozen --no-sync pytest tests/test_retained_annual_mapping.py -q --tb=short
+Exit 0
+Result 25 passed
+
+CWD /Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint
+Command ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v45" ISSUE500_REPLAY_INPUT_LOCATOR="/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json" uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v45/tools/replay-scripts/candidate-replay.py --official
+Exit 0
+Result 500 decisions, 490 approved, 10 abstained, mapping SHA-256 60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225
+Installed loader revision ac9be91a6bea82b3b05c0cbf9166011efc95385d
+
+CWD /Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint
+Command ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v45" ISSUE500_REPLAY_INPUT_LOCATOR="/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json" uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v45/tools/replay-scripts/candidate-historical.py --official
+Exit 0
+Result 4 annual publications, 20 issuer classifications, historical SHA-256 bb5469da37f0c8bb50a0a10931eecc20b7462fe2d1bcfa4312ec5b1cc4f605e4
+Installed loader revision ac9be91a6bea82b3b05c0cbf9166011efc95385d
+
+CWD /Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint
+Command uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v45/tools/verify-v45.py
+Exit 0
+Result PASS_CANDIDATE_AND_INSTALLED_LOADER, V45 resource SHA-256 d53e3ebcabdb82d46955aa991aa0b4eda96761fa4cbad6a0ece75ec6239c2c8d
