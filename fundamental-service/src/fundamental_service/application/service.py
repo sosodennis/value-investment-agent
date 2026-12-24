@@ -98,6 +98,14 @@ from ..equity_award_evidence import (
 )
 from ..equity_dilution import DilutionError
 from ..equity_bridge import PROVISIONAL_CALCULATION_LIMITATIONS
+from ..enterprise_research import (
+    EnterpriseResearchRequestV1,
+    research_enterprise_value,
+)
+from ..enterprise_research_api import (
+    EnterpriseResearchServiceRequestV1,
+    EnterpriseResearchServiceResultV1,
+)
 from ..quote_providers import QuoteSourceProviderPort
 from ..macro_series import MacroSeriesProviderPort
 from ..market_reference import MarketReferenceProviderPort
@@ -222,6 +230,8 @@ from ..valuation_preparation import (
     prepare_automatic_valuation,
 )
 from ..valuation_requirements import (
+    composite_working_capital_requirements_profile,
+    operating_forecast_requirements_profile,
     select_released_facts,
 )
 from ..valuation_release_inputs import (
@@ -2010,6 +2020,89 @@ class FundamentalApplication:
             quality_status=snapshot.coverage_status,
             issue_codes=tuple(issue.code for issue in snapshot.issues),
             facts=facts,
+        )
+
+    def research_enterprise_value(
+        self,
+        request: EnterpriseResearchServiceRequestV1,
+        *,
+        deadline_at: datetime | None = None,
+    ) -> EnterpriseResearchServiceResultV1:
+        """Run conditional EV research from Service-owned canonical evidence."""
+        guard_execution_deadline(deadline_at)
+        if self.fact_repository is None:
+            raise ServiceError(
+                "source_unavailable",
+                "canonical fact dependencies are unavailable",
+                status_code=503,
+                retryable=True,
+            )
+
+        snapshot = self.snapshot(request.snapshot_id)
+        manifest = self._data_release_manifest(request.data_release_manifest_digest)
+        if manifest is None:
+            facts = self.fact_repository.list()
+        else:
+            try:
+                valuation_release_requirements(manifest, request.model_id)
+            except DataReleaseError as error:
+                raise _data_release_error(error) from error
+            facts = self._release_snapshot_facts(manifest, snapshot)
+
+        profile = (
+            composite_working_capital_requirements_profile(request.model_id)
+            if request.working_capital_inputs
+            else operating_forecast_requirements_profile(request.model_id)
+        )
+        additional_fact_ids = tuple(
+            fact_id
+            for item in request.working_capital_inputs
+            for fact_id in item.fact_ids
+        )
+        try:
+            selection = select_released_facts(
+                facts,
+                profile=profile,
+                snapshot=snapshot,
+                valuation_timestamp=snapshot.valuation_timestamp,
+                additional_fact_ids=additional_fact_ids,
+            )
+        except SnapshotError as error:
+            raise _snapshot_error(error) from error
+
+        if manifest is not None:
+            self._verify_release_snapshot_and_facts(
+                manifest, snapshot, selection.facts, required_fields=()
+            )
+
+        research_request = EnterpriseResearchRequestV1(
+            facts=selection.facts,
+            snapshot=snapshot,
+            model_id=request.model_id,
+            model_version=request.model_version,
+            policy_id=request.policy_id,
+            policy_version=request.policy_version,
+            mapping_version=request.mapping_version,
+            data_release_manifest_digest=request.data_release_manifest_digest,
+            history_window_years=request.history_window_years,
+            working_capital_inputs=request.working_capital_inputs,
+            scenarios=request.scenarios,
+        )
+        guard_execution_deadline(deadline_at)
+        try:
+            report = research_enterprise_value(research_request)
+        except ValueError as error:
+            raise ServiceError(
+                "ENTERPRISE_RESEARCH_INPUT_INVALID",
+                "conditional enterprise research inputs are invalid",
+                status_code=422,
+                retryable=False,
+            ) from error
+        guard_execution_deadline(deadline_at)
+        return EnterpriseResearchServiceResultV1(
+            contract_version="fundamental.v1",
+            report=report,
+            output_digest=report.output_digest,
         )
 
     @timed_valuation_stage("release.current_mappings")

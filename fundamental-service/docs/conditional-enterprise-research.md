@@ -53,6 +53,19 @@ writer. The research functions perform no I/O, signing, release activation or
 HTTP orchestration. This is a callable research method;
 it is not automatically substituted into production valuation preparation.
 
+The authenticated Service route `POST /v1/valuation/enterprise-research` exposes
+the same conditional scope. Its typed request selects a Service-owned snapshot,
+a pinned data release (null only when the deployment permits unreleased
+research), model and policy identities, and explicit discount scenarios. The
+Service loads canonical facts from its own repository
+and applies the operating requirements profile before calling the shared
+research method. The request does not accept caller-supplied facts or snapshots.
+The response includes the conditional report and its output digest. Discount
+scenario evidence remains unreviewed research input, and the report retains
+`market_policy_authority`, mapping/release authentication, complete capital
+claims, awards and quote entitlement as unestablished claims. The route grants
+no full valuation, equity or per-share authority.
+
 `fundamental-research-enterprise` persists this method through the Service's
 existing evidence store. The default uses `FUNDAMENTAL_SERVICE_DATABASE_URL`
 and `FUNDAMENTAL_SERVICE_DATA_ROOT`; request, result and execution references

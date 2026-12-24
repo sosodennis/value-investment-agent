@@ -45,6 +45,10 @@ from .application.service import normalize_uncertainty_payload
 from .original_preparation import OriginalPreparation
 from .retained_annual_mapping import retained_annual_mapping_policy
 from .companyfacts_observations import CompanyFactsRoleEvidenceRequestV1
+from .enterprise_research_api import (
+    EnterpriseResearchServiceRequestV1,
+    EnterpriseResearchServiceResultV1,
+)
 from .parser_action_contracts import ParserBuildIdentityV1
 from .statement_contracts import (
     AnnualStatementsReadRequestV1,
@@ -1064,6 +1068,37 @@ def create_app(
         return success_response(request, application.read_valuation_evidence(value))
 
     @app.post(
+        "/v1/valuation/enterprise-research",
+        response_model=TypedFundamentalResponseEnvelopeV1[
+            EnterpriseResearchServiceResultV1
+        ],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": (
+                                "#/components/schemas/"
+                                "FundamentalEnterpriseResearchRequestEnvelopeV1"
+                            )
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def research_enterprise_value_route(request: Request) -> JSONResponse:
+        value = decode_input(request, EnterpriseResearchServiceRequestV1)
+        result = await run_valuation_operation(
+            request,
+            application.research_enterprise_value,
+            value,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
+    @app.post(
         "/v1/valuation/prepare",
         response_model=TypedFundamentalResponseEnvelopeV1[
             AutomaticValuationPreparationV1
@@ -1681,6 +1716,10 @@ def create_app(
             (
                 "FundamentalValuationEvidenceRequestEnvelopeV1",
                 TypedFundamentalRequestEnvelopeV1[ValuationEvidenceReadRequestV1],
+            ),
+            (
+                "FundamentalEnterpriseResearchRequestEnvelopeV1",
+                TypedFundamentalRequestEnvelopeV1[EnterpriseResearchServiceRequestV1],
             ),
             (
                 "FundamentalValuationPreparationRequestEnvelopeV1",
