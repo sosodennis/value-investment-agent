@@ -98,6 +98,69 @@ export function FundamentalReportSources({
                         <Metadata label="Valuation date" value={report.valuationDate} />
                     </dl>
                 )}
+                {report.kind === 'conditional-enterprise-value' && (
+                    <>
+                        <dl className="grid gap-3 border-t pt-3 @min-[36rem]:grid-cols-2">
+                            <Metadata label="Snapshot" value={report.snapshotId} />
+                            <Metadata label="Snapshot digest" value={report.snapshotDigest} />
+                            <Metadata label="Data release digest" value={report.releaseDigest} />
+                            <Metadata label="Valuation cutoff" value={report.valuationTimestamp} />
+                            <Metadata label="Model" value={`${report.modelId} · ${report.modelVersion}`} />
+                            <Metadata label="Output digest" value={report.outputDigest} />
+                        </dl>
+                        <div className="space-y-3 border-t pt-3">
+                            <h3 className="text-sm font-semibold">Scenario assumptions and evidence</h3>
+                            {report.scenarioValues.map((scenario) => (
+                                <section key={scenario.scenarioId} className="space-y-3 rounded-md border p-3">
+                                    <div>
+                                        <h4 className="text-sm font-medium">{scenario.scenarioId}</h4>
+                                        <p className="mt-1 text-xs text-muted-foreground">{scenario.rationale}</p>
+                                        <p className="mt-1 break-all font-mono text-xs text-muted-foreground">Evidence digests · {scenario.evidenceDigests.join(', ') || 'Unavailable'}</p>
+                                    </div>
+                                    <dl className="grid gap-2 @min-[36rem]:grid-cols-2">
+                                        {scenario.marketPolicy.inputs.map((input) => (
+                                            <div key={input.field} className="rounded border p-2">
+                                                <dt className="text-xs text-muted-foreground">{input.field.replaceAll('_', ' ')}</dt>
+                                                <dd className="mt-1 font-mono text-xs">{input.value}</dd>
+                                            </div>
+                                        ))}
+                                    </dl>
+                                    <div className="space-y-2">
+                                        <h5 className="text-xs font-semibold">Market policy evidence · {scenario.marketPolicy.version} · {scenario.marketPolicy.capitalWeightBasis}</h5>
+                                        {scenario.marketPolicy.evidence.map((evidence) => (
+                                            <div key={evidence.field} className="space-y-1 rounded border p-2 text-xs text-muted-foreground">
+                                                <p className="font-medium text-foreground">{evidence.field.replaceAll('_', ' ')} · {evidence.method}</p>
+                                                <p>As of {evidence.asOf ?? 'undated'} · available {evidence.availableAt ?? 'undated'} · captured {evidence.capturedAt ?? 'undated'}</p>
+                                                <p className="break-all">Source IDs · {evidence.sourceIds.join(', ') || 'None supplied'}</p>
+                                                <p className="break-all">Source references · {evidence.sourceRefs.join(', ') || 'None supplied'}</p>
+                                                <p className="break-all">Source URIs · {evidence.sourceUris.join(', ') || 'None supplied'}</p>
+                                                <p>Versions · {evidence.sourceVersions.join(', ') || 'None supplied'} · terms {evidence.termsReferences.join(', ') || 'None supplied'}</p>
+                                                {evidence.expression && <p>Expression · {evidence.expression}</p>}
+                                                {evidence.description && <p>{evidence.description}</p>}
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="space-y-2 border-t pt-3">
+                                        <h5 className="text-xs font-semibold">Calculation nodes</h5>
+                                        {scenario.nodes.map((node) => (
+                                            <div key={node.id} className="grid gap-2 py-2 @min-[36rem]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+                                                <div>
+                                                    <p className="text-xs font-medium">{node.id}</p>
+                                                    <p className="mt-1 font-mono text-xs text-muted-foreground">{node.value?.raw ?? 'Withheld'} {node.unit}</p>
+                                                </div>
+                                                <div className="space-y-1 text-xs text-muted-foreground">
+                                                    <p>Formula · {node.formula}</p>
+                                                    <p>Inputs · {node.inputs.join(', ') || 'None supplied'}</p>
+                                                    <p className="break-all">Source references · {node.sourceRefs.join(', ') || 'None supplied'}</p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+                            ))}
+                        </div>
+                    </>
+                )}
                 {report.kind === 'valuation' && (
                     <>
                         <dl className="grid gap-3 border-t pt-3 @min-[36rem]:grid-cols-2">

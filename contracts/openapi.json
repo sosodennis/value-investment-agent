@@ -3273,6 +3273,7 @@
               {
                 "discriminator": {
                   "mapping": {
+                    "conditional_enterprise_value": "#/components/schemas/FundamentalConditionalEnterpriseValueReportV1",
                     "degraded": "#/components/schemas/FundamentalDegradedReportV1",
                     "facts_only": "#/components/schemas/FundamentalFactsOnlyReportV1",
                     "preparation_outcome": "#/components/schemas/FundamentalPreparationOutcomeV1",
@@ -3292,6 +3293,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/FundamentalDegradedReportV1"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FundamentalConditionalEnterpriseValueReportV1"
                   }
                 ]
               },
@@ -8007,6 +8011,134 @@
         "title": "FundamentalCompanyFactsRoleV1",
         "type": "object"
       },
+      "FundamentalConditionalEnterpriseValueReportV1": {
+        "additionalProperties": false,
+        "description": "A conditional EV research artifact with downstream equity withheld.",
+        "properties": {
+          "contract_version": {
+            "const": "fundamental.v1",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "data_release_manifest_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Release Manifest Digest"
+          },
+          "identity": {
+            "$ref": "#/components/schemas/FundamentalIdentityV1"
+          },
+          "issue_codes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Issue Codes",
+            "type": "array"
+          },
+          "mapping_version": {
+            "minLength": 1,
+            "title": "Mapping Version",
+            "type": "string"
+          },
+          "model_id": {
+            "enum": [
+              "fcff_dcf",
+              "transition_fcff_dcf"
+            ],
+            "title": "Model Id",
+            "type": "string"
+          },
+          "model_version": {
+            "minLength": 1,
+            "title": "Model Version",
+            "type": "string"
+          },
+          "output_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Output Digest",
+            "type": "string"
+          },
+          "policy_id": {
+            "minLength": 1,
+            "title": "Policy Id",
+            "type": "string"
+          },
+          "policy_version": {
+            "minLength": 1,
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "projection_type": {
+            "const": "conditional_enterprise_value",
+            "title": "Projection Type",
+            "type": "string"
+          },
+          "quality_status": {
+            "enum": [
+              "provisional",
+              "abstain"
+            ],
+            "title": "Quality Status",
+            "type": "string"
+          },
+          "service_result": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Service Result",
+            "type": "object"
+          },
+          "snapshot_id": {
+            "minLength": 1,
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "snapshot_manifest_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Snapshot Manifest Digest",
+            "type": "string"
+          },
+          "source_facts": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FundamentalCanonicalFactV1"
+            },
+            "title": "Source Facts",
+            "type": "array"
+          },
+          "valuation_timestamp": {
+            "format": "date-time",
+            "title": "Valuation Timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projection_type",
+          "contract_version",
+          "service_result",
+          "output_digest",
+          "identity",
+          "valuation_timestamp",
+          "snapshot_id",
+          "snapshot_manifest_digest",
+          "model_id",
+          "model_version",
+          "policy_id",
+          "policy_version",
+          "mapping_version",
+          "quality_status"
+        ],
+        "title": "FundamentalConditionalEnterpriseValueReportV1",
+        "type": "object"
+      },
       "FundamentalConditionalQuantileBasisV1": {
         "additionalProperties": false,
         "properties": {
@@ -8172,6 +8304,113 @@
           "member"
         ],
         "title": "FundamentalDimensionV1",
+        "type": "object"
+      },
+      "FundamentalEnterpriseResearchIntentV1": {
+        "additionalProperties": false,
+        "description": "Explicit EV-only request bound to one retained Service snapshot.",
+        "properties": {
+          "contract_version": {
+            "const": "fundamental.v1",
+            "default": "fundamental.v1",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "data_release_manifest_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Release Manifest Digest"
+          },
+          "history_window_years": {
+            "anyOf": [
+              {
+                "enum": [
+                  3,
+                  4,
+                  5
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History Window Years"
+          },
+          "mapping_version": {
+            "minLength": 1,
+            "title": "Mapping Version",
+            "type": "string"
+          },
+          "model_id": {
+            "enum": [
+              "fcff_dcf",
+              "transition_fcff_dcf"
+            ],
+            "title": "Model Id",
+            "type": "string"
+          },
+          "model_version": {
+            "minLength": 1,
+            "title": "Model Version",
+            "type": "string"
+          },
+          "policy_id": {
+            "minLength": 1,
+            "title": "Policy Id",
+            "type": "string"
+          },
+          "policy_version": {
+            "minLength": 1,
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "scenarios": {
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Scenarios",
+            "type": "array"
+          },
+          "snapshot_id": {
+            "minLength": 1,
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "working_capital_inputs": {
+            "default": [],
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "title": "Working Capital Inputs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "snapshot_id",
+          "model_id",
+          "model_version",
+          "policy_id",
+          "policy_version",
+          "mapping_version",
+          "scenarios"
+        ],
+        "title": "FundamentalEnterpriseResearchIntentV1",
         "type": "object"
       },
       "FundamentalFactsOnlyReportV1": {
@@ -15981,6 +16220,16 @@
       "RunRequest": {
         "additionalProperties": false,
         "properties": {
+          "enterprise_research_request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundamentalEnterpriseResearchIntentV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "message": {
             "minLength": 1,
             "title": "Message",

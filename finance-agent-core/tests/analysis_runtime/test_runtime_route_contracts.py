@@ -57,6 +57,92 @@ def test_start_request_accepts_caller_owned_valuation_request() -> None:
     }
 
 
+def _enterprise_research_request() -> dict[str, object]:
+    return {
+        "contract_version": "fundamental.v1",
+        "snapshot_id": "snapshot-1",
+        "data_release_manifest_digest": "a" * 64,
+        "model_id": "fcff_dcf",
+        "model_version": "fcff_dcf-v2",
+        "policy_id": "fcff_dcf-us-gaap-public-v3",
+        "policy_version": "fcff_dcf-v2-quality-v2",
+        "mapping_version": "sec-canonical-mapping-v1",
+        "scenarios": [
+            {
+                "scenario_id": "baseline",
+                "rationale": "Use the retained, dated baseline policy inputs for this review.",
+                "evidence_digests": ["b" * 64],
+                "market_policy": {
+                    "policy_version": "market-v1",
+                    "capital_weight_basis": "approved_policy",
+                    "risk_free_rate": "0.04",
+                    "beta": "1.0",
+                    "equity_risk_premium": "0.05",
+                    "pre_tax_cost_of_debt": "0.03",
+                    "debt_weight": "0.2",
+                    "equity_weight": "0.8",
+                    "terminal_growth": "0.02",
+                    "evidence": {
+                        field: {
+                            "as_of": "2026-01-01T00:00:00Z",
+                            "available_at": "2026-01-01T00:00:00Z",
+                            "captured_at": "2026-01-01T00:00:00Z",
+                            "description": "Dated policy evidence retained for review.",
+                        }
+                        for field in (
+                            "risk_free_rate",
+                            "beta",
+                            "equity_risk_premium",
+                            "pre_tax_cost_of_debt",
+                            "debt_weight",
+                            "equity_weight",
+                            "terminal_growth",
+                        )
+                    },
+                    "evidence_methods": {},
+                },
+            }
+        ],
+    }
+
+
+def test_start_request_accepts_conditional_enterprise_research_request() -> None:
+    request = RunRequest.model_validate_json(
+        json.dumps(
+            {
+                "message": "Research conditional enterprise value for AAPL",
+                "enterprise_research_request": _enterprise_research_request(),
+            }
+        )
+    )
+
+    assert request.enterprise_research_request is not None
+    assert request.enterprise_research_request.snapshot_id == "snapshot-1"
+    assert request.valuation_request is None
+
+
+def test_start_request_rejects_valuation_and_enterprise_research_together() -> None:
+    with pytest.raises(ValidationError, match="cannot be used together"):
+        RunRequest.model_validate_json(
+            json.dumps(
+                {
+                    "message": "Research ACME",
+                    "valuation_request": {"contract_version": "fundamental.v1"},
+                    "enterprise_research_request": _enterprise_research_request(),
+                }
+            )
+        )
+
+
+def test_start_run_openapi_exposes_the_conditional_enterprise_request() -> None:
+    app = FastAPI()
+    app.include_router(router)
+
+    properties = app.openapi()["components"]["schemas"]["RunRequest"]["properties"]
+
+    assert "enterprise_research_request" in properties
+
+
 def test_resume_request_requires_full_interaction_identity() -> None:
     with pytest.raises(ValidationError):
         ResumeRequest.model_validate(
@@ -358,11 +444,48 @@ async def test_start_run_forwards_caller_valuation_request() -> None:
             "/api/v1/threads/thread-1/runs",
             json={"message": "Value ACME", "valuation_request": valuation_request},
         )
-        assert response.status_code == 202
+        assert response.status_code == 202, response.text
         await service._tasks["thread-1"]
 
     assert runner.input_data is not None
     assert runner.input_data["valuation_request"] == valuation_request
+
+
+@pytest.mark.asyncio
+async def test_start_run_forwards_conditional_enterprise_research_request() -> None:
+    app = FastAPI()
+    app.include_router(router)
+    principal = Principal(
+        user_id="user-1",
+        subject="user-1",
+        email="user@example.test",
+        organization_id="organization-1",
+        membership_id="membership-1",
+    )
+    app.dependency_overrides[require_current_user_mutation] = lambda: principal
+    runner = CapturingRunner()
+    service = AnalysisRuntimeService(
+        repository=InMemoryActivityRepository(), owner=Owner(), runner=runner
+    )
+    app.state.analysis_runtime = service
+    enterprise_request = _enterprise_research_request()
+
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
+        response = await client.post(
+            "/api/v1/threads/thread-1/runs",
+            json={
+                "message": "Research conditional enterprise value for AAPL",
+                "enterprise_research_request": enterprise_request,
+            },
+        )
+        assert response.status_code == 202, response.text
+        await service._tasks["thread-1"]
+
+    assert runner.input_data is not None
+    assert runner.input_data["enterprise_research_request"] == enterprise_request
+    assert runner.input_data["valuation_request"] is None
 
 
 @pytest.mark.asyncio

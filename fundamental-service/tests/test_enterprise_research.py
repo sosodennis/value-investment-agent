@@ -15,6 +15,7 @@ from fundamental_service.contracts import (
 from fundamental_service.enterprise_projection import project_enterprise_nodes
 from fundamental_service.enterprise_research import (
     EnterpriseDiscountScenarioV1,
+    EnterpriseResearchReportV1,
     EnterpriseResearchRequestV1,
     research_enterprise_value,
 )
@@ -75,6 +76,18 @@ def request(**changes):
             **changes,
         }
     )
+
+
+@pytest.mark.parametrize("claim_state", ("missing", "partial"))
+def test_report_requires_complete_unestablished_claims(claim_state):
+    payload = research_enterprise_value(request()).model_dump()
+    if claim_state == "missing":
+        payload.pop("unestablished_claims")
+    else:
+        payload["unestablished_claims"] = ("per_share_value",)
+
+    with pytest.raises(ValidationError):
+        EnterpriseResearchReportV1.model_validate(payload)
 
 
 @pytest.mark.parametrize("model", ("fcff_dcf", "transition_fcff_dcf"))

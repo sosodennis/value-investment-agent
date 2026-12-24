@@ -16,7 +16,12 @@ from pydantic import (
     model_validator,
 )
 
-from src.shared.artifacts.fundamental_contracts import FundamentalIdentityV1
+from src.shared.artifacts.fundamental_contracts import (
+    CONDITIONAL_ENTERPRISE_REQUIRED_UNESTABLISHED_CLAIMS,
+    FundamentalIdentityV1,
+    fundamental_json_digest,
+    is_conditional_enterprise_node_id,
+)
 
 
 class FundamentalIdentityResolutionRequestV1(BaseModel):
@@ -166,6 +171,100 @@ class FundamentalServiceResponseV1(BaseModel):
     contract_version: Literal["internal.v1"]
     schema_version: Literal["fundamental.v1"]
     result: dict[str, object]
+
+
+class FundamentalEnterpriseResearchResultV1(BaseModel):
+    """Typed boundary for the Service's conditional EV report."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    contract_version: Literal["fundamental.v1"]
+    report: dict[str, object]
+    output_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+    @model_validator(mode="after")
+    def report_is_conditional_ev_only(
+        self,
+    ) -> FundamentalEnterpriseResearchResultV1:
+        if self.report.get("scope") != "conditional_enterprise_value_only":
+            raise ValueError("enterprise research must retain conditional EV scope")
+        if self.report.get("protocol") != "conditional-enterprise-research-report-v1":
+            raise ValueError("enterprise research report protocol is invalid")
+        if fundamental_json_digest(self.report) != self.output_digest:
+            raise ValueError("enterprise research output digest does not bind report")
+        unestablished_claims = self.report.get("unestablished_claims")
+        if (
+            not isinstance(unestablished_claims, list | tuple)
+            or not all(isinstance(claim, str) for claim in unestablished_claims)
+            or len(unestablished_claims) != len(set(unestablished_claims))
+            or not set(CONDITIONAL_ENTERPRISE_REQUIRED_UNESTABLISHED_CLAIMS).issubset(
+                unestablished_claims
+            )
+        ):
+            raise ValueError(
+                "enterprise research must preserve all unestablished claims"
+            )
+        results = self.report.get("results", ())
+        if not isinstance(results, list | tuple) or not results:
+            raise ValueError("enterprise research results must be a non-empty sequence")
+        scenario_ids: set[str] = set()
+        for result in results:
+            if not isinstance(result, dict):
+                raise ValueError(
+                    "enterprise research scenario result must be an object"
+                )
+            scenario = result.get("scenario")
+            if not isinstance(scenario, dict) or not isinstance(
+                scenario.get("scenario_id"), str
+            ):
+                raise ValueError("enterprise research scenario identity is required")
+            scenario_id = scenario["scenario_id"]
+            if scenario_id in scenario_ids:
+                raise ValueError(
+                    "enterprise research scenario identities must be unique"
+                )
+            scenario_ids.add(scenario_id)
+            nodes = result.get("nodes", ())
+            if not isinstance(nodes, list | tuple):
+                raise ValueError("enterprise research nodes must be a sequence")
+            node_ids: set[str] = set()
+            for node in nodes:
+                if not isinstance(node, dict) or not isinstance(
+                    node.get("node_id"), str
+                ):
+                    raise ValueError(
+                        "enterprise research nodes must identify each node"
+                    )
+                node_id = node["node_id"]
+                if node_id in node_ids or not is_conditional_enterprise_node_id(
+                    node_id
+                ):
+                    raise ValueError(
+                        "conditional EV report contains an unsupported node"
+                    )
+                node_ids.add(node_id)
+            status = result.get("status")
+            enterprise_value = result.get("enterprise_value")
+            enterprise_nodes = [
+                node for node in nodes if node.get("node_id") == "enterprise_value"
+            ]
+            if status == "provisional_conditional_enterprise_value":
+                if (
+                    not isinstance(enterprise_value, str)
+                    or len(enterprise_nodes) != 1
+                    or enterprise_nodes[0].get("value") != enterprise_value
+                ):
+                    raise ValueError(
+                        "conditional EV value must match its calculation node"
+                    )
+            elif status == "abstained":
+                if enterprise_value is not None or nodes:
+                    raise ValueError(
+                        "abstained enterprise scenarios cannot carry values"
+                    )
+            else:
+                raise ValueError("enterprise scenario status is unsupported")
+        return self
 
 
 class FundamentalServiceErrorV1(BaseModel):

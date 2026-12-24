@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseFundamentalServiceArtifact } from '@/types/agents/fundamental-service-facts';
 import { buildFundamentalEvidenceInventory, fundamentalReportSourceKey, projectFundamentalReport } from './fundamental-report-model';
-import { baseDigest, baseHash, calculation, canonicalFact, capitalBridge, conditionalQuantileBasis, factsOnlyReport, preparation, preparationOutcome, reference, rootDigest, rootHash, snapshotDigest, sourceHash, timestamp, uncertaintyReport, valuationReport } from './fundamental-report.test-fixtures';
+import { baseDigest, baseHash, calculation, canonicalFact, capitalBridge, conditionalQuantileBasis, factsOnlyReport, identity, preparation, preparationOutcome, reference, rootDigest, rootHash, snapshotDigest, sourceHash, timestamp, uncertaintyReport, valuationReport } from './fundamental-report.test-fixtures';
 import type { components } from '@/types/generated/api-contract';
 
 function project(artifact: unknown) {
@@ -9,6 +9,46 @@ function project(artifact: unknown) {
 }
 
 describe('Fundamental report projection', () => {
+    it('projects conditional EV and withholds equity and per-share output', () => {
+        const evidence = {
+            source_refs: ['market-source'], source_ids: ['market-source'], source_uris: ['https://market.example/rate'],
+            source_versions: ['market-v1'], terms_references: ['terms-v1'], as_of: timestamp,
+            available_at: timestamp, captured_at: timestamp, expression: null, inputs: [], description: 'Dated approved policy input',
+        };
+        const fields = ['risk_free_rate', 'beta', 'equity_risk_premium', 'pre_tax_cost_of_debt', 'debt_weight', 'equity_weight', 'terminal_growth'];
+        const marketPolicy = Object.fromEntries([
+            ['policy_version', 'policy-v1'], ['capital_weight_basis', 'approved_policy'],
+            ...fields.map((field) => [field, '0.04']), ['evidence', Object.fromEntries(fields.map((field) => [field, evidence]))],
+            ['evidence_methods', Object.fromEntries(fields.map((field) => [field, 'approved_policy']))],
+        ]);
+        const report = project({
+            projection_type: 'conditional_enterprise_value', contract_version: 'fundamental.v1',
+            output_digest: sourceHash, snapshot_id: 'snapshot-1', snapshot_manifest_digest: snapshotDigest,
+            data_release_manifest_digest: null, model_id: 'fcff_dcf', model_version: 'fcff_dcf-v2',
+            policy_id: 'policy-1', policy_version: 'policy-v1', mapping_version: 'mapping-v1',
+            identity, valuation_timestamp: timestamp, source_facts: [canonicalFact()],
+            quality_status: 'provisional', issue_codes: [],
+            service_result: { output_digest: sourceHash, report: {
+                protocol: 'conditional-enterprise-research-report-v1', scope: 'conditional_enterprise_value_only',
+                snapshot_manifest_digest: snapshotDigest, input_digest: rootDigest, model_spec_digest: sourceHash,
+                identity, valuation_timestamp: timestamp, source_facts: [canonicalFact()],
+                supported_history_threshold: null, unestablished_claims: [
+                    'market_policy_authority', 'mapping_or_release_authentication', 'model_suitability',
+                    'capital_claim_completeness', 'complete_award_inventory', 'quote_entitlement',
+                    'common_equity_value', 'per_share_value', 'validated_history_threshold',
+                ],
+                operating_forecast: { snapshot_id: 'snapshot-1', data_release_manifest_digest: null, model_id: 'fcff_dcf', model_version: 'fcff_dcf-v2', policy_id: 'policy-1', policy_version: 'policy-v1', mapping_version: 'mapping-v1', selected_fact_ids: ['revenue-1'] },
+                results: [{ scenario: { scenario_id: 'baseline', market_policy: marketPolicy, rationale: 'Dated scenario assumptions retained for review.', evidence_digests: [sourceHash] }, status: 'provisional_conditional_enterprise_value', enterprise_value: '123.45', nodes: [{ node_id: 'enterprise_value', value: '123.45', formula: 'sum discounted cash flows', inputs: ['discounted_fcff_1'], unit: 'currency', trace: evidence }], issue_codes: [] }],
+            } },
+        });
+        if (report.kind !== 'conditional-enterprise-value') throw new Error('Expected conditional EV.');
+        expect(report.currency).toBe('USD');
+        expect(report.valuationTimestamp).toBe(timestamp);
+        expect(report.scenarioValues[0]).toMatchObject({ scenarioId: 'baseline', enterpriseValue: { raw: '123.45' } });
+        expect(report.scenarioValues[0]?.nodes[0]?.sourceRefs).toContain('market-source');
+        expect(report.facts[0]?.id).toBe('revenue-1');
+        expect(report.limitations).toContain('per_share_value');
+    });
     it('projects each capital role to its retained source and shows complete totals only for an eligible bound result', () => {
         const report = project(valuationReport());
         if (report.kind !== 'valuation') throw new Error('Expected valuation.');

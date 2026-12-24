@@ -1,5 +1,6 @@
 """Conditional enterprise research using the formal composer and DCF subgraph."""
 
+from datetime import datetime
 from decimal import Decimal, DecimalException
 from typing import Literal
 
@@ -8,6 +9,7 @@ from pydantic import Field, field_validator
 from .contracts import (
     CalculationNodeV1,
     CanonicalFactV1,
+    IdentityV1,
     QualityStatus,
     SourceSnapshotV1,
     StrictModel,
@@ -17,12 +19,24 @@ from .enterprise_projection import project_enterprise_nodes
 from .numerical_policy import VALUATION_NUMERICAL_POLICY, using_valuation_context
 from .operating_forecast import OperatingForecastV2, prepare_operating_forecast
 from .operating_projection import OperatingProjectionError, resolve_operating_model
-from .original_issuer import IssuerOperatingSourceV1
+from .original_issuer import IssuerOperatingSourceV1, OriginalIssuerIdentityV1
 from .serialization import canonical_bytes, sha256_digest
 from .valuation_preparation import ApprovedMarketPolicyInputsV1
 from .working_capital import (
     CompositeWorkingCapitalInputV1,
     canonical_working_capital_inputs,
+)
+
+CONDITIONAL_ENTERPRISE_UNESTABLISHED_CLAIMS = (
+    "market_policy_authority",
+    "mapping_or_release_authentication",
+    "model_suitability",
+    "capital_claim_completeness",
+    "complete_award_inventory",
+    "quote_entitlement",
+    "common_equity_value",
+    "per_share_value",
+    "validated_history_threshold",
 )
 
 
@@ -105,20 +119,27 @@ class EnterpriseResearchReportV1(StrictModel):
     numerical_policy: str = VALUATION_NUMERICAL_POLICY
     input_digest: str
     model_spec_digest: str
+    identity: IdentityV1 | OriginalIssuerIdentityV1
+    valuation_timestamp: datetime
+    snapshot_manifest_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     operating_forecast: OperatingForecastV2
+    source_facts: tuple[CanonicalFactV1, ...]
     results: tuple[EnterpriseScenarioResultV1, ...]
     supported_history_threshold: None = None
-    unestablished_claims: tuple[str, ...] = (
-        "market_policy_authority",
-        "mapping_or_release_authentication",
-        "model_suitability",
-        "capital_claim_completeness",
-        "complete_award_inventory",
-        "quote_entitlement",
-        "common_equity_value",
-        "per_share_value",
-        "validated_history_threshold",
-    )
+    unestablished_claims: tuple[str, ...]
+
+    @field_validator("unestablished_claims")
+    @classmethod
+    def all_conditional_ev_claims_are_retained(
+        cls, value: tuple[str, ...]
+    ) -> tuple[str, ...]:
+        if len(value) != len(set(value)) or not set(
+            CONDITIONAL_ENTERPRISE_UNESTABLISHED_CLAIMS
+        ).issubset(value):
+            raise ValueError(
+                "unestablished claims must include every conditional EV limitation"
+            )
+        return value
 
     @property
     def output_digest(self) -> str:
@@ -210,6 +231,11 @@ def research_enterprise_value(
     return EnterpriseResearchReportV1(
         input_digest=sha256_digest(request),
         model_spec_digest=sha256_digest(model),
+        identity=request.snapshot.identity,
+        valuation_timestamp=request.snapshot.valuation_timestamp,
+        snapshot_manifest_digest=request.snapshot.manifest_digest,
         operating_forecast=operating,
+        source_facts=request.facts,
         results=tuple(results),
+        unestablished_claims=CONDITIONAL_ENTERPRISE_UNESTABLISHED_CLAIMS,
     )

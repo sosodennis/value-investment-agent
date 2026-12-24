@@ -2030,6 +2030,14 @@ class FundamentalApplication:
     ) -> EnterpriseResearchServiceResultV1:
         """Run conditional EV research from Service-owned canonical evidence."""
         guard_execution_deadline(deadline_at)
+        snapshot = self.snapshot(request.snapshot_id)
+        if snapshot.identity.security_id != request.ticker:
+            raise ServiceError(
+                "IDENTITY_MISMATCH",
+                "enterprise research snapshot does not match the selected ticker",
+                status_code=422,
+                retryable=False,
+            )
         if self.fact_repository is None:
             raise ServiceError(
                 "source_unavailable",
@@ -2038,7 +2046,6 @@ class FundamentalApplication:
                 retryable=True,
             )
 
-        snapshot = self.snapshot(request.snapshot_id)
         manifest = self._data_release_manifest(request.data_release_manifest_digest)
         if manifest is None:
             facts = self.fact_repository.list()

@@ -215,6 +215,7 @@ export function FundamentalReport({
                     <h2 className="mt-1 break-words text-lg font-semibold">{report.company}</h2>
                     <p className="mt-1 text-sm text-muted-foreground">{report.ticker} · {report.shareClass ?? 'Share class unavailable'} · {report.currency ?? 'Currency unavailable'}</p>
                     {report.kind === 'valuation' && <p className="mt-1 text-xs text-muted-foreground">Valuation date · {report.base.valuationDate}</p>}
+                    {report.kind === 'conditional-enterprise-value' && <p className="mt-1 text-xs text-muted-foreground">Snapshot · {report.snapshotId} · cutoff {report.valuationTimestamp}</p>}
                 </div>
                 <div className="space-y-1 text-right">
                     <p className="text-xs text-muted-foreground">Report quality</p>
@@ -226,7 +227,7 @@ export function FundamentalReport({
             <nav aria-label="Report sections" className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
                 {report.kind === 'valuation' && <a className="text-primary underline-offset-4 hover:underline" href={`#${sectionId}-valuation`}>Valuation</a>}
                 {report.kind === 'valuation' && <a className="text-primary underline-offset-4 hover:underline" href={`#${sectionId}-forecast`}>Forecast</a>}
-                {report.kind !== 'service-error' && <a className="text-primary underline-offset-4 hover:underline" href={`#${sectionId}-history`}>History</a>}
+                {report.kind !== 'service-error' && report.kind !== 'conditional-enterprise-value' && <a className="text-primary underline-offset-4 hover:underline" href={`#${sectionId}-history`}>History</a>}
                 {preparation && <a className="text-primary underline-offset-4 hover:underline" href={`#${sectionId}-assumptions`}>Assumptions</a>}
                 {report.kind !== 'service-error' && <a className="text-primary underline-offset-4 hover:underline" href={`#${sectionId}-facts`}>Financial data</a>}
                 <a className="text-primary underline-offset-4 hover:underline" href={`#${sectionId}-sources`}>Sources &amp; method</a>
@@ -281,6 +282,22 @@ export function FundamentalReport({
                     </AlertDescription>
                 </Alert>
             )}
+            {report.kind === 'conditional-enterprise-value' && (
+                <section aria-label="Conditional enterprise value" className="space-y-4 border-b pb-5">
+                    <p className="text-xs text-muted-foreground">Scenario values use {report.currency ?? 'unavailable currency'}. Equity value and per-share value require a complete capital bridge and point-in-time dilution evidence.</p>
+                    <dl className="divide-y rounded-md border text-sm">
+                        {report.scenarioValues.map((scenario) => <div key={scenario.scenarioId} className="grid gap-2 p-3 @min-[36rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)]">
+                            <dt className="font-medium">{scenario.scenarioId}</dt>
+                            <dd>{scenario.enterpriseValue ? `${report.currency ?? ''} ${scenario.enterpriseValue.raw}`.trim() : 'Withheld'}</dd>
+                            <dd className="text-xs text-muted-foreground">{scenario.status}{scenario.issueCodes.length > 0 ? ` · ${scenario.issueCodes.join(', ')}` : ''}</dd>
+                        </div>)}
+                    </dl>
+                    <Alert variant="warning">
+                        <AlertTitle>Conditional research result</AlertTitle>
+                        <AlertDescription>Unestablished claims · {report.limitations.join(', ') || 'capital claims and share scope'}</AlertDescription>
+                    </Alert>
+                </section>
+            )}
             {report.kind === 'valuation' && (
                 <div id={`${sectionId}-valuation`} tabIndex={-1} className="scroll-mt-4 space-y-5">
                     <ValuationSummary report={report} onSelectEvidence={onSelectEvidence} />
@@ -290,7 +307,7 @@ export function FundamentalReport({
                 </div>
             )}
             {report.kind === 'valuation' && <div id={`${sectionId}-forecast`} tabIndex={-1} className="scroll-mt-4"><ValuationForecast report={report} onSelectEvidence={onSelectEvidence} /></div>}
-            {report.kind !== 'service-error' && <div id={`${sectionId}-history`} tabIndex={-1} className="scroll-mt-4"><ValuationHistory report={report} onSelectEvidence={onSelectEvidence} /></div>}
+            {report.kind !== 'service-error' && report.kind !== 'conditional-enterprise-value' && <div id={`${sectionId}-history`} tabIndex={-1} className="scroll-mt-4"><ValuationHistory report={report} onSelectEvidence={onSelectEvidence} /></div>}
             {report.kind !== 'valuation' && <ReportLimitations report={report} />}
             {preparation && (
                 <div id={`${sectionId}-assumptions`} tabIndex={-1} className="scroll-mt-4">

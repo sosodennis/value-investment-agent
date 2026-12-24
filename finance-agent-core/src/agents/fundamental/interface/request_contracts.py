@@ -6,7 +6,14 @@ from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    JsonValue,
+    field_validator,
+    model_validator,
+)
 
 from src.agents.fundamental.interface.fundamental_service_contracts import (
     FundamentalForwardEvidenceReviewRefV1,
@@ -84,6 +91,38 @@ class FundamentalValuationIntentV1(_StrictRequestModel):
             raise ValueError("revision controls come from the retained source report")
         if self.revision is not None and self.include_companyfacts_candidates:
             raise ValueError("candidate diagnostics are unavailable for revisions")
+        return self
+
+
+class FundamentalEnterpriseResearchIntentV1(_StrictRequestModel):
+    """Explicit EV-only request bound to one retained Service snapshot."""
+
+    contract_version: Literal["fundamental.v1"] = "fundamental.v1"
+    snapshot_id: str = Field(min_length=1)
+    data_release_manifest_digest: str | None = Field(
+        default=None, pattern=r"^[0-9a-f]{64}$"
+    )
+    model_id: Literal["fcff_dcf", "transition_fcff_dcf"]
+    model_version: str = Field(min_length=1)
+    policy_id: str = Field(min_length=1)
+    policy_version: str = Field(min_length=1)
+    mapping_version: str = Field(min_length=1)
+    history_window_years: Literal[3, 4, 5] | None = None
+    working_capital_inputs: tuple[dict[str, JsonValue], ...] = ()
+    scenarios: tuple[dict[str, JsonValue], ...] = Field(min_length=1, max_length=100)
+
+    @field_validator("working_capital_inputs", "scenarios", mode="before")
+    @classmethod
+    def json_arrays_become_tuples(cls, value: object) -> object:
+        return tuple(value) if isinstance(value, list) else value
+
+    @model_validator(mode="after")
+    def scenario_ids_are_unique(self) -> FundamentalEnterpriseResearchIntentV1:
+        scenario_ids = tuple(scenario.get("scenario_id") for scenario in self.scenarios)
+        if any(not isinstance(value, str) or not value for value in scenario_ids):
+            raise ValueError("enterprise research scenarios require scenario_id")
+        if len(scenario_ids) != len(set(scenario_ids)):
+            raise ValueError("enterprise research scenario identities must be unique")
         return self
 
 
@@ -281,6 +320,7 @@ def apply_request_timing(
 
 
 __all__ = [
+    "FundamentalEnterpriseResearchIntentV1",
     "FundamentalValuationIntentV1",
     "FundamentalValuationRevisionV1",
     "FundamentalValuationRevisionSourceV1",

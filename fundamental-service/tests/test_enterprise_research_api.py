@@ -38,9 +38,10 @@ class CanonicalFacts:
         )
 
 
-def research_input(snapshot_id):
+def research_input(snapshot_id, ticker="COMMON"):
     return {
         "contract_version": "fundamental.v1",
+        "ticker": ticker,
         "snapshot_id": snapshot_id,
         "data_release_manifest_digest": None,
         "model_id": "fcff_dcf",
@@ -81,6 +82,13 @@ def test_authenticated_enterprise_research_returns_ev_without_equity_or_per_shar
     report = EnterpriseResearchReportV1.model_validate_json(json.dumps(result))
     assert service_result["output_digest"] == sha256_digest(report)
     assert result["scope"] == "conditional_enterprise_value_only"
+    assert result["identity"] == selected_snapshot.identity.model_dump(mode="json")
+    assert result[
+        "valuation_timestamp"
+    ] == selected_snapshot.valuation_timestamp.isoformat().replace("+00:00", "Z")
+    assert {fact["fact_id"] for fact in result["source_facts"]} == {
+        fact.fact_id for fact in facts
+    }
     assert result["results"][0]["status"] == "provisional_conditional_enterprise_value"
     assert result["results"][0]["enterprise_value"] is not None
     assert not {"equity_value", "per_share_value"} & {
@@ -136,6 +144,27 @@ def test_enterprise_research_contract_rejects_caller_supplied_facts():
 
     assert response.status_code == 400
     assert response.json()["error"]["code"] == "invalid_request"
+
+
+def test_enterprise_research_rejects_snapshot_for_another_ticker():
+    selected_snapshot = snapshot()
+    client = TestClient(
+        create_app(
+            snapshot_repository=SnapshotRepository(selected_snapshot),
+            fact_repository=CanonicalFacts(()),
+        )
+    )
+
+    response = client.post(
+        "/v1/valuation/enterprise-research",
+        headers=auth_headers(),
+        json=make_internal_envelope(
+            research_input(selected_snapshot.snapshot_id, ticker="OTHER")
+        ),
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "IDENTITY_MISMATCH"
 
 
 def test_enterprise_research_openapi_uses_typed_request_envelope():

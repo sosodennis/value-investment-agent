@@ -1,5 +1,6 @@
 import type { components } from '@/types/generated/api-contract';
 import type { ArtifactReference } from '@/types/agents';
+import { isRecord } from '@/types/preview';
 import { isFundamentalDecimalText, isRevisedFundamentalPreparation, type FundamentalServiceArtifact } from '@/types/agents/fundamental-service-facts';
 import { getArtifactRunId } from '@/features/artifacts/api';
 import type { EvidenceSelection } from '../../workspace-evidence-inspector';
@@ -191,6 +192,52 @@ export type FundamentalReportModel =
         reason: string | null;
         missingEvidence: string[];
         preparationSummary: PreparationSummary;
+    })
+    | (ReportBase & {
+        kind: 'conditional-enterprise-value';
+        modelId: string;
+        modelVersion: string;
+        snapshotId: string;
+        snapshotDigest: string;
+        releaseDigest: string | null;
+        valuationTimestamp: string;
+        outputDigest: string;
+        scenarioValues: {
+            scenarioId: string;
+            status: string;
+            enterpriseValue: ExactNumber | null;
+            issueCodes: string[];
+            rationale: string;
+            evidenceDigests: string[];
+            marketPolicy: {
+                version: string;
+                capitalWeightBasis: string;
+                inputs: { field: string; value: string }[];
+                evidence: {
+                    field: string;
+                    method: string;
+                    sourceRefs: string[];
+                    sourceIds: string[];
+                    sourceUris: string[];
+                    sourceVersions: string[];
+                    termsReferences: string[];
+                    asOf: string | null;
+                    availableAt: string | null;
+                    capturedAt: string | null;
+                    expression: string | null;
+                    description: string | null;
+                }[];
+            };
+            nodes: {
+                id: string;
+                value: ExactNumber | null;
+                unit: string;
+                formula: string;
+                inputs: string[];
+                sourceRefs: string[];
+            }[];
+        }[];
+        limitations: string[];
     })
     | (ReportBase & { kind: 'service-error'; code: string; message: string; retryable: boolean });
 
@@ -796,9 +843,13 @@ export function projectFundamentalReport({ artifact, reference, threadId = null,
         artifactUrl: reference?.download_url ?? null, preparationDigest: preparation?.preparation_digest ?? null,
     };
     const companyIdentity = 'facts' in artifact ? artifact.facts.identity : 'identity' in artifact ? artifact.identity : null;
-    const facts = 'facts' in artifact ? [...artifact.facts.facts].sort((a, b) => b.period_end.localeCompare(a.period_end) || a.fact_id.localeCompare(b.fact_id)).map(
-        (fact) => factModel(fact, artifact.snapshot_id, artifact.snapshot_manifest_digest, identity),
-    ) : [];
+    const artifactFacts = 'facts' in artifact ? artifact.facts.facts
+        : artifact.projection_type === 'conditional_enterprise_value' ? artifact.source_facts : [];
+    const snapshotId = 'snapshot_id' in artifact ? artifact.snapshot_id : '';
+    const snapshotDigest = 'snapshot_manifest_digest' in artifact ? artifact.snapshot_manifest_digest : '';
+    const facts = [...artifactFacts].sort((a, b) => b.period_end.localeCompare(a.period_end) || a.fact_id.localeCompare(b.fact_id)).map(
+        (fact) => factModel(fact, snapshotId, snapshotDigest, identity),
+    );
     const common = {
         identity, ticker: companyIdentity?.security_id ?? ticker, issuerId: companyIdentity?.issuer_id ?? null, company: companyIdentity?.issuer_name ?? ticker, shareClass: companyIdentity?.share_class ?? null,
         currency: companyIdentity?.currency ?? null, quality: artifact.projection_type === 'facts_only' ? artifact.quality.facts_status : artifact.quality_status,
@@ -806,6 +857,80 @@ export function projectFundamentalReport({ artifact, reference, threadId = null,
     };
     switch (artifact.projection_type) {
         case 'degraded': return { ...common, kind: 'service-error', ...artifact.service_failure };
+        case 'conditional_enterprise_value': {
+            const serviceResult = artifact.service_result;
+            const report = serviceResult.report;
+            if (!isRecord(report)) throw new TypeError('conditional EV report is not an object.');
+            const rows = report.results;
+            if (!Array.isArray(rows) || rows.length === 0) throw new TypeError('conditional EV results are empty or invalid.');
+            const scenarioValues = rows.map((value) => {
+                if (!isRecord(value)) throw new TypeError('conditional EV scenario is not an object.');
+                const scenario = value.scenario;
+                if (!isRecord(scenario) || typeof scenario.scenario_id !== 'string') throw new TypeError('conditional EV scenario identity is invalid.');
+                const marketPolicy = scenario.market_policy;
+                if (!isRecord(marketPolicy)) throw new TypeError('conditional EV market policy is invalid.');
+                const raw = typeof value.enterprise_value === 'string' ? value.enterprise_value : null;
+                const nodes = value.nodes;
+                if (!Array.isArray(nodes)) throw new TypeError('conditional EV nodes are invalid.');
+                const evidenceMap = isRecord(marketPolicy.evidence) ? marketPolicy.evidence : {};
+                const methods = isRecord(marketPolicy.evidence_methods) ? marketPolicy.evidence_methods : {};
+                const policyFields = ['risk_free_rate', 'beta', 'equity_risk_premium', 'pre_tax_cost_of_debt', 'debt_weight', 'equity_weight', 'terminal_growth'];
+                return {
+                    scenarioId: scenario.scenario_id,
+                    status: typeof value.status === 'string' ? value.status : 'abstained',
+                    enterpriseValue: raw == null ? null : exactNumber(raw),
+                    issueCodes: Array.isArray(value.issue_codes) ? value.issue_codes.filter((code): code is string => typeof code === 'string') : [],
+                    rationale: typeof scenario.rationale === 'string' ? scenario.rationale : '',
+                    evidenceDigests: Array.isArray(scenario.evidence_digests) ? scenario.evidence_digests.filter((digest): digest is string => typeof digest === 'string') : [],
+                    marketPolicy: {
+                        version: typeof marketPolicy.policy_version === 'string' ? marketPolicy.policy_version : 'Unavailable',
+                        capitalWeightBasis: typeof marketPolicy.capital_weight_basis === 'string' ? marketPolicy.capital_weight_basis : 'Unavailable',
+                        inputs: policyFields.flatMap((field) => typeof marketPolicy[field] === 'string' ? [{ field, value: marketPolicy[field] as string }] : []),
+                        evidence: Object.entries(evidenceMap).map(([field, rawEvidence]) => {
+                            if (!isRecord(rawEvidence)) throw new TypeError(`conditional EV evidence for ${field} is invalid.`);
+                            return {
+                                field,
+                                method: typeof methods[field] === 'string' ? methods[field] as string : 'approved_policy',
+                                sourceRefs: Array.isArray(rawEvidence.source_refs) ? rawEvidence.source_refs.filter((item): item is string => typeof item === 'string') : [],
+                                sourceIds: Array.isArray(rawEvidence.source_ids) ? rawEvidence.source_ids.filter((item): item is string => typeof item === 'string') : [],
+                                sourceUris: Array.isArray(rawEvidence.source_uris) ? rawEvidence.source_uris.filter((item): item is string => typeof item === 'string') : [],
+                                sourceVersions: Array.isArray(rawEvidence.source_versions) ? rawEvidence.source_versions.filter((item): item is string => typeof item === 'string') : [],
+                                termsReferences: Array.isArray(rawEvidence.terms_references) ? rawEvidence.terms_references.filter((item): item is string => typeof item === 'string') : [],
+                                asOf: typeof rawEvidence.as_of === 'string' ? rawEvidence.as_of : null,
+                                availableAt: typeof rawEvidence.available_at === 'string' ? rawEvidence.available_at : null,
+                                capturedAt: typeof rawEvidence.captured_at === 'string' ? rawEvidence.captured_at : null,
+                                expression: typeof rawEvidence.expression === 'string' ? rawEvidence.expression : null,
+                                description: typeof rawEvidence.description === 'string' ? rawEvidence.description : null,
+                            };
+                        }),
+                    },
+                    nodes: nodes.map((node) => {
+                        if (!isRecord(node) || !isRecord(node.trace)) throw new TypeError('conditional EV calculation node is invalid.');
+                        return {
+                            id: typeof node.node_id === 'string' ? node.node_id : 'unknown',
+                            value: typeof node.value === 'string' ? exactNumber(node.value) : null,
+                            unit: typeof node.unit === 'string' ? node.unit : 'unknown',
+                            formula: typeof node.formula === 'string' ? node.formula : 'Unavailable',
+                            inputs: Array.isArray(node.inputs) ? node.inputs.filter((item): item is string => typeof item === 'string') : [],
+                            sourceRefs: Array.isArray(node.trace.source_refs) ? node.trace.source_refs.filter((item): item is string => typeof item === 'string') : [],
+                        };
+                    }),
+                };
+            });
+            return {
+                ...common,
+                kind: 'conditional-enterprise-value',
+                modelId: artifact.model_id,
+                modelVersion: artifact.model_version,
+                snapshotId: artifact.snapshot_id,
+                snapshotDigest: artifact.snapshot_manifest_digest,
+                releaseDigest: artifact.data_release_manifest_digest ?? null,
+                valuationTimestamp: artifact.valuation_timestamp,
+                outputDigest: artifact.output_digest,
+                scenarioValues,
+                limitations: Array.isArray(report.unestablished_claims) ? report.unestablished_claims.filter((claim): claim is string => typeof claim === 'string') : [],
+            };
+        }
         case 'facts_only': return { ...common, kind: 'facts-only', snapshotId: artifact.snapshot_id, valuationDate: artifact.facts.valuation_timestamp };
         case 'preparation_outcome': return {
             ...common, kind: 'preparation-outcome', outcome: artifact.valuation_status,

@@ -2114,7 +2114,7 @@ export interface components {
                 [key: string]: unknown;
             }[] | null;
             /** Fundamental Service */
-            fundamental_service?: (components["schemas"]["FundamentalValuationReportV1"] | components["schemas"]["FundamentalFactsOnlyReportV1"] | components["schemas"]["FundamentalPreparationOutcomeV1"] | components["schemas"]["FundamentalDegradedReportV1"]) | null;
+            fundamental_service?: (components["schemas"]["FundamentalValuationReportV1"] | components["schemas"]["FundamentalFactsOnlyReportV1"] | components["schemas"]["FundamentalPreparationOutcomeV1"] | components["schemas"]["FundamentalDegradedReportV1"] | components["schemas"]["FundamentalConditionalEnterpriseValueReportV1"]) | null;
             /** Industry */
             industry?: string | null;
             /** Model Type */
@@ -3743,6 +3743,68 @@ export interface components {
              */
             status: "candidate" | "partial" | "missing" | "conflict" | "unsupported";
         };
+        /**
+         * FundamentalConditionalEnterpriseValueReportV1
+         * @description A conditional EV research artifact with downstream equity withheld.
+         */
+        FundamentalConditionalEnterpriseValueReportV1: {
+            /**
+             * Contract Version
+             * @constant
+             */
+            contract_version: "fundamental.v1";
+            /** Data Release Manifest Digest */
+            data_release_manifest_digest?: string | null;
+            identity: components["schemas"]["FundamentalIdentityV1"];
+            /**
+             * Issue Codes
+             * @default []
+             */
+            issue_codes: string[];
+            /** Mapping Version */
+            mapping_version: string;
+            /**
+             * Model Id
+             * @enum {string}
+             */
+            model_id: "fcff_dcf" | "transition_fcff_dcf";
+            /** Model Version */
+            model_version: string;
+            /** Output Digest */
+            output_digest: string;
+            /** Policy Id */
+            policy_id: string;
+            /** Policy Version */
+            policy_version: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            projection_type: "conditional_enterprise_value";
+            /**
+             * Quality Status
+             * @enum {string}
+             */
+            quality_status: "provisional" | "abstain";
+            /** Service Result */
+            service_result: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Snapshot Manifest Digest */
+            snapshot_manifest_digest: string;
+            /**
+             * Source Facts
+             * @default []
+             */
+            source_facts: components["schemas"]["FundamentalCanonicalFactV1"][];
+            /**
+             * Valuation Timestamp
+             * Format: date-time
+             */
+            valuation_timestamp: string;
+        };
         /** FundamentalConditionalQuantileBasisV1 */
         FundamentalConditionalQuantileBasisV1: {
             /**
@@ -3812,6 +3874,48 @@ export interface components {
             member: string;
             /** Name */
             name: string;
+        };
+        /**
+         * FundamentalEnterpriseResearchIntentV1
+         * @description Explicit EV-only request bound to one retained Service snapshot.
+         */
+        FundamentalEnterpriseResearchIntentV1: {
+            /**
+             * Contract Version
+             * @default fundamental.v1
+             * @constant
+             */
+            contract_version: "fundamental.v1";
+            /** Data Release Manifest Digest */
+            data_release_manifest_digest?: string | null;
+            /** History Window Years */
+            history_window_years?: (3 | 4 | 5) | null;
+            /** Mapping Version */
+            mapping_version: string;
+            /**
+             * Model Id
+             * @enum {string}
+             */
+            model_id: "fcff_dcf" | "transition_fcff_dcf";
+            /** Model Version */
+            model_version: string;
+            /** Policy Id */
+            policy_id: string;
+            /** Policy Version */
+            policy_version: string;
+            /** Scenarios */
+            scenarios: {
+                [key: string]: components["schemas"]["JsonValue"];
+            }[];
+            /** Snapshot Id */
+            snapshot_id: string;
+            /**
+             * Working Capital Inputs
+             * @default []
+             */
+            working_capital_inputs: {
+                [key: string]: components["schemas"]["JsonValue"];
+            }[];
         };
         /** FundamentalFactsOnlyReportV1 */
         FundamentalFactsOnlyReportV1: {
@@ -6846,6 +6950,7 @@ export interface components {
         };
         /** RunRequest */
         RunRequest: {
+            enterprise_research_request?: components["schemas"]["FundamentalEnterpriseResearchIntentV1"] | null;
             /** Message */
             message: string;
             valuation_request?: components["schemas"]["FundamentalValuationIntentV1"] | null;

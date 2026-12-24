@@ -11,7 +11,8 @@ export type FundamentalServiceArtifact =
     | Contracts['FundamentalValuationReportV1']
     | Contracts['FundamentalFactsOnlyReportV1']
     | Contracts['FundamentalPreparationOutcomeV1']
-    | Contracts['FundamentalDegradedReportV1'];
+    | Contracts['FundamentalDegradedReportV1']
+    | Contracts['FundamentalConditionalEnterpriseValueReportV1'];
 
 export function isRevisedFundamentalPreparation(preparation: FundamentalAutomaticPreparation): boolean {
     const provenance = preparation.input?.provenance;
@@ -861,6 +862,110 @@ const parseFundamentalDegradedReport = object<Contracts['FundamentalDegradedRepo
     valuation_status: literal("service_unavailable"),
 });
 
+const parseFundamentalConditionalEnterpriseValueReport = object<Contracts['FundamentalConditionalEnterpriseValueReportV1']>({
+    contract_version: literal('fundamental.v1'),
+    data_release_manifest_digest: optional(union(digest, nullValue)),
+    identity: parseFundamentalIdentity,
+    issue_codes: array(text),
+    mapping_version: text,
+    model_id: literal('fcff_dcf', 'transition_fcff_dcf'),
+    model_version: text,
+    output_digest: digest,
+    policy_id: text,
+    policy_version: text,
+    projection_type: literal('conditional_enterprise_value'),
+    quality_status: literal('provisional', 'abstain'),
+    service_result: dictionary(json),
+    snapshot_id: text,
+    snapshot_manifest_digest: digest,
+    source_facts: array(parseFundamentalCanonicalFact),
+    valuation_timestamp: timestamp,
+});
+
+function isConditionalEnterpriseNodeId(nodeId: string): boolean {
+    if (['after_tax_debt', 'base_revenue', 'cost_of_equity', 'discounted_terminal_value', 'enterprise_value', 'terminal_value', 'wacc'].includes(nodeId)) return true;
+    const match = /^(discounted_fcff|fcff|included_fcff|revenue)_([1-9][0-9]*)$/.exec(nodeId);
+    return match !== null;
+}
+
+const conditionalEnterpriseRequiredUnestablishedClaims = [
+    'market_policy_authority',
+    'mapping_or_release_authentication',
+    'model_suitability',
+    'capital_claim_completeness',
+    'complete_award_inventory',
+    'quote_entitlement',
+    'common_equity_value',
+    'per_share_value',
+    'validated_history_threshold',
+] as const;
+
+function assertConditionalEnterpriseValueScope(artifact: Contracts['FundamentalConditionalEnterpriseValueReportV1'], context: string) {
+    const serviceResult = record(artifact.service_result, `${context}.service_result`);
+    assertSame(`${context}.output_digest`, artifact.output_digest, serviceResult.output_digest);
+    const report = record(artifact.service_result.report, `${context}.service_result.report`);
+    if (report.scope !== 'conditional_enterprise_value_only' || report.protocol !== 'conditional-enterprise-research-report-v1') {
+        throw new TypeError(`${context}.service_result.report must retain conditional EV scope.`);
+    }
+    const unestablishedClaims = array(text)(report.unestablished_claims, `${context}.report.unestablished_claims`);
+    if (new Set(unestablishedClaims).size !== unestablishedClaims.length || conditionalEnterpriseRequiredUnestablishedClaims.some((claim) => !unestablishedClaims.includes(claim))) {
+        throw new TypeError(`${context}.report must retain all unestablished claims.`);
+    }
+    assertSame(`${context}.identity`, artifact.identity, parseFundamentalIdentity(report.identity, `${context}.report.identity`));
+    assertSame(`${context}.valuation_timestamp`, Date.parse(artifact.valuation_timestamp), Date.parse(timestamp(report.valuation_timestamp, `${context}.report.valuation_timestamp`)));
+    const operating = record(report.operating_forecast, `${context}.report.operating_forecast`);
+    assertSame(`${context}.snapshot_id`, artifact.snapshot_id, operating.snapshot_id);
+    assertSame(`${context}.snapshot_manifest_digest`, artifact.snapshot_manifest_digest, report.snapshot_manifest_digest);
+    assertSame(`${context}.data_release_manifest_digest`, artifact.data_release_manifest_digest ?? null, operating.data_release_manifest_digest ?? null);
+    assertSame(`${context}.model_id`, artifact.model_id, operating.model_id);
+    assertSame(`${context}.model_version`, artifact.model_version, operating.model_version);
+    assertSame(`${context}.policy_id`, artifact.policy_id, operating.policy_id);
+    assertSame(`${context}.policy_version`, artifact.policy_version, operating.policy_version);
+    assertSame(`${context}.mapping_version`, artifact.mapping_version, operating.mapping_version);
+    const reportFacts = report.source_facts;
+    if (!Array.isArray(reportFacts)) throw new TypeError(`${context}.report.source_facts must be an array.`);
+    assertSame(`${context}.source_facts`, artifact.source_facts, reportFacts);
+    const factIds = artifact.source_facts.map((fact) => fact.fact_id);
+    if (new Set(factIds).size !== factIds.length) throw new TypeError(`${context}.source_facts contains duplicate fact_id.`);
+    for (const fact of artifact.source_facts) {
+        assertSame(`${context}.source_facts.issuer_id`, fact.issuer_id, artifact.identity.issuer_id);
+        if (fact.security_id != null) assertSame(`${context}.source_facts.security_id`, fact.security_id, artifact.identity.security_id);
+        if (Date.parse(fact.available_at) > Date.parse(artifact.valuation_timestamp)) throw new TypeError(`${context}.source_facts contains evidence after the valuation cutoff.`);
+    }
+    const selectedFactIds = array(text)(operating.selected_fact_ids, `${context}.selected_fact_ids`);
+    if (selectedFactIds.some((factId) => !factIds.includes(factId))) throw new TypeError(`${context}.forecast references a fact outside retained source_facts.`);
+    const rows = report.results;
+    if (!Array.isArray(rows) || rows.length === 0) throw new TypeError(`${context}.service_result.report.results must be a non-empty array.`);
+    const scenarioIds = new Set<string>();
+    let hasPositiveValue = false;
+    for (const row of rows) {
+        const scenario = record(row, `${context}.service_result.report.results[]`);
+        const scenarioInput = record(scenario.scenario, `${context}.scenario.scenario`);
+        const scenarioId = text(scenarioInput.scenario_id, `${context}.scenario.scenario_id`);
+        if (scenarioIds.has(scenarioId)) throw new TypeError(`${context}.scenario IDs must be unique.`);
+        scenarioIds.add(scenarioId);
+        if (!Array.isArray(scenario.nodes)) throw new TypeError(`${context}.scenario.nodes must be an array.`);
+        const nodeIds = new Set<string>();
+        for (const node of scenario.nodes) {
+            const calculationNode = record(node, `${context}.scenario.nodes[]`);
+            const nodeId = text(calculationNode.node_id, `${context}.scenario.node_id`);
+            if (!isConditionalEnterpriseNodeId(nodeId) || nodeIds.has(nodeId)) throw new TypeError(`${context} contains an unsupported or duplicate calculation node.`);
+            nodeIds.add(nodeId);
+        }
+        const enterpriseNodes = scenario.nodes.filter((node) => record(node, `${context}.scenario.nodes[]`).node_id === 'enterprise_value');
+        if (scenario.status === 'provisional_conditional_enterprise_value') {
+            const value = text(scenario.enterprise_value, `${context}.scenario.enterprise_value`);
+            if (enterpriseNodes.length !== 1 || record(enterpriseNodes[0], `${context}.enterprise_value_node`).value !== value || selectedFactIds.length === 0) throw new TypeError(`${context}.enterprise_value must match its source-bound calculation node.`);
+            hasPositiveValue = true;
+        } else if (scenario.status === 'abstained') {
+            if (scenario.enterprise_value != null || scenario.nodes.length > 0) throw new TypeError(`${context}.abstained scenario cannot carry values.`);
+        } else {
+            throw new TypeError(`${context}.scenario status is unsupported.`);
+        }
+    }
+    assertSame(`${context}.quality_status`, artifact.quality_status, hasPositiveValue ? 'provisional' : 'abstain');
+}
+
 function assertSame(label: string, actual: unknown, expected: unknown) {
     if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new TypeError(`${label} identity mismatch.`);
 }
@@ -898,6 +1003,11 @@ export function parseFundamentalServiceArtifact(value: unknown, context = 'funda
     const input = record(value, context);
     switch (input.projection_type) {
         case 'degraded': return parseFundamentalDegradedReport(value, context);
+        case 'conditional_enterprise_value': {
+            const report = parseFundamentalConditionalEnterpriseValueReport(value, context);
+            assertConditionalEnterpriseValueScope(report, context);
+            return report;
+        }
         case 'preparation_outcome': {
             const outcome = parseFundamentalPreparationOutcome(value, context);
             const preparation = parseFundamentalAutomaticPreparation(outcome.automatic_preparation, `${context}.automatic_preparation`);
@@ -927,6 +1037,6 @@ export function parseFundamentalServiceArtifact(value: unknown, context = 'funda
             if (valuation.automatic_preparation != null) parseFundamentalAutomaticPreparation(valuation.automatic_preparation, `${context}.automatic_preparation`);
             return valuation;
         }
-        default: throw new TypeError(`${context}.projection_type must be valuation | facts_only | preparation_outcome | degraded.`);
+        default: throw new TypeError(`${context}.projection_type must be valuation | conditional_enterprise_value | facts_only | preparation_outcome | degraded.`);
     }
 }

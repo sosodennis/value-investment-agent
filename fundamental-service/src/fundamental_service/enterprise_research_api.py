@@ -22,6 +22,7 @@ class EnterpriseResearchServiceRequestV1(StrictModel):
     """Select Service-owned operating facts and conditional discount scenarios."""
 
     contract_version: Literal["fundamental.v1"]
+    ticker: str = Field(min_length=1, max_length=32, pattern=r"^[A-Z0-9.-]+$")
     snapshot_id: str = Field(min_length=1)
     data_release_manifest_digest: str | None = Field(
         default=None, pattern=r"^[0-9a-f]{64}$"
