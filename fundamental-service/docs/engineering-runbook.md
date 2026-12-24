@@ -26,6 +26,8 @@ Test historical replay availability separately from ordinary saved reads and new
 
 **Verify:** Exercise the affected caller with an unchanged source that uses the supported normalization and substituted source or parser evidence after recomputing outer digests. Confirm that the caller accepts the control and refuses substitutions. Test missing, duplicate, wrong-URI and wrong-hash capture records separately. A refusal caused only by a stale outer hash does not establish that the original-to-parser relationship is checked.
 
+Before a signed candidate producer reads manifest-referenced evidence, facts, or mappings, verify the candidate signature and its deployment trust chain for the workflow, suite, and mapping approvals. In the refusal regression, use an invalid signature and guarded readers to prove that none ran. Keep a valid signed candidate control that reaches assembly.
+
 ## Check periods and values with an independent oracle
 
 **When:** Financial values or their required disclosure identities disagree, a mapping appears to fit several contexts, or a new interpretation needs taxonomy-edition review.
