@@ -898,7 +898,7 @@ const conditionalEnterpriseRequiredUnestablishedClaims = [
     'common_equity_value',
     'per_share_value',
     'validated_history_threshold',
-] as const;
+];
 
 function assertConditionalEnterpriseValueScope(artifact: Contracts['FundamentalConditionalEnterpriseValueReportV1'], context: string) {
     const serviceResult = record(artifact.service_result, `${context}.service_result`);
