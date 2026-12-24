@@ -7,6 +7,7 @@ from zipfile import ZipFile, ZipInfo
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from fundamental_service.accounting_roles import (
@@ -19,6 +20,7 @@ from fundamental_service.arelle_parser import (
     fact_semantic_digest,
 )
 from fundamental_service.contracts import QualityStatus
+from fundamental_service.app import create_app
 from fundamental_service.data_releases import (
     ArtifactRefV1,
     DataReleaseError,
@@ -35,6 +37,7 @@ from fundamental_service.issuer_operating_release import (
     IssuerOperatingReleaseBundleV1,
     IssuerOperatingReleaseService,
 )
+from fundamental_service.operations import OperationsConfig
 from fundamental_service.issuer_release_evidence import original_rebuilt_facts
 from fundamental_service.original_issuer import (
     compose_issuer_operating_source,
@@ -43,6 +46,7 @@ from fundamental_service.original_issuer import (
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.snapshots import SnapshotError
 from fundamental_service.serialization import canonical_bytes, sha256_digest
+from fundamental_service.testsupport import auth_headers, make_internal_envelope
 from fundamental_service.valuation_requirements import (
     composite_working_capital_requirements_profile,
     operating_forecast_requirements_profile,
@@ -445,6 +449,128 @@ def test_signed_publication_restart_and_forecast_repeat_use_shared_composer(tmp_
     assert inventory(store.root) == before
     with pytest.raises(ValidationError):
         DataReleaseManifestV1.model_validate_json(canonical_bytes(bundle.manifest))
+
+
+def test_candidate_api_returns_release_artifact_from_the_published_bundle(tmp_path):
+    bundle, _, evidence, roots, store = fixture(tmp_path)
+
+    class Snapshots:
+        def get(self, snapshot_id):
+            return next(
+                source for source in bundle.sources if source.snapshot_id == snapshot_id
+            )
+
+    class Facts:
+        def get(self, fact_id):
+            return next(fact for fact in bundle.facts if fact.fact_id == fact_id)
+
+    class Mappings:
+        def get_mapping(self, mapping_id):
+            return next(
+                mapping
+                for mapping in bundle.mappings
+                if mapping.decision_id == mapping_id
+            )
+
+    class Metadata:
+        def publish_data_release_candidate(self, manifest, verification):
+            assert manifest == bundle.manifest
+            assert verification == bundle.verification
+
+        def get_mapping(self, mapping_id):
+            return next(
+                mapping
+                for mapping in bundle.mappings
+                if mapping.decision_id == mapping_id
+            )
+
+    class Artifacts:
+        def read(self, artifact_id):
+            if artifact_id in evidence.values:
+                return evidence.read(artifact_id)
+            return store.read(artifact_id)
+
+        def get(self, artifact_id):
+            if artifact_id in evidence.values:
+                return evidence.get(artifact_id)
+            return store.get(artifact_id)
+
+        def put_with_receipt(self, artifact_id, payload, dependency_hashes=()):
+            return store.put_with_receipt(
+                artifact_id, payload, dependency_hashes=dependency_hashes
+            )
+
+    artifacts = Artifacts()
+    app = create_app(
+        snapshot_repository=Snapshots(),
+        fact_repository=Facts(),
+        artifact_store=artifacts,
+        metadata_store=Metadata(),
+        data_release_trust_roots=roots,
+        config=OperationsConfig(
+            service_token="test-service-token",
+            release_publish_authorized_organizations=frozenset({"publisher"}),
+        ),
+    )
+    client = TestClient(app)
+    response = client.post(
+        "/v1/data/releases/candidates",
+        headers=auth_headers(organization_id="publisher"),
+        json=make_internal_envelope(
+            {
+                "manifest": bundle.manifest.model_dump(mode="json"),
+                "verification": bundle.verification.model_dump(mode="json"),
+            },
+            organization_id="publisher",
+        ),
+    )
+
+    assert response.status_code == 200, response.text
+    release_ref = response.json()["result"]["issuer_operating_release"]
+    assert release_ref["role"] == "issuer-operating-release-v1"
+    assert release_ref["artifact_id"] == bundle.artifact_id
+    assert release_ref["content_hash"] == sha256_digest(bundle)
+
+
+def test_candidate_api_refuses_issuer_release_when_producer_repositories_are_missing(
+    tmp_path,
+):
+    bundle, _, _, roots, store = fixture(tmp_path)
+
+    class Metadata:
+        def __init__(self):
+            self.candidates = []
+
+        def publish_data_release_candidate(self, manifest, verification):
+            self.candidates.append((manifest, verification))
+
+    metadata = Metadata()
+    app = create_app(
+        artifact_store=store,
+        metadata_store=metadata,
+        config=OperationsConfig(
+            service_token="test-service-token",
+            release_publish_authorized_organizations=frozenset({"publisher"}),
+        ),
+        data_release_trust_roots=roots,
+    )
+    response = TestClient(app).post(
+        "/v1/data/releases/candidates",
+        headers=auth_headers(organization_id="publisher"),
+        json=make_internal_envelope(
+            {
+                "manifest": bundle.manifest.model_dump(mode="json"),
+                "verification": bundle.verification.model_dump(mode="json"),
+            },
+            organization_id="publisher",
+        ),
+    )
+
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == (
+        "ISSUER_OPERATING_RELEASE_PRODUCER_UNAVAILABLE"
+    )
+    assert metadata.candidates == []
 
 
 def test_signed_composite_release_rechecks_bound_policy_and_serves_provisional_forecast(

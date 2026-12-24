@@ -74,6 +74,7 @@ from ..data_releases import (
     DataReleaseManifestV1,
     DataReleaseTrustRootsV1,
     DataReleaseVerificationV1,
+    IssuerOperatingReleaseManifestV1,
     ReleaseResolutionCacheKeyV1,
 )
 from ..artifact_evidence import (
@@ -890,6 +891,32 @@ class FundamentalApplication:
                 status_code=503,
                 retryable=True,
             )
+        release_service = self.issuer_operating_release_service
+        if (
+            isinstance(manifest, IssuerOperatingReleaseManifestV1)
+            and release_service is None
+        ):
+            raise ServiceError(
+                "ISSUER_OPERATING_RELEASE_UNAVAILABLE",
+                "issuer operating release publication is unavailable",
+                status_code=503,
+                retryable=True,
+            )
+        issuer_release_ref = None
+        if (
+            isinstance(manifest, IssuerOperatingReleaseManifestV1)
+            and release_service is not None
+        ):
+            try:
+                publication = release_service.publish_candidate(manifest, verification)
+            except DataReleaseError as error:
+                raise _data_release_error(error) from error
+            issuer_release_ref = ArtifactRefV1(
+                artifact_id=publication.artifact.artifact_id,
+                content_hash=publication.artifact.content_hash,
+                media_type=publication.artifact.media_type,
+                role="issuer-operating-release-v1",
+            )
         try:
             self.metadata_store.publish_data_release_candidate(manifest, verification)
         except DataReleaseError as error:
@@ -906,6 +933,7 @@ class FundamentalApplication:
             release_id=manifest.release_id,
             manifest_digest=manifest.manifest_digest,
             verification_digest=verification.verification_digest,
+            issuer_operating_release=issuer_release_ref,
         )
 
     def active_data_release(self, profile_id: str) -> ActivePublication:

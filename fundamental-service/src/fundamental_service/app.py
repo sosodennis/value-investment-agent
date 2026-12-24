@@ -302,6 +302,9 @@ def create_app(
             releases=artifact_store,
             evidence=artifact_store,
             trust_roots=data_release_trust_roots,
+            snapshots=snapshot_repository,
+            facts=fact_repository,
+            mappings=metadata_store,
         )
     metrics = OperationalMetrics()
     limiter = RateLimiter(runtime_config.rate_limit_per_minute)

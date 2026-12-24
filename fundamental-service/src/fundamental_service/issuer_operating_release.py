@@ -14,13 +14,20 @@ from .data_releases import (
     DataReleaseVerificationV1,
     IssuerOperatingReleaseManifestV1,
 )
-from .facts import CanonicalMappingV1, resolve_canonical_facts
+from .facts import (
+    CanonicalFactRepository,
+    CanonicalMappingV1,
+    canonical_fact_digest,
+    resolve_canonical_facts,
+)
 from .operating_forecast import OperatingForecastV2, prepare_operating_forecast
 from .original_issuer import IssuerOperatingSourceV1
 from .release_runner import (
     DataReleaseCanaryReportV1,
     DataReleaseCanaryRunner,
     ReleaseArtifactReader,
+    ReleaseMappingReader,
+    ReleaseSnapshotReader,
 )
 from .replay import ArtifactPublicationV1, ArtifactStore
 from .serialization import canonical_bytes, sha256_digest
@@ -141,12 +148,114 @@ class IssuerOperatingReleaseService:
         releases: ArtifactStore,
         evidence: ReleaseArtifactReader,
         trust_roots: DataReleaseTrustRootsV1,
+        snapshots: ReleaseSnapshotReader | None = None,
+        facts: CanonicalFactRepository | None = None,
+        mappings: ReleaseMappingReader | None = None,
     ) -> None:
         self._releases = releases
         self._evidence = evidence
+        self._snapshots = snapshots
+        self._facts = facts
+        self._mappings = mappings
         self._trust_roots = DataReleaseTrustRootsV1.model_validate_json(
             canonical_bytes(trust_roots)
         )
+
+    def publish_candidate(
+        self,
+        manifest: IssuerOperatingReleaseManifestV1,
+        verification: DataReleaseVerificationV1,
+    ) -> ArtifactPublicationV1:
+        """Assemble and publish the exact members of a signed issuer candidate."""
+        if self._snapshots is None or self._facts is None or self._mappings is None:
+            raise DataReleaseError(
+                "ISSUER_OPERATING_RELEASE_PRODUCER_UNAVAILABLE",
+                "issuer operating release repositories are not configured",
+            )
+
+        manifest = IssuerOperatingReleaseManifestV1.model_validate_json(
+            canonical_bytes(manifest)
+        )
+        verification = DataReleaseVerificationV1.model_validate_json(
+            canonical_bytes(verification)
+        )
+        sources = []
+        fact_refs: dict[str, str] = {}
+        for snapshot_ref in manifest.snapshot_refs:
+            try:
+                source = self._snapshots.get(snapshot_ref.snapshot_id)
+            except Exception as error:  # pragma: no cover - adapter boundary
+                raise DataReleaseError(
+                    "DATA_RELEASE_SNAPSHOT_UNAVAILABLE",
+                    f"issuer source {snapshot_ref.snapshot_id} is unavailable",
+                ) from error
+            if not isinstance(source, IssuerOperatingSourceV1):
+                raise DataReleaseError(
+                    "DATA_RELEASE_SOURCE_SCOPE_MISMATCH",
+                    "issuer operating candidates require issuer operating sources",
+                )
+            if source.snapshot_id != snapshot_ref.snapshot_id:
+                raise DataReleaseError(
+                    "DATA_RELEASE_SNAPSHOT_MISMATCH",
+                    "issuer source identity differs from its candidate reference",
+                )
+            sources.append(source)
+            for fact_ref in snapshot_ref.facts:
+                previous = fact_refs.setdefault(fact_ref.fact_id, fact_ref.fact_digest)
+                if previous != fact_ref.fact_digest:
+                    raise DataReleaseError(
+                        "DATA_RELEASE_FACT_MISMATCH",
+                        "issuer source references conflict for one canonical fact",
+                    )
+
+        facts = []
+        for fact_id, expected_digest in sorted(fact_refs.items()):
+            try:
+                fact = self._facts.get(fact_id)
+            except Exception as error:  # pragma: no cover - adapter boundary
+                raise DataReleaseError(
+                    "DATA_RELEASE_FACT_UNAVAILABLE",
+                    f"issuer fact {fact_id} is unavailable",
+                ) from error
+            if (
+                fact.fact_id != fact_id
+                or canonical_fact_digest(fact) != expected_digest
+            ):
+                raise DataReleaseError(
+                    "DATA_RELEASE_FACT_MISMATCH",
+                    f"issuer fact {fact_id} differs from its candidate reference",
+                )
+            facts.append(fact)
+
+        mappings = []
+        for mapping_ref in manifest.mapping_refs:
+            try:
+                mapping = self._mappings.get_mapping(mapping_ref.mapping_id)
+            except Exception as error:  # pragma: no cover - adapter boundary
+                raise DataReleaseError(
+                    "DATA_RELEASE_MAPPING_UNAVAILABLE",
+                    f"issuer mapping {mapping_ref.mapping_id} is unavailable",
+                ) from error
+            if (
+                mapping.decision_id != mapping_ref.mapping_id
+                or sha256_digest(mapping.model_dump(mode="json"))
+                != mapping_ref.mapping_digest
+                or mapping.status != "approved"
+            ):
+                raise DataReleaseError(
+                    "DATA_RELEASE_MAPPING_HASH_MISMATCH",
+                    f"issuer mapping {mapping_ref.mapping_id} differs from its candidate reference",
+                )
+            mappings.append(mapping)
+
+        bundle = IssuerOperatingReleaseBundleV1(
+            manifest=manifest,
+            verification=verification,
+            sources=tuple(sorted(sources, key=lambda item: item.snapshot_id)),
+            facts=tuple(facts),
+            mappings=tuple(sorted(mappings, key=lambda item: item.decision_id)),
+        )
+        return self.publish(bundle)
 
     def verify(
         self, bundle: IssuerOperatingReleaseBundleV1

@@ -565,6 +565,9 @@ class DataReleaseCandidateReceiptV1(ReleaseModel):
     release_id: str = Field(min_length=1)
     manifest_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     verification_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    issuer_operating_release: ArtifactRefV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class ActiveDataReleaseV1(ReleaseModel):
