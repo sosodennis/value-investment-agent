@@ -81,6 +81,14 @@ The same ingestion byte-integrity policy replays those bytes and checks sizes,
 archive member and normalization evidence. No HTTP receipt is inferred from an
 archive member or a valid signature.
 
+Candidate assembly reads issuer originals from the manifest's exact retained
+`sec-original-issuer-evidence-v1` artifact references. It verifies each JSON
+artifact's current metadata, content hash and canonical claim, groups originals
+by issuer identity and decision cutoff, then recomposes each source view. Every
+`snapshot_ref` must match the recomposed source ID and manifest digest. The
+candidate producer therefore uses the same pinned original claims that the
+canary later checks against their retained source and integrity artifacts.
+
 The ingestion converter, accounting evaluator and fact selector regenerate
 candidates from each complete original report and released mapping. The shared
 canonical resolver selects the released history separately for each role and
@@ -96,17 +104,18 @@ evidence automatically by default. Retain an independent human mapping review
 only when source evidence leaves a material semantic ambiguity that the policy
 cannot resolve; the review cannot replace missing or conflicting evidence.
 
-Publication uses the existing atomic content-addressed artifact store. Reading
-requires the exact immutable artifact/manifest pins and reruns current trust,
-artifact, original-source and mapping checks before invoking the existing
-operating composer. Restart and repeat preserve bytes, digests and mtimes;
-duplicate publication returns `wrote=false`. Outputs remain provisional with a
-null threshold. The release service remains a library operation for research.
-It adds no production active pointer, acquisition service or review authority.
-The conditional enterprise research route can now consume this release by exact
-artifact, manifest and issuer-source snapshot pins. It requires a separate
-Service-owned security identity snapshot with the same issuer CIK, accounting
-basis, currency and valuation cutoff. The issuer-only release itself still
+Publication uses the existing atomic content-addressed artifact store. The
+protected candidate endpoint returns an immutable release artifact reference
+after the producer and canary pass. Reading requires the exact immutable
+artifact/manifest pins and reruns current trust, artifact, original-source and
+mapping checks before invoking the existing operating composer. Restart and
+repeat preserve bytes, digests and mtimes; duplicate publication returns
+`wrote=false`. Outputs remain provisional with a null threshold. Candidate
+publication does not activate a data release or add acquisition or review
+authority. The conditional enterprise research route can consume this release
+by exact artifact, manifest and issuer-source snapshot pins. It requires a
+separate Service-owned security identity snapshot with the same issuer CIK,
+accounting basis, currency and valuation cutoff. The issuer-only release itself
 establishes no ticker or share-class identity.
 
 ## Bounded verification and remaining acceptance

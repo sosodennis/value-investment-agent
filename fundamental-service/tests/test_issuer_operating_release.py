@@ -74,14 +74,16 @@ class Evidence:
     def __init__(self):
         self.values = {}
         self.hashes = {}
+        self.media_types = {}
 
-    def add(self, name, raw, role="test-only"):
+    def add(self, name, raw, role="test-only", media_type="application/octet-stream"):
         self.values[name] = raw
         self.hashes[name] = hashlib.sha256(raw).hexdigest()
+        self.media_types[name] = media_type
         return ArtifactRefV1(
             artifact_id=name,
             content_hash=hashlib.sha256(raw).hexdigest(),
-            media_type="application/octet-stream",
+            media_type=media_type,
             role=role,
         )
 
@@ -94,7 +96,7 @@ class Evidence:
         return ArtifactRecordV1(
             artifact_id=artifact_id,
             content_hash=self.hashes[artifact_id],
-            media_type="application/octet-stream",
+            media_type=self.media_types[artifact_id],
         )
 
 
@@ -217,6 +219,13 @@ def fixture(tmp_path, *, composite=False):
     )
     claim = evaluate_original_issuer(report, source=source, decision_at=DECISION)
     view = compose_issuer_operating_source((claim,), valuation_timestamp=DECISION)
+    claim_artifact_id = "sec-original-issuer-evidence-v1-" + sha256_digest(claim)
+    original_ref = evidence.add(
+        claim_artifact_id,
+        canonical_bytes(claim),
+        "sec-original-issuer-evidence-v1",
+        "application/json",
+    )
     mappings = tuple(
         CanonicalMappingV1(
             contract_version="fundamental.v1",
@@ -294,7 +303,14 @@ def fixture(tmp_path, *, composite=False):
         "parser_version": report.parser_version,
         "quality_profile_digest": "c" * 64,
         "required_fields": requirement.required_fact_fields,
-        "artifact_refs": (raw_ref, index_ref, archive_ref, integrity_ref, review_ref),
+        "artifact_refs": (
+            raw_ref,
+            index_ref,
+            archive_ref,
+            integrity_ref,
+            original_ref,
+            review_ref,
+        ),
         "model_id": "fcff_dcf",
         "model_version": "fcff_dcf-v2",
         "policy_id": "test-only-policy",
@@ -454,12 +470,6 @@ def test_signed_publication_restart_and_forecast_repeat_use_shared_composer(tmp_
 def test_candidate_api_returns_release_artifact_from_the_published_bundle(tmp_path):
     bundle, _, evidence, roots, store = fixture(tmp_path)
 
-    class Snapshots:
-        def get(self, snapshot_id):
-            return next(
-                source for source in bundle.sources if source.snapshot_id == snapshot_id
-            )
-
     class Facts:
         def get(self, fact_id):
             return next(fact for fact in bundle.facts if fact.fact_id == fact_id)
@@ -502,7 +512,6 @@ def test_candidate_api_returns_release_artifact_from_the_published_bundle(tmp_pa
 
     artifacts = Artifacts()
     app = create_app(
-        snapshot_repository=Snapshots(),
         fact_repository=Facts(),
         artifact_store=artifacts,
         metadata_store=Metadata(),
@@ -530,6 +539,41 @@ def test_candidate_api_returns_release_artifact_from_the_published_bundle(tmp_pa
     assert release_ref["role"] == "issuer-operating-release-v1"
     assert release_ref["artifact_id"] == bundle.artifact_id
     assert release_ref["content_hash"] == sha256_digest(bundle)
+
+
+def test_candidate_producer_requires_original_source_artifact_refs(tmp_path):
+    bundle, _, evidence, roots, store = fixture(tmp_path)
+
+    class Facts:
+        def get(self, fact_id):
+            return next(fact for fact in bundle.facts if fact.fact_id == fact_id)
+
+    class Mappings:
+        def get_mapping(self, mapping_id):
+            return next(
+                mapping
+                for mapping in bundle.mappings
+                if mapping.decision_id == mapping_id
+            )
+
+    service = IssuerOperatingReleaseService(
+        releases=store,
+        evidence=evidence,
+        trust_roots=roots,
+        facts=Facts(),
+        mappings=Mappings(),
+    )
+    original_refs_removed = tuple(
+        ref
+        for ref in bundle.manifest.artifact_refs
+        if ref.role != "sec-original-issuer-evidence-v1"
+    )
+    candidate = resign(bundle, artifact_refs=original_refs_removed)
+
+    with pytest.raises(DataReleaseError) as raised:
+        service.publish_candidate(candidate.manifest, candidate.verification)
+
+    assert raised.value.code == "DATA_RELEASE_SOURCE_EVIDENCE_MISSING"
 
 
 def test_candidate_api_refuses_issuer_release_when_producer_repositories_are_missing(
