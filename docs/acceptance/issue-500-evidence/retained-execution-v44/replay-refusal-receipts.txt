@@ -1,0 +1,5 @@
+CWD /Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint
+Command: ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v44 uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v44/tools/replay-scripts/candidate-replay.py
+Exit 1: set ISSUE500_REPLAY_INPUT_LOCATOR to a local locator for retained inputs
+Command: ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v44 uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v44/tools/replay-scripts/candidate-historical.py
+Exit 1: set ISSUE500_REPLAY_INPUT_LOCATOR to a local locator for retained inputs

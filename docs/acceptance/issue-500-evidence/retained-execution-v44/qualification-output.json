@@ -1,0 +1,14 @@
+{
+  "authority_limit": "no new filing, mapping, release, publication or valuation authority",
+  "historical_classifications": 20,
+  "historical_publications": 4,
+  "historical_status": "PASS",
+  "mapping_decisions": 500,
+  "mapping_status": "PASS_SAVED_CANONICAL_500",
+  "mapping_statuses": {
+    "abstain": 10,
+    "approved": 490
+  },
+  "protocol": "issue500-retained-annual-successor-output-v44",
+  "source_probe_is_positive_valuation": false
+}

@@ -1,0 +1,14 @@
+{
+  "authority_limit": "no new filing, mapping, release, publication or valuation authority",
+  "candidate_revision": "222202efdcf72fe276c61e85da8242688d5f616f",
+  "changed_executing_sources": {
+    "app.py": {
+      "current_sha256": "8cd6d823ba7d9aaf94c5a074c22d75b30d225709e98e44ab8e77de9d61869e78",
+      "previous_sha256": "84ec8cb6079b3c4c9d191259103e55c2b28809eb6b164369f0aff8dc15cdb527"
+    }
+  },
+  "executing_closure_digest": "8df29a4f8994aa2c4c053af182eda03e4ad07583c93e9c4a193298789e773d87",
+  "predecessor_qualification_id": "issue500-original31b-execution-v43",
+  "predecessor_resource_sha256": "97c07c6886a774457aecf18bb85ac13226f49965941d0fafce6721f1e112a58c",
+  "protocol": "issue500-retained-annual-successor-input-v44"
+}
