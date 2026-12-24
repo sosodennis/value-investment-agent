@@ -9,11 +9,14 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from fundamental_service.arelle_parser import fact_semantic_digest
+import fundamental_service.automatic_mapping as automatic_mapping
+import fundamental_service.registered_accrued_operating_liabilities as accrued_liabilities
 from fundamental_service.automatic_mapping import (
     AutomaticMappingDecisionV1,
     AutomaticMappingRequestV1,
     automatic_mapping_policy_digest,
     automatic_mapping_proposal,
+    automatic_mapping_proposals,
     evaluate_automatic_mapping,
     verify_automatic_mapping_replay,
 )
@@ -975,3 +978,570 @@ def test_scoped_rebuild_hashes_only_the_mapped_concept(tmp_path, monkeypatch):
     )
     assert actual == expected and actual
     assert hashed_facts and set(hashed_facts) == {mapping.source_concept}
+
+
+def test_public_dispatch_uses_registered_domestic_pretax_for_one_year(
+    tmp_path, monkeypatch
+):
+    domestic_pretax = (
+        "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic"
+    )
+    template, _, _, _ = case(tmp_path / "template")
+    base = next(
+        fact
+        for fact in template.original.report.facts
+        if fact.concept == "us-gaap:Revenues"
+    )
+    fy2023 = base.model_copy(
+        update={
+            "concept": domestic_pretax,
+            "context_id": "registered-pretax-2023",
+            "value": "-5729012",
+            "period_start": date(2023, 1, 1),
+            "period_end": date(2023, 12, 31),
+            "instant": None,
+            "dimensions": (),
+        }
+    )
+    fy2024 = fy2023.model_copy(
+        update={
+            "context_id": "registered-pretax-out-of-scope-2024",
+            "value": "-5043388",
+            "period_start": date(2024, 1, 1),
+            "period_end": date(2024, 12, 31),
+        }
+    )
+    request, store, _, _ = case(
+        tmp_path / "actual",
+        extra=(fy2023, fy2024),
+        proposal_changes={"normalized_field": "income_before_tax"},
+    )
+    source = request.original.source
+    monkeypatch.setattr(
+        automatic_mapping,
+        "_REGISTERED_INCOME_BEFORE_TAX_ORIGINALS",
+        {
+            (source.cik, source.accession_number): (
+                automatic_mapping._RegisteredIncomeBeforeTaxOriginal(
+                    source.content_hash,
+                    source.parser_input_hash,
+                    fact_semantic_digest(request.original.report),
+                    ((date(2023, 1, 1), date(2023, 12, 31)),),
+                    domestic_pretax,
+                )
+            )
+        },
+    )
+
+    proposal = automatic_mapping_proposal(
+        "income_before_tax",
+        mapping_version=request.proposal.mapping_version,
+        original=request.original,
+    )
+    proposals = automatic_mapping_proposals(
+        "income_before_tax",
+        mapping_version=request.proposal.mapping_version,
+        original=request.original,
+        observed_only=True,
+    )
+
+    assert proposal is not None
+    assert proposal.source_concept == domestic_pretax
+    assert [item.source_concept for item in proposals] == [domestic_pretax]
+    decision = evaluate(request.model_copy(update={"proposal": proposal}), store)
+
+    assert decision.status == "approved", decision.reason_codes
+    assert decision.mapping is not None
+    candidates = parsed_facts_to_candidates(
+        request.original.report,
+        source=request.original.source,
+        issuer_id=request.original.source.cik,
+        normalized_field="income_before_tax",
+        mapping=decision.mapping,
+    )
+    assert [
+        (fact.period_start, fact.period_end, fact.value, fact.unit)
+        for fact in candidates
+    ] == [(date(2023, 1, 1), date(2023, 12, 31), Decimal("-5729012"), "iso4217:USD")]
+    assert [item.reason_code for item in decision.rejected_observations] == [
+        "MAPPING_INCOME_BEFORE_TAX_PERIOD_SCOPE_UNREVIEWED"
+    ]
+
+
+def test_cvr_pretax_registration_pins_original_and_fiscal_year():
+    entry = automatic_mapping._REGISTERED_INCOME_BEFORE_TAX_ORIGINALS[
+        ("0000019871", "0000950170-25-046656")
+    ]
+
+    assert entry == automatic_mapping._RegisteredIncomeBeforeTaxOriginal(
+        "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+        "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226",
+        "abb521df04690b9a3866f39e9553c3fc211ac0cced1e80ca4eaf97d233f8b405",
+        ((date(2023, 1, 1), date(2023, 12, 31)),),
+        "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic",
+    )
+
+
+def test_registered_domestic_pretax_rejects_a_different_raw_original(
+    tmp_path, monkeypatch
+):
+    domestic_pretax = (
+        "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic"
+    )
+    template, _, _, _ = case(tmp_path / "template")
+    base = next(
+        fact
+        for fact in template.original.report.facts
+        if fact.concept == "us-gaap:Revenues"
+    )
+    fact = base.model_copy(
+        update={
+            "concept": domestic_pretax,
+            "context_id": "registered-domestic-pretax-raw-pin",
+            "period_start": date(2023, 1, 1),
+            "period_end": date(2023, 12, 31),
+            "instant": None,
+            "dimensions": (),
+        }
+    )
+    request, _, _, _ = case(
+        tmp_path / "actual",
+        extra=(fact,),
+        proposal_changes={
+            "normalized_field": "income_before_tax",
+            "source_concept": domestic_pretax,
+        },
+    )
+    source = request.original.source
+    monkeypatch.setattr(
+        automatic_mapping,
+        "_REGISTERED_INCOME_BEFORE_TAX_ORIGINALS",
+        {
+            (source.cik, source.accession_number): (
+                automatic_mapping._RegisteredIncomeBeforeTaxOriginal(
+                    source.content_hash,
+                    source.parser_input_hash,
+                    fact_semantic_digest(request.original.report),
+                    ((date(2023, 1, 1), date(2023, 12, 31)),),
+                    domestic_pretax,
+                )
+            )
+        },
+    )
+    changed_source = source.model_copy(update={"content_hash": "f" * 64})
+    changed_original = request.original.model_copy(update={"source": changed_source})
+
+    proposal = automatic_mapping_proposal(
+        "income_before_tax",
+        mapping_version=request.proposal.mapping_version,
+        original=changed_original,
+    )
+
+    assert proposal is not None
+    assert proposal.source_concept == (
+        "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest"
+    )
+
+
+def test_unregistered_domestic_pretax_cannot_use_the_registered_scope(
+    tmp_path,
+):
+    domestic_pretax = (
+        "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic"
+    )
+    template, _, _, _ = case(tmp_path / "template")
+    base = next(
+        fact
+        for fact in template.original.report.facts
+        if fact.concept == "us-gaap:Revenues"
+    )
+    fact = base.model_copy(
+        update={
+            "concept": domestic_pretax,
+            "context_id": "unregistered-domestic-pretax-2023",
+            "value": "-5729012",
+            "period_start": date(2023, 1, 1),
+            "period_end": date(2023, 12, 31),
+            "instant": None,
+            "dimensions": (),
+        }
+    )
+    request, store, _, _ = case(
+        tmp_path / "actual",
+        extra=(fact,),
+        proposal_changes={
+            "normalized_field": "income_before_tax",
+            "source_concept": domestic_pretax,
+        },
+    )
+
+    decision = evaluate(request, store)
+
+    assert decision.status == "abstain"
+    assert decision.mapping is None
+    assert "MAPPING_AUTOMATIC_RULE_UNSUPPORTED" in decision.reason_codes
+
+
+def test_conflicting_registered_domestic_pretax_abstains(tmp_path, monkeypatch):
+    domestic_pretax = (
+        "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic"
+    )
+    template, _, _, _ = case(tmp_path / "template")
+    base = next(
+        fact
+        for fact in template.original.report.facts
+        if fact.concept == "us-gaap:Revenues"
+    )
+    first = base.model_copy(
+        update={
+            "concept": domestic_pretax,
+            "context_id": "conflicting-domestic-pretax-2023-a",
+            "value": "-5729012",
+            "period_start": date(2023, 1, 1),
+            "period_end": date(2023, 12, 31),
+            "instant": None,
+            "dimensions": (),
+        }
+    )
+    second = first.model_copy(
+        update={
+            "context_id": "conflicting-domestic-pretax-2023-b",
+            "value": "-5729013",
+        }
+    )
+    request, store, _, _ = case(
+        tmp_path / "actual",
+        extra=(first, second),
+        proposal_changes={"normalized_field": "income_before_tax"},
+    )
+    source = request.original.source
+    monkeypatch.setattr(
+        automatic_mapping,
+        "_REGISTERED_INCOME_BEFORE_TAX_ORIGINALS",
+        {
+            (source.cik, source.accession_number): (
+                automatic_mapping._RegisteredIncomeBeforeTaxOriginal(
+                    source.content_hash,
+                    source.parser_input_hash,
+                    fact_semantic_digest(request.original.report),
+                    ((date(2023, 1, 1), date(2023, 12, 31)),),
+                    domestic_pretax,
+                )
+            )
+        },
+    )
+    proposal = automatic_mapping_proposal(
+        "income_before_tax",
+        mapping_version=request.proposal.mapping_version,
+        original=request.original,
+    )
+    assert proposal is not None
+
+    decision = evaluate(request.model_copy(update={"proposal": proposal}), store)
+
+    assert decision.status == "abstain"
+    assert decision.mapping is None
+    assert decision.reason_codes == (
+        "MAPPING_INCOME_BEFORE_TAX_DUPLICATE_OR_CONFLICT",
+        "MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+    )
+
+
+def test_public_contract_assets_mapping_selects_consolidated_instant(tmp_path):
+    contract_assets = "us-gaap:ContractWithCustomerAssetNetCurrent"
+    template, _, _, _ = case(tmp_path / "template")
+    base = next(
+        fact
+        for fact in template.original.report.facts
+        if fact.concept == "us-gaap:Revenues"
+    )
+    consolidated = base.model_copy(
+        update={
+            "concept": contract_assets,
+            "context_id": "consolidated-contract-assets-2023",
+            "value": "118301",
+            "period_start": None,
+            "period_end": None,
+            "instant": date(2023, 12, 31),
+            "dimensions": (),
+            "consolidation_scope": "consolidated",
+        }
+    )
+    segment = consolidated.model_copy(
+        update={
+            "context_id": "segment-contract-assets-2023",
+            "dimensions": (
+                (
+                    "us-gaap:StatementBusinessSegmentsAxis",
+                    "cvr:AssemblyEquipmentMember",
+                ),
+            ),
+            "value": "118301",
+        }
+    )
+    request, store, _, _ = case(
+        tmp_path / "actual",
+        extra=(consolidated, consolidated, segment),
+        proposal_changes={"normalized_field": "contract_assets"},
+    )
+
+    proposal = automatic_mapping_proposal(
+        "contract_assets",
+        mapping_version=request.proposal.mapping_version,
+        original=request.original,
+    )
+    proposals = automatic_mapping_proposals(
+        "contract_assets",
+        mapping_version=request.proposal.mapping_version,
+        original=request.original,
+        observed_only=True,
+    )
+
+    assert proposal is not None
+    assert proposal.source_concept == contract_assets
+    assert [item.source_concept for item in proposals] == [contract_assets]
+
+    decision = evaluate(request.model_copy(update={"proposal": proposal}), store)
+
+    assert decision.status == "approved", decision.reason_codes
+    assert decision.mapping is not None
+    assert decision.eligible_observation_digests == (sha256_digest(consolidated),)
+    assert [item.reason_code for item in decision.rejected_observations] == [
+        "MAPPING_SCOPE_UNSUPPORTED"
+    ]
+
+
+def test_public_contract_assets_mapping_abstains_on_conflicting_values(tmp_path):
+    contract_assets = "us-gaap:ContractWithCustomerAssetNetCurrent"
+    template, _, _, _ = case(tmp_path / "template")
+    base = next(
+        fact
+        for fact in template.original.report.facts
+        if fact.concept == "us-gaap:Revenues"
+    )
+    first = base.model_copy(
+        update={
+            "concept": contract_assets,
+            "context_id": "contract-assets-2023-a",
+            "value": "118301",
+            "period_start": None,
+            "period_end": None,
+            "instant": date(2023, 12, 31),
+            "dimensions": (),
+            "consolidation_scope": "consolidated",
+        }
+    )
+    second = first.model_copy(
+        update={"context_id": "contract-assets-2023-b", "value": "118302"}
+    )
+    request, store, _, _ = case(
+        tmp_path / "actual",
+        extra=(first, second),
+        proposal_changes={"normalized_field": "contract_assets"},
+    )
+
+    proposal = automatic_mapping_proposal(
+        "contract_assets",
+        mapping_version=request.proposal.mapping_version,
+        original=request.original,
+    )
+    assert proposal is not None
+
+    decision = evaluate(request.model_copy(update={"proposal": proposal}), store)
+
+    assert decision.status == "abstain"
+    assert decision.mapping is None
+    assert "MAPPING_OBSERVATION_CONFLICT" in decision.reason_codes
+
+
+def test_public_dispatch_uses_registered_accrued_operating_liability_components(
+    tmp_path, monkeypatch
+):
+    accrued_total_concept = "us-gaap:AccruedLiabilitiesCurrent"
+    employee_accrual_concept = "us-gaap:EmployeeRelatedLiabilitiesCurrent"
+    template, _, _, _ = case(tmp_path / "template")
+    base = next(
+        fact
+        for fact in template.original.report.facts
+        if fact.concept == "us-gaap:Revenues"
+    )
+    accrued_total = base.model_copy(
+        update={
+            "concept": accrued_total_concept,
+            "context_id": "other-accrued-2023",
+            "value": "129963",
+            "period_start": None,
+            "period_end": None,
+            "instant": date(2023, 12, 31),
+            "dimensions": (),
+            "consolidation_scope": "consolidated",
+        }
+    )
+    employee_accrual = base.model_copy(
+        update={
+            "concept": employee_accrual_concept,
+            "context_id": "wages-accrued-2023",
+            "value": "514900",
+            "period_start": None,
+            "period_end": None,
+            "instant": date(2023, 12, 31),
+            "dimensions": (),
+            "consolidation_scope": "consolidated",
+        }
+    )
+    other_accrual_component = accrued_total.model_copy(
+        update={
+            "concept": "us-gaap:OtherAccruedLiabilitiesCurrent",
+            "context_id": "other-accrual-overlap-2023",
+            "value": "109621",
+        }
+    )
+    settlement_component = accrued_total.model_copy(
+        update={
+            "concept": "us-gaap:SettlementLiabilitiesCurrent",
+            "context_id": "settlement-overlap-2023",
+            "value": "0",
+        }
+    )
+    request, store, _, _ = case(
+        tmp_path / "actual",
+        extra=(
+            accrued_total,
+            accrued_total,
+            employee_accrual,
+            other_accrual_component,
+            settlement_component,
+        ),
+        proposal_changes={"normalized_field": "accrued_operating_liabilities"},
+    )
+    source = request.original.source
+    monkeypatch.setattr(
+        accrued_liabilities,
+        "_ORIGINALS",
+        {
+            (source.cik, source.accession_number): (
+                accrued_liabilities.OriginalAccruedOperatingLiabilitiesScope(
+                    source.content_hash,
+                    source.parser_input_hash,
+                    fact_semantic_digest(request.original.report),
+                    (date(2023, 12, 31),),
+                )
+            )
+        },
+    )
+
+    proposal = automatic_mapping_proposal(
+        "accrued_operating_liabilities",
+        mapping_version=request.proposal.mapping_version,
+        original=request.original,
+    )
+
+    assert proposal is not None
+    assert proposal.source_concept == accrued_liabilities.ACCRUED_OPERATING_LIABILITIES
+    proposals = automatic_mapping_proposals(
+        "accrued_operating_liabilities",
+        mapping_version=request.proposal.mapping_version,
+        original=request.original,
+        observed_only=True,
+    )
+    assert [item.source_concept for item in proposals] == [
+        accrued_liabilities.ACCRUED_OPERATING_LIABILITIES
+    ]
+
+    decision = evaluate(request.model_copy(update={"proposal": proposal}), store)
+
+    assert decision.status == "approved", decision.reason_codes
+    assert decision.mapping is not None
+    assert decision.mapping.source_concept == "computed:accrued_operating_liabilities"
+    assert decision.eligible_observation_digests == tuple(
+        sorted({sha256_digest(accrued_total), sha256_digest(employee_accrual)})
+    )
+    assert {item.reason_code for item in decision.rejected_observations} == {
+        "MAPPING_ACCRUED_LIABILITIES_OVERLAP"
+    }
+    candidates = parsed_facts_to_candidates(
+        request.original.report,
+        source=request.original.source,
+        issuer_id=request.original.source.cik,
+        normalized_field="accrued_operating_liabilities",
+        mapping=decision.mapping,
+    )
+    assert [(fact.instant, fact.value, fact.unit) for fact in candidates] == [
+        (date(2023, 12, 31), Decimal("644863"), "iso4217:USD")
+    ]
+
+
+def test_public_deferred_revenue_mapping_selects_current_contract_liability(tmp_path):
+    contract_liability = "us-gaap:ContractWithCustomerLiabilityCurrent"
+    template, _, _, _ = case(tmp_path / "template")
+    base = next(
+        fact
+        for fact in template.original.report.facts
+        if fact.concept == "us-gaap:Revenues"
+    )
+    consolidated = base.model_copy(
+        update={
+            "concept": contract_liability,
+            "context_id": "consolidated-contract-liability-2023",
+            "value": "430179",
+            "period_start": None,
+            "period_end": None,
+            "instant": date(2023, 12, 31),
+            "dimensions": (),
+            "consolidation_scope": "consolidated",
+        }
+    )
+    segment = consolidated.model_copy(
+        update={
+            "context_id": "segment-contract-liability-2023",
+            "dimensions": (
+                (
+                    "us-gaap:StatementBusinessSegmentsAxis",
+                    "cvr:AssemblyEquipmentMember",
+                ),
+            ),
+        }
+    )
+    request, store, _, _ = case(
+        tmp_path / "actual",
+        extra=(consolidated, consolidated, segment),
+        proposal_changes={"normalized_field": "deferred_revenue"},
+    )
+
+    proposal = automatic_mapping_proposal(
+        "deferred_revenue",
+        mapping_version=request.proposal.mapping_version,
+        original=request.original,
+    )
+
+    assert proposal is not None
+    assert proposal.source_concept == contract_liability
+    proposals = automatic_mapping_proposals(
+        "deferred_revenue",
+        mapping_version=request.proposal.mapping_version,
+        original=request.original,
+        observed_only=True,
+    )
+    assert [item.source_concept for item in proposals] == [contract_liability]
+
+    decision = evaluate(request.model_copy(update={"proposal": proposal}), store)
+
+    assert decision.status == "approved", decision.reason_codes
+    assert decision.mapping is not None
+    assert decision.eligible_observation_digests == (sha256_digest(consolidated),)
+    assert [item.reason_code for item in decision.rejected_observations] == [
+        "MAPPING_SCOPE_UNSUPPORTED"
+    ]
+    candidates = parsed_facts_to_candidates(
+        request.original.report,
+        source=request.original.source,
+        issuer_id=request.original.source.cik,
+        normalized_field="deferred_revenue",
+        mapping=decision.mapping,
+    )
+    assert len({fact.candidate_id for fact in candidates}) == 1
+    assert (candidates[0].instant, candidates[0].value, candidates[0].unit) == (
+        date(2023, 12, 31),
+        Decimal("430179"),
+        "iso4217:USD",
+    )

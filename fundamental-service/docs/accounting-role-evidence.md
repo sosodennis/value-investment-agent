@@ -78,6 +78,129 @@ The retained parser inputs for these existing classifications are:
 | `0000724910` | `0001376474-23-000283` | `fbab4403625d475d594960fc11a39ef1be6dd079a854647c11243dba9bdb3469` |
 | `0000724910` | `0001376474-24-000214` | `9b08f22245c6dbe458fdc90ff1484e87af5e8900b41774be6f4d0d7d7bd8ae57` |
 
+## CVR FY2023 income before tax
+
+CVR FY2024 accession `0000950170-25-046656` reports `Loss Before Income
+Taxes` of USD 5,729,012 for January 1 through December 31, 2023. The parser
+represents the consolidated, dimensionless observation as
+`us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic`, with
+context `C_3ac386dc-8c58-44f0-af49-c27ee1e4f4cc` and observation digest
+`a6cd8699137ef9c6ebcd2c95c1c02f8e321dcc3d46f39af5076ef2e6c3a3906a`. The
+fact appears twice with the same digest in the parser report. The selector
+keeps one observation.
+
+The 10-K's Item 1, Business, states that the company has no foreign operations.
+Sales to foreign customers do not indicate foreign operations. The issuer's
+income before tax therefore uses the domestic concept for FY2023. This
+classification is restricted to the exact original and the FY2023 period.
+The FY2024 domestic comparative is outside that registration. The FY2025
+original reports FY2024 and FY2025 using the direct total pretax concept.
+
+The registration binds raw content SHA-256
+`9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503`,
+parser-input SHA-256
+`02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226`, and
+complete fact digest
+`abb521df04690b9a3866f39e9553c3fc211ac0cced1e80ca4eaf97d233f8b405`.
+Other CVR accessions, changed parsed reports, units, dimensions, and periods
+remain outside this classification.
+
+## CVR annual depreciation and capex evidence
+
+The CVR registrations are limited to two retained, DQC-passing originals and
+their exact parser-input and complete fact-multiset digests. They authorize the
+reported `us-gaap:Depreciation` fact as the direct depreciation observation and
+`us-gaap:PaymentsToAcquireProductiveAssets` as cash capex. They do not authorize
+other CVR filings or generalize the productive-assets concept to other issuers.
+
+| Original | Parser-input SHA-256 | Fact digest | Eligible fiscal years |
+| --- | --- | --- | --- |
+| CIK `0000019871`, accession `0000019871-26-000004`, FY2025 | `59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d` | `650d99b99429f2960bc955310c533228e71e90f4afc190f8ab6aafe08a9a43a1` | 2024, 2025 |
+| CIK `0000019871`, accession `0000950170-25-046656`, FY2024 | `02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226` | `abb521df04690b9a3866f39e9553c3fc211ac0cced1e80ca4eaf97d233f8b405` | 2023 |
+
+At FY2025, consolidated depreciation is USD 1,173,476 for 2024 and USD
+1,217,647 for 2025. The parser report repeats each consolidated fact with the
+same semantic digest. The selector keeps one copy per digest. At FY2024,
+consolidated depreciation is USD 1,275,078 for 2023.
+
+At FY2025, cash payments for productive assets are USD 651,398 for 2024 and
+USD 331,669 for 2025. At FY2024, they are USD 1,078,367 for 2023. The FY2024
+original also reports a 2023 `PaymentsToAcquirePropertyPlantAndEquipment`
+total and segment representations. The 2023 total and its segment facts sum to
+the productive-assets total. The FY2024 original's 2024 PP&E segment rows are
+outside its registered eligible-year scope. The registered selector retains
+only the in-scope 2023 alternate facts as overlap exclusions and does not add
+them. For 2024, the selected source is the FY2025 original.
+
+These registrations bind retained parser identities, not current Service
+publication authority. A current-build original validation and mapping run,
+canonical release, and all downstream role checks are still required before
+these observations can support a valuation.
+
+## CVR historical contract assets
+
+The retained annual originals report consolidated, dimensionless
+`us-gaap:ContractWithCustomerAssetNetCurrent` balances in USD at fiscal year-end.
+The FY2024 original, accession `0000950170-25-046656`, raw SHA-256
+`9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503`, reports
+USD 118,301 at December 31, 2023 and USD 48,811 at December 31, 2024. The
+FY2025 original, accession `0000019871-26-000004`, raw SHA-256
+`570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1`, reports
+USD 48,811 at December 31, 2024 and USD 55,497 at December 31, 2025.
+
+The parser report repeats the dimensionless fact with the same semantic digest.
+The automatic mapping owner keeps one observation digest. Segment-dimensioned
+amounts remain rejected and cannot replace the consolidated balance.
+
+## CVR deferred revenue
+
+The retained annual originals report consolidated, dimensionless
+`us-gaap:ContractWithCustomerLiabilityCurrent` balances in USD at fiscal
+year-end. The FY2024 original, accession `0000950170-25-046656`, raw SHA-256
+`9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503`, reports
+USD 430,179 at December 31, 2023 and USD 265,789 at December 31, 2024. The
+FY2025 original, accession `0000019871-26-000004`, raw SHA-256
+`570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1`, reports
+USD 262,950 at December 31, 2025 and repeats the FY2024 comparative.
+
+Their parser-input SHA-256 values are
+`02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226` and
+`59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d`. Their
+complete fact digests are
+`abb521df04690b9a3866f39e9553c3fc211ac0cced1e80ca4eaf97d233f8b405` and
+`650d99b99429f2960bc955310c533228e71e90f4afc190f8ab6aafe08a9a43a1`.
+
+The annual statement's `Unearned Revenue` balance corresponds to the current
+contract-liability fact. Duration facts for liability changes and revenue
+recognized on contracts remain separate and do not replace the instant balance.
+Repeated dimensionless facts are deduplicated by observation digest. Segment
+facts remain rejected.
+
+## CVR accrued operating liabilities
+
+The annual balance sheets report `Accrued Wages and Salaries` separately from
+`Other Accrued Expenses` and accounts payable. The registered role sums the
+consolidated `us-gaap:EmployeeRelatedLiabilitiesCurrent` and
+`us-gaap:AccruedLiabilitiesCurrent` facts for the same fiscal year-end. It
+keeps one observation for each repeated parser fact.
+
+The FY2024 and FY2025 originals use the parser-input and complete fact
+digests listed in the preceding sections. The selector pins both raw source
+hashes, parser-input hashes, and fact digests to the same exact original
+identities used for D&A and cash capex.
+
+| Original | Raw SHA-256 | Eligible instant | Wages and salaries | Other accrued expenses | Role total |
+| --- | --- | --- | ---: | ---: | ---: |
+| FY2024 accession `0000950170-25-046656` | `9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503` | 2023-12-31 | USD 514,900 | USD 129,963 | USD 644,863 |
+| FY2025 accession `0000019871-26-000004` | `570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1` | 2024-12-31 | USD 436,417 | USD 284,497 | USD 720,914 |
+| FY2025 accession `0000019871-26-000004` | `570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1` | 2025-12-31 | USD 491,913 | USD 248,431 | USD 740,344 |
+
+The `Other Accrued Expenses` subtotal includes separately tagged
+`OtherAccruedLiabilitiesCurrent` and `SettlementLiabilitiesCurrent` components.
+The selector retains those facts as overlap exclusions and does not add them to
+the subtotal. Segment facts, changed originals, unsupported periods, missing
+components and conflicting component totals remain ineligible.
+
 Re-evaluation binds a new mapping/signature to v15 and its executable policy
 digest. Prior mappings and failures remain retained. This identity correction
 does not expand accounting classifications, change the formal forecast formulas
@@ -398,6 +521,35 @@ wrong-issuer or imprecise components refuse. Equivalent duplicates select the
 same fact regardless of input order. Signed approval and release replay repeat
 the classification. No source adapter, provider port, public schema, valuation
 formula, absence/award claim or history threshold changes.
+
+### Registered CVR short-term investments as non-operating assets
+
+The same owner registers `us-gaap:ShortTermInvestments` as the non-operating
+asset component for the two retained Chicago Rivet & Machine originals. The FY2024
+original has accession `0000950170-25-046656`, raw SHA-256
+`9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503`, parser-input
+SHA-256 `02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226`, and
+fact digest `abb521df04690b9a3866f39e9553c3fc211ac0cced1e80ca4eaf97d233f8b405`.
+It reports USD1,771,120 at 2023-12-31, observation digest
+`571f8b608553a06bd0a5982d3f94b58eca20c6e3018a2958ab20a8a93d5d7cc7`, and
+USD247,276 at 2024-12-31, observation digest
+`e4a3ae303d40537db43449aed5e3af13749c1dff754c988c26592e020c44b0c9`.
+
+The FY2025 original has accession `0000019871-26-000004`, raw SHA-256
+`570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1`, parser-input
+SHA-256 `59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d`, and
+fact digest `650d99b99429f2960bc955310c533228e71e90f4afc190f8ab6aafe08a9a43a1`.
+It reports USD247,276 at 2024-12-31, observation digest
+`90a873220b3dc2cdebbe12f4f1fe489807a1a700162c436985c32a1fb967080f`, and USD0 at
+2025-12-31, observation digest
+`ab499687eccb296919459b60a57c706f688e606825a6865eb2244ab5d0a96d6a`.
+
+Each selected fact is a consolidated USD instant in the retained FASB taxonomy,
+reported to USD1 precision. The selector binds the CIK, accession, raw bytes,
+parser input, complete fact multiset, and fiscal instant before automatic mapping
+admits the fact. Cash remains in the separate cash role. The owner admits only
+the tagged short-term investment amount from each exact annual original and does
+not infer other financial assets or an absence claim from it.
 
 ### Registered NVE cash and current-investment exclusion
 

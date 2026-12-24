@@ -1,0 +1,32 @@
+V43 setup attempt 1
+A Python heredoc used the system interpreter without setting PYTHONPATH.
+Exit 1: ModuleNotFoundError: No module named fundamental_service.
+The copied inputs and replay scripts remained in the V43 directory.
+
+V43 setup attempt 2
+The same setup operation used PYTHONPATH=fundamental-service/src:finance-agent-core/src with the system Python.
+Exit 1: ModuleNotFoundError: No module named lxml.
+
+V43 candidate resource attempt 1
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v43/tools/build-candidate-resource.py
+Exit 1: the copied builder initially pointed to retained-annual-mapping-31b-execution-500-v43.json as its predecessor and raised FileNotFoundError. Correcting the predecessor to V42 made the builder exit 0. No V42 data or source was changed.
+
+Role-disposition builder format attempt
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: uvx --from ruff==0.14.10 ruff format --check docs/acceptance/issue-500-evidence/retained-execution-v43/tools/build-fcff-role-disposition.py
+Exit 1: Ruff requested formatting. Command uvx --from ruff==0.14.10 ruff format docs/acceptance/issue-500-evidence/retained-execution-v43/tools/build-fcff-role-disposition.py exited 0. The builder then exited 0 and reproduced the existing role-disposition SHA-256.
+
+The initial setup heredoc source was not captured as a file. The specific failures and their corrected invocation are recorded above.
+
+Retained original API inspection
+The initial local httpx client call used Client.get(..., json=...) and exited 1 because that API does not accept a JSON body argument. Corrected to Client.request("GET", ..., json=...) and read the authenticated existing retained artifacts successfully. No source or service state changed.
+
+Role-disposition regeneration before preserving old bytes
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v43/tools/build-fcff-role-disposition.py --validations /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41/validations-v41.json --source-preparation /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41/source-preparation-v43-owner-only-artifact.json --raw-original-review docs/acceptance/issue-500-evidence/retained-execution-v43/retained-original-convertible-text-review-v1.json
+Exit 1: the builder refused to replace the prior V43 disposition. The prior bytes were preserved at attempts/pre-raw-original-review/fcff-role-disposition-v43.json with SHA-256 f17a2117d8e4144666c9f922037cae8388f7c1070a3a1da3ae51f4479f8328a6. The generated file was then rebuilt with the retained raw-original review and exited 0.
+
+Raw filing text review format check
+Command: uvx --from ruff==0.14.10 ruff format --check docs/acceptance/issue-500-evidence/retained-execution-v43/tools/verify-retained-original-convertible-text.py
+Exit 1: Ruff requested formatting. The formatter exited 0 and the subsequent format check and lint both exited 0.

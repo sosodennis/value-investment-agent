@@ -1,0 +1,20 @@
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v42 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v42/tools/replay-scripts/candidate-replay.py
+exit 0
+
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v42 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v42/tools/replay-scripts/candidate-historical.py
+exit 0
+
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v42 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v42/tools/replay-scripts/candidate-replay.py --official
+exit 0
+
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v42 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v42/tools/replay-scripts/candidate-historical.py --official
+exit 0
+
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v42 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v42/tools/verify-v42.py
+exit 0
+
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/fundamental-service
+PYTHONPATH=/Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/fundamental-service/src:/Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/finance-agent-core/src /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python -m pytest -p no:cacheprovider tests/test_automatic_mapping.py tests/test_automatic_mapping_batch.py tests/test_registered_depreciation.py tests/test_registered_capital_expenditure.py tests/test_retained_annual_mapping.py tests/test_common_stock_mapping.py tests/test_annual_history.py tests/test_operating_forecast.py tests/test_registered_accrued_operating_liabilities.py
+exit 0, 248 passed, 1 skipped

@@ -1,0 +1,50 @@
+Candidate mapping replay
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v42 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v42/tools/replay-scripts/candidate-replay.py
+Exit 0: 500 decisions, 490 approved, 10 abstain, current_live_authorization=false.
+
+Candidate historical replay
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v42 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v42/tools/replay-scripts/candidate-historical.py
+Exit 0: 4 publications, 20 classifications, current_live_authorization=false.
+
+Installed-loader mapping replay
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v42 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v42/tools/replay-scripts/candidate-replay.py --official
+Exit 0: same 500 decisions and statuses.
+
+Installed-loader historical replay
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v42 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v42/tools/replay-scripts/candidate-historical.py --official
+Exit 0: same 4 publications and 20 classifications.
+
+V42 verifier
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v42 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v42/tools/verify-v42.py
+Exit 1 first attempt: the copied predecessor resource hash differed from installed V41.
+Exit 0 after preserving the stale predecessor copy under attempts/pre-v42-refresh/ and copying the exact installed V41 resource.
+
+Focused owner tests
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/fundamental-service
+Command: PYTHONPATH=/Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/fundamental-service/src:/Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/finance-agent-core/src /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python -m pytest -p no:cacheprovider tests/test_automatic_mapping.py tests/test_automatic_mapping_batch.py tests/test_automatic_mapping_evidence.py tests/test_automatic_mapping_disclosures.py tests/test_automatic_mapping_security.py tests/test_registered_depreciation.py tests/test_registered_capital_expenditure.py tests/test_registered_investment_assets.py tests/test_retained_annual_mapping.py tests/test_common_stock_mapping.py tests/test_annual_history.py tests/test_operating_forecast.py tests/test_registered_accrued_operating_liabilities.py tests/test_issuer_accounting_roles.py tests/test_current_debt_mapping.py tests/test_cvr_current_debt_mapping.py -q --tb=short
+Exit 0: 432 passed, 1 skipped.
+
+Retained annual loader regression before installation
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/fundamental-service
+Command: PYTHONPATH=/Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/fundamental-service/src:/Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/finance-agent-core/src /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python -m pytest -p no:cacheprovider tests/test_retained_annual_mapping.py::test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_current -q --tb=short
+Exit 1: the V41 loader refused because the executing owner closure had changed. The V42 loader regression passed after installing the V42 resource and loader chain.
+
+Retained annual loader regression after V42 installation
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/fundamental-service
+Command: PYTHONPATH=/Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/fundamental-service/src:/Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/finance-agent-core/src /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python -m pytest -p no:cacheprovider tests/test_retained_annual_mapping.py::test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_current -q --tb=short
+Exit 0: 1 passed.
+
+First required-role retained-source probe
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python - <<'PY' ... retained validations-v41.json ... PY
+Exit 0: both exact original parsed fact sets contain zero concepts containing `convert`; the V43 source-preparation artifact remains blocked at `convertible_instruments` and the role walk stopped.
+
+Git garbage quarantine
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Commands: moved the shared Git temporary object and stale worktree gc.log to `/Users/denniswong/Documents/Codex/2026-12-23/500-handoff-500-open-issue-comment/work/git-gc-quarantine-82a2a12/`; `git repack -ad --cruft --cruft-expiration=never`; `git fsck --unreachable --no-reflogs`; `git count-objects -vH`; `git worktree list --porcelain`
+Exit 0 for cleanup and verification. `garbage: 0`; unreachable object set unchanged at 17,610; 39 worktrees unchanged; every recorded worktree HEAD remained available. No prune or Desktop checkout cleanup was run.

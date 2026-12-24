@@ -24,6 +24,7 @@ from .contracts import (
     Severity,
     SourceProvenanceV1,
     SourceRecordV1,
+    SourceRole,
 )
 from .facts import (
     CanonicalMappingV1,
@@ -323,6 +324,14 @@ def _accounting_candidates(
 ) -> tuple[FactCandidateV1, ...]:
     rules = mapping.accounting_rules
     assert rules is not None
+    issuer_rules = isinstance(rules, IssuerAccountingRoleRuleSetV1)
+    issuer_source = isinstance(source, OriginalOperatingSourceV1) or (
+        isinstance(source, SourceRecordV1) and source.role is SourceRole.FILING
+    )
+    candidate_security_id = None if issuer_rules else security_id
+    source_type_mismatch = (issuer_rules and not issuer_source) or (
+        not issuer_rules and isinstance(source, OriginalOperatingSourceV1)
+    )
     if mapping.security_scope == "issuer" and (
         mapping.status != "approved"
         or mapping.confidence != "high"
@@ -334,10 +343,9 @@ def _accounting_candidates(
             "issuer mapping requires its approved monetary accounting rule",
         )
     if (
-        isinstance(source, OriginalOperatingSourceV1)
-        != isinstance(rules, IssuerAccountingRoleRuleSetV1)
+        source_type_mismatch
         or rules.issuer_id != issuer_id
-        or rules.security_id != security_id
+        or rules.security_id != candidate_security_id
         or rules.accession_number != source.accession_number
         or rules.raw_content_hash != source.content_hash
         or rules.parser_input_hash != report.source_content_hash
@@ -409,7 +417,7 @@ def _accounting_candidates(
                     report.model_copy(update={"facts": comparable}),
                     source=source,
                     issuer_id=issuer_id,
-                    security_id=security_id,
+                    security_id=candidate_security_id,
                     normalized_field=selected.concept,
                 )
                 selection = select_fact(observations, source.available_at)
@@ -422,7 +430,7 @@ def _accounting_candidates(
                     report.model_copy(update={"facts": (selected,)}),
                     source=source,
                     issuer_id=issuer_id,
-                    security_id=security_id,
+                    security_id=candidate_security_id,
                     normalized_field=selected.concept,
                 )
                 if (
@@ -453,12 +461,12 @@ def _accounting_candidates(
                         "source": source,
                         "provenance": provenance,
                         "issuer_id": issuer_id,
-                        "security_id": security_id,
+                        "security_id": candidate_security_id,
                         "taxonomy_version": report.taxonomy_version,
                     }
                 ),
                 issuer_id=issuer_id,
-                security_id=security_id,
+                security_id=candidate_security_id,
                 concept=mapping.source_concept,
                 normalized_field=mapping.normalized_field,
                 value=value,
@@ -476,11 +484,7 @@ def _accounting_candidates(
                 entity_scope=issuer_id,
                 consolidation_scope="consolidated",
                 security_scope=mapping.security_scope
-                or (
-                    "issuer"
-                    if isinstance(source, OriginalOperatingSourceV1)
-                    else "security"
-                ),
+                or ("issuer" if issuer_rules else "security"),
                 as_of=datetime.combine(
                     period.period_end, datetime.min.time(), tzinfo=timezone.utc
                 ),

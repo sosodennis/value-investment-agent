@@ -1,0 +1,32 @@
+{
+  "protocol": "issue500-current-sec-recheck-mismatch-v1",
+  "purpose": "Attempted to verify whether current SEC responses still match the two fixed retained filing identities. Responses with mismatched hashes were excluded from role eligibility.",
+  "observed_utc_date": "2026-12-24",
+  "exact_observation_time_recorded": false,
+  "sources": [
+    {
+      "accession": "0000950170-25-046656",
+      "period": "FY2024 source with FY2023 comparative",
+      "uri": "https://www.sec.gov/Archives/edgar/data/19871/000095017025046656/cvr-20241231.htm",
+      "expected_retained_raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+      "observed_http_status": 200,
+      "observed_bytes": 1629157,
+      "observed_last_modified": "Fri, 28 Mar 2025 19:03:30 GMT",
+      "observed_sha256": "305cdebb16731412d04dcce37d0a2f81ec0aaf0e4ffcdfb4c6562e7fa1d8af9b",
+      "matches_fixed_retained_source": false
+    },
+    {
+      "accession": "0000019871-26-000004",
+      "period": "FY2025 source with FY2024 comparative",
+      "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000004/cvr-20251231.htm",
+      "expected_retained_raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+      "observed_http_status": 200,
+      "observed_bytes": 1929262,
+      "observed_last_modified": "Tue, 24 Mar 2026 19:32:13 GMT",
+      "observed_sha256": "925cf27a0868a9e177d3bec47e6a796bc00e0a333abfe5e39e4ff705b16c5c40",
+      "matches_fixed_retained_source": false
+    }
+  ],
+  "disposition": "not_eligible_for_the_fixed_source_gate",
+  "retained_source_verification": "The original bytes in the V41 Fundamental Service data volume were separately hash-verified and used for the raw-original text review."
+}

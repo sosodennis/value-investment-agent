@@ -1,0 +1,14 @@
+{
+  "automatic_mapping.py": {
+    "current_sha256": "c0039f7284d3fc84fbbc1cd1518e5e3aa41f3999b7efc4149edf82cb8b5aa5e7",
+    "previous_sha256": "a47764d01132968a0cee2facae07b4cc8e1779240b03f172b0b8abb10d7f9ef1"
+  },
+  "registered_investment_assets.py": {
+    "current_sha256": "a722d816141cc835d997267b9ae61f2c38250073abedf0259370784079c96b81",
+    "previous_sha256": "d59f2f1225664d3289b16fe54b6e43a1a939e87834ac260b860bb1ddac72a1f6"
+  },
+  "sec_rebuild.py": {
+    "current_sha256": "d365bc649ef85be9284a5f48b8d0ea05dec1a21ca4a4363bcfde8a55b356e1c5",
+    "previous_sha256": "dbc93e19eb77d786e6fc79aef478689524d5fb53f16e8ec7cd88f48f01277cc3"
+  }
+}

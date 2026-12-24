@@ -1,0 +1,12 @@
+Command ran from /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner:
+
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v42 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v42/tools/verify-v42.py
+
+Exit code 1.
+
+Traceback (most recent call last):
+  File ".../retained-execution-v42/tools/verify-v42.py", line 52, in <module>
+    assert digest(predecessor_path) == digest(
+AssertionError
+
+The copied predecessor bytes had SHA-256 `90e70938ace320f07a07293a17803a24ef291514566b7d1c4c0e839b311efe1b`. The installed V41 predecessor had SHA-256 `54109162894467c0b234af24bfd6d8b1d5aeaaf8f020cf7e2adbf7b7e9b436ca`. The stale copy is retained as `predecessor-v41-copy.json`. Verification passed after copying the installed V41 resource to the predecessor path.

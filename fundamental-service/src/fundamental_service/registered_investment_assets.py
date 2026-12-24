@@ -68,6 +68,8 @@ class OriginalClassification:
     fact_digest: str
     instants: tuple[date, ...]
     roles: frozenset[str]
+    role_components: tuple[tuple[str, tuple[str, ...]], ...] = ()
+    raw_content_hash: str | None = None
 
 
 # The complete investment/cash classification is in accounting-role-evidence.md.
@@ -83,6 +85,22 @@ _ORIGINALS = {
         "21c4ebca39e56c934edded6065b4ac78a0f451de96a540afe5d49726c53b01c1",
         (date(2023, 3, 31), date(2024, 3, 31)),
         ROLES,
+    ),
+    ("0000019871", "0000950170-25-046656"): OriginalClassification(
+        "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226",
+        "abb521df04690b9a3866f39e9553c3fc211ac0cced1e80ca4eaf97d233f8b405",
+        (date(2023, 12, 31), date(2024, 12, 31)),
+        frozenset({"non_operating_assets"}),
+        (("non_operating_assets", ("us-gaap:ShortTermInvestments",)),),
+        "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+    ),
+    ("0000019871", "0000019871-26-000004"): OriginalClassification(
+        "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+        "650d99b99429f2960bc955310c533228e71e90f4afc190f8ab6aafe08a9a43a1",
+        (date(2024, 12, 31), date(2025, 12, 31)),
+        frozenset({"non_operating_assets"}),
+        (("non_operating_assets", ("us-gaap:ShortTermInvestments",)),),
+        "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
     ),
 }
 
@@ -113,6 +131,10 @@ def select_registered_investment_assets(
         or not parser_input_matches_registered_original(
             original, entry.parser_input_hash
         )
+        or (
+            entry.raw_content_hash is not None
+            and source.content_hash != entry.raw_content_hash
+        )
         or normalized_field not in entry.roles
     ):
         return InvestmentAssetSelection(reason_codes=(f"{prefix}_SCOPE_UNREVIEWED",))
@@ -120,6 +142,14 @@ def select_registered_investment_assets(
         return InvestmentAssetSelection(reason_codes=(f"{prefix}_SOURCE_MISMATCH",))
     selected: list[ParsedXbrlFactV1] = []
     periods: list[AccountingPeriodRuleV1] = []
+    role_components = next(
+        (
+            components
+            for role, components in entry.role_components
+            if role == normalized_field
+        ),
+        classification.components,
+    )
     for instant in entry.instants:
         if original.report_period_end is None or instant > original.report_period_end:
             return InvestmentAssetSelection(
@@ -127,7 +157,7 @@ def select_registered_investment_assets(
             )
         components = []
         gaap_namespaces: set[str | None] = set()
-        for concept in classification.components:
+        for concept in role_components:
             matches = tuple(
                 f
                 for f in sorted(original.report.facts, key=sha256_digest)
@@ -156,14 +186,17 @@ def select_registered_investment_assets(
             return InvestmentAssetSelection(
                 reason_codes=(f"{prefix}_COMPONENT_INVALID",)
             )
-        periods.append(
-            AccountingPeriodRuleV1(
-                period=AccountingPeriodV1(period_end=instant, instant=True),
-                disposition="derived",
-                components=tuple(components),
-                rationale=classification.policy_version,
+        if len(role_components) > 1:
+            periods.append(
+                AccountingPeriodRuleV1(
+                    period=AccountingPeriodV1(period_end=instant, instant=True),
+                    disposition="derived",
+                    components=tuple(components),
+                    rationale=classification.policy_version,
+                )
             )
-        )
+    if len(role_components) == 1:
+        return InvestmentAssetSelection(selected=tuple(selected))
     rules: AccountingRoleRules = IssuerAccountingRoleRuleSetV1(
         policy_version=classification.policy_version,
         normalized_field=normalized_field,

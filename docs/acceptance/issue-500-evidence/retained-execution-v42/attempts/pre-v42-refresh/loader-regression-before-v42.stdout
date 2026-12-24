@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_current _
+tests/test_retained_annual_mapping.py:26: in test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_current
+    policy = retained_annual_mapping_policy()
+src/fundamental_service/retained_annual_mapping.py:1078: in retained_annual_mapping_policy
+    policy._require_current()
+src/fundamental_service/retained_annual_mapping.py:285: in _require_current
+    raise _unavailable()
+fundamental_service.data_releases.DataReleaseError: retained annual mapping policy is not approved for this deployment
+=========================== short test summary info ============================
+1 failed in 0.51s

@@ -1,0 +1,13 @@
+{
+  "branch_base_revision": "db1a760ec0e9a1c734afe465f8080825a3f8bd95",
+  "candidate_revision": "2f065d6160ded0a1443aa732331a3ebbc4b0e977",
+  "executing_closure_digest": "0ea81db4c893363916ffa3d48fa8272d0ef5f9a2eaa4c430dfb631a701d2bfb2",
+  "executing_source_count": 80,
+  "issue": 500,
+  "predecessor_qualification_id": "issue500-original31b-execution-v41",
+  "predecessor_resource": "retained-annual-mapping-31b-execution-500-v41.json",
+  "predecessor_resource_sha256": "54109162894467c0b234af24bfd6d8b1d5aeaaf8f020cf7e2adbf7b7e9b436ca",
+  "protocol": "issue500-retained-annual-source-freeze-v42",
+  "scope": "Successor qualification for the exact current owner code closure. Preserves V41 and qualifies the current CVR annual owner closure. No new filing, mapping, release, publication or valuation authority.",
+  "working_tree_state": "Candidate source commit is frozen; qualification receipt and installed loader successor follow."
+}

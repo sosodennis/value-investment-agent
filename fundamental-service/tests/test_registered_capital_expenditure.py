@@ -9,6 +9,7 @@ from fundamental_service.arelle_parser import fact_semantic_digest
 from fundamental_service.automatic_mapping import (
     AutomaticMappingApprovalV1,
     AutomaticMappingDecisionV1,
+    automatic_mapping_proposal,
     verify_automatic_mapping_replay,
 )
 from fundamental_service.replay import ArtifactStore
@@ -81,6 +82,187 @@ def test_unclassified_original_cannot_approve_cash_tag(tmp_path, monkeypatch):
     decision = evaluate(request, store)
     assert decision.status == "abstain" and decision.mapping is None
     assert "MAPPING_CAPEX_SCOPE_UNREVIEWED" in decision.reason_codes
+
+
+def test_registered_productive_assets_total_excludes_overlapping_segment_total(
+    tmp_path, monkeypatch
+):
+    template, _, _, _ = case(tmp_path / "template")
+    base = next(
+        fact
+        for fact in template.original.report.facts
+        if fact.concept == "us-gaap:Revenues"
+    )
+    productive_total = base.model_copy(
+        update={
+            "concept": "us-gaap:PaymentsToAcquireProductiveAssets",
+            "context_id": "cvr-consolidated-capex-2023",
+            "value": "1078367",
+            "period_start": date(2023, 1, 1),
+            "period_end": date(2023, 12, 31),
+            "dimensions": (),
+        }
+    )
+    property_total = productive_total.model_copy(
+        update={
+            "concept": policy.CAPITAL_EXPENDITURE,
+            "context_id": "cvr-property-total-2023",
+        }
+    )
+    segment = property_total.model_copy(
+        update={
+            "context_id": "cvr-fastener-capex-2023",
+            "value": "1041896",
+            "dimensions": (
+                ("us-gaap:StatementBusinessSegmentsAxis", "cvr:FastenerMember"),
+            ),
+        }
+    )
+    request, _, _, _ = case(
+        tmp_path / "actual",
+        extra=(productive_total, property_total, segment),
+        proposal_changes={
+            "source_concept": "us-gaap:PaymentsToAcquireProductiveAssets",
+            "normalized_field": "capital_expenditure",
+        },
+    )
+    source = request.original.source
+    monkeypatch.setattr(
+        policy,
+        "_ORIGINALS",
+        {
+            (
+                source.cik,
+                source.accession_number,
+            ): policy.OriginalCapitalExpenditureScope(
+                source.parser_input_hash,
+                fact_semantic_digest(request.original.report),
+                (2023,),
+                policy.PRODUCTIVE_ASSET_PURCHASES,
+            )
+        },
+    )
+
+    selection = policy.select_registered_capital_expenditure(
+        request.original,
+        source_concept=policy.PRODUCTIVE_ASSET_PURCHASES,
+    )
+
+    assert [fact.value for fact in selection.selected] == ["1078367"]
+    assert len(selection.rejected) == 2
+    assert {reason for _, reason in selection.rejected} == {
+        "MAPPING_CAPEX_OVERLAPPING_REPRESENTATION"
+    }
+
+
+def test_proposal_uses_registered_productive_assets_concept(tmp_path, monkeypatch):
+    request, _, _, _ = capital_expenditure_case(tmp_path, monkeypatch)
+    source = request.original.source
+    monkeypatch.setattr(
+        policy,
+        "_ORIGINALS",
+        {
+            (
+                source.cik,
+                source.accession_number,
+            ): policy.OriginalCapitalExpenditureScope(
+                source.parser_input_hash,
+                fact_semantic_digest(request.original.report),
+                (2025,),
+                policy.PRODUCTIVE_ASSET_PURCHASES,
+            )
+        },
+    )
+
+    proposal = automatic_mapping_proposal(
+        "capital_expenditure",
+        mapping_version=request.proposal.mapping_version,
+        original=request.original,
+    )
+
+    assert proposal.source_concept == "us-gaap:PaymentsToAcquireProductiveAssets"
+
+
+def test_registered_concept_change_and_conflicting_total_abstain(tmp_path, monkeypatch):
+    template, _, _, _ = case(tmp_path / "template")
+    base = next(
+        fact
+        for fact in template.original.report.facts
+        if fact.concept == "us-gaap:Revenues"
+    )
+    total = base.model_copy(
+        update={
+            "concept": policy.PRODUCTIVE_ASSET_PURCHASES,
+            "context_id": "cvr-consolidated-capex-2025",
+            "value": "331669",
+            "period_start": date(2025, 1, 1),
+            "period_end": date(2025, 12, 31),
+            "dimensions": (),
+        }
+    )
+    competing_total = total.model_copy(
+        update={"context_id": "cvr-conflicting-total-2025", "value": "331670"}
+    )
+    request, _, _, _ = case(
+        tmp_path / "actual",
+        extra=(total, competing_total),
+        proposal_changes={
+            "source_concept": policy.PRODUCTIVE_ASSET_PURCHASES,
+            "normalized_field": "capital_expenditure",
+        },
+    )
+    source = request.original.source
+    monkeypatch.setattr(
+        policy,
+        "_ORIGINALS",
+        {
+            (
+                source.cik,
+                source.accession_number,
+            ): policy.OriginalCapitalExpenditureScope(
+                source.parser_input_hash,
+                fact_semantic_digest(request.original.report),
+                (2025,),
+                policy.PRODUCTIVE_ASSET_PURCHASES,
+            )
+        },
+    )
+
+    selection = policy.select_registered_capital_expenditure(
+        request.original,
+        source_concept=policy.PRODUCTIVE_ASSET_PURCHASES,
+    )
+
+    assert selection.selected == ()
+    assert selection.reason_codes == ("MAPPING_CAPEX_DUPLICATE_OR_CONFLICTING_TOTAL",)
+
+
+def test_registered_concept_mismatch_abstains(tmp_path, monkeypatch):
+    request, _, _, _ = capital_expenditure_case(tmp_path, monkeypatch)
+    source = request.original.source
+    monkeypatch.setattr(
+        policy,
+        "_ORIGINALS",
+        {
+            (
+                source.cik,
+                source.accession_number,
+            ): policy.OriginalCapitalExpenditureScope(
+                source.parser_input_hash,
+                fact_semantic_digest(request.original.report),
+                (2025,),
+                policy.PRODUCTIVE_ASSET_PURCHASES,
+            )
+        },
+    )
+
+    selection = policy.select_registered_capital_expenditure(
+        request.original,
+        source_concept=policy.CAPITAL_EXPENDITURE,
+    )
+
+    assert selection.selected == ()
+    assert selection.reason_codes == ("MAPPING_CAPEX_CONCEPT_SCOPE_UNREVIEWED",)
 
 
 def test_only_classified_period_is_signed_replayed_and_reused(tmp_path, monkeypatch):
