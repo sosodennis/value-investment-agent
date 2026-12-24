@@ -576,6 +576,66 @@ def test_candidate_producer_requires_original_source_artifact_refs(tmp_path):
     assert raised.value.code == "DATA_RELEASE_SOURCE_EVIDENCE_MISSING"
 
 
+def test_candidate_producer_verifies_trust_before_reading_sources_facts_or_mappings(
+    tmp_path,
+):
+    bundle, _, _, roots, store = fixture(tmp_path)
+
+    class GuardedEvidence:
+        def __init__(self):
+            self.calls = []
+
+        def get(self, artifact_id):
+            self.calls.append(("get", artifact_id))
+            raise AssertionError("candidate evidence must not be read before trust")
+
+        def read(self, artifact_id):
+            self.calls.append(("read", artifact_id))
+            raise AssertionError("candidate evidence must not be read before trust")
+
+    class GuardedFacts:
+        def __init__(self):
+            self.calls = []
+
+        def get(self, fact_id):
+            self.calls.append(fact_id)
+            raise AssertionError("candidate facts must not be read before trust")
+
+    class GuardedMappings:
+        def __init__(self):
+            self.calls = []
+
+        def get_mapping(self, mapping_id):
+            self.calls.append(mapping_id)
+            raise AssertionError("candidate mappings must not be read before trust")
+
+    evidence = GuardedEvidence()
+    facts = GuardedFacts()
+    mappings = GuardedMappings()
+    service = IssuerOperatingReleaseService(
+        releases=store,
+        evidence=evidence,
+        trust_roots=roots,
+        facts=facts,
+        mappings=mappings,
+    )
+    invalid = bundle.model_copy(
+        update={
+            "verification": bundle.verification.model_copy(
+                update={"signature": "0" * 128}
+            )
+        }
+    )
+
+    with pytest.raises(DataReleaseError) as raised:
+        service.publish_candidate(invalid.manifest, invalid.verification)
+
+    assert raised.value.code == "DATA_RELEASE_VERIFICATION_SIGNATURE_INVALID"
+    assert evidence.calls == []
+    assert facts.calls == []
+    assert mappings.calls == []
+
+
 def test_candidate_api_refuses_issuer_release_when_producer_repositories_are_missing(
     tmp_path,
 ):

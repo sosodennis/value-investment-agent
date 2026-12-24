@@ -15,6 +15,7 @@ from .data_releases import (
     DataReleaseTrustRootsV1,
     DataReleaseVerificationV1,
     IssuerOperatingReleaseManifestV1,
+    verify_data_release_candidate,
 )
 from .facts import (
     CanonicalFactRepository,
@@ -267,18 +268,18 @@ class IssuerOperatingReleaseService:
         verification: DataReleaseVerificationV1,
     ) -> ArtifactPublicationV1:
         """Assemble and publish the exact members of a signed issuer candidate."""
-        if self._facts is None or self._mappings is None:
-            raise DataReleaseError(
-                "ISSUER_OPERATING_RELEASE_PRODUCER_UNAVAILABLE",
-                "issuer operating release repositories are not configured",
-            )
-
         manifest = IssuerOperatingReleaseManifestV1.model_validate_json(
             canonical_bytes(manifest)
         )
         verification = DataReleaseVerificationV1.model_validate_json(
             canonical_bytes(verification)
         )
+        verify_data_release_candidate(manifest, verification, self._trust_roots)
+        if self._facts is None or self._mappings is None:
+            raise DataReleaseError(
+                "ISSUER_OPERATING_RELEASE_PRODUCER_UNAVAILABLE",
+                "issuer operating release repositories are not configured",
+            )
         sources = _compose_candidate_sources(manifest, self._evidence)
         fact_refs: dict[str, str] = {}
         for snapshot_ref in manifest.snapshot_refs:

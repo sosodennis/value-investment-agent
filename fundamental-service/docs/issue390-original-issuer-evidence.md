@@ -88,6 +88,11 @@ by issuer identity and decision cutoff, then recomposes each source view. Every
 `snapshot_ref` must match the recomposed source ID and manifest digest. The
 candidate producer therefore uses the same pinned original claims that the
 canary later checks against their retained source and integrity artifacts.
+Before reading those artifact references or looking up facts and mappings, the
+producer verifies the candidate manifest digest, release verifier signature,
+workflow and suite trust, and mapping approval signatures. The canary repeats
+the trust checks and validates full source and release membership before bundle
+publication.
 
 The ingestion converter, accounting evaluator and fact selector regenerate
 candidates from each complete original report and released mapping. The shared
