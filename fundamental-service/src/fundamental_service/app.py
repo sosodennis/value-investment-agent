@@ -42,6 +42,7 @@ from .application import (
     UncertaintyRequestV1,
 )
 from .application.service import normalize_uncertainty_payload
+from .issuer_operating_release import IssuerOperatingReleaseService
 from .original_preparation import OriginalPreparation
 from .retained_annual_mapping import retained_annual_mapping_policy
 from .companyfacts_observations import CompanyFactsRoleEvidenceRequestV1
@@ -266,6 +267,7 @@ def create_app(
     reference_providers: tuple[MarketReferenceProviderPort, ...] | None = None,
     source_use_policy: SourceUsePolicyV1 | None = None,
     data_release_trust_roots: DataReleaseTrustRootsV1 | None = None,
+    issuer_operating_release_service: IssuerOperatingReleaseService | None = None,
     statement_originals: OriginalPreparation | None = None,
     annual_reads: Callable[[], AnnualReadDependencies] | None = None,
     fiscal_reads: FiscalStatementsReaderPort | None = None,
@@ -291,6 +293,16 @@ def create_app(
                 models=(*executable_model_specs(), *expansion_model_specs()),
                 policies=(*initial_policy_records(), *expansion_policy_records()),
             )
+    if (
+        issuer_operating_release_service is None
+        and artifact_store is not None
+        and data_release_trust_roots is not None
+    ):
+        issuer_operating_release_service = IssuerOperatingReleaseService(
+            releases=artifact_store,
+            evidence=artifact_store,
+            trust_roots=data_release_trust_roots,
+        )
     metrics = OperationalMetrics()
     limiter = RateLimiter(runtime_config.rate_limit_per_minute)
     diagnostic_sink = ValuationDiagnosticSink()
@@ -322,6 +334,7 @@ def create_app(
         if source_use_policy is None
         else source_use_policy,
         data_release_trust_roots=data_release_trust_roots,
+        issuer_operating_release_service=issuer_operating_release_service,
     )
 
     @asynccontextmanager

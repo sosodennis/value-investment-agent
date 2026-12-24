@@ -101,8 +101,13 @@ requires the exact immutable artifact/manifest pins and reruns current trust,
 artifact, original-source and mapping checks before invoking the existing
 operating composer. Restart and repeat preserve bytes, digests and mtimes;
 duplicate publication returns `wrote=false`. Outputs remain provisional with a
-null threshold. This is a library operation for research; it adds no public HTTP
-route, production active pointer, acquisition service or review authority.
+null threshold. The release service remains a library operation for research.
+It adds no production active pointer, acquisition service or review authority.
+The conditional enterprise research route can now consume this release by exact
+artifact, manifest and issuer-source snapshot pins. It requires a separate
+Service-owned security identity snapshot with the same issuer CIK, accounting
+basis, currency and valuation cutoff. The issuer-only release itself still
+establishes no ticker or share-class identity.
 
 ## Bounded verification and remaining acceptance
 

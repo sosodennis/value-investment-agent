@@ -197,6 +197,8 @@ export type FundamentalReportModel =
         kind: 'conditional-enterprise-value';
         modelId: string;
         modelVersion: string;
+        identityBindingSnapshotId: string;
+        identityBindingSnapshotDigest: string;
         snapshotId: string;
         snapshotDigest: string;
         releaseDigest: string | null;
@@ -922,6 +924,8 @@ export function projectFundamentalReport({ artifact, reference, threadId = null,
                 kind: 'conditional-enterprise-value',
                 modelId: artifact.model_id,
                 modelVersion: artifact.model_version,
+                identityBindingSnapshotId: artifact.identity_binding_snapshot_id,
+                identityBindingSnapshotDigest: artifact.identity_binding_snapshot_manifest_digest,
                 snapshotId: artifact.snapshot_id,
                 snapshotDigest: artifact.snapshot_manifest_digest,
                 releaseDigest: artifact.data_release_manifest_digest ?? null,

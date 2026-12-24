@@ -21,6 +21,7 @@ describe('Fundamental report', () => {
             identity: { threadId: 'thread-1', runId: 'run-1', artifactId: 'artifact-1', artifactUrl: null, preparationDigest: null },
             company: 'Example Corp', ticker: 'EXAMPLE', issuerId: 'issuer-1', shareClass: 'Class A', currency: 'USD',
             quality: 'provisional', issueCodes: [], facts: [], modelId: 'fcff_dcf', modelVersion: 'fcff_dcf-v2',
+            identityBindingSnapshotId: 'ticker-snapshot-1', identityBindingSnapshotDigest: rootDigest,
             snapshotId: 'snapshot-1', snapshotDigest: rootDigest, releaseDigest: sourceHash,
             valuationTimestamp: timestamp, outputDigest: baseDigest, limitations: ['per_share_value'],
             scenarioValues: [{
@@ -44,9 +45,11 @@ describe('Fundamental report', () => {
         render(<FundamentalReport report={report} />);
 
         screen.getByText('USD 123.45');
+        screen.getByText(/Operating source · snapshot-1 · ticker identity snapshot · ticker-snapshot-1/);
         expect(screen.queryByText('History')).toBeNull();
         fireEvent.click(screen.getByText('Sources & method', { selector: 'summary' }));
-        screen.getByText('Snapshot digest');
+        screen.getByText('Operating source snapshot digest');
+        screen.getByText('Ticker identity snapshot digest');
         screen.getByText('Output digest');
         screen.getByText('terminal growth · approved_policy');
         screen.getByText(/policy\.example\/market/);

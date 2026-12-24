@@ -215,7 +215,7 @@ export function FundamentalReport({
                     <h2 className="mt-1 break-words text-lg font-semibold">{report.company}</h2>
                     <p className="mt-1 text-sm text-muted-foreground">{report.ticker} · {report.shareClass ?? 'Share class unavailable'} · {report.currency ?? 'Currency unavailable'}</p>
                     {report.kind === 'valuation' && <p className="mt-1 text-xs text-muted-foreground">Valuation date · {report.base.valuationDate}</p>}
-                    {report.kind === 'conditional-enterprise-value' && <p className="mt-1 text-xs text-muted-foreground">Snapshot · {report.snapshotId} · cutoff {report.valuationTimestamp}</p>}
+                    {report.kind === 'conditional-enterprise-value' && <p className="mt-1 text-xs text-muted-foreground">Operating source · {report.snapshotId} · ticker identity snapshot · {report.identityBindingSnapshotId} · cutoff {report.valuationTimestamp}</p>}
                 </div>
                 <div className="space-y-1 text-right">
                     <p className="text-xs text-muted-foreground">Report quality</p>

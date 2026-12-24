@@ -866,6 +866,8 @@ const parseFundamentalConditionalEnterpriseValueReport = object<Contracts['Funda
     contract_version: literal('fundamental.v1'),
     data_release_manifest_digest: optional(union(digest, nullValue)),
     identity: parseFundamentalIdentity,
+    identity_binding_snapshot_id: text,
+    identity_binding_snapshot_manifest_digest: digest,
     issue_codes: array(text),
     mapping_version: text,
     model_id: literal('fcff_dcf', 'transition_fcff_dcf'),
@@ -912,6 +914,8 @@ function assertConditionalEnterpriseValueScope(artifact: Contracts['FundamentalC
         throw new TypeError(`${context}.report must retain all unestablished claims.`);
     }
     assertSame(`${context}.identity`, artifact.identity, parseFundamentalIdentity(report.identity, `${context}.report.identity`));
+    assertSame(`${context}.identity_binding_snapshot_id`, artifact.identity_binding_snapshot_id, report.identity_binding_snapshot_id);
+    assertSame(`${context}.identity_binding_snapshot_manifest_digest`, artifact.identity_binding_snapshot_manifest_digest, report.identity_binding_snapshot_manifest_digest);
     assertSame(`${context}.valuation_timestamp`, Date.parse(artifact.valuation_timestamp), Date.parse(timestamp(report.valuation_timestamp, `${context}.report.valuation_timestamp`)));
     const operating = record(report.operating_forecast, `${context}.report.operating_forecast`);
     assertSame(`${context}.snapshot_id`, artifact.snapshot_id, operating.snapshot_id);

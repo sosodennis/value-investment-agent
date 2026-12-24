@@ -1095,6 +1095,10 @@ def _conditional_enterprise_value_artifact_payload(
     identity = _as_mapping(report.get("identity"), context="enterprise identity")
     snapshot_id = operating.get("snapshot_id")
     snapshot_digest = report.get("snapshot_manifest_digest")
+    identity_binding_snapshot_id = report.get("identity_binding_snapshot_id")
+    identity_binding_snapshot_digest = report.get(
+        "identity_binding_snapshot_manifest_digest"
+    )
     model_id = operating.get("model_id")
     model_version = operating.get("model_version")
     policy_id = operating.get("policy_id")
@@ -1105,6 +1109,8 @@ def _conditional_enterprise_value_artifact_payload(
         for value in (
             snapshot_id,
             snapshot_digest,
+            identity_binding_snapshot_id,
+            identity_binding_snapshot_digest,
             model_id,
             model_version,
             policy_id,
@@ -1119,7 +1125,11 @@ def _conditional_enterprise_value_artifact_payload(
             status_code=502,
         )
     expected_bindings = (
-        (snapshot_id, request.snapshot_id),
+        (
+            snapshot_id,
+            request.issuer_operating_source_snapshot_id or request.snapshot_id,
+        ),
+        (identity_binding_snapshot_id, request.snapshot_id),
         (
             operating.get("data_release_manifest_digest"),
             request.data_release_manifest_digest,
@@ -1189,6 +1199,8 @@ def _conditional_enterprise_value_artifact_payload(
         "output_digest": service_result.output_digest,
         "identity": dict(identity),
         "valuation_timestamp": valuation_timestamp,
+        "identity_binding_snapshot_id": identity_binding_snapshot_id,
+        "identity_binding_snapshot_manifest_digest": identity_binding_snapshot_digest,
         "snapshot_id": snapshot_id,
         "snapshot_manifest_digest": snapshot_digest,
         "data_release_manifest_digest": operating.get("data_release_manifest_digest"),

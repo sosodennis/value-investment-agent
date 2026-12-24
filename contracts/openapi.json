@@ -8035,6 +8035,16 @@
           "identity": {
             "$ref": "#/components/schemas/FundamentalIdentityV1"
           },
+          "identity_binding_snapshot_id": {
+            "minLength": 1,
+            "title": "Identity Binding Snapshot Id",
+            "type": "string"
+          },
+          "identity_binding_snapshot_manifest_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Identity Binding Snapshot Manifest Digest",
+            "type": "string"
+          },
           "issue_codes": {
             "default": [],
             "items": {
@@ -8127,6 +8137,8 @@
           "output_digest",
           "identity",
           "valuation_timestamp",
+          "identity_binding_snapshot_id",
+          "identity_binding_snapshot_manifest_digest",
           "snapshot_id",
           "snapshot_manifest_digest",
           "model_id",
@@ -8343,6 +8355,30 @@
               }
             ],
             "title": "History Window Years"
+          },
+          "issuer_operating_release_artifact_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issuer Operating Release Artifact Id"
+          },
+          "issuer_operating_source_snapshot_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issuer Operating Source Snapshot Id"
           },
           "mapping_version": {
             "minLength": 1,

@@ -1129,6 +1129,8 @@ class FundamentalConditionalEnterpriseValueReportV1(BaseModel):
     output_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     identity: FundamentalIdentityV1
     valuation_timestamp: datetime
+    identity_binding_snapshot_id: str = Field(min_length=1)
+    identity_binding_snapshot_manifest_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     snapshot_id: str = Field(min_length=1)
     snapshot_manifest_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     data_release_manifest_digest: str | None = Field(
@@ -1173,6 +1175,13 @@ class FundamentalConditionalEnterpriseValueReportV1(BaseModel):
             raise ValueError("conditional EV artifact service digest does not match")
         if report.get("identity") != self.identity.model_dump(mode="json"):
             raise ValueError("conditional EV artifact identity differs from report")
+        if (
+            report.get("identity_binding_snapshot_id")
+            != self.identity_binding_snapshot_id
+            or report.get("identity_binding_snapshot_manifest_digest")
+            != self.identity_binding_snapshot_manifest_digest
+        ):
+            raise ValueError("conditional EV identity binding differs from report")
         report_timestamp = report.get("valuation_timestamp")
         if not isinstance(report_timestamp, str):
             raise ValueError("conditional EV report omitted its valuation timestamp")

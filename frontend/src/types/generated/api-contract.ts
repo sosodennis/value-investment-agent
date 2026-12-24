@@ -3756,6 +3756,10 @@ export interface components {
             /** Data Release Manifest Digest */
             data_release_manifest_digest?: string | null;
             identity: components["schemas"]["FundamentalIdentityV1"];
+            /** Identity Binding Snapshot Id */
+            identity_binding_snapshot_id: string;
+            /** Identity Binding Snapshot Manifest Digest */
+            identity_binding_snapshot_manifest_digest: string;
             /**
              * Issue Codes
              * @default []
@@ -3890,6 +3894,10 @@ export interface components {
             data_release_manifest_digest?: string | null;
             /** History Window Years */
             history_window_years?: (3 | 4 | 5) | null;
+            /** Issuer Operating Release Artifact Id */
+            issuer_operating_release_artifact_id?: string | null;
+            /** Issuer Operating Source Snapshot Id */
+            issuer_operating_source_snapshot_id?: string | null;
             /** Mapping Version */
             mapping_version: string;
             /**

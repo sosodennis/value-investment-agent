@@ -101,8 +101,10 @@ export function FundamentalReportSources({
                 {report.kind === 'conditional-enterprise-value' && (
                     <>
                         <dl className="grid gap-3 border-t pt-3 @min-[36rem]:grid-cols-2">
-                            <Metadata label="Snapshot" value={report.snapshotId} />
-                            <Metadata label="Snapshot digest" value={report.snapshotDigest} />
+                            <Metadata label="Operating source snapshot" value={report.snapshotId} />
+                            <Metadata label="Operating source snapshot digest" value={report.snapshotDigest} />
+                            <Metadata label="Ticker identity snapshot" value={report.identityBindingSnapshotId} />
+                            <Metadata label="Ticker identity snapshot digest" value={report.identityBindingSnapshotDigest} />
                             <Metadata label="Data release digest" value={report.releaseDigest} />
                             <Metadata label="Valuation cutoff" value={report.valuationTimestamp} />
                             <Metadata label="Model" value={`${report.modelId} · ${report.modelVersion}`} />

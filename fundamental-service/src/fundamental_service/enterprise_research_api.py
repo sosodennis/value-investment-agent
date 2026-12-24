@@ -27,6 +27,8 @@ class EnterpriseResearchServiceRequestV1(StrictModel):
     data_release_manifest_digest: str | None = Field(
         default=None, pattern=r"^[0-9a-f]{64}$"
     )
+    issuer_operating_release_artifact_id: str | None = Field(default=None, min_length=1)
+    issuer_operating_source_snapshot_id: str | None = Field(default=None, min_length=1)
     model_id: Literal["fcff_dcf", "transition_fcff_dcf"]
     model_version: str = Field(min_length=1)
     policy_id: str = Field(min_length=1)
@@ -54,6 +56,20 @@ class EnterpriseResearchServiceRequestV1(StrictModel):
             raise ValueError("scenario identities must be unique")
         return tuple(sorted(values, key=lambda scenario: scenario.scenario_id))
 
+    @model_validator(mode="after")
+    def issuer_release_pins_are_complete(
+        self,
+    ) -> EnterpriseResearchServiceRequestV1:
+        has_artifact = self.issuer_operating_release_artifact_id is not None
+        has_source = self.issuer_operating_source_snapshot_id is not None
+        if has_artifact != has_source:
+            raise ValueError(
+                "issuer release requires artifact and source snapshot pins"
+            )
+        if has_artifact and self.data_release_manifest_digest is None:
+            raise ValueError("issuer release requires its manifest digest")
+        return self
+
     @property
     def input_digest(self) -> str:
         return sha256_digest(self)
@@ -70,4 +86,9 @@ class EnterpriseResearchServiceResultV1(StrictModel):
     def output_digest_matches_report(self) -> EnterpriseResearchServiceResultV1:
         if self.output_digest != self.report.output_digest:
             raise ValueError("output digest must match the conditional EV report")
+        if (
+            self.report.identity_binding_snapshot_id is None
+            or self.report.identity_binding_snapshot_manifest_digest is None
+        ):
+            raise ValueError("Service reports require a pinned identity snapshot")
         return self

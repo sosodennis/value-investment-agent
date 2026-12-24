@@ -62,6 +62,8 @@ def _enterprise_research_request() -> dict[str, object]:
         "contract_version": "fundamental.v1",
         "snapshot_id": "snapshot-1",
         "data_release_manifest_digest": "a" * 64,
+        "issuer_operating_release_artifact_id": "issuer-operating-release-v1",
+        "issuer_operating_source_snapshot_id": "issuer-operating-snapshot-v1",
         "model_id": "fcff_dcf",
         "model_version": "fcff_dcf-v2",
         "policy_id": "fcff_dcf-us-gaap-public-v3",
@@ -118,6 +120,10 @@ def test_start_request_accepts_conditional_enterprise_research_request() -> None
 
     assert request.enterprise_research_request is not None
     assert request.enterprise_research_request.snapshot_id == "snapshot-1"
+    assert (
+        request.enterprise_research_request.issuer_operating_release_artifact_id
+        == "issuer-operating-release-v1"
+    )
     assert request.valuation_request is None
 
 

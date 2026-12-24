@@ -192,6 +192,14 @@ class FundamentalEnterpriseResearchResultV1(BaseModel):
             raise ValueError("enterprise research report protocol is invalid")
         if fundamental_json_digest(self.report) != self.output_digest:
             raise ValueError("enterprise research output digest does not bind report")
+        if not isinstance(
+            self.report.get("identity_binding_snapshot_id"), str
+        ) or not isinstance(
+            self.report.get("identity_binding_snapshot_manifest_digest"), str
+        ):
+            raise ValueError(
+                "enterprise research report requires a pinned identity snapshot"
+            )
         unestablished_claims = self.report.get("unestablished_claims")
         if (
             not isinstance(unestablished_claims, list | tuple)

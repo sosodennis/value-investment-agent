@@ -425,6 +425,8 @@ def test_signed_publication_restart_and_forecast_repeat_use_shared_composer(tmp_
         expected_manifest_digest=bundle.manifest.manifest_digest,
         snapshot_id=bundle.sources[0].snapshot_id,
     )
+    assert result.source == bundle.sources[0]
+    assert result.facts == bundle.facts
     restarted = IssuerOperatingReleaseService(
         releases=ArtifactStore(store.root), evidence=evidence, trust_roots=roots
     )

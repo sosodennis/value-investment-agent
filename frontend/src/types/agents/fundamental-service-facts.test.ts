@@ -154,6 +154,7 @@ describe('Fundamental artifact boundary', () => {
         const source = {
             projection_type: 'conditional_enterprise_value', contract_version: 'fundamental.v1',
             output_digest: sourceHash, snapshot_id: 'snapshot-1', snapshot_manifest_digest: sourceHash,
+            identity_binding_snapshot_id: 'snapshot-1', identity_binding_snapshot_manifest_digest: sourceHash,
             data_release_manifest_digest: null, model_id: 'fcff_dcf', model_version: 'fcff_dcf-v2',
             policy_id: 'policy-1', policy_version: 'policy-v1', mapping_version: 'mapping-v1',
             identity, valuation_timestamp: timestamp, source_facts: [canonicalFact()],
@@ -162,7 +163,7 @@ describe('Fundamental artifact boundary', () => {
                 output_digest: sourceHash,
                 report: {
                     protocol: 'conditional-enterprise-research-report-v1', scope: 'conditional_enterprise_value_only',
-                    identity, valuation_timestamp: timestamp, snapshot_manifest_digest: sourceHash,
+                    identity, valuation_timestamp: timestamp, identity_binding_snapshot_id: 'snapshot-1', identity_binding_snapshot_manifest_digest: sourceHash, snapshot_manifest_digest: sourceHash,
                     source_facts: [canonicalFact()], unestablished_claims: [
                         'market_policy_authority', 'mapping_or_release_authentication', 'model_suitability',
                         'capital_claim_completeness', 'complete_award_inventory', 'quote_entitlement',

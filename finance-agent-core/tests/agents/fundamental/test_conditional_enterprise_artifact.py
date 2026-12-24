@@ -110,6 +110,8 @@ def _service_result() -> FundamentalEnterpriseResearchResultV1:
         "model_spec_digest": "c" * 64,
         "identity": _identity(),
         "valuation_timestamp": _VALUATION_TIMESTAMP,
+        "identity_binding_snapshot_id": "snapshot-1",
+        "identity_binding_snapshot_manifest_digest": "d" * 64,
         "snapshot_manifest_digest": "d" * 64,
         "operating_forecast": {
             "snapshot_id": "snapshot-1",
@@ -198,6 +200,23 @@ def _artifact_payload() -> dict[str, object]:
     )
 
 
+def test_issuer_release_intent_requires_exact_artifact_and_source_pins():
+    base = _request().model_dump(mode="json")
+    valid = FundamentalEnterpriseResearchIntentV1.model_validate(
+        {
+            **base,
+            "issuer_operating_release_artifact_id": "issuer-release-v1",
+            "issuer_operating_source_snapshot_id": "issuer-source-v1",
+        }
+    )
+    assert valid.issuer_operating_release_artifact_id == "issuer-release-v1"
+
+    with pytest.raises(ValueError, match="artifact and source snapshot pins"):
+        FundamentalEnterpriseResearchIntentV1.model_validate(
+            {**base, "issuer_operating_release_artifact_id": "issuer-release-v1"}
+        )
+
+
 def test_conditional_enterprise_value_artifact_preserves_sources_and_withholds_equity():
     artifact = FinancialReportsArtifactData.model_validate_json(
         json.dumps(_artifact_payload())
@@ -209,6 +228,7 @@ def test_conditional_enterprise_value_artifact_preserves_sources_and_withholds_e
     )
     assert artifact.fundamental_service.quality_status == "provisional"
     assert artifact.fundamental_service.identity.currency == "USD"
+    assert artifact.fundamental_service.identity_binding_snapshot_id == "snapshot-1"
     assert artifact.fundamental_service.valuation_timestamp.isoformat().startswith(
         "2026-01-15"
     )
@@ -219,6 +239,37 @@ def test_conditional_enterprise_value_artifact_preserves_sources_and_withholds_e
         node["node_id"] not in {"equity_value", "per_share_value", "diluted_shares"}
         for node in report["results"][0]["nodes"]
     )
+
+
+def test_conditional_artifact_preserves_distinct_identity_and_operating_snapshots():
+    response = _service_result().model_dump(mode="json")
+    response["report"]["operating_forecast"]["snapshot_id"] = (
+        "issuer-operating-source-v1"
+    )
+    response["output_digest"] = fundamental_json_digest(response["report"])
+    service_result = FundamentalEnterpriseResearchResultV1.model_validate(response)
+    request_payload = _request().model_dump(mode="json")
+    request_payload.update(
+        {
+            "issuer_operating_release_artifact_id": "issuer-release-v1",
+            "issuer_operating_source_snapshot_id": "issuer-operating-source-v1",
+        }
+    )
+    request = FundamentalEnterpriseResearchIntentV1.model_validate(request_payload)
+
+    artifact_payload = _conditional_enterprise_value_artifact_payload(
+        service_result=service_result,
+        request=request,
+        ticker="AAPL",
+    )
+    artifact = FinancialReportsArtifactData.model_validate_json(
+        json.dumps(artifact_payload)
+    )
+
+    assert artifact.fundamental_service is not None
+    assert artifact.fundamental_service.snapshot_id == "issuer-operating-source-v1"
+    assert artifact.fundamental_service.identity_binding_snapshot_id == "snapshot-1"
+    assert artifact.fundamental_service.data_release_manifest_digest == "e" * 64
 
 
 def test_conditional_enterprise_value_artifact_rejects_incomplete_claim_scope():

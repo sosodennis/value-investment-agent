@@ -680,6 +680,8 @@ def _enterprise_research_response(correlation_id: str) -> dict[str, object]:
             "per_share_value",
             "validated_history_threshold",
         ],
+        "identity_binding_snapshot_id": "snapshot-1",
+        "identity_binding_snapshot_manifest_digest": "f" * 64,
         "results": [
             {
                 "scenario": {"scenario_id": "base"},
@@ -746,6 +748,32 @@ async def test_enterprise_research_rejects_equity_nodes_at_transport_boundary() 
     result = payload["result"]
     report = result["report"]
     report["results"][0]["nodes"] = [{"node_id": "per_share_value", "value": "1"}]
+    result["output_digest"] = fundamental_json_digest(report)
+    client = HttpFundamentalServiceClient(
+        _settings(),
+        client=httpx.AsyncClient(
+            transport=httpx.MockTransport(lambda _: httpx.Response(200, json=payload))
+        ),
+    )
+    try:
+        with pytest.raises(FundamentalServiceFailure) as error:
+            await client.research_enterprise_value(
+                {"contract_version": "fundamental.v1"},
+                principal=_principal(),
+                correlation_id="correlation-enterprise",
+                deadline_at=datetime.now(UTC) + timedelta(seconds=10),
+            )
+    finally:
+        await client.aclose()
+    assert error.value.code == "UPSTREAM_MALFORMED"
+
+
+@pytest.mark.asyncio
+async def test_enterprise_research_requires_identity_snapshot_binding() -> None:
+    payload = _enterprise_research_response("correlation-enterprise")
+    result = payload["result"]
+    report = result["report"]
+    del report["identity_binding_snapshot_manifest_digest"]
     result["output_digest"] = fundamental_json_digest(report)
     client = HttpFundamentalServiceClient(
         _settings(),

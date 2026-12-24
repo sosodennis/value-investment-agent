@@ -24,6 +24,7 @@ from .release_runner import (
 )
 from .replay import ArtifactPublicationV1, ArtifactStore
 from .serialization import canonical_bytes, sha256_digest
+from .working_capital import CompositeWorkingCapitalInputV1
 
 
 class IssuerOperatingReleaseBundleV1(StrictModel):
@@ -69,14 +70,23 @@ class IssuerOperatingReleaseBundleV1(StrictModel):
 class ReleasedOperatingForecastV1(StrictModel):
     manifest_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     canary: DataReleaseCanaryReportV1
+    source: IssuerOperatingSourceV1
+    facts: tuple[CanonicalFactV1, ...] = Field(min_length=1)
     forecast: OperatingForecastV2
+    working_capital_inputs: tuple[CompositeWorkingCapitalInputV1, ...] = ()
 
     @model_validator(mode="after")
     def release_matches_forecast(self) -> ReleasedOperatingForecastV1:
         if (
             self.manifest_digest != self.canary.candidate_manifest_digest
             or self.manifest_digest != self.forecast.data_release_manifest_digest
-            or self.forecast.snapshot_id not in self.canary.checked_snapshot_ids
+            or self.source.snapshot_id not in self.canary.checked_snapshot_ids
+            or self.forecast.snapshot_id != self.source.snapshot_id
+            or any(
+                fact.issuer_id != self.source.identity.issuer_id for fact in self.facts
+            )
+            or self.forecast.historical_metrics.working_capital_inputs
+            != self.working_capital_inputs
         ):
             raise ValueError("operating forecast must use its checked release")
         return self
@@ -221,5 +231,10 @@ class IssuerOperatingReleaseService:
             ),
         )
         return ReleasedOperatingForecastV1(
-            manifest_digest=manifest.manifest_digest, canary=canary, forecast=forecast
+            manifest_digest=manifest.manifest_digest,
+            canary=canary,
+            source=source,
+            facts=facts,
+            working_capital_inputs=manifest.working_capital_inputs,
+            forecast=forecast,
         )

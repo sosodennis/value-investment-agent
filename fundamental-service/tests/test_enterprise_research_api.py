@@ -1,13 +1,17 @@
 """The authenticated Service entrypoint preserves conditional EV scope."""
 
 import json
+from datetime import timedelta
 
 from fastapi.testclient import TestClient
+import pytest
 
 from fundamental_service.app import create_app
+from fundamental_service.contracts import IdentityV1, SourceSnapshotV1
 from fundamental_service.enterprise_research import EnterpriseResearchReportV1
 from fundamental_service.serialization import sha256_digest
 from fundamental_service.testsupport import auth_headers, make_internal_envelope
+from test_issuer_operating_release import fixture as issuer_release_fixture
 from test_enterprise_research import scenario
 from test_operating_forecast import operating_facts, snapshot
 
@@ -19,6 +23,14 @@ class SnapshotRepository:
     def get(self, snapshot_id):
         assert snapshot_id == self.value.snapshot_id
         return self.value
+
+
+class SnapshotRepositoryMap:
+    def __init__(self, values):
+        self.values = values
+
+    def get(self, snapshot_id):
+        return self.values[snapshot_id]
 
 
 class CanonicalFacts:
@@ -83,6 +95,11 @@ def test_authenticated_enterprise_research_returns_ev_without_equity_or_per_shar
     assert service_result["output_digest"] == sha256_digest(report)
     assert result["scope"] == "conditional_enterprise_value_only"
     assert result["identity"] == selected_snapshot.identity.model_dump(mode="json")
+    assert result["identity_binding_snapshot_id"] == selected_snapshot.snapshot_id
+    assert (
+        result["identity_binding_snapshot_manifest_digest"]
+        == selected_snapshot.manifest_digest
+    )
     assert result[
         "valuation_timestamp"
     ] == selected_snapshot.valuation_timestamp.isoformat().replace("+00:00", "Z")
@@ -96,6 +113,90 @@ def test_authenticated_enterprise_research_returns_ev_without_equity_or_per_shar
     }
     assert result["input_digest"]
     assert "capital_claim_completeness" in result["unestablished_claims"]
+
+
+@pytest.mark.parametrize(
+    "mismatch", (None, "issuer", "cutoff", "reporting_basis", "currency")
+)
+def test_authenticated_enterprise_research_consumes_pinned_issuer_release(
+    tmp_path, mismatch
+):
+    bundle, release_service, _, _, _ = issuer_release_fixture(tmp_path)
+    release_service.publish(bundle)
+    issuer_source = bundle.sources[0]
+    base_snapshot = snapshot()
+    identity = IdentityV1(
+        issuer_id=(
+            issuer_source.identity.issuer_id if mismatch != "issuer" else "0000000002"
+        ),
+        issuer_name=issuer_source.identity.issuer_name,
+        domicile="US",
+        reporting_basis="ifrs" if mismatch == "reporting_basis" else "us-gaap",
+        security_id="COMMON",
+        share_class="common",
+        currency="EUR" if mismatch == "currency" else "USD",
+    )
+    snapshot_payload = base_snapshot.model_dump(
+        mode="python", exclude={"manifest_digest", "snapshot_id"}
+    )
+    snapshot_payload["identity"] = identity
+    if mismatch == "cutoff":
+        snapshot_payload["valuation_timestamp"] = (
+            base_snapshot.valuation_timestamp + timedelta(days=1)
+        )
+    identity_snapshot = SourceSnapshotV1(
+        snapshot_id="ticker-identity-binding",
+        manifest_digest=sha256_digest(snapshot_payload),
+        **snapshot_payload,
+    )
+    client = TestClient(
+        create_app(
+            snapshot_repository=SnapshotRepositoryMap(
+                {identity_snapshot.snapshot_id: identity_snapshot}
+            ),
+            issuer_operating_release_service=release_service,
+        )
+    )
+    request_payload = research_input(identity_snapshot.snapshot_id)
+    request_payload.update(
+        {
+            "data_release_manifest_digest": bundle.manifest.manifest_digest,
+            "issuer_operating_release_artifact_id": bundle.artifact_id,
+            "issuer_operating_source_snapshot_id": issuer_source.snapshot_id,
+            "model_id": bundle.manifest.model_id,
+            "model_version": bundle.manifest.model_version,
+            "policy_id": bundle.manifest.policy_id,
+            "policy_version": bundle.manifest.policy_version,
+            "mapping_version": bundle.manifest.mapping_version,
+        }
+    )
+
+    response = client.post(
+        "/v1/valuation/enterprise-research",
+        headers=auth_headers(),
+        json=make_internal_envelope(request_payload),
+    )
+
+    if mismatch is not None:
+        assert response.status_code == 422, response.text
+        assert response.json()["error"]["code"] == "IDENTITY_OR_CUTOFF_MISMATCH"
+        return
+
+    assert response.status_code == 200, response.text
+    result = EnterpriseResearchReportV1.model_validate_json(
+        json.dumps(response.json()["result"]["report"])
+    )
+    assert result.identity == identity
+    assert result.identity_binding_snapshot_id == identity_snapshot.snapshot_id
+    assert (
+        result.identity_binding_snapshot_manifest_digest
+        == identity_snapshot.manifest_digest
+    )
+    assert result.snapshot_manifest_digest == issuer_source.manifest_digest
+    assert result.source_facts == bundle.facts
+    assert result.operating_forecast.data_release_manifest_digest == (
+        bundle.manifest.manifest_digest
+    )
 
 
 def test_incomplete_operating_facts_return_typed_abstention_through_service():
@@ -135,6 +236,21 @@ def test_enterprise_research_contract_rejects_caller_supplied_facts():
     client = TestClient(create_app())
     payload = research_input(selected_snapshot.snapshot_id)
     payload["facts"] = []
+
+    response = client.post(
+        "/v1/valuation/enterprise-research",
+        headers=auth_headers(),
+        json=make_internal_envelope(payload),
+    )
+
+    assert response.status_code == 400
+
+
+def test_enterprise_research_contract_requires_complete_issuer_release_pins():
+    selected_snapshot = snapshot()
+    client = TestClient(create_app())
+    payload = research_input(selected_snapshot.snapshot_id)
+    payload["issuer_operating_release_artifact_id"] = "release-artifact"
 
     response = client.post(
         "/v1/valuation/enterprise-research",

@@ -102,6 +102,8 @@ class FundamentalEnterpriseResearchIntentV1(_StrictRequestModel):
     data_release_manifest_digest: str | None = Field(
         default=None, pattern=r"^[0-9a-f]{64}$"
     )
+    issuer_operating_release_artifact_id: str | None = Field(default=None, min_length=1)
+    issuer_operating_source_snapshot_id: str | None = Field(default=None, min_length=1)
     model_id: Literal["fcff_dcf", "transition_fcff_dcf"]
     model_version: str = Field(min_length=1)
     policy_id: str = Field(min_length=1)
@@ -118,6 +120,14 @@ class FundamentalEnterpriseResearchIntentV1(_StrictRequestModel):
 
     @model_validator(mode="after")
     def scenario_ids_are_unique(self) -> FundamentalEnterpriseResearchIntentV1:
+        has_artifact = self.issuer_operating_release_artifact_id is not None
+        has_source_snapshot = self.issuer_operating_source_snapshot_id is not None
+        if has_artifact != has_source_snapshot:
+            raise ValueError(
+                "issuer operating requests require artifact and source snapshot pins"
+            )
+        if has_artifact and self.data_release_manifest_digest is None:
+            raise ValueError("issuer operating requests require a manifest digest")
         scenario_ids = tuple(scenario.get("scenario_id") for scenario in self.scenarios)
         if any(not isinstance(value, str) or not value for value in scenario_ids):
             raise ValueError("enterprise research scenarios require scenario_id")
