@@ -1,0 +1,47 @@
+Working directory for every command
+
+`/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint`
+
+Before the fixture fixes, the canary owner controls reproduced the retained artifact metadata refusal.
+
+```text
+$ uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests/test_automatic_data_release.py::test_machine_signs_only_after_source_checks_and_existing_canary_accepts -q
+exit 1
+failure: expected a passed release decision, received blocked
+
+$ uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests/test_automatic_mapping.py::test_automatic_mapping_canary_rechecks_policy_and_required_profile -q
+exit 1
+2 failed
+failure: ARTIFACT_EVIDENCE_INVALID because the test fixture did not preserve referenced artifact metadata
+```
+
+After preserving each evidence artifact's declared media type, the affected owner suites passed.
+
+```text
+$ uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests/test_issuer_operating_release.py fundamental-service/tests/test_retained_annual_mapping.py fundamental-service/tests/test_automatic_data_release.py fundamental-service/tests/test_automatic_mapping.py fundamental-service/tests/test_parser_actions.py::test_release_signer_rechecks_action_after_final_publication -q
+exit 0
+165 passed in 16.52s
+
+$ uv run --frozen --extra dev --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v46/tools/verify-v46.py
+exit 0
+status PASS_CANDIDATE_AND_INSTALLED_LOADER
+
+$ /tmp/engineering-runbooks-venv/bin/python scripts/check_engineering_runbooks.py
+exit 0
+Engineering runbooks: 100 local references checked; 0 errors.
+
+$ /tmp/engineering-runbooks-venv/bin/python -m pytest scripts/tests/test_check_engineering_runbooks.py -q
+exit 0
+20 passed in 4.48s
+
+$ uvx --from ruff==0.14.10 ruff check fundamental-service/tests/test_automatic_data_release.py fundamental-service/tests/test_automatic_mapping.py docs/acceptance/issue-500-evidence/retained-execution-v46/tools/verify-v46.py
+exit 0
+All checks passed.
+
+$ uvx --from ruff==0.14.10 ruff format --check fundamental-service/tests/test_automatic_data_release.py fundamental-service/tests/test_automatic_mapping.py docs/acceptance/issue-500-evidence/retained-execution-v46/tools/verify-v46.py
+exit 0
+3 files already formatted.
+
+$ git diff --check
+exit 0
+```

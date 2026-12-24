@@ -100,7 +100,9 @@ def case(
     store = ArtifactStore(tmp_path / "automatic-evidence")
     refs = []
     for name, raw in sorted(evidence.values.items()):
-        publication = store.put_bytes_with_receipt(name, raw)
+        publication = store.put_bytes_with_receipt(
+            name, raw, media_type=evidence.media_types[name]
+        )
         refs.append(
             ArtifactRefV1(
                 artifact_id=name,

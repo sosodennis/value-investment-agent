@@ -1,0 +1,22 @@
+# V46 retained annual execution qualification
+
+V46 qualifies the installed retained annual mapping loader after the issuer operating producer changed the executing closure. V45 remains the predecessor. V46 preserves the prior mapping and historical outputs and grants no new filing, mapping, release, publication, or valuation authority.
+
+## Qualification identity
+
+- Candidate product revision `66cd9c075d94fc2fd8390313f8cf13f7c3ce7645`.
+- Installed V46 loader revision `0c0f31f20`.
+- Predecessor V45 resource SHA-256 `d53e3ebcabdb82d46955aa991aa0b4eda96761fa4cbad6a0ece75ec6239c2c8d`.
+- V46 resource SHA-256 `63e7385f6f4e0fb594023892d10ff461e1ceb37874a997ab5457d6b0906a24de`.
+- The executing closure contains 80 files with digest `90b567b2c122cb6ecf6645036b0efb05cb40579295a893a6f7f4c16c29d61447`.
+- The only changed executing source is `app.py`, from `365ae8688229c4af66ee77c0a0d68139bbd029ce939d2c5c95db07042c1e2d4a` to `829445c87ca110376be5622c583d1ad3a5d3f58f1d0d26e521dc0f41e6e4a77b`.
+
+## Replay results
+
+Candidate and installed-loader runs each reproduced 500 mapping decisions, with 490 approved and 10 abstained. Both mapping output files have SHA-256 `60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225`.
+
+Candidate and installed-loader historical runs each reproduced four annual publications and 20 issuer classifications. Candidate historical output SHA-256 is `6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa`. Installed historical output SHA-256 is `bb5469da37f0c8bb50a0a10931eecc20b7462fe2d1bcfa4312ec5b1cc4f605e4`. The outputs match after excluding the field that identifies whether the retained reprojection ran through the candidate snapshot or the installed loader.
+
+The affected owner suites passed 165 tests. The [command receipt file](command-receipts.txt) records the failing controls, passing focused command, verifier, documentation checks, working directory, and exit codes. The [verification summary](verification-summary.json) checks candidate and installed loader outputs, predecessor identity, executing closure, and the qualification input and output digests.
+
+This is retained mapping and historical replay evidence. It does not establish a CVR operating release, valuation calculation, equity bridge, diluted-share denominator, or per-share result. The first unresolved product gate remains a deployment trust root bound to the current installed release suite, workflow, and key.
