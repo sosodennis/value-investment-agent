@@ -1,0 +1,40 @@
+{
+  "disposition": "missing_and_unsupported",
+  "first_required_role": "convertible_instruments",
+  "protocol": "issue500-retained-cvr-original-convertible-text-review-v2",
+  "reason": "Both exact retained original filings have no convert-stem, debenture, or exchangeable wording in full HTML text. This provides no explicit all-holder absence witness, and no CVR registered all-holder absence rule exists.",
+  "source_access": "local retained raw filing blobs in the V41 service data volume",
+  "sources": [
+    {
+      "accession": "0000950170-25-046656",
+      "available_at": "2025-03-28T19:03:09Z",
+      "exact_fixed_source_match": true,
+      "explicit_all_holder_convertible_absence_witness_found": false,
+      "full_html_text_term_counts": {
+        "convert_word_stem": 0,
+        "debenture_word_stem": 0,
+        "exchangeable_word_stem": 0
+      },
+      "period": "FY2024 source, with FY2023 comparative",
+      "raw_bytes": 1629155,
+      "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+      "uri": "https://www.sec.gov/Archives/edgar/data/19871/000095017025046656/cvr-20241231.htm"
+    },
+    {
+      "accession": "0000019871-26-000004",
+      "available_at": "2026-03-24T19:31:53Z",
+      "exact_fixed_source_match": true,
+      "explicit_all_holder_convertible_absence_witness_found": false,
+      "full_html_text_term_counts": {
+        "convert_word_stem": 0,
+        "debenture_word_stem": 0,
+        "exchangeable_word_stem": 0
+      },
+      "period": "FY2025 source, with FY2024 comparative",
+      "raw_bytes": 1929260,
+      "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+      "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000004/cvr-20251231.htm"
+    }
+  ],
+  "stop_condition": "Stop at convertible_instruments until an eligible observation or formal all-holder absence witness is admitted by the owning source and mapping functions."
+}

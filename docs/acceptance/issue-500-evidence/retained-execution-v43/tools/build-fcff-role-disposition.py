@@ -139,12 +139,12 @@ ROLE_FACTS = (
 )
 
 OWNER_BY_ROLE = {
-    "revenue": "automatic_mapping.evaluate_automatic_mapping; registered_revenue.select_registered_revenue",
+    "revenue": "automatic_mapping.evaluate_automatic_mapping and registered_revenue.select_registered_revenue",
     "operating_income": "automatic_mapping.evaluate_automatic_mapping",
-    "income_before_tax": "automatic_mapping.evaluate_automatic_mapping; registered income-before-tax selector",
+    "income_before_tax": "automatic_mapping.evaluate_automatic_mapping and registered income-before-tax selector",
     "income_tax_expense": "automatic_mapping.evaluate_automatic_mapping",
-    "depreciation_and_amortization": "automatic_mapping.evaluate_automatic_mapping; registered_depreciation.select_registered_depreciation",
-    "capital_expenditure": "automatic_mapping.evaluate_automatic_mapping; registered_capital_expenditure.select_registered_capital_expenditure",
+    "depreciation_and_amortization": "automatic_mapping.evaluate_automatic_mapping and registered_depreciation.select_registered_depreciation",
+    "capital_expenditure": "automatic_mapping.evaluate_automatic_mapping and registered_capital_expenditure.select_registered_capital_expenditure",
 }
 
 EXPECTED_SOURCE_HASHES = {
@@ -169,6 +169,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--validations", type=Path, required=True)
     parser.add_argument("--source-preparation", type=Path, required=True)
+    parser.add_argument("--raw-original-review", type=Path, required=True)
     args = parser.parse_args()
 
     validation_items = read_json(args.validations)
@@ -181,6 +182,29 @@ def main() -> None:
 
     preparation = read_json(args.source_preparation)
     preparation_payload = preparation["payload"]
+    raw_original_review = read_json(args.raw_original_review)
+    if (
+        raw_original_review.get("protocol")
+        != "issue500-retained-cvr-original-convertible-text-review-v2"
+        or raw_original_review.get("first_required_role") != "convertible_instruments"
+    ):
+        raise SystemExit("retained raw-original role review protocol differs")
+    raw_review_by_accession = {
+        item["accession"]: item for item in raw_original_review["sources"]
+    }
+    if set(raw_review_by_accession) != set(EXPECTED_SOURCE_HASHES):
+        raise SystemExit("raw-original review accessions differ from fixed sources")
+    for accession, expected_sha256 in EXPECTED_SOURCE_HASHES.items():
+        source_review = raw_review_by_accession[accession]
+        term_counts = source_review["full_html_text_term_counts"]
+        if (
+            source_review["raw_sha256"] != expected_sha256
+            or source_review["exact_fixed_source_match"] is not True
+            or source_review["explicit_all_holder_convertible_absence_witness_found"]
+            is not False
+            or any(count != 0 for count in term_counts.values())
+        ):
+            raise SystemExit(f"raw-original review differs for {accession}")
     outcomes = {
         outcome["accession_number"]: outcome
         for outcome in preparation_payload["source_outcomes"]
@@ -305,13 +329,35 @@ def main() -> None:
         "conflict": False,
         "unsupported": True,
         "owner": "automatic source preparation / valuation_preparation capital bridge gate",
-        "reason": "Both retained parser fact sets contain no qualifying convertible fact observation. No CVR registered all-holder absence rule exists. Taxonomy member names alone do not establish an issuer balance or issuer-wide absence.",
+        "reason": "Neither exact retained filing contains convertible, conversion, debenture, or exchangeable-note wording in full HTML text, and neither parser fact set has a qualifying convertible fact observation. This does not supply an explicit all-holder absence witness. No CVR registered all-holder absence rule exists.",
         "preparation_status": preparation_payload["status"],
         "preparation_issue_codes": preparation_payload["issue_codes"],
         "preparation_artifact_id": preparation["artifact_id"],
         "preparation_artifact_sha256": hashlib.sha256(
             source_preparation_path.read_bytes()
         ).hexdigest(),
+        "raw_original_text_review": {
+            "protocol": raw_original_review["protocol"],
+            "artifact_file": args.raw_original_review.name,
+            "artifact_file_sha256": hashlib.sha256(
+                args.raw_original_review.read_bytes()
+            ).hexdigest(),
+            "sources": [
+                {
+                    "accession": accession,
+                    "raw_sha256": raw_review_by_accession[accession]["raw_sha256"],
+                    "raw_bytes": raw_review_by_accession[accession]["raw_bytes"],
+                    "full_html_text_term_counts": raw_review_by_accession[accession][
+                        "full_html_text_term_counts"
+                    ],
+                    "explicit_all_holder_convertible_absence_witness_found": False,
+                }
+                for accession in (
+                    "0000950170-25-046656",
+                    "0000019871-26-000004",
+                )
+            ],
+        },
         "sources": stop_sources,
         "stop_condition": "Stop at convertible_instruments. Do not classify later capital roles or produce a release, calculation, positive workspace result, or Decimal oracle until a retained source with an eligible observation or formal all-holder absence witness is admitted.",
     }
@@ -330,7 +376,7 @@ def main() -> None:
             "status": "six_required_fcff_history_roles_eligible_at_automatic_mapping_owner",
             "periods": ["FY2023", "FY2024", "FY2025"],
             "roles": rows,
-            "formal_fcff_admission": "blocked; source preparation has no preparation or calculation artifact",
+            "formal_fcff_admission": "blocked. Source preparation has no preparation or calculation artifact",
         },
         "first_required_role_stop": stop,
     }

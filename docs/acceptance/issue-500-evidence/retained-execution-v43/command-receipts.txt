@@ -104,3 +104,126 @@ Command: gh pr checks 682 --json name,state,description,link,startedAt,completed
 Head: 446fa229890d82a932947e923021d7631965c872
 Run: 51383122548
 Exit 0: every applicable check passed. fundamental-release-gate was skipped by workflow conditions.
+
+Retained raw filing blobs copied from the existing V41 Service data volume
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: docker cp value-investment-agent-denniswong-500-cvr-v41-fundamental-service-1:/var/lib/fundamental/content/94/9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503.bin /tmp/issue500-cvr-fy2024-retained-9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503.bin
+Exit 0. The copy was read-only from the retained container volume.
+
+Command: docker cp value-investment-agent-denniswong-500-cvr-v41-fundamental-service-1:/var/lib/fundamental/content/57/570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1.bin /tmp/issue500-cvr-fy2025-retained-570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1.bin
+Exit 0. The copy was read-only from the retained container volume.
+
+Exact retained raw HTML text review
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v43/tools/verify-retained-original-convertible-text.py --fy2024-raw /tmp/issue500-cvr-fy2024-retained-9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503.bin --fy2025-raw /tmp/issue500-cvr-fy2025-retained-570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1.bin --output docs/acceptance/issue-500-evidence/retained-execution-v43/retained-original-convertible-text-review-v1.json
+Exit 0. Both raw hashes and byte counts matched the fixed original identities. All eight specified term counts were zero in both full HTML text bodies. No all-holder absence statement was found.
+
+Updated FCFF role disposition builder
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v43/tools/build-fcff-role-disposition.py --validations /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41/validations-v41.json --source-preparation /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41/source-preparation-v43-owner-only-artifact.json --raw-original-review docs/acceptance/issue-500-evidence/retained-execution-v43/retained-original-convertible-text-review-v1.json
+Exit 0. The disposition contains 18 eligible annual history role rows and retains convertible_instruments as the first blocked role. Output SHA-256 a0b32f14d1b663da5551228a4ce525bfec46b8a81a2d29a37b1b1f33141492d2.
+
+Current SEC response hash mismatch
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+A separate read of the same SEC URLs returned raw hashes 305cdebb16731412d04dcce37d0a2f81ec0aaf0e4ffcdfb4c6562e7fa1d8af9b and 925cf27a0868a9e177d3bec47e6a796bc00e0a333abfe5e39e4ff705b16c5c40. Neither matched the fixed retained source SHA. These responses were discarded from the role decision and no downloaded bytes were retained. Full mismatch details are in attempts/current-sec-recheck-mismatch.json.
+
+V43 evidence tool static checks
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: uvx --from ruff==0.14.10 ruff format --check docs/acceptance/issue-500-evidence/retained-execution-v43/tools/build-fcff-role-disposition.py docs/acceptance/issue-500-evidence/retained-execution-v43/tools/verify-retained-original-convertible-text.py
+Exit 0.
+
+Command: uvx --from ruff==0.14.10 ruff check docs/acceptance/issue-500-evidence/retained-execution-v43/tools/build-fcff-role-disposition.py docs/acceptance/issue-500-evidence/retained-execution-v43/tools/verify-retained-original-convertible-text.py
+Exit 0.
+
+The copied raw HTML files were temporary local copies used for exact-hash verification. The retained originals remain in the named V41 Service data volume. The temporary files are scheduled for removal after the V41 runtime containers are stopped.
+
+V41 source data cleanup
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/compose/verification
+Command: docker compose --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41/runtime-v42.env -p value-investment-agent-denniswong-500-cvr-v41 -f docker-compose.issue280-operations.yml -f docker-compose.issue312-sec-ingestion.yml -f docker-compose.parser-actions.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41/runtime.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41/cvr-trust-roots-overlay.yml config --quiet
+Exit 0.
+
+Command: docker compose --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41/runtime-v42.env -p value-investment-agent-denniswong-500-cvr-v41 -f docker-compose.issue280-operations.yml -f docker-compose.issue312-sec-ingestion.yml -f docker-compose.parser-actions.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41/runtime.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41/cvr-trust-roots-overlay.yml down
+Exit 0. Both V41 service and PostgreSQL containers and their project network were removed. No -v option was used.
+
+Post-cleanup verification
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: docker ps -a --filter label=com.docker.compose.project=value-investment-agent-denniswong-500-cvr-v41 --format '{{.Names}} {{.Status}}'
+Exit 0: no containers remained.
+
+Command: docker network ls --filter label=com.docker.compose.project=value-investment-agent-denniswong-500-cvr-v41 --format '{{.Name}}'
+Exit 0: no project network remained.
+
+Command: docker volume ls --filter label=com.docker.compose.project=value-investment-agent-denniswong-500-cvr-v41 --format '{{.Name}}'
+Exit 0: three named volumes remained: fundamental-parser-scratch, fundamental-postgres-data, fundamental-service-data.
+
+Command: docker run --rm --network none --mount type=volume,src=value-investment-agent-denniswong-500-cvr-v41_fundamental-service-data,dst=/retained,readonly --entrypoint python value-investment-agent-denniswong-500-cvr-v41-fundamental-service:latest -c 'import hashlib; from pathlib import Path; root=Path("/retained/content"); files=(root/"94/9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503.bin",root/"57/570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1.bin"); [print(p.name,p.stat().st_size,hashlib.sha256(p.read_bytes()).hexdigest()) for p in files]'
+Exit 0: both fixed original SHA-256 identities and byte counts remained in the named Service volume after container removal. The helper container was removed by --rm and the volume was mounted read-only.
+
+Temporary local raw copies
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: Python stdlib unlink of the two /tmp/issue500-cvr-* retained-original copies
+Exit 0. Both temporary files were removed.
+
+Superseding exhaustive retained-original term-stem review
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+The earlier v1 term list counted specific terms. It is superseded by the exhaustive stem matcher in v2. The earlier v1 JSON is preserved at attempts/pre-v2-text-review/retained-original-convertible-text-review-v1.json. Its SHA-256 is 0b9f3b067a5282152d9078ffc4531a41d3624f894eceae9799085be487a4d088.
+
+Command: docker run --rm --network none --mount type=volume,src=value-investment-agent-denniswong-500-cvr-v41_fundamental-service-data,dst=/retained,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/docs/acceptance/issue-500-evidence/retained-execution-v43,dst=/evidence --entrypoint python value-investment-agent-denniswong-500-cvr-v41-fundamental-service:latest /evidence/tools/verify-retained-original-convertible-text.py --fy2024-raw /retained/content/94/9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503.bin --fy2025-raw /retained/content/57/570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1.bin --output /evidence/retained-original-convertible-text-review-v2.json
+Exit 0. Both exact retained SHA identities and byte counts matched. The convert-word, debenture-word, and exchangeable-word stems each had zero occurrences in each full HTML body. Output SHA-256 0b9f3b067a5282152d9078ffc4531a41d3624f894eceae9799085be487a4d088. The command mounts source content read-only and writes only the review JSON.
+
+Updated FCFF role disposition after exhaustive raw-original review
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v43/tools/build-fcff-role-disposition.py --validations /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41/validations-v41.json --source-preparation /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41/source-preparation-v43-owner-only-artifact.json --raw-original-review docs/acceptance/issue-500-evidence/retained-execution-v43/retained-original-convertible-text-review-v2.json
+Exit 0. There remain 18 eligible annual history role rows. The first source-preparation stop remains convertible_instruments. Updated disposition SHA-256 dad39aa8a1885ad108b4aea2561a65f066034e5203b2b17d09e0186d68d903d0.
+
+Static checks after exhaustive stem review
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: uvx --from ruff==0.14.10 ruff format --check docs/acceptance/issue-500-evidence/retained-execution-v43/tools/build-fcff-role-disposition.py docs/acceptance/issue-500-evidence/retained-execution-v43/tools/verify-retained-original-convertible-text.py
+Exit 0.
+Command: uvx --from ruff==0.14.10 ruff check docs/acceptance/issue-500-evidence/retained-execution-v43/tools/build-fcff-role-disposition.py docs/acceptance/issue-500-evidence/retained-execution-v43/tools/verify-retained-original-convertible-text.py
+Exit 0.
+
+A helper-container extraction attempt after the source-inspection containers were stopped failed with “No such container”. It did not modify the named Service volume. The exhaustive review was rerun directly with the pinned Service image and read-only volume mount. Final post-cleanup SHA and byte checks passed.
+
+V2 source review supersedes V1
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+The v1 review counted selected phrases. The final v2 review uses three exhaustive word-stem patterns: convert-word stem, debenture-word stem, and exchangeable-word stem. All three counts are zero for both exact retained originals.
+The v1 review bytes are preserved at attempts/pre-v2-text-review/retained-original-convertible-text-review-v1.json with SHA-256 0b9f3b067a5282152d9078ffc4531a41d3624f894eceae9799085be487a4d088.
+The final review protocol is issue500-retained-cvr-original-convertible-text-review-v2. Its SHA-256 is recorded by the final file check below.
+
+Final FCFF role disposition after V2 source review
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v43/tools/build-fcff-role-disposition.py --validations /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41/validations-v41.json --source-preparation /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41/source-preparation-v43-owner-only-artifact.json --raw-original-review docs/acceptance/issue-500-evidence/retained-execution-v43/retained-original-convertible-text-review-v2.json
+Exit 0: 18 historical role rows eligible at automatic mapping. First source-preparation role remains convertible_instruments, missing and unsupported. Final disposition SHA-256 c0a15091d9f5387785e4789c902816c440ff754236768f2874c32250cfaa6554.
+
+Intermediate disposition before the owner descriptions and formal admission wording were normalized is preserved at attempts/pre-v2-role-review/fcff-role-disposition-v43-pre-owner-label.json. The original V43 disposition from before the raw-original review remains at attempts/pre-raw-original-review/fcff-role-disposition-v43.json.
+
+Final exact-head CI remains run 51390264229 on head 8534af918bd96673b031f8c774e2062d8a5d539c. That run predates only these documentation and retained-source disposition updates. A new exact-head run is required after this receipt commit.
+
+Corrected v2 exhaustive source-text run from the retained volume
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+The V1 review is preserved under attempts/pre-v2-text-review/. A later interval found that its selected phrase list did not cover all convert word forms. V2 replaces it with a convert-word stem, debenture-word stem, and exchangeable-word stem. The exact raw blobs remain in the named Service volume and are mounted read-only. No raw file was copied to the host for this final run.
+
+Command: docker run --rm --network none --mount type=volume,src=value-investment-agent-denniswong-500-cvr-v41_fundamental-service-data,dst=/retained,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner/docs/acceptance/issue-500-evidence/retained-execution-v43,dst=/evidence --entrypoint python value-investment-agent-denniswong-500-cvr-v41-fundamental-service:latest /evidence/tools/verify-retained-original-convertible-text.py --fy2024-raw /retained/content/94/9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503.bin --fy2025-raw /retained/content/57/570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1.bin --output /evidence/retained-original-convertible-text-review-v2.json
+Exit 0: both source SHA values and byte counts matched. All three term-stem patterns had zero matches in both filing texts. Review artifact SHA-256 0b9f3b067a5282152d9078ffc4531a41d3624f894eceae9799085be487a4d088.
+
+Final role-disposition regeneration
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: PYTHONPATH=fundamental-service/src:finance-agent-core/src /Users/denniswong/.codex/worktrees/issue-500-quarterly-map-operation/fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v43/tools/build-fcff-role-disposition.py --validations /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41/validations-v41.json --source-preparation /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41/source-preparation-v43-owner-only-artifact.json --raw-original-review docs/acceptance/issue-500-evidence/retained-execution-v43/retained-original-convertible-text-review-v2.json
+Exit 0: output SHA-256 c0a15091d9f5387785e4789c902816c440ff754236768f2874c32250cfaa6554, first role convertible_instruments.
+
+Final V2 evidence static checks
+CWD /Users/denniswong/.codex/worktrees/issue-500-cvr-pretax-owner
+Command: uvx --from ruff==0.14.10 ruff format --check docs/acceptance/issue-500-evidence/retained-execution-v43/tools/build-fcff-role-disposition.py docs/acceptance/issue-500-evidence/retained-execution-v43/tools/verify-retained-original-convertible-text.py
+Exit 0.
+Command: uvx --from ruff==0.14.10 ruff check docs/acceptance/issue-500-evidence/retained-execution-v43/tools/build-fcff-role-disposition.py docs/acceptance/issue-500-evidence/retained-execution-v43/tools/verify-retained-original-convertible-text.py
+Exit 0.
+Command: git diff --check
+Exit 0.
+
+Final file identities
+retained-original-convertible-text-review-v2.json SHA-256 0b9f3b067a5282152d9078ffc4531a41d3624f894eceae9799085be487a4d088.
+fcff-role-disposition-v43.json SHA-256 c0a15091d9f5387785e4789c902816c440ff754236768f2874c32250cfaa6554.
+tools/verify-retained-original-convertible-text.py SHA-256 16830f5afaf80e70fc7364df28f2ff30738bcb142517bb9c7d5061cfc4169787.
+tools/build-fcff-role-disposition.py SHA-256 be1eef940b1f5f68db633a04717f028194df1dbad1af619a5e2aeb78492ba6a4.
+attempts/current-sec-recheck-mismatch.json SHA-256 95b60b60b914d33135bb0c5bc0dc0f819a8b82bab60e948e72f64d1c5e5abcc8.

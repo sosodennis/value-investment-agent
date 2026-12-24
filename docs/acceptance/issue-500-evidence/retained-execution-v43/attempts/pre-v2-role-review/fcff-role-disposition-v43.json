@@ -1,0 +1,755 @@
+{
+  "annual_history": {
+    "formal_fcff_admission": "blocked; source preparation has no preparation or calculation artifact",
+    "periods": [
+      "FY2023",
+      "FY2024",
+      "FY2025"
+    ],
+    "roles": [
+      {
+        "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "conflict": false,
+        "currency": "USD",
+        "disposition": "eligible_at_automatic_mapping_owner",
+        "eligible": true,
+        "mapping_batch_artifact": {
+          "artifact_id": "automatic-mapping-batch-decision-055cfb8872109cac9134b7a69066d93d17ce513aab3355f1ab8e225557bf1077",
+          "sha256": "055cfb8872109cac9134b7a69066d93d17ce513aab3355f1ab8e225557bf1077"
+        },
+        "missing": false,
+        "observation_sha256": "3f946b66f33353c30b1ec0965ced8b8a063c262df214e88e7228a3057d19fab4",
+        "owner": "automatic_mapping.evaluate_automatic_mapping; registered_revenue.select_registered_revenue",
+        "period": "FY2023",
+        "period_end": "2023-12-31",
+        "period_start": "2023-01-01",
+        "present": true,
+        "role": "revenue",
+        "scope": "Mapping-level historical observation. No canonical valuation release or formal FCFF calculation.",
+        "source": {
+          "accession": "0000950170-25-046656",
+          "available_at": "2025-03-28T19:03:09Z",
+          "captured_at": "2026-12-16T06:38:46.574304Z",
+          "issuer_cik": "0000019871",
+          "parser_input_sha256": "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226",
+          "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+          "uri": "https://www.sec.gov/Archives/edgar/data/19871/000095017025046656/cvr-20241231.htm"
+        },
+        "unit": "iso4217:USD",
+        "unsupported": false,
+        "validation_artifact": {
+          "artifact_id": "original-validation:4fe81400623c8316cfa64e6be6fee58e6a6c0f23368746f5981094105fad400a:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+          "sha256": "ef512e03ffab5c462c6e3379b15d2083e39359e7e238415158a91da2d62b260f"
+        },
+        "value": "31507722"
+      },
+      {
+        "concept": "us-gaap:OperatingIncomeLoss",
+        "conflict": false,
+        "currency": "USD",
+        "disposition": "eligible_at_automatic_mapping_owner",
+        "eligible": true,
+        "mapping_batch_artifact": {
+          "artifact_id": "automatic-mapping-batch-decision-055cfb8872109cac9134b7a69066d93d17ce513aab3355f1ab8e225557bf1077",
+          "sha256": "055cfb8872109cac9134b7a69066d93d17ce513aab3355f1ab8e225557bf1077"
+        },
+        "missing": false,
+        "observation_sha256": "cbe1d36c5db7bbb72f3cc52cc69e2acd59d9a5fdcd1e8a077fd5b017585d822d",
+        "owner": "automatic_mapping.evaluate_automatic_mapping",
+        "period": "FY2023",
+        "period_end": "2023-12-31",
+        "period_start": "2023-01-01",
+        "present": true,
+        "role": "operating_income",
+        "scope": "Mapping-level historical observation. No canonical valuation release or formal FCFF calculation.",
+        "source": {
+          "accession": "0000950170-25-046656",
+          "available_at": "2025-03-28T19:03:09Z",
+          "captured_at": "2026-12-16T06:38:46.574304Z",
+          "issuer_cik": "0000019871",
+          "parser_input_sha256": "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226",
+          "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+          "uri": "https://www.sec.gov/Archives/edgar/data/19871/000095017025046656/cvr-20241231.htm"
+        },
+        "unit": "iso4217:USD",
+        "unsupported": false,
+        "validation_artifact": {
+          "artifact_id": "original-validation:4fe81400623c8316cfa64e6be6fee58e6a6c0f23368746f5981094105fad400a:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+          "sha256": "ef512e03ffab5c462c6e3379b15d2083e39359e7e238415158a91da2d62b260f"
+        },
+        "value": "-5837246"
+      },
+      {
+        "concept": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic",
+        "conflict": false,
+        "currency": "USD",
+        "disposition": "eligible_at_automatic_mapping_owner",
+        "eligible": true,
+        "mapping_batch_artifact": {
+          "artifact_id": "automatic-mapping-batch-decision-055cfb8872109cac9134b7a69066d93d17ce513aab3355f1ab8e225557bf1077",
+          "sha256": "055cfb8872109cac9134b7a69066d93d17ce513aab3355f1ab8e225557bf1077"
+        },
+        "missing": false,
+        "observation_sha256": "a6cd8699137ef9c6ebcd2c95c1c02f8e321dcc3d46f39af5076ef2e6c3a3906a",
+        "owner": "automatic_mapping.evaluate_automatic_mapping; registered income-before-tax selector",
+        "period": "FY2023",
+        "period_end": "2023-12-31",
+        "period_start": "2023-01-01",
+        "present": true,
+        "role": "income_before_tax",
+        "scope": "Mapping-level historical observation. No canonical valuation release or formal FCFF calculation.",
+        "source": {
+          "accession": "0000950170-25-046656",
+          "available_at": "2025-03-28T19:03:09Z",
+          "captured_at": "2026-12-16T06:38:46.574304Z",
+          "issuer_cik": "0000019871",
+          "parser_input_sha256": "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226",
+          "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+          "uri": "https://www.sec.gov/Archives/edgar/data/19871/000095017025046656/cvr-20241231.htm"
+        },
+        "unit": "iso4217:USD",
+        "unsupported": false,
+        "validation_artifact": {
+          "artifact_id": "original-validation:4fe81400623c8316cfa64e6be6fee58e6a6c0f23368746f5981094105fad400a:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+          "sha256": "ef512e03ffab5c462c6e3379b15d2083e39359e7e238415158a91da2d62b260f"
+        },
+        "value": "-5729012"
+      },
+      {
+        "concept": "us-gaap:IncomeTaxExpenseBenefit",
+        "conflict": false,
+        "currency": "USD",
+        "disposition": "eligible_at_automatic_mapping_owner",
+        "eligible": true,
+        "mapping_batch_artifact": {
+          "artifact_id": "automatic-mapping-batch-decision-055cfb8872109cac9134b7a69066d93d17ce513aab3355f1ab8e225557bf1077",
+          "sha256": "055cfb8872109cac9134b7a69066d93d17ce513aab3355f1ab8e225557bf1077"
+        },
+        "missing": false,
+        "observation_sha256": "f5d7e4f8f7bcd0656355719a147180dc209acacdc82f30b96e5b27abccdf5712",
+        "owner": "automatic_mapping.evaluate_automatic_mapping",
+        "period": "FY2023",
+        "period_end": "2023-12-31",
+        "period_start": "2023-01-01",
+        "present": true,
+        "role": "income_tax_expense",
+        "scope": "Mapping-level historical observation. No canonical valuation release or formal FCFF calculation.",
+        "source": {
+          "accession": "0000950170-25-046656",
+          "available_at": "2025-03-28T19:03:09Z",
+          "captured_at": "2026-12-16T06:38:46.574304Z",
+          "issuer_cik": "0000019871",
+          "parser_input_sha256": "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226",
+          "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+          "uri": "https://www.sec.gov/Archives/edgar/data/19871/000095017025046656/cvr-20241231.htm"
+        },
+        "unit": "iso4217:USD",
+        "unsupported": false,
+        "validation_artifact": {
+          "artifact_id": "original-validation:4fe81400623c8316cfa64e6be6fee58e6a6c0f23368746f5981094105fad400a:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+          "sha256": "ef512e03ffab5c462c6e3379b15d2083e39359e7e238415158a91da2d62b260f"
+        },
+        "value": "-1327428"
+      },
+      {
+        "concept": "us-gaap:Depreciation",
+        "conflict": false,
+        "currency": "USD",
+        "disposition": "eligible_at_automatic_mapping_owner",
+        "eligible": true,
+        "mapping_batch_artifact": {
+          "artifact_id": "automatic-mapping-batch-decision-055cfb8872109cac9134b7a69066d93d17ce513aab3355f1ab8e225557bf1077",
+          "sha256": "055cfb8872109cac9134b7a69066d93d17ce513aab3355f1ab8e225557bf1077"
+        },
+        "missing": false,
+        "observation_sha256": "6c57c9b829cd4415d576b408e988a7a7f2cf1b492bd7e3923c382860c32cc4e9",
+        "owner": "automatic_mapping.evaluate_automatic_mapping; registered_depreciation.select_registered_depreciation",
+        "period": "FY2023",
+        "period_end": "2023-12-31",
+        "period_start": "2023-01-01",
+        "present": true,
+        "role": "depreciation_and_amortization",
+        "scope": "Mapping-level historical observation. No canonical valuation release or formal FCFF calculation.",
+        "source": {
+          "accession": "0000950170-25-046656",
+          "available_at": "2025-03-28T19:03:09Z",
+          "captured_at": "2026-12-16T06:38:46.574304Z",
+          "issuer_cik": "0000019871",
+          "parser_input_sha256": "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226",
+          "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+          "uri": "https://www.sec.gov/Archives/edgar/data/19871/000095017025046656/cvr-20241231.htm"
+        },
+        "unit": "iso4217:USD",
+        "unsupported": false,
+        "validation_artifact": {
+          "artifact_id": "original-validation:4fe81400623c8316cfa64e6be6fee58e6a6c0f23368746f5981094105fad400a:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+          "sha256": "ef512e03ffab5c462c6e3379b15d2083e39359e7e238415158a91da2d62b260f"
+        },
+        "value": "1275078"
+      },
+      {
+        "concept": "us-gaap:PaymentsToAcquireProductiveAssets",
+        "conflict": false,
+        "currency": "USD",
+        "disposition": "eligible_at_automatic_mapping_owner",
+        "eligible": true,
+        "mapping_batch_artifact": {
+          "artifact_id": "automatic-mapping-batch-decision-055cfb8872109cac9134b7a69066d93d17ce513aab3355f1ab8e225557bf1077",
+          "sha256": "055cfb8872109cac9134b7a69066d93d17ce513aab3355f1ab8e225557bf1077"
+        },
+        "missing": false,
+        "observation_sha256": "edb6d0e040c2954b8f8704532e64af0dfb62ec1567f263599e505973509f9fa1",
+        "owner": "automatic_mapping.evaluate_automatic_mapping; registered_capital_expenditure.select_registered_capital_expenditure",
+        "period": "FY2023",
+        "period_end": "2023-12-31",
+        "period_start": "2023-01-01",
+        "present": true,
+        "role": "capital_expenditure",
+        "scope": "Mapping-level historical observation. No canonical valuation release or formal FCFF calculation.",
+        "source": {
+          "accession": "0000950170-25-046656",
+          "available_at": "2025-03-28T19:03:09Z",
+          "captured_at": "2026-12-16T06:38:46.574304Z",
+          "issuer_cik": "0000019871",
+          "parser_input_sha256": "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226",
+          "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+          "uri": "https://www.sec.gov/Archives/edgar/data/19871/000095017025046656/cvr-20241231.htm"
+        },
+        "unit": "iso4217:USD",
+        "unsupported": false,
+        "validation_artifact": {
+          "artifact_id": "original-validation:4fe81400623c8316cfa64e6be6fee58e6a6c0f23368746f5981094105fad400a:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+          "sha256": "ef512e03ffab5c462c6e3379b15d2083e39359e7e238415158a91da2d62b260f"
+        },
+        "value": "1078367"
+      },
+      {
+        "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "conflict": false,
+        "currency": "USD",
+        "disposition": "eligible_at_automatic_mapping_owner",
+        "eligible": true,
+        "mapping_batch_artifact": {
+          "artifact_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+          "sha256": "462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223"
+        },
+        "missing": false,
+        "observation_sha256": "044d827831079dc759db1c74680cea7a45258ec5b3bd6efa31ffec755922875f",
+        "owner": "automatic_mapping.evaluate_automatic_mapping; registered_revenue.select_registered_revenue",
+        "period": "FY2024",
+        "period_end": "2024-12-31",
+        "period_start": "2024-01-01",
+        "present": true,
+        "role": "revenue",
+        "scope": "Mapping-level historical observation. No canonical valuation release or formal FCFF calculation.",
+        "source": {
+          "accession": "0000019871-26-000004",
+          "available_at": "2026-03-24T19:31:53Z",
+          "captured_at": "2026-12-16T06:34:20.456376Z",
+          "issuer_cik": "0000019871",
+          "parser_input_sha256": "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+          "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+          "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000004/cvr-20251231.htm"
+        },
+        "unit": "iso4217:USD",
+        "unsupported": false,
+        "validation_artifact": {
+          "artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+          "sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+        },
+        "value": "26986627"
+      },
+      {
+        "concept": "us-gaap:OperatingIncomeLoss",
+        "conflict": false,
+        "currency": "USD",
+        "disposition": "eligible_at_automatic_mapping_owner",
+        "eligible": true,
+        "mapping_batch_artifact": {
+          "artifact_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+          "sha256": "462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223"
+        },
+        "missing": false,
+        "observation_sha256": "bfd0d1d2eeedefed4f335bdf93b5b8bcdbc813440effcb1b9f3f37650bb0251b",
+        "owner": "automatic_mapping.evaluate_automatic_mapping",
+        "period": "FY2024",
+        "period_end": "2024-12-31",
+        "period_start": "2024-01-01",
+        "present": true,
+        "role": "operating_income",
+        "scope": "Mapping-level historical observation. No canonical valuation release or formal FCFF calculation.",
+        "source": {
+          "accession": "0000019871-26-000004",
+          "available_at": "2026-03-24T19:31:53Z",
+          "captured_at": "2026-12-16T06:34:20.456376Z",
+          "issuer_cik": "0000019871",
+          "parser_input_sha256": "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+          "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+          "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000004/cvr-20251231.htm"
+        },
+        "unit": "iso4217:USD",
+        "unsupported": false,
+        "validation_artifact": {
+          "artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+          "sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+        },
+        "value": "-5164054"
+      },
+      {
+        "concept": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+        "conflict": false,
+        "currency": "USD",
+        "disposition": "eligible_at_automatic_mapping_owner",
+        "eligible": true,
+        "mapping_batch_artifact": {
+          "artifact_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+          "sha256": "462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223"
+        },
+        "missing": false,
+        "observation_sha256": "fe346a250fa7f9161a973bfd23001c77ab3f6b7d774dbdbac7b386812bfd03d2",
+        "owner": "automatic_mapping.evaluate_automatic_mapping; registered income-before-tax selector",
+        "period": "FY2024",
+        "period_end": "2024-12-31",
+        "period_start": "2024-01-01",
+        "present": true,
+        "role": "income_before_tax",
+        "scope": "Mapping-level historical observation. No canonical valuation release or formal FCFF calculation.",
+        "source": {
+          "accession": "0000019871-26-000004",
+          "available_at": "2026-03-24T19:31:53Z",
+          "captured_at": "2026-12-16T06:34:20.456376Z",
+          "issuer_cik": "0000019871",
+          "parser_input_sha256": "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+          "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+          "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000004/cvr-20251231.htm"
+        },
+        "unit": "iso4217:USD",
+        "unsupported": false,
+        "validation_artifact": {
+          "artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+          "sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+        },
+        "value": "-5043388"
+      },
+      {
+        "concept": "us-gaap:IncomeTaxExpenseBenefit",
+        "conflict": false,
+        "currency": "USD",
+        "disposition": "eligible_at_automatic_mapping_owner",
+        "eligible": true,
+        "mapping_batch_artifact": {
+          "artifact_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+          "sha256": "462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223"
+        },
+        "missing": false,
+        "observation_sha256": "e6cd192a436d5560aa461aac49fce47587da6e34acd51606ad560b3fbbe13ae4",
+        "owner": "automatic_mapping.evaluate_automatic_mapping",
+        "period": "FY2024",
+        "period_end": "2024-12-31",
+        "period_start": "2024-01-01",
+        "present": true,
+        "role": "income_tax_expense",
+        "scope": "Mapping-level historical observation. No canonical valuation release or formal FCFF calculation.",
+        "source": {
+          "accession": "0000019871-26-000004",
+          "available_at": "2026-03-24T19:31:53Z",
+          "captured_at": "2026-12-16T06:34:20.456376Z",
+          "issuer_cik": "0000019871",
+          "parser_input_sha256": "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+          "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+          "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000004/cvr-20251231.htm"
+        },
+        "unit": "iso4217:USD",
+        "unsupported": false,
+        "validation_artifact": {
+          "artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+          "sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+        },
+        "value": "572226"
+      },
+      {
+        "concept": "us-gaap:Depreciation",
+        "conflict": false,
+        "currency": "USD",
+        "disposition": "eligible_at_automatic_mapping_owner",
+        "eligible": true,
+        "mapping_batch_artifact": {
+          "artifact_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+          "sha256": "462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223"
+        },
+        "missing": false,
+        "observation_sha256": "03dda23dfb69510f8f118e17e7c6568a44300f4a23ff5f1f2ca222817cb27018",
+        "owner": "automatic_mapping.evaluate_automatic_mapping; registered_depreciation.select_registered_depreciation",
+        "period": "FY2024",
+        "period_end": "2024-12-31",
+        "period_start": "2024-01-01",
+        "present": true,
+        "role": "depreciation_and_amortization",
+        "scope": "Mapping-level historical observation. No canonical valuation release or formal FCFF calculation.",
+        "source": {
+          "accession": "0000019871-26-000004",
+          "available_at": "2026-03-24T19:31:53Z",
+          "captured_at": "2026-12-16T06:34:20.456376Z",
+          "issuer_cik": "0000019871",
+          "parser_input_sha256": "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+          "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+          "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000004/cvr-20251231.htm"
+        },
+        "unit": "iso4217:USD",
+        "unsupported": false,
+        "validation_artifact": {
+          "artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+          "sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+        },
+        "value": "1173476"
+      },
+      {
+        "concept": "us-gaap:PaymentsToAcquireProductiveAssets",
+        "conflict": false,
+        "currency": "USD",
+        "disposition": "eligible_at_automatic_mapping_owner",
+        "eligible": true,
+        "mapping_batch_artifact": {
+          "artifact_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+          "sha256": "462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223"
+        },
+        "missing": false,
+        "observation_sha256": "88b1b9b293555ddc5bcc0b8abf0d53f05f1351c7e816397c032f761fb8abb94e",
+        "owner": "automatic_mapping.evaluate_automatic_mapping; registered_capital_expenditure.select_registered_capital_expenditure",
+        "period": "FY2024",
+        "period_end": "2024-12-31",
+        "period_start": "2024-01-01",
+        "present": true,
+        "role": "capital_expenditure",
+        "scope": "Mapping-level historical observation. No canonical valuation release or formal FCFF calculation.",
+        "source": {
+          "accession": "0000019871-26-000004",
+          "available_at": "2026-03-24T19:31:53Z",
+          "captured_at": "2026-12-16T06:34:20.456376Z",
+          "issuer_cik": "0000019871",
+          "parser_input_sha256": "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+          "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+          "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000004/cvr-20251231.htm"
+        },
+        "unit": "iso4217:USD",
+        "unsupported": false,
+        "validation_artifact": {
+          "artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+          "sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+        },
+        "value": "651398"
+      },
+      {
+        "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "conflict": false,
+        "currency": "USD",
+        "disposition": "eligible_at_automatic_mapping_owner",
+        "eligible": true,
+        "mapping_batch_artifact": {
+          "artifact_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+          "sha256": "462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223"
+        },
+        "missing": false,
+        "observation_sha256": "1b0e471d64ecd440ddce8d777fe34c296a3079f57c6b310060de1a6d3e8bc648",
+        "owner": "automatic_mapping.evaluate_automatic_mapping; registered_revenue.select_registered_revenue",
+        "period": "FY2025",
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01",
+        "present": true,
+        "role": "revenue",
+        "scope": "Mapping-level historical observation. No canonical valuation release or formal FCFF calculation.",
+        "source": {
+          "accession": "0000019871-26-000004",
+          "available_at": "2026-03-24T19:31:53Z",
+          "captured_at": "2026-12-16T06:34:20.456376Z",
+          "issuer_cik": "0000019871",
+          "parser_input_sha256": "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+          "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+          "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000004/cvr-20251231.htm"
+        },
+        "unit": "iso4217:USD",
+        "unsupported": false,
+        "validation_artifact": {
+          "artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+          "sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+        },
+        "value": "27890260"
+      },
+      {
+        "concept": "us-gaap:OperatingIncomeLoss",
+        "conflict": false,
+        "currency": "USD",
+        "disposition": "eligible_at_automatic_mapping_owner",
+        "eligible": true,
+        "mapping_batch_artifact": {
+          "artifact_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+          "sha256": "462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223"
+        },
+        "missing": false,
+        "observation_sha256": "dc9611b779be9d21decd08ce4af84462e2c21a82a2ff9f3564cfd887cf7a2342",
+        "owner": "automatic_mapping.evaluate_automatic_mapping",
+        "period": "FY2025",
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01",
+        "present": true,
+        "role": "operating_income",
+        "scope": "Mapping-level historical observation. No canonical valuation release or formal FCFF calculation.",
+        "source": {
+          "accession": "0000019871-26-000004",
+          "available_at": "2026-03-24T19:31:53Z",
+          "captured_at": "2026-12-16T06:34:20.456376Z",
+          "issuer_cik": "0000019871",
+          "parser_input_sha256": "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+          "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+          "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000004/cvr-20251231.htm"
+        },
+        "unit": "iso4217:USD",
+        "unsupported": false,
+        "validation_artifact": {
+          "artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+          "sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+        },
+        "value": "-1196717"
+      },
+      {
+        "concept": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+        "conflict": false,
+        "currency": "USD",
+        "disposition": "eligible_at_automatic_mapping_owner",
+        "eligible": true,
+        "mapping_batch_artifact": {
+          "artifact_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+          "sha256": "462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223"
+        },
+        "missing": false,
+        "observation_sha256": "c21e23489ec3fdbacd37467f990085d979aaa33bfa7b180aba751122a2d872c2",
+        "owner": "automatic_mapping.evaluate_automatic_mapping; registered income-before-tax selector",
+        "period": "FY2025",
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01",
+        "present": true,
+        "role": "income_before_tax",
+        "scope": "Mapping-level historical observation. No canonical valuation release or formal FCFF calculation.",
+        "source": {
+          "accession": "0000019871-26-000004",
+          "available_at": "2026-03-24T19:31:53Z",
+          "captured_at": "2026-12-16T06:34:20.456376Z",
+          "issuer_cik": "0000019871",
+          "parser_input_sha256": "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+          "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+          "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000004/cvr-20251231.htm"
+        },
+        "unit": "iso4217:USD",
+        "unsupported": false,
+        "validation_artifact": {
+          "artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+          "sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+        },
+        "value": "-1178310"
+      },
+      {
+        "concept": "us-gaap:IncomeTaxExpenseBenefit",
+        "conflict": false,
+        "currency": "USD",
+        "disposition": "eligible_at_automatic_mapping_owner",
+        "eligible": true,
+        "mapping_batch_artifact": {
+          "artifact_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+          "sha256": "462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223"
+        },
+        "missing": false,
+        "observation_sha256": "645395d3c8b79771fa9ae1ae68f2b8072d1923cb25ff4fe4d9d8676515aec2e3",
+        "owner": "automatic_mapping.evaluate_automatic_mapping",
+        "period": "FY2025",
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01",
+        "present": true,
+        "role": "income_tax_expense",
+        "scope": "Mapping-level historical observation. No canonical valuation release or formal FCFF calculation.",
+        "source": {
+          "accession": "0000019871-26-000004",
+          "available_at": "2026-03-24T19:31:53Z",
+          "captured_at": "2026-12-16T06:34:20.456376Z",
+          "issuer_cik": "0000019871",
+          "parser_input_sha256": "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+          "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+          "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000004/cvr-20251231.htm"
+        },
+        "unit": "iso4217:USD",
+        "unsupported": false,
+        "validation_artifact": {
+          "artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+          "sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+        },
+        "value": "-95096"
+      },
+      {
+        "concept": "us-gaap:Depreciation",
+        "conflict": false,
+        "currency": "USD",
+        "disposition": "eligible_at_automatic_mapping_owner",
+        "eligible": true,
+        "mapping_batch_artifact": {
+          "artifact_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+          "sha256": "462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223"
+        },
+        "missing": false,
+        "observation_sha256": "56fa87c4a71f4c7aded7af3d90a423abe06a5782eab50121d43dcd166f371f43",
+        "owner": "automatic_mapping.evaluate_automatic_mapping; registered_depreciation.select_registered_depreciation",
+        "period": "FY2025",
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01",
+        "present": true,
+        "role": "depreciation_and_amortization",
+        "scope": "Mapping-level historical observation. No canonical valuation release or formal FCFF calculation.",
+        "source": {
+          "accession": "0000019871-26-000004",
+          "available_at": "2026-03-24T19:31:53Z",
+          "captured_at": "2026-12-16T06:34:20.456376Z",
+          "issuer_cik": "0000019871",
+          "parser_input_sha256": "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+          "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+          "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000004/cvr-20251231.htm"
+        },
+        "unit": "iso4217:USD",
+        "unsupported": false,
+        "validation_artifact": {
+          "artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+          "sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+        },
+        "value": "1217647"
+      },
+      {
+        "concept": "us-gaap:PaymentsToAcquireProductiveAssets",
+        "conflict": false,
+        "currency": "USD",
+        "disposition": "eligible_at_automatic_mapping_owner",
+        "eligible": true,
+        "mapping_batch_artifact": {
+          "artifact_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+          "sha256": "462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223"
+        },
+        "missing": false,
+        "observation_sha256": "6bf786fe6a4676ac7d3d36ad9db0459945724be42f0698cc3a6b41b9d0a377c6",
+        "owner": "automatic_mapping.evaluate_automatic_mapping; registered_capital_expenditure.select_registered_capital_expenditure",
+        "period": "FY2025",
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01",
+        "present": true,
+        "role": "capital_expenditure",
+        "scope": "Mapping-level historical observation. No canonical valuation release or formal FCFF calculation.",
+        "source": {
+          "accession": "0000019871-26-000004",
+          "available_at": "2026-03-24T19:31:53Z",
+          "captured_at": "2026-12-16T06:34:20.456376Z",
+          "issuer_cik": "0000019871",
+          "parser_input_sha256": "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+          "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+          "uri": "https://www.sec.gov/Archives/edgar/data/19871/000001987126000004/cvr-20251231.htm"
+        },
+        "unit": "iso4217:USD",
+        "unsupported": false,
+        "validation_artifact": {
+          "artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+          "sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+        },
+        "value": "331669"
+      }
+    ],
+    "status": "six_required_fcff_history_roles_eligible_at_automatic_mapping_owner"
+  },
+  "currency": "USD",
+  "first_required_role_stop": {
+    "conflict": false,
+    "disposition": "missing_and_unsupported",
+    "eligible": false,
+    "missing": true,
+    "owner": "automatic source preparation / valuation_preparation capital bridge gate",
+    "preparation_artifact_id": "source-preparation:087f6465c995e19642dd07d9fbf65941f54bd129bdf5cfb37993dff2726dab97",
+    "preparation_artifact_sha256": "cfd20d6b86227f4a92e6edfe61514fdf428be4bcdf16e317f08ff554400cc408",
+    "preparation_issue_codes": [
+      "HISTORY_ORIGINAL_UNAVAILABLE"
+    ],
+    "preparation_status": "blocked",
+    "present": false,
+    "raw_original_text_review": {
+      "artifact_file": "retained-original-convertible-text-review-v1.json",
+      "artifact_file_sha256": "56f510c5131faf5dbf3bf6fc25ead201bb25f3b0d1c165330a3ac19ee5813a54",
+      "protocol": "issue500-retained-cvr-original-convertible-text-review-v1",
+      "sources": [
+        {
+          "accession": "0000950170-25-046656",
+          "explicit_all_holder_convertible_absence_witness_found": false,
+          "full_html_text_term_counts": {
+            "conversion": 0,
+            "convertibility": 0,
+            "convertible": 0,
+            "convertible debt": 0,
+            "convertible note": 0,
+            "convertible preferred": 0,
+            "debenture": 0,
+            "exchangeable note": 0
+          },
+          "raw_bytes": 1629155,
+          "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503"
+        },
+        {
+          "accession": "0000019871-26-000004",
+          "explicit_all_holder_convertible_absence_witness_found": false,
+          "full_html_text_term_counts": {
+            "conversion": 0,
+            "convertibility": 0,
+            "convertible": 0,
+            "convertible debt": 0,
+            "convertible note": 0,
+            "convertible preferred": 0,
+            "debenture": 0,
+            "exchangeable note": 0
+          },
+          "raw_bytes": 1929260,
+          "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1"
+        }
+      ]
+    },
+    "reason": "Neither exact retained filing contains convertible, conversion, debenture, or exchangeable-note wording in full HTML text, and neither parser fact set has a qualifying convertible fact observation. This does not supply an explicit all-holder absence witness. No CVR registered all-holder absence rule exists.",
+    "role": "convertible_instruments",
+    "sources": [
+      {
+        "accession": "0000950170-25-046656",
+        "available_at": "2025-03-28T19:03:09Z",
+        "convert_named_fact_count": 0,
+        "currency": "USD",
+        "parser_fact_count": 664,
+        "period": "FY2024 source, includes FY2023 comparison",
+        "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+        "validation_artifact_id": "original-validation:4fe81400623c8316cfa64e6be6fee58e6a6c0f23368746f5981094105fad400a:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+        "validation_artifact_sha256": "ef512e03ffab5c462c6e3379b15d2083e39359e7e238415158a91da2d62b260f"
+      },
+      {
+        "accession": "0000019871-26-000004",
+        "available_at": "2026-03-24T19:31:53Z",
+        "convert_named_fact_count": 0,
+        "currency": "USD",
+        "parser_fact_count": 722,
+        "period": "FY2025 source, includes FY2024 comparison",
+        "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+        "validation_artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+        "validation_artifact_sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+      }
+    ],
+    "stop_condition": "Stop at convertible_instruments. Do not classify later capital roles or produce a release, calculation, positive workspace result, or Decimal oracle until a retained source with an eligible observation or formal all-holder absence witness is admitted.",
+    "unsupported": true
+  },
+  "issuer": {
+    "cik": "0000019871",
+    "name": "Chicago Rivet & Machine Co.",
+    "security": "Common Stock, par value $1.00 per share",
+    "ticker": "CVR"
+  },
+  "model": {
+    "id": "fcff_dcf",
+    "version": "fcff_dcf-v2"
+  },
+  "protocol": "issue500-cvr-fcff-role-disposition-v43",
+  "valuation_cutoff": "2026-12-16T13:02:47Z"
+}
