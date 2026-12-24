@@ -19,4 +19,6 @@ Candidate and installed-loader historical runs each reproduced four annual publi
 
 The affected owner suites passed 165 tests. The [command receipt file](command-receipts.txt) records the failing controls, passing focused command, verifier, documentation checks, working directory, and exit codes. The [verification summary](verification-summary.json) checks candidate and installed loader outputs, predecessor identity, executing closure, and the qualification input and output digests.
 
+The [working-capital role audit](working-capital-role-audit.json) records all six retained working-capital roles for FY2023 through FY2025 with source accession, raw and validation artifact hashes, period, unit, observation hash, mapping decision IDs and owner function. Every row is present and approved at the parser or automatic-mapping owner. Formal release admission stops at the first required role, `operating_current_receivables`, because no current canonical issuer-operating release or composite working-capital artifact is retained.
+
 This is retained mapping and historical replay evidence. It does not establish a CVR operating release, valuation calculation, equity bridge, diluted-share denominator, or per-share result. The first unresolved product gate remains a deployment trust root bound to the current installed release suite, workflow, and key.

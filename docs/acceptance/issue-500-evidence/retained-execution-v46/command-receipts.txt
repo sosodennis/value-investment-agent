@@ -26,6 +26,14 @@ $ uv run --frozen --extra dev --project fundamental-service python docs/acceptan
 exit 0
 status PASS_CANDIDATE_AND_INSTALLED_LOADER
 
+$ docker run --rm --network none --mount type=volume,src=value-investment-agent-denniswong-500-cvr-v41_fundamental-service-data,dst=/retained,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint/docs/acceptance/issue-500-evidence/retained-execution-v46,dst=/evidence,readonly --entrypoint python value-investment-agent-denniswong-500-cvr-v41-fundamental-service:latest /evidence/tools/replay-scripts/verify-working-capital-audit.py --retained /retained --audit /evidence/working-capital-role-audit.json
+exit 0
+{"status": "PASS_RETAINED_WC_FACTS", "validated_rows": 18}
+
+$ python -c 'import json; from pathlib import Path; p=Path("docs/acceptance/issue-500-evidence/retained-execution-v46/working-capital-role-audit.json"); x=json.loads(p.read_bytes()); assert len(x["rows"]) == 18; assert x["rows"][0]["formal_release_admission"] == "unproved"; print("rows", len(x["rows"]))'
+exit 0
+rows 18
+
 $ /tmp/engineering-runbooks-venv/bin/python scripts/check_engineering_runbooks.py
 exit 0
 Engineering runbooks: 100 local references checked; 0 errors.

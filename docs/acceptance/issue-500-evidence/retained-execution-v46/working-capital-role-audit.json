@@ -1,0 +1,521 @@
+{
+  "authority_limit": "does not establish a trusted release, formal FCFF series, calculation, equity bridge, diluted shares, per-share value or workspace result",
+  "first_unproved_judgment": "whether retained canonical facts and mapping decisions can be admitted through the current release owner with exact source, snapshot, fact and mapping membership",
+  "formal_release_result": "NO-GO at first required role operating_current_receivables because no current canonical issuer-operating release or composite working-capital artifact exists",
+  "issuer": {
+    "cik": "0000019871",
+    "ticker": "CVR"
+  },
+  "mapping_layer_result": "all six roles present and approved for FY2023-FY2025",
+  "model": "fcff_dcf-v2",
+  "protocol": "issue500-retained-working-capital-role-audit-v1",
+  "role_disposition_sha256": "c0a15091d9f5387785e4789c902816c440ff754236768f2874c32250cfaa6554",
+  "rows": [
+    {
+      "concept_or_registered_selector": "us-gaap:AccountsReceivableNetCurrent",
+      "conflict": false,
+      "eligible_at_automatic_mapping_owner": true,
+      "fact_observation_sha256": "218ef4fb9e52966a73075a4cfb33396c671024d7645e3a6d28dc56fe922e5e3c",
+      "formal_release_admission": "unproved",
+      "mapping_decision_ids": [
+        "automatic-mapping-decision-77f10afbac1a184fb277d60523518f6c93b811132d88d56e243abefc69dbad24",
+        "automatic-mapping-decision-8c7ebf429335f8b0d875a3c74b58039834895720ecd76c6c63a6137a880d7dd2"
+      ],
+      "missing": false,
+      "owner": "automatic_mapping.evaluate_automatic_mapping via DirectMappingRule",
+      "period": "FY2023",
+      "period_end": "2023-12-31",
+      "period_start": "2023-01-01",
+      "present_at_parser_owner": true,
+      "role": "operating_current_receivables",
+      "source": {
+        "accession": "0000950170-25-046656",
+        "mapping_batch_id": "automatic-mapping-batch-decision-055cfb8872109cac9134b7a69066d93d17ce513aab3355f1ab8e225557bf1077",
+        "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+        "validation_artifact_id": "original-validation:4fe81400623c8316cfa64e6be6fee58e6a6c0f23368746f5981094105fad400a:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+        "validation_artifact_sha256": "ef512e03ffab5c462c6e3379b15d2083e39359e7e238415158a91da2d62b260f"
+      },
+      "unit": "iso4217:USD",
+      "unsupported": false,
+      "value": "4275882"
+    },
+    {
+      "concept_or_registered_selector": "us-gaap:AccountsReceivableNetCurrent",
+      "conflict": false,
+      "eligible_at_automatic_mapping_owner": true,
+      "fact_observation_sha256": "1413e6b52a26df1156f9865714ec6e46f7c1cc079715e2044d85437c24ef01b9",
+      "formal_release_admission": "unproved",
+      "mapping_decision_ids": [
+        "automatic-mapping-decision-77f10afbac1a184fb277d60523518f6c93b811132d88d56e243abefc69dbad24",
+        "automatic-mapping-decision-8c7ebf429335f8b0d875a3c74b58039834895720ecd76c6c63a6137a880d7dd2"
+      ],
+      "missing": false,
+      "owner": "automatic_mapping.evaluate_automatic_mapping via DirectMappingRule",
+      "period": "FY2024",
+      "period_end": "2024-12-31",
+      "period_start": "2024-01-01",
+      "present_at_parser_owner": true,
+      "role": "operating_current_receivables",
+      "source": {
+        "accession": "0000019871-26-000004",
+        "mapping_batch_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+        "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+        "validation_artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340eff69c188151928e6c45f806",
+        "validation_artifact_sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+      },
+      "unit": "iso4217:USD",
+      "unsupported": false,
+      "value": "3094911"
+    },
+    {
+      "concept_or_registered_selector": "us-gaap:AccountsReceivableNetCurrent",
+      "conflict": false,
+      "eligible_at_automatic_mapping_owner": true,
+      "fact_observation_sha256": "8852838dfbdb371dbdd4ca2debcc2c7ab6fb014bff6d11382247abb7c1bb3110",
+      "formal_release_admission": "unproved",
+      "mapping_decision_ids": [
+        "automatic-mapping-decision-77f10afbac1a184fb277d60523518f6c93b811132d88d56e243abefc69dbad24",
+        "automatic-mapping-decision-8c7ebf429335f8b0d875a3c74b58039834895720ecd76c6c63a6137a880d7dd2"
+      ],
+      "missing": false,
+      "owner": "automatic_mapping.evaluate_automatic_mapping via DirectMappingRule",
+      "period": "FY2025",
+      "period_end": "2025-12-31",
+      "period_start": "2025-01-01",
+      "present_at_parser_owner": true,
+      "role": "operating_current_receivables",
+      "source": {
+        "accession": "0000019871-26-000004",
+        "mapping_batch_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+        "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+        "validation_artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340eff69c188151928e6c45f806",
+        "validation_artifact_sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+      },
+      "unit": "iso4217:USD",
+      "unsupported": false,
+      "value": "3576966"
+    },
+    {
+      "concept_or_registered_selector": "us-gaap:InventoryNet",
+      "conflict": false,
+      "eligible_at_automatic_mapping_owner": true,
+      "fact_observation_sha256": "746d026d51dd4ee2fddce97b1d28577fe3e71de73909f1ce22263c8abe947c69",
+      "formal_release_admission": "unproved",
+      "mapping_decision_ids": [
+        "automatic-mapping-decision-ee8de14e8a7862df5c61b931657ec3f182514580b60406768364327a2019f6ac",
+        "automatic-mapping-decision-157e6cb2b2ef10afe347156b9a97f43c2144a1a04c5cb5f9ed97faf47b994ef5"
+      ],
+      "missing": false,
+      "owner": "automatic_mapping.evaluate_automatic_mapping via DirectMappingRule",
+      "period": "FY2023",
+      "period_end": "2023-12-31",
+      "period_start": "2023-01-01",
+      "present_at_parser_owner": true,
+      "role": "inventory",
+      "source": {
+        "accession": "0000950170-25-046656",
+        "mapping_batch_id": "automatic-mapping-batch-decision-055cfb8872109cac9134b7a69066d93d17ce513aab3355f1ab8e225557bf1077",
+        "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+        "validation_artifact_id": "original-validation:4fe81400623c8316cfa64e6be6fee58e6a6c0f23368746f5981094105fad400a:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+        "validation_artifact_sha256": "ef512e03ffab5c462c6e3379b15d2083e39359e7e238415158a91da2d62b260f"
+      },
+      "unit": "iso4217:USD",
+      "unsupported": false,
+      "value": "7327653"
+    },
+    {
+      "concept_or_registered_selector": "us-gaap:InventoryNet",
+      "conflict": false,
+      "eligible_at_automatic_mapping_owner": true,
+      "fact_observation_sha256": "fb6469569dcb6d5c5683c7dc4f88510475ab38e93b98ed3fd00134bf8f6ebf0f",
+      "formal_release_admission": "unproved",
+      "mapping_decision_ids": [
+        "automatic-mapping-decision-ee8de14e8a7862df5c61b931657ec3f182514580b60406768364327a2019f6ac",
+        "automatic-mapping-decision-157e6cb2b2ef10afe347156b9a97f43c2144a1a04c5cb5f9ed97faf47b994ef5"
+      ],
+      "missing": false,
+      "owner": "automatic_mapping.evaluate_automatic_mapping via DirectMappingRule",
+      "period": "FY2024",
+      "period_end": "2024-12-31",
+      "period_start": "2024-01-01",
+      "present_at_parser_owner": true,
+      "role": "inventory",
+      "source": {
+        "accession": "0000019871-26-000004",
+        "mapping_batch_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+        "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+        "validation_artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340eff69c188151928e6c45f806",
+        "validation_artifact_sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+      },
+      "unit": "iso4217:USD",
+      "unsupported": false,
+      "value": "6496170"
+    },
+    {
+      "concept_or_registered_selector": "us-gaap:InventoryNet",
+      "conflict": false,
+      "eligible_at_automatic_mapping_owner": true,
+      "fact_observation_sha256": "53116eda48ee6198e1f4a8d1433ddc76a06c1e7fea34d0d83c1ac7667e13c4e7",
+      "formal_release_admission": "unproved",
+      "mapping_decision_ids": [
+        "automatic-mapping-decision-ee8de14e8a7862df5c61b931657ec3f182514580b60406768364327a2019f6ac",
+        "automatic-mapping-decision-157e6cb2b2ef10afe347156b9a97f43c2144a1a04c5cb5f9ed97faf47b994ef5"
+      ],
+      "missing": false,
+      "owner": "automatic_mapping.evaluate_automatic_mapping via DirectMappingRule",
+      "period": "FY2025",
+      "period_end": "2025-12-31",
+      "period_start": "2025-01-01",
+      "present_at_parser_owner": true,
+      "role": "inventory",
+      "source": {
+        "accession": "0000019871-26-000004",
+        "mapping_batch_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+        "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+        "validation_artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340eff69c188151928e6c45f806",
+        "validation_artifact_sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+      },
+      "unit": "iso4217:USD",
+      "unsupported": false,
+      "value": "6170980"
+    },
+    {
+      "concept_or_registered_selector": "us-gaap:ContractWithCustomerAssetNetCurrent",
+      "conflict": false,
+      "eligible_at_automatic_mapping_owner": true,
+      "fact_observation_sha256": "cd35dda86d6f228fe396f2d13c5e73fda1cb7ac67102190da96ad8cc1aeb94e4",
+      "formal_release_admission": "unproved",
+      "mapping_decision_ids": [
+        "automatic-mapping-decision-dff82c39f3bb8d6227e0b3efa1d0302a7bce003e9cb519526bc9002542ee195f",
+        "automatic-mapping-decision-4eebaef2d076c2ae4e1b53e8848b887048042e9429798877c0a29a8de93cb235"
+      ],
+      "missing": false,
+      "owner": "automatic_mapping.evaluate_automatic_mapping via DirectMappingRule",
+      "period": "FY2023",
+      "period_end": "2023-12-31",
+      "period_start": "2023-01-01",
+      "present_at_parser_owner": true,
+      "role": "contract_assets",
+      "source": {
+        "accession": "0000950170-25-046656",
+        "mapping_batch_id": "automatic-mapping-batch-decision-055cfb8872109cac9134b7a69066d93d17ce513aab3355f1ab8e225557bf1077",
+        "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+        "validation_artifact_id": "original-validation:4fe81400623c8316cfa64e6be6fee58e6a6c0f23368746f5981094105fad400a:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+        "validation_artifact_sha256": "ef512e03ffab5c462c6e3379b15d2083e39359e7e238415158a91da2d62b260f"
+      },
+      "unit": "iso4217:USD",
+      "unsupported": false,
+      "value": "118301"
+    },
+    {
+      "concept_or_registered_selector": "us-gaap:ContractWithCustomerAssetNetCurrent",
+      "conflict": false,
+      "eligible_at_automatic_mapping_owner": true,
+      "fact_observation_sha256": "e98a351b8b6167f16e5803e6e8c3f319be2378d10d53c752ec337e6910cde979",
+      "formal_release_admission": "unproved",
+      "mapping_decision_ids": [
+        "automatic-mapping-decision-dff82c39f3bb8d6227e0b3efa1d0302a7bce003e9cb519526bc9002542ee195f",
+        "automatic-mapping-decision-4eebaef2d076c2ae4e1b53e8848b887048042e9429798877c0a29a8de93cb235"
+      ],
+      "missing": false,
+      "owner": "automatic_mapping.evaluate_automatic_mapping via DirectMappingRule",
+      "period": "FY2024",
+      "period_end": "2024-12-31",
+      "period_start": "2024-01-01",
+      "present_at_parser_owner": true,
+      "role": "contract_assets",
+      "source": {
+        "accession": "0000019871-26-000004",
+        "mapping_batch_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+        "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+        "validation_artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340eff69c188151928e6c45f806",
+        "validation_artifact_sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+      },
+      "unit": "iso4217:USD",
+      "unsupported": false,
+      "value": "48811"
+    },
+    {
+      "concept_or_registered_selector": "us-gaap:ContractWithCustomerAssetNetCurrent",
+      "conflict": false,
+      "eligible_at_automatic_mapping_owner": true,
+      "fact_observation_sha256": "e26565d6cf5050b4d7505df92dcd1ed0758bf58c826cbaadf7fc805179352884",
+      "formal_release_admission": "unproved",
+      "mapping_decision_ids": [
+        "automatic-mapping-decision-dff82c39f3bb8d6227e0b3efa1d0302a7bce003e9cb519526bc9002542ee195f",
+        "automatic-mapping-decision-4eebaef2d076c2ae4e1b53e8848b887048042e9429798877c0a29a8de93cb235"
+      ],
+      "missing": false,
+      "owner": "automatic_mapping.evaluate_automatic_mapping via DirectMappingRule",
+      "period": "FY2025",
+      "period_end": "2025-12-31",
+      "period_start": "2025-01-01",
+      "present_at_parser_owner": true,
+      "role": "contract_assets",
+      "source": {
+        "accession": "0000019871-26-000004",
+        "mapping_batch_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+        "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+        "validation_artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340eff69c188151928e6c45f806",
+        "validation_artifact_sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+      },
+      "unit": "iso4217:USD",
+      "unsupported": false,
+      "value": "55497"
+    },
+    {
+      "concept_or_registered_selector": "us-gaap:AccountsPayableCurrent",
+      "conflict": false,
+      "eligible_at_automatic_mapping_owner": true,
+      "fact_observation_sha256": "300a012cda209762cda8ae432a13261264c82a3e77a24ac6a602c242b612e8f5",
+      "formal_release_admission": "unproved",
+      "mapping_decision_ids": [
+        "automatic-mapping-decision-1a8a511b6570860a1cc0be3c449023397eff0cd28f582b8e23e62060a1ee141a",
+        "automatic-mapping-decision-c8f18a00d4233d36dfffff879459141cee59dd49c66ff8c67775247d28cc6b08"
+      ],
+      "missing": false,
+      "owner": "automatic_mapping.evaluate_automatic_mapping via DirectMappingRule",
+      "period": "FY2023",
+      "period_end": "2023-12-31",
+      "period_start": "2023-01-01",
+      "present_at_parser_owner": true,
+      "role": "operating_current_payables",
+      "source": {
+        "accession": "0000950170-25-046656",
+        "mapping_batch_id": "automatic-mapping-batch-decision-055cfb8872109cac9134b7a69066d93d17ce513aab3355f1ab8e225557bf1077",
+        "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+        "validation_artifact_id": "original-validation:4fe81400623c8316cfa64e6be6fee58e6a6c0f23368746f5981094105fad400a:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+        "validation_artifact_sha256": "ef512e03ffab5c462c6e3379b15d2083e39359e7e238415158a91da2d62b260f"
+      },
+      "unit": "iso4217:USD",
+      "unsupported": false,
+      "value": "788974"
+    },
+    {
+      "concept_or_registered_selector": "us-gaap:AccountsPayableCurrent",
+      "conflict": false,
+      "eligible_at_automatic_mapping_owner": true,
+      "fact_observation_sha256": "f34fbbffbe701b8137316861b38692a19253cc8a8ad141211a7f2c8d46298926",
+      "formal_release_admission": "unproved",
+      "mapping_decision_ids": [
+        "automatic-mapping-decision-1a8a511b6570860a1cc0be3c449023397eff0cd28f582b8e23e62060a1ee141a",
+        "automatic-mapping-decision-c8f18a00d4233d36dfffff879459141cee59dd49c66ff8c67775247d28cc6b08"
+      ],
+      "missing": false,
+      "owner": "automatic_mapping.evaluate_automatic_mapping via DirectMappingRule",
+      "period": "FY2024",
+      "period_end": "2024-12-31",
+      "period_start": "2024-01-01",
+      "present_at_parser_owner": true,
+      "role": "operating_current_payables",
+      "source": {
+        "accession": "0000019871-26-000004",
+        "mapping_batch_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+        "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+        "validation_artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340eff69c188151928e6c45f806",
+        "validation_artifact_sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+      },
+      "unit": "iso4217:USD",
+      "unsupported": false,
+      "value": "1233147"
+    },
+    {
+      "concept_or_registered_selector": "us-gaap:AccountsPayableCurrent",
+      "conflict": false,
+      "eligible_at_automatic_mapping_owner": true,
+      "fact_observation_sha256": "bb8b5527f46eb31e4afbdd271ac50b9c1045df1cb136df4698e18c6dd961978c",
+      "formal_release_admission": "unproved",
+      "mapping_decision_ids": [
+        "automatic-mapping-decision-1a8a511b6570860a1cc0be3c449023397eff0cd28f582b8e23e62060a1ee141a",
+        "automatic-mapping-decision-c8f18a00d4233d36dfffff879459141cee59dd49c66ff8c67775247d28cc6b08"
+      ],
+      "missing": false,
+      "owner": "automatic_mapping.evaluate_automatic_mapping via DirectMappingRule",
+      "period": "FY2025",
+      "period_end": "2025-12-31",
+      "period_start": "2025-01-01",
+      "present_at_parser_owner": true,
+      "role": "operating_current_payables",
+      "source": {
+        "accession": "0000019871-26-000004",
+        "mapping_batch_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+        "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+        "validation_artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340eff69c188151928e6c45f806",
+        "validation_artifact_sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+      },
+      "unit": "iso4217:USD",
+      "unsupported": false,
+      "value": "742292"
+    },
+    {
+      "concept_or_registered_selector": "registered:CVRAccruedOperatingLiabilities",
+      "conflict": false,
+      "eligible_at_automatic_mapping_owner": true,
+      "fact_observation_sha256": "1a25b7548c3c405aadec53405d5468f0fe3625d8f20b13de9afd49ff3d669a01",
+      "formal_release_admission": "unproved",
+      "mapping_decision_ids": [
+        "automatic-mapping-decision-86b4e4572321f15754b3a37ddd4e8c8d8a9114aa41a9745e44cc217ee9bd460c",
+        "automatic-mapping-decision-00c8165f9e0c500e0e162f78ca12b49129b5d1a49de6af8e10d2c9e675e05700"
+      ],
+      "missing": false,
+      "owner": "automatic_mapping.evaluate_automatic_mapping and registered_accrued_operating_liabilities.select_registered_accrued_operating_liabilities",
+      "period": "FY2023",
+      "period_end": "2023-12-31",
+      "period_start": "2023-01-01",
+      "present_at_parser_owner": true,
+      "role": "accrued_operating_liabilities",
+      "source": {
+        "accession": "0000950170-25-046656",
+        "mapping_batch_id": "automatic-mapping-batch-decision-055cfb8872109cac9134b7a69066d93d17ce513aab3355f1ab8e225557bf1077",
+        "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+        "validation_artifact_id": "original-validation:4fe81400623c8316cfa64e6be6fee58e6a6c0f23368746f5981094105fad400a:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+        "validation_artifact_sha256": "ef512e03ffab5c462c6e3379b15d2083e39359e7e238415158a91da2d62b260f"
+      },
+      "unit": "iso4217:USD",
+      "unsupported": false,
+      "value": "129963"
+    },
+    {
+      "concept_or_registered_selector": "registered:CVRAccruedOperatingLiabilities",
+      "conflict": false,
+      "eligible_at_automatic_mapping_owner": true,
+      "fact_observation_sha256": "550bf53e5f3c2e0e43f8b446ee211dc098a6c8448a734e2c4ab69073b2bc0f29",
+      "formal_release_admission": "unproved",
+      "mapping_decision_ids": [
+        "automatic-mapping-decision-86b4e4572321f15754b3a37ddd4e8c8d8a9114aa41a9745e44cc217ee9bd460c",
+        "automatic-mapping-decision-00c8165f9e0c500e0e162f78ca12b49129b5d1a49de6af8e10d2c9e675e05700"
+      ],
+      "missing": false,
+      "owner": "automatic_mapping.evaluate_automatic_mapping and registered_accrued_operating_liabilities.select_registered_accrued_operating_liabilities",
+      "period": "FY2024",
+      "period_end": "2024-12-31",
+      "period_start": "2024-01-01",
+      "present_at_parser_owner": true,
+      "role": "accrued_operating_liabilities",
+      "source": {
+        "accession": "0000019871-26-000004",
+        "mapping_batch_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+        "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+        "validation_artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340eff69c188151928e6c45f806",
+        "validation_artifact_sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+      },
+      "unit": "iso4217:USD",
+      "unsupported": false,
+      "value": "284497"
+    },
+    {
+      "concept_or_registered_selector": "registered:CVRAccruedOperatingLiabilities",
+      "conflict": false,
+      "eligible_at_automatic_mapping_owner": true,
+      "fact_observation_sha256": "a6ff55e86b4a28c7d6051594a8eb4c9fa06e0f02ce41f7f6596db25778bee49d",
+      "formal_release_admission": "unproved",
+      "mapping_decision_ids": [
+        "automatic-mapping-decision-86b4e4572321f15754b3a37ddd4e8c8d8a9114aa41a9745e44cc217ee9bd460c",
+        "automatic-mapping-decision-00c8165f9e0c500e0e162f78ca12b49129b5d1a49de6af8e10d2c9e675e05700"
+      ],
+      "missing": false,
+      "owner": "automatic_mapping.evaluate_automatic_mapping and registered_accrued_operating_liabilities.select_registered_accrued_operating_liabilities",
+      "period": "FY2025",
+      "period_end": "2025-12-31",
+      "period_start": "2025-01-01",
+      "present_at_parser_owner": true,
+      "role": "accrued_operating_liabilities",
+      "source": {
+        "accession": "0000019871-26-000004",
+        "mapping_batch_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+        "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+        "validation_artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340eff69c188151928e6c45f806",
+        "validation_artifact_sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+      },
+      "unit": "iso4217:USD",
+      "unsupported": false,
+      "value": "248431"
+    },
+    {
+      "concept_or_registered_selector": "us-gaap:ContractWithCustomerLiabilityCurrent",
+      "conflict": false,
+      "eligible_at_automatic_mapping_owner": true,
+      "fact_observation_sha256": "13189ad2d5a04afdb225a457016413b7e065bb3bdbe0b47a8d923e01af832cd8",
+      "formal_release_admission": "unproved",
+      "mapping_decision_ids": [
+        "automatic-mapping-decision-1d026127aaedfcb45e424939d62f67aaf1d7c9f51a142d26964c9f69b8bfb884",
+        "automatic-mapping-decision-2b248019a822266d680040f8aa0e998f391a173ecf32dc763222479b8b537767"
+      ],
+      "missing": false,
+      "owner": "automatic_mapping.evaluate_automatic_mapping via DirectMappingRule",
+      "period": "FY2023",
+      "period_end": "2023-12-31",
+      "period_start": "2023-01-01",
+      "present_at_parser_owner": true,
+      "role": "deferred_revenue",
+      "source": {
+        "accession": "0000950170-25-046656",
+        "mapping_batch_id": "automatic-mapping-batch-decision-055cfb8872109cac9134b7a69066d93d17ce513aab3355f1ab8e225557bf1077",
+        "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+        "validation_artifact_id": "original-validation:4fe81400623c8316cfa64e6be6fee58e6a6c0f23368746f5981094105fad400a:9f6c4048986cd43778266a58d3f6eecf7f154a340ff69c188151928e6c45f806",
+        "validation_artifact_sha256": "ef512e03ffab5c462c6e3379b15d2083e39359e7e238415158a91da2d62b260f"
+      },
+      "unit": "iso4217:USD",
+      "unsupported": false,
+      "value": "430179"
+    },
+    {
+      "concept_or_registered_selector": "us-gaap:ContractWithCustomerLiabilityCurrent",
+      "conflict": false,
+      "eligible_at_automatic_mapping_owner": true,
+      "fact_observation_sha256": "5307f7d0da93db9c19682cee018039754fbe9e2247e183a27237a91439b9fe24",
+      "formal_release_admission": "unproved",
+      "mapping_decision_ids": [
+        "automatic-mapping-decision-1d026127aaedfcb45e424939d62f67aaf1d7c9f51a142d26964c9f69b8bfb884",
+        "automatic-mapping-decision-2b248019a822266d680040f8aa0e998f391a173ecf32dc763222479b8b537767"
+      ],
+      "missing": false,
+      "owner": "automatic_mapping.evaluate_automatic_mapping via DirectMappingRule",
+      "period": "FY2024",
+      "period_end": "2024-12-31",
+      "period_start": "2024-01-01",
+      "present_at_parser_owner": true,
+      "role": "deferred_revenue",
+      "source": {
+        "accession": "0000019871-26-000004",
+        "mapping_batch_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+        "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+        "validation_artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340eff69c188151928e6c45f806",
+        "validation_artifact_sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+      },
+      "unit": "iso4217:USD",
+      "unsupported": false,
+      "value": "265789"
+    },
+    {
+      "concept_or_registered_selector": "us-gaap:ContractWithCustomerLiabilityCurrent",
+      "conflict": false,
+      "eligible_at_automatic_mapping_owner": true,
+      "fact_observation_sha256": "00ae30107dedc75f481048cb6ca69e671c81fa8c0bebd7cefb65ceb3e8016145",
+      "formal_release_admission": "unproved",
+      "mapping_decision_ids": [
+        "automatic-mapping-decision-1d026127aaedfcb45e424939d62f67aaf1d7c9f51a142d26964c9f69b8bfb884",
+        "automatic-mapping-decision-2b248019a822266d680040f8aa0e998f391a173ecf32dc763222479b8b537767"
+      ],
+      "missing": false,
+      "owner": "automatic_mapping.evaluate_automatic_mapping via DirectMappingRule",
+      "period": "FY2025",
+      "period_end": "2025-12-31",
+      "period_start": "2025-01-01",
+      "present_at_parser_owner": true,
+      "role": "deferred_revenue",
+      "source": {
+        "accession": "0000019871-26-000004",
+        "mapping_batch_id": "automatic-mapping-batch-decision-462796f6e6266560dcc5dd52ae8fd49cb4f7c923a2897a0723ae8cb576560223",
+        "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+        "validation_artifact_id": "original-validation:0c20c1aab05b6e1d12b49cbbade611337057939ead9513608143731180a53f13:9f6c4048986cd43778266a58d3f6eecf7f154a340eff69c188151928e6c45f806",
+        "validation_artifact_sha256": "f2714ea64dc396ab5aac8d746edca9c623c1f31940a0087e5f85cb52aac2f223"
+      },
+      "unit": "iso4217:USD",
+      "unsupported": false,
+      "value": "262950"
+    }
+  ],
+  "source_validation_manifest_sha256": "4ae150a133a0b36f556d7683b632b21b902b7b86b3fa8bcbf98e41386e41037b",
+  "valuation_cutoff": "2026-12-16T13:02:47Z"
+}
