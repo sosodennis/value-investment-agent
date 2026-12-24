@@ -123,6 +123,7 @@ from ..terminal_growth import TerminalGrowthSelectionV1
 from ..terminal_growth_evidence import load_release_terminal_growth_selection
 from ..industry_capital import verify_industry_capital_policy
 from ..issuer_operating_release import IssuerOperatingReleaseService
+from ..original_issuer import IssuerOperatingSourceV1
 from ..fiscal_periods import resolve_fiscal_periods
 from ..governance import ModelInventory
 from ..history_composition import verify_history_components
@@ -2041,7 +2042,9 @@ class FundamentalApplication:
                 status_code=422,
                 retryable=False,
             )
-        operating_snapshot = identity_snapshot
+        operating_snapshot: SourceSnapshotV1 | IssuerOperatingSourceV1 = (
+            identity_snapshot
+        )
         identity_binding_snapshot_id = identity_snapshot.snapshot_id
         identity_binding_snapshot_manifest_digest = identity_snapshot.manifest_digest
         facts: tuple[CanonicalFactV1, ...]
@@ -2060,6 +2063,7 @@ class FundamentalApplication:
             if (
                 request.data_release_manifest_digest is None
                 or request.issuer_operating_source_snapshot_id is None
+                or request.issuer_operating_release_artifact_id is None
             ):
                 raise ServiceError(
                     "invalid_request",
@@ -2068,8 +2072,9 @@ class FundamentalApplication:
                     retryable=False,
                 )
             try:
+                artifact_id = request.issuer_operating_release_artifact_id
                 released = release_service.prepare(
-                    artifact_id=request.issuer_operating_release_artifact_id,
+                    artifact_id=artifact_id,
                     expected_manifest_digest=request.data_release_manifest_digest,
                     snapshot_id=request.issuer_operating_source_snapshot_id,
                     history_window_years=request.history_window_years,
