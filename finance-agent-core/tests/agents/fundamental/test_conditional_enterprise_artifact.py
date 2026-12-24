@@ -339,23 +339,50 @@ class _ResearchRuntime:
 
 
 class _ResearchClient:
-    def __init__(self) -> None:
+    def __init__(
+        self, result: FundamentalEnterpriseResearchResultV1 | None = None
+    ) -> None:
+        self.result = result or _service_result()
         self.payload: dict[str, object] | None = None
         self.call_count = 0
 
     async def research_enterprise_value(self, input_payload, **_kwargs):
         self.call_count += 1
         self.payload = dict(input_payload)
-        return _service_result()
+        return self.result
 
     async def execute(self, *_args, **_kwargs):
         raise AssertionError("conditional EV must call the dedicated service route")
 
 
 @pytest.mark.asyncio
-async def test_normal_service_workflow_saves_conditional_ev_without_full_calculation():
+@pytest.mark.parametrize("issuer_release", (False, True))
+async def test_service_workflow_saves_conditional_ev_without_full_calculation(
+    issuer_release,
+):
     runtime = _ResearchRuntime()
-    client = _ResearchClient()
+    service_result = _service_result()
+    request_payload = _request().model_dump(mode="json")
+    expected_operating_snapshot_id = "snapshot-1"
+    if issuer_release:
+        response_payload = service_result.model_dump(mode="json")
+        response_payload["report"]["operating_forecast"]["snapshot_id"] = (
+            "issuer-operating-source-v1"
+        )
+        response_payload["output_digest"] = fundamental_json_digest(
+            response_payload["report"]
+        )
+        service_result = FundamentalEnterpriseResearchResultV1.model_validate(
+            response_payload
+        )
+        request_payload.update(
+            {
+                "issuer_operating_release_artifact_id": "issuer-release-v1",
+                "issuer_operating_source_snapshot_id": ("issuer-operating-source-v1"),
+            }
+        )
+        expected_operating_snapshot_id = "issuer-operating-source-v1"
+    client = _ResearchClient(service_result)
     token = set_request_principal(
         InternalPrincipal(
             subject_id="caller-1",
@@ -368,7 +395,7 @@ async def test_normal_service_workflow_saves_conditional_ev_without_full_calcula
             runtime,
             {
                 "company_profile": CompanyProfile(ticker="AAPL", name="Apple Inc."),
-                "enterprise_research_request": _request().model_dump(mode="json"),
+                "enterprise_research_request": request_payload,
             },
             client=client,
             clock=lambda: datetime.fromisoformat(
@@ -382,12 +409,17 @@ async def test_normal_service_workflow_saves_conditional_ev_without_full_calcula
     assert client.payload is not None
     assert client.payload["ticker"] == "AAPL"
     assert client.payload["snapshot_id"] == "snapshot-1"
+    assert client.payload.get("issuer_operating_source_snapshot_id") == (
+        "issuer-operating-source-v1" if issuer_release else None
+    )
     assert "facts" not in client.payload
     assert len(runtime.saved) == 1
     artifact = runtime.saved[0]["data"]
     projection = artifact["fundamental_service"]
     assert projection["projection_type"] == "conditional_enterprise_value"
     assert projection["identity"]["currency"] == "USD"
+    assert projection["snapshot_id"] == expected_operating_snapshot_id
+    assert projection["identity_binding_snapshot_id"] == "snapshot-1"
     assert result.update["fundamental_analysis"]["valuation_status"] == (
         "conditional_enterprise_value"
     )
