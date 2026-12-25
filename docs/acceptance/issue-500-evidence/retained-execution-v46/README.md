@@ -70,4 +70,14 @@ no current finance lease fact. FY2025 has an operating lease current fact of USD
 disposition is recorded in
 [`working-capital-required-role-audit-v1.json`](working-capital-required-role-audit-v1.json).
 
+To increase the bounded scope, the retained FCFF historical role audit then
+covered the six annual duration roles and six working-capital roles across
+FY2023–FY2025. All 24 current-policy mappings approved and
+`original_rebuilt_facts` produced 36 candidate facts with three observations
+per role. The candidate role receipt is
+[`fcff-historical-role-candidate-v1.json`](fcff-historical-role-candidate-v1.json).
+This advances historical role completeness and leaves formal FCFF admission
+dependent on the working-capital exclusion, issuer release, and remaining #500
+gates.
+
 This is retained mapping and historical replay evidence. It does not establish a CVR operating release, valuation calculation, equity bridge, diluted-share denominator, or per-share result. The first unresolved product gate remains a deployment trust root bound to the current installed release suite, workflow, and key.
