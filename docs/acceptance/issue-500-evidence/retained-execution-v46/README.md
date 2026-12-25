@@ -27,4 +27,18 @@ The [canonical fact rebuild attempt](canonical-fact-rebuild-attempt-v1.json) the
 
 The same receipt records a retained mapping policy digest `b7f0e705…` and current policy digest `570733d6…`. Both parser report identity and mapping policy identity require requalification before canonical fact admission.
 
+The read-only requalification audit then passed the two retained originals through
+the current public `automatic_mapping.evaluate_automatic_mapping` entrypoint for
+the six working-capital roles. It stopped at the first role,
+`operating_current_receivables` for FY2024, because the retained source volume
+does not contain an artifact that reproduces the report taxonomy manifest
+`ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82`. The
+retained filing archive bytes produce different taxonomy digests for the two
+reports. The exact command, exit code, current policy digest and per-source
+identities are recorded in
+[`working-capital-requalification-attempt-v1.json`](working-capital-requalification-attempt-v1.json).
+
+This refusal leaves the working-capital roles as retained candidate observations
+only. It grants no canonical fact, release, calculation or valuation authority.
+
 This is retained mapping and historical replay evidence. It does not establish a CVR operating release, valuation calculation, equity bridge, diluted-share denominator, or per-share result. The first unresolved product gate remains a deployment trust root bound to the current installed release suite, workflow, and key.
