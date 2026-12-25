@@ -67,11 +67,6 @@ class AccountingPeriodV1(RoleModel):
         return self
 
 
-class AbsencePassageV1(RoleModel):
-    parsed_fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
-    exact_quote: str = Field(min_length=16)
-
-
 class DerivativeClassificationPassageV1(RoleModel):
     parsed_fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     exact_quote: str = Field(min_length=16, max_length=65536)
@@ -679,26 +674,44 @@ class DisclosedInstantDateV1(RoleModel):
         return self
 
 
+def _date_token_spans_are_exact(
+    exact_quote: str, disclosed_date: DisclosedInstantDateV1
+) -> None:
+    for start, token in (
+        (disclosed_date.month_day_start, disclosed_date.month_day_token),
+        (disclosed_date.year_start, disclosed_date.year_token),
+    ):
+        end = start + len(token)
+        if (
+            exact_quote[start:end] != token
+            or (start and exact_quote[start - 1].isalnum())
+            or (end < len(exact_quote) and exact_quote[end].isalnum())
+        ):
+            raise ValueError("disclosed date must reference exact complete tokens")
+    if disclosed_date.year_start <= disclosed_date.month_day_start + len(
+        disclosed_date.month_day_token
+    ):
+        raise ValueError("disclosed year must follow its month and day")
+
+
 class _DatedDisclosedValueV1(DisclosedValueV1):
     date: DisclosedInstantDateV1
 
     @model_validator(mode="after")
     def date_spans_are_exact(self) -> _DatedDisclosedValueV1:
-        for start, token in (
-            (self.date.month_day_start, self.date.month_day_token),
-            (self.date.year_start, self.date.year_token),
-        ):
-            end = start + len(token)
-            if (
-                self.exact_quote[start:end] != token
-                or (start and self.exact_quote[start - 1].isalnum())
-                or (end < len(self.exact_quote) and self.exact_quote[end].isalnum())
-            ):
-                raise ValueError("disclosed date must reference exact complete tokens")
-        if self.date.year_start <= self.date.month_day_start + len(
-            self.date.month_day_token
-        ):
-            raise ValueError("disclosed year must follow its month and day")
+        _date_token_spans_are_exact(self.exact_quote, self.date)
+        return self
+
+
+class AbsencePassageV1(RoleModel):
+    parsed_fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    exact_quote: str = Field(min_length=16)
+    period_witness: DisclosedInstantDateV1 | None = None
+
+    @model_validator(mode="after")
+    def period_witness_spans_are_exact(self) -> AbsencePassageV1:
+        if self.period_witness is not None:
+            _date_token_spans_are_exact(self.exact_quote, self.period_witness)
         return self
 
 
@@ -771,6 +784,17 @@ class AccountingPeriodRuleV1(RoleModel):
             if self.components or not self.absence_passages or self.disclosed_amount:
                 raise ValueError(
                     "confirmed absence requires original disclosure passages"
+                )
+            if any(
+                item.period_witness is not None
+                and (
+                    not self.period.instant
+                    or item.period_witness.period_end != self.period.period_end
+                )
+                for item in self.absence_passages
+            ):
+                raise ValueError(
+                    "absence passage period witness must match the role instant"
                 )
         elif self.components or self.absence_passages or self.disclosed_amount:
             raise ValueError("unresolved roles cannot carry resolved numeric evidence")
@@ -1286,21 +1310,72 @@ def evaluate_period_rule(
             )
         return _transcribe_amount(transcription, fact, rules.unit)
     if rule.disposition == "confirmed_absent":
-        for passage in rule.absence_passages:
+        passages: list[AbsencePassageV1] = []
+        for original_passage in rule.absence_passages:
+            try:
+                passage = AbsencePassageV1.model_validate(
+                    original_passage.model_dump(mode="json")
+                )
+            except ValueError as error:
+                raise AccountingRoleError(
+                    "ACCOUNTING_ABSENCE_PASSAGE_MISMATCH",
+                    "absence assertion requires exact original date tokens",
+                ) from error
+            passages.append(passage)
+
+        witnessed_fact_digests: set[str] = set()
+        for passage in passages:
             fact = by_digest[passage.parsed_fact_digest]
-            disclosed_end = fact.instant or fact.period_end
+            if fact.is_numeric or passage.exact_quote not in fact.value:
+                raise AccountingRoleError(
+                    "ACCOUNTING_ABSENCE_PASSAGE_MISMATCH",
+                    "absence assertion requires its exact original passage",
+                )
+            if passage.period_witness is None:
+                continue
+            witness_matches_source_period = (
+                fact.instant is None
+                and fact.period_start is not None
+                and fact.period_end is not None
+                and 330 <= (fact.period_end - fact.period_start).days <= 371
+                and fact.period_start - timedelta(days=1)
+                <= rule.period.period_end
+                <= fact.period_end
+            )
             if (
-                fact.is_numeric
-                or passage.exact_quote not in fact.value
-                or disclosed_end != rule.period.period_end
-                or (
-                    not rule.period.instant
-                    and fact.period_start != rule.period.period_start
+                not rule.period.instant
+                or passage.period_witness.period_end != rule.period.period_end
+                or not (
+                    fact.instant == rule.period.period_end
+                    or fact.period_end == rule.period.period_end
+                    or witness_matches_source_period
                 )
             ):
                 raise AccountingRoleError(
                     "ACCOUNTING_ABSENCE_PASSAGE_MISMATCH",
-                    "absence assertion requires its exact original passage",
+                    "absence date witness must match an annual original period",
+                )
+            witnessed_fact_digests.add(passage.parsed_fact_digest)
+
+        for passage in passages:
+            fact = by_digest[passage.parsed_fact_digest]
+            if rule.period.instant:
+                context_matches = fact.instant == rule.period.period_end or (
+                    fact.instant is None and fact.period_end == rule.period.period_end
+                )
+            else:
+                context_matches = (
+                    fact.instant is None
+                    and fact.period_start == rule.period.period_start
+                    and fact.period_end == rule.period.period_end
+                )
+            if (
+                not context_matches
+                and passage.parsed_fact_digest not in witnessed_fact_digests
+            ):
+                raise AccountingRoleError(
+                    "ACCOUNTING_ABSENCE_PASSAGE_MISMATCH",
+                    "absence assertion requires its exact original passage and a same-period passage or exact annual date witness",
                 )
         return Decimal("0")
     concepts = tuple(

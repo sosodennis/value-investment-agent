@@ -16,6 +16,7 @@ from .accounting_roles import (
     AccountingRoleError,
     AccountingRoleRules,
     AccountingRoleRuleSetV1,
+    DisclosedInstantDateV1,
     IssuerAccountingRoleRuleSetV1,
     evaluate_period_rule,
 )
@@ -48,6 +49,13 @@ FINANCE_LEASE_ABSENCE = "registered:OriginalFinanceLeaseAbsence"
 
 
 @dataclass(frozen=True)
+class OriginalFinanceLeaseAbsencePeriod:
+    period_end: date
+    exact_quotes: tuple[str, ...]
+    date_quote: str | None = None
+
+
+@dataclass(frozen=True)
 class OriginalFinanceLeaseAbsence:
     raw_content_hash: str
     parser_input_hash: str
@@ -55,6 +63,7 @@ class OriginalFinanceLeaseAbsence:
     lease_note_digest: str
     report_period_end: date
     exact_quotes: tuple[str, ...]
+    comparative_periods: tuple[OriginalFinanceLeaseAbsencePeriod, ...] = ()
 
 
 _FINANCE_LEASE_ABSENCE_ORIGINALS = {
@@ -75,6 +84,19 @@ _FINANCE_LEASE_ABSENCE_ORIGINALS = {
         exact_quotes=(
             "The Company adopted the practical expedient for short-term leases under ASC 842",
             "The Company classified the agreement as an operating lease under ASC 842 Leases.",
+        ),
+        comparative_periods=(
+            OriginalFinanceLeaseAbsencePeriod(
+                period_end=date(2023, 12, 31),
+                exact_quotes=(
+                    "For the period from July 1, 2023 through December 31, 2023 the lease was extended on a month to month basis",
+                    "The Company adopted the practical expedient for short-term leases under ASC 842",
+                ),
+                date_quote=(
+                    "For the period from July 1, 2023 through December 31, 2023 "
+                    "the lease was extended on a month to month basis"
+                ),
+            ),
         ),
     ),
     ("0000019871", "0000019871-26-000004"): OriginalFinanceLeaseAbsence(
@@ -97,6 +119,43 @@ _FINANCE_LEASE_ABSENCE_ORIGINALS = {
         ),
     ),
 }
+
+
+def _period_date_witness(
+    period_end: date, exact_quote: str
+) -> DisclosedInstantDateV1 | None:
+    months = (
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    )
+    month_day_token = f"{months[period_end.month - 1]} {period_end.day}"
+    month_day_start = exact_quote.find(month_day_token)
+    if month_day_start < 0:
+        return None
+    year_token = str(period_end.year)
+    year_start = exact_quote.find(year_token, month_day_start + len(month_day_token))
+    if year_start < 0:
+        return None
+    try:
+        return DisclosedInstantDateV1(
+            period_end=period_end,
+            month_day_start=month_day_start,
+            month_day_token=month_day_token,
+            year_start=year_start,
+            year_token=year_token,
+        )
+    except ValueError:
+        return None
 
 
 def lease_liability_concept(
@@ -174,12 +233,36 @@ def select_registered_finance_lease_absence(
     if (
         len(lease_notes) != 1
         or sha256_digest(lease_notes[0]) != entry.lease_note_digest
-        or any(quote not in lease_notes[0].value for quote in entry.exact_quotes)
     ):
         return LeaseLiabilitySelection(
             reason_codes=("MAPPING_FINANCE_LEASE_ABSENCE_WITNESS_MISMATCH",)
         )
     note = lease_notes[0]
+    periods = (
+        OriginalFinanceLeaseAbsencePeriod(
+            period_end=entry.report_period_end,
+            exact_quotes=entry.exact_quotes,
+        ),
+        *entry.comparative_periods,
+    )
+    if len({item.period_end for item in periods}) != len(periods) or any(
+        item.period_end > entry.report_period_end
+        or not item.exact_quotes
+        or any(quote not in note.value for quote in item.exact_quotes)
+        or (
+            item.period_end < entry.report_period_end
+            and (
+                item.date_quote is None
+                or item.date_quote not in item.exact_quotes
+                or _period_date_witness(item.period_end, item.date_quote) is None
+            )
+        )
+        or (item.period_end == entry.report_period_end and item.date_quote is not None)
+        for item in periods
+    ):
+        return LeaseLiabilitySelection(
+            reason_codes=("MAPPING_FINANCE_LEASE_ABSENCE_WITNESS_MISMATCH",)
+        )
     rules: AccountingRoleRules = IssuerAccountingRoleRuleSetV1(
         policy_version="registered-cvr-finance-lease-absence-v1",
         normalized_field=normalized_field,
@@ -190,20 +273,25 @@ def select_registered_finance_lease_absence(
         parser_fact_digest=entry.fact_digest,
         unit="iso4217:USD",
         currency="USD",
-        periods=(
+        periods=tuple(
             AccountingPeriodRuleV1(
-                period=AccountingPeriodV1(
-                    period_end=entry.report_period_end, instant=True
-                ),
+                period=AccountingPeriodV1(period_end=item.period_end, instant=True),
                 disposition="confirmed_absent",
                 absence_passages=tuple(
                     AbsencePassageV1(
-                        parsed_fact_digest=sha256_digest(note), exact_quote=quote
+                        parsed_fact_digest=sha256_digest(note),
+                        exact_quote=quote,
+                        period_witness=(
+                            _period_date_witness(item.period_end, quote)
+                            if quote == item.date_quote
+                            else None
+                        ),
                     )
-                    for quote in entry.exact_quotes
+                    for quote in item.exact_quotes
                 ),
                 rationale="registered-cvr-finance-lease-absence-v1",
-            ),
+            )
+            for item in sorted(periods, key=lambda value: value.period_end)
         ),
     )
     return LeaseLiabilitySelection(rules=rules, selected=(note,))
