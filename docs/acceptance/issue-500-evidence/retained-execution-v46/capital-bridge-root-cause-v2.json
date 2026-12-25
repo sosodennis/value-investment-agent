@@ -1,0 +1,71 @@
+{
+  "disposition": "NO_GO_FOR_FORMAL_BRIDGE",
+  "experience_decision": "No new reusable experience. Existing runbooks already require source/parser/mapping/publication identity separation, absence-vs-missing refusal, and exact retained evidence.",
+  "expert_blind_spots": [
+    "Do not interpret generic LongTermDebt or a missing finance-lease tag as a complete zero absence.",
+    "Keep subsequent-event credit facilities outside the FY2024 cutoff.",
+    "Reconcile narrative debt disclosures with tagged current-liability facts and preserve issuer/security/period/unit identity."
+  ],
+  "first_unproved_judgment": "Whether the annual debt disclosure can be admitted as a source-bound current debt role and whether a complete long-term debt absence witness exists under the frozen valuation cutoff.",
+  "next_owner_action": "Debt mapping owner must design a registered annual debt disclosure producer with explicit period, cutoff, issuer, unit and conflict rules, then add red tests for LinesOfCreditCurrent plus narrative evidence and subsequent-event exclusion.",
+  "objective_validation": [
+    "exact accession and raw SHA",
+    "parser input SHA and replay digest",
+    "fact semantic digest",
+    "public mapping reason codes",
+    "focused owner test results"
+  ],
+  "professional_methods": [
+    "source-bound XBRL concept and context inspection",
+    "narrative text-block corroboration",
+    "cutoff and subsequent-event separation",
+    "public automatic mapping dispatch tracing",
+    "owner contract and refusal test review"
+  ],
+  "protocol": "issue500-capital-bridge-root-cause-v2",
+  "root_cause": "Annual automatic mapping dispatch only recognizes current debt through LongTermDebtCurrent or ShortTermBorrowings. It does not dispatch on the retained annual LinesOfCreditCurrent plus DebtDisclosureTextBlock. The source has current debt evidence. Long-term debt absence remains unproved.",
+  "sources": [
+    {
+      "accession": "0000950170-25-046656",
+      "facts": [
+        {
+          "concept": "us-gaap:LongTermDebt",
+          "fact_sha256": "03c296461a033e2264c86d89eee57ca0b6620fd5a4b440be78bb6465d277ca35",
+          "instant": "2024-12-31",
+          "unit": "iso4217:USD",
+          "value": "0"
+        },
+        {
+          "concept": "us-gaap:SubstantialDoubtAboutGoingConcernTextBlock",
+          "contains": "no debt at December 31, 2024 and describes March 6, 2025 facility as subsequent event",
+          "fact_sha256": "236b2ebd3b354fa59a670c4730a065ca8477926a2724d067d9aecb6fa6b9d969"
+        }
+      ],
+      "parser_input_sha256": "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226",
+      "period_end": "2024-12-31",
+      "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503"
+    },
+    {
+      "accession": "0000019871-26-000004",
+      "facts": [
+        {
+          "concept": "us-gaap:LinesOfCreditCurrent",
+          "fact_sha256": "06b873b33b5e248e921c17c3b0846a054db1f9656bc3aedcd98a350ad186b885",
+          "instant": "2025-12-31",
+          "unit": "iso4217:USD",
+          "value": "500000"
+        },
+        {
+          "concept": "us-gaap:DebtDisclosureTextBlock",
+          "contains": "500000 revolving borrowings outstanding, no non-revolving borrowings, entire balance reclassified to Current Liabilities",
+          "fact_sha256": "795326435e2339af8c3f90166c83bfe545d3213b15f6c938e0d2b244914cce0e"
+        }
+      ],
+      "parser_input_sha256": "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+      "period_end": "2025-12-31",
+      "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1"
+    }
+  ],
+  "stop_condition": "Stop before formal capital bridge admission, trusted release, calculation, workspace acceptance or Decimal oracle.",
+  "working_directory": "/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint"
+}
