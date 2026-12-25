@@ -9,7 +9,12 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from .artifact_evidence import read_retained_artifact
-from .contracts import CanonicalFactV1, SourceSnapshotV1, StrictModel
+from .contracts import (
+    CanonicalFactV1,
+    IdentityResolutionV1,
+    SourceSnapshotV1,
+    StrictModel,
+)
 from .data_releases import (
     DataReleaseError,
     DataReleaseTrustRootsV1,
@@ -83,6 +88,7 @@ class IssuerOperatingReleaseBundleV1(StrictModel):
 class ReleasedOperatingForecastV1(StrictModel):
     manifest_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     canary: DataReleaseCanaryReportV1
+    identity_resolution: IdentityResolutionV1
     source: IssuerOperatingSourceV1
     facts: tuple[CanonicalFactV1, ...] = Field(min_length=1)
     forecast: OperatingForecastV2
@@ -93,6 +99,8 @@ class ReleasedOperatingForecastV1(StrictModel):
         if (
             self.manifest_digest != self.canary.candidate_manifest_digest
             or self.manifest_digest != self.forecast.data_release_manifest_digest
+            or self.identity_resolution.identity.issuer_id
+            != self.source.identity.issuer_id
             or self.source.snapshot_id not in self.canary.checked_snapshot_ids
             or self.forecast.snapshot_id != self.source.snapshot_id
             or any(
@@ -425,6 +433,7 @@ class IssuerOperatingReleaseService:
         return ReleasedOperatingForecastV1(
             manifest_digest=manifest.manifest_digest,
             canary=canary,
+            identity_resolution=manifest.identity_resolution,
             source=source,
             facts=facts,
             working_capital_inputs=manifest.working_capital_inputs,

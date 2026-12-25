@@ -7,6 +7,7 @@ from fundamental_service.contracts import (
     IdentityResolutionRequestV1,
     IdentityResolutionV1,
     IdentitySourceEvidenceV1,
+    identity_source_artifact_id,
 )
 from fundamental_service.issuer_identity import (
     DEFAULT_ORIGINAL_HISTORY_IDENTITY_POLICY,
@@ -824,6 +825,7 @@ def test_resolution_digest_binds_identity_and_all_source_evidence():
     now = datetime(2026, 11, 7, tzinfo=UTC)
     sources = tuple(
         IdentitySourceEvidenceV1(
+            artifact_id=identity_source_artifact_id(source_id, "a" * 64),
             source_id=source_id,
             source_uri=f"https://www.sec.gov/{source_id}",
             content_hash="a" * 64,
@@ -859,6 +861,9 @@ def test_resolution_digest_binds_identity_and_all_source_evidence():
 
     changed_payload = result.model_dump(mode="json")
     changed_payload["source_evidence"][0]["content_hash"] = "b" * 64
+    changed_payload["source_evidence"][0]["artifact_id"] = identity_source_artifact_id(
+        changed_payload["source_evidence"][0]["source_id"], "b" * 64
+    )
     with pytest.raises(ValidationError, match="resolution_digest"):
         IdentityResolutionV1.model_validate_json(json.dumps(changed_payload))
 

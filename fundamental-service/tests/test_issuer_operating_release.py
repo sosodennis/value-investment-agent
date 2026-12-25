@@ -19,7 +19,13 @@ from fundamental_service.arelle_parser import (
     ParsedXbrlFactV1,
     fact_semantic_digest,
 )
-from fundamental_service.contracts import QualityStatus
+from fundamental_service.contracts import (
+    IdentityResolutionRequestV1,
+    IdentityResolutionV1,
+    IdentitySourceEvidenceV1,
+    QualityStatus,
+    identity_source_artifact_id,
+)
 from fundamental_service.app import create_app
 from fundamental_service.data_releases import (
     ArtifactRefV1,
@@ -39,6 +45,7 @@ from fundamental_service.issuer_operating_release import (
 )
 from fundamental_service.operations import OperationsConfig
 from fundamental_service.issuer_release_evidence import original_rebuilt_facts
+from fundamental_service.issuer_identity import resolve_issuer_identity
 from fundamental_service.original_issuer import (
     compose_issuer_operating_source,
     evaluate_original_issuer,
@@ -219,6 +226,80 @@ def fixture(tmp_path, *, composite=False):
     )
     claim = evaluate_original_issuer(report, source=source, decision_at=DECISION)
     view = compose_issuer_operating_source((claim,), valuation_timestamp=DECISION)
+    ticker = "COMMON"
+    cik = claim.identity.issuer_id
+    identity_payloads = {
+        "sec-company-tickers": {
+            "0": {
+                "cik_str": int(cik),
+                "ticker": ticker,
+                "title": claim.identity.issuer_name,
+            }
+        },
+        "sec-submissions": {
+            "cik": cik,
+            "name": claim.identity.issuer_name,
+            "tickers": [ticker],
+            "stateOfIncorporation": "CA",
+            "filings": {"recent": {"form": ["10-K"]}},
+        },
+        "sec-companyfacts": {
+            "cik": int(cik),
+            "entityName": claim.identity.issuer_name,
+            "facts": {"us-gaap": {"Revenue": {"units": {"USD": [{"val": 1}]}}}},
+        },
+    }
+    identity_evidence = []
+    identity_refs = []
+    identity_uris = {
+        "sec-company-tickers": "https://www.sec.gov/files/company_tickers.json",
+        "sec-submissions": f"https://data.sec.gov/submissions/CIK{cik}.json",
+        "sec-companyfacts": (
+            f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
+        ),
+    }
+    identity_contents = {}
+    for source_id, value in identity_payloads.items():
+        raw_source = canonical_bytes(value)
+        content_hash = hashlib.sha256(raw_source).hexdigest()
+        artifact_id = identity_source_artifact_id(source_id, content_hash)
+        identity_refs.append(
+            evidence.add(
+                artifact_id,
+                raw_source,
+                "sec-identity-source-v1",
+                "application/json",
+            )
+        )
+        identity_evidence.append(
+            IdentitySourceEvidenceV1(
+                artifact_id=artifact_id,
+                source_id=source_id,
+                source_uri=identity_uris[source_id],
+                content_hash=content_hash,
+                captured_at=DECISION,
+                available_at=DECISION,
+                media_type="application/json",
+                byte_count=len(raw_source),
+            )
+        )
+        identity_contents[source_id] = value
+    identity = resolve_issuer_identity(
+        IdentityResolutionRequestV1(ticker=ticker),
+        ticker_directory=identity_contents["sec-company-tickers"],
+        submissions=identity_contents["sec-submissions"],
+        companyfacts=identity_contents["sec-companyfacts"],
+    )
+    identity_payload = {
+        "ticker": ticker,
+        "identity": identity.model_dump(mode="json"),
+        "mapping_version": "sec-issuer-identity-v1",
+        "source_evidence": tuple(identity_evidence),
+    }
+    identity_resolution = IdentityResolutionV1(
+        **identity_payload,
+        resolution_digest=sha256_digest(identity_payload),
+    )
     claim_artifact_id = "sec-original-issuer-evidence-v1-" + sha256_digest(claim)
     original_ref = evidence.add(
         claim_artifact_id,
@@ -303,6 +384,7 @@ def fixture(tmp_path, *, composite=False):
         "parser_version": report.parser_version,
         "quality_profile_digest": "c" * 64,
         "required_fields": requirement.required_fact_fields,
+        "identity_resolution": identity_resolution,
         "artifact_refs": (
             raw_ref,
             index_ref,
@@ -310,6 +392,7 @@ def fixture(tmp_path, *, composite=False):
             integrity_ref,
             original_ref,
             review_ref,
+            *identity_refs,
         ),
         "model_id": "fcff_dcf",
         "model_version": "fcff_dcf-v2",
@@ -465,6 +548,37 @@ def test_signed_publication_restart_and_forecast_repeat_use_shared_composer(tmp_
     assert inventory(store.root) == before
     with pytest.raises(ValidationError):
         DataReleaseManifestV1.model_validate_json(canonical_bytes(bundle.manifest))
+
+
+def test_release_canary_replays_identity_source_and_rejects_other_issuer(tmp_path):
+    bundle, service, _, _, _ = fixture(tmp_path)
+    payload = bundle.manifest.identity_resolution.model_dump(
+        exclude={"resolution_digest"}
+    )
+    payload["identity"] = payload["identity"] | {"issuer_id": "0000000002"}
+    identity_resolution = IdentityResolutionV1(
+        **payload, resolution_digest=sha256_digest(payload)
+    )
+    candidate = resign(bundle, identity_resolution=identity_resolution)
+
+    with pytest.raises(DataReleaseError) as raised:
+        service.verify(candidate)
+
+    assert raised.value.code == "DATA_RELEASE_IDENTITY_RESOLUTION_MISMATCH"
+
+
+def test_manifest_requires_exact_identity_source_artifact_membership(tmp_path):
+    bundle, _, _, _, _ = fixture(tmp_path)
+    payload = bundle.manifest.model_dump(exclude={"manifest_digest"})
+    payload["artifact_refs"] = tuple(
+        ref
+        for ref in bundle.manifest.artifact_refs
+        if ref.role != "sec-identity-source-v1"
+    )
+    with pytest.raises(ValidationError, match="pin every identity resolution source"):
+        IssuerOperatingReleaseManifestV1(
+            **payload, manifest_digest=sha256_digest(payload)
+        )
 
 
 def test_candidate_api_returns_release_artifact_from_the_published_bundle(tmp_path):
@@ -1009,6 +1123,7 @@ def test_generic_release_manifest_cannot_release_issuer_source(tmp_path):
             "policy_version",
             "mapping_version",
             "requirements_profile_digest",
+            "identity_resolution",
         }
     )
     manifest = DataReleaseManifestV1(**payload, manifest_digest=sha256_digest(payload))

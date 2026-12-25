@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from fundamental_service.app import create_app
 from fundamental_service.contracts import IdentityResolutionV1, SourceRole
 from fundamental_service.operations import OperationsConfig
+from fundamental_service.replay import ArtifactStore
 from fundamental_service.sec_source import SecSourceError
 from fundamental_service.snapshots import CapturedSource, FilesystemContentStore
 from fundamental_service.source_acquisition import SecIdentityResolutionUseCase
@@ -109,10 +110,12 @@ def _resolver(tmp_path: Path, adapter=None, *, allowed_orgs=("organization-test"
     adapter = adapter or _FakeSecAdapter()
     metadata = _AuditMetadata()
     content_store = FilesystemContentStore(tmp_path / "content")
+    artifacts = ArtifactStore(tmp_path / "artifacts")
     resolver = SecIdentityResolutionUseCase(
         adapter=adapter,
         metadata=metadata,
         content_store=content_store,
+        artifacts=artifacts,
         authorized_organizations=frozenset(allowed_orgs),
     )
     return resolver, adapter, metadata, content_store
@@ -160,6 +163,12 @@ def test_signed_identity_resolution_stores_sources_and_returns_bound_metadata(
     assert all(
         content_store.get(item.content_hash, media_type="application/json")
         == adapter.payloads[item.source_id]
+        for item in result.source_evidence
+    )
+    assert all(
+        resolver.artifacts.read(item.artifact_id) == adapter.payloads[item.source_id]
+        and resolver.artifacts.get(item.artifact_id).content_hash == item.content_hash
+        and resolver.artifacts.get(item.artifact_id).retention == "evidence"
         for item in result.source_evidence
     )
     assert all(

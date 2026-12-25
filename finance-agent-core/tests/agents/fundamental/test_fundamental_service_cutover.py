@@ -530,6 +530,7 @@ def _resolved_identity() -> FundamentalIdentityResolutionV1:
         "mapping_version": "sec-issuer-identity-v1",
         "source_evidence": [
             {
+                "artifact_id": f"sec-identity-source-v1-{source_id}-" + "a" * 64,
                 "source_id": source_id,
                 "source_uri": f"https://sec.test/{source_id}",
                 "content_hash": "a" * 64,

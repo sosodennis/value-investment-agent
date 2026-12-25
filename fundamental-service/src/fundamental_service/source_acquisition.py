@@ -14,7 +14,7 @@ from datetime import UTC, date, datetime, timedelta
 from functools import partial
 from importlib.metadata import version
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Protocol
 
 from pydantic import (
     BaseModel,
@@ -54,6 +54,7 @@ from .contracts import (
     IdentityResolutionRequestV1,
     IdentityResolutionV1,
     IdentitySourceEvidenceV1,
+    identity_source_artifact_id,
     IssueV1,
     QualityStatus,
     SecFilingSelectorV1,
@@ -330,6 +331,18 @@ class _PreparedFiling:
     sources: tuple[CapturedSource, ...]
 
 
+class IdentityResolutionArtifactWriter(Protocol):
+    def put_bytes_with_receipt(
+        self,
+        artifact_id: str,
+        payload: bytes,
+        dependency_hashes: tuple[str, ...] = (),
+        *,
+        media_type: str = "application/octet-stream",
+        retention: Literal["evidence", "operational_cache"] = "evidence",
+    ) -> object: ...
+
+
 class SecIdentityResolutionUseCase:
     """Resolve issuer identity from captured SEC evidence owned by the service."""
 
@@ -339,11 +352,13 @@ class SecIdentityResolutionUseCase:
         adapter: SecSourceCapturePort,
         metadata: PostgresMetadataStore,
         content_store: ContentAddressedStore,
+        artifacts: IdentityResolutionArtifactWriter,
         authorized_organizations: frozenset[str],
     ) -> None:
         self.adapter = adapter
         self.metadata = metadata
         self.content_store = content_store
+        self.artifacts = artifacts
         self.authorized_organizations = authorized_organizations
 
     def _audit(
@@ -393,8 +408,16 @@ class SecIdentityResolutionUseCase:
                 "SOURCE_HASH_MISMATCH",
                 "SEC issuer source bytes do not match the content address",
             )
+        artifact_id = identity_source_artifact_id(source.source_id, stored_hash)
+        self.artifacts.put_bytes_with_receipt(
+            artifact_id,
+            source.content,
+            media_type="application/json",
+            retention="evidence",
+        )
         return IdentitySourceEvidenceV1.model_validate(
             {
+                "artifact_id": artifact_id,
                 "source_id": source.source_id,
                 "source_uri": source.uri,
                 "content_hash": stored_hash,
@@ -3982,6 +4005,7 @@ def build_runtime_sec_identity_resolution(
     *,
     metadata: PostgresMetadataStore,
     content_store: ContentAddressedStore,
+    artifacts: PostgresArtifactStore,
     user_agent: str | None,
     authorized_organizations: frozenset[str],
 ) -> SecIdentityResolutionUseCase | None:
@@ -3996,5 +4020,6 @@ def build_runtime_sec_identity_resolution(
         adapter=adapter,
         metadata=metadata,
         content_store=content_store,
+        artifacts=artifacts,
         authorized_organizations=authorized_organizations,
     )

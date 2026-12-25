@@ -303,6 +303,7 @@ class IdentityResolutionRequestV1(StrictModel):
 
 
 class IdentitySourceEvidenceV1(StrictModel):
+    artifact_id: str = Field(min_length=1)
     source_id: Literal["sec-company-tickers", "sec-submissions", "sec-companyfacts"]
     source_uri: str = Field(min_length=1, max_length=2048)
     content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
@@ -341,6 +342,15 @@ class IdentityResolutionV1(StrictModel):
         source_ids = {source.source_id for source in self.source_evidence}
         if source_ids != expected_sources:
             raise ValueError("identity resolution requires all SEC source evidence")
+        artifact_ids = tuple(source.artifact_id for source in self.source_evidence)
+        if len(set(artifact_ids)) != len(artifact_ids):
+            raise ValueError("identity resolution source artifacts must be unique")
+        if any(
+            source.artifact_id
+            != identity_source_artifact_id(source.source_id, source.content_hash)
+            for source in self.source_evidence
+        ):
+            raise ValueError("identity source artifact identity differs")
         if self.identity.security_id != self.ticker:
             raise ValueError("identity security_id must retain the selected ticker")
         if self.identity.share_class != self.ticker:
@@ -351,6 +361,11 @@ class IdentityResolutionV1(StrictModel):
         if self.resolution_digest != expected_digest:
             raise ValueError("resolution_digest does not bind identity evidence")
         return self
+
+
+def identity_source_artifact_id(source_id: str, content_hash: str) -> str:
+    """Return the immutable evidence artifact identity for one SEC identity input."""
+    return f"sec-identity-source-v1-{source_id}-{content_hash}"
 
 
 class FiscalPeriodV1(StrictModel):

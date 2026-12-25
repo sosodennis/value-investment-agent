@@ -16,6 +16,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 )
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from .contracts import IdentityResolutionV1
 from .mapping_computation import MappingComputationIdentityV1
 from .serialization import canonical_bytes, sha256_digest
 from .conditional_capital_contracts import ConditionalCapitalPolicyV1
@@ -141,12 +142,40 @@ class IssuerOperatingReleaseManifestV1(DataReleaseManifestV1):
     policy_version: str = Field(min_length=1)
     mapping_version: str = Field(min_length=1)
     requirements_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    identity_resolution: IdentityResolutionV1 | None = None
     working_capital_inputs: tuple[CompositeWorkingCapitalInputV1, ...] = Field(
         default=(), exclude_if=lambda value: not value
     )
 
     @model_validator(mode="after")
     def composite_policy_matches_requirements(self) -> IssuerOperatingReleaseManifestV1:
+        if self.identity_resolution is not None:
+            expected_sources = {
+                source.artifact_id: source
+                for source in self.identity_resolution.source_evidence
+            }
+            identity_refs = tuple(
+                ref
+                for ref in self.artifact_refs
+                if ref.role == "sec-identity-source-v1"
+            )
+            actual_sources = {ref.artifact_id: ref for ref in identity_refs}
+            if (
+                len(identity_refs) != len(expected_sources)
+                or len(actual_sources) != len(identity_refs)
+                or set(actual_sources) != set(expected_sources)
+            ):
+                raise ValueError(
+                    "issuer release must pin every identity resolution source"
+                )
+            if any(
+                ref.content_hash != expected_sources[artifact_id].content_hash
+                or ref.media_type != "application/json"
+                for artifact_id, ref in actual_sources.items()
+            ):
+                raise ValueError(
+                    "issuer release identity source reference differs from resolution"
+                )
         if self.conditional_reinvestment_policies:
             raise ValueError(
                 "issuer operating releases cannot carry conditional valuation inputs"

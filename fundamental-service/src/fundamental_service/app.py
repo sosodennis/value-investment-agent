@@ -1957,9 +1957,11 @@ def create_runtime_app() -> FastAPI:
                     "FUNDAMENTAL_FISCAL_SEC_* requires FUNDAMENTAL_SERVICE_TOKEN, "
                     "FUNDAMENTAL_SEC_USER_AGENT and shared EDGAR, XULE and DQC pins"
                 )
+        artifacts = PostgresArtifactStore(metadata_store, content_store)
         identity_resolution = build_runtime_sec_identity_resolution(
             metadata=metadata_store,
             content_store=content_store,
+            artifacts=artifacts,
             user_agent=user_agent,
             authorized_organizations=config.ingestion_authorized_organizations,
         )
@@ -1991,7 +1993,6 @@ def create_runtime_app() -> FastAPI:
                 PostgresArtifactStore(metadata_store, content_store, read_only=True),
             ),
         )
-        artifacts = PostgresArtifactStore(metadata_store, content_store)
         statement_originals = (
             sec_acquisition.original_preparation()
             if sec_acquisition is not None

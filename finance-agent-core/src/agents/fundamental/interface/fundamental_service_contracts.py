@@ -40,6 +40,7 @@ class FundamentalIdentityResolutionRequestV1(BaseModel):
 class FundamentalIdentitySourceEvidenceV1(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
+    artifact_id: str = Field(min_length=1)
     source_id: Literal["sec-company-tickers", "sec-submissions", "sec-companyfacts"]
     source_uri: str = Field(min_length=1, max_length=2048)
     content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
@@ -56,6 +57,10 @@ class FundamentalIdentitySourceEvidenceV1(BaseModel):
         ):
             if value.tzinfo is None or value.utcoffset() is None:
                 raise ValueError(f"{name} must include a timezone")
+        if self.artifact_id != (
+            f"sec-identity-source-v1-{self.source_id}-{self.content_hash}"
+        ):
+            raise ValueError("identity source artifact identity differs")
         return self
 
 

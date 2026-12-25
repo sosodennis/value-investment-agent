@@ -2120,7 +2120,11 @@ class FundamentalApplication:
                 ) from error
             operating_snapshot = released.source
             if (
-                operating_snapshot.identity.issuer_id
+                released.identity_resolution.ticker != request.ticker
+                or released.identity_resolution.identity != identity_snapshot.identity
+                or released.identity_resolution.identity.issuer_id
+                != operating_snapshot.identity.issuer_id
+                or operating_snapshot.identity.issuer_id
                 != identity_snapshot.identity.issuer_id
                 or operating_snapshot.valuation_timestamp
                 != identity_snapshot.valuation_timestamp

@@ -116,7 +116,7 @@ def test_authenticated_enterprise_research_returns_ev_without_equity_or_per_shar
 
 
 @pytest.mark.parametrize(
-    "mismatch", (None, "issuer", "cutoff", "reporting_basis", "currency")
+    "mismatch", (None, "issuer", "cutoff", "reporting_basis", "currency", "ticker")
 )
 def test_authenticated_enterprise_research_consumes_pinned_issuer_release(
     tmp_path, mismatch
@@ -132,8 +132,8 @@ def test_authenticated_enterprise_research_consumes_pinned_issuer_release(
         issuer_name=issuer_source.identity.issuer_name,
         domicile="US",
         reporting_basis="ifrs" if mismatch == "reporting_basis" else "us-gaap",
-        security_id="COMMON",
-        share_class="common",
+        security_id="OTHER" if mismatch == "ticker" else "COMMON",
+        share_class="OTHER" if mismatch == "ticker" else "COMMON",
         currency="EUR" if mismatch == "currency" else "USD",
     )
     snapshot_payload = base_snapshot.model_dump(
@@ -157,7 +157,10 @@ def test_authenticated_enterprise_research_consumes_pinned_issuer_release(
             issuer_operating_release_service=release_service,
         )
     )
-    request_payload = research_input(identity_snapshot.snapshot_id)
+    request_payload = research_input(
+        identity_snapshot.snapshot_id,
+        ticker="OTHER" if mismatch == "ticker" else "COMMON",
+    )
     request_payload.update(
         {
             "data_release_manifest_digest": bundle.manifest.manifest_digest,
