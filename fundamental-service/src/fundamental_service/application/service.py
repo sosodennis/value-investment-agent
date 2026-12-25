@@ -2122,8 +2122,16 @@ class FundamentalApplication:
             if (
                 released.identity_resolution.ticker != request.ticker
                 or released.identity_resolution.identity != identity_snapshot.identity
-                or released.identity_resolution.identity.issuer_id
-                != operating_snapshot.identity.issuer_id
+                or any(
+                    getattr(released.identity_resolution.identity, field)
+                    != getattr(operating_snapshot.identity, field)
+                    for field in (
+                        "issuer_id",
+                        "issuer_name",
+                        "reporting_basis",
+                        "currency",
+                    )
+                )
                 or operating_snapshot.identity.issuer_id
                 != identity_snapshot.identity.issuer_id
                 or operating_snapshot.valuation_timestamp
