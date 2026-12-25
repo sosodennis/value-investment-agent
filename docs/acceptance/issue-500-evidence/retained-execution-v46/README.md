@@ -61,4 +61,13 @@ The accrued-liabilities values changed under the current registered selector,
 which sums accrued liabilities and employee-related liabilities. This is a
 current-policy candidate result and still lacks trusted release admission.
 
+The next required working-capital role audit approved the parent balances and
+cash role, then stopped at the first required exclusion,
+`current_finance_lease_liabilities`. Both retained inputs return
+`unsupported-proposal`. FY2024 has generic operating lease liability facts but
+no current finance lease fact. FY2025 has an operating lease current fact of USD
+103,420, which does not establish a finance lease liability. The exact per-role
+disposition is recorded in
+[`working-capital-required-role-audit-v1.json`](working-capital-required-role-audit-v1.json).
+
 This is retained mapping and historical replay evidence. It does not establish a CVR operating release, valuation calculation, equity bridge, diluted-share denominator, or per-share result. The first unresolved product gate remains a deployment trust root bound to the current installed release suite, workflow, and key.
