@@ -57,6 +57,10 @@ uv run --frozen --directory finance-agent-core pytest tests/agents/fundamental/t
 exit 0
 79 passed
 
+uv run pytest tests/test_workflow_state_contract_alignment.py tests/test_kernel_workflow_contracts.py tests/test_workflow_command_adapter.py tests/test_intent_mapper.py tests/test_news_mapper.py tests/test_debate_mapper.py tests/test_ta_mapper.py tests/test_architecture_guard.py tests/test_technical_application_use_cases.py tests/test_technical_state_hygiene_guard.py tests/agents/debate/test_subgraph_entrypoint.py tests/agents/fundamental/test_subgraph_entrypoint.py tests/agents/intent/test_subgraph_entrypoint.py tests/agents/news/test_subgraph_entrypoint.py tests/agents/technical/test_subgraph_entrypoint.py tests/test_root_workflow_composition.py tests/agents/fundamental/test_annual_statement_reader.py tests/agents/fundamental/test_statement_reader_v2.py tests/agents/fundamental/test_statement_health_overview.py tests/agents/fundamental/test_statement_segment_analysis.py tests/agents/fundamental/test_fundamental_service_client.py tests/test_artifact_api_contract.py tests/test_fiscal_artifact_current_read.py tests/test_artifact_ownership_fitness.py -q
+exit 0
+285 passed
+
 uv run --frozen --no-sync --project fundamental-service pytest fundamental-service/tests/test_retained_annual_mapping.py -q --tb=short
 exit 0
 25 passed

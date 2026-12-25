@@ -235,6 +235,7 @@ def _identity_result() -> dict[str, object]:
         "mapping_version": "sec-issuer-identity-v1",
         "source_evidence": [
             {
+                "artifact_id": f"sec-identity-source-v1-{source_id}-" + "a" * 64,
                 "source_id": source_id,
                 "source_uri": source_uri,
                 "content_hash": "a" * 64,
