@@ -38,7 +38,27 @@ reports. The exact command, exit code, current policy digest and per-source
 identities are recorded in
 [`working-capital-requalification-attempt-v1.json`](working-capital-requalification-attempt-v1.json).
 
-This refusal leaves the working-capital roles as retained candidate observations
-only. It grants no canonical fact, release, calculation or valuation authority.
+The v1 attempt granted no canonical fact, release, calculation or valuation
+authority.
+
+The predecessor refusal was corrected after the retained mapping-input envelopes
+were inspected. Those envelopes contain the exact taxonomy archive reference
+`automatic-source-taxonomy-ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82`
+with content SHA
+`291911c92cc5860a87c196428e5b1d26b931f721f70710ca20822e94e2773051` and role
+`sec-taxonomy-cache-archive-v1`. The v1 failure therefore records an incomplete
+audit input selection, not an absence of the retained cache. The corrected
+current-policy requalification passed all 12 period-role bindings with zero
+blocked rows. Its receipt is
+[`working-capital-requalification-correction-v2.json`](working-capital-requalification-correction-v2.json).
+
+Using those current mapping decisions, `original_rebuilt_facts` reconstructed 18
+candidate facts covering six roles across FY2023–FY2025 in USD. The candidate
+fact set digest is `95a7f2591861568d08fde730c0e6e8d85380966fdf0e3ec67e5ef25ad8b0c482`.
+The exact values, accession and source hashes are in
+[`canonical-fact-rebuild-attempt-v2.json`](canonical-fact-rebuild-attempt-v2.json).
+The accrued-liabilities values changed under the current registered selector,
+which sums accrued liabilities and employee-related liabilities. This is a
+current-policy candidate result and still lacks trusted release admission.
 
 This is retained mapping and historical replay evidence. It does not establish a CVR operating release, valuation calculation, equity bridge, diluted-share denominator, or per-share result. The first unresolved product gate remains a deployment trust root bound to the current installed release suite, workflow, and key.
