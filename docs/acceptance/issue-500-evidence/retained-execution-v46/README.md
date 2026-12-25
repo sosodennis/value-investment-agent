@@ -23,4 +23,8 @@ The [working-capital role audit](working-capital-role-audit.json) records all si
 
 The [red working-capital binding attempt](working-capital-binding-attempt-v1.json) called the current `bind_working_capital_recipe` boundary with the retained CVR source identity and an empty canonical fact set after the retained volume scan found zero `CanonicalFactV1` shape candidates. It returned `BLOCKED`, `candidate_fact_count=0`, `policy_bound=false` and 21 missing binding reasons. This confirms the next owner gap is canonical fact admission with exact source, snapshot and mapping membership.
 
+The [canonical fact rebuild attempt](canonical-fact-rebuild-attempt-v1.json) then loaded both retained validation artifacts and 12 approved working-capital mapping decisions through the current `original_rebuilt_facts` owner. It stopped with `SnapshotError: scoped mapping requires its exact approved parser report`. Current retained validation reports have replay digests `77fa71e6…` and `af54a9f5…`, while the mapping observation scopes require `bf6de516…` and `0f435bb1…`. No retained artifact for either required parser replay was found.
+
+The same receipt records a retained mapping policy digest `b7f0e705…` and current policy digest `570733d6…`. Both parser report identity and mapping policy identity require requalification before canonical fact admission.
+
 This is retained mapping and historical replay evidence. It does not establish a CVR operating release, valuation calculation, equity bridge, diluted-share denominator, or per-share result. The first unresolved product gate remains a deployment trust root bound to the current installed release suite, workflow, and key.
