@@ -567,6 +567,28 @@ def test_release_canary_replays_identity_source_and_rejects_other_issuer(tmp_pat
     assert raised.value.code == "DATA_RELEASE_IDENTITY_RESOLUTION_MISMATCH"
 
 
+def test_release_canary_rejects_identity_evidence_after_valuation_cutoff(tmp_path):
+    from datetime import timedelta
+
+    bundle, service, _, _, _ = fixture(tmp_path)
+    payload = bundle.manifest.identity_resolution.model_dump(
+        exclude={"resolution_digest"}
+    )
+    payload["source_evidence"] = tuple(
+        source | {"available_at": DECISION + timedelta(days=1)}
+        for source in payload["source_evidence"]
+    )
+    identity_resolution = IdentityResolutionV1(
+        **payload, resolution_digest=sha256_digest(payload)
+    )
+    candidate = resign(bundle, identity_resolution=identity_resolution)
+
+    with pytest.raises(DataReleaseError) as raised:
+        service.verify(candidate)
+
+    assert raised.value.code == "DATA_RELEASE_IDENTITY_RESOLUTION_MISMATCH"
+
+
 def test_manifest_requires_exact_identity_source_artifact_membership(tmp_path):
     bundle, _, _, _, _ = fixture(tmp_path)
     payload = bundle.manifest.model_dump(exclude={"manifest_digest"})

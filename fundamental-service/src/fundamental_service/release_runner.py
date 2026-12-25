@@ -699,6 +699,7 @@ class DataReleaseCanaryRunner:
         if any(
             evidence.source_uri != expected_uris[evidence.source_id]
             or evidence.available_at > release_cutoff
+            or evidence.captured_at > release_cutoff
             for evidence in resolution.source_evidence
         ):
             raise DataReleaseError(
@@ -1366,10 +1367,10 @@ class DataReleaseCanaryRunner:
         *,
         taxonomy_checks: TaxonomyArchiveChecks,
     ) -> None:
-        if (
-            manifest.identity_resolution is None
-            or snapshot.identity.issuer_id
-            != manifest.identity_resolution.identity.issuer_id
+        if manifest.identity_resolution is None or any(
+            getattr(snapshot.identity, field)
+            != getattr(manifest.identity_resolution.identity, field)
+            for field in ("issuer_id", "issuer_name", "reporting_basis", "currency")
         ):
             raise DataReleaseError(
                 "DATA_RELEASE_IDENTITY_RESOLUTION_MISMATCH",

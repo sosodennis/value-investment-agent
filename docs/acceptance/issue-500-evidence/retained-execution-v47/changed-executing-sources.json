@@ -1,0 +1,14 @@
+{
+  "app.py": {
+    "current_sha256": "c1e7bc97215e61f7de069ad63e1ddd830a352af2bb2661a6ba15ceba023d6301",
+    "previous_sha256": "829445c87ca110376be5622c583d1ad3a5d3f58f1d0d26e521dc0f41e6e4a77b"
+  },
+  "contracts.py": {
+    "current_sha256": "5dbad2382ee27a2aaac9bc56c7886c12b55a09d8f535b8a53ae9a4cbc2f0344c",
+    "previous_sha256": "7d40e6971a1ce021bf6fcd2b63fbe414d7d50200ad1d2c4fb176e3aa7575c65d"
+  },
+  "source_acquisition.py": {
+    "current_sha256": "64304b9ad7eedcc8d26c8948c35556c283cbc21bb2e063c8cdcb4c53d96603cc",
+    "previous_sha256": "05b9407f19622c80f1fd69186353d2ae9639bed32abc1775023775fb4018621c"
+  }
+}

@@ -444,6 +444,7 @@ def test_readiness_reports_configured_identity_resolution(tmp_path: Path):
         adapter=object(),
         metadata=object(),
         content_store=object(),
+        artifacts=ArtifactStore(tmp_path / "identity-artifacts"),
         authorized_organizations=frozenset(),
     )
     client = TestClient(
