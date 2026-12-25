@@ -1,0 +1,86 @@
+Working directory for every host command
+
+`/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint`
+
+Source freeze
+
+```text
+uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v49/tools/freeze-v49.py
+exit 0
+candidate revision 64ddf631ec0f167972fc6545b2cefb45c9b984d2
+80 executing sources, closure digest f8e7f7897d377b5ec22121f5a9e33c3db381c3801209deca9b8da438678d0bd4
+predecessor V48 resource SHA-256 bd7db227edb6ece6c0c5dccfb80d6d14961ecc673675f660e474160d1b87a6f8
+```
+
+Retained mapping candidate replay
+
+```text
+ISSUE500_QUALIFICATION_ROOT="/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint/docs/acceptance/issue-500-evidence/retained-execution-v49" ISSUE500_REPLAY_INPUT_LOCATOR="/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json" uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v49/tools/replay-scripts/candidate-replay.py
+exit 0
+500 decisions, 490 approved, 10 abstained
+```
+
+Retained historical candidate replay
+
+```text
+ISSUE500_QUALIFICATION_ROOT="/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint/docs/acceptance/issue-500-evidence/retained-execution-v49" ISSUE500_REPLAY_INPUT_LOCATOR="/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json" uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v49/tools/replay-scripts/candidate-historical.py
+exit 0
+4 saved releases and 20 classifications matched
+```
+
+CVR finance-lease candidate and installed-loader replays
+
+Both commands ran with network disabled. The retained V41 content volume and
+validation export were mounted read-only. Each emitted six approved USD-zero
+period-role rows with no first abstention.
+
+```text
+docker run --rm --network none --mount type=volume,src=value-investment-agent-denniswong-500-cvr-v41_fundamental-service-data,dst=/retained,readonly --mount type=bind,src=/Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41,dst=/evidence,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint,dst=/repo --mount type=bind,src=/Users/denniswong/Desktop/Project/value-investment-agent/.git,dst=/git,readonly --workdir /repo --env GIT_DIR=/git/worktrees/issue-500-ev-only-entrypoint --env GIT_WORK_TREE=/repo --env PYTHONPATH=/repo/fundamental-service/src:/repo/docs/acceptance/issue-500-evidence/retained-execution-v49/tools/replay-scripts --env ISSUE500_QUALIFICATION_ROOT=/repo/docs/acceptance/issue-500-evidence/retained-execution-v49 --env ISSUE500_CVR_CONTENT_ROOT=/retained/content --env ISSUE500_CVR_VALIDATION_EXPORT=/evidence/validations-v41.json --entrypoint python value-investment-agent-denniswong-500-cvr-v41-fundamental-service:latest docs/acceptance/issue-500-evidence/retained-execution-v49/tools/audit-cvr-finance-lease-absence.py
+exit 0
+6/6 approved, candidate execution source snapshot
+
+docker run --rm --network none --mount type=volume,src=value-investment-agent-denniswong-500-cvr-v41_fundamental-service-data,dst=/retained,readonly --mount type=bind,src=/Users/denniswong/.codex/issue-evidence/500-qualified/cvr-runtime-v41,dst=/evidence,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint,dst=/repo --mount type=bind,src=/Users/denniswong/Desktop/Project/value-investment-agent/.git,dst=/git,readonly --workdir /repo --env GIT_DIR=/git/worktrees/issue-500-ev-only-entrypoint --env GIT_WORK_TREE=/repo --env PYTHONPATH=/repo/fundamental-service/src:/repo/docs/acceptance/issue-500-evidence/retained-execution-v49/tools/replay-scripts --env ISSUE500_QUALIFICATION_ROOT=/repo/docs/acceptance/issue-500-evidence/retained-execution-v49 --env ISSUE500_CVR_CONTENT_ROOT=/retained/content --env ISSUE500_CVR_VALIDATION_EXPORT=/evidence/validations-v41.json --entrypoint python value-investment-agent-denniswong-500-cvr-v41-fundamental-service:latest docs/acceptance/issue-500-evidence/retained-execution-v49/tools/audit-cvr-finance-lease-absence.py --official
+exit 0
+6/6 approved, deployment loader
+```
+
+Retained mapping and historical deployment-loader replays
+
+```text
+ISSUE500_QUALIFICATION_ROOT="/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint/docs/acceptance/issue-500-evidence/retained-execution-v49" ISSUE500_REPLAY_INPUT_LOCATOR="/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json" uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v49/tools/replay-scripts/candidate-replay.py --official
+exit 0
+500 decisions, 490 approved, 10 abstained
+
+ISSUE500_QUALIFICATION_ROOT="/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint/docs/acceptance/issue-500-evidence/retained-execution-v49" ISSUE500_REPLAY_INPUT_LOCATOR="/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json" uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v49/tools/replay-scripts/candidate-historical.py --official
+exit 0
+4 saved releases and 20 classifications matched
+```
+
+Resource construction and V49 verifier
+
+```text
+uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v49/tools/build-candidate-resource.py
+exit 0
+resource SHA-256 241af5938e16bdb0a07b02517ae0f8bc967c886c2fe83e4020ffbe13f65f29c6
+
+uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v49/tools/verify-v49.py
+exit 0
+PASS_CANDIDATE_AND_INSTALLED_LOADER
+```
+
+Affected owner tests and hooks
+
+```text
+working directory /Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint/fundamental-service
+uv run --frozen --no-sync pytest tests/test_lease_liability_mapping.py tests/test_accounting_roles.py tests/test_accounting_dated_disclosures.py tests/test_retained_annual_mapping.py -q --tb=short
+exit 0
+236 passed, 16 skipped
+
+working directory /Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint
+uv tool run pre-commit run --config finance-agent-core/.pre-commit-config.yaml --files fundamental-service/src/fundamental_service/accounting_roles.py fundamental-service/src/fundamental_service/lease_liability_mapping.py fundamental-service/src/fundamental_service/retained_annual_mapping.py fundamental-service/tests/test_lease_liability_mapping.py fundamental-service/tests/test_retained_annual_mapping.py docs/acceptance/issue-500-evidence/retained-execution-v49/tools/bootstrap-installed-loader.py docs/acceptance/issue-500-evidence/retained-execution-v49/tools/audit-cvr-finance-lease-absence.py docs/acceptance/issue-500-evidence/retained-execution-v49/tools/build-candidate-resource.py docs/acceptance/issue-500-evidence/retained-execution-v49/tools/freeze-v49.py docs/acceptance/issue-500-evidence/retained-execution-v49/tools/verify-v49.py docs/acceptance/issue-500-evidence/retained-execution-v49/tools/replay-scripts/qualification_setup.py
+exit 0
+all configured hooks passed
+```
+
+No full Service, release, calculation, workspace, Decimal oracle, or CI command
+was run.
