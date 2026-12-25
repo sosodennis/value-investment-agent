@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal, InvalidOperation
 import re
 from typing import TYPE_CHECKING, Literal
 
 from .accounting_roles import (
+    AbsencePassageV1,
     AccountingComponentV1,
     AccountingPeriodRuleV1,
     AccountingPeriodV1,
@@ -42,6 +44,59 @@ _CONCEPTS = {
     "long_term_operating_lease_liabilities": "us-gaap:OperatingLeaseLiability",
 }
 _POLICY = "standard-current-location-lease-liabilities-v1"
+FINANCE_LEASE_ABSENCE = "registered:OriginalFinanceLeaseAbsence"
+
+
+@dataclass(frozen=True)
+class OriginalFinanceLeaseAbsence:
+    raw_content_hash: str
+    parser_input_hash: str
+    fact_digest: str
+    lease_note_digest: str
+    report_period_end: date
+    exact_quotes: tuple[str, ...]
+
+
+_FINANCE_LEASE_ABSENCE_ORIGINALS = {
+    ("0000019871", "0000950170-25-046656"): OriginalFinanceLeaseAbsence(
+        raw_content_hash=(
+            "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503"
+        ),
+        parser_input_hash=(
+            "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226"
+        ),
+        fact_digest=(
+            "abb521df04690b9a3866f39e9553c3fc211ac0cced1e80ca4eaf97d233f8b405"
+        ),
+        lease_note_digest=(
+            "791f20850b8de655f23d24bebbddfef9c6b74beda7c0b89b57b49c564e8cc729"
+        ),
+        report_period_end=date(2024, 12, 31),
+        exact_quotes=(
+            "The Company adopted the practical expedient for short-term leases under ASC 842",
+            "The Company classified the agreement as an operating lease under ASC 842 Leases.",
+        ),
+    ),
+    ("0000019871", "0000019871-26-000004"): OriginalFinanceLeaseAbsence(
+        raw_content_hash=(
+            "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1"
+        ),
+        parser_input_hash=(
+            "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d"
+        ),
+        fact_digest=(
+            "650d99b99429f2960bc955310c533228e71e90f4afc190f8ab6aafe08a9a43a1"
+        ),
+        lease_note_digest=(
+            "c73dbdb0986707ff726dc29ad89ef38c65c6bc237fe3434899982ac2b03f9801"
+        ),
+        report_period_end=date(2025, 12, 31),
+        exact_quotes=(
+            "The Company classified the agreement as an operating lease under ASC 842.",
+            "This exemption applied to the month-to-month lease agreement for the Company’s former headquarters located in Naperville, Illinois.",
+        ),
+    ),
+}
 
 
 def lease_liability_concept(
@@ -61,6 +116,97 @@ class LeaseLiabilitySelection:
     rules: AccountingRoleRules | None = None
     selected: tuple[ParsedXbrlFactV1, ...] = ()
     reason_codes: tuple[str, ...] = ()
+
+
+def registered_finance_lease_absence_concept(
+    original: OriginalIssuerEvidenceV1, normalized_field: str
+) -> str | None:
+    if (
+        select_registered_finance_lease_absence(original, normalized_field).rules
+        is None
+    ):
+        return None
+    return FINANCE_LEASE_ABSENCE
+
+
+def select_registered_finance_lease_absence(
+    original: OriginalIssuerEvidenceV1, normalized_field: str
+) -> LeaseLiabilitySelection:
+    if normalized_field not in {
+        "current_finance_lease_liabilities",
+        "long_term_finance_lease_liabilities",
+    }:
+        return LeaseLiabilitySelection(
+            reason_codes=("MAPPING_FINANCE_LEASE_ABSENCE_ROLE_UNSUPPORTED",)
+        )
+    source = original.source
+    entry = _FINANCE_LEASE_ABSENCE_ORIGINALS.get((source.cik, source.accession_number))
+    if (
+        entry is None
+        or source.content_hash != entry.raw_content_hash
+        or source.parser_input_hash != entry.parser_input_hash
+    ):
+        return LeaseLiabilitySelection(
+            reason_codes=("MAPPING_FINANCE_LEASE_ABSENCE_SCOPE_UNREVIEWED",)
+        )
+    if (
+        fact_semantic_digest(original.report) != entry.fact_digest
+        or original.report_period_end != entry.report_period_end
+    ):
+        return LeaseLiabilitySelection(
+            reason_codes=("MAPPING_FINANCE_LEASE_ABSENCE_SOURCE_MISMATCH",)
+        )
+    finance_lease_concepts = {
+        "us-gaap:FinanceLeaseLiability",
+        "us-gaap:FinanceLeaseLiabilityCurrent",
+        "us-gaap:FinanceLeaseLiabilityNoncurrent",
+    }
+    if any(fact.concept in finance_lease_concepts for fact in original.report.facts):
+        return LeaseLiabilitySelection(
+            reason_codes=("MAPPING_FINANCE_LEASE_OBSERVATION_PRESENT",)
+        )
+    lease_notes = tuple(
+        fact
+        for fact in original.report.facts
+        if fact.concept == "us-gaap:LesseeOperatingLeasesTextBlock"
+        and not fact.is_numeric
+    )
+    if (
+        len(lease_notes) != 1
+        or sha256_digest(lease_notes[0]) != entry.lease_note_digest
+        or any(quote not in lease_notes[0].value for quote in entry.exact_quotes)
+    ):
+        return LeaseLiabilitySelection(
+            reason_codes=("MAPPING_FINANCE_LEASE_ABSENCE_WITNESS_MISMATCH",)
+        )
+    note = lease_notes[0]
+    rules: AccountingRoleRules = IssuerAccountingRoleRuleSetV1(
+        policy_version="registered-cvr-finance-lease-absence-v1",
+        normalized_field=normalized_field,
+        issuer_id=source.cik,
+        accession_number=source.accession_number,
+        raw_content_hash=source.content_hash,
+        parser_input_hash=source.parser_input_hash,
+        parser_fact_digest=entry.fact_digest,
+        unit="iso4217:USD",
+        currency="USD",
+        periods=(
+            AccountingPeriodRuleV1(
+                period=AccountingPeriodV1(
+                    period_end=entry.report_period_end, instant=True
+                ),
+                disposition="confirmed_absent",
+                absence_passages=tuple(
+                    AbsencePassageV1(
+                        parsed_fact_digest=sha256_digest(note), exact_quote=quote
+                    )
+                    for quote in entry.exact_quotes
+                ),
+                rationale="registered-cvr-finance-lease-absence-v1",
+            ),
+        ),
+    )
+    return LeaseLiabilitySelection(rules=rules, selected=(note,))
 
 
 def _eligible(

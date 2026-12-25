@@ -116,7 +116,8 @@ def test_authenticated_enterprise_research_returns_ev_without_equity_or_per_shar
 
 
 @pytest.mark.parametrize(
-    "mismatch", (None, "issuer", "cutoff", "reporting_basis", "currency", "ticker")
+    "mismatch",
+    (None, "issuer", "issuer_name", "cutoff", "reporting_basis", "currency", "ticker"),
 )
 def test_authenticated_enterprise_research_consumes_pinned_issuer_release(
     tmp_path, mismatch
@@ -129,7 +130,11 @@ def test_authenticated_enterprise_research_consumes_pinned_issuer_release(
         issuer_id=(
             issuer_source.identity.issuer_id if mismatch != "issuer" else "0000000002"
         ),
-        issuer_name=issuer_source.identity.issuer_name,
+        issuer_name=(
+            "Different issuer name"
+            if mismatch == "issuer_name"
+            else issuer_source.identity.issuer_name
+        ),
         domicile="US",
         reporting_basis="ifrs" if mismatch == "reporting_basis" else "us-gaap",
         security_id="OTHER" if mismatch == "ticker" else "COMMON",
