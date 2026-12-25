@@ -34,6 +34,10 @@ $ python -c 'import json; from pathlib import Path; p=Path("docs/acceptance/issu
 exit 0
 rows 18
 
+$ uv run --frozen --extra dev --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v46/tools/replay-scripts/red-working-capital-binding.py
+exit 0
+status BLOCKED, candidate_fact_count 0, missing_count 21, policy_bound false
+
 $ /tmp/engineering-runbooks-venv/bin/python scripts/check_engineering_runbooks.py
 exit 0
 Engineering runbooks: 100 local references checked; 0 errors.
