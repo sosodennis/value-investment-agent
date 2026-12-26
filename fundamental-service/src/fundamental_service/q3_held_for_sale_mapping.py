@@ -58,10 +58,14 @@ class QuarterlyHeldForSaleRowEvidenceV1(ReleaseModel):
     document_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     table_index: int = Field(ge=0)
     row_index: int = Field(ge=0)
+    alias_table_index: int = Field(ge=0)
+    alias_row_index: int = Field(ge=0)
     parent_row_index: int = Field(ge=0)
     row_path: str = Field(min_length=1)
+    alias_row_path: str = Field(min_length=1)
     parent_row_path: str = Field(min_length=1)
     row_text: str = Field(min_length=1)
+    alias_row_text: str = Field(min_length=1)
     parent_row_text: str = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -74,6 +78,8 @@ class QuarterlyHeldForSaleRowEvidenceV1(ReleaseModel):
             or self.document_hash != Q3_HELD_FOR_SALE_PARSER_INPUT_HASH
             or self.table_index != 5
             or self.row_index != 8
+            or self.alias_table_index != 13
+            or self.alias_row_index != 37
             or self.parent_row_index != 11
             or self.row_index >= self.parent_row_index
             or self.value != self.alias_value
@@ -83,6 +89,9 @@ class QuarterlyHeldForSaleRowEvidenceV1(ReleaseModel):
             or len(self.segment_fact_digests) != len(_SEGMENT_MEMBERS)
             or self.row_text.casefold().find("assets held for sale") < 0
             or format(self.value.quantize(Decimal("1")), ",") not in self.row_text
+            or self.alias_row_text.casefold().find("assets held for sale") < 0
+            or format(self.alias_value.quantize(Decimal("1")), ",")
+            not in self.alias_row_text
             or self.parent_row_text.casefold().find("total current assets") < 0
             or format(self.parent_value.quantize(Decimal("1")), ",")
             not in self.parent_row_text
@@ -200,18 +209,19 @@ def _one_observation(
     dimensions: tuple[tuple[str, str], ...],
     consolidated: bool,
 ) -> ParsedXbrlFactV1 | None:
-    matches = tuple(
-        fact
+    matches = {
+        sha256_digest(fact): fact
         for fact in report.facts
         if fact.concept == concept
         and fact.dimensions == dimensions
         and fact.instant == Q3_HELD_FOR_SALE_PERIOD_END
         and fact.period_start is None
         and fact.period_end is None
-    )
-    if len(matches) != 1 or not _eligible_fact(matches[0], consolidated=consolidated):
+    }
+    if len(matches) != 1:
         return None
-    return matches[0]
+    (fact,) = tuple(matches.values())
+    return fact if _eligible_fact(fact, consolidated=consolidated) else None
 
 
 def _occurrence(
@@ -386,9 +396,10 @@ def map_q3_held_for_sale_assets(
         current_occurrence.table_index != 5
         or current_occurrence.row_index != 8
         or current_occurrence.row_path != "/*/*[2]/*[11]/*[8]/*[9]"
-        or alias_occurrence.table_index != current_occurrence.table_index
-        or alias_occurrence.row_index != current_occurrence.row_index
-        or alias_occurrence.row_path != current_occurrence.row_path
+        or alias_occurrence.table_index != 13
+        or alias_occurrence.row_index != 37
+        or alias_occurrence.row_path
+        != "/*/*[2]/*[47]/*/ix:nonNumeric/*[6]/ix:continuation/*[1]/*[38]"
         or parent_occurrence.table_index != current_occurrence.table_index
         or parent_occurrence.row_index != 11
         or parent_occurrence.row_path != "/*/*[2]/*[11]/*[8]/*[12]"
@@ -396,6 +407,9 @@ def map_q3_held_for_sale_assets(
         or "assets held for sale" not in current_occurrence.row_text.casefold()
         or format(current_value.quantize(Decimal("1")), ",")
         not in current_occurrence.row_text
+        or "assets held for sale" not in alias_occurrence.row_text.casefold()
+        or format(alias_value.quantize(Decimal("1")), ",")
+        not in alias_occurrence.row_text
         or "total current assets" not in parent_occurrence.row_text.casefold()
         or format(parent_value.quantize(Decimal("1")), ",")
         not in parent_occurrence.row_text
@@ -427,10 +441,14 @@ def map_q3_held_for_sale_assets(
         document_hash=current_occurrence.document_hash,
         table_index=current_occurrence.table_index,
         row_index=current_occurrence.row_index,
+        alias_table_index=alias_occurrence.table_index,
+        alias_row_index=alias_occurrence.row_index,
         parent_row_index=parent_occurrence.row_index,
         row_path=current_occurrence.row_path,
+        alias_row_path=alias_occurrence.row_path,
         parent_row_path=parent_occurrence.row_path,
         row_text=current_occurrence.row_text,
+        alias_row_text=alias_occurrence.row_text,
         parent_row_text=parent_occurrence.row_text,
     )
     mapping = CanonicalMappingV1(

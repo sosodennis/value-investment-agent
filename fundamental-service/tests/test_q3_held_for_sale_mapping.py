@@ -65,6 +65,7 @@ def _report(
     change_current: dict[str, object] | None = None,
     current_row_text: str = "Assets held for sale 179,254 179,254",
     parent_row_text: str = "Total current assets 12,982,607 12,756,093",
+    duplicate_alias: bool = False,
 ) -> ArelleParseReportV1:
     profile = ArelleValidationProfileV1(profile_id="sec-efm-us-dqc-v31.0.3")
     current = _fact(
@@ -78,6 +79,7 @@ def _report(
         alias_value,
         context_id="held-for-sale-current",
     )
+    alias_duplicate = alias.model_copy(deep=True)
     fastener = _fact(
         "us-gaap:AssetsHeldForSaleNotPartOfDisposalGroup",
         fastener_value,
@@ -102,11 +104,47 @@ def _report(
         context_id="current-assets",
     )
     facts = [current, alias, fastener, assembly]
+    if duplicate_alias:
+        facts.append(alias_duplicate)
     if include_current_assets:
         facts.append(current_assets)
 
-    occurrences = tuple(
-        XbrlFactOccurrenceV1(
+    def occurrence(index: int, fact: ParsedXbrlFactV1) -> XbrlFactOccurrenceV1:
+        if fact is alias_duplicate and duplicate_alias:
+            return XbrlFactOccurrenceV1(
+                fact_digest=sha256_digest(fact),
+                concept=fact.concept,
+                context_id=fact.context_id,
+                document_name="cvr-20260930.htm",
+                document_hash="b" * 64,
+                element_path=f"/ix/fact-{index}",
+                element_id=f"f-{index}",
+                table_path=None,
+                row_path=None,
+                table_index=None,
+                row_index=None,
+                row_text="",
+                hidden=False,
+            )
+        if fact is alias:
+            table_path = "/*/*[2]/*[47]"
+            row_path = "/*/*[2]/*[47]/*/ix:nonNumeric/*[6]/ix:continuation/*[1]/*[38]"
+            table_index = 13
+            row_index = 37
+            row_text = "Assets held for sale 179,254 — - 179,254"
+        elif fact is current_assets:
+            table_path = "/*/*[2]/*[11]/*[8]"
+            row_path = "/*/*[2]/*[11]/*[8]/*[12]"
+            table_index = 5
+            row_index = parent_row_index
+            row_text = parent_row_text
+        else:
+            table_path = "/*/*[2]/*[11]/*[8]"
+            row_path = "/*/*[2]/*[11]/*[8]/*[9]" if include_current_row else None
+            table_index = 5
+            row_index = 8 if include_current_row else None
+            row_text = current_row_text
+        return XbrlFactOccurrenceV1(
             fact_digest=sha256_digest(fact),
             concept=fact.concept,
             context_id=fact.context_id,
@@ -114,31 +152,15 @@ def _report(
             document_hash="b" * 64,
             element_path=f"/ix/fact-{index}",
             element_id=f"f-{index}",
-            table_path="/*/*[2]/*[11]/*[8]",
-            row_path=(
-                None
-                if fact is not current_assets and not include_current_row
-                else "/*/*[2]/*[11]/*[8]/*[9]"
-                if fact is not current_assets
-                else "/*/*[2]/*[11]/*[8]/*[12]"
-            ),
-            table_index=5,
-            row_index=(
-                None
-                if fact is not current_assets and not include_current_row
-                else 8
-                if fact is not current_assets and include_current_row
-                else 9
-                if fact is not current_assets
-                else parent_row_index
-            ),
-            row_text=(
-                current_row_text if fact is not current_assets else parent_row_text
-            ),
+            table_path=table_path,
+            row_path=row_path,
+            table_index=table_index,
+            row_index=row_index,
+            row_text=row_text,
             hidden=False,
         )
-        for index, fact in enumerate(facts)
-    )
+
+    occurrences = tuple(occurrence(index, fact) for index, fact in enumerate(facts))
     return ArelleParseReportV1(
         filing_path="/retained/cvr-20260930.htm",
         parser_version="2.47.4",
@@ -161,7 +183,7 @@ def _report(
 
 @pytest.fixture
 def source_report(monkeypatch) -> ArelleParseReportV1:
-    report = _report()
+    report = _report(duplicate_alias=True)
     monkeypatch.setattr(
         held_for_sale_mapping, "Q3_HELD_FOR_SALE_RAW_CONTENT_HASH", "a" * 64
     )
@@ -209,6 +231,8 @@ def test_q3_held_for_sale_owner_binds_one_consolidated_row_without_claiming_peri
     assert decision.row_evidence is not None
     assert decision.row_evidence.table_index == 5
     assert decision.row_evidence.row_index == 8
+    assert decision.row_evidence.alias_table_index == 13
+    assert decision.row_evidence.alias_row_index == 37
     assert decision.row_evidence.parent_row_index == 11
     assert decision.row_evidence.alias_value == Decimal("179254")
     assert decision.row_evidence.segment_values == {
