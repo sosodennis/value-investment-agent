@@ -18,6 +18,9 @@ from fundamental_service.q3_common_stock_mapping import (
 from fundamental_service.q3_lease_mapping import (
     QuarterlyOperatingLeaseMappingDecisionV1,
 )
+from fundamental_service.q3_held_for_sale_mapping import (
+    QuarterlyHeldForSaleAssetMappingDecisionV1,
+)
 from fundamental_service.quarterly_mapping import (
     QuarterlyCashMappingPreparationRequestV1,
     QuarterlyCommonSharesMappingPreparationRequestV1,
@@ -197,6 +200,18 @@ def _lease_request() -> dict[str, object]:
     }
 
 
+def _held_for_sale_request() -> dict[str, object]:
+    return {
+        "protocol": "fundamental.quarterly-held-for-sale-preparation.v1",
+        "source_revision": "1" * 40,
+        "evaluator_id": "quarterly-held-for-sale-owner-v1",
+        "cutoff_at": CUTOFF,
+        "expected_build": BUILD.model_dump(mode="json"),
+        "expected_validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+        "current": _package("q3", accession="0000019871-26-000025"),
+    }
+
+
 def test_public_quarterly_cash_route_dispatches_typed_source_package(monkeypatch):
     use_case = object.__new__(SecAcquisitionUseCase)
     called = []
@@ -350,6 +365,60 @@ def test_public_quarterly_lease_route_rejects_other_accession(monkeypatch):
     request["current"] = _package("q2", accession="0000019871-26-000022")
     response = TestClient(create_app(sec_acquisition=use_case)).post(
         "/v1/data/quarterly-operating-lease-mappings",
+        headers=auth_headers(),
+        json=make_internal_envelope(request),
+    )
+
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "invalid_request"
+
+
+def test_public_held_for_sale_route_dispatches_typed_source_package(monkeypatch):
+    use_case = object.__new__(SecAcquisitionUseCase)
+    called = []
+
+    def prepare(_self, request, **_kwargs):
+        called.append(request)
+        return QuarterlyHeldForSaleAssetMappingDecisionV1(
+            request_digest="a" * 64,
+            source_revision=request.source_revision,
+            evaluator_id=request.evaluator_id,
+            status="abstain",
+            reason_codes=("PARSER_ACTION_EVIDENCE_INVALID",),
+        )
+
+    monkeypatch.setattr(
+        SecAcquisitionUseCase,
+        "prepare_quarterly_held_for_sale_asset_mapping",
+        prepare,
+    )
+    response = TestClient(create_app(sec_acquisition=use_case)).post(
+        "/v1/data/quarterly-held-for-sale-asset-mappings",
+        headers=auth_headers(),
+        json=make_internal_envelope(_held_for_sale_request()),
+    )
+
+    assert response.status_code == 200
+    assert len(called) == 1
+    assert called[0].current.accession_number == "0000019871-26-000025"
+    assert response.json()["result"]["status"] == "abstain"
+
+
+def test_public_held_for_sale_route_rejects_other_accession(monkeypatch):
+    use_case = object.__new__(SecAcquisitionUseCase)
+
+    def prepare(*_args, **_kwargs):
+        pytest.fail("a non-Q3 accession reached held-for-sale mapping")
+
+    monkeypatch.setattr(
+        SecAcquisitionUseCase,
+        "prepare_quarterly_held_for_sale_asset_mapping",
+        prepare,
+    )
+    request = _held_for_sale_request()
+    request["current"] = _package("q2", accession="0000019871-26-000022")
+    response = TestClient(create_app(sec_acquisition=use_case)).post(
+        "/v1/data/quarterly-held-for-sale-asset-mappings",
         headers=auth_headers(),
         json=make_internal_envelope(request),
     )

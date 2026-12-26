@@ -176,6 +176,8 @@ from .quarterly_mapping import (
     QuarterlyCurrentDebtMappingPreparationRequestV1,
     QuarterlyOperatingLeaseMappingDecisionV1,
     QuarterlyOperatingLeaseMappingPreparationRequestV1,
+    QuarterlyHeldForSaleAssetMappingDecisionV1,
+    QuarterlyHeldForSaleAssetMappingPreparationRequestV1,
 )
 
 LOGGER = logging.getLogger("fundamental_service")
@@ -1608,6 +1610,57 @@ def create_app(
         context = request.state.context
         result = await run_in_threadpool(
             use_case.prepare_quarterly_operating_lease_mapping,
+            value,
+            caller_principal=context.principal.subject_id,
+            organization_id=context.principal.organization_id,
+            correlation_id=context.correlation_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
+    @app.post(
+        "/v1/data/quarterly-held-for-sale-asset-mappings",
+        summary="Prepare one retained CVR Q3 held-for-sale asset observation",
+        description=(
+            "Validates the pinned CVR Q3 parser package and returns one source-bound "
+            "held-for-sale current-asset observation with consolidated-row, alias, "
+            "segment, and current-assets-parent checks. The result does not classify "
+            "the asset as non-operating or admit a complete capital perimeter."
+        ),
+        response_model=TypedFundamentalResponseEnvelopeV1[
+            QuarterlyHeldForSaleAssetMappingDecisionV1
+        ],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/"
+                            "QuarterlyHeldForSaleAssetMappingPreparationRequestV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def prepare_quarterly_held_for_sale_asset_mapping(
+        request: Request,
+    ) -> JSONResponse:
+        use_case = app.state.sec_acquisition
+        if not isinstance(use_case, SecAcquisitionUseCase):
+            raise ServiceError(
+                "SOURCE_ACQUISITION_UNAVAILABLE",
+                "quarterly held-for-sale mapping is not configured for this service deployment",
+                status_code=503,
+                retryable=True,
+            )
+        value = decode_input(
+            request, QuarterlyHeldForSaleAssetMappingPreparationRequestV1
+        )
+        context = request.state.context
+        result = await run_in_threadpool(
+            use_case.prepare_quarterly_held_for_sale_asset_mapping,
             value,
             caller_principal=context.principal.subject_id,
             organization_id=context.principal.organization_id,

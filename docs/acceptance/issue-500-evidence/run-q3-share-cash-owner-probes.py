@@ -47,9 +47,13 @@ from fundamental_service.q3_common_stock_mapping import (
 from fundamental_service.q3_lease_mapping import (
     QuarterlyOperatingLeaseMappingDecisionV1,
 )
+from fundamental_service.q3_held_for_sale_mapping import (
+    QuarterlyHeldForSaleAssetMappingDecisionV1,
+)
 from fundamental_service.quarterly_mapping import (
     QuarterlyCashMappingPreparationRequestV1,
     QuarterlyCommonSharesMappingPreparationRequestV1,
+    QuarterlyHeldForSaleAssetMappingPreparationRequestV1,
     QuarterlyOperatingLeaseMappingPreparationRequestV1,
     QuarterlyParserEvidencePackageV1,
     QuarterlySourceReceiptRefV1,
@@ -61,6 +65,18 @@ ACCESSION = "0000019871-26-000025"
 CUTOFF = datetime.fromisoformat("2026-12-26T08:30:40.918930+00:00")
 SOURCE_REVISION = os.environ["CVR_Q3_SOURCE_REVISION"]
 EVIDENCE_ROOT = Path("/q3-evidence")
+FUNDAMENTAL_PACKAGE_ROOT = (
+    Path(__import__("fundamental_service").__file__).resolve().parent
+)
+SOURCE_FILE_PATHS = (
+    "accounting_roles.py",
+    "app.py",
+    "lease_liability_mapping.py",
+    "quarterly_mapping.py",
+    "source_acquisition.py",
+    "q3_lease_mapping.py",
+    "q3_held_for_sale_mapping.py",
+)
 PROBE_RUN_ID = uuid.uuid4().hex
 PARSER_PREPARATION_CORRELATION_ID = (
     f"issue500-q3-share-cash-{SOURCE_REVISION[:12]}-{PROBE_RUN_ID}-parser-preparation"
@@ -73,6 +89,9 @@ COMMON_SHARES_CORRELATION_ID = (
 )
 OPERATING_LEASES_CORRELATION_ID = (
     f"issue500-q3-share-cash-{SOURCE_REVISION[:12]}-{PROBE_RUN_ID}-operating-leases"
+)
+HELD_FOR_SALE_CORRELATION_ID = (
+    f"issue500-q3-share-cash-{SOURCE_REVISION[:12]}-{PROBE_RUN_ID}-held-for-sale"
 )
 
 RECEIPT_IDS = {
@@ -373,6 +392,12 @@ def main() -> int:
             content,
         )
         build = ParserBuildChecks().current()
+        source_file_hashes = {
+            name: hashlib.sha256(
+                (FUNDAMENTAL_PACKAGE_ROOT / name).read_bytes()
+            ).hexdigest()
+            for name in SOURCE_FILE_PATHS
+        }
         preparation_request = SecParserPreparationRequestV1(
             cik="0000019871",
             cutoff_at=CUTOFF,
@@ -431,6 +456,14 @@ def main() -> int:
             expected_validation_profile_digest=prepared.validation_profile_digest,
             current=package,
         )
+        held_for_sale_request = QuarterlyHeldForSaleAssetMappingPreparationRequestV1(
+            source_revision=SOURCE_REVISION,
+            evaluator_id="quarterly-held-for-sale-owner-v1",
+            cutoff_at=CUTOFF,
+            expected_build=build,
+            expected_validation_profile_digest=prepared.validation_profile_digest,
+            current=package,
+        )
         cash_status, cash_body = post_internal_json(
             "/v1/data/quarterly-cash-mappings",
             cash_request.model_dump(mode="json"),
@@ -446,10 +479,22 @@ def main() -> int:
             lease_request.model_dump(mode="json"),
             correlation_id=OPERATING_LEASES_CORRELATION_ID,
         )
-        if cash_status != 200 or share_status != 200 or lease_status != 200:
+        held_for_sale_status, held_for_sale_body = post_internal_json(
+            "/v1/data/quarterly-held-for-sale-asset-mappings",
+            held_for_sale_request.model_dump(mode="json"),
+            correlation_id=HELD_FOR_SALE_CORRELATION_ID,
+        )
+        if (
+            cash_status != 200
+            or share_status != 200
+            or lease_status != 200
+            or held_for_sale_status != 200
+        ):
             raise RuntimeError(
                 "owner route returned "
-                f"cash={cash_status}, shares={share_status}, leases={lease_status}"
+                "cash="
+                f"{cash_status}, shares={share_status}, leases={lease_status}, "
+                f"held_for_sale={held_for_sale_status}"
             )
         cash = QuarterlyCashMappingDecisionV1.model_validate_json(
             json.dumps(json.loads(cash_body)["result"])
@@ -459,6 +504,9 @@ def main() -> int:
         )
         leases = QuarterlyOperatingLeaseMappingDecisionV1.model_validate_json(
             json.dumps(json.loads(lease_body)["result"])
+        )
+        held_for_sale = QuarterlyHeldForSaleAssetMappingDecisionV1.model_validate_json(
+            json.dumps(json.loads(held_for_sale_body)["result"])
         )
         cash_matches_expected = cash.status == "approved" and cash.value == 633933
         shares_match_expected = (
@@ -482,8 +530,22 @@ def main() -> int:
             and leases.working_capital_overlap_evidence.current_row_index
             < leases.working_capital_overlap_evidence.gross_current_liabilities_row_index
         )
+        held_for_sale_matches_expected = (
+            held_for_sale.status == "approved"
+            and held_for_sale.value == 179254
+            and held_for_sale.unit == "iso4217:USD"
+            and held_for_sale.instant == date(2026, 9, 30)
+            and held_for_sale.perimeter_status == "single_observed_asset"
+            and held_for_sale.row_evidence is not None
+            and held_for_sale.row_evidence.parent_value == 12982607
+            and held_for_sale.row_evidence.table_index == 5
+            and held_for_sale.row_evidence.row_index == 8
+            and held_for_sale.row_evidence.parent_row_index == 11
+            and held_for_sale.row_evidence.segment_values
+            == {"cvr:AssemblyEquipmentMember": 0, "cvr:FastenerMember": 179254}
+        )
         persisted = []
-        for decision in (cash, shares, leases):
+        for decision in (cash, shares, leases, held_for_sale):
             record = artifacts.get(decision.artifact_id)
             body = artifacts.read(decision.artifact_id)
             if hashlib.sha256(body).hexdigest() != record.content_hash:
@@ -504,6 +566,7 @@ def main() -> int:
             CASH_MAPPING_CORRELATION_ID,
             COMMON_SHARES_CORRELATION_ID,
             OPERATING_LEASES_CORRELATION_ID,
+            HELD_FOR_SALE_CORRELATION_ID,
         )
         audits = metadata._runner.run(audit_rows(metadata, correlations))
         audits_by_correlation = {audit["correlation_id"]: audit for audit in audits}
@@ -523,6 +586,11 @@ def main() -> int:
                 "quarterly-operating-lease-mapping-approved",
                 leases.evidence_refs,
             ),
+            (
+                HELD_FOR_SALE_CORRELATION_ID,
+                "quarterly-held-for-sale-mapping-approved",
+                held_for_sale.evidence_refs,
+            ),
         )
         audits_match_expected = len(audits) == len(audit_expectations) and all(
             audits_by_correlation.get(correlation_id, {}).get("outcome") == outcome
@@ -536,7 +604,12 @@ def main() -> int:
             sorted(
                 set(RECEIPT_IDS.values())
                 | {item.artifact_id for item in prepared.parser_action_refs}
-                | {cash.artifact_id, shares.artifact_id, leases.artifact_id}
+                | {
+                    cash.artifact_id,
+                    shares.artifact_id,
+                    leases.artifact_id,
+                    held_for_sale.artifact_id,
+                }
             )
         )
         closure_path, closure_digest, closure_artifact_count = export_artifact_closure(
@@ -544,10 +617,12 @@ def main() -> int:
         )
         output = {
             "source_revision": SOURCE_REVISION,
+            "source_file_hashes": source_file_hashes,
             "probe_run_id": PROBE_RUN_ID,
             "positive_owner_results_match": cash_matches_expected
             and shares_match_expected
-            and leases_match_expected,
+            and leases_match_expected
+            and held_for_sale_matches_expected,
             "audit_rows_match": audits_match_expected,
             "parser_build": build.model_dump(mode="json"),
             "artifact_closure": {
@@ -587,6 +662,14 @@ def main() -> int:
                 "response_body_base64": base64.b64encode(lease_body).decode("ascii"),
                 "decision": leases.model_dump(mode="json"),
             },
+            "held_for_sale_asset": {
+                "http_status": held_for_sale_status,
+                "response_sha256": hashlib.sha256(held_for_sale_body).hexdigest(),
+                "response_body_base64": base64.b64encode(held_for_sale_body).decode(
+                    "ascii"
+                ),
+                "decision": held_for_sale.model_dump(mode="json"),
+            },
             "persisted_decisions": persisted,
             "audits": [
                 {
@@ -605,6 +688,7 @@ def main() -> int:
                 cash_matches_expected
                 and shares_match_expected
                 and leases_match_expected
+                and held_for_sale_matches_expected
                 and audits_match_expected
             )
             else 2

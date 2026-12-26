@@ -135,9 +135,12 @@ from .quarterly_mapping import (
     QuarterlyCurrentDebtMappingPreparationRequestV1,
     QuarterlyOperatingLeaseMappingDecisionV1,
     QuarterlyOperatingLeaseMappingPreparationRequestV1,
+    QuarterlyHeldForSaleAssetMappingDecisionV1,
+    QuarterlyHeldForSaleAssetMappingPreparationRequestV1,
     prepare_quarterly_common_shares,
     prepare_quarterly_cash,
     prepare_quarterly_current_debt,
+    prepare_quarterly_held_for_sale_assets,
     prepare_quarterly_operating_leases,
 )
 from .sec_capture import (
@@ -854,6 +857,67 @@ class SecAcquisitionUseCase:
                 "quarterly-operating-lease-mapping-approved"
                 if decision.status == "approved"
                 else "quarterly-operating-lease-mapping-abstain"
+            ),
+        )
+        return decision
+
+    def prepare_quarterly_held_for_sale_asset_mapping(
+        self,
+        request: QuarterlyHeldForSaleAssetMappingPreparationRequestV1,
+        *,
+        caller_principal: str,
+        organization_id: str,
+        correlation_id: str,
+        deadline_at: datetime,
+    ) -> QuarterlyHeldForSaleAssetMappingDecisionV1:
+        """Emit one held-for-sale source observation without perimeter authority."""
+        if organization_id not in self.authorized_organizations:
+            raise ServiceError(
+                "QUARTERLY_MAPPING_NOT_AUTHORIZED",
+                "organization is not authorized for held-for-sale preparation",
+                status_code=403,
+                retryable=False,
+            )
+        if self.capture_store is None:
+            raise ServiceError(
+                "QUARTERLY_MAPPING_PERSISTENCE_UNAVAILABLE",
+                "held-for-sale mapping requires the retained artifact store",
+                status_code=503,
+                retryable=False,
+            )
+        guard_execution_deadline(deadline_at)
+        artifact_ids = tuple(
+            sorted(
+                {
+                    ref.receipt_ref.artifact_id
+                    for ref in request.current.source_receipt_refs
+                }
+                | {ref.artifact_id for ref in request.current.parser_action_refs}
+            )
+        )
+        with retained_artifact_operation(
+            self.capture_store, artifact_ids
+        ) as evidence_artifacts:
+            decision = prepare_quarterly_held_for_sale_assets(
+                request,
+                artifacts=evidence_artifacts,
+            )
+        guard_execution_deadline(deadline_at)
+        self.capture_store.put_with_receipt(
+            decision.artifact_id,
+            decision,
+            dependency_hashes=tuple(sorted(set(decision.evidence_refs))),
+        )
+        self.metadata.publish_source_audit(
+            acquisition_key=sha256_digest(request),
+            caller_principal=caller_principal,
+            organization_id=organization_id,
+            correlation_id=correlation_id,
+            source_hashes=tuple(sorted(set(decision.evidence_refs))),
+            outcome=(
+                "quarterly-held-for-sale-mapping-approved"
+                if decision.status == "approved"
+                else "quarterly-held-for-sale-mapping-abstain"
             ),
         )
         return decision
