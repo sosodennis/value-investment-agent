@@ -9,6 +9,7 @@ import os
 import sys
 import urllib.error
 import urllib.request
+import uuid
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -56,11 +57,16 @@ ACCESSION = "0000019871-26-000025"
 CUTOFF = datetime.fromisoformat("2026-12-26T08:30:40.918930+00:00")
 SOURCE_REVISION = os.environ["CVR_Q3_SOURCE_REVISION"]
 EVIDENCE_ROOT = Path("/q3-evidence")
+PROBE_RUN_ID = uuid.uuid4().hex
 PARSER_PREPARATION_CORRELATION_ID = (
-    f"issue500-q3-share-cash-{SOURCE_REVISION}-parser-preparation"
+    f"issue500-q3-share-cash-{SOURCE_REVISION[:12]}-{PROBE_RUN_ID}-parser-preparation"
 )
-CASH_MAPPING_CORRELATION_ID = f"issue500-q3-share-cash-{SOURCE_REVISION}-cash-mapping"
-COMMON_SHARES_CORRELATION_ID = f"issue500-q3-share-cash-{SOURCE_REVISION}-common-shares"
+CASH_MAPPING_CORRELATION_ID = (
+    f"issue500-q3-share-cash-{SOURCE_REVISION[:12]}-{PROBE_RUN_ID}-cash-mapping"
+)
+COMMON_SHARES_CORRELATION_ID = (
+    f"issue500-q3-share-cash-{SOURCE_REVISION[:12]}-{PROBE_RUN_ID}-common-shares"
+)
 
 RECEIPT_IDS = {
     "sec-filing-index": (
@@ -501,6 +507,7 @@ def main() -> int:
         )
         output = {
             "source_revision": SOURCE_REVISION,
+            "probe_run_id": PROBE_RUN_ID,
             "positive_owner_results_match": cash_matches_expected
             and shares_match_expected,
             "audit_rows_match": audits_match_expected,

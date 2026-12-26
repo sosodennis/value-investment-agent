@@ -249,6 +249,76 @@ def test_q3_common_shares_refuse_changed_security_identity(
     assert decision.reason_codes == ("MAPPING_Q3_COMMON_SHARES_SECURITY_MISMATCH",)
 
 
+@pytest.mark.parametrize(
+    "concept",
+    (
+        "dei:Security12bTitle",
+        "dei:TradingSymbol",
+        "dei:SecurityExchangeName",
+    ),
+)
+def test_q3_common_shares_refuse_missing_security_identity_fact(
+    monkeypatch,
+    source_report: ArelleParseReportV1,
+    concept: str,
+):
+    report = source_report.model_copy(
+        update={
+            "facts": tuple(
+                fact for fact in source_report.facts if fact.concept != concept
+            )
+        }
+    )
+    monkeypatch.setattr(
+        common_stock_mapping,
+        "Q3_COMMON_SHARES_PARSER_FACT_DIGEST",
+        fact_semantic_digest(report),
+    )
+
+    decision = _map(report)
+
+    assert decision.status == "abstain"
+    assert decision.reason_codes == (
+        "MAPPING_Q3_COMMON_SHARES_SECURITY_IDENTITY_MISSING",
+    )
+
+
+@pytest.mark.parametrize(
+    ("concept", "conflicting_value"),
+    (
+        ("dei:Security12bTitle", "Conflicting Common Stock"),
+        ("dei:TradingSymbol", "OTHER"),
+        ("dei:SecurityExchangeName", "NASDAQ"),
+    ),
+)
+def test_q3_common_shares_refuse_conflicting_security_identity_facts(
+    monkeypatch,
+    source_report: ArelleParseReportV1,
+    concept: str,
+    conflicting_value: str,
+):
+    report = source_report.model_copy(
+        update={
+            "facts": (
+                *source_report.facts,
+                _identity_fact(concept, conflicting_value),
+            )
+        }
+    )
+    monkeypatch.setattr(
+        common_stock_mapping,
+        "Q3_COMMON_SHARES_PARSER_FACT_DIGEST",
+        fact_semantic_digest(report),
+    )
+
+    decision = _map(report)
+
+    assert decision.status == "abstain"
+    assert decision.reason_codes == (
+        "MAPPING_Q3_COMMON_SHARES_SECURITY_IDENTITY_CONFLICT",
+    )
+
+
 def test_q3_common_shares_refuse_source_unavailable_at_cutoff(
     source_report: ArelleParseReportV1,
 ):
