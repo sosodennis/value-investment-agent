@@ -9,6 +9,11 @@ from fundamental_service.arelle_parser import (
     ParsedXbrlFactV1,
     fact_semantic_digest,
 )
+from fundamental_service.serialization import sha256_digest
+from fundamental_service.xbrl_statement_structure import (
+    XbrlFactOccurrenceV1,
+    XbrlStatementStructureV1,
+)
 import fundamental_service.q3_lease_mapping as lease_mapping
 from fundamental_service.q3_lease_mapping import map_q3_operating_leases
 
@@ -55,6 +60,9 @@ def _report(
     noncurrent_value: str = "262787",
     total_value: str = "368945",
     direct_current: bool = False,
+    gross_current_liabilities_value: str = "5085246",
+    include_gross_current_liabilities: bool = True,
+    parent_table_index: int = 5,
     extra: tuple[ParsedXbrlFactV1, ...] = (),
 ) -> ArelleParseReportV1:
     profile = ArelleValidationProfileV1(profile_id="sec-efm-us-dqc-v31.0.3")
@@ -85,6 +93,98 @@ def _report(
             context_id="lease-noncurrent",
         ),
         *extra,
+        *(
+            (
+                _fact(
+                    "us-gaap:LiabilitiesCurrent",
+                    gross_current_liabilities_value,
+                    context_id="gross-current-liabilities",
+                ),
+            )
+            if include_gross_current_liabilities
+            else ()
+        ),
+    )
+    occurrences = tuple(
+        XbrlFactOccurrenceV1(
+            fact_digest=sha256_digest(fact),
+            concept=fact.concept,
+            context_id=fact.context_id,
+            document_name="cvr-20260930.htm",
+            document_hash="b" * 64,
+            element_path=f"/synthetic/table/row-{index}/fact",
+            element_id=None,
+            table_path=(
+                "/synthetic/table"
+                if fact.concept
+                in {
+                    "us-gaap:OperatingLeaseLiability",
+                    "us-gaap:OperatingLeaseLiabilityCurrent",
+                    "us-gaap:OperatingLeaseLiabilityNoncurrent",
+                    "us-gaap:LiabilitiesCurrent",
+                }
+                else None
+            ),
+            row_path=(
+                f"/synthetic/table/row-{index}"
+                if fact.concept
+                in {
+                    "us-gaap:OperatingLeaseLiability",
+                    "us-gaap:OperatingLeaseLiabilityCurrent",
+                    "us-gaap:OperatingLeaseLiabilityNoncurrent",
+                    "us-gaap:LiabilitiesCurrent",
+                }
+                else None
+            ),
+            table_index=(
+                parent_table_index
+                if fact.concept == "us-gaap:LiabilitiesCurrent"
+                else 5
+                if fact.concept
+                in {
+                    "us-gaap:OperatingLeaseLiability",
+                    "us-gaap:OperatingLeaseLiabilityCurrent",
+                    "us-gaap:OperatingLeaseLiabilityNoncurrent",
+                }
+                else None
+            ),
+            row_index=(
+                26
+                if fact.concept == "us-gaap:LiabilitiesCurrent"
+                else 23
+                if fact.concept
+                in {
+                    "us-gaap:OperatingLeaseLiability",
+                    "us-gaap:OperatingLeaseLiabilityCurrent",
+                }
+                and fact.dimensions in {(), CURRENT_LOCATION}
+                else 27
+                if fact.concept == "us-gaap:OperatingLeaseLiabilityNoncurrent"
+                else index
+            ),
+            row_text=(
+                "Total current liabilities 5,085,246 2,349,006"
+                if fact.concept == "us-gaap:LiabilitiesCurrent"
+                else "Current portion of operating lease liability 106,158 103,420"
+                if fact.concept
+                in {
+                    "us-gaap:OperatingLeaseLiability",
+                    "us-gaap:OperatingLeaseLiabilityCurrent",
+                }
+                else "Operating lease liability - noncurrent 262,787 317,543"
+                if fact.concept == "us-gaap:OperatingLeaseLiabilityNoncurrent"
+                else fact.concept
+            ),
+            hidden=False,
+        )
+        for index, fact in enumerate(facts)
+    )
+    statement_structure = XbrlStatementStructureV1(
+        parser_input_hash="b" * 64,
+        relationships=(),
+        roles=(),
+        concepts=(),
+        occurrences=occurrences,
     )
     return ArelleParseReportV1(
         filing_path="/retained/cvr-20260930.htm",
@@ -96,6 +196,7 @@ def _report(
         offline=True,
         source_content_hash="b" * 64,
         facts=facts,
+        statement_structure=statement_structure,
     )
 
 
@@ -151,6 +252,13 @@ def test_q3_operating_lease_owner_binds_current_noncurrent_and_total(
     assert decision.mapping_version == "quarterly-cvr-operating-lease-v1"
     assert decision.evidence_refs == tuple(sorted(set(decision.evidence_refs)))
     assert decision.artifact_ids == ("sec-parser-action-report-v1:" + "e" * 64,)
+    assert decision.working_capital_overlap_evidence is not None
+    overlap = decision.working_capital_overlap_evidence
+    assert overlap.current_fact_digest in decision.eligible_observation_digests
+    assert overlap.gross_current_liabilities_value == Decimal("5085246")
+    assert overlap.table_index == 5
+    assert overlap.current_row_index == 23
+    assert overlap.gross_current_liabilities_row_index == 26
 
 
 def test_q3_operating_lease_owner_accepts_direct_current_tag_with_matching_total(
@@ -241,6 +349,39 @@ def test_q3_operating_lease_owner_abstains_when_current_observation_is_missing(
 
     assert decision.status == "abstain"
     assert decision.reason_codes == ("MAPPING_LEASE_COMPONENT_MISSING",)
+    assert decision.mappings == ()
+
+
+@pytest.mark.parametrize(
+    ("report_options", "expected_reason"),
+    (
+        (
+            {"include_gross_current_liabilities": False},
+            "MAPPING_Q3_OPERATING_LEASE_GROSS_CURRENT_LIABILITIES_MISSING",
+        ),
+        (
+            {"parent_table_index": 6},
+            "MAPPING_Q3_OPERATING_LEASE_OVERLAP_EVIDENCE_MISMATCH",
+        ),
+        (
+            {"gross_current_liabilities_value": "100000"},
+            "MAPPING_Q3_OPERATING_LEASE_OVERLAP_AMOUNT_INVALID",
+        ),
+    ),
+)
+def test_q3_operating_lease_owner_requires_same_table_gross_parent_evidence(
+    monkeypatch, source_report: ArelleParseReportV1, report_options, expected_reason
+):
+    report = _report(**report_options)
+    monkeypatch.setattr(
+        lease_mapping, "Q3_LEASE_PARSER_FACT_DIGEST", fact_semantic_digest(report)
+    )
+
+    decision = _map(report)
+
+    assert decision.status == "abstain"
+    assert decision.reason_codes == (expected_reason,)
+    assert decision.working_capital_overlap_evidence is None
     assert decision.mappings == ()
 
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import Literal
 
 from pydantic import Field, model_validator
@@ -17,6 +17,7 @@ from .lease_liability_mapping import (
     select_lease_liability_from_report,
 )
 from .serialization import sha256_digest
+from .xbrl_statement_structure import XbrlFactOccurrenceV1
 
 Q3_LEASE_ACCESSION = "0000019871-26-000025"
 Q3_LEASE_CIK = "0000019871"
@@ -43,6 +44,53 @@ _CURRENT_LOCATION = (
 )
 
 
+class QuarterlyLeaseWorkingCapitalOverlapEvidenceV1(ReleaseModel):
+    protocol: Literal["fundamental.quarterly-lease-wc-overlap-evidence.v1"] = (
+        "fundamental.quarterly-lease-wc-overlap-evidence.v1"
+    )
+    issuer_id: str
+    accession_number: str
+    raw_content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    parser_input_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    period_end: date
+    current_fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    gross_current_liabilities_fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    current_value: Decimal = Field(ge=0)
+    gross_current_liabilities_value: Decimal = Field(ge=0)
+    unit: Literal["iso4217:USD"]
+    document_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    table_index: int = Field(ge=0)
+    current_row_index: int = Field(ge=0)
+    gross_current_liabilities_row_index: int = Field(ge=0)
+    current_row_path: str = Field(min_length=1)
+    gross_current_liabilities_row_path: str = Field(min_length=1)
+    current_row_text: str = Field(min_length=1)
+    gross_current_liabilities_row_text: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def row_evidence_is_ordered(
+        self,
+    ) -> "QuarterlyLeaseWorkingCapitalOverlapEvidenceV1":
+        if (
+            self.issuer_id != Q3_LEASE_CIK
+            or self.accession_number != Q3_LEASE_ACCESSION
+            or self.raw_content_hash != Q3_LEASE_RAW_CONTENT_HASH
+            or self.parser_input_hash != Q3_LEASE_PARSER_INPUT_HASH
+            or self.period_end != Q3_LEASE_PERIOD_END
+            or self.document_hash != Q3_LEASE_PARSER_INPUT_HASH
+            or self.current_row_index >= self.gross_current_liabilities_row_index
+            or self.current_value > self.gross_current_liabilities_value
+            or "current portion of operating lease liability"
+            not in self.current_row_text.casefold()
+            or "total current liabilities"
+            not in self.gross_current_liabilities_row_text.casefold()
+        ):
+            raise ValueError(
+                "lease overlap evidence must bind its source line to the gross current-liability parent"
+            )
+        return self
+
+
 class QuarterlyOperatingLeaseMappingDecisionV1(ReleaseModel):
     """A mapping-only decision for the Q3 current and noncurrent lease roles."""
 
@@ -65,12 +113,19 @@ class QuarterlyOperatingLeaseMappingDecisionV1(ReleaseModel):
     eligible_observation_digests: tuple[str, ...] = ()
     evidence_refs: tuple[str, ...] = ()
     artifact_ids: tuple[str, ...] = ()
+    working_capital_overlap_evidence: (
+        QuarterlyLeaseWorkingCapitalOverlapEvidenceV1 | None
+    ) = None
     mappings: tuple[CanonicalMappingV1, ...] = ()
 
     @model_validator(mode="after")
     def decision_is_coherent(self) -> "QuarterlyOperatingLeaseMappingDecisionV1":
         if self.status == "approved":
-            if self.reason_codes or len(self.mappings) != 2:
+            if (
+                self.reason_codes
+                or len(self.mappings) != 2
+                or self.working_capital_overlap_evidence is None
+            ):
                 raise ValueError("approved lease decision requires both role mappings")
             if (
                 self.current_value is None
@@ -95,8 +150,19 @@ class QuarterlyOperatingLeaseMappingDecisionV1(ReleaseModel):
                 raise ValueError("approved lease mappings require accounting rules")
             if len(self.eligible_observation_digests) < 3 or not self.evidence_refs:
                 raise ValueError("approved lease decision requires source observations")
+            overlap = self.working_capital_overlap_evidence
+            if (
+                overlap.current_fact_digest not in self.eligible_observation_digests
+                or overlap.gross_current_liabilities_fact_digest
+                not in self.evidence_refs
+                or overlap.current_value != self.current_value
+            ):
+                raise ValueError(
+                    "lease overlap evidence must identify the mapped current component and its parent"
+                )
         elif (
             self.mappings
+            or self.working_capital_overlap_evidence is not None
             or any(
                 value is not None
                 for value in (
@@ -142,6 +208,113 @@ def _selected_value(
     except ValueError:
         return None, ()
     return value, facts
+
+
+def _working_capital_overlap_evidence(
+    report: ArelleParseReportV1,
+    *,
+    current_fact: ParsedXbrlFactV1,
+    current_value: Decimal,
+    raw_content_hash: str,
+    parser_input_hash: str,
+) -> tuple[QuarterlyLeaseWorkingCapitalOverlapEvidenceV1 | None, str | None]:
+    structure = report.statement_structure
+    if structure is None or structure.parser_input_hash != parser_input_hash:
+        return None, "MAPPING_Q3_OPERATING_LEASE_OVERLAP_EVIDENCE_MISSING"
+    parents = tuple(
+        fact
+        for fact in report.facts
+        if fact.concept == "us-gaap:LiabilitiesCurrent"
+        and fact.namespace_uri == "http://fasb.org/us-gaap/2026"
+        and fact.entity_scheme == "http://www.sec.gov/CIK"
+        and fact.entity_identifier == Q3_LEASE_CIK
+        and fact.instant == Q3_LEASE_PERIOD_END
+        and fact.period_start is None
+        and fact.period_end is None
+        and fact.unit == "iso4217:USD"
+        and fact.is_numeric
+        and not fact.dimensions
+        and fact.consolidation_scope == "consolidated"
+        and fact.security_scope == "unspecified"
+    )
+    if not parents:
+        return None, "MAPPING_Q3_OPERATING_LEASE_GROSS_CURRENT_LIABILITIES_MISSING"
+    if len(parents) != 1:
+        return None, "MAPPING_Q3_OPERATING_LEASE_GROSS_CURRENT_LIABILITIES_CONFLICT"
+    parent = parents[0]
+
+    def source_occurrences(
+        fact: ParsedXbrlFactV1,
+    ) -> tuple[XbrlFactOccurrenceV1, ...]:
+        digest = sha256_digest(fact)
+        return tuple(
+            occurrence
+            for occurrence in structure.occurrences
+            if occurrence.fact_digest == digest
+            and occurrence.concept == fact.concept
+            and occurrence.context_id == fact.context_id
+            and occurrence.document_hash == parser_input_hash
+            and occurrence.table_index is not None
+            and occurrence.row_index is not None
+            and occurrence.row_path is not None
+        )
+
+    current_occurrences = source_occurrences(current_fact)
+    parent_occurrences = source_occurrences(parent)
+    if len(current_occurrences) != 1 or len(parent_occurrences) != 1:
+        return None, "MAPPING_Q3_OPERATING_LEASE_OVERLAP_EVIDENCE_AMBIGUOUS"
+    current_row = current_occurrences[0]
+    parent_row = parent_occurrences[0]
+    current_table_index = current_row.table_index
+    current_row_index = current_row.row_index
+    current_row_path = current_row.row_path
+    parent_table_index = parent_row.table_index
+    parent_row_index = parent_row.row_index
+    parent_row_path = parent_row.row_path
+    if (
+        current_table_index is None
+        or current_row_index is None
+        or current_row_path is None
+        or parent_table_index is None
+        or parent_row_index is None
+        or parent_row_path is None
+        or current_table_index != parent_table_index
+        or current_row_index >= parent_row_index
+        or "current portion of operating lease liability"
+        not in current_row.row_text.casefold()
+        or "total current liabilities" not in parent_row.row_text.casefold()
+    ):
+        return None, "MAPPING_Q3_OPERATING_LEASE_OVERLAP_EVIDENCE_MISMATCH"
+    try:
+        parent_value = Decimal(parent.value)
+    except InvalidOperation:
+        return None, "MAPPING_Q3_OPERATING_LEASE_OVERLAP_AMOUNT_INVALID"
+    if not parent_value.is_finite() or parent_value < current_value:
+        return None, "MAPPING_Q3_OPERATING_LEASE_OVERLAP_AMOUNT_INVALID"
+
+    return (
+        QuarterlyLeaseWorkingCapitalOverlapEvidenceV1(
+            issuer_id=Q3_LEASE_CIK,
+            accession_number=Q3_LEASE_ACCESSION,
+            raw_content_hash=raw_content_hash,
+            parser_input_hash=parser_input_hash,
+            period_end=Q3_LEASE_PERIOD_END,
+            current_fact_digest=sha256_digest(current_fact),
+            gross_current_liabilities_fact_digest=sha256_digest(parent),
+            current_value=current_value,
+            gross_current_liabilities_value=parent_value,
+            unit="iso4217:USD",
+            document_hash=parser_input_hash,
+            table_index=current_table_index,
+            current_row_index=current_row_index,
+            gross_current_liabilities_row_index=parent_row_index,
+            current_row_path=current_row_path,
+            gross_current_liabilities_row_path=parent_row_path,
+            current_row_text=current_row.row_text,
+            gross_current_liabilities_row_text=parent_row.row_text,
+        ),
+        None,
+    )
 
 
 def map_q3_operating_leases(
@@ -275,6 +448,19 @@ def map_q3_operating_leases(
         return abstain("MAPPING_LEASE_COMPONENT_MISSING")
     if Decimal(min(direct_noncurrent, key=sha256_digest).value) != noncurrent_value:
         return abstain("MAPPING_OBSERVATION_CONFLICT")
+    if len(current_facts) != 1:
+        return abstain("MAPPING_Q3_OPERATING_LEASE_CURRENT_COMPONENT_AMBIGUOUS")
+    overlap_evidence, overlap_reason = _working_capital_overlap_evidence(
+        report,
+        current_fact=current_facts[0],
+        current_value=current_value,
+        raw_content_hash=raw_content_hash,
+        parser_input_hash=parser_input_hash,
+    )
+    if overlap_reason is not None or overlap_evidence is None:
+        return abstain(
+            overlap_reason or "MAPPING_Q3_OPERATING_LEASE_OVERLAP_EVIDENCE_MISSING"
+        )
 
     selected = tuple(
         sorted(
@@ -291,7 +477,14 @@ def map_q3_operating_leases(
     )
     observation_digests = tuple(sorted(sha256_digest(fact) for fact in selected))
     complete_evidence_refs = tuple(
-        sorted(set(evidence_refs) | set(observation_digests))
+        sorted(
+            set(evidence_refs)
+            | set(observation_digests)
+            | {
+                overlap_evidence.gross_current_liabilities_fact_digest,
+                sha256_digest(overlap_evidence),
+            }
+        )
     )
     mappings = tuple(
         CanonicalMappingV1(
@@ -324,5 +517,6 @@ def map_q3_operating_leases(
         eligible_observation_digests=observation_digests,
         evidence_refs=complete_evidence_refs,
         artifact_ids=tuple(sorted(set(artifact_ids))),
+        working_capital_overlap_evidence=overlap_evidence,
         mappings=mappings,
     )

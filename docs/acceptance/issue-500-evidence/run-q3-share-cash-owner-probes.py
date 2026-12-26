@@ -475,6 +475,12 @@ def main() -> int:
             and leases.current_value + leases.noncurrent_value == leases.total_value
             and leases.instant == date(2026, 9, 30)
             and leases.unit == "iso4217:USD"
+            and leases.working_capital_overlap_evidence is not None
+            and leases.working_capital_overlap_evidence.current_value == 106158
+            and leases.working_capital_overlap_evidence.gross_current_liabilities_value
+            == 5085246
+            and leases.working_capital_overlap_evidence.current_row_index
+            < leases.working_capital_overlap_evidence.gross_current_liabilities_row_index
         )
         persisted = []
         for decision in (cash, shares, leases):
