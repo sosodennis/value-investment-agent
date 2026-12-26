@@ -56,24 +56,6 @@ jobs:
       - name: Install frozen Fundamental Service dependencies
         run: uv sync --frozen --extra dev --project fundamental-service
 
-      - name: Run Fundamental Service contracts and PostgreSQL tests
-        env:
-          FUNDAMENTAL_TEST_DATABASE_URL: postgresql+asyncpg://fundamental:fundamental@127.0.0.1:5432/fundamental_test
-          FUNDAMENTAL_TEST_TRACKING_OFF_DATABASE_URL: postgresql+asyncpg://fundamental:fundamental@127.0.0.1:5433/fundamental_tracking_off_test
-          PYTHONHASHSEED: "0"
-        run: uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests -ra
-
-      - name: Verify Fundamental Service and typed caller preparation boundary
-        env:
-          PYTHONPATH: finance-agent-core:fundamental-service/tests
-        run: >
-          uv run --frozen --extra dev --project fundamental-service pytest
-          scripts/tests/test_fundamental_preparation_boundary.py -q
-          scripts/tests/test_health_client_boundary.py
-          scripts/tests/test_segment_client_boundary.py
-          scripts/tests/test_cash_client_boundary.py
-          scripts/tests/test_check_isolated_storage.py
-
       - name: Check Fundamental Service lint
         run: uvx --from ruff==0.14.10 ruff check fundamental-service
 
@@ -103,6 +85,24 @@ jobs:
             uv run --frozen --project fundamental-service --with mypy==1.19.1 mypy \
               --no-incremental --follow-imports=silent --ignore-missing-imports "${type_paths[@]}"
           fi
+
+      - name: Run Fundamental Service contracts and PostgreSQL tests
+        env:
+          FUNDAMENTAL_TEST_DATABASE_URL: postgresql+asyncpg://fundamental:fundamental@127.0.0.1:5432/fundamental_test
+          FUNDAMENTAL_TEST_TRACKING_OFF_DATABASE_URL: postgresql+asyncpg://fundamental:fundamental@127.0.0.1:5433/fundamental_tracking_off_test
+          PYTHONHASHSEED: "0"
+        run: uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests -ra
+
+      - name: Verify Fundamental Service and typed caller preparation boundary
+        env:
+          PYTHONPATH: finance-agent-core:fundamental-service/tests
+        run: >
+          uv run --frozen --extra dev --project fundamental-service pytest
+          scripts/tests/test_fundamental_preparation_boundary.py -q
+          scripts/tests/test_health_client_boundary.py
+          scripts/tests/test_segment_client_boundary.py
+          scripts/tests/test_cash_client_boundary.py
+          scripts/tests/test_check_isolated_storage.py
 
   fundamental-service-release-gate:
     runs-on: ubuntu-latest
