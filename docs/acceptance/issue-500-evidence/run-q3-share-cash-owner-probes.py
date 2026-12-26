@@ -305,6 +305,39 @@ async def audit_rows(
         return [dict(row) for row in result.mappings().all()]
 
 
+def export_artifact_closure(
+    artifacts: PostgresArtifactStore,
+    artifact_ids: tuple[str, ...],
+) -> tuple[str, str, int]:
+    entries = []
+    for artifact_id in sorted(set(artifact_ids)):
+        record = artifacts.get(artifact_id)
+        body = artifacts.read(artifact_id)
+        body_hash = hashlib.sha256(body).hexdigest()
+        if body_hash != record.content_hash or record.status != "valid":
+            raise RuntimeError(f"artifact closure verification failed: {artifact_id}")
+        entries.append(
+            {
+                "body_base64": base64.b64encode(body).decode("ascii"),
+                "body_sha256": body_hash,
+                "byte_length": len(body),
+                "record": record.model_dump(mode="json"),
+            }
+        )
+    closure = {
+        "artifacts": entries,
+        "protocol": "issue500-q3-share-cash-owner-closure-export-v1",
+    }
+    closure_bytes = canonical_bytes(closure)
+    closure_path = Path("/tmp/issue500-q3-share-cash-owner-artifact-closure.json")
+    closure_path.write_bytes(closure_bytes)
+    return (
+        str(closure_path),
+        hashlib.sha256(closure_bytes).hexdigest(),
+        len(entries),
+    )
+
+
 def main() -> int:
     database_url = os.environ["FUNDAMENTAL_SERVICE_DATABASE_URL"]
     data_root = Path(os.environ["FUNDAMENTAL_SERVICE_DATA_ROOT"])
@@ -428,9 +461,24 @@ def main() -> int:
         audits = metadata._runner.run(audit_rows(metadata, correlations))
         if len(audits) != 2:
             raise RuntimeError("owner audit rows were not persisted")
+        artifact_ids = tuple(
+            sorted(
+                set(RECEIPT_IDS.values())
+                | {item.artifact_id for item in prepared.parser_action_refs}
+                | {cash.artifact_id, shares.artifact_id}
+            )
+        )
+        closure_path, closure_digest, closure_artifact_count = export_artifact_closure(
+            artifacts, artifact_ids
+        )
         output = {
             "source_revision": SOURCE_REVISION,
             "parser_build": build.model_dump(mode="json"),
+            "artifact_closure": {
+                "container_path": closure_path,
+                "sha256": closure_digest,
+                "artifact_count": closure_artifact_count,
+            },
             "source_receipt_artifact_count": receipt_count,
             "source_content_count": source_content_count,
             "parser_preparation": {
