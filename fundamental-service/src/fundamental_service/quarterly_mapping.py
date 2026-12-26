@@ -31,6 +31,12 @@ from .q3_common_stock_mapping import (
     QuarterlyCommonSharesMappingDecisionV1,
     map_q3_common_shares,
 )
+from .q3_lease_mapping import (
+    Q3_LEASE_ACCESSION,
+    Q3_LEASE_PERIOD_END,
+    QuarterlyOperatingLeaseMappingDecisionV1,
+    map_q3_operating_leases,
+)
 from .data_releases import ArtifactRefV1, DataReleaseError, ReleaseModel
 from .facts import CanonicalMappingV1
 from .mapping_input_storage import MappingInputReader
@@ -314,6 +320,32 @@ class QuarterlyCommonSharesMappingPreparationRequestV1(ReleaseModel):
             raise ValueError(
                 "quarterly common-share parser package build/profile differs"
             )
+        return self
+
+
+class QuarterlyOperatingLeaseMappingPreparationRequestV1(ReleaseModel):
+    protocol: Literal["fundamental.quarterly-operating-lease-preparation.v1"] = (
+        "fundamental.quarterly-operating-lease-preparation.v1"
+    )
+    source_revision: str = Field(pattern=r"^[0-9a-f]{40}$")
+    evaluator_id: str = Field(min_length=1)
+    cutoff_at: datetime
+    expected_build: ParserBuildIdentityV1
+    expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    current: QuarterlyParserEvidencePackageV1
+
+    @model_validator(mode="after")
+    def request_is_bound(self) -> "QuarterlyOperatingLeaseMappingPreparationRequestV1":
+        if self.current.cutoff_at != self.cutoff_at:
+            raise ValueError("quarterly lease parser package cutoff differs")
+        if (
+            self.current.accession_number != Q3_LEASE_ACCESSION
+            or self.current.period_end != Q3_LEASE_PERIOD_END
+            or self.current.validation_profile_digest
+            != self.expected_validation_profile_digest
+            or self.current.parser_build != self.expected_build
+        ):
+            raise ValueError("quarterly lease parser package build/profile differs")
         return self
 
 
@@ -983,6 +1015,56 @@ def prepare_quarterly_common_shares(
         )
     except (ValueError, DataReleaseError, SnapshotError, OSError) as error:
         return QuarterlyCommonSharesMappingDecisionV1(
+            request_digest=sha256_digest(request),
+            source_revision=request.source_revision,
+            evaluator_id=request.evaluator_id,
+            status="abstain",
+            reason_codes=(_quarterly_package_failure_code(error),),
+            evidence_refs=declared_content_hashes,
+            artifact_ids=declared_artifact_ids,
+        )
+
+
+def prepare_quarterly_operating_leases(
+    request: QuarterlyOperatingLeaseMappingPreparationRequestV1,
+    *,
+    artifacts: MappingInputReader,
+    build_checks: ParserBuildChecks | None = None,
+) -> QuarterlyOperatingLeaseMappingDecisionV1:
+    """Resolve the pinned parser package before invoking the lease owner."""
+    package = request.current
+    declared_artifact_ids = _package_artifact_ids(package)
+    declared_content_hashes = _package_content_hashes(package)
+    try:
+        checked = _read_quarterly_package(
+            package,
+            artifacts=artifacts,
+            build_checks=build_checks or ParserBuildChecks(),
+        )
+        decision = map_q3_operating_leases(
+            checked.report,
+            source_revision=request.source_revision,
+            evaluator_id=request.evaluator_id,
+            raw_content_hash=package.raw_content_hash,
+            parser_input_hash=package.parser_input_hash,
+            parser_fact_digest=package.parser_fact_digest,
+            report_artifact_hash=package.parser_report_artifact_hash,
+            available_at=package.available_at,
+            cutoff_at=request.cutoff_at,
+            artifact_ids=declared_artifact_ids,
+        )
+        return decision.model_copy(
+            update={
+                "artifact_ids": tuple(
+                    sorted(set(decision.artifact_ids) | set(declared_artifact_ids))
+                ),
+                "evidence_refs": tuple(
+                    sorted(set(decision.evidence_refs) | set(declared_content_hashes))
+                ),
+            }
+        )
+    except (ValueError, DataReleaseError, SnapshotError, OSError) as error:
+        return QuarterlyOperatingLeaseMappingDecisionV1(
             request_digest=sha256_digest(request),
             source_revision=request.source_revision,
             evaluator_id=request.evaluator_id,

@@ -1216,7 +1216,13 @@ def evaluate_period_rule(
             if rules.normalized_field.startswith("long_term_") and (
                 len(rule.components) != 2
                 or not any(
-                    other.concept == fact.concept
+                    other.concept
+                    == (
+                        "us-gaap:OperatingLeaseLiability"
+                        if rules.normalized_field
+                        == "long_term_operating_lease_liabilities"
+                        else "us-gaap:FinanceLeaseLiability"
+                    )
                     and not other.dimensions
                     and isinstance(
                         other_component := components[sha256_digest(other)],
@@ -1599,17 +1605,51 @@ def _validate_current_lease_classification(
     allowed = {
         "current_operating_lease_liabilities": (
             ("us-gaap:OperatingLeaseLiability", 1),
+            ("us-gaap:OperatingLeaseLiabilityCurrent", 1),
         ),
-        "current_finance_lease_liabilities": (("us-gaap:FinanceLeaseLiability", 1),),
+        "current_finance_lease_liabilities": (
+            ("us-gaap:FinanceLeaseLiability", 1),
+            ("us-gaap:FinanceLeaseLiabilityCurrent", 1),
+        ),
         "long_term_operating_lease_liabilities": (
             ("us-gaap:OperatingLeaseLiability", -1),
+            ("us-gaap:OperatingLeaseLiabilityCurrent", -1),
         ),
-        "long_term_finance_lease_liabilities": (("us-gaap:FinanceLeaseLiability", -1),),
+        "long_term_finance_lease_liabilities": (
+            ("us-gaap:FinanceLeaseLiability", -1),
+            ("us-gaap:FinanceLeaseLiabilityCurrent", -1),
+        ),
         "accrued_operating_liabilities": (
             ("us-gaap:OperatingLeaseLiability", -1),
             ("us-gaap:FinanceLeaseLiability", -1),
         ),
     }
+    dimensioned_current = (
+        fact.concept
+        in {
+            "us-gaap:OperatingLeaseLiability",
+            "us-gaap:FinanceLeaseLiability",
+        }
+        and fact.dimensions
+        == (
+            (
+                "us-gaap:BalanceSheetLocationAxis",
+                "us-gaap:OtherCurrentLiabilitiesMember",
+            ),
+        )
+        and fact.consolidation_scope == "segmented"
+        and fact.security_scope == "segmented"
+    )
+    direct_current = (
+        fact.concept
+        in {
+            "us-gaap:OperatingLeaseLiabilityCurrent",
+            "us-gaap:FinanceLeaseLiabilityCurrent",
+        }
+        and not fact.dimensions
+        and fact.consolidation_scope == "consolidated"
+        and fact.security_scope in {"issuer", "consolidated", "unspecified"}
+    )
     if (
         component.balance_sheet_location != "other_current_liabilities"
         or (fact.concept, component.sign) not in allowed.get(rules.normalized_field, ())
@@ -1618,15 +1658,7 @@ def _validate_current_lease_classification(
             and rule.disposition != "classified"
         )
         or not rule.period.instant
-        or fact.dimensions
-        != (
-            (
-                "us-gaap:BalanceSheetLocationAxis",
-                "us-gaap:OtherCurrentLiabilitiesMember",
-            ),
-        )
-        or fact.consolidation_scope != "segmented"
-        or fact.security_scope != "segmented"
+        or not (dimensioned_current or direct_current)
     ):
         raise AccountingRoleError(
             "ACCOUNTING_ROLE_SCOPE_MISMATCH",

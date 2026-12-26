@@ -1,4 +1,4 @@
-"""Replay retained CVR Q3 parser evidence through current owner routes."""
+"""Replay retained CVR Q3 evidence through current capital-role owner routes."""
 
 from __future__ import annotations
 
@@ -44,9 +44,13 @@ from fundamental_service.q3_cash_mapping import QuarterlyCashMappingDecisionV1
 from fundamental_service.q3_common_stock_mapping import (
     QuarterlyCommonSharesMappingDecisionV1,
 )
+from fundamental_service.q3_lease_mapping import (
+    QuarterlyOperatingLeaseMappingDecisionV1,
+)
 from fundamental_service.quarterly_mapping import (
     QuarterlyCashMappingPreparationRequestV1,
     QuarterlyCommonSharesMappingPreparationRequestV1,
+    QuarterlyOperatingLeaseMappingPreparationRequestV1,
     QuarterlyParserEvidencePackageV1,
     QuarterlySourceReceiptRefV1,
 )
@@ -66,6 +70,9 @@ CASH_MAPPING_CORRELATION_ID = (
 )
 COMMON_SHARES_CORRELATION_ID = (
     f"issue500-q3-share-cash-{SOURCE_REVISION[:12]}-{PROBE_RUN_ID}-common-shares"
+)
+OPERATING_LEASES_CORRELATION_ID = (
+    f"issue500-q3-share-cash-{SOURCE_REVISION[:12]}-{PROBE_RUN_ID}-operating-leases"
 )
 
 RECEIPT_IDS = {
@@ -416,6 +423,14 @@ def main() -> int:
             expected_validation_profile_digest=prepared.validation_profile_digest,
             current=package,
         )
+        lease_request = QuarterlyOperatingLeaseMappingPreparationRequestV1(
+            source_revision=SOURCE_REVISION,
+            evaluator_id="quarterly-operating-lease-owner-v1",
+            cutoff_at=CUTOFF,
+            expected_build=build,
+            expected_validation_profile_digest=prepared.validation_profile_digest,
+            current=package,
+        )
         cash_status, cash_body = post_internal_json(
             "/v1/data/quarterly-cash-mappings",
             cash_request.model_dump(mode="json"),
@@ -426,15 +441,24 @@ def main() -> int:
             share_request.model_dump(mode="json"),
             correlation_id=COMMON_SHARES_CORRELATION_ID,
         )
-        if cash_status != 200 or share_status != 200:
+        lease_status, lease_body = post_internal_json(
+            "/v1/data/quarterly-operating-lease-mappings",
+            lease_request.model_dump(mode="json"),
+            correlation_id=OPERATING_LEASES_CORRELATION_ID,
+        )
+        if cash_status != 200 or share_status != 200 or lease_status != 200:
             raise RuntimeError(
-                f"owner route returned cash={cash_status}, shares={share_status}"
+                "owner route returned "
+                f"cash={cash_status}, shares={share_status}, leases={lease_status}"
             )
         cash = QuarterlyCashMappingDecisionV1.model_validate_json(
             json.dumps(json.loads(cash_body)["result"])
         )
         shares = QuarterlyCommonSharesMappingDecisionV1.model_validate_json(
             json.dumps(json.loads(share_body)["result"])
+        )
+        leases = QuarterlyOperatingLeaseMappingDecisionV1.model_validate_json(
+            json.dumps(json.loads(lease_body)["result"])
         )
         cash_matches_expected = cash.status == "approved" and cash.value == 633933
         shares_match_expected = (
@@ -443,8 +467,17 @@ def main() -> int:
             and shares.instant == date(2026, 11, 4)
             and shares.security_id == "CVR"
         )
+        leases_match_expected = (
+            leases.status == "approved"
+            and leases.current_value == 106158
+            and leases.noncurrent_value == 262787
+            and leases.total_value == 368945
+            and leases.current_value + leases.noncurrent_value == leases.total_value
+            and leases.instant == date(2026, 9, 30)
+            and leases.unit == "iso4217:USD"
+        )
         persisted = []
-        for decision in (cash, shares):
+        for decision in (cash, shares, leases):
             record = artifacts.get(decision.artifact_id)
             body = artifacts.read(decision.artifact_id)
             if hashlib.sha256(body).hexdigest() != record.content_hash:
@@ -461,45 +494,43 @@ def main() -> int:
                     "content_hash": record.content_hash,
                 }
             )
-        correlations = (CASH_MAPPING_CORRELATION_ID, COMMON_SHARES_CORRELATION_ID)
+        correlations = (
+            CASH_MAPPING_CORRELATION_ID,
+            COMMON_SHARES_CORRELATION_ID,
+            OPERATING_LEASES_CORRELATION_ID,
+        )
         audits = metadata._runner.run(audit_rows(metadata, correlations))
         audits_by_correlation = {audit["correlation_id"]: audit for audit in audits}
-        audits_match_expected = (
-            len(audits) == 2
-            and audits_by_correlation.get(CASH_MAPPING_CORRELATION_ID, {}).get(
-                "outcome"
-            )
-            == "quarterly-cash-mapping-approved"
+        audit_expectations = (
+            (
+                CASH_MAPPING_CORRELATION_ID,
+                "quarterly-cash-mapping-approved",
+                cash.evidence_refs,
+            ),
+            (
+                COMMON_SHARES_CORRELATION_ID,
+                "quarterly-common-share-mapping-approved",
+                shares.evidence_refs,
+            ),
+            (
+                OPERATING_LEASES_CORRELATION_ID,
+                "quarterly-operating-lease-mapping-approved",
+                leases.evidence_refs,
+            ),
+        )
+        audits_match_expected = len(audits) == len(audit_expectations) and all(
+            audits_by_correlation.get(correlation_id, {}).get("outcome") == outcome
             and tuple(
-                sorted(
-                    set(
-                        audits_by_correlation[CASH_MAPPING_CORRELATION_ID][
-                            "source_hashes"
-                        ]
-                    )
-                )
+                sorted(set(audits_by_correlation[correlation_id]["source_hashes"]))
             )
-            == cash.evidence_refs
-            and audits_by_correlation.get(COMMON_SHARES_CORRELATION_ID, {}).get(
-                "outcome"
-            )
-            == "quarterly-common-share-mapping-approved"
-            and tuple(
-                sorted(
-                    set(
-                        audits_by_correlation[COMMON_SHARES_CORRELATION_ID][
-                            "source_hashes"
-                        ]
-                    )
-                )
-            )
-            == shares.evidence_refs
+            == expected_hashes
+            for correlation_id, outcome, expected_hashes in audit_expectations
         )
         artifact_ids = tuple(
             sorted(
                 set(RECEIPT_IDS.values())
                 | {item.artifact_id for item in prepared.parser_action_refs}
-                | {cash.artifact_id, shares.artifact_id}
+                | {cash.artifact_id, shares.artifact_id, leases.artifact_id}
             )
         )
         closure_path, closure_digest, closure_artifact_count = export_artifact_closure(
@@ -509,7 +540,8 @@ def main() -> int:
             "source_revision": SOURCE_REVISION,
             "probe_run_id": PROBE_RUN_ID,
             "positive_owner_results_match": cash_matches_expected
-            and shares_match_expected,
+            and shares_match_expected
+            and leases_match_expected,
             "audit_rows_match": audits_match_expected,
             "parser_build": build.model_dump(mode="json"),
             "artifact_closure": {
@@ -543,6 +575,12 @@ def main() -> int:
                 "response_body_base64": base64.b64encode(share_body).decode("ascii"),
                 "decision": shares.model_dump(mode="json"),
             },
+            "operating_leases": {
+                "http_status": lease_status,
+                "response_sha256": hashlib.sha256(lease_body).hexdigest(),
+                "response_body_base64": base64.b64encode(lease_body).decode("ascii"),
+                "decision": leases.model_dump(mode="json"),
+            },
             "persisted_decisions": persisted,
             "audits": [
                 {
@@ -557,7 +595,12 @@ def main() -> int:
         print(json.dumps(output, sort_keys=True, separators=(",", ":")))
         return (
             0
-            if cash_matches_expected and shares_match_expected and audits_match_expected
+            if (
+                cash_matches_expected
+                and shares_match_expected
+                and leases_match_expected
+                and audits_match_expected
+            )
             else 2
         )
     finally:

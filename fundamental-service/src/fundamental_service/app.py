@@ -174,6 +174,8 @@ from .quarterly_mapping import (
     QuarterlyCashMappingPreparationRequestV1,
     QuarterlyCurrentDebtMappingDecisionV1,
     QuarterlyCurrentDebtMappingPreparationRequestV1,
+    QuarterlyOperatingLeaseMappingDecisionV1,
+    QuarterlyOperatingLeaseMappingPreparationRequestV1,
 )
 
 LOGGER = logging.getLogger("fundamental_service")
@@ -581,6 +583,7 @@ def create_app(
                     "/v1/data/quarterly-mappings",
                     "/v1/data/quarterly-cash-mappings",
                     "/v1/data/quarterly-common-share-mappings",
+                    "/v1/data/quarterly-operating-lease-mappings",
                     "/v1/identity/resolve",
                 }
                 if request.url.path in sec_acquisition_paths and not (
@@ -1554,6 +1557,57 @@ def create_app(
         context = request.state.context
         result = await run_in_threadpool(
             use_case.prepare_quarterly_common_share_mapping,
+            value,
+            caller_principal=context.principal.subject_id,
+            organization_id=context.principal.organization_id,
+            correlation_id=context.correlation_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
+    @app.post(
+        "/v1/data/quarterly-operating-lease-mappings",
+        summary="Prepare retained CVR Q3 operating-lease role decisions",
+        description=(
+            "Validates the pinned CVR Q3 parser package and returns source-bound "
+            "current and noncurrent operating-lease mapping decisions. The result "
+            "does not publish canonical facts, prove a working-capital parent "
+            "exclusion, or admit a capital release."
+        ),
+        response_model=TypedFundamentalResponseEnvelopeV1[
+            QuarterlyOperatingLeaseMappingDecisionV1
+        ],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/"
+                            "QuarterlyOperatingLeaseMappingPreparationRequestV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def prepare_quarterly_operating_lease_mapping(
+        request: Request,
+    ) -> JSONResponse:
+        use_case = app.state.sec_acquisition
+        if not isinstance(use_case, SecAcquisitionUseCase):
+            raise ServiceError(
+                "SOURCE_ACQUISITION_UNAVAILABLE",
+                "quarterly lease mapping is not configured for this service deployment",
+                status_code=503,
+                retryable=True,
+            )
+        value = decode_input(
+            request, QuarterlyOperatingLeaseMappingPreparationRequestV1
+        )
+        context = request.state.context
+        result = await run_in_threadpool(
+            use_case.prepare_quarterly_operating_lease_mapping,
             value,
             caller_principal=context.principal.subject_id,
             organization_id=context.principal.organization_id,
