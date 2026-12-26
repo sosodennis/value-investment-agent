@@ -95,6 +95,38 @@ async def test_runner_passes_caller_valuation_request_into_root_graph() -> None:
 
 
 @pytest.mark.asyncio
+async def test_runner_passes_enterprise_research_request_into_root_graph() -> None:
+    graph = _EventGraph([])
+    enterprise_research_request = {
+        "contract_version": "fundamental.v1",
+        "snapshot_id": "snapshot-1",
+        "model_id": "fcff_dcf",
+        "model_version": "fcff_dcf-v2",
+        "policy_id": "policy-1",
+        "policy_version": "policy-v1",
+        "mapping_version": "mapping-v1",
+        "scenarios": [{"scenario_id": "baseline"}],
+    }
+
+    _ = [
+        item
+        async for item in LangGraphRunner(graph).run(
+            thread_id="thread-1",
+            run_id="runtime-run-1",
+            input_data={
+                "message": "Research conditional enterprise value for AAPL",
+                "enterprise_research_request": enterprise_research_request,
+            },
+            principal_id="principal-1",
+        )
+    ]
+
+    assert graph.calls[0][0]["enterprise_research_request"] == (
+        enterprise_research_request
+    )
+
+
+@pytest.mark.asyncio
 async def test_runner_uses_callback_ids_and_parent_ids_for_repeated_invocations() -> (
     None
 ):

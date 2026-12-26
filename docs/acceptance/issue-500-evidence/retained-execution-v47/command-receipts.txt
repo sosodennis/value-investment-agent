@@ -1,0 +1,97 @@
+Working directory for every command
+
+`/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint`
+
+Retained candidate replay
+
+```text
+ISSUE500_QUALIFICATION_ROOT=/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint/docs/acceptance/issue-500-evidence/retained-execution-v47 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v47/tools/replay-scripts/candidate-replay.py
+exit 0
+500 decisions, 490 approved, 10 abstained
+```
+
+Retained historical candidate replay
+
+```text
+ISSUE500_QUALIFICATION_ROOT=/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint/docs/acceptance/issue-500-evidence/retained-execution-v47 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v47/tools/replay-scripts/candidate-historical.py
+exit 0
+4 saved releases and 20 classifications matched
+```
+
+Candidate resource construction
+
+```text
+uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v47/tools/build-candidate-resource.py
+exit 0
+candidate resource SHA-256 0136f015720f8a07449e7c6e63b7c09d788b87f4e06ad7f22133b0fe00fd8303
+```
+
+Official loader replay
+
+```text
+ISSUE500_QUALIFICATION_ROOT=/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint/docs/acceptance/issue-500-evidence/retained-execution-v47 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v47/tools/replay-scripts/candidate-replay.py --official
+exit 0
+500 decisions, 490 approved, 10 abstained
+
+ISSUE500_QUALIFICATION_ROOT=/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint/docs/acceptance/issue-500-evidence/retained-execution-v47 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v47/tools/replay-scripts/candidate-historical.py --official
+exit 0
+4 saved releases and 20 classifications matched
+
+uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v47/tools/verify-v47.py
+exit 0
+PASS_CANDIDATE_AND_INSTALLED_LOADER
+```
+
+Affected owner tests
+
+```text
+uv run --frozen --no-sync --project fundamental-service pytest fundamental-service/tests/test_identity_resolution_api.py fundamental-service/tests/test_issuer_identity.py fundamental-service/tests/test_issuer_operating_release.py fundamental-service/tests/test_enterprise_research_api.py fundamental-service/tests/test_release_runner.py -q --tb=short
+exit 0
+396 passed
+
+uv run --frozen --no-sync --project fundamental-service pytest fundamental-service/tests/test_api.py::test_readiness_reports_configured_identity_resolution -q --tb=short
+exit 0
+1 passed
+
+uv run --frozen --directory finance-agent-core pytest tests/agents/fundamental/test_service_request_producer.py tests/agents/fundamental/test_fundamental_service_cutover.py -q --tb=short
+exit 0
+79 passed
+
+uv run pytest tests/test_workflow_state_contract_alignment.py tests/test_kernel_workflow_contracts.py tests/test_workflow_command_adapter.py tests/test_intent_mapper.py tests/test_news_mapper.py tests/test_debate_mapper.py tests/test_ta_mapper.py tests/test_architecture_guard.py tests/test_technical_application_use_cases.py tests/test_technical_state_hygiene_guard.py tests/agents/debate/test_subgraph_entrypoint.py tests/agents/fundamental/test_subgraph_entrypoint.py tests/agents/intent/test_subgraph_entrypoint.py tests/agents/news/test_subgraph_entrypoint.py tests/agents/technical/test_subgraph_entrypoint.py tests/test_root_workflow_composition.py tests/agents/fundamental/test_annual_statement_reader.py tests/agents/fundamental/test_statement_reader_v2.py tests/agents/fundamental/test_statement_health_overview.py tests/agents/fundamental/test_statement_segment_analysis.py tests/agents/fundamental/test_fundamental_service_client.py tests/test_artifact_api_contract.py tests/test_fiscal_artifact_current_read.py tests/test_artifact_ownership_fitness.py -q
+exit 0
+285 passed
+
+uv run --frozen --no-sync --project fundamental-service pytest fundamental-service/tests/test_retained_annual_mapping.py -q --tb=short
+exit 0
+25 passed
+```
+
+Formatting and repository hooks
+
+```text
+uv tool run pre-commit run --config finance-agent-core/.pre-commit-config.yaml --files finance-agent-core/src/agents/fundamental/interface/fundamental_service_contracts.py finance-agent-core/tests/agents/fundamental/test_fundamental_service_cutover.py finance-agent-core/tests/agents/fundamental/test_service_request_producer.py fundamental-service/src/fundamental_service/app.py fundamental-service/src/fundamental_service/application/service.py fundamental-service/src/fundamental_service/contracts.py fundamental-service/src/fundamental_service/data_releases.py fundamental-service/src/fundamental_service/issuer_operating_release.py fundamental-service/src/fundamental_service/release_runner.py fundamental-service/src/fundamental_service/source_acquisition.py fundamental-service/tests/test_enterprise_research_api.py fundamental-service/tests/test_identity_resolution_api.py fundamental-service/tests/test_issuer_identity.py fundamental-service/tests/test_issuer_operating_release.py
+exit 0
+all configured hooks passed
+```
+
+Final pre-commit validation
+
+```text
+uv tool run pre-commit run --config finance-agent-core/.pre-commit-config.yaml --files finance-agent-core/src/agents/fundamental/interface/fundamental_service_contracts.py finance-agent-core/tests/agents/fundamental/test_fundamental_service_cutover.py finance-agent-core/tests/agents/fundamental/test_service_request_producer.py fundamental-service/src/fundamental_service/app.py fundamental-service/src/fundamental_service/application/service.py fundamental-service/src/fundamental_service/contracts.py fundamental-service/src/fundamental_service/data_releases.py fundamental-service/src/fundamental_service/issuer_operating_release.py fundamental-service/src/fundamental_service/release_runner.py fundamental-service/src/fundamental_service/source_acquisition.py fundamental-service/src/fundamental_service/retained_annual_mapping.py fundamental-service/src/fundamental_service/resources/retained-annual-mapping-31b-execution-500-v47.json fundamental-service/tests/test_api.py fundamental-service/tests/test_enterprise_research_api.py fundamental-service/tests/test_identity_resolution_api.py fundamental-service/tests/test_issuer_identity.py fundamental-service/tests/test_issuer_operating_release.py fundamental-service/tests/test_retained_annual_mapping.py docs/acceptance/issue-500-evidence/retained-execution-v47/tools/replay-scripts/qualification_setup.py docs/acceptance/issue-500-evidence/retained-execution-v47/tools/replay-scripts/candidate-replay.py docs/acceptance/issue-500-evidence/retained-execution-v47/tools/replay-scripts/candidate-historical.py docs/acceptance/issue-500-evidence/retained-execution-v47/tools/build-candidate-resource.py docs/acceptance/issue-500-evidence/retained-execution-v47/tools/verify-v47.py
+exit 0
+all configured hooks passed
+```
+
+Preserved V46 stale-closure findings
+
+```text
+uv run --frozen --extra dev --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v46/tools/verify-v46.py
+exit 1
+reason: V46 correctly refuses because contracts.py, source_acquisition.py and app.py no longer match its frozen closure
+
+uv run --frozen --no-sync --project fundamental-service pytest fundamental-service/tests/test_retained_annual_mapping.py -q --tb=short
+exit 1 before V47 installation
+5 failed, 20 passed, all five failures were the retained V46 loader refusal
+```
+
+V47 preserves V46 and supersedes its deployment loader with an exact 80-file closure. The V47 candidate and official outputs match the V46 500-decision mapping and four-release historical baselines byte for byte. These checks grant no new filing, mapping, issuer release, or valuation authority.

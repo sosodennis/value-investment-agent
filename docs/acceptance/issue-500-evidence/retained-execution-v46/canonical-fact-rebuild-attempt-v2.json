@@ -1,0 +1,43 @@
+{
+  "protocol": "issue500-retained-canonical-fact-rebuild-attempt-v2",
+  "working_directory": "/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint",
+  "command": "docker run --rm --network none --mount type=volume,src=value-investment-agent-denniswong-500-cvr-v41_fundamental-service-data,dst=/retained,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint,dst=/repo,readonly --mount type=bind,src=/tmp/rebuild_current_wc_details.py,dst=/rebuild_current_wc_details.py,readonly --workdir /repo --env PYTHONPATH=/repo/fundamental-service/src --entrypoint python value-investment-agent-denniswong-500-cvr-v41-fundamental-service:latest /rebuild_current_wc_details.py",
+  "exit_code": 0,
+  "output_sha256": "0f5f6237844d5b1b0289b6ac8ec43ffbf98366060b720dba3c0ac9b447f7de7e",
+  "status": "PASS_REBUILT_CANDIDATE_FACTS",
+  "current_mapping_policy_digest": "570733d6fe722255e3642677efdbc07d2d08b1767fbbe9be933bc96aec8d92b1",
+  "mapping_count": 12,
+  "fact_count": 18,
+  "period_role_unit_count": 18,
+  "fact_set_digest": "95a7f2591861568d08fde730c0e6e8d85380966fdf0e3ec67e5ef25ad8b0c482",
+  "role_counts": {
+    "accrued_operating_liabilities": 3,
+    "contract_assets": 3,
+    "deferred_revenue": 3,
+    "inventory": 3,
+    "operating_current_payables": 3,
+    "operating_current_receivables": 3
+  },
+  "facts": [
+    {"role": "operating_current_receivables", "period": "2023-12-31", "value": "4275882", "unit": "iso4217:USD", "accession": "0000950170-25-046656", "source_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503", "fact_id": "sec-issuer-fact-0ca707a5ee0332b9a46cea34d25e69d2cb308f3df16284c6784a2f608bfdd808"},
+    {"role": "operating_current_receivables", "period": "2024-12-31", "value": "3094911", "unit": "iso4217:USD", "accession": "0000019871-26-000004", "source_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1", "fact_id": "sec-issuer-fact-7499e16e9825692a2e6ad8d28dbef2b0508b4871c8bd0acf2b5c2973040834a8"},
+    {"role": "operating_current_receivables", "period": "2025-12-31", "value": "3576966", "unit": "iso4217:USD", "accession": "0000019871-26-000004", "source_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1", "fact_id": "sec-issuer-fact-98cb0f2b5b7838a26815c4f7072466fa87e81c62e3b242b2f113710673b0d062"},
+    {"role": "inventory", "period": "2023-12-31", "value": "7327653", "unit": "iso4217:USD", "accession": "0000950170-25-046656", "source_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503", "fact_id": "sec-issuer-fact-189d881cadc9df1aaecfff384baa832ba29835ed338608d7d9a2e1d1d7e14059"},
+    {"role": "inventory", "period": "2024-12-31", "value": "6496170", "unit": "iso4217:USD", "accession": "0000019871-26-000004", "source_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1", "fact_id": "sec-issuer-fact-164b32129f8e75c4f0786a5259380a3353db88d7ef12113b04eb8bc6efb8b458"},
+    {"role": "inventory", "period": "2025-12-31", "value": "6170980", "unit": "iso4217:USD", "accession": "0000019871-26-000004", "source_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1", "fact_id": "sec-issuer-fact-d478976798e138b228f047a4d5986be745fc69cf89bb33ce5946a5235c206e58"},
+    {"role": "contract_assets", "period": "2023-12-31", "value": "118301", "unit": "iso4217:USD", "accession": "0000950170-25-046656", "source_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503", "fact_id": "sec-issuer-fact-7cbf8e8b206ffc4320a57369d8e7747dc908f68f2fc837f35a4cddf81010c4e9"},
+    {"role": "contract_assets", "period": "2024-12-31", "value": "48811", "unit": "iso4217:USD", "accession": "0000019871-26-000004", "source_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1", "fact_id": "sec-issuer-fact-2cfe2df4d012bf2a24c20ea41400a5353f3d40d0140fd7caf5ee66bdd4039c5e"},
+    {"role": "contract_assets", "period": "2025-12-31", "value": "55497", "unit": "iso4217:USD", "accession": "0000019871-26-000004", "source_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1", "fact_id": "sec-issuer-fact-a84542d49d9338320fa5a198c0abbc1002a7b6d09af895dc93475c491cf64785"},
+    {"role": "operating_current_payables", "period": "2023-12-31", "value": "788974", "unit": "iso4217:USD", "accession": "0000950170-25-046656", "source_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503", "fact_id": "sec-issuer-fact-8751c0791970d220ea038beb63f04a27031dc8232b79dca70eaffb667ac8a388"},
+    {"role": "operating_current_payables", "period": "2024-12-31", "value": "1233147", "unit": "iso4217:USD", "accession": "0000019871-26-000004", "source_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1", "fact_id": "sec-issuer-fact-e84803f73b1141e6fa4619aee599c561d8e149a8056628403287eeb277feba94"},
+    {"role": "operating_current_payables", "period": "2025-12-31", "value": "742292", "unit": "iso4217:USD", "accession": "0000019871-26-000004", "source_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1", "fact_id": "sec-issuer-fact-0ba7a52b9c5c63b4edc0b7ee2caea3057c94ea7edf922300d482a42e577ace50"},
+    {"role": "deferred_revenue", "period": "2023-12-31", "value": "430179", "unit": "iso4217:USD", "accession": "0000950170-25-046656", "source_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503", "fact_id": "sec-issuer-fact-c2f5e6216c3973bad0c1da70e9eb7c6597b38f509675855e631188dea580e4b8"},
+    {"role": "deferred_revenue", "period": "2024-12-31", "value": "265789", "unit": "iso4217:USD", "accession": "0000019871-26-000004", "source_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1", "fact_id": "sec-issuer-fact-10b32f40abb7fc1bc38ddd264583d104bfbeb1354e009915c5a9e5b4414594f6"},
+    {"role": "deferred_revenue", "period": "2025-12-31", "value": "262950", "unit": "iso4217:USD", "accession": "0000019871-26-000004", "source_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1", "fact_id": "sec-issuer-fact-bddc16c0fce2d7f7e3758eb779d40777ed95c40544439cc23d4be367b3bdffbe"},
+    {"role": "accrued_operating_liabilities", "period": "2023-12-31", "value": "644863", "unit": "iso4217:USD", "accession": "0000950170-25-046656", "source_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503", "fact_id": "sec-role-39666d12cbbba3d7353069986cdbc145ec26966c27370a1f20dc1f118f5524a4"},
+    {"role": "accrued_operating_liabilities", "period": "2024-12-31", "value": "720914", "unit": "iso4217:USD", "accession": "0000019871-26-000004", "source_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1", "fact_id": "sec-role-557adb5ce018b305b8ebe5f0915f4e7244a9c3794bc8e38df468616c762bacbd"},
+    {"role": "accrued_operating_liabilities", "period": "2025-12-31", "value": "740344", "unit": "iso4217:USD", "accession": "0000019871-26-000004", "source_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1", "fact_id": "sec-role-8c4f86e8ad515585c991d4f4563196fd34ffa7e85b663188115a16f6779d834b"}
+  ],
+  "first_unproved_judgment": "The rebuilt facts are candidates only. Trusted release membership, exclusion disposition and full FCFF admission remain unproved.",
+  "stop_condition": "Stop before issuer release, working-capital binding, calculation, workspace acceptance, or Decimal oracle until release membership and all remaining #500 gates pass."
+}

@@ -1,13 +1,17 @@
 """Conditional enterprise research using the formal composer and DCF subgraph."""
 
+from __future__ import annotations
+
+from datetime import datetime
 from decimal import Decimal, DecimalException
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from .contracts import (
     CalculationNodeV1,
     CanonicalFactV1,
+    IdentityV1,
     QualityStatus,
     SourceSnapshotV1,
     StrictModel,
@@ -17,12 +21,24 @@ from .enterprise_projection import project_enterprise_nodes
 from .numerical_policy import VALUATION_NUMERICAL_POLICY, using_valuation_context
 from .operating_forecast import OperatingForecastV2, prepare_operating_forecast
 from .operating_projection import OperatingProjectionError, resolve_operating_model
-from .original_issuer import IssuerOperatingSourceV1
+from .original_issuer import IssuerOperatingSourceV1, OriginalIssuerIdentityV1
 from .serialization import canonical_bytes, sha256_digest
 from .valuation_preparation import ApprovedMarketPolicyInputsV1
 from .working_capital import (
     CompositeWorkingCapitalInputV1,
     canonical_working_capital_inputs,
+)
+
+CONDITIONAL_ENTERPRISE_UNESTABLISHED_CLAIMS = (
+    "market_policy_authority",
+    "mapping_or_release_authentication",
+    "model_suitability",
+    "capital_claim_completeness",
+    "complete_award_inventory",
+    "quote_entitlement",
+    "common_equity_value",
+    "per_share_value",
+    "validated_history_threshold",
 )
 
 
@@ -43,6 +59,14 @@ class EnterpriseDiscountScenarioV1(StrictModel):
         return tuple(sorted(set(values)))
 
 
+class EnterpriseIdentityBindingV1(StrictModel):
+    """Service-owned security identity evidence for issuer-only operating input."""
+
+    identity: IdentityV1
+    snapshot_id: str = Field(min_length=1)
+    snapshot_manifest_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
 class EnterpriseResearchRequestV1(StrictModel):
     protocol: Literal["conditional-enterprise-research-v1"] = (
         "conditional-enterprise-research-v1"
@@ -57,6 +81,7 @@ class EnterpriseResearchRequestV1(StrictModel):
     data_release_manifest_digest: str | None = Field(pattern=r"^[0-9a-f]{64}$")
     history_window_years: Literal[3, 4, 5] | None = None
     working_capital_inputs: tuple[CompositeWorkingCapitalInputV1, ...] = ()
+    identity_binding: EnterpriseIdentityBindingV1 | None = None
     scenarios: tuple[EnterpriseDiscountScenarioV1, ...] = Field(
         min_length=1, max_length=100
     )
@@ -105,20 +130,43 @@ class EnterpriseResearchReportV1(StrictModel):
     numerical_policy: str = VALUATION_NUMERICAL_POLICY
     input_digest: str
     model_spec_digest: str
+    identity: IdentityV1 | OriginalIssuerIdentityV1
+    valuation_timestamp: datetime
+    identity_binding_snapshot_id: str | None = None
+    identity_binding_snapshot_manifest_digest: str | None = Field(
+        default=None, pattern=r"^[0-9a-f]{64}$"
+    )
+    snapshot_manifest_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     operating_forecast: OperatingForecastV2
+    source_facts: tuple[CanonicalFactV1, ...]
     results: tuple[EnterpriseScenarioResultV1, ...]
     supported_history_threshold: None = None
-    unestablished_claims: tuple[str, ...] = (
-        "market_policy_authority",
-        "mapping_or_release_authentication",
-        "model_suitability",
-        "capital_claim_completeness",
-        "complete_award_inventory",
-        "quote_entitlement",
-        "common_equity_value",
-        "per_share_value",
-        "validated_history_threshold",
-    )
+    unestablished_claims: tuple[str, ...]
+
+    @field_validator("unestablished_claims")
+    @classmethod
+    def all_conditional_ev_claims_are_retained(
+        cls, value: tuple[str, ...]
+    ) -> tuple[str, ...]:
+        if len(value) != len(set(value)) or not set(
+            CONDITIONAL_ENTERPRISE_UNESTABLISHED_CLAIMS
+        ).issubset(value):
+            raise ValueError(
+                "unestablished claims must include every conditional EV limitation"
+            )
+        return value
+
+    @model_validator(mode="after")
+    def identity_binding_is_complete(self) -> EnterpriseResearchReportV1:
+        if (self.identity_binding_snapshot_id is None) != (
+            self.identity_binding_snapshot_manifest_digest is None
+        ):
+            raise ValueError("identity binding requires both snapshot pins")
+        if self.identity_binding_snapshot_id is not None and not isinstance(
+            self.identity, IdentityV1
+        ):
+            raise ValueError("security identity binding requires a security identity")
+        return self
 
     @property
     def output_digest(self) -> str:
@@ -210,6 +258,25 @@ def research_enterprise_value(
     return EnterpriseResearchReportV1(
         input_digest=sha256_digest(request),
         model_spec_digest=sha256_digest(model),
+        identity=(
+            request.identity_binding.identity
+            if request.identity_binding is not None
+            else request.snapshot.identity
+        ),
+        valuation_timestamp=request.snapshot.valuation_timestamp,
+        identity_binding_snapshot_id=(
+            request.identity_binding.snapshot_id
+            if request.identity_binding is not None
+            else None
+        ),
+        identity_binding_snapshot_manifest_digest=(
+            request.identity_binding.snapshot_manifest_digest
+            if request.identity_binding is not None
+            else None
+        ),
+        snapshot_manifest_digest=request.snapshot.manifest_digest,
         operating_forecast=operating,
+        source_facts=request.facts,
         results=tuple(results),
+        unestablished_claims=CONDITIONAL_ENTERPRISE_UNESTABLISHED_CLAIMS,
     )

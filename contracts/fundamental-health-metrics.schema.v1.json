@@ -12,6 +12,17 @@
           "pattern": "^[0-9a-f]{64}$",
           "title": "Parsed Fact Digest",
           "type": "string"
+        },
+        "period_witness": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DisclosedInstantDateV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [

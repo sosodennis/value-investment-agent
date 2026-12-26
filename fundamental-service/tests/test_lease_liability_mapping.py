@@ -3,6 +3,7 @@
 from datetime import date
 from dataclasses import replace
 from decimal import Decimal, Inexact, localcontext
+from types import SimpleNamespace
 
 import pytest
 
@@ -22,10 +23,12 @@ from fundamental_service.automatic_mapping_runner import approve_mapping_batch
 from fundamental_service.contracts import CanonicalFactV1, QualityStatus
 from fundamental_service.data_releases import ArtifactRefV1, AutomaticMappingApprovalV1
 from fundamental_service.lease_liability_mapping import select_lease_liability
+import fundamental_service.lease_liability_mapping as lease_policy
 from fundamental_service.original_issuer import evaluate_original_issuer
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.sec_rebuild import parsed_facts_to_candidates
 from fundamental_service.serialization import canonical_bytes, sha256_digest
+from fundamental_service.snapshots import SnapshotError
 from test_automatic_mapping import approve, case, evaluate, MACHINE_KEY
 from test_issuer_operating_release import inventory
 from fundamental_service.valuation_requirements import valuation_requirements_profile
@@ -136,6 +139,426 @@ def lease_case(
         total,
         current,
     )
+
+
+def registered_finance_lease_absence_case(
+    tmp_path,
+    monkeypatch,
+    *,
+    role="current_finance_lease_liabilities",
+    change=None,
+    comparative_periods=(),
+):
+    request, store, roots, _ = case(tmp_path)
+    period_end = request.original.report_period_end
+    assert period_end is not None
+    base = request.original.report.facts[0]
+    quote = "At the reporting date, the issuer had no finance leases outstanding."
+    comparative_quotes = tuple(
+        passage for _, passages, _ in comparative_periods for passage in passages
+    )
+    note = base.model_copy(
+        update={
+            "concept": "us-gaap:LesseeOperatingLeasesTextBlock",
+            "context_id": "registered-finance-lease-absence",
+            "value": " ".join((quote, *comparative_quotes)),
+            "unit": None,
+            "is_numeric": False,
+            "instant": None if comparative_periods else period_end,
+            "period_start": date(period_end.year, 1, 1)
+            if comparative_periods
+            else None,
+            "period_end": period_end if comparative_periods else None,
+            "dimensions": (),
+            "decimals": None,
+            **(change or {}),
+        }
+    )
+    report = request.original.report.model_copy(
+        update={"facts": (*request.original.report.facts, note)}
+    )
+    original = evaluate_original_issuer(
+        report, source=request.original.source, decision_at=request.original.decision_at
+    )
+    entry = SimpleNamespace(
+        raw_content_hash=original.source.content_hash,
+        parser_input_hash=original.source.parser_input_hash,
+        fact_digest=fact_semantic_digest(original.report),
+        lease_note_digest=sha256_digest(note),
+        report_period_end=period_end,
+        exact_quotes=(quote,),
+        comparative_periods=tuple(
+            lease_policy.OriginalFinanceLeaseAbsencePeriod(
+                period_end=period,
+                exact_quotes=passages,
+                date_quote=date_quote,
+            )
+            for period, passages, date_quote in comparative_periods
+        ),
+    )
+    monkeypatch.setattr(
+        lease_policy,
+        "_FINANCE_LEASE_ABSENCE_ORIGINALS",
+        {(original.source.cik, original.source.accession_number): entry},
+    )
+    integrity = request.integrity.model_copy(
+        update={
+            "normalized_fact_count": len(report.facts),
+            "archive_fact_count": len(report.facts),
+            "normalized_fact_digest": fact_semantic_digest(report),
+            "archive_fact_digest": fact_semantic_digest(report),
+        }
+    )
+    publication = store.put_bytes_with_receipt(
+        "lease-absence-integrity-" + sha256_digest(integrity),
+        canonical_bytes(integrity),
+    )
+    evidence_refs = tuple(
+        sorted(
+            (
+                *(
+                    ref
+                    for ref in request.evidence_refs
+                    if ref.content_hash != sha256_digest(request.integrity)
+                ),
+                ArtifactRefV1(
+                    artifact_id=publication.artifact.artifact_id,
+                    content_hash=publication.artifact.content_hash,
+                    media_type=publication.artifact.media_type,
+                    role="synthetic-source-evidence",
+                ),
+            ),
+            key=lambda ref: ref.artifact_id,
+        )
+    )
+    proposal = automatic_mapping_proposal(
+        role,
+        mapping_version=request.proposal.mapping_version,
+        original=original,
+    )
+    return (
+        request.model_copy(
+            update={
+                "original": original,
+                "integrity": integrity,
+                "evidence_refs": evidence_refs,
+                "proposal": proposal or request.proposal,
+            }
+        ),
+        store,
+        roots,
+        note,
+        quote,
+    )
+
+
+@pytest.mark.parametrize(
+    "role",
+    ("current_finance_lease_liabilities", "long_term_finance_lease_liabilities"),
+)
+def test_registered_finance_lease_absence_uses_public_mapping_entrypoint(
+    tmp_path, monkeypatch, role
+):
+    request, store, roots, note, quote = registered_finance_lease_absence_case(
+        tmp_path, monkeypatch, role=role
+    )
+
+    decision = evaluate(request, store)
+
+    assert decision.status == "approved", decision.reason_codes
+    assert decision.mapping is not None
+    assert decision.mapping.accounting_rules is not None
+    assert request.proposal.source_concept == lease_policy.FINANCE_LEASE_ABSENCE
+    rule = decision.mapping.accounting_rules.periods[0]
+    assert rule.disposition == "confirmed_absent"
+    assert rule.absence_passages[0].exact_quote == quote
+    candidates = parsed_facts_to_candidates(
+        request.original.report,
+        source=request.original.source,
+        issuer_id=request.original.source.cik,
+        normalized_field=role,
+        mapping=decision.mapping,
+    )
+    assert len(candidates) == 1 and candidates[0].value == Decimal(0)
+    assert note in candidates[0].accounting_evidence.source_facts
+
+
+@pytest.mark.parametrize(
+    "role",
+    ("current_finance_lease_liabilities", "long_term_finance_lease_liabilities"),
+)
+def test_registered_finance_lease_absence_rebuilds_explicit_comparative_instant(
+    tmp_path, monkeypatch, role
+):
+    comparative_period = date(2024, 12, 31)
+    comparative_quote = (
+        "For the period from July 1, 2024 through December 31, 2024 the lease "
+        "was extended on a month to month basis"
+    )
+    policy_quote = "The Company adopted the practical expedient for short-term leases under ASC 842"
+    request, store, _, _, _ = registered_finance_lease_absence_case(
+        tmp_path,
+        monkeypatch,
+        role=role,
+        comparative_periods=(
+            (comparative_period, (comparative_quote, policy_quote), comparative_quote),
+        ),
+    )
+
+    decision = evaluate(request, store)
+    candidates = parsed_facts_to_candidates(
+        request.original.report,
+        source=request.original.source,
+        issuer_id=request.original.source.cik,
+        normalized_field=role,
+        mapping=decision.mapping,
+    )
+
+    assert decision.status == "approved", decision.reason_codes
+    assert decision.mapping is not None
+    assert decision.mapping.accounting_rules is not None
+    assert {
+        rule.period.period_end: {
+            passage.exact_quote: passage.period_witness
+            for passage in rule.absence_passages
+        }
+        for rule in decision.mapping.accounting_rules.periods
+    } == {
+        date(2025, 12, 31): {
+            "At the reporting date, the issuer had no finance leases outstanding.": None
+        },
+        comparative_period: {
+            comparative_quote: lease_policy.DisclosedInstantDateV1(
+                period_end=comparative_period,
+                month_day_start=comparative_quote.index("December 31"),
+                month_day_token="December 31",
+                year_start=comparative_quote.index(
+                    "2024", comparative_quote.index("December 31")
+                ),
+                year_token="2024",
+            ),
+            policy_quote: None,
+        },
+    }
+    assert {candidate.instant: candidate.value for candidate in candidates} == {
+        date(2025, 12, 31): Decimal(0),
+        comparative_period: Decimal(0),
+    }
+
+
+def test_registered_finance_lease_absence_rejects_comparative_date_mismatch(
+    tmp_path, monkeypatch
+):
+    comparative_period = date(2024, 12, 31)
+    comparative_quote = "The lease remained month to month through December 30, 2024."
+    request, store, _, _, _ = registered_finance_lease_absence_case(
+        tmp_path,
+        monkeypatch,
+        comparative_periods=(
+            (comparative_period, (comparative_quote,), comparative_quote),
+        ),
+    )
+
+    selection = lease_policy.select_registered_finance_lease_absence(
+        request.original, "current_finance_lease_liabilities"
+    )
+
+    assert selection.rules is None
+    assert selection.reason_codes == ("MAPPING_FINANCE_LEASE_ABSENCE_WITNESS_MISMATCH",)
+
+
+def test_registered_finance_lease_absence_rejects_prior_date_on_instant_context(
+    tmp_path, monkeypatch
+):
+    comparative_period = date(2024, 12, 31)
+    comparative_quote = "The lease remained month to month through December 31, 2024."
+    request, store, _, _, _ = registered_finance_lease_absence_case(
+        tmp_path,
+        monkeypatch,
+        change={
+            "instant": date(2025, 12, 31),
+            "period_start": None,
+            "period_end": None,
+        },
+        comparative_periods=(
+            (comparative_period, (comparative_quote,), comparative_quote),
+        ),
+    )
+
+    decision = evaluate(request, store)
+
+    assert decision.status == "approved", decision.reason_codes
+    assert decision.mapping is not None
+    with pytest.raises(SnapshotError, match="annual original period"):
+        parsed_facts_to_candidates(
+            request.original.report,
+            source=request.original.source,
+            issuer_id=request.original.source.cik,
+            normalized_field="current_finance_lease_liabilities",
+            mapping=decision.mapping,
+        )
+
+
+def test_registered_finance_lease_absence_rechecks_comparative_date_tokens(
+    tmp_path, monkeypatch
+):
+    comparative_period = date(2024, 12, 31)
+    comparative_quote = (
+        "For the period from July 1, 2024 through December 31, 2024 the lease "
+        "was extended on a month to month basis"
+    )
+    policy_quote = "The Company adopted the practical expedient for short-term leases under ASC 842"
+    request, store, _, _, _ = registered_finance_lease_absence_case(
+        tmp_path,
+        monkeypatch,
+        comparative_periods=(
+            (comparative_period, (comparative_quote, policy_quote), comparative_quote),
+        ),
+    )
+    decision = evaluate(request, store)
+    assert decision.mapping is not None
+    assert decision.mapping.accounting_rules is not None
+    rules = decision.mapping.accounting_rules
+    comparative_rule = next(
+        item for item in rules.periods if item.period.period_end == comparative_period
+    )
+    dated_passage = next(
+        item
+        for item in comparative_rule.absence_passages
+        if item.period_witness is not None
+    )
+    altered_passage = dated_passage.model_copy(
+        update={
+            "period_witness": dated_passage.period_witness.model_copy(
+                update={"year_token": "2023"}
+            )
+        }
+    )
+    altered_rule = comparative_rule.model_copy(
+        update={
+            "absence_passages": tuple(
+                altered_passage if item is dated_passage else item
+                for item in comparative_rule.absence_passages
+            )
+        }
+    )
+    altered_mapping = decision.mapping.model_copy(
+        update={
+            "accounting_rules": rules.model_copy(
+                update={
+                    "periods": tuple(
+                        altered_rule if item is comparative_rule else item
+                        for item in rules.periods
+                    )
+                }
+            )
+        }
+    )
+
+    with pytest.raises(SnapshotError, match="exact original date tokens"):
+        parsed_facts_to_candidates(
+            request.original.report,
+            source=request.original.source,
+            issuer_id=request.original.source.cik,
+            normalized_field="current_finance_lease_liabilities",
+            mapping=altered_mapping,
+        )
+
+
+def test_registered_finance_lease_absence_rejects_changed_report(tmp_path, monkeypatch):
+    request, _, _, _, _ = registered_finance_lease_absence_case(tmp_path, monkeypatch)
+    changed_note = next(
+        fact
+        for fact in request.original.report.facts
+        if fact.concept == "us-gaap:LesseeOperatingLeasesTextBlock"
+    ).model_copy(update={"value": "The issuer has a finance lease."})
+    changed_report = request.original.report.model_copy(
+        update={
+            "facts": tuple(
+                changed_note if fact.context_id == changed_note.context_id else fact
+                for fact in request.original.report.facts
+            )
+        }
+    )
+    changed_original = evaluate_original_issuer(
+        changed_report,
+        source=request.original.source,
+        decision_at=request.original.decision_at,
+    )
+
+    selection = lease_policy.select_registered_finance_lease_absence(
+        changed_original, "current_finance_lease_liabilities"
+    )
+
+    assert selection.rules is None
+    assert "MAPPING_FINANCE_LEASE_ABSENCE_SOURCE_MISMATCH" in selection.reason_codes
+
+
+def test_registered_finance_lease_absence_refuses_finance_lease_observation(
+    tmp_path, monkeypatch
+):
+    request, _, _, _, _ = registered_finance_lease_absence_case(tmp_path, monkeypatch)
+    finance_lease = request.original.report.facts[0].model_copy(
+        update={
+            "concept": "us-gaap:FinanceLeaseLiabilityCurrent",
+            "context_id": "finance-lease-observation",
+            "value": "1",
+            "unit": "iso4217:USD",
+            "is_numeric": True,
+            "decimals": "0",
+            "period_start": None,
+            "period_end": None,
+        }
+    )
+    report = request.original.report.model_copy(
+        update={"facts": (*request.original.report.facts, finance_lease)}
+    )
+    original = evaluate_original_issuer(
+        report, source=request.original.source, decision_at=request.original.decision_at
+    )
+    registry_key = (original.source.cik, original.source.accession_number)
+    registered = lease_policy._FINANCE_LEASE_ABSENCE_ORIGINALS[registry_key]
+    monkeypatch.setattr(
+        lease_policy,
+        "_FINANCE_LEASE_ABSENCE_ORIGINALS",
+        {
+            registry_key: SimpleNamespace(
+                raw_content_hash=registered.raw_content_hash,
+                parser_input_hash=registered.parser_input_hash,
+                fact_digest=fact_semantic_digest(original.report),
+                lease_note_digest=registered.lease_note_digest,
+                report_period_end=registered.report_period_end,
+                exact_quotes=registered.exact_quotes,
+                comparative_periods=registered.comparative_periods,
+            )
+        },
+    )
+
+    selection = lease_policy.select_registered_finance_lease_absence(
+        original, "current_finance_lease_liabilities"
+    )
+
+    assert selection.rules is None
+    assert "MAPPING_FINANCE_LEASE_OBSERVATION_PRESENT" in selection.reason_codes
+
+
+def test_registered_finance_lease_absence_binds_raw_source_hash(tmp_path, monkeypatch):
+    request, _, _, _, _ = registered_finance_lease_absence_case(tmp_path, monkeypatch)
+    changed_source = request.original.source.model_copy(
+        update={"content_hash": "f" * 64}
+    )
+    changed_original = evaluate_original_issuer(
+        request.original.report,
+        source=changed_source,
+        decision_at=request.original.decision_at,
+    )
+
+    selection = lease_policy.select_registered_finance_lease_absence(
+        changed_original, "current_finance_lease_liabilities"
+    )
+
+    assert selection.rules is None
+    assert "MAPPING_FINANCE_LEASE_ABSENCE_SCOPE_UNREVIEWED" in selection.reason_codes
 
 
 @pytest.mark.parametrize("kind", ["finance", "operating"])

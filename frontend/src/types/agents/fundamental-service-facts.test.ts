@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseFundamentalAutomaticPreparation, parseFundamentalServiceArtifact, type FundamentalAutomaticPreparation } from './fundamental-service-facts';
-import { baseDigest, boundFacts, calculation, canonicalFact, capitalBridge, companyFactsRoleEvidence, factsOnlyReport, preparation, preparationOutcome, rootDigest, rootHash, sourceHash, timestamp, uncertaintyReport, valuationReport } from '@/features/workspace/outputs/fundamental-analysis/fundamental-report.test-fixtures';
+import { baseDigest, boundFacts, calculation, canonicalFact, capitalBridge, companyFactsRoleEvidence, factsOnlyReport, identity, preparation, preparationOutcome, rootDigest, rootHash, sourceHash, timestamp, uncertaintyReport, valuationReport } from '@/features/workspace/outputs/fundamental-analysis/fundamental-report.test-fixtures';
 
 describe('Fundamental artifact boundary', () => {
     it('retains the complete MC result, distinct root/base scopes and exact preparation', () => {
@@ -149,6 +149,34 @@ describe('Fundamental artifact boundary', () => {
     it('accepts an explicit service failure', () => {
         const source = { projection_type: 'degraded', contract_version: 'fundamental.v1', valuation_status: 'service_unavailable', quality_status: 'degraded', issue_codes: ['SERVICE_TIMEOUT'], service_failure: { code: 'SERVICE_TIMEOUT', message: 'Service timed out.', retryable: true } };
         expect(parseFundamentalServiceArtifact(source)).toEqual(source);
+    });
+    it('accepts conditional EV while rejecting downstream equity nodes', () => {
+        const source = {
+            projection_type: 'conditional_enterprise_value', contract_version: 'fundamental.v1',
+            output_digest: sourceHash, snapshot_id: 'snapshot-1', snapshot_manifest_digest: sourceHash,
+            identity_binding_snapshot_id: 'snapshot-1', identity_binding_snapshot_manifest_digest: sourceHash,
+            data_release_manifest_digest: null, model_id: 'fcff_dcf', model_version: 'fcff_dcf-v2',
+            policy_id: 'policy-1', policy_version: 'policy-v1', mapping_version: 'mapping-v1',
+            identity, valuation_timestamp: timestamp, source_facts: [canonicalFact()],
+            quality_status: 'provisional', issue_codes: [],
+            service_result: {
+                output_digest: sourceHash,
+                report: {
+                    protocol: 'conditional-enterprise-research-report-v1', scope: 'conditional_enterprise_value_only',
+                    identity, valuation_timestamp: timestamp, identity_binding_snapshot_id: 'snapshot-1', identity_binding_snapshot_manifest_digest: sourceHash, snapshot_manifest_digest: sourceHash,
+                    source_facts: [canonicalFact()], unestablished_claims: [
+                        'market_policy_authority', 'mapping_or_release_authentication', 'model_suitability',
+                        'capital_claim_completeness', 'complete_award_inventory', 'quote_entitlement',
+                        'common_equity_value', 'per_share_value', 'validated_history_threshold',
+                    ],
+                    operating_forecast: { snapshot_id: 'snapshot-1', data_release_manifest_digest: null, model_id: 'fcff_dcf', model_version: 'fcff_dcf-v2', policy_id: 'policy-1', policy_version: 'policy-v1', mapping_version: 'mapping-v1', selected_fact_ids: ['revenue-1'] },
+                    results: [{ scenario: { scenario_id: 'baseline', rationale: 'Dated scenario assumptions retained for review.', evidence_digests: [sourceHash], market_policy: { policy_version: 'market-v1', capital_weight_basis: 'approved_policy', risk_free_rate: '0.04', beta: '1', equity_risk_premium: '0.05', pre_tax_cost_of_debt: '0.03', debt_weight: '0.2', equity_weight: '0.8', terminal_growth: '0.02', evidence: {}, evidence_methods: {} } }, status: 'provisional_conditional_enterprise_value', enterprise_value: '10', nodes: [{ node_id: 'enterprise_value', value: '10', formula: 'sum discounted cash flows', inputs: ['discounted_fcff_1'], unit: 'currency', trace: { source_refs: ['revenue-1'], inputs: [] } }], issue_codes: [] }],
+                },
+            },
+        } as const;
+        expect(parseFundamentalServiceArtifact(source)).toEqual(source);
+        expect(() => parseFundamentalServiceArtifact({ ...source, service_result: { ...source.service_result, report: { ...source.service_result.report, results: [{ ...source.service_result.report.results[0], nodes: [{ node_id: 'per_share_value' }] }] } } })).toThrow(/unsupported or duplicate calculation node/);
+        expect(() => parseFundamentalServiceArtifact({ ...source, service_result: { ...source.service_result, report: { ...source.service_result.report, unestablished_claims: ['per_share_value'] } } })).toThrow(/unestablished claims/);
     });
     it.each(['input_digest', 'result_hash'] as const)('rejects a mismatched root %s', (key) => {
         const source = uncertaintyReport();

@@ -4,9 +4,10 @@ import { SWRConfig } from 'swr';
 import { FundamentalAnalysisOutput, FundamentalReport } from './fundamental-analysis-output';
 import { parseFundamentalServiceArtifact } from '@/types/agents/fundamental-service-facts';
 import { projectFundamentalReport } from './fundamental-report-model';
-import { baseDigest, calculation, capitalBridge, companyFactsRoleEvidence, conditionalQuantileBasis, factsOnlyReport, preparation, preparationOutcome, reference, rootDigest, sourceHash, uncertaintyReport, valuationReport } from './fundamental-report.test-fixtures';
+import { baseDigest, calculation, capitalBridge, companyFactsRoleEvidence, conditionalQuantileBasis, factsOnlyReport, preparation, preparationOutcome, reference, rootDigest, sourceHash, timestamp, uncertaintyReport, valuationReport } from './fundamental-report.test-fixtures';
 import { editableReport } from './valuation-revision.test-fixtures';
 import type { components } from '@/types/generated/api-contract';
+import type { FundamentalReportModel } from './fundamental-report-model';
 
 function model(artifact: unknown) {
     return projectFundamentalReport({ artifact: parseFundamentalServiceArtifact(artifact), reference, threadId: 'thread-1', ticker: 'EXAMPLE' });
@@ -14,6 +15,46 @@ function model(artifact: unknown) {
 
 describe('Fundamental report', () => {
     afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+    it('shows each conditional EV scenario with its cutoff and source bindings', () => {
+        const report: FundamentalReportModel = {
+            kind: 'conditional-enterprise-value',
+            identity: { threadId: 'thread-1', runId: 'run-1', artifactId: 'artifact-1', artifactUrl: null, preparationDigest: null },
+            company: 'Example Corp', ticker: 'EXAMPLE', issuerId: 'issuer-1', shareClass: 'Class A', currency: 'USD',
+            quality: 'provisional', issueCodes: [], facts: [], modelId: 'fcff_dcf', modelVersion: 'fcff_dcf-v2',
+            identityBindingSnapshotId: 'ticker-snapshot-1', identityBindingSnapshotDigest: rootDigest,
+            snapshotId: 'snapshot-1', snapshotDigest: rootDigest, releaseDigest: sourceHash,
+            valuationTimestamp: timestamp, outputDigest: baseDigest, limitations: ['per_share_value'],
+            scenarioValues: [{
+                scenarioId: 'baseline', status: 'provisional_conditional_enterprise_value',
+                enterpriseValue: { raw: '123.45', coordinate: 123.45 }, issueCodes: [],
+                rationale: 'Dated scenario assumptions retained for review.', evidenceDigests: [sourceHash],
+                marketPolicy: {
+                    version: 'market-v1', capitalWeightBasis: 'approved_policy',
+                    inputs: [{ field: 'terminal_growth', value: '0.02' }],
+                    evidence: [{
+                        field: 'terminal_growth', method: 'approved_policy', sourceRefs: ['market-policy-source'],
+                        sourceIds: ['policy-source-1'], sourceUris: ['https://policy.example/market'],
+                        sourceVersions: ['market-v1'], termsReferences: ['terms-v1'],
+                        asOf: timestamp, availableAt: timestamp, capturedAt: timestamp,
+                        expression: null, description: 'Approved terminal growth policy evidence.',
+                    }],
+                },
+                nodes: [{ id: 'enterprise_value', value: { raw: '123.45', coordinate: 123.45 }, unit: 'currency', formula: 'sum discounted cash flows', inputs: ['discounted_fcff_1'], sourceRefs: ['revenue-1'] }],
+            }],
+        };
+        render(<FundamentalReport report={report} />);
+
+        screen.getByText('USD 123.45');
+        screen.getByText(/Operating source · snapshot-1 · ticker identity snapshot · ticker-snapshot-1/);
+        expect(screen.queryByText('History')).toBeNull();
+        fireEvent.click(screen.getByText('Sources & method', { selector: 'summary' }));
+        screen.getByText('Operating source snapshot digest');
+        screen.getByText('Ticker identity snapshot digest');
+        screen.getByText('Output digest');
+        screen.getByText('terminal growth · approved_policy');
+        screen.getByText(/policy\.example\/market/);
+        screen.getByText(/sum discounted cash flows/);
+    });
     it.each([true, false])('distinguishes retained and manual terminal-growth sources with application confirmed=%s', (confirmed) => {
         const source = editableReport();
         const automatic = source.automatic_preparation;

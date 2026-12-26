@@ -1,0 +1,10 @@
+{
+  "candidate_revision": "222202efdcf72fe276c61e85da8242688d5f616f",
+  "executing_closure_digest": "8df29a4f8994aa2c4c053af182eda03e4ad07583c93e9c4a193298789e773d87",
+  "executing_source_count": 80,
+  "issue": 500,
+  "predecessor_resource": "retained-annual-mapping-31b-execution-500-v43.json",
+  "predecessor_resource_sha256": "97c07c6886a774457aecf18bb85ac13226f49965941d0fafce6721f1e112a58c",
+  "protocol": "issue500-retained-annual-successor-freeze-v44",
+  "scope": "retained annual mapping execution closure only"
+}

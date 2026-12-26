@@ -1,0 +1,51 @@
+{
+  "protocol": "issue500-retained-working-capital-requalification-attempt-v1",
+  "working_directory": "/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint",
+  "command": "docker run --rm --network none --mount type=volume,src=value-investment-agent-denniswong-500-cvr-v41_fundamental-service-data,dst=/retained,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint,dst=/repo,readonly --workdir /repo --env PYTHONPATH=/repo/fundamental-service/src --entrypoint python value-investment-agent-denniswong-500-cvr-v41-fundamental-service:latest /repo/docs/acceptance/issue-500-evidence/retained-execution-v46/tools/replay-scripts/requalify-retained-working-capital.py",
+  "exit_code": 1,
+  "output_sha256": "9b70a32a5afc8c1a68db9961ada3712b7af6729b9c782e51671fa0cebad1288b",
+  "owner": "automatic_mapping.evaluate_automatic_mapping -> automatic_mapping_evidence._source_reasons -> taxonomy_evidence.require_original_taxonomy",
+  "policy": {
+    "retained_mapping_policy_digest": "b7f0e705372cd595ad900c63982cbb2ba53db5436ed04d23d9541c772c93939b",
+    "current_mapping_policy_digest": "570733d6fe722255e3642677efdbc07d2d08b1767fbbe9be933bc96aec8d92b1"
+  },
+  "sources": [
+    {
+      "accession": "0000950170-25-046656",
+      "raw_content_hash": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+      "parser_input_hash": "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226",
+      "current_report_replay_digest": "77fa71e6aadb558e58af71f8cacb29280c7c549cb836ea4050ba1db9df3ee83e",
+      "period_end": "2024-12-31",
+      "unit": "iso4217:USD",
+      "required_taxonomy_manifest_digest": "ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82",
+      "observed_taxonomy_digest_from_retained_archive": "d4cdfccd49ca8f7a71ef7ec062763948ddf3ab08bf9e108982eaec8ebf1e6cee"
+    },
+    {
+      "accession": "0000019871-26-000004",
+      "raw_content_hash": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+      "parser_input_hash": "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+      "current_report_replay_digest": "af54a9f53f4ae4634d7535e80db807b9f919e06ea5e09b5de8f90fe5bf784730",
+      "period_end": "2025-12-31",
+      "unit": "iso4217:USD",
+      "required_taxonomy_manifest_digest": "ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82",
+      "observed_taxonomy_digest_from_retained_archive": "5544999b0dd59d8ac9e7442600c3c2696568193aff2fd2705a188a4c621beae3"
+    }
+  ],
+  "roles": [
+    "operating_current_receivables",
+    "inventory",
+    "contract_assets",
+    "operating_current_payables",
+    "accrued_operating_liabilities",
+    "deferred_revenue"
+  ],
+  "first_failure": {
+    "period": "FY2024",
+    "role": "operating_current_receivables",
+    "status": "blocked",
+    "reason_code": "DATA_RELEASE_TAXONOMY_MANIFEST_UNAVAILABLE",
+    "eligible_observation_count_before_evidence_gate": 2
+  },
+  "disposition": "NO_GO",
+  "stop_condition": "Do not admit canonical facts or release membership until the exact taxonomy cache manifest/archive for both retained parser reports is recovered, or the originals are requalified with a complete retained parser evidence closure."
+}

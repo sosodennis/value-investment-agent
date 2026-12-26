@@ -25,7 +25,7 @@ structural source membership alone cannot approve a mapping.
 
 ## Logical cash statement evidence
 
-Annual profile v4 uses automatic policy `source-bound-us-gaap-v53` and permits
+Annual profile v4 uses automatic policy `source-bound-us-gaap-v54` and permits
 `source-primary-cash-relations-v2` evidence. The primary and cash owners prove
 physical members with a complete ordered presentation-leaf partition. Every
 member retains its own header witnesses, annual amount column, rows, and exact
@@ -919,6 +919,49 @@ This evidence establishes only the disclosed classified carrying balances. It
 does not prove annual lease expense, other capital-claim completeness or a
 complete valuation. The machine approval and signed replay must bind the new
 executable policy digest; earlier certificates do not approve v32.
+
+### Registered CVR finance-lease absence
+
+Automatic policy `source-bound-us-gaap-v54` adds an original-bound absence
+selector for the current and noncurrent finance-lease roles on two retained
+CVR 10-Ks. Both originals pass the current original-issuer checks, and the
+selector binds their complete parser fact digests and complete
+`LesseeOperatingLeasesTextBlock` digests. It refuses if either identity changes,
+the lease note changes, a finance-lease liability observation is present, or an
+unregistered original is supplied.
+
+The FY2024 note records the former headquarters agreement as a month-to-month
+lease from July 1 through December 31, 2023, states the short-term lease
+practical expedient, and says leases of 12 months or less are expensed without
+balance-sheet reporting. The same note states that the new headquarters
+agreement is an operating lease with a March 1, 2025 commencement date. The FY2025 note
+classifies the commenced headquarters agreement as an operating lease and
+separately records the former headquarters month-to-month lease under the
+short-term exemption. The complete registered notes contain no finance-lease
+liability observation. For FY2023 only, an exact date-token witness binds the
+month-to-month statement in the FY2024 annual-duration passage to
+`2023-12-31`. The short-term policy passage remains bound to the same exact
+lease-note fact. The selector records these original disclosure passages as
+`confirmed_absent` evidence and emits zero for both current and noncurrent
+finance-lease roles at `2023-12-31`, `2024-12-31`, and `2025-12-31`.
+
+| Original | Period end | Raw SHA-256 | Parser-input SHA-256 | Complete fact digest | Lease-note fact digest |
+| --- | --- | --- | --- | --- | --- |
+| CIK `0000019871`, accession `0000950170-25-046656` | `2023-12-31` comparative and `2024-12-31` report date | `9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503` | `02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226` | `abb521df04690b9a3866f39e9553c3fc211ac0cced1e80ca4eaf97d233f8b405` | `791f20850b8de655f23d24bebbddfef9c6b74beda7c0b89b57b49c564e8cc729` |
+| CIK `0000019871`, accession `0000019871-26-000004` | `2025-12-31` | `570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1` | `59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d` | `650d99b99429f2960bc955310c533228e71e90f4afc190f8ab6aafe08a9a43a1` | `c73dbdb0986707ff726dc29ad89ef38c65c6bc237fe3434899982ac2b03f9801` |
+
+The public automatic-mapping proposal and evaluator approve all six
+role/period decisions and rebuild zero-valued canonical candidates from these
+exact lease-note passages. Comparative absence passages require complete date
+tokens inside an annual duration source context that contains the target
+instant. The evaluator rechecks those tokens and source-period bounds when
+rebuilding canonical facts. Tests cover both finance-lease roles, exact
+comparative-date binding, date and context mismatch refusal, changed-report
+refusal, and refusal when a finance-lease observation is present. This
+registration establishes only CVR finance-lease absence for FY2023 through
+FY2025. Operating lease liabilities, interest-bearing debt, preferred claims,
+noncontrolling interests, working-capital admission, release trust and every
+valuation output retain their separate owner gates.
 
 ### Whole-set duplicate consistency before precision selection
 

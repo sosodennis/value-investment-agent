@@ -34,9 +34,11 @@ from src.agents.fundamental.application.workflow_orchestrator.state_readers impo
     read_intent_state,
 )
 from src.agents.fundamental.interface.fundamental_service_contracts import (
+    FundamentalEnterpriseResearchResultV1,
     FundamentalServiceResponseV1,
 )
 from src.agents.fundamental.interface.request_contracts import (
+    FundamentalEnterpriseResearchIntentV1,
     FundamentalRequestTimingV1,
     FundamentalValuationIntentV1,
     apply_request_timing,
@@ -52,6 +54,7 @@ from src.artifacts.public import (
 )
 from src.shared.artifacts.artifact_data_models import FinancialReportsArtifactData
 from src.shared.artifacts.fundamental_contracts import (
+    FundamentalCanonicalFactV1,
     FundamentalFactsReadResultV1,
     FundamentalServiceResultV1,
     FundamentalValuationEvidenceReadResultV1,
@@ -1076,6 +1079,155 @@ def _service_valuation_artifact_payload(
     )
 
 
+def _conditional_enterprise_value_artifact_payload(
+    *,
+    service_result: FundamentalEnterpriseResearchResultV1,
+    request: FundamentalEnterpriseResearchIntentV1,
+    ticker: str,
+    model_selection_reason: str | None = None,
+) -> JSONObject:
+    """Project a conditional EV report without creating a valuation artifact."""
+
+    report = service_result.report
+    operating = _as_mapping(
+        report.get("operating_forecast"), context="enterprise operating forecast"
+    )
+    identity = _as_mapping(report.get("identity"), context="enterprise identity")
+    snapshot_id = operating.get("snapshot_id")
+    snapshot_digest = report.get("snapshot_manifest_digest")
+    identity_binding_snapshot_id = report.get("identity_binding_snapshot_id")
+    identity_binding_snapshot_digest = report.get(
+        "identity_binding_snapshot_manifest_digest"
+    )
+    model_id = operating.get("model_id")
+    model_version = operating.get("model_version")
+    policy_id = operating.get("policy_id")
+    policy_version = operating.get("policy_version")
+    mapping_version = operating.get("mapping_version")
+    if not all(
+        isinstance(value, str) and value
+        for value in (
+            snapshot_id,
+            snapshot_digest,
+            identity_binding_snapshot_id,
+            identity_binding_snapshot_digest,
+            model_id,
+            model_version,
+            policy_id,
+            policy_version,
+            mapping_version,
+        )
+    ):
+        raise FundamentalServiceFailure(
+            "UPSTREAM_MALFORMED",
+            "conditional EV report omitted its source and model bindings",
+            retryable=False,
+            status_code=502,
+        )
+    expected_bindings = (
+        (
+            snapshot_id,
+            request.issuer_operating_source_snapshot_id or request.snapshot_id,
+        ),
+        (identity_binding_snapshot_id, request.snapshot_id),
+        (
+            operating.get("data_release_manifest_digest"),
+            request.data_release_manifest_digest,
+        ),
+        (model_id, request.model_id),
+        (model_version, request.model_version),
+        (policy_id, request.policy_id),
+        (policy_version, request.policy_version),
+        (mapping_version, request.mapping_version),
+        (identity.get("security_id"), ticker),
+    )
+    if any(actual != expected for actual, expected in expected_bindings):
+        raise FundamentalServiceFailure(
+            "UPSTREAM_MALFORMED",
+            "conditional EV report is not bound to the caller's selected snapshot",
+            retryable=False,
+            status_code=502,
+        )
+    rows = report.get("results")
+    if not isinstance(rows, list | tuple):
+        raise FundamentalServiceFailure(
+            "UPSTREAM_MALFORMED",
+            "conditional EV report omitted scenario results",
+            retryable=False,
+            status_code=502,
+        )
+    issue_codes = sorted(
+        {
+            code
+            for row in rows
+            if isinstance(row, Mapping)
+            for code in row.get("issue_codes", ())
+            if isinstance(code, str)
+        }
+    )
+    status = (
+        "provisional"
+        if any(
+            isinstance(row, Mapping)
+            and row.get("status") == "provisional_conditional_enterprise_value"
+            for row in rows
+        )
+        else "abstain"
+    )
+    valuation_timestamp = _timestamp_utc(
+        report.get("valuation_timestamp"),
+        context="conditional EV valuation_timestamp",
+    )
+    source_facts_raw = report.get("source_facts")
+    if not isinstance(source_facts_raw, list | tuple):
+        raise FundamentalServiceFailure(
+            "UPSTREAM_MALFORMED",
+            "conditional EV report omitted selected source facts",
+            retryable=False,
+            status_code=502,
+        )
+    source_facts = tuple(
+        TypeAdapter(FundamentalCanonicalFactV1)
+        .validate_python(fact)
+        .model_dump(mode="json")
+        for fact in source_facts_raw
+    )
+    projection: JSONObject = {
+        "projection_type": "conditional_enterprise_value",
+        "contract_version": "fundamental.v1",
+        "service_result": service_result.model_dump(mode="json"),
+        "output_digest": service_result.output_digest,
+        "identity": dict(identity),
+        "valuation_timestamp": valuation_timestamp,
+        "identity_binding_snapshot_id": identity_binding_snapshot_id,
+        "identity_binding_snapshot_manifest_digest": identity_binding_snapshot_digest,
+        "snapshot_id": snapshot_id,
+        "snapshot_manifest_digest": snapshot_digest,
+        "data_release_manifest_digest": operating.get("data_release_manifest_digest"),
+        "model_id": model_id,
+        "model_version": model_version,
+        "policy_id": policy_id,
+        "policy_version": policy_version,
+        "mapping_version": mapping_version,
+        "quality_status": status,
+        "issue_codes": tuple(issue_codes),
+        "source_facts": source_facts,
+    }
+    payload: JSONObject = {
+        "financial_reports": [],
+        "fundamental_service": projection,
+        "status": "done",
+        "model_type": model_id,
+        "ticker": ticker,
+        "company_name": identity.get("issuer_name"),
+    }
+    if model_selection_reason is not None:
+        payload["reasoning"] = model_selection_reason
+    return FinancialReportsArtifactData.model_validate(payload).model_dump(
+        mode="json", exclude_unset=True
+    )
+
+
 def _build_fundamental_output_artifact(
     *,
     summary: str,
@@ -1519,6 +1671,119 @@ async def _preparation_gate_update(
     )
 
 
+async def _run_conditional_enterprise_research(
+    *,
+    runtime: ServiceValuationRuntime,
+    state: Mapping[str, object],
+    fundamental: Mapping[str, object],
+    raw_request: object,
+    client: FundamentalServiceClient,
+    timeout_seconds: float,
+    clock: Callable[[], datetime] | None,
+) -> FundamentalNodeResult:
+    resolved_ticker = read_intent_state(state).resolved_ticker
+    try:
+        regular_request = state.get("valuation_request") or fundamental.get(
+            _SERVICE_INPUT_KEY
+        )
+        if regular_request is not None:
+            raise ValueError(
+                "conditional enterprise research cannot share a run with valuation_request"
+            )
+        request = (
+            raw_request
+            if isinstance(raw_request, FundamentalEnterpriseResearchIntentV1)
+            else FundamentalEnterpriseResearchIntentV1.model_validate_json(
+                json.dumps(raw_request, ensure_ascii=False, allow_nan=False)
+            )
+        )
+        if resolved_ticker is None or not resolved_ticker.strip():
+            raise FundamentalServiceFailure(
+                "FUNDAMENTAL_TICKER_MISSING",
+                "conditional enterprise research requires a resolved ticker",
+                retryable=False,
+                status_code=422,
+            )
+        ticker = resolved_ticker.strip().upper()
+        principal = get_request_principal()
+        if principal is None:
+            raise FundamentalServiceFailure(
+                "AUTHENTICATION_FAILED",
+                "authenticated Fundamental service principal is required",
+                retryable=False,
+                status_code=401,
+            )
+        correlation_id = resolve_correlation_id()
+        accepted_at = (clock or (lambda: datetime.now(UTC)))()
+        deadline_at = accepted_at + timedelta(seconds=timeout_seconds)
+        service_payload = request.model_dump(mode="json", exclude_none=True)
+        service_payload["ticker"] = ticker
+        service_result = await client.research_enterprise_value(
+            service_payload,
+            principal=principal,
+            correlation_id=correlation_id,
+            deadline_at=deadline_at,
+        )
+        artifact_payload = _conditional_enterprise_value_artifact_payload(
+            service_result=service_result,
+            request=request,
+            ticker=ticker,
+        )
+        try:
+            artifact_id = await runtime.save_financial_reports(
+                data=artifact_payload,
+                produced_by="fundamental_analysis.conditional_enterprise_research",
+                key_prefix="fundamental_conditional_enterprise_value",
+            )
+        except Exception as exc:
+            raise FundamentalServiceFailure(
+                "ARTIFACT_SAVE_FAILED",
+                "Conditional enterprise research artifact could not be saved",
+                retryable=True,
+                status_code=503,
+            ) from exc
+    except (FundamentalServiceFailure, ValueError, TypeError) as error:
+        return await _service_error_update(
+            runtime=runtime,
+            fundamental=fundamental,
+            error=error,
+            resolved_ticker=resolved_ticker,
+        )
+
+    projection = artifact_payload["fundamental_service"]
+    updated = _clear_execution(fundamental)
+    updated.update(
+        {
+            "valuation_status": "conditional_enterprise_value",
+            "quality_status": projection["quality_status"],
+            "model_type": request.model_id,
+            "model_version": request.model_version,
+            "fundamental_service": projection,
+            "artifact": _build_fundamental_output_artifact(
+                summary=f"Conditional enterprise research ready for {ticker}",
+                artifact_id=artifact_id,
+            ),
+        }
+    )
+    return FundamentalNodeResult(
+        update={
+            "fundamental_analysis": updated,
+            "artifact_references": {
+                "financial_reports": to_artifact_reference_payload(
+                    ArtifactReference(
+                        artifact_id=artifact_id,
+                        download_url=f"/api/v1/artifacts/{artifact_id}",
+                        type=ARTIFACT_KIND_FINANCIAL_REPORTS,
+                    )
+                )
+            },
+            "active_activity_id": "calculation",
+            "workflow_activity_updates": {"calculation": "done"},
+        },
+        goto="END",
+    )
+
+
 async def run_service_valuation_flow(
     runtime: ServiceValuationRuntime,
     state: Mapping[str, object],
@@ -1535,6 +1800,19 @@ async def run_service_valuation_flow(
     )
     resolved_ticker = read_intent_state(state).resolved_ticker
     try:
+        raw_enterprise_request = state.get("enterprise_research_request")
+        if raw_enterprise_request is None:
+            raw_enterprise_request = fundamental.get("enterprise_research_request")
+        if raw_enterprise_request is not None:
+            return await _run_conditional_enterprise_research(
+                runtime=runtime,
+                state=state,
+                fundamental=fundamental,
+                raw_request=raw_enterprise_request,
+                client=client,
+                timeout_seconds=timeout_seconds,
+                clock=clock,
+            )
         raw_request = state.get("valuation_request")
         if raw_request is None:
             raw_request = fundamental.get(_SERVICE_INPUT_KEY)

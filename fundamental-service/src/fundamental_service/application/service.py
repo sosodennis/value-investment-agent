@@ -10,7 +10,7 @@ from hashlib import sha256
 import re
 from typing import Any, overload
 
-from pydantic import model_validator
+from pydantic import ValidationError, model_validator
 
 from ..conditional_revision import (
     REVISION_PREFIX,
@@ -74,6 +74,7 @@ from ..data_releases import (
     DataReleaseManifestV1,
     DataReleaseTrustRootsV1,
     DataReleaseVerificationV1,
+    IssuerOperatingReleaseManifestV1,
     ReleaseResolutionCacheKeyV1,
 )
 from ..artifact_evidence import (
@@ -98,6 +99,15 @@ from ..equity_award_evidence import (
 )
 from ..equity_dilution import DilutionError
 from ..equity_bridge import PROVISIONAL_CALCULATION_LIMITATIONS
+from ..enterprise_research import (
+    EnterpriseIdentityBindingV1,
+    EnterpriseResearchRequestV1,
+    research_enterprise_value,
+)
+from ..enterprise_research_api import (
+    EnterpriseResearchServiceRequestV1,
+    EnterpriseResearchServiceResultV1,
+)
 from ..quote_providers import QuoteSourceProviderPort
 from ..macro_series import MacroSeriesProviderPort
 from ..market_reference import MarketReferenceProviderPort
@@ -113,6 +123,9 @@ from ..market_reference_selection import (
 from ..terminal_growth import TerminalGrowthSelectionV1
 from ..terminal_growth_evidence import load_release_terminal_growth_selection
 from ..industry_capital import verify_industry_capital_policy
+from ..sec_identity_resolution import matches_original_issuer
+from ..issuer_operating_release import IssuerOperatingReleaseService
+from ..original_issuer import IssuerOperatingSourceV1
 from ..fiscal_periods import resolve_fiscal_periods
 from ..governance import ModelInventory
 from ..history_composition import verify_history_components
@@ -222,6 +235,8 @@ from ..valuation_preparation import (
     prepare_automatic_valuation,
 )
 from ..valuation_requirements import (
+    composite_working_capital_requirements_profile,
+    operating_forecast_requirements_profile,
     select_released_facts,
 )
 from ..valuation_release_inputs import (
@@ -560,6 +575,7 @@ class FundamentalApplication:
     reference_providers: tuple[MarketReferenceProviderPort, ...] = ()
     source_use_policy: SourceUsePolicyV1 | None = None
     data_release_trust_roots: DataReleaseTrustRootsV1 | None = None
+    issuer_operating_release_service: IssuerOperatingReleaseService | None = None
     statement_originals: OriginalPreparation | None = None
     annual_reads: Callable[[], AnnualReadDependencies] | None = None
     fiscal_reads: FiscalStatementsReaderPort | None = None
@@ -876,6 +892,32 @@ class FundamentalApplication:
                 status_code=503,
                 retryable=True,
             )
+        release_service = self.issuer_operating_release_service
+        if (
+            isinstance(manifest, IssuerOperatingReleaseManifestV1)
+            and release_service is None
+        ):
+            raise ServiceError(
+                "ISSUER_OPERATING_RELEASE_UNAVAILABLE",
+                "issuer operating release publication is unavailable",
+                status_code=503,
+                retryable=True,
+            )
+        issuer_release_ref = None
+        if (
+            isinstance(manifest, IssuerOperatingReleaseManifestV1)
+            and release_service is not None
+        ):
+            try:
+                publication = release_service.publish_candidate(manifest, verification)
+            except DataReleaseError as error:
+                raise _data_release_error(error) from error
+            issuer_release_ref = ArtifactRefV1(
+                artifact_id=publication.artifact.artifact_id,
+                content_hash=publication.artifact.content_hash,
+                media_type=publication.artifact.media_type,
+                role="issuer-operating-release-v1",
+            )
         try:
             self.metadata_store.publish_data_release_candidate(manifest, verification)
         except DataReleaseError as error:
@@ -892,6 +934,7 @@ class FundamentalApplication:
             release_id=manifest.release_id,
             manifest_digest=manifest.manifest_digest,
             verification_digest=verification.verification_digest,
+            issuer_operating_release=issuer_release_ref,
         )
 
     def active_data_release(self, profile_id: str) -> ActivePublication:
@@ -2010,6 +2053,191 @@ class FundamentalApplication:
             quality_status=snapshot.coverage_status,
             issue_codes=tuple(issue.code for issue in snapshot.issues),
             facts=facts,
+        )
+
+    def research_enterprise_value(
+        self,
+        request: EnterpriseResearchServiceRequestV1,
+        *,
+        deadline_at: datetime | None = None,
+    ) -> EnterpriseResearchServiceResultV1:
+        """Run conditional EV research from Service-owned canonical evidence."""
+        guard_execution_deadline(deadline_at)
+        identity_snapshot = self.snapshot(request.snapshot_id)
+        if identity_snapshot.identity.security_id != request.ticker:
+            raise ServiceError(
+                "IDENTITY_MISMATCH",
+                "enterprise research snapshot does not match the selected ticker",
+                status_code=422,
+                retryable=False,
+            )
+        operating_snapshot: SourceSnapshotV1 | IssuerOperatingSourceV1 = (
+            identity_snapshot
+        )
+        identity_binding_snapshot_id = identity_snapshot.snapshot_id
+        identity_binding_snapshot_manifest_digest = identity_snapshot.manifest_digest
+        facts: tuple[CanonicalFactV1, ...]
+        uses_issuer_operating_release = (
+            request.issuer_operating_release_artifact_id is not None
+        )
+        if uses_issuer_operating_release:
+            release_service = self.issuer_operating_release_service
+            if release_service is None:
+                raise ServiceError(
+                    "ISSUER_OPERATING_RELEASE_UNAVAILABLE",
+                    "issuer operating release reads are unavailable",
+                    status_code=503,
+                    retryable=True,
+                )
+            if (
+                request.data_release_manifest_digest is None
+                or request.issuer_operating_source_snapshot_id is None
+                or request.issuer_operating_release_artifact_id is None
+            ):
+                raise ServiceError(
+                    "invalid_request",
+                    "issuer operating reads require exact release pins",
+                    status_code=400,
+                    retryable=False,
+                )
+            try:
+                artifact_id = request.issuer_operating_release_artifact_id
+                released = release_service.prepare(
+                    artifact_id=artifact_id,
+                    expected_manifest_digest=request.data_release_manifest_digest,
+                    snapshot_id=request.issuer_operating_source_snapshot_id,
+                    history_window_years=request.history_window_years,
+                )
+            except DataReleaseError as error:
+                raise _data_release_error(error) from error
+            except SnapshotError as error:
+                raise _snapshot_error(error) from error
+            except ValidationError as error:
+                raise ServiceError(
+                    "DATA_RELEASE_INVALID",
+                    "issuer operating release does not match its stored contract",
+                    status_code=409,
+                    retryable=False,
+                ) from error
+            operating_snapshot = released.source
+            if (
+                released.identity_resolution.ticker != request.ticker
+                or released.identity_resolution.identity != identity_snapshot.identity
+                or not matches_original_issuer(
+                    released.identity_resolution.identity, operating_snapshot.identity
+                )
+                or operating_snapshot.valuation_timestamp
+                != identity_snapshot.valuation_timestamp
+            ):
+                raise ServiceError(
+                    "IDENTITY_OR_CUTOFF_MISMATCH",
+                    "issuer operating release does not match the selected identity and cutoff",
+                    status_code=422,
+                    retryable=False,
+                )
+            if (
+                released.forecast.model_id != request.model_id
+                or released.forecast.model_version != request.model_version
+                or released.forecast.policy_id != request.policy_id
+                or released.forecast.policy_version != request.policy_version
+                or released.forecast.mapping_version != request.mapping_version
+            ):
+                raise ServiceError(
+                    "DATA_RELEASE_MODEL_MISMATCH",
+                    "issuer operating release does not match the requested model policy",
+                    status_code=422,
+                    retryable=False,
+                )
+            if request.working_capital_inputs and (
+                request.working_capital_inputs != released.working_capital_inputs
+            ):
+                raise ServiceError(
+                    "DATA_RELEASE_WORKING_CAPITAL_POLICY_MISMATCH",
+                    "caller working-capital inputs differ from the pinned issuer release",
+                    status_code=422,
+                    retryable=False,
+                )
+            facts = released.facts
+            working_capital_inputs = released.working_capital_inputs
+        else:
+            if self.fact_repository is None:
+                raise ServiceError(
+                    "source_unavailable",
+                    "canonical fact dependencies are unavailable",
+                    status_code=503,
+                    retryable=True,
+                )
+            manifest = self._data_release_manifest(request.data_release_manifest_digest)
+            if manifest is None:
+                facts = self.fact_repository.list()
+            else:
+                try:
+                    valuation_release_requirements(manifest, request.model_id)
+                except DataReleaseError as error:
+                    raise _data_release_error(error) from error
+                facts = self._release_snapshot_facts(manifest, identity_snapshot)
+            working_capital_inputs = request.working_capital_inputs
+
+        profile = (
+            composite_working_capital_requirements_profile(request.model_id)
+            if working_capital_inputs
+            else operating_forecast_requirements_profile(request.model_id)
+        )
+        additional_fact_ids = tuple(
+            fact_id for item in working_capital_inputs for fact_id in item.fact_ids
+        )
+        try:
+            selection = select_released_facts(
+                facts,
+                profile=profile,
+                snapshot=operating_snapshot,
+                valuation_timestamp=operating_snapshot.valuation_timestamp,
+                additional_fact_ids=additional_fact_ids,
+            )
+        except SnapshotError as error:
+            raise _snapshot_error(error) from error
+
+        if not uses_issuer_operating_release and (
+            request.data_release_manifest_digest is not None
+        ):
+            manifest = self._data_release_manifest(request.data_release_manifest_digest)
+            self._verify_release_snapshot_and_facts(
+                manifest, identity_snapshot, selection.facts, required_fields=()
+            )
+
+        research_request = EnterpriseResearchRequestV1(
+            facts=selection.facts,
+            snapshot=operating_snapshot,
+            model_id=request.model_id,
+            model_version=request.model_version,
+            policy_id=request.policy_id,
+            policy_version=request.policy_version,
+            mapping_version=request.mapping_version,
+            data_release_manifest_digest=request.data_release_manifest_digest,
+            history_window_years=request.history_window_years,
+            working_capital_inputs=working_capital_inputs,
+            identity_binding=EnterpriseIdentityBindingV1(
+                identity=identity_snapshot.identity,
+                snapshot_id=identity_binding_snapshot_id,
+                snapshot_manifest_digest=identity_binding_snapshot_manifest_digest,
+            ),
+            scenarios=request.scenarios,
+        )
+        guard_execution_deadline(deadline_at)
+        try:
+            report = research_enterprise_value(research_request)
+        except ValueError as error:
+            raise ServiceError(
+                "ENTERPRISE_RESEARCH_INPUT_INVALID",
+                "conditional enterprise research inputs are invalid",
+                status_code=422,
+                retryable=False,
+            ) from error
+        guard_execution_deadline(deadline_at)
+        return EnterpriseResearchServiceResultV1(
+            contract_version="fundamental.v1",
+            report=report,
+            output_digest=report.output_digest,
         )
 
     @timed_valuation_stage("release.current_mappings")

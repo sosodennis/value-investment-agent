@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
@@ -25,6 +27,50 @@ CanonicalDecimal = Annotated[
 FundamentalQualityStatus = Literal[
     "verified", "provisional", "degraded", "unsupported", "abstain", "error"
 ]
+CONDITIONAL_ENTERPRISE_REQUIRED_UNESTABLISHED_CLAIMS = (
+    "market_policy_authority",
+    "mapping_or_release_authentication",
+    "model_suitability",
+    "capital_claim_completeness",
+    "complete_award_inventory",
+    "quote_entitlement",
+    "common_equity_value",
+    "per_share_value",
+    "validated_history_threshold",
+)
+
+
+def is_conditional_enterprise_node_id(node_id: str) -> bool:
+    if node_id in {
+        "after_tax_debt",
+        "base_revenue",
+        "cost_of_equity",
+        "discounted_terminal_value",
+        "enterprise_value",
+        "terminal_value",
+        "wacc",
+    }:
+        return True
+    prefix, separator, ordinal = node_id.rpartition("_")
+    return (
+        separator == "_"
+        and prefix in {"discounted_fcff", "fcff", "included_fcff", "revenue"}
+        and ordinal.isdigit()
+        and int(ordinal) > 0
+    )
+
+
+def fundamental_json_digest(value: object) -> str:
+    """Hash the canonical JSON bytes used by Fundamental Service reports."""
+
+    canonical = json.dumps(
+        value,
+        ensure_ascii=False,
+        allow_nan=False,
+        separators=(",", ":"),
+        sort_keys=True,
+    ).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()
 
 
 class FundamentalIdentityV1(BaseModel):
@@ -1072,10 +1118,183 @@ class FundamentalDegradedReportV1(BaseModel):
     service_failure: FundamentalServiceFailureV1
 
 
+class FundamentalConditionalEnterpriseValueReportV1(BaseModel):
+    """A conditional EV research artifact with downstream equity withheld."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    projection_type: Literal["conditional_enterprise_value"]
+    contract_version: Literal["fundamental.v1"]
+    service_result: dict[str, JsonValue]
+    output_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    identity: FundamentalIdentityV1
+    valuation_timestamp: datetime
+    identity_binding_snapshot_id: str = Field(min_length=1)
+    identity_binding_snapshot_manifest_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    snapshot_id: str = Field(min_length=1)
+    snapshot_manifest_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    data_release_manifest_digest: str | None = Field(
+        default=None, pattern=r"^[0-9a-f]{64}$"
+    )
+    model_id: Literal["fcff_dcf", "transition_fcff_dcf"]
+    model_version: str = Field(min_length=1)
+    policy_id: str = Field(min_length=1)
+    policy_version: str = Field(min_length=1)
+    mapping_version: str = Field(min_length=1)
+    source_facts: tuple[FundamentalCanonicalFactV1, ...] = ()
+    quality_status: Literal["provisional", "abstain"]
+    issue_codes: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def report_scope_is_preserved(
+        self,
+    ) -> FundamentalConditionalEnterpriseValueReportV1:
+        report = self.service_result.get("report")
+        if not isinstance(report, dict):
+            raise ValueError("conditional EV artifact requires a report object")
+        if (
+            report.get("scope") != "conditional_enterprise_value_only"
+            or report.get("protocol") != "conditional-enterprise-research-report-v1"
+        ):
+            raise ValueError("conditional EV artifact has an invalid report scope")
+        if fundamental_json_digest(report) != self.output_digest:
+            raise ValueError("conditional EV artifact digest does not bind report")
+        unestablished_claims = report.get("unestablished_claims")
+        if (
+            not isinstance(unestablished_claims, list | tuple)
+            or not all(isinstance(claim, str) for claim in unestablished_claims)
+            or len(unestablished_claims) != len(set(unestablished_claims))
+            or not set(CONDITIONAL_ENTERPRISE_REQUIRED_UNESTABLISHED_CLAIMS).issubset(
+                unestablished_claims
+            )
+        ):
+            raise ValueError(
+                "conditional EV artifact must preserve all unestablished claims"
+            )
+        if self.service_result.get("output_digest") != self.output_digest:
+            raise ValueError("conditional EV artifact service digest does not match")
+        if report.get("identity") != self.identity.model_dump(mode="json"):
+            raise ValueError("conditional EV artifact identity differs from report")
+        if (
+            report.get("identity_binding_snapshot_id")
+            != self.identity_binding_snapshot_id
+            or report.get("identity_binding_snapshot_manifest_digest")
+            != self.identity_binding_snapshot_manifest_digest
+        ):
+            raise ValueError("conditional EV identity binding differs from report")
+        report_timestamp = report.get("valuation_timestamp")
+        if not isinstance(report_timestamp, str):
+            raise ValueError("conditional EV report omitted its valuation timestamp")
+        try:
+            parsed_timestamp = datetime.fromisoformat(
+                report_timestamp.replace("Z", "+00:00")
+            )
+        except ValueError as error:
+            raise ValueError("conditional EV report timestamp is invalid") from error
+        if (
+            parsed_timestamp.tzinfo is None
+            or parsed_timestamp.utcoffset() is None
+            or parsed_timestamp != self.valuation_timestamp
+        ):
+            raise ValueError("conditional EV artifact cutoff differs from report")
+        operating = report.get("operating_forecast")
+        if not isinstance(operating, dict):
+            raise ValueError("conditional EV report omitted operating forecast")
+        bindings = (
+            (self.snapshot_id, operating.get("snapshot_id")),
+            (
+                self.data_release_manifest_digest,
+                operating.get("data_release_manifest_digest"),
+            ),
+            (self.model_id, operating.get("model_id")),
+            (self.model_version, operating.get("model_version")),
+            (self.policy_id, operating.get("policy_id")),
+            (self.policy_version, operating.get("policy_version")),
+            (self.mapping_version, operating.get("mapping_version")),
+            (self.snapshot_manifest_digest, report.get("snapshot_manifest_digest")),
+        )
+        if any(actual != expected for actual, expected in bindings):
+            raise ValueError("conditional EV artifact bindings differ from report")
+        source_facts = report.get("source_facts")
+        if not isinstance(source_facts, list | tuple):
+            raise ValueError("conditional EV report source facts must be a sequence")
+        if fundamental_json_digest(source_facts) != fundamental_json_digest(
+            [fact.model_dump(mode="json") for fact in self.source_facts]
+        ):
+            raise ValueError("conditional EV artifact source facts differ from report")
+        fact_ids = tuple(fact.fact_id for fact in self.source_facts)
+        if len(fact_ids) != len(set(fact_ids)):
+            raise ValueError("conditional EV artifact source facts must be unique")
+        if any(
+            fact.issuer_id != self.identity.issuer_id
+            or fact.security_id not in (None, self.identity.security_id)
+            or fact.available_at > self.valuation_timestamp
+            for fact in self.source_facts
+        ):
+            raise ValueError("conditional EV source facts exceed identity or cutoff")
+        selected_fact_ids = operating.get("selected_fact_ids")
+        if not isinstance(selected_fact_ids, list | tuple) or not set(
+            selected_fact_ids
+        ).issubset(fact_ids):
+            raise ValueError("conditional EV forecast facts are not retained")
+        results = report.get("results", ())
+        if not isinstance(results, list | tuple) or not results:
+            raise ValueError("conditional EV artifact results must be non-empty")
+        scenario_ids: set[str] = set()
+        for scenario in results:
+            if not isinstance(scenario, dict):
+                raise ValueError("conditional EV scenario must be an object")
+            scenario_input = scenario.get("scenario")
+            if not isinstance(scenario_input, dict) or not isinstance(
+                scenario_input.get("scenario_id"), str
+            ):
+                raise ValueError("conditional EV scenario identity is required")
+            scenario_id = scenario_input["scenario_id"]
+            if scenario_id in scenario_ids:
+                raise ValueError("conditional EV scenario identities must be unique")
+            scenario_ids.add(scenario_id)
+            nodes = scenario.get("nodes", ())
+            if not isinstance(nodes, list | tuple):
+                raise ValueError("conditional EV scenario nodes must be a sequence")
+            node_ids: set[str] = set()
+            for node in nodes:
+                if not isinstance(node, dict) or not isinstance(
+                    node.get("node_id"), str
+                ):
+                    raise ValueError("conditional EV calculation node is invalid")
+                node_id = node["node_id"]
+                if node_id in node_ids or not is_conditional_enterprise_node_id(
+                    node_id
+                ):
+                    raise ValueError(
+                        "conditional EV artifact contains an unsupported node"
+                    )
+                node_ids.add(node_id)
+            enterprise_value = scenario.get("enterprise_value")
+            enterprise_nodes = [
+                node for node in nodes if node.get("node_id") == "enterprise_value"
+            ]
+            if scenario.get("status") == "provisional_conditional_enterprise_value":
+                if (
+                    not isinstance(enterprise_value, str)
+                    or len(enterprise_nodes) != 1
+                    or enterprise_nodes[0].get("value") != enterprise_value
+                    or not selected_fact_ids
+                ):
+                    raise ValueError("conditional EV value is not bound to its node")
+            elif scenario.get("status") == "abstained":
+                if enterprise_value is not None or nodes:
+                    raise ValueError("abstained conditional EV cannot carry values")
+            else:
+                raise ValueError("conditional EV scenario status is unsupported")
+        return self
+
+
 FundamentalServiceArtifactV1 = Annotated[
     FundamentalValuationReportV1
     | FundamentalFactsOnlyReportV1
     | FundamentalPreparationOutcomeV1
-    | FundamentalDegradedReportV1,
+    | FundamentalDegradedReportV1
+    | FundamentalConditionalEnterpriseValueReportV1,
     Field(discriminator="projection_type"),
 ]

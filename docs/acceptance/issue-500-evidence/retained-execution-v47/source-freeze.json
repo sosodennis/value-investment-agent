@@ -1,0 +1,13 @@
+{
+  "branch_base_revision": "4c626cb6126dfa8148e922f24fa3203cedb28fbe",
+  "candidate_revision": "3d3b4d308cb0dc5806cc963b9cde880e2ff29f84",
+  "executing_closure_digest": "97198d33d369568caffbcba4e59afd1bedbb01d5cada9075a91cfa095c25038a",
+  "executing_source_count": 80,
+  "issue": 500,
+  "predecessor_qualification_id": "issue500-original31b-execution-v46",
+  "predecessor_resource": "retained-annual-mapping-31b-execution-500-v46.json",
+  "predecessor_resource_sha256": "63e7385f6f4e0fb594023892d10ff461e1ceb37874a997ab5457d6b0906a24de",
+  "protocol": "issue500-retained-annual-source-freeze-v47",
+  "scope": "Successor qualification for Service-owned SEC identity binding in issuer operating releases. Replays the exact retained annual mapping and historical input set and grants no new filing, mapping, release, publication, or valuation authority.",
+  "working_tree_state": "Candidate source revision frozen before V47 resource and loader installation."
+}

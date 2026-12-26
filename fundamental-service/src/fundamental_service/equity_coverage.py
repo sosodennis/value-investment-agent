@@ -1887,7 +1887,13 @@ def _verify_automatic_empty_award_coverage(
     artifacts: EvidenceArtifactReader,
     released_facts: tuple[CanonicalFactV1, ...],
 ) -> None:
-    if coverage.policy_digest != automatic_empty_award_coverage_policy_digest():
+    if coverage.policy_digest not in (
+        automatic_empty_award_coverage_policy_digest(),
+        # #500 changed SEC identity acquisition in the same source module.
+        # Both predecessor policies used the same award selectors and evidence rules.
+        "4bc3d002010458fb83eb451252e56b80406f7147e43376bea51451f0d66f8d30",
+        "047d5f56ad5bdb74430e37006f53f313aa173aabbacd97753959bd8d6e2a6db3",
+    ):
         raise DilutionError(
             "DILUTION_COVERAGE_POLICY_MISMATCH",
             "automatic empty-award coverage policy differs from the installed evaluator",

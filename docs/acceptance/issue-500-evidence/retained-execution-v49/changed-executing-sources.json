@@ -1,0 +1,10 @@
+{
+  "accounting_roles.py": {
+    "current_sha256": "f41f23f514e99ad8b5f5ee385eb84a7e4466f21aa0efcb09ff46c8c04ae8a00b",
+    "previous_sha256": "a423c0b71de79657cba8124ce71f3ae7f667b5f4f5769ed3b0c504aa12eb3130"
+  },
+  "lease_liability_mapping.py": {
+    "current_sha256": "a5cb322af478d4f1b35d17779f2540aa3d11d215445590f612040c77b306dc0f",
+    "previous_sha256": "b37ef42ebc283415bf57d5eaaa0e05fc05c6868447db6411da2e67e5c38a1778"
+  }
+}

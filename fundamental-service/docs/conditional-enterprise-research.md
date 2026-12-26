@@ -53,6 +53,34 @@ writer. The research functions perform no I/O, signing, release activation or
 HTTP orchestration. This is a callable research method;
 it is not automatically substituted into production valuation preparation.
 
+The authenticated Service route `POST /v1/valuation/enterprise-research` exposes
+the same conditional scope. Its typed request selects a Service-owned snapshot,
+a pinned data release (null only when the deployment permits unreleased
+research), the selected ticker, model and policy identities, and explicit
+discount scenarios. An issuer-only release additionally pins its immutable
+release artifact and issuer source snapshot. The Service verifies that release
+through deployment trust roots and requires its issuer CIK, reporting basis,
+currency and valuation cutoff to match the selected ticker identity snapshot.
+That security snapshot supplies the ticker binding, while the issuer release
+supplies operating facts. `POST /api/v1/threads/{thread_id}/runs` accepts the
+operation in the separate `enterprise_research_request` field and rejects a
+request that also contains `valuation_request`. The root workflow passes the
+intent to the Fundamental service-valuation workflow. That workflow sends the
+snapshot and policy references plus scenario assumptions. The Service loads
+canonical facts from its own repository or an exact verified issuer release and
+applies the operating requirements profile before calling the shared research
+method. The request does not accept caller-supplied facts or snapshots. The
+report binds the Service-selected security identity snapshot, operating source
+snapshot, valuation cutoff, selected canonical facts, release and
+operating-forecast policy to its output digest.
+Core persists a separate conditional-EV artifact and Workspace shows each
+scenario's value, assumptions, market-policy evidence, and calculation nodes.
+This artifact does not create equity or per-share values. Discount scenario
+evidence remains unreviewed research input, and the report retains
+`market_policy_authority`, mapping/release authentication, complete capital
+claims, awards and quote entitlement as unestablished claims. The route grants
+no full valuation, equity or per-share authority.
+
 `fundamental-research-enterprise` persists this method through the Service's
 existing evidence store. The default uses `FUNDAMENTAL_SERVICE_DATABASE_URL`
 and `FUNDAMENTAL_SERVICE_DATA_ROOT`; request, result and execution references

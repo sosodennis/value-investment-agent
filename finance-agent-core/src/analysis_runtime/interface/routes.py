@@ -6,10 +6,13 @@ from collections.abc import AsyncIterator, Mapping
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from starlette.background import BackgroundTask
 
-from src.agents.fundamental.entrypoint import FundamentalValuationIntentV1
+from src.agents.fundamental.entrypoint import (
+    FundamentalEnterpriseResearchIntentV1,
+    FundamentalValuationIntentV1,
+)
 from src.analysis_runtime.application.runtime_service import AnalysisRuntimeService
 from src.analysis_runtime.domain.contracts import (
     CheckpointIdentity,
@@ -73,6 +76,18 @@ class RunRequest(BaseModel):
 
     message: str = Field(min_length=1)
     valuation_request: FundamentalValuationIntentV1 | None = None
+    enterprise_research_request: FundamentalEnterpriseResearchIntentV1 | None = None
+
+    @model_validator(mode="after")
+    def valuation_requests_are_exclusive(self) -> RunRequest:
+        if (
+            self.valuation_request is not None
+            and self.enterprise_research_request is not None
+        ):
+            raise ValueError(
+                "valuation_request and enterprise_research_request cannot be used together"
+            )
+        return self
 
 
 class ResumeRequest(BaseModel):
@@ -164,6 +179,13 @@ async def start_run(
                 "valuation_request": (
                     body.valuation_request.model_dump(mode="json", exclude_unset=True)
                     if body.valuation_request is not None
+                    else None
+                ),
+                "enterprise_research_request": (
+                    body.enterprise_research_request.model_dump(
+                        mode="json", exclude_unset=True
+                    )
+                    if body.enterprise_research_request is not None
                     else None
                 ),
             },

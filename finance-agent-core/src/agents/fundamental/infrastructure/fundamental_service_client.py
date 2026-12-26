@@ -28,6 +28,7 @@ from src.agents.fundamental.application.fundamental_service_port import (
 )
 from src.agents.fundamental.interface.fundamental_service_contracts import (
     FundamentalActiveReleaseV1,
+    FundamentalEnterpriseResearchResultV1,
     FundamentalForwardEvidenceReviewResultV1,
     FundamentalIdentityResolutionRequestV1,
     FundamentalIdentityResolutionV1,
@@ -82,6 +83,7 @@ _OPERATION_PATHS: dict[FundamentalOperation, str] = {
     "read_peer_comparison": "/v1/data/peer-comparisons",
     "read_active_release": "/v1/data/releases/{profile_id}",
     "read_valuation_evidence": "/v1/valuation/evidence/facts",
+    "enterprise_research": "/v1/valuation/enterprise-research",
     "prepare_valuation": "/v1/valuation/prepare",
     "override_prepared_valuation": "/v1/valuation/prepare/override",
     "review_forward_evidence": "/v1/valuation/forward-evidence/review",
@@ -650,6 +652,35 @@ class HttpFundamentalServiceClient:
             raise FundamentalServiceFailure(
                 "UPSTREAM_MALFORMED",
                 "Fundamental service returned invalid valuation evidence",
+                retryable=False,
+                status_code=502,
+            ) from exc
+
+    async def research_enterprise_value(
+        self,
+        input_payload: Mapping[str, object],
+        *,
+        principal: InternalPrincipal,
+        correlation_id: str,
+        deadline_at: datetime,
+    ) -> FundamentalEnterpriseResearchResultV1:
+        """Request the conditional EV report without authorizing full valuation."""
+
+        response = await self.execute(
+            "enterprise_research",
+            input_payload,
+            principal=principal,
+            correlation_id=correlation_id,
+            deadline_at=deadline_at,
+        )
+        try:
+            return FundamentalEnterpriseResearchResultV1.model_validate_json(
+                json.dumps(response.result, ensure_ascii=False)
+            )
+        except ValidationError as exc:
+            raise FundamentalServiceFailure(
+                "UPSTREAM_MALFORMED",
+                "Fundamental service returned an invalid conditional EV report",
                 retryable=False,
                 status_code=502,
             ) from exc

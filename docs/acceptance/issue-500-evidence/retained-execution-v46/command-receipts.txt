@@ -1,0 +1,65 @@
+Working directory for every command
+
+`/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint`
+
+Before the fixture fixes, the canary owner controls reproduced the retained artifact metadata refusal.
+
+```text
+$ uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests/test_automatic_data_release.py::test_machine_signs_only_after_source_checks_and_existing_canary_accepts -q
+exit 1
+failure: expected a passed release decision, received blocked
+
+$ uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests/test_automatic_mapping.py::test_automatic_mapping_canary_rechecks_policy_and_required_profile -q
+exit 1
+2 failed
+failure: ARTIFACT_EVIDENCE_INVALID because the test fixture did not preserve referenced artifact metadata
+```
+
+After preserving each evidence artifact's declared media type, the affected owner suites passed.
+
+```text
+$ uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests/test_issuer_operating_release.py fundamental-service/tests/test_retained_annual_mapping.py fundamental-service/tests/test_automatic_data_release.py fundamental-service/tests/test_automatic_mapping.py fundamental-service/tests/test_parser_actions.py::test_release_signer_rechecks_action_after_final_publication -q
+exit 0
+165 passed in 16.52s
+
+$ uv run --frozen --extra dev --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v46/tools/verify-v46.py
+exit 0
+status PASS_CANDIDATE_AND_INSTALLED_LOADER
+
+$ docker run --rm --network none --mount type=volume,src=value-investment-agent-denniswong-500-cvr-v41_fundamental-service-data,dst=/retained,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint,dst=/repo,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint/docs/acceptance/issue-500-evidence/retained-execution-v46/tools/replay-scripts/rebuild-retained-canonical-facts.py,dst=/rebuild.py,readonly --workdir /repo --env PYTHONPATH=/repo/fundamental-service/src --entrypoint python value-investment-agent-denniswong-500-cvr-v41-fundamental-service:latest /rebuild.py
+exit 1
+SnapshotError: scoped mapping requires its exact approved parser report
+retained mapping policy digest b7f0e705372cd595ad900c63982cbb2ba53db5436ed04d23d9541c772c93939b
+current mapping policy digest 570733d6fe722255e3642677efdbc07d2d08b1767fbbe9be933bc96aec8d92b1
+
+$ docker run --rm --network none --mount type=volume,src=value-investment-agent-denniswong-500-cvr-v41_fundamental-service-data,dst=/retained,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint/docs/acceptance/issue-500-evidence/retained-execution-v46,dst=/evidence,readonly --entrypoint python value-investment-agent-denniswong-500-cvr-v41-fundamental-service:latest /evidence/tools/replay-scripts/verify-working-capital-audit.py --retained /retained --audit /evidence/working-capital-role-audit.json
+exit 0
+{"status": "PASS_RETAINED_WC_FACTS", "validated_rows": 18}
+
+$ python -c 'import json; from pathlib import Path; p=Path("docs/acceptance/issue-500-evidence/retained-execution-v46/working-capital-role-audit.json"); x=json.loads(p.read_bytes()); assert len(x["rows"]) == 18; assert x["rows"][0]["formal_release_admission"] == "unproved"; print("rows", len(x["rows"]))'
+exit 0
+rows 18
+
+$ uv run --frozen --extra dev --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v46/tools/replay-scripts/red-working-capital-binding.py
+exit 0
+status BLOCKED, candidate_fact_count 0, missing_count 21, policy_bound false
+
+$ /tmp/engineering-runbooks-venv/bin/python scripts/check_engineering_runbooks.py
+exit 0
+Engineering runbooks: 100 local references checked; 0 errors.
+
+$ /tmp/engineering-runbooks-venv/bin/python -m pytest scripts/tests/test_check_engineering_runbooks.py -q
+exit 0
+20 passed in 4.48s
+
+$ uvx --from ruff==0.14.10 ruff check fundamental-service/tests/test_automatic_data_release.py fundamental-service/tests/test_automatic_mapping.py docs/acceptance/issue-500-evidence/retained-execution-v46/tools/verify-v46.py
+exit 0
+All checks passed.
+
+$ uvx --from ruff==0.14.10 ruff format --check fundamental-service/tests/test_automatic_data_release.py fundamental-service/tests/test_automatic_mapping.py docs/acceptance/issue-500-evidence/retained-execution-v46/tools/verify-v46.py
+exit 0
+3 files already formatted.
+
+$ git diff --check
+exit 0
+```

@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from src.agents.fundamental.interface.fundamental_service_contracts import (
     FundamentalActiveReleaseV1,
+    FundamentalEnterpriseResearchResultV1,
     FundamentalForwardEvidenceReviewResultV1,
     FundamentalIdentityResolutionRequestV1,
     FundamentalIdentityResolutionV1,
@@ -54,6 +55,7 @@ FundamentalOperation = Literal[
     "read_peer_comparison",
     "read_active_release",
     "read_valuation_evidence",
+    "enterprise_research",
     "prepare_valuation",
     "override_prepared_valuation",
     "review_forward_evidence",
@@ -196,6 +198,15 @@ class FundamentalServiceClient(Protocol):
         correlation_id: str,
         deadline_at: datetime,
     ) -> FundamentalValuationEvidenceReadResultV1: ...
+
+    async def research_enterprise_value(
+        self,
+        input_payload: Mapping[str, object],
+        *,
+        principal: InternalPrincipal,
+        correlation_id: str,
+        deadline_at: datetime,
+    ) -> FundamentalEnterpriseResearchResultV1: ...
 
     async def review_forward_evidence(
         self,

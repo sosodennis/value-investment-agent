@@ -1,0 +1,57 @@
+{
+  "protocol": "issue500-retained-fcff-historical-role-candidate-v1",
+  "working_directory": "/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint",
+  "command": "docker run --rm --network none --mount type=volume,src=value-investment-agent-denniswong-500-cvr-v41_fundamental-service-data,dst=/retained,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint,dst=/repo,readonly --workdir /repo --env PYTHONPATH=/repo/fundamental-service/src --entrypoint python value-investment-agent-denniswong-500-cvr-v41-fundamental-service:latest /repo/docs/acceptance/issue-500-evidence/retained-execution-v46/tools/replay-scripts/rebuild-retained-fcff-candidates.py",
+  "exit_code": 0,
+  "output_sha256": "f36868bd5109fdc30e272b6d3aaa28c16599d2458d02c70028dac08a6c868bd6",
+  "status": "PASS_REBUILT_FCFF_CANDIDATE_FACTS",
+  "current_mapping_policy_digest": "570733d6fe722255e3642677efdbc07d2d08b1767fbbe9be933bc96aec8d92b1",
+  "mapping_count": 24,
+  "fact_count": 36,
+  "fact_set_digest": "0428024bbde58976f5613d730cd5afb718bfaa087c8e9c496d098563fac48204",
+  "periods": ["FY2023", "FY2024", "FY2025"],
+  "complete_roles": [
+    "revenue",
+    "operating_income",
+    "income_before_tax",
+    "income_tax_expense",
+    "depreciation_and_amortization",
+    "capital_expenditure",
+    "operating_current_receivables",
+    "inventory",
+    "contract_assets",
+    "operating_current_payables",
+    "accrued_operating_liabilities",
+    "deferred_revenue"
+  ],
+  "role_counts": {
+    "accrued_operating_liabilities": 3,
+    "capital_expenditure": 3,
+    "contract_assets": 3,
+    "deferred_revenue": 3,
+    "depreciation_and_amortization": 3,
+    "income_before_tax": 3,
+    "income_tax_expense": 3,
+    "inventory": 3,
+    "operating_current_payables": 3,
+    "operating_current_receivables": 3,
+    "operating_income": 3,
+    "revenue": 3
+  },
+  "sources": [
+    {
+      "accession": "0000950170-25-046656",
+      "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+      "parser_input_sha256": "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226",
+      "parser_replay_digest": "77fa71e6aadb558e58af71f8cacb29280c7c549cb836ea4050ba1db9df3ee83e"
+    },
+    {
+      "accession": "0000019871-26-000004",
+      "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+      "parser_input_sha256": "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+      "parser_replay_digest": "af54a9f53f4ae4634d7535e80db807b9f919e06ea5e09b5de8f90fe5bf784730"
+    }
+  ],
+  "first_unproved_judgment": "The 36 facts establish a complete retained candidate role set. Formal FCFF series admission, working-capital exclusion binding, trusted release, and remaining #500 gates remain unproved.",
+  "stop_condition": "Do not run release, calculation, workspace, or Decimal oracle until the current finance lease exclusion and remaining #500 gates pass."
+}

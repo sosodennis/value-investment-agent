@@ -7,6 +7,7 @@ from zipfile import ZipFile, ZipInfo
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from fundamental_service.accounting_roles import (
@@ -18,7 +19,14 @@ from fundamental_service.arelle_parser import (
     ParsedXbrlFactV1,
     fact_semantic_digest,
 )
-from fundamental_service.contracts import QualityStatus
+from fundamental_service.contracts import (
+    IdentityResolutionRequestV1,
+    IdentityResolutionV1,
+    IdentitySourceEvidenceV1,
+    QualityStatus,
+    identity_source_artifact_id,
+)
+from fundamental_service.app import create_app
 from fundamental_service.data_releases import (
     ArtifactRefV1,
     DataReleaseError,
@@ -35,7 +43,9 @@ from fundamental_service.issuer_operating_release import (
     IssuerOperatingReleaseBundleV1,
     IssuerOperatingReleaseService,
 )
+from fundamental_service.operations import OperationsConfig
 from fundamental_service.issuer_release_evidence import original_rebuilt_facts
+from fundamental_service.sec_identity_resolution import resolve_sec_issuer_identity
 from fundamental_service.original_issuer import (
     compose_issuer_operating_source,
     evaluate_original_issuer,
@@ -43,6 +53,7 @@ from fundamental_service.original_issuer import (
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.snapshots import SnapshotError
 from fundamental_service.serialization import canonical_bytes, sha256_digest
+from fundamental_service.testsupport import auth_headers, make_internal_envelope
 from fundamental_service.valuation_requirements import (
     composite_working_capital_requirements_profile,
     operating_forecast_requirements_profile,
@@ -70,14 +81,16 @@ class Evidence:
     def __init__(self):
         self.values = {}
         self.hashes = {}
+        self.media_types = {}
 
-    def add(self, name, raw, role="test-only"):
+    def add(self, name, raw, role="test-only", media_type="application/octet-stream"):
         self.values[name] = raw
         self.hashes[name] = hashlib.sha256(raw).hexdigest()
+        self.media_types[name] = media_type
         return ArtifactRefV1(
             artifact_id=name,
             content_hash=hashlib.sha256(raw).hexdigest(),
-            media_type="application/octet-stream",
+            media_type=media_type,
             role=role,
         )
 
@@ -90,7 +103,7 @@ class Evidence:
         return ArtifactRecordV1(
             artifact_id=artifact_id,
             content_hash=self.hashes[artifact_id],
-            media_type="application/octet-stream",
+            media_type=self.media_types[artifact_id],
         )
 
 
@@ -112,7 +125,7 @@ def resign(bundle, **changes):
     )
 
 
-def fixture(tmp_path, *, composite=False):
+def fixture(tmp_path, *, composite=False, directory_issuer_name=None):
     _, verification, _, _, _, _, roots = _candidate()
     report, source = original()
     evidence = Evidence()
@@ -213,6 +226,88 @@ def fixture(tmp_path, *, composite=False):
     )
     claim = evaluate_original_issuer(report, source=source, decision_at=DECISION)
     view = compose_issuer_operating_source((claim,), valuation_timestamp=DECISION)
+    ticker = "COMMON"
+    cik = claim.identity.issuer_id
+    directory_issuer_name = directory_issuer_name or claim.identity.issuer_name
+    identity_payloads = {
+        "sec-company-tickers": {
+            "0": {
+                "cik_str": int(cik),
+                "ticker": ticker,
+                "title": directory_issuer_name,
+            }
+        },
+        "sec-submissions": {
+            "cik": cik,
+            "name": directory_issuer_name,
+            "tickers": [ticker],
+            "stateOfIncorporation": "CA",
+            "filings": {"recent": {"form": ["10-K"]}},
+        },
+        "sec-companyfacts": {
+            "cik": int(cik),
+            "entityName": claim.identity.issuer_name,
+            "facts": {"us-gaap": {"Revenue": {"units": {"USD": [{"val": 1}]}}}},
+        },
+    }
+    identity_evidence = []
+    identity_refs = []
+    identity_uris = {
+        "sec-company-tickers": "https://www.sec.gov/files/company_tickers.json",
+        "sec-submissions": f"https://data.sec.gov/submissions/CIK{cik}.json",
+        "sec-companyfacts": (
+            f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
+        ),
+    }
+    identity_contents = {}
+    for source_id, value in identity_payloads.items():
+        raw_source = canonical_bytes(value)
+        content_hash = hashlib.sha256(raw_source).hexdigest()
+        artifact_id = identity_source_artifact_id(source_id, content_hash)
+        identity_refs.append(
+            evidence.add(
+                artifact_id,
+                raw_source,
+                "sec-identity-source-v1",
+                "application/json",
+            )
+        )
+        identity_evidence.append(
+            IdentitySourceEvidenceV1(
+                artifact_id=artifact_id,
+                source_id=source_id,
+                source_uri=identity_uris[source_id],
+                content_hash=content_hash,
+                captured_at=DECISION,
+                available_at=DECISION,
+                media_type="application/json",
+                byte_count=len(raw_source),
+            )
+        )
+        identity_contents[source_id] = value
+    identity = resolve_sec_issuer_identity(
+        IdentityResolutionRequestV1(ticker=ticker),
+        ticker_directory=identity_contents["sec-company-tickers"],
+        submissions=identity_contents["sec-submissions"],
+        companyfacts=identity_contents["sec-companyfacts"],
+    )
+    identity_payload = {
+        "ticker": ticker,
+        "identity": identity.model_dump(mode="json"),
+        "mapping_version": "sec-issuer-identity-v1",
+        "source_evidence": tuple(identity_evidence),
+    }
+    identity_resolution = IdentityResolutionV1(
+        **identity_payload,
+        resolution_digest=sha256_digest(identity_payload),
+    )
+    claim_artifact_id = "sec-original-issuer-evidence-v1-" + sha256_digest(claim)
+    original_ref = evidence.add(
+        claim_artifact_id,
+        canonical_bytes(claim),
+        "sec-original-issuer-evidence-v1",
+        "application/json",
+    )
     mappings = tuple(
         CanonicalMappingV1(
             contract_version="fundamental.v1",
@@ -290,7 +385,16 @@ def fixture(tmp_path, *, composite=False):
         "parser_version": report.parser_version,
         "quality_profile_digest": "c" * 64,
         "required_fields": requirement.required_fact_fields,
-        "artifact_refs": (raw_ref, index_ref, archive_ref, integrity_ref, review_ref),
+        "identity_resolution": identity_resolution,
+        "artifact_refs": (
+            raw_ref,
+            index_ref,
+            archive_ref,
+            integrity_ref,
+            original_ref,
+            review_ref,
+            *identity_refs,
+        ),
         "model_id": "fcff_dcf",
         "model_version": "fcff_dcf-v2",
         "policy_id": "test-only-policy",
@@ -425,6 +529,8 @@ def test_signed_publication_restart_and_forecast_repeat_use_shared_composer(tmp_
         expected_manifest_digest=bundle.manifest.manifest_digest,
         snapshot_id=bundle.sources[0].snapshot_id,
     )
+    assert result.source == bundle.sources[0]
+    assert result.facts == bundle.facts
     restarted = IssuerOperatingReleaseService(
         releases=ArtifactStore(store.root), evidence=evidence, trust_roots=roots
     )
@@ -443,6 +549,283 @@ def test_signed_publication_restart_and_forecast_repeat_use_shared_composer(tmp_
     assert inventory(store.root) == before
     with pytest.raises(ValidationError):
         DataReleaseManifestV1.model_validate_json(canonical_bytes(bundle.manifest))
+
+
+def test_release_canary_replays_identity_source_and_rejects_other_issuer(tmp_path):
+    bundle, service, _, _, _ = fixture(tmp_path)
+    payload = bundle.manifest.identity_resolution.model_dump(
+        exclude={"resolution_digest"}
+    )
+    payload["identity"] = payload["identity"] | {"issuer_id": "0000000002"}
+    identity_resolution = IdentityResolutionV1(
+        **payload, resolution_digest=sha256_digest(payload)
+    )
+    candidate = resign(bundle, identity_resolution=identity_resolution)
+
+    with pytest.raises(DataReleaseError) as raised:
+        service.verify(candidate)
+
+    assert raised.value.code == "DATA_RELEASE_IDENTITY_RESOLUTION_MISMATCH"
+
+
+def test_release_preserves_different_presentations_of_one_issuer_name(tmp_path):
+    bundle, service, _, _, _ = fixture(tmp_path, directory_issuer_name="EXAMPLE CO.")
+    service.publish(bundle)
+
+    result = service.prepare(
+        artifact_id=bundle.artifact_id,
+        expected_manifest_digest=bundle.manifest.manifest_digest,
+        snapshot_id=bundle.sources[0].snapshot_id,
+    )
+
+    assert result.identity_resolution.identity.issuer_name == "EXAMPLE CO."
+    assert result.source.identity.issuer_name == "Example Co"
+
+
+def test_release_canary_rejects_identity_evidence_after_valuation_cutoff(tmp_path):
+    from datetime import timedelta
+
+    bundle, service, _, _, _ = fixture(tmp_path)
+    payload = bundle.manifest.identity_resolution.model_dump(
+        exclude={"resolution_digest"}
+    )
+    payload["source_evidence"] = tuple(
+        source | {"available_at": DECISION + timedelta(days=1)}
+        for source in payload["source_evidence"]
+    )
+    identity_resolution = IdentityResolutionV1(
+        **payload, resolution_digest=sha256_digest(payload)
+    )
+    candidate = resign(bundle, identity_resolution=identity_resolution)
+
+    with pytest.raises(DataReleaseError) as raised:
+        service.verify(candidate)
+
+    assert raised.value.code == "DATA_RELEASE_IDENTITY_RESOLUTION_MISMATCH"
+
+
+def test_manifest_requires_exact_identity_source_artifact_membership(tmp_path):
+    bundle, _, _, _, _ = fixture(tmp_path)
+    payload = bundle.manifest.model_dump(exclude={"manifest_digest"})
+    payload["artifact_refs"] = tuple(
+        ref
+        for ref in bundle.manifest.artifact_refs
+        if ref.role != "sec-identity-source-v1"
+    )
+    with pytest.raises(ValidationError, match="pin every identity resolution source"):
+        IssuerOperatingReleaseManifestV1(
+            **payload, manifest_digest=sha256_digest(payload)
+        )
+
+
+def test_candidate_api_returns_release_artifact_from_the_published_bundle(tmp_path):
+    bundle, _, evidence, roots, store = fixture(tmp_path)
+
+    class Facts:
+        def get(self, fact_id):
+            return next(fact for fact in bundle.facts if fact.fact_id == fact_id)
+
+    class Mappings:
+        def get_mapping(self, mapping_id):
+            return next(
+                mapping
+                for mapping in bundle.mappings
+                if mapping.decision_id == mapping_id
+            )
+
+    class Metadata:
+        def publish_data_release_candidate(self, manifest, verification):
+            assert manifest == bundle.manifest
+            assert verification == bundle.verification
+
+        def get_mapping(self, mapping_id):
+            return next(
+                mapping
+                for mapping in bundle.mappings
+                if mapping.decision_id == mapping_id
+            )
+
+    class Artifacts:
+        def read(self, artifact_id):
+            if artifact_id in evidence.values:
+                return evidence.read(artifact_id)
+            return store.read(artifact_id)
+
+        def get(self, artifact_id):
+            if artifact_id in evidence.values:
+                return evidence.get(artifact_id)
+            return store.get(artifact_id)
+
+        def put_with_receipt(self, artifact_id, payload, dependency_hashes=()):
+            return store.put_with_receipt(
+                artifact_id, payload, dependency_hashes=dependency_hashes
+            )
+
+    artifacts = Artifacts()
+    app = create_app(
+        fact_repository=Facts(),
+        artifact_store=artifacts,
+        metadata_store=Metadata(),
+        data_release_trust_roots=roots,
+        config=OperationsConfig(
+            service_token="test-service-token",
+            release_publish_authorized_organizations=frozenset({"publisher"}),
+        ),
+    )
+    client = TestClient(app)
+    response = client.post(
+        "/v1/data/releases/candidates",
+        headers=auth_headers(organization_id="publisher"),
+        json=make_internal_envelope(
+            {
+                "manifest": bundle.manifest.model_dump(mode="json"),
+                "verification": bundle.verification.model_dump(mode="json"),
+            },
+            organization_id="publisher",
+        ),
+    )
+
+    assert response.status_code == 200, response.text
+    release_ref = response.json()["result"]["issuer_operating_release"]
+    assert release_ref["role"] == "issuer-operating-release-v1"
+    assert release_ref["artifact_id"] == bundle.artifact_id
+    assert release_ref["content_hash"] == sha256_digest(bundle)
+
+
+def test_candidate_producer_requires_original_source_artifact_refs(tmp_path):
+    bundle, _, evidence, roots, store = fixture(tmp_path)
+
+    class Facts:
+        def get(self, fact_id):
+            return next(fact for fact in bundle.facts if fact.fact_id == fact_id)
+
+    class Mappings:
+        def get_mapping(self, mapping_id):
+            return next(
+                mapping
+                for mapping in bundle.mappings
+                if mapping.decision_id == mapping_id
+            )
+
+    service = IssuerOperatingReleaseService(
+        releases=store,
+        evidence=evidence,
+        trust_roots=roots,
+        facts=Facts(),
+        mappings=Mappings(),
+    )
+    original_refs_removed = tuple(
+        ref
+        for ref in bundle.manifest.artifact_refs
+        if ref.role != "sec-original-issuer-evidence-v1"
+    )
+    candidate = resign(bundle, artifact_refs=original_refs_removed)
+
+    with pytest.raises(DataReleaseError) as raised:
+        service.publish_candidate(candidate.manifest, candidate.verification)
+
+    assert raised.value.code == "DATA_RELEASE_SOURCE_EVIDENCE_MISSING"
+
+
+def test_candidate_producer_verifies_trust_before_reading_sources_facts_or_mappings(
+    tmp_path,
+):
+    bundle, _, _, roots, store = fixture(tmp_path)
+
+    class GuardedEvidence:
+        def __init__(self):
+            self.calls = []
+
+        def get(self, artifact_id):
+            self.calls.append(("get", artifact_id))
+            raise AssertionError("candidate evidence must not be read before trust")
+
+        def read(self, artifact_id):
+            self.calls.append(("read", artifact_id))
+            raise AssertionError("candidate evidence must not be read before trust")
+
+    class GuardedFacts:
+        def __init__(self):
+            self.calls = []
+
+        def get(self, fact_id):
+            self.calls.append(fact_id)
+            raise AssertionError("candidate facts must not be read before trust")
+
+    class GuardedMappings:
+        def __init__(self):
+            self.calls = []
+
+        def get_mapping(self, mapping_id):
+            self.calls.append(mapping_id)
+            raise AssertionError("candidate mappings must not be read before trust")
+
+    evidence = GuardedEvidence()
+    facts = GuardedFacts()
+    mappings = GuardedMappings()
+    service = IssuerOperatingReleaseService(
+        releases=store,
+        evidence=evidence,
+        trust_roots=roots,
+        facts=facts,
+        mappings=mappings,
+    )
+    invalid = bundle.model_copy(
+        update={
+            "verification": bundle.verification.model_copy(
+                update={"signature": "0" * 128}
+            )
+        }
+    )
+
+    with pytest.raises(DataReleaseError) as raised:
+        service.publish_candidate(invalid.manifest, invalid.verification)
+
+    assert raised.value.code == "DATA_RELEASE_VERIFICATION_SIGNATURE_INVALID"
+    assert evidence.calls == []
+    assert facts.calls == []
+    assert mappings.calls == []
+
+
+def test_candidate_api_refuses_issuer_release_when_producer_repositories_are_missing(
+    tmp_path,
+):
+    bundle, _, _, roots, store = fixture(tmp_path)
+
+    class Metadata:
+        def __init__(self):
+            self.candidates = []
+
+        def publish_data_release_candidate(self, manifest, verification):
+            self.candidates.append((manifest, verification))
+
+    metadata = Metadata()
+    app = create_app(
+        artifact_store=store,
+        metadata_store=metadata,
+        config=OperationsConfig(
+            service_token="test-service-token",
+            release_publish_authorized_organizations=frozenset({"publisher"}),
+        ),
+        data_release_trust_roots=roots,
+    )
+    response = TestClient(app).post(
+        "/v1/data/releases/candidates",
+        headers=auth_headers(organization_id="publisher"),
+        json=make_internal_envelope(
+            {
+                "manifest": bundle.manifest.model_dump(mode="json"),
+                "verification": bundle.verification.model_dump(mode="json"),
+            },
+            organization_id="publisher",
+        ),
+    )
+
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == (
+        "ISSUER_OPERATING_RELEASE_PRODUCER_UNAVAILABLE"
+    )
+    assert metadata.candidates == []
 
 
 def test_signed_composite_release_rechecks_bound_policy_and_serves_provisional_forecast(
@@ -777,6 +1160,7 @@ def test_generic_release_manifest_cannot_release_issuer_source(tmp_path):
             "policy_version",
             "mapping_version",
             "requirements_profile_digest",
+            "identity_resolution",
         }
     )
     manifest = DataReleaseManifestV1(**payload, manifest_digest=sha256_digest(payload))
