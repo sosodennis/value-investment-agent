@@ -416,6 +416,8 @@ class IssuerOperatingReleaseService:
         members = {item.fact_id for item in reference.facts}
         facts = tuple(item for item in bundle.facts if item.fact_id in members)
         manifest = bundle.manifest
+        # The release canary requires a retained SEC identity resolution.
+        assert manifest.identity_resolution is not None
         forecast = prepare_operating_forecast(
             facts,
             snapshot=source,
