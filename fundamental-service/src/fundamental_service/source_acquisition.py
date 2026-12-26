@@ -127,8 +127,11 @@ from .parser_action_evidence import require_current_parser_action_refs
 from .parser_actions import postgres_parser_actions
 from .public_acquisition import read_public_source_acquisition
 from .quarterly_mapping import (
+    QuarterlyCashMappingDecisionV1,
+    QuarterlyCashMappingPreparationRequestV1,
     QuarterlyCurrentDebtMappingDecisionV1,
     QuarterlyCurrentDebtMappingPreparationRequestV1,
+    prepare_quarterly_cash,
     prepare_quarterly_current_debt,
 )
 from .sec_capture import (
@@ -662,6 +665,67 @@ class SecAcquisitionUseCase:
                 "quarterly-mapping-approved"
                 if decision.status == "approved"
                 else "quarterly-mapping-abstain"
+            ),
+        )
+        return decision
+
+    def prepare_quarterly_cash_mapping(
+        self,
+        request: QuarterlyCashMappingPreparationRequestV1,
+        *,
+        caller_principal: str,
+        organization_id: str,
+        correlation_id: str,
+        deadline_at: datetime,
+    ) -> QuarterlyCashMappingDecisionV1:
+        """Emit a source-bound Q3 cash owner decision without release authority."""
+        if organization_id not in self.authorized_organizations:
+            raise ServiceError(
+                "QUARTERLY_MAPPING_NOT_AUTHORIZED",
+                "organization is not authorized for quarterly cash preparation",
+                status_code=403,
+                retryable=False,
+            )
+        if self.capture_store is None:
+            raise ServiceError(
+                "QUARTERLY_MAPPING_PERSISTENCE_UNAVAILABLE",
+                "quarterly cash mapping requires the retained artifact store",
+                status_code=503,
+                retryable=False,
+            )
+        guard_execution_deadline(deadline_at)
+        artifact_ids = tuple(
+            sorted(
+                {
+                    ref.receipt_ref.artifact_id
+                    for ref in request.current.source_receipt_refs
+                }
+                | {ref.artifact_id for ref in request.current.parser_action_refs}
+            )
+        )
+        with retained_artifact_operation(
+            self.capture_store, artifact_ids
+        ) as evidence_artifacts:
+            decision = prepare_quarterly_cash(
+                request,
+                artifacts=evidence_artifacts,
+            )
+        guard_execution_deadline(deadline_at)
+        self.capture_store.put_with_receipt(
+            decision.artifact_id,
+            decision,
+            dependency_hashes=tuple(sorted(set(decision.evidence_refs))),
+        )
+        self.metadata.publish_source_audit(
+            acquisition_key=sha256_digest(request),
+            caller_principal=caller_principal,
+            organization_id=organization_id,
+            correlation_id=correlation_id,
+            source_hashes=tuple(sorted(set(decision.evidence_refs))),
+            outcome=(
+                "quarterly-cash-mapping-approved"
+                if decision.status == "approved"
+                else "quarterly-cash-mapping-abstain"
             ),
         )
         return decision

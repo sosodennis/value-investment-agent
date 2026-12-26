@@ -11,6 +11,7 @@ import hashlib
 import io
 import json
 import re
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Literal
 from zipfile import BadZipFile, ZipFile
@@ -18,13 +19,14 @@ from zoneinfo import ZoneInfo
 
 from pydantic import Field, model_validator
 
-from .arelle_parser import fact_semantic_digest
+from .arelle_parser import ArelleParseReportV1, fact_semantic_digest
 from .artifact_evidence import read_retained_artifact, require_retained_artifact
 from .current_debt_mapping import (
     CurrentDebtParserSourceV1,
     cvr_current_debt_parser_facts,
     select_cvr_current_debt,
 )
+from .q3_cash_mapping import QuarterlyCashMappingDecisionV1, map_q3_cash
 from .data_releases import ArtifactRefV1, DataReleaseError, ReleaseModel
 from .facts import CanonicalMappingV1
 from .mapping_input_storage import MappingInputReader
@@ -251,6 +253,32 @@ class QuarterlyCurrentDebtMappingPreparationRequestV1(ReleaseModel):
             != self.expected_validation_profile_digest
         ):
             raise ValueError("quarterly prior parser profile differs")
+        return self
+
+
+class QuarterlyCashMappingPreparationRequestV1(ReleaseModel):
+    protocol: Literal["fundamental.quarterly-cash-preparation.v1"] = (
+        "fundamental.quarterly-cash-preparation.v1"
+    )
+    source_revision: str = Field(pattern=r"^[0-9a-f]{40}$")
+    evaluator_id: str = Field(min_length=1)
+    cutoff_at: datetime
+    expected_build: ParserBuildIdentityV1
+    expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    current: QuarterlyParserEvidencePackageV1
+
+    @model_validator(mode="after")
+    def request_is_bound(self) -> QuarterlyCashMappingPreparationRequestV1:
+        if self.current.cutoff_at != self.cutoff_at:
+            raise ValueError("quarterly cash parser package cutoff differs")
+        if (
+            self.current.accession_number != Q3_ACCESSION
+            or self.current.period_end != Q3_PERIOD_END
+            or self.current.validation_profile_digest
+            != self.expected_validation_profile_digest
+            or self.current.parser_build != self.expected_build
+        ):
+            raise ValueError("quarterly cash parser package build/profile differs")
         return self
 
 
@@ -545,12 +573,21 @@ def _read_action_artifact(
     return record, raw
 
 
-def _package_to_source(
+@dataclass(frozen=True)
+class _QuarterlyPackageRead:
+    report: ArelleParseReportV1
+    result_ref: ParserActionArtifactReferenceV1
+    delivery_ref: ParserActionArtifactReferenceV1
+    use_ref: ParserActionArtifactReferenceV1
+    receipts: dict[str, SecResponseReceiptV1]
+
+
+def _read_quarterly_package(
     package: QuarterlyParserEvidencePackageV1,
     *,
     artifacts: MappingInputReader,
     build_checks: ParserBuildChecks,
-) -> CurrentDebtParserSourceV1:
+) -> _QuarterlyPackageRead:
     action_refs = tuple(package.parser_action_refs)
     result_ref = next(
         ref for ref in action_refs if ref.role == "sec-parser-action-result-v2"
@@ -646,7 +683,34 @@ def _package_to_source(
     ):
         raise ValueError("quarterly parser delivery/use differs")
     receipts = _verify_source_receipts(package, request=request, artifacts=artifacts)
-    primary = receipts["sec-filing"]
+    return _QuarterlyPackageRead(
+        report=report,
+        result_ref=result_ref,
+        delivery_ref=delivery_ref,
+        use_ref=use_ref,
+        receipts=receipts,
+    )
+
+
+def _quarterly_package_failure_code(error: Exception) -> str:
+    code = getattr(error, "code", None)
+    if isinstance(error, IncompleteParserClosure):
+        return "PARSER_BUILD_IDENTITY_UNAVAILABLE"
+    if code in {None, "ARTIFACT_NOT_FOUND", "ARTIFACT_BYTES_UNAVAILABLE"}:
+        return "PARSER_ACTION_EVIDENCE_INVALID"
+    return code if isinstance(code, str) else "PARSER_ACTION_EVIDENCE_INVALID"
+
+
+def _package_to_source(
+    package: QuarterlyParserEvidencePackageV1,
+    *,
+    artifacts: MappingInputReader,
+    build_checks: ParserBuildChecks,
+) -> CurrentDebtParserSourceV1:
+    checked = _read_quarterly_package(
+        package, artifacts=artifacts, build_checks=build_checks
+    )
+    primary = checked.receipts["sec-filing"]
     return CurrentDebtParserSourceV1(
         cik=package.cik,
         accession_number=package.accession_number,
@@ -656,9 +720,9 @@ def _package_to_source(
         raw_content_hash=package.raw_content_hash,
         parser_input_hash=package.parser_input_hash,
         parser_report_artifact_hash=package.parser_report_artifact_hash,
-        parser_action_delivery_artifact_id=delivery_ref.artifact_id,
-        parser_result_artifact_id=result_ref.artifact_id,
-        parser_action_use_artifact_id=use_ref.artifact_id,
+        parser_action_delivery_artifact_id=checked.delivery_ref.artifact_id,
+        parser_result_artifact_id=checked.result_ref.artifact_id,
+        parser_action_use_artifact_id=checked.use_ref.artifact_id,
         parser_fact_digest=package.parser_fact_digest,
         parser_version=package.parser_version,
         parser_build=package.parser_build,
@@ -667,7 +731,9 @@ def _package_to_source(
         captured_at=package.captured_at,
         cutoff_at=package.cutoff_at,
         period_end=package.period_end,
-        facts=cvr_current_debt_parser_facts(package.accession_number, report.facts),
+        facts=cvr_current_debt_parser_facts(
+            package.accession_number, checked.report.facts
+        ),
     )
 
 
@@ -768,26 +834,68 @@ def prepare_quarterly_current_debt(
             }
         )
     except (ValueError, DataReleaseError, SnapshotError, OSError) as error:
-        code = getattr(error, "code", None)
-        if isinstance(error, IncompleteParserClosure):
-            code = "PARSER_BUILD_IDENTITY_UNAVAILABLE"
-        elif code in {
-            None,
-            "ARTIFACT_NOT_FOUND",
-            "ARTIFACT_BYTES_UNAVAILABLE",
-        }:
-            code = "PARSER_ACTION_EVIDENCE_INVALID"
-        if not isinstance(code, str):
-            code = "PARSER_ACTION_EVIDENCE_INVALID"
         return QuarterlyCurrentDebtMappingDecisionV1(
             request_digest=sha256_digest(request),
             source_revision=request.source_revision,
             status="abstain",
-            reason_codes=(code,),
+            reason_codes=(_quarterly_package_failure_code(error),),
             evidence_refs=declared_content_hashes,
             artifact_ids=declared_artifact_ids,
             source_evidence=(request.prior, request.current),
             source_evidence_status="declared",
+        )
+
+
+def prepare_quarterly_cash(
+    request: QuarterlyCashMappingPreparationRequestV1,
+    *,
+    artifacts: MappingInputReader,
+    build_checks: ParserBuildChecks | None = None,
+) -> QuarterlyCashMappingDecisionV1:
+    """Resolve one persisted parser package before invoking the cash owner."""
+    package = request.current
+    declared_artifact_ids = tuple(
+        sorted(
+            {ref.receipt_ref.artifact_id for ref in package.source_receipt_refs}
+            | {ref.artifact_id for ref in package.parser_action_refs}
+        )
+    )
+    declared_content_hashes = tuple(
+        sorted(
+            {
+                digest
+                for ref in package.source_receipt_refs
+                for digest in (ref.receipt_ref.content_hash, ref.source_content_hash)
+            }
+            | {ref.content_hash for ref in package.parser_action_refs}
+        )
+    )
+    try:
+        checked = _read_quarterly_package(
+            package,
+            artifacts=artifacts,
+            build_checks=build_checks or ParserBuildChecks(),
+        )
+        return map_q3_cash(
+            checked.report,
+            source_revision=request.source_revision,
+            evaluator_id=request.evaluator_id,
+            raw_content_hash=package.raw_content_hash,
+            parser_input_hash=package.parser_input_hash,
+            parser_fact_digest=package.parser_fact_digest,
+            report_artifact_hash=package.parser_report_artifact_hash,
+            cutoff_at=request.cutoff_at,
+            artifact_ids=declared_artifact_ids,
+        )
+    except (ValueError, DataReleaseError, SnapshotError, OSError) as error:
+        return QuarterlyCashMappingDecisionV1(
+            request_digest=sha256_digest(request),
+            source_revision=request.source_revision,
+            evaluator_id=request.evaluator_id,
+            status="abstain",
+            reason_codes=(_quarterly_package_failure_code(error),),
+            evidence_refs=declared_content_hashes,
+            artifact_ids=declared_artifact_ids,
         )
 
 

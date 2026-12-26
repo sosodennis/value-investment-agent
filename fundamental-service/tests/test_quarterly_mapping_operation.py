@@ -1,5 +1,7 @@
 """Service-owned quarterly mapping preparation boundary tests."""
 
+import json
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -9,7 +11,9 @@ from fastapi.testclient import TestClient
 from fundamental_service.app import create_app
 from fundamental_service.data_releases import ArtifactRefV1
 from fundamental_service.parser_action_contracts import ParserBuildIdentityV1
+from fundamental_service.q3_cash_mapping import QuarterlyCashMappingDecisionV1
 from fundamental_service.quarterly_mapping import (
+    QuarterlyCashMappingPreparationRequestV1,
     QuarterlySourceReceiptRefV1,
     _read_receipt,
 )
@@ -19,7 +23,7 @@ from fundamental_service.sec_capture import (
     SecResponseReceiptV1,
     sec_response_artifact_id,
 )
-from fundamental_service.serialization import canonical_bytes
+from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import SnapshotError
 from fundamental_service.source_acquisition import SecAcquisitionUseCase
 from fundamental_service.testsupport import auth_headers, make_internal_envelope
@@ -35,6 +39,14 @@ CUTOFF = "2026-12-21T14:15:50.918044Z"
 class _Metadata:
     def publish_source_audit(self, **_: object) -> None:
         return None
+
+
+class _AuditMetadata:
+    def __init__(self) -> None:
+        self.audits: list[dict[str, object]] = []
+
+    def publish_source_audit(self, **audit: object) -> None:
+        self.audits.append(audit)
 
 
 def _receipt_refs(prefix: str, *, accession: str) -> list[dict[str, object]]:
@@ -138,6 +150,112 @@ def _request() -> dict[str, object]:
         "current": _package("q3", accession="0000019871-26-000025"),
         "prior": _package("q2", accession="0000019871-26-000022"),
     }
+
+
+def _cash_request() -> dict[str, object]:
+    return {
+        "protocol": "fundamental.quarterly-cash-preparation.v1",
+        "source_revision": "1" * 40,
+        "evaluator_id": "quarterly-cash-owner-v1",
+        "cutoff_at": CUTOFF,
+        "expected_build": BUILD.model_dump(mode="json"),
+        "expected_validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+        "current": _package("q3", accession="0000019871-26-000025"),
+    }
+
+
+def test_public_quarterly_cash_route_dispatches_typed_source_package(monkeypatch):
+    use_case = object.__new__(SecAcquisitionUseCase)
+    called = []
+
+    def prepare(_self, request, **_kwargs):
+        called.append(request)
+        return QuarterlyCashMappingDecisionV1(
+            request_digest="a" * 64,
+            source_revision=request.source_revision,
+            evaluator_id=request.evaluator_id,
+            status="abstain",
+            reason_codes=("MAPPING_Q3_CASH_EVIDENCE_MISSING",),
+        )
+
+    monkeypatch.setattr(
+        SecAcquisitionUseCase, "prepare_quarterly_cash_mapping", prepare
+    )
+    response = TestClient(create_app(sec_acquisition=use_case)).post(
+        "/v1/data/quarterly-cash-mappings",
+        headers=auth_headers(),
+        json=make_internal_envelope(_cash_request()),
+    )
+
+    assert response.status_code == 200
+    assert len(called) == 1
+    assert called[0].current.accession_number == "0000019871-26-000025"
+    assert response.json()["result"]["status"] == "abstain"
+
+
+def test_public_quarterly_cash_route_rejects_other_accession_before_execution(
+    monkeypatch,
+):
+    use_case = object.__new__(SecAcquisitionUseCase)
+
+    def prepare(*_args, **_kwargs):
+        pytest.fail("a non-Q3 accession reached quarterly cash mapping")
+
+    monkeypatch.setattr(
+        SecAcquisitionUseCase, "prepare_quarterly_cash_mapping", prepare
+    )
+    request = _cash_request()
+    request["current"] = _package("q2", accession="0000019871-26-000022")
+    response = TestClient(create_app(sec_acquisition=use_case)).post(
+        "/v1/data/quarterly-cash-mappings",
+        headers=auth_headers(),
+        json=make_internal_envelope(request),
+    )
+
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "invalid_request"
+
+
+def test_quarterly_cash_service_persists_and_audits_refusal_without_retained_evidence():
+    request = QuarterlyCashMappingPreparationRequestV1.model_validate_json(
+        json.dumps(_cash_request())
+    )
+    metadata = _AuditMetadata()
+
+    with TemporaryDirectory() as root:
+        store = ArtifactStore(Path(root))
+        use_case = object.__new__(SecAcquisitionUseCase)
+        use_case.authorized_organizations = frozenset({"organization-test"})
+        use_case.capture_store = store
+        use_case.metadata = metadata
+        result = use_case.prepare_quarterly_cash_mapping(
+            request,
+            caller_principal="principal-test",
+            organization_id="organization-test",
+            correlation_id="correlation-test",
+            deadline_at=datetime.now(UTC) + timedelta(minutes=1),
+        )
+
+        persisted = QuarterlyCashMappingDecisionV1.model_validate_json(
+            store.read(result.artifact_id)
+        )
+        record = store.get(result.artifact_id)
+
+    assert result.status == "abstain"
+    assert result.reason_codes == ("PARSER_ACTION_EVIDENCE_INVALID",)
+    assert result.mapping is None
+    assert persisted == result
+    assert record.dependency_hashes == result.evidence_refs
+    assert metadata.audits == [
+        {
+            "acquisition_key": sha256_digest(request),
+            "caller_principal": "principal-test",
+            "organization_id": "organization-test",
+            "correlation_id": "correlation-test",
+            "source_hashes": result.evidence_refs,
+            "outcome": "quarterly-cash-mapping-abstain",
+        }
+    ]
 
 
 def test_unpersisted_parser_refs_cannot_produce_an_approved_mapping():

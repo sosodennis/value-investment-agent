@@ -168,6 +168,8 @@ from .forward_evidence import (
     ForwardEvidenceReviewResponseV1,
 )
 from .quarterly_mapping import (
+    QuarterlyCashMappingDecisionV1,
+    QuarterlyCashMappingPreparationRequestV1,
     QuarterlyCurrentDebtMappingDecisionV1,
     QuarterlyCurrentDebtMappingPreparationRequestV1,
 )
@@ -574,6 +576,8 @@ def create_app(
                 sec_acquisition_paths = {
                     "/v1/data/ingestions",
                     "/v1/data/parser-preparations",
+                    "/v1/data/quarterly-mappings",
+                    "/v1/data/quarterly-cash-mappings",
                     "/v1/identity/resolve",
                 }
                 if request.url.path in sec_acquisition_paths and not (
@@ -1452,6 +1456,52 @@ def create_app(
         context = request.state.context
         result = await run_in_threadpool(
             use_case.prepare_quarterly_mapping,
+            value,
+            caller_principal=context.principal.subject_id,
+            organization_id=context.principal.organization_id,
+            correlation_id=context.correlation_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
+    @app.post(
+        "/v1/data/quarterly-cash-mappings",
+        summary="Prepare a retained CVR Q3 cash mapping decision",
+        description=(
+            "Validates the pinned CVR Q3 parser package and returns a source-bound "
+            "cash owner decision. An approved mapping remains diagnostic evidence "
+            "and does not publish canonical facts or admit a capital release."
+        ),
+        response_model=TypedFundamentalResponseEnvelopeV1[
+            QuarterlyCashMappingDecisionV1
+        ],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/"
+                            "QuarterlyCashMappingPreparationRequestV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def prepare_quarterly_cash_mapping(request: Request) -> JSONResponse:
+        use_case = app.state.sec_acquisition
+        if not isinstance(use_case, SecAcquisitionUseCase):
+            raise ServiceError(
+                "SOURCE_ACQUISITION_UNAVAILABLE",
+                "quarterly cash mapping is not configured for this service deployment",
+                status_code=503,
+                retryable=True,
+            )
+        value = decode_input(request, QuarterlyCashMappingPreparationRequestV1)
+        context = request.state.context
+        result = await run_in_threadpool(
+            use_case.prepare_quarterly_cash_mapping,
             value,
             caller_principal=context.principal.subject_id,
             organization_id=context.principal.organization_id,
