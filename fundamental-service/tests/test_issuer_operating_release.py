@@ -125,7 +125,7 @@ def resign(bundle, **changes):
     )
 
 
-def fixture(tmp_path, *, composite=False):
+def fixture(tmp_path, *, composite=False, directory_issuer_name=None):
     _, verification, _, _, _, _, roots = _candidate()
     report, source = original()
     evidence = Evidence()
@@ -228,17 +228,18 @@ def fixture(tmp_path, *, composite=False):
     view = compose_issuer_operating_source((claim,), valuation_timestamp=DECISION)
     ticker = "COMMON"
     cik = claim.identity.issuer_id
+    directory_issuer_name = directory_issuer_name or claim.identity.issuer_name
     identity_payloads = {
         "sec-company-tickers": {
             "0": {
                 "cik_str": int(cik),
                 "ticker": ticker,
-                "title": claim.identity.issuer_name,
+                "title": directory_issuer_name,
             }
         },
         "sec-submissions": {
             "cik": cik,
-            "name": claim.identity.issuer_name,
+            "name": directory_issuer_name,
             "tickers": [ticker],
             "stateOfIncorporation": "CA",
             "filings": {"recent": {"form": ["10-K"]}},
@@ -565,6 +566,20 @@ def test_release_canary_replays_identity_source_and_rejects_other_issuer(tmp_pat
         service.verify(candidate)
 
     assert raised.value.code == "DATA_RELEASE_IDENTITY_RESOLUTION_MISMATCH"
+
+
+def test_release_preserves_different_presentations_of_one_issuer_name(tmp_path):
+    bundle, service, _, _, _ = fixture(tmp_path, directory_issuer_name="EXAMPLE CO.")
+    service.publish(bundle)
+
+    result = service.prepare(
+        artifact_id=bundle.artifact_id,
+        expected_manifest_digest=bundle.manifest.manifest_digest,
+        snapshot_id=bundle.sources[0].snapshot_id,
+    )
+
+    assert result.identity_resolution.identity.issuer_name == "EXAMPLE CO."
+    assert result.source.identity.issuer_name == "Example Co"
 
 
 def test_release_canary_rejects_identity_evidence_after_valuation_cutoff(tmp_path):

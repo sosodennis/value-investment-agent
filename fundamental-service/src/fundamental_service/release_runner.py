@@ -90,7 +90,11 @@ from .quote_providers import QuoteSourceProviderPort
 from .macro_series import MacroSeriesProviderPort
 from .market_reference import MarketReferenceProviderPort
 from .industry_capital import requires_industry_capital_plan
-from .issuer_identity import IdentityResolutionError, resolve_issuer_identity
+from .issuer_identity import (
+    IdentityResolutionError,
+    matches_original_issuer,
+    resolve_issuer_identity,
+)
 from .market_reference_evidence import (
     read_release_market_reference_plan,
     load_release_market_reference_selection,
@@ -1367,10 +1371,8 @@ class DataReleaseCanaryRunner:
         *,
         taxonomy_checks: TaxonomyArchiveChecks,
     ) -> None:
-        if manifest.identity_resolution is None or any(
-            getattr(snapshot.identity, field)
-            != getattr(manifest.identity_resolution.identity, field)
-            for field in ("issuer_id", "issuer_name", "reporting_basis", "currency")
+        if manifest.identity_resolution is None or not matches_original_issuer(
+            manifest.identity_resolution.identity, snapshot.identity
         ):
             raise DataReleaseError(
                 "DATA_RELEASE_IDENTITY_RESOLUTION_MISMATCH",

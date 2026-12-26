@@ -722,6 +722,15 @@ def test_known_issuer_resolves_with_selected_ticker_as_opaque_series_key():
     assert identity.share_class == "AAPL"
 
 
+def test_issuer_resolution_matches_sec_names_with_terminal_period_variation():
+    directory, submissions, companyfacts = valid_sources()
+    directory["0"]["title"] = submissions["name"] = "APPLE INC"
+
+    identity = resolve(sources=(directory, submissions, companyfacts))
+
+    assert identity.issuer_name == "APPLE INC"
+
+
 def test_known_issuer_allows_unrelated_foreign_currency_facts_with_usd_reporting():
     ticker_directory, submissions, companyfacts = valid_sources()
     companyfacts["facts"]["us-gaap"]["DebtInstrumentFaceAmount"] = {

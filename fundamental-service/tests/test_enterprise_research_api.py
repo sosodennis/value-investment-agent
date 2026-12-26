@@ -119,10 +119,13 @@ def test_authenticated_enterprise_research_returns_ev_without_equity_or_per_shar
     "mismatch",
     (None, "issuer", "issuer_name", "cutoff", "reporting_basis", "currency", "ticker"),
 )
+@pytest.mark.parametrize("directory_name", (None, "EXAMPLE CO."))
 def test_authenticated_enterprise_research_consumes_pinned_issuer_release(
-    tmp_path, mismatch
+    tmp_path, mismatch, directory_name
 ):
-    bundle, release_service, _, _, _ = issuer_release_fixture(tmp_path)
+    bundle, release_service, _, _, _ = issuer_release_fixture(
+        tmp_path, directory_issuer_name=directory_name
+    )
     release_service.publish(bundle)
     issuer_source = bundle.sources[0]
     base_snapshot = snapshot()
@@ -133,7 +136,7 @@ def test_authenticated_enterprise_research_consumes_pinned_issuer_release(
         issuer_name=(
             "Different issuer name"
             if mismatch == "issuer_name"
-            else issuer_source.identity.issuer_name
+            else bundle.manifest.identity_resolution.identity.issuer_name
         ),
         domicile="US",
         reporting_basis="ifrs" if mismatch == "reporting_basis" else "us-gaap",

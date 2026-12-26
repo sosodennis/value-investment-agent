@@ -123,6 +123,7 @@ from ..market_reference_selection import (
 from ..terminal_growth import TerminalGrowthSelectionV1
 from ..terminal_growth_evidence import load_release_terminal_growth_selection
 from ..industry_capital import verify_industry_capital_policy
+from ..issuer_identity import matches_original_issuer
 from ..issuer_operating_release import IssuerOperatingReleaseService
 from ..original_issuer import IssuerOperatingSourceV1
 from ..fiscal_periods import resolve_fiscal_periods
@@ -2122,24 +2123,11 @@ class FundamentalApplication:
             if (
                 released.identity_resolution.ticker != request.ticker
                 or released.identity_resolution.identity != identity_snapshot.identity
-                or any(
-                    getattr(released.identity_resolution.identity, field)
-                    != getattr(operating_snapshot.identity, field)
-                    for field in (
-                        "issuer_id",
-                        "issuer_name",
-                        "reporting_basis",
-                        "currency",
-                    )
+                or not matches_original_issuer(
+                    released.identity_resolution.identity, operating_snapshot.identity
                 )
-                or operating_snapshot.identity.issuer_id
-                != identity_snapshot.identity.issuer_id
                 or operating_snapshot.valuation_timestamp
                 != identity_snapshot.valuation_timestamp
-                or operating_snapshot.identity.reporting_basis
-                != identity_snapshot.identity.reporting_basis
-                or operating_snapshot.identity.currency
-                != identity_snapshot.identity.currency
             ):
                 raise ServiceError(
                     "IDENTITY_OR_CUTOFF_MISMATCH",

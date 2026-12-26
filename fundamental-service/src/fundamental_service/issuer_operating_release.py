@@ -42,6 +42,7 @@ from .release_runner import (
 )
 from .replay import ArtifactPublicationV1, ArtifactStore
 from .serialization import canonical_bytes, sha256_digest
+from .issuer_identity import matches_original_issuer
 from .working_capital import CompositeWorkingCapitalInputV1
 
 
@@ -99,10 +100,8 @@ class ReleasedOperatingForecastV1(StrictModel):
         if (
             self.manifest_digest != self.canary.candidate_manifest_digest
             or self.manifest_digest != self.forecast.data_release_manifest_digest
-            or any(
-                getattr(self.identity_resolution.identity, field)
-                != getattr(self.source.identity, field)
-                for field in ("issuer_id", "issuer_name", "reporting_basis", "currency")
+            or not matches_original_issuer(
+                self.identity_resolution.identity, self.source.identity
             )
             or self.source.snapshot_id not in self.canary.checked_snapshot_ids
             or self.forecast.snapshot_id != self.source.snapshot_id

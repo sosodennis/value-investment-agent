@@ -11,6 +11,7 @@ from .contracts import IdentityResolutionRequestV1, IdentityV1
 
 if TYPE_CHECKING:
     from .arelle_parser import ParsedXbrlFactV1
+    from .original_issuer import OriginalIssuerIdentityV1
 
 ORIGINAL_IDENTITY_CONCEPTS = frozenset(
     {
@@ -756,6 +757,23 @@ def _name(value: object) -> str:
     return " ".join(value.split()).casefold()
 
 
+def _sec_issuer_name(value: object) -> str:
+    return re.sub(r"(?<=\w)\.$", "", _name(value))
+
+
+def matches_original_issuer(
+    identity: IdentityV1, original: OriginalIssuerIdentityV1
+) -> bool:
+    """Compare validated SEC identities without changing their retained names."""
+    return (
+        identity.issuer_id == original.issuer_id
+        and identity.reporting_basis == original.reporting_basis
+        and identity.currency == original.currency
+        and _sec_issuer_name(identity.issuer_name)
+        == _sec_issuer_name(original.issuer_name)
+    )
+
+
 def _cik(value: object) -> str:
     if isinstance(value, bool) or not isinstance(value, (str, int)):
         raise _source_invalid()
@@ -827,7 +845,7 @@ def resolve_issuer_identity(
         and isinstance(record.get("ticker"), str)
         and record["ticker"].strip().upper() == request.ticker
     )
-    issuer_name = _name(ticker_record.get("title"))
+    issuer_name = _sec_issuer_name(ticker_record.get("title"))
 
     issuer = _mapping(submissions)
     if _cik(issuer.get("cik")) != cik:
@@ -847,7 +865,7 @@ def resolve_issuer_identity(
             "SEC submissions do not associate the selected ticker with this issuer",
             status_code=422,
         )
-    if _name(issuer.get("name")) != issuer_name:
+    if _sec_issuer_name(issuer.get("name")) != issuer_name:
         raise IdentityResolutionError(
             "ISSUER_IDENTITY_MISMATCH",
             "SEC issuer names do not match across the ticker directory and submissions",
@@ -882,7 +900,7 @@ def resolve_issuer_identity(
             "SEC companyfacts CIK does not match the ticker directory",
             status_code=422,
         )
-    if _name(facts.get("entityName")) != issuer_name:
+    if _sec_issuer_name(facts.get("entityName")) != issuer_name:
         raise IdentityResolutionError(
             "ISSUER_IDENTITY_MISMATCH",
             "SEC companyfacts issuer name does not match the ticker directory",
