@@ -15,10 +15,10 @@ from fundamental_service.issuer_identity import (
     IdentityResolutionError,
     original_history_identity_key,
     original_identity_evidence_facts,
-    resolve_issuer_identity,
     resolve_original_filing_identity,
     validate_original_filing_identity,
 )
+from fundamental_service.sec_identity_resolution import resolve_sec_issuer_identity
 from fundamental_service.arelle_parser import ParsedXbrlFactV1
 from fundamental_service.serialization import sha256_digest
 from pydantic import ValidationError
@@ -702,7 +702,7 @@ def valid_sources():
 
 def resolve(*, ticker="aapl", sources=None):
     ticker_directory, submissions, companyfacts = sources or valid_sources()
-    return resolve_issuer_identity(
+    return resolve_sec_issuer_identity(
         IdentityResolutionRequestV1(ticker=ticker),
         ticker_directory=ticker_directory,
         submissions=submissions,

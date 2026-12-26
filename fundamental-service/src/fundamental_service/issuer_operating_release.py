@@ -42,7 +42,7 @@ from .release_runner import (
 )
 from .replay import ArtifactPublicationV1, ArtifactStore
 from .serialization import canonical_bytes, sha256_digest
-from .issuer_identity import matches_original_issuer
+from .sec_identity_resolution import matches_original_issuer
 from .working_capital import CompositeWorkingCapitalInputV1
 
 

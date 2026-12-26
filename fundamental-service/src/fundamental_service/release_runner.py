@@ -90,10 +90,10 @@ from .quote_providers import QuoteSourceProviderPort
 from .macro_series import MacroSeriesProviderPort
 from .market_reference import MarketReferenceProviderPort
 from .industry_capital import requires_industry_capital_plan
-from .issuer_identity import (
-    IdentityResolutionError,
+from .issuer_identity import IdentityResolutionError
+from .sec_identity_resolution import (
     matches_original_issuer,
-    resolve_issuer_identity,
+    resolve_sec_issuer_identity,
 )
 from .market_reference_evidence import (
     read_release_market_reference_plan,
@@ -712,7 +712,7 @@ class DataReleaseCanaryRunner:
             )
 
         try:
-            actual_identity = resolve_issuer_identity(
+            actual_identity = resolve_sec_issuer_identity(
                 IdentityResolutionRequestV1(ticker=resolution.ticker),
                 ticker_directory=contents["sec-company-tickers"],
                 submissions=contents["sec-submissions"],

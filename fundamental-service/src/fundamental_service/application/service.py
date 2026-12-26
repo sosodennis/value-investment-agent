@@ -123,7 +123,7 @@ from ..market_reference_selection import (
 from ..terminal_growth import TerminalGrowthSelectionV1
 from ..terminal_growth_evidence import load_release_terminal_growth_selection
 from ..industry_capital import verify_industry_capital_policy
-from ..issuer_identity import matches_original_issuer
+from ..sec_identity_resolution import matches_original_issuer
 from ..issuer_operating_release import IssuerOperatingReleaseService
 from ..original_issuer import IssuerOperatingSourceV1
 from ..fiscal_periods import resolve_fiscal_periods

@@ -102,8 +102,8 @@ from .issuer_identity import (
     IdentityResolutionError,
     original_history_identity_key,
     resolve_issuer_cik,
-    resolve_issuer_identity,
 )
+from .sec_identity_resolution import resolve_sec_issuer_identity
 from .mapping_input_storage import read_mapping_batch_input
 from .metadata import (
     PostgresArtifactStore,
@@ -477,7 +477,7 @@ class SecIdentityResolutionUseCase:
             facts_evidence = self._store_source(facts_source)
             companyfacts = json.loads(facts_source.content)
 
-            identity = resolve_issuer_identity(
+            identity = resolve_sec_issuer_identity(
                 request,
                 ticker_directory=ticker_directory,
                 submissions=submissions,

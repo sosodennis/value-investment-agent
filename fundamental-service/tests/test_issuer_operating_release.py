@@ -45,7 +45,7 @@ from fundamental_service.issuer_operating_release import (
 )
 from fundamental_service.operations import OperationsConfig
 from fundamental_service.issuer_release_evidence import original_rebuilt_facts
-from fundamental_service.issuer_identity import resolve_issuer_identity
+from fundamental_service.sec_identity_resolution import resolve_sec_issuer_identity
 from fundamental_service.original_issuer import (
     compose_issuer_operating_source,
     evaluate_original_issuer,
@@ -285,7 +285,7 @@ def fixture(tmp_path, *, composite=False, directory_issuer_name=None):
             )
         )
         identity_contents[source_id] = value
-    identity = resolve_issuer_identity(
+    identity = resolve_sec_issuer_identity(
         IdentityResolutionRequestV1(ticker=ticker),
         ticker_directory=identity_contents["sec-company-tickers"],
         submissions=identity_contents["sec-submissions"],
