@@ -56,6 +56,11 @@ ACCESSION = "0000019871-26-000025"
 CUTOFF = datetime.fromisoformat("2026-12-26T08:30:40.918930+00:00")
 SOURCE_REVISION = os.environ["CVR_Q3_SOURCE_REVISION"]
 EVIDENCE_ROOT = Path("/q3-evidence")
+PARSER_PREPARATION_CORRELATION_ID = (
+    f"issue500-q3-share-cash-{SOURCE_REVISION}-parser-preparation"
+)
+CASH_MAPPING_CORRELATION_ID = f"issue500-q3-share-cash-{SOURCE_REVISION}-cash-mapping"
+COMMON_SHARES_CORRELATION_ID = f"issue500-q3-share-cash-{SOURCE_REVISION}-common-shares"
 
 RECEIPT_IDS = {
     "sec-filing-index": (
@@ -377,7 +382,7 @@ def main() -> int:
         prep_status, prep_body = post_internal_json(
             "/v1/data/parser-preparations",
             preparation_request.model_dump(mode="json"),
-            correlation_id="issue500-q3-share-cash-current-head-parser-preparation",
+            correlation_id=PARSER_PREPARATION_CORRELATION_ID,
         )
         if prep_status != 200:
             raise RuntimeError(
@@ -408,12 +413,12 @@ def main() -> int:
         cash_status, cash_body = post_internal_json(
             "/v1/data/quarterly-cash-mappings",
             cash_request.model_dump(mode="json"),
-            correlation_id="issue500-q3-share-cash-current-head-cash-mapping",
+            correlation_id=CASH_MAPPING_CORRELATION_ID,
         )
         share_status, share_body = post_internal_json(
             "/v1/data/quarterly-common-share-mappings",
             share_request.model_dump(mode="json"),
-            correlation_id="issue500-q3-share-cash-current-head-common-shares",
+            correlation_id=COMMON_SHARES_CORRELATION_ID,
         )
         if cash_status != 200 or share_status != 200:
             raise RuntimeError(
@@ -425,17 +430,13 @@ def main() -> int:
         shares = QuarterlyCommonSharesMappingDecisionV1.model_validate_json(
             json.dumps(json.loads(share_body)["result"])
         )
-        if cash.status != "approved" or cash.value != 633933:
-            raise RuntimeError(f"cash owner result differs: {cash.reason_codes}")
-        if (
-            shares.status != "approved"
-            or shares.value != 966132
-            or shares.instant != date(2026, 11, 4)
-            or shares.security_id != "CVR"
-        ):
-            raise RuntimeError(
-                f"common-share owner result differs: {shares.reason_codes}"
-            )
+        cash_matches_expected = cash.status == "approved" and cash.value == 633933
+        shares_match_expected = (
+            shares.status == "approved"
+            and shares.value == 966132
+            and shares.instant == date(2026, 11, 4)
+            and shares.security_id == "CVR"
+        )
         persisted = []
         for decision in (cash, shares):
             record = artifacts.get(decision.artifact_id)
@@ -454,13 +455,20 @@ def main() -> int:
                     "content_hash": record.content_hash,
                 }
             )
-        correlations = (
-            "issue500-q3-share-cash-current-head-cash-mapping",
-            "issue500-q3-share-cash-current-head-common-shares",
-        )
+        correlations = (CASH_MAPPING_CORRELATION_ID, COMMON_SHARES_CORRELATION_ID)
         audits = metadata._runner.run(audit_rows(metadata, correlations))
-        if len(audits) != 2:
-            raise RuntimeError("owner audit rows were not persisted")
+        audits_by_correlation = {audit["correlation_id"]: audit for audit in audits}
+        audits_match_expected = (
+            len(audits) == 2
+            and audits_by_correlation.get(CASH_MAPPING_CORRELATION_ID, {}).get(
+                "outcome"
+            )
+            == "quarterly-cash-mapping-approved"
+            and audits_by_correlation.get(COMMON_SHARES_CORRELATION_ID, {}).get(
+                "outcome"
+            )
+            == "quarterly-common-share-mapping-approved"
+        )
         artifact_ids = tuple(
             sorted(
                 set(RECEIPT_IDS.values())
@@ -473,6 +481,9 @@ def main() -> int:
         )
         output = {
             "source_revision": SOURCE_REVISION,
+            "positive_owner_results_match": cash_matches_expected
+            and shares_match_expected,
+            "audit_rows_match": audits_match_expected,
             "parser_build": build.model_dump(mode="json"),
             "artifact_closure": {
                 "container_path": closure_path,
@@ -516,7 +527,11 @@ def main() -> int:
             ],
         }
         print(json.dumps(output, sort_keys=True, separators=(",", ":")))
-        return 0
+        return (
+            0
+            if cash_matches_expected and shares_match_expected and audits_match_expected
+            else 2
+        )
     finally:
         metadata.close()
 
