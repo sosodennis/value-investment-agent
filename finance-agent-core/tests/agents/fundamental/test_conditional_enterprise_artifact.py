@@ -1,5 +1,6 @@
 import json
 from datetime import datetime
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -13,6 +14,9 @@ from src.agents.fundamental.interface.fundamental_service_contracts import (
 from src.agents.fundamental.interface.request_contracts import (
     FundamentalEnterpriseResearchIntentV1,
 )
+from src.artifacts.interface.routes import get_artifact
+from src.artifacts.public import build_artifact_envelope
+from src.auth.entrypoint import Principal
 from src.shared.artifacts.artifact_data_models import FinancialReportsArtifactData
 from src.shared.artifacts.fundamental_contracts import fundamental_json_digest
 from src.shared.cross_agent.domain.market_identity import CompanyProfile
@@ -239,6 +243,45 @@ def test_conditional_enterprise_value_artifact_preserves_sources_and_withholds_e
         node["node_id"] not in {"equity_value", "per_share_value", "diluted_shares"}
         for node in report["results"][0]["nodes"]
     )
+
+
+@pytest.mark.asyncio
+async def test_saved_conditional_ev_can_be_read_through_artifact_api(monkeypatch):
+    envelope = build_artifact_envelope(
+        kind="financial_reports",
+        produced_by="fundamental_analysis",
+        data=_artifact_payload(),
+    )
+    artifacts = AsyncMock()
+    artifacts.get_run_thread_id.return_value = "thread-1"
+    artifacts.get_artifact_thread_id.return_value = "thread-1"
+    artifacts.is_agent_output_for_run.return_value = True
+    artifacts.get_artifact_envelope.return_value = envelope
+    monkeypatch.setattr(
+        "src.artifacts.interface.routes.get_ownership_service",
+        lambda: AsyncMock(owns=AsyncMock(return_value=True)),
+    )
+    response = await get_artifact(
+        "artifact-1",
+        principal=Principal(
+            user_id="user-1",
+            subject="user-1",
+            email="user@example.com",
+            organization_id="org-1",
+            membership_id="membership-1",
+        ),
+        run_id="run-1",
+        expected_thread_id="thread-1",
+        artifacts=artifacts,
+    )
+
+    actual = json.loads(response.body)["data"]["fundamental_service"]
+    retained = envelope.data["fundamental_service"]
+    assert response.status_code == 200
+    assert actual["service_result"] == retained["service_result"]
+    assert actual["output_digest"] == retained["output_digest"]
+    assert actual["valuation_timestamp"] == retained["valuation_timestamp"]
+    assert actual["source_facts"] == retained["source_facts"]
 
 
 def test_conditional_artifact_preserves_distinct_identity_and_operating_snapshots():
