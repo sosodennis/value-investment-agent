@@ -142,7 +142,9 @@ class IssuerOperatingReleaseManifestV1(DataReleaseManifestV1):
     policy_version: str = Field(min_length=1)
     mapping_version: str = Field(min_length=1)
     requirements_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
-    identity_resolution: IdentityResolutionV1 | None = None
+    identity_resolution: IdentityResolutionV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     working_capital_inputs: tuple[CompositeWorkingCapitalInputV1, ...] = Field(
         default=(), exclude_if=lambda value: not value
     )
