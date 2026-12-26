@@ -275,7 +275,7 @@ def parser_package(
         period_end=date(2026, 9, 30),
         accepted_at=prepared.accepted_at,
         available_at=prepared.accepted_at,
-        captured_at=prepared.captured_at,
+        captured_at=receipts["sec-filing-submission"].captured_at,
         cutoff_at=prepared.cutoff_at,
         source_profile="sec-pit-v1",
         raw_content_hash=prepared.integrity_evidence.raw_content_hash,
