@@ -45,6 +45,12 @@ The bootstrap resource and its first loader identities are preserved under
 `attempts/bootstrap/`. They are explicitly marked bootstrap-only and are not
 used by the final V49 qualification digests.
 
+The candidate replay ran on `64ddf631e` and the installed replay on `df3ace9c4`.
+Mapping, historical and finance-lease outputs matched the retained files
+byte for byte in both replays. The verifier checks each loader hash against
+the Git revision recorded by that run. The earlier mismatched receipts are
+preserved under `attempts/revision-mismatch/`.
+
 ## Product boundary
 
 This result establishes automatic-mapping and canonical-fact reconstruction

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 
 from fundamental_service.serialization import sha256_digest
@@ -22,6 +23,14 @@ def digest(path: Path) -> str:
 
 def read_json(path: Path) -> dict[str, object]:
     return json.loads(path.read_bytes())
+
+
+def git_loader_digest(revision: str) -> str:
+    loader_path = (PACKAGE_ROOT / "retained_annual_mapping.py").relative_to(REPOSITORY)
+    raw = subprocess.check_output(
+        ["git", "show", f"{revision}:{loader_path.as_posix()}"], cwd=REPOSITORY
+    )
+    return hashlib.sha256(raw).hexdigest()
 
 
 resource = read_json(ROOT / "candidate-resource.json")
@@ -100,10 +109,13 @@ assert (
 assert official_identity["retained_annual_mapping_loader_sha256"] == digest(
     PACKAGE_ROOT / "retained_annual_mapping.py"
 )
+assert official_identity["retained_annual_mapping_loader_sha256"] == git_loader_digest(
+    official_identity["repository_revision"]
+), "installed loader does not match the recorded revision"
 assert candidate_identity["repository_revision"] == freeze["candidate_revision"]
-assert candidate_identity["retained_annual_mapping_loader_sha256"] == digest(
-    PACKAGE_ROOT / "retained_annual_mapping.py"
-)
+assert candidate_identity["retained_annual_mapping_loader_sha256"] == git_loader_digest(
+    freeze["candidate_revision"]
+), "candidate loader does not match the frozen revision"
 assert (
     official_identity["modules"]["automatic_mapping"]["sha256"]
     == current_sources["automatic_mapping.py"]
