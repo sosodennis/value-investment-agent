@@ -203,7 +203,11 @@ def _one_observation(
     matches = tuple(
         fact
         for fact in report.facts
-        if fact.concept == concept and fact.dimensions == dimensions
+        if fact.concept == concept
+        and fact.dimensions == dimensions
+        and fact.instant == Q3_HELD_FOR_SALE_PERIOD_END
+        and fact.period_start is None
+        and fact.period_end is None
     )
     if len(matches) != 1 or not _eligible_fact(matches[0], consolidated=consolidated):
         return None
