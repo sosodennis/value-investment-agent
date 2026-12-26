@@ -464,10 +464,30 @@ def main() -> int:
                 "outcome"
             )
             == "quarterly-cash-mapping-approved"
+            and tuple(
+                sorted(
+                    set(
+                        audits_by_correlation[CASH_MAPPING_CORRELATION_ID][
+                            "source_hashes"
+                        ]
+                    )
+                )
+            )
+            == cash.evidence_refs
             and audits_by_correlation.get(COMMON_SHARES_CORRELATION_ID, {}).get(
                 "outcome"
             )
             == "quarterly-common-share-mapping-approved"
+            and tuple(
+                sorted(
+                    set(
+                        audits_by_correlation[COMMON_SHARES_CORRELATION_ID][
+                            "source_hashes"
+                        ]
+                    )
+                )
+            )
+            == shares.evidence_refs
         )
         artifact_ids = tuple(
             sorted(
@@ -522,6 +542,7 @@ def main() -> int:
                     "correlation_id": audit["correlation_id"],
                     "outcome": audit["outcome"],
                     "source_hash_count": len(audit["source_hashes"]),
+                    "source_hashes": audit["source_hashes"],
                 }
                 for audit in audits
             ],
