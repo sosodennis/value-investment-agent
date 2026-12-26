@@ -12,8 +12,12 @@ from fundamental_service.app import create_app
 from fundamental_service.data_releases import ArtifactRefV1
 from fundamental_service.parser_action_contracts import ParserBuildIdentityV1
 from fundamental_service.q3_cash_mapping import QuarterlyCashMappingDecisionV1
+from fundamental_service.q3_common_stock_mapping import (
+    QuarterlyCommonSharesMappingDecisionV1,
+)
 from fundamental_service.quarterly_mapping import (
     QuarterlyCashMappingPreparationRequestV1,
+    QuarterlyCommonSharesMappingPreparationRequestV1,
     QuarterlySourceReceiptRefV1,
     _read_receipt,
 )
@@ -164,6 +168,19 @@ def _cash_request() -> dict[str, object]:
     }
 
 
+def _common_share_request() -> dict[str, object]:
+    return {
+        "protocol": "fundamental.quarterly-common-shares-preparation.v1",
+        "source_revision": "1" * 40,
+        "evaluator_id": "quarterly-common-stock-owner-v1",
+        "expected_security_id": "CVR",
+        "cutoff_at": CUTOFF,
+        "expected_build": BUILD.model_dump(mode="json"),
+        "expected_validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+        "current": _package("q3", accession="0000019871-26-000025"),
+    }
+
+
 def test_public_quarterly_cash_route_dispatches_typed_source_package(monkeypatch):
     use_case = object.__new__(SecAcquisitionUseCase)
     called = []
@@ -216,6 +233,65 @@ def test_public_quarterly_cash_route_rejects_other_accession_before_execution(
     assert response.json()["error"]["code"] == "invalid_request"
 
 
+def test_public_quarterly_common_share_route_dispatches_typed_source_package(
+    monkeypatch,
+):
+    use_case = object.__new__(SecAcquisitionUseCase)
+    called = []
+
+    def prepare(_self, request, **_kwargs):
+        called.append(request)
+        return QuarterlyCommonSharesMappingDecisionV1(
+            request_digest="a" * 64,
+            source_revision=request.source_revision,
+            evaluator_id=request.evaluator_id,
+            status="abstain",
+            reason_codes=("MAPPING_Q3_COMMON_SHARES_EVIDENCE_MISSING",),
+        )
+
+    monkeypatch.setattr(
+        SecAcquisitionUseCase,
+        "prepare_quarterly_common_share_mapping",
+        prepare,
+    )
+    response = TestClient(create_app(sec_acquisition=use_case)).post(
+        "/v1/data/quarterly-common-share-mappings",
+        headers=auth_headers(),
+        json=make_internal_envelope(_common_share_request()),
+    )
+
+    assert response.status_code == 200
+    assert len(called) == 1
+    assert called[0].current.accession_number == "0000019871-26-000025"
+    assert called[0].expected_security_id == "CVR"
+    assert response.json()["result"]["status"] == "abstain"
+
+
+def test_public_quarterly_common_share_route_rejects_other_accession(
+    monkeypatch,
+):
+    use_case = object.__new__(SecAcquisitionUseCase)
+
+    def prepare(*_args, **_kwargs):
+        pytest.fail("a non-Q3 accession reached quarterly common-share mapping")
+
+    monkeypatch.setattr(
+        SecAcquisitionUseCase,
+        "prepare_quarterly_common_share_mapping",
+        prepare,
+    )
+    request = _common_share_request()
+    request["current"] = _package("q2", accession="0000019871-26-000022")
+    response = TestClient(create_app(sec_acquisition=use_case)).post(
+        "/v1/data/quarterly-common-share-mappings",
+        headers=auth_headers(),
+        json=make_internal_envelope(request),
+    )
+
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "invalid_request"
+
+
 def test_quarterly_cash_service_persists_and_audits_refusal_without_retained_evidence():
     request = QuarterlyCashMappingPreparationRequestV1.model_validate_json(
         json.dumps(_cash_request())
@@ -254,6 +330,48 @@ def test_quarterly_cash_service_persists_and_audits_refusal_without_retained_evi
             "correlation_id": "correlation-test",
             "source_hashes": result.evidence_refs,
             "outcome": "quarterly-cash-mapping-abstain",
+        }
+    ]
+
+
+def test_quarterly_common_share_service_persists_and_audits_parser_refusal():
+    request = QuarterlyCommonSharesMappingPreparationRequestV1.model_validate_json(
+        json.dumps(_common_share_request())
+    )
+    metadata = _AuditMetadata()
+
+    with TemporaryDirectory() as root:
+        store = ArtifactStore(Path(root))
+        use_case = object.__new__(SecAcquisitionUseCase)
+        use_case.authorized_organizations = frozenset({"organization-test"})
+        use_case.capture_store = store
+        use_case.metadata = metadata
+        result = use_case.prepare_quarterly_common_share_mapping(
+            request,
+            caller_principal="principal-test",
+            organization_id="organization-test",
+            correlation_id="correlation-test",
+            deadline_at=datetime.now(UTC) + timedelta(minutes=1),
+        )
+
+        persisted = QuarterlyCommonSharesMappingDecisionV1.model_validate_json(
+            store.read(result.artifact_id)
+        )
+        record = store.get(result.artifact_id)
+
+    assert result.status == "abstain"
+    assert result.reason_codes == ("PARSER_ACTION_EVIDENCE_INVALID",)
+    assert result.mapping is None
+    assert persisted == result
+    assert record.dependency_hashes == result.evidence_refs
+    assert metadata.audits == [
+        {
+            "acquisition_key": sha256_digest(request),
+            "caller_principal": "principal-test",
+            "organization_id": "organization-test",
+            "correlation_id": "correlation-test",
+            "source_hashes": result.evidence_refs,
+            "outcome": "quarterly-common-share-mapping-abstain",
         }
     ]
 

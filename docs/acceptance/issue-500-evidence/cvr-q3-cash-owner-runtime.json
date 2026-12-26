@@ -1,0 +1,144 @@
+{
+  "acceptance_scope": "fundamental-service",
+  "issue": 500,
+  "status": "partial",
+  "worktree": {
+    "path": "/Users/denniswong/.codex/worktrees/issue-500-q3-capital-roles",
+    "branch": "codex/issue-500-q3-capital-roles",
+    "implementation_commit": "5e1b0df38526014087d50552536c8045824a28f4"
+  },
+  "compose": {
+    "project": "value-investment-agent-denniswong-500-q3-cash-owner",
+    "files": [
+      {
+        "path": "compose/verification/docker-compose.issue280-operations.yml",
+        "sha256": "9aa39254d0c2dfe4359587fbbae4c7aa527da71e1669ec9719fe5ff9d0fad264"
+      },
+      {
+        "path": "compose/verification/docker-compose.issue312-sec-ingestion.yml",
+        "sha256": "80a1d825662d3f39c7c91b9d83c954b1bc818c89d150b3da19f30b3f46a432d9"
+      },
+      {
+        "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.yml",
+        "sha256": "7f00585b166109db78ef4b27ef1019c44a7ad00742ea72baed385428c87cd736"
+      },
+      {
+        "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-immutable-runtime-v2.yml",
+        "sha256": "df21faa52ed354821e4f3a2e63d811fd4b40d60c140077181c92ba9518855a05"
+      },
+      {
+        "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-quarterly-runtime-v3.yml",
+        "sha256": "a1e52eaab926fd3262bfbd693fbb30adf04797be8d746e8ce8b9f78596413182"
+      },
+      {
+        "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-taxonomy-runtime-v4.yml",
+        "sha256": "af0b7e22b64ea7289c2fa27e404e872421bdae191eb36bb2adfb39b7691dce7f"
+      },
+      {
+        "path": "/tmp/issue500-q3-cash-owner-evidence.yml",
+        "sha256": "92ac2709e5a38feae0bac0e9d8c8324dc208f3c07d0aa0ee503a89dd8293c3dc"
+      }
+    ],
+    "env_files": [
+      {
+        "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.env",
+        "sha256": "fb5eb9b1ebe56b44e106030756f38605af7e9d0046a0f970fefe9baad4954a86"
+      },
+      {
+        "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/runtime.env",
+        "sha256": "2deac589eaa26551c70a0e6b039bf43aa0e4ebdac18c4129a482a0e88778e684"
+      }
+    ],
+    "services": {
+      "fundamental-service": {
+        "container_id": "ee94d3d9406b21d191efe25f25fe05299045a53b4061efd243bed7f2e6a9bddd",
+        "image_id": "sha256:57cc836b836d1cca2b6180a79f400848a89a573c1a45ec2190842908658c498e",
+        "started_at": "2026-12-26T18:10:05.443475427Z",
+        "status_at_acceptance": "healthy",
+        "removed_after_cleanup": true,
+        "url": "http://127.0.0.1:19941"
+      },
+      "fundamental-postgres": {
+        "container_id": "b89eb6a67bf1a8fd9184d405ef9630c6203cfe80bc1c6a90c1939cf1048113ed",
+        "image_id": "sha256:c54a696c68013b2f8f42f479e00a2b6ad24c5ef10ee31cdfb8972cec3dad7eb7",
+        "started_at": "2026-12-26T18:09:59.652488299Z",
+        "status_at_acceptance": "healthy",
+        "removed_after_cleanup": true,
+        "url": "127.0.0.1:19942"
+      }
+    }
+  },
+  "runtime_inputs": {
+    "service_code_delivery": "image built from the recorded worktree commit",
+    "retained_q3_evidence_mount": {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/cvr-release-preflight.Iapqa0/fresh-q3-capital-parser-headers",
+      "container_path": "/q3-evidence",
+      "mode": "read-only"
+    }
+  },
+  "ports": {
+    "fundamental_service": "127.0.0.1:19941 -> 8080",
+    "postgres": "127.0.0.1:19942 -> 5432"
+  },
+  "application": null,
+  "browser_session": null,
+  "preflight": {
+    "compose_config": {
+      "command": "docker compose -p value-investment-agent-denniswong-500-q3-cash-owner --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.env --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/runtime.env -f compose/verification/docker-compose.issue280-operations.yml -f compose/verification/docker-compose.issue312-sec-ingestion.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-immutable-runtime-v2.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-quarterly-runtime-v3.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-taxonomy-runtime-v4.yml -f /tmp/issue500-q3-cash-owner-evidence.yml config --quiet",
+      "exit_code": 0
+    },
+    "service_start": {
+      "command": "docker compose -p value-investment-agent-denniswong-500-q3-cash-owner --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.env --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/runtime.env -f compose/verification/docker-compose.issue280-operations.yml -f compose/verification/docker-compose.issue312-sec-ingestion.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-immutable-runtime-v2.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-quarterly-runtime-v3.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-taxonomy-runtime-v4.yml -f /tmp/issue500-q3-cash-owner-evidence.yml up -d --build --wait --wait-timeout 300 fundamental-service",
+      "exit_code": 0
+    },
+    "readiness": {
+      "url": "http://127.0.0.1:19941/readyz",
+      "exit_code": 0,
+      "status": "ready",
+      "identity_resolution_configured": true
+    }
+  },
+  "route_results": {
+    "parser_preparation_command": "docker compose -p value-investment-agent-denniswong-500-q3-cash-owner --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.env --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/runtime.env -f compose/verification/docker-compose.issue280-operations.yml -f compose/verification/docker-compose.issue312-sec-ingestion.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-immutable-runtime-v2.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-quarterly-runtime-v3.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-taxonomy-runtime-v4.yml -f /tmp/issue500-q3-cash-owner-evidence.yml exec -T fundamental-service python -",
+    "cash_mapping_command": "docker compose -p value-investment-agent-denniswong-500-q3-cash-owner --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.env --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/runtime.env -f compose/verification/docker-compose.issue280-operations.yml -f compose/verification/docker-compose.issue312-sec-ingestion.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-immutable-runtime-v2.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-quarterly-runtime-v3.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-taxonomy-runtime-v4.yml -f /tmp/issue500-q3-cash-owner-evidence.yml exec -T fundamental-service python -",
+    "parser_preparation_response_sha256": "4d03ea779909969a676efa85e07cd1b91a6410e8812da90c996735624cf4e13c",
+    "cash_mapping_response_sha256": "6eda5b5a028b155ccb93d982d17d18afe8cd95a0fe5d076d4cb0d8545a7cb0b1",
+    "cash_mapping_request_digest": "7d11071cf2357bbbef83913d7df057c89f9a632b37a0dfc97257284f6ba2d3ab",
+    "route_invocation": "authenticated POST to /v1/data/quarterly-cash-mappings with a typed request envelope generated inside the current Service container",
+    "persisted_decision_id": "quarterly-cash-mapping-decision-v1:1d770eef4b25236f27d608793609922793767199a5ae114541d4fef43572d7aa",
+    "audit_correlation_id": "issue500-q3-cash-owner-public-route-v2",
+    "audit_outcome": "quarterly-cash-mapping-approved"
+  },
+  "cleanup": {
+    "status": "completed",
+    "project_only": true,
+    "command": "docker compose -p value-investment-agent-denniswong-500-q3-cash-owner --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.env --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/runtime.env -f compose/verification/docker-compose.issue280-operations.yml -f compose/verification/docker-compose.issue312-sec-ingestion.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-immutable-runtime-v2.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-quarterly-runtime-v3.yml -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-taxonomy-runtime-v4.yml -f /tmp/issue500-q3-cash-owner-evidence.yml down --volumes",
+    "exit_code": 0,
+    "removed_containers": [
+      "ee94d3d9406b21d191efe25f25fe05299045a53b4061efd243bed7f2e6a9bddd",
+      "b89eb6a67bf1a8fd9184d405ef9630c6203cfe80bc1c6a90c1939cf1048113ed"
+    ],
+    "removed_network": "value-investment-agent-denniswong-500-q3-cash-owner_default",
+    "removed_runtime_overrides": [
+      {
+        "path": "/tmp/issue500-q3-cash-owner-evidence.yml",
+        "sha256": "92ac2709e5a38feae0bac0e9d8c8324dc208f3c07d0aa0ee503a89dd8293c3dc"
+      }
+    ],
+    "verification": {
+      "command": "docker ps -a, docker volume ls, and docker network ls filtered by the exact Compose project label",
+      "exit_code": 0,
+      "matching_resources_remaining": 0
+    },
+    "retained_artifact_export": {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/cvr-release-preflight.Iapqa0/q3-cash-owner-current-build/artifact-closure.json",
+      "sha256": "b0ad7496be291a59eac259a8734943416bf6489d0a41e6429914e1942ec4122d",
+      "verified_artifact_count": 13,
+      "included_parser_action_refs": 8
+    },
+    "named_volumes": [
+      "value-investment-agent-denniswong-500-q3-cash-owner_fundamental-service-data",
+      "value-investment-agent-denniswong-500-q3-cash-owner_fundamental-postgres-data"
+    ]
+  }
+}

@@ -27,6 +27,10 @@ from .current_debt_mapping import (
     select_cvr_current_debt,
 )
 from .q3_cash_mapping import QuarterlyCashMappingDecisionV1, map_q3_cash
+from .q3_common_stock_mapping import (
+    QuarterlyCommonSharesMappingDecisionV1,
+    map_q3_common_shares,
+)
 from .data_releases import ArtifactRefV1, DataReleaseError, ReleaseModel
 from .facts import CanonicalMappingV1
 from .mapping_input_storage import MappingInputReader
@@ -279,6 +283,37 @@ class QuarterlyCashMappingPreparationRequestV1(ReleaseModel):
             or self.current.parser_build != self.expected_build
         ):
             raise ValueError("quarterly cash parser package build/profile differs")
+        return self
+
+
+class QuarterlyCommonSharesMappingPreparationRequestV1(ReleaseModel):
+    protocol: Literal["fundamental.quarterly-common-shares-preparation.v1"] = (
+        "fundamental.quarterly-common-shares-preparation.v1"
+    )
+    source_revision: str = Field(pattern=r"^[0-9a-f]{40}$")
+    evaluator_id: str = Field(min_length=1)
+    expected_security_id: str = Field(pattern=r"^[A-Z0-9.\-]{1,32}$")
+    cutoff_at: datetime
+    expected_build: ParserBuildIdentityV1
+    expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    current: QuarterlyParserEvidencePackageV1
+
+    @model_validator(mode="after")
+    def request_is_bound(
+        self,
+    ) -> "QuarterlyCommonSharesMappingPreparationRequestV1":
+        if self.current.cutoff_at != self.cutoff_at:
+            raise ValueError("quarterly common-share parser package cutoff differs")
+        if (
+            self.current.accession_number != Q3_ACCESSION
+            or self.current.period_end != Q3_PERIOD_END
+            or self.current.validation_profile_digest
+            != self.expected_validation_profile_digest
+            or self.current.parser_build != self.expected_build
+        ):
+            raise ValueError(
+                "quarterly common-share parser package build/profile differs"
+            )
         return self
 
 
@@ -582,6 +617,30 @@ class _QuarterlyPackageRead:
     receipts: dict[str, SecResponseReceiptV1]
 
 
+def _package_artifact_ids(package: QuarterlyParserEvidencePackageV1) -> tuple[str, ...]:
+    return tuple(
+        sorted(
+            {ref.receipt_ref.artifact_id for ref in package.source_receipt_refs}
+            | {ref.artifact_id for ref in package.parser_action_refs}
+        )
+    )
+
+
+def _package_content_hashes(
+    package: QuarterlyParserEvidencePackageV1,
+) -> tuple[str, ...]:
+    return tuple(
+        sorted(
+            {
+                digest
+                for ref in package.source_receipt_refs
+                for digest in (ref.receipt_ref.content_hash, ref.source_content_hash)
+            }
+            | {ref.content_hash for ref in package.parser_action_refs}
+        )
+    )
+
+
 def _read_quarterly_package(
     package: QuarterlyParserEvidencePackageV1,
     *,
@@ -854,22 +913,8 @@ def prepare_quarterly_cash(
 ) -> QuarterlyCashMappingDecisionV1:
     """Resolve one persisted parser package before invoking the cash owner."""
     package = request.current
-    declared_artifact_ids = tuple(
-        sorted(
-            {ref.receipt_ref.artifact_id for ref in package.source_receipt_refs}
-            | {ref.artifact_id for ref in package.parser_action_refs}
-        )
-    )
-    declared_content_hashes = tuple(
-        sorted(
-            {
-                digest
-                for ref in package.source_receipt_refs
-                for digest in (ref.receipt_ref.content_hash, ref.source_content_hash)
-            }
-            | {ref.content_hash for ref in package.parser_action_refs}
-        )
-    )
+    declared_artifact_ids = _package_artifact_ids(package)
+    declared_content_hashes = _package_content_hashes(package)
     try:
         checked = _read_quarterly_package(
             package,
@@ -889,6 +934,55 @@ def prepare_quarterly_cash(
         )
     except (ValueError, DataReleaseError, SnapshotError, OSError) as error:
         return QuarterlyCashMappingDecisionV1(
+            request_digest=sha256_digest(request),
+            source_revision=request.source_revision,
+            evaluator_id=request.evaluator_id,
+            status="abstain",
+            reason_codes=(_quarterly_package_failure_code(error),),
+            evidence_refs=declared_content_hashes,
+            artifact_ids=declared_artifact_ids,
+        )
+
+
+def prepare_quarterly_common_shares(
+    request: QuarterlyCommonSharesMappingPreparationRequestV1,
+    *,
+    artifacts: MappingInputReader,
+    build_checks: ParserBuildChecks | None = None,
+) -> QuarterlyCommonSharesMappingDecisionV1:
+    """Resolve the current parser package before invoking the share owner."""
+    package = request.current
+    declared_artifact_ids = _package_artifact_ids(package)
+    declared_content_hashes = _package_content_hashes(package)
+    try:
+        checked = _read_quarterly_package(
+            package,
+            artifacts=artifacts,
+            build_checks=build_checks or ParserBuildChecks(),
+        )
+        decision = map_q3_common_shares(
+            checked.report,
+            source_revision=request.source_revision,
+            evaluator_id=request.evaluator_id,
+            expected_security_id=request.expected_security_id,
+            raw_content_hash=package.raw_content_hash,
+            parser_input_hash=package.parser_input_hash,
+            parser_fact_digest=package.parser_fact_digest,
+            report_artifact_hash=package.parser_report_artifact_hash,
+            available_at=package.available_at,
+            cutoff_at=request.cutoff_at,
+            artifact_ids=declared_artifact_ids,
+        )
+        return decision.model_copy(
+            update={
+                "artifact_ids": declared_artifact_ids,
+                "evidence_refs": tuple(
+                    sorted(set(decision.evidence_refs) | set(declared_content_hashes))
+                ),
+            }
+        )
+    except (ValueError, DataReleaseError, SnapshotError, OSError) as error:
+        return QuarterlyCommonSharesMappingDecisionV1(
             request_digest=sha256_digest(request),
             source_revision=request.source_revision,
             evaluator_id=request.evaluator_id,

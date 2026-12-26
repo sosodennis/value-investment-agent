@@ -1,0 +1,5 @@
+services:
+  fundamental-service:
+    volumes:
+      - ${FUNDAMENTAL_MODEL_TRUST_ROOTS_HOST_FILE:?set the model trust roots file}:/run/fundamental/model-trust-roots.json:ro
+      - ${CVR_Q3_EVIDENCE_HOST_DIR:?set the retained CVR Q3 evidence directory}:/q3-evidence:ro

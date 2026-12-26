@@ -168,6 +168,8 @@ from .forward_evidence import (
     ForwardEvidenceReviewResponseV1,
 )
 from .quarterly_mapping import (
+    QuarterlyCommonSharesMappingDecisionV1,
+    QuarterlyCommonSharesMappingPreparationRequestV1,
     QuarterlyCashMappingDecisionV1,
     QuarterlyCashMappingPreparationRequestV1,
     QuarterlyCurrentDebtMappingDecisionV1,
@@ -578,6 +580,7 @@ def create_app(
                     "/v1/data/parser-preparations",
                     "/v1/data/quarterly-mappings",
                     "/v1/data/quarterly-cash-mappings",
+                    "/v1/data/quarterly-common-share-mappings",
                     "/v1/identity/resolve",
                 }
                 if request.url.path in sec_acquisition_paths and not (
@@ -1502,6 +1505,55 @@ def create_app(
         context = request.state.context
         result = await run_in_threadpool(
             use_case.prepare_quarterly_cash_mapping,
+            value,
+            caller_principal=context.principal.subject_id,
+            organization_id=context.principal.organization_id,
+            correlation_id=context.correlation_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
+    @app.post(
+        "/v1/data/quarterly-common-share-mappings",
+        summary="Prepare a retained CVR Q3 common-share mapping decision",
+        description=(
+            "Validates the pinned CVR Q3 parser package and its DEI security identity "
+            "before returning a source-bound common-share decision. An approved "
+            "mapping remains diagnostic evidence and does not publish a canonical "
+            "fact or admit a capital release."
+        ),
+        response_model=TypedFundamentalResponseEnvelopeV1[
+            QuarterlyCommonSharesMappingDecisionV1
+        ],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/"
+                            "QuarterlyCommonSharesMappingPreparationRequestV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def prepare_quarterly_common_share_mapping(
+        request: Request,
+    ) -> JSONResponse:
+        use_case = app.state.sec_acquisition
+        if not isinstance(use_case, SecAcquisitionUseCase):
+            raise ServiceError(
+                "SOURCE_ACQUISITION_UNAVAILABLE",
+                "quarterly common-share mapping is not configured for this service deployment",
+                status_code=503,
+                retryable=True,
+            )
+        value = decode_input(request, QuarterlyCommonSharesMappingPreparationRequestV1)
+        context = request.state.context
+        result = await run_in_threadpool(
+            use_case.prepare_quarterly_common_share_mapping,
             value,
             caller_principal=context.principal.subject_id,
             organization_id=context.principal.organization_id,
