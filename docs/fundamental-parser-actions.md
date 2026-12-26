@@ -181,6 +181,14 @@ Each independent operation computes its own expected build and rechecks the
 configuration after slow I/O and before successful output. A producer's cached
 validation or approval is never sufficient for a consumer.
 
+Before replaying retained actions, compute the build identity in the actual
+consumer runtime. Match the producer's Python flags and parser environment,
+including `FUNDAMENTAL_SEC_PARSER_MAX_MEMORY_BYTES` and
+`FUNDAMENTAL_SEC_PARSER_SLOT_DIRECTORY`. Those settings can change the build
+digest within the same image. Keep offline driver mounts outside the Python
+import path. Save the observed digest with the runtime receipt so a mismatch
+can be diagnosed before repeating the parse.
+
 Native admission inspects ELF architecture, executable interpreter, explicit
 library search paths, loader-cache destinations and resolved linked libraries.
 Only fixed hashed image paths can support an unresolved optional library.
