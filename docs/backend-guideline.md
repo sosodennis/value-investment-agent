@@ -112,7 +112,7 @@ zero documented findings.
 
 ## 4. Keep API and service contracts explicit
 
-- Define HTTP request and response bodies with Pydantic v2 models. Use `model_dump()` and `model_validate()` at the boundary.
+- Define HTTP request and response bodies with Pydantic v2 models. Validate persisted JSON in JSON mode (`model_validate_json()` or `TypeAdapter.validate_json()`). Strict models accept JSON date strings and arrays for date and tuple fields in that mode. Reuse the validated object for response logic, and include a saved-artifact GET when verifying a new report variant.
 - Treat OpenAPI as the source for generated frontend API types. Run `bash scripts/generate-contracts.sh` from the repository root after an API change.
 - Keep HTTP adapters responsible for parsing, authentication, serialization, and mapping typed failures to HTTP responses. Use cases must not depend on FastAPI request objects or response classes.
 - Keep public API schemas separate from database models and third-party SDK types.
