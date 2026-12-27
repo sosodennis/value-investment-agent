@@ -34,7 +34,7 @@ Q3_CASH_VALIDATION_PROFILE_DIGEST = (
     "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018"
 )
 Q3_CASH_CONCEPT = "us-gaap:CashAndCashEquivalentsAtCarryingValue"
-Q3_CASH_FIELD = "cash_and_equivalents"
+Q3_CASH_FIELD: Literal["cash_and_equivalents"] = "cash_and_equivalents"
 
 
 class QuarterlyCashMappingDecisionV1(ReleaseModel):

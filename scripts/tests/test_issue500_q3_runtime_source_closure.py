@@ -1,0 +1,61 @@
+import ast
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+RUNNER_PATH = (
+    ROOT / "docs/acceptance/issue-500-evidence/run-q3-share-cash-owner-probes-v47.py"
+)
+VERIFIER_PATH = (
+    ROOT
+    / "docs/acceptance/issue-500-evidence/retained-execution-v45/tools/verify-q3-capital-owner-v47.py"
+)
+QUARTERLY_MAPPING_PATH = (
+    ROOT / "fundamental-service/src/fundamental_service/quarterly_mapping.py"
+)
+
+
+def _assignment_value(path: Path, name: str) -> ast.expr:
+    module = ast.parse(path.read_text())
+    for statement in module.body:
+        if isinstance(statement, ast.Assign):
+            targets = statement.targets
+        elif isinstance(statement, ast.AnnAssign):
+            targets = [statement.target]
+        else:
+            continue
+        if any(
+            isinstance(target, ast.Name) and target.id == name for target in targets
+        ):
+            value = statement.value
+            assert value is not None
+            return value
+    raise AssertionError(f"assignment {name} was not found in {path}")
+
+
+def _q3_owner_modules(path: Path) -> set[str]:
+    module = ast.parse(path.read_text())
+    return {
+        f"{statement.module}.py"
+        for statement in ast.walk(module)
+        if isinstance(statement, ast.ImportFrom)
+        and statement.level == 1
+        and statement.module is not None
+        and statement.module.startswith("q3_")
+    }
+
+
+def test_q3_runtime_source_hashes_cover_quarterly_mapping_owner_modules() -> None:
+    runner_sources = set(
+        ast.literal_eval(_assignment_value(RUNNER_PATH, "SOURCE_FILE_PATHS"))
+    )
+    verifier_sources = set(
+        ast.literal_eval(
+            _assignment_value(VERIFIER_PATH, "expected_service_source_hashes")
+        )
+    )
+    owner_modules = _q3_owner_modules(QUARTERLY_MAPPING_PATH)
+
+    assert owner_modules <= runner_sources
+    assert owner_modules <= verifier_sources
+    assert runner_sources == verifier_sources

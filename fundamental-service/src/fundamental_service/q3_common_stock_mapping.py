@@ -31,7 +31,9 @@ Q3_COMMON_SHARES_VALIDATION_PROFILE_DIGEST = (
     "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018"
 )
 Q3_COMMON_SHARES_CONCEPT = "dei:EntityCommonStockSharesOutstanding"
-Q3_COMMON_SHARES_FIELD = "common_shares_outstanding"
+Q3_COMMON_SHARES_FIELD: Literal["common_shares_outstanding"] = (
+    "common_shares_outstanding"
+)
 _DEI_NAMESPACE = "http://xbrl.sec.gov/dei/2026"
 _SECURITY_TITLE = "dei:Security12bTitle"
 _TRADING_SYMBOL = "dei:TradingSymbol"
