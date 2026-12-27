@@ -395,7 +395,15 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     v45 = json.loads(v45_raw)
     assert v45["qualification_id"] == "issue500-original31b-execution-v45"
     assert set(v44["executing_sources"]) <= set(v45["executing_sources"])
-    assert policy._executing_sources == v45["executing_sources"]
+    v46_path = resource_root / "retained-annual-mapping-31b-execution-500-v46.json"
+    v46_raw = v46_path.read_bytes()
+    assert hashlib.sha256(v46_raw).hexdigest() == (
+        "84da8be5b9a04a84ffc8c47be98d74df62faae576181b26be5b815d1b6fd7c27"
+    )
+    v46 = json.loads(v46_raw)
+    assert v46["qualification_id"] == "issue500-original31b-execution-v46"
+    assert set(v45["executing_sources"]) <= set(v46["executing_sources"])
+    assert policy._executing_sources == v46["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
@@ -516,6 +524,7 @@ def test_execution_qualification_preserves_original_certificate_and_refuses_new_
         "retained-annual-mapping-31b-execution-500-v14.json",
         "retained-annual-mapping-31b-execution-500-v44.json",
         "retained-annual-mapping-31b-execution-500-v45.json",
+        "retained-annual-mapping-31b-execution-500-v46.json",
     ],
 )
 def test_execution_qualification_cannot_be_changed_by_untrusted_resource_bytes(
