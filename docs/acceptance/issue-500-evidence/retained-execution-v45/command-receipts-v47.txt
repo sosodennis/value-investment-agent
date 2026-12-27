@@ -107,3 +107,23 @@ The exact project was removed with its named volumes and network. Cleanup exited
 ```
 
 The V47 image remains available locally for receipt review. No global prune was run.
+
+## CI regression wiring
+
+The Q3 runtime source-closure regression was added to the existing Fundamental Service contract-gate script test step. The same invocation used by that step passed locally.
+
+```sh
+PYTHONPATH=finance-agent-core:fundamental-service/tests uv run --frozen --extra dev --project fundamental-service pytest scripts/tests/test_issue500_q3_runtime_source_closure.py -q
+```
+
+Workflow YAML syntax parsing passed.
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+import yaml
+
+path = Path('.github/workflows/monorepo-contract-gates.yml')
+yaml.compose(path.read_text())
+PY
+```
