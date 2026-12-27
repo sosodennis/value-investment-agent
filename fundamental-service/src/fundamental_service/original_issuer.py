@@ -28,7 +28,9 @@ OriginalIssuerPolicy = Literal[
     "original-issuer-operating-v1", "original-issuer-operating-v2"
 ]
 ORIGINAL_ISSUER_POLICY: OriginalIssuerPolicy = "original-issuer-operating-v2"
-_DEI_NAMESPACE = re.compile(r"http://xbrl\.(?:sec\.gov|us)/dei/\d{4}(?:-\d{2}-\d{2})?")
+_DEI_NAMESPACE = re.compile(
+    r"http://xbrl\.(?:sec\.gov|us)/dei/\d{4}(?:q[1-4]|-\d{2}-\d{2})?"
+)
 _GAAP_NAMESPACE = re.compile(
     r"http://(?:fasb\.org|xbrl\.us)/us-gaap/\d{4}(?:-\d{2}-\d{2})?"
 )

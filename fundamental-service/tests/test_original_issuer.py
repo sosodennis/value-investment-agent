@@ -152,6 +152,29 @@ def test_pre_cover_tagging_original_proves_only_issuer_scope():
         SourceSnapshotV1.model_validate(operating_source().model_dump())
 
 
+def test_original_issuer_accepts_sec_dei_quarter_namespace():
+    report, source = original()
+    report = report.model_copy(
+        update={
+            "facts": tuple(
+                fact.model_copy(
+                    update={"namespace_uri": "http://xbrl.sec.gov/dei/2022q4"}
+                )
+                if fact.concept.startswith("dei:")
+                else fact
+                for fact in report.facts
+            )
+        }
+    )
+
+    result = evaluate(report, source)
+
+    assert result.status == "matched"
+    assert result.issue_codes == ()
+    assert result.identity is not None
+    assert result.identity.issuer_id == source.cik
+
+
 def test_order_paths_and_parse_time_do_not_change_original_evidence():
     report, _ = original()
     first = evaluate(report)
@@ -215,6 +238,9 @@ def test_original_source_scope_cannot_be_bypassed(change):
     "change",
     (
         {"namespace_uri": "https://issuer.test/fake-dei/2015"},
+        {"namespace_uri": "http://xbrl.sec.gov/dei/2022q0"},
+        {"namespace_uri": "http://xbrl.sec.gov/dei/2022q5"},
+        {"namespace_uri": "http://xbrl.sec.gov/dei/2022Q4"},
         {"entity_identifier": "0000000002"},
         {"entity_scheme": "https://issuer.test/entity"},
         {"dimensions": (("Axis", "Member"),)},

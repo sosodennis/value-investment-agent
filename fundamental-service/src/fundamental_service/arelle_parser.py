@@ -63,6 +63,7 @@ from .xbrl_statement_structure import (
     XbrlStatementStructureV1,
     extract_statement_structure,
 )
+from .xbrl_document_bytes import document_content_hash
 
 if TYPE_CHECKING:
     from arelle.ModelXbrl import ModelXbrl
@@ -778,9 +779,7 @@ def _jurisdiction_occurrences(
             )
         filename = fact.modelDocument.filepath
         if filename not in document_hashes:
-            document_hashes[filename] = hashlib.sha256(
-                Path(filename).read_bytes()
-            ).hexdigest()
+            document_hashes[filename] = document_content_hash(filename)
         inline = isinstance(fact, ModelInlineFact)
         transform = fact.format if inline else None
         context = fact.context
