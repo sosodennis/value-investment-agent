@@ -1512,6 +1512,7 @@ def prepare_quarterly_capital_fact_set(
         currency="USD",
         source=source,
         report=checked.report,
+        parser_report_artifact_hash=request.current.parser_report_artifact_hash,
         decisions=tuple(decisions),
         valuation_timestamp=request.current.cutoff_at,
     )

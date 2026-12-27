@@ -206,6 +206,7 @@ def _accounting_candidate(
     mapping: CanonicalMappingV1,
     *,
     report: ArelleParseReportV1,
+    parser_report_artifact_hash: str,
     source: SourceRecordV1,
     issuer_id: str,
 ) -> FactCandidateV1:
@@ -298,7 +299,7 @@ def _accounting_candidate(
     )
     candidate_identity = {
         "source": source.content_hash,
-        "parser_report": sha256_digest(report),
+        "parser_report": parser_report_artifact_hash,
         "mapping": mapping.decision_id,
         "period": period_rule,
         "value": value,
@@ -367,6 +368,7 @@ def build_quarterly_capital_fact_set(
     currency: str,
     source: SourceRecordV1,
     report: ArelleParseReportV1,
+    parser_report_artifact_hash: str,
     decisions: tuple[QuarterlyMappingDecisionV1, ...],
     valuation_timestamp: datetime,
 ) -> QuarterlyCapitalFactSetV1:
@@ -387,7 +389,19 @@ def build_quarterly_capital_fact_set(
         issuer_id=issuer_id,
         valuation_timestamp=valuation_timestamp,
     )
-    report_hash = sha256_digest(report)
+    report_hash = parser_report_artifact_hash
+    if len(report_hash) != 64 or any(
+        character not in "0123456789abcdef" for character in report_hash
+    ):
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_REPORT_ARTIFACT_HASH_INVALID",
+            "the retained parser report artifact hash must be a lowercase SHA-256",
+        )
+    if sha256_digest(report.model_dump(mode="json", exclude_none=False)) != report_hash:
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_REPORT_ARTIFACT_MISMATCH",
+            "the parsed report does not reproduce its retained canonical artifact hash",
+        )
     report_artifact_id = f"sec-parser-action-report-v1:{report_hash}"
     report_fact_digest = fact_semantic_digest(report)
     candidates_by_id: dict[str, FactCandidateV1] = {}
@@ -439,6 +453,7 @@ def build_quarterly_capital_fact_set(
                     candidate = _accounting_candidate(
                         mapping,
                         report=report,
+                        parser_report_artifact_hash=report_hash,
                         source=source,
                         issuer_id=issuer_id,
                     )
@@ -486,8 +501,7 @@ def build_quarterly_capital_fact_set(
                     field=mapping.normalized_field,
                 )
             if (
-                mapping.security_scope == "security"
-                and isinstance(decision, QuarterlyCommonSharesMappingDecisionV1)
+                isinstance(decision, QuarterlyCommonSharesMappingDecisionV1)
                 and decision.security_id != security_id
             ):
                 raise QuarterlyCapitalFactSetError(
@@ -503,7 +517,10 @@ def build_quarterly_capital_fact_set(
                     normalized_field=mapping.normalized_field,
                     mapping=mapping,
                     security_id=(
-                        security_id if mapping.security_scope == "security" else None
+                        security_id
+                        if mapping.security_scope == "security"
+                        or isinstance(decision, QuarterlyCommonSharesMappingDecisionV1)
+                        else None
                     ),
                 )
             except SnapshotError as error:

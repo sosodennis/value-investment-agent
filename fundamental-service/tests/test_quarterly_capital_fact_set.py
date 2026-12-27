@@ -111,6 +111,7 @@ def test_quarterly_fact_set_rebuilds_source_bound_candidate_facts(monkeypatch):
         currency="USD",
         source=_source(),
         report=report,
+        parser_report_artifact_hash=sha256_digest(report),
         decisions=(decision,),
         valuation_timestamp=datetime(2026, 12, 26, 8, 30, 40, tzinfo=UTC),
     )
@@ -145,6 +146,7 @@ def test_quarterly_fact_set_refuses_decision_for_another_parser_report(monkeypat
             currency="USD",
             source=_source(),
             report=changed_report,
+            parser_report_artifact_hash=sha256_digest(report),
             decisions=(decision,),
             valuation_timestamp=datetime(2026, 12, 26, 8, 30, 40, tzinfo=UTC),
         )
@@ -202,6 +204,7 @@ def test_quarterly_fact_set_keeps_preferred_share_zero_as_shares_only(monkeypatc
         currency="USD",
         source=_source(),
         report=report,
+        parser_report_artifact_hash=report_hash,
         decisions=(cash_decision, preferred_decision),
         valuation_timestamp=datetime(2026, 12, 26, 8, 30, 40, tzinfo=UTC),
     )

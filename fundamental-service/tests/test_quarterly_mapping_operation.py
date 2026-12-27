@@ -405,6 +405,11 @@ def test_fact_set_preparation_resolves_canonical_retained_decision_artifact(
         ),
     )
     report_hash = sha256_digest(report)
+    package["parser_report_artifact_hash"] = report_hash
+    for ref in package["parser_action_refs"]:
+        if ref["role"] == "sec-parser-action-report-v1":
+            ref["artifact_id"] = "sec-parser-action-report-v1:" + report_hash
+            ref["content_hash"] = report_hash
     monkeypatch.setattr(
         cash_mapping, "Q3_CASH_RAW_CONTENT_HASH", package["raw_content_hash"]
     )

@@ -1,0 +1,48 @@
+Repository root for these commands
+
+```text
+/Users/denniswong/.codex/worktrees/issue-500-quarterly-capital-fact-set
+```
+
+## Retained owner replay
+
+The first replay from the actual retained V48 artifact closure exposed a serializer mismatch. The actual Arelle report contains `Path` values in its embedded validation profile. `sha256_digest(report)` uses Python-mode model fields and fails on those `Path` objects. The report artifact bytes are canonical JSON-mode model data. Hashing `report.model_dump(mode="json", exclude_none=False)` reproduces the exact retained parser report SHA-256 `888a11c979db591a69ca96078eb7d60416917473ef5d5bd74a6cbdfe97f671b9`.
+
+The same run exposed that the approved common-share mapping is issuer-scoped in XBRL and separately binds `decision.security_id`. The shared candidate conversion owner only admitted issuer-scoped USD and preferred-share units. It now admits the common-share `xbrli:shares` observation under its owner decision and binds the decision's security ID onto the rebuilt candidate. A refusal test rejects a request for another security.
+
+The retained fact-set verifier exited 0 and emitted six eligible candidate roles. It verified the closure manifest SHA-256, exact parser report bytes, all five decision artifact bytes and IDs, and original primary filing bytes against their fixed hashes.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src \
+fundamental-service/.venv/bin/python \
+docs/acceptance/issue-500-evidence/q3-capital-fact-set-v49/verify-retained-fact-set.py \
+  --evidence-root /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v48/evidence \
+  --raw-source /Users/denniswong/.codex/issue-evidence/500-qualified/research/cvr-five-followups-20261220/0000019871-26-000025-cvr-20260930.htm \
+  --output docs/acceptance/issue-500-evidence/q3-capital-fact-set-v49/retained-fact-set.json
+```
+
+The verification summary SHA-256 is `f1ee6996037f013cb74040a3c92c4232becaa153b6ca9709ada561ab42d6bfb0`. The canonical fact-set digest is `a5fdc6d3a5393ccb9e3d6d5b42b586617d6c2e324444f94df3d4216135a2431e`. The serialized output file SHA-256 is `ce2504b1d3a70b8c7223ae45fc53e9b6cced82fedaeb69deb9926869894e6cc2`.
+
+## Focused tests and static checks
+
+The focused source-owner and public-preparation tests exited 0 with 61 passed.
+
+```sh
+cd fundamental-service
+uv run --extra dev pytest \
+  tests/test_quarterly_capital_fact_set.py \
+  tests/test_quarterly_mapping_operation.py \
+  tests/test_q3_common_stock_mapping.py \
+  tests/test_q3_lease_mapping.py -q
+```
+
+Pinned Ruff 0.14.10 lint and format checks exited 0.
+
+```sh
+uvx --from ruff==0.14.10 ruff check src/fundamental_service/quarterly_capital_fact_set.py src/fundamental_service/quarterly_mapping.py src/fundamental_service/sec_rebuild.py tests/test_q3_common_stock_mapping.py tests/test_quarterly_capital_fact_set.py tests/test_quarterly_mapping_operation.py docs/acceptance/issue-500-evidence/q3-capital-fact-set-v49/verify-retained-fact-set.py
+uvx --from ruff==0.14.10 ruff format --check src/fundamental_service/quarterly_capital_fact_set.py src/fundamental_service/quarterly_mapping.py src/fundamental_service/sec_rebuild.py tests/test_q3_common_stock_mapping.py tests/test_quarterly_capital_fact_set.py tests/test_quarterly_mapping_operation.py docs/acceptance/issue-500-evidence/q3-capital-fact-set-v49/verify-retained-fact-set.py
+```
+
+## Source limitation
+
+The V48 closure retains parser report and owner-decision bytes plus SEC receipt envelopes. It omits some SEC response bodies needed by `_read_quarterly_package`, including the submission and archive response bodies. The command above verifies the separately retained primary filing, report artifact, and decisions at the candidate fact-set owner boundary. It does not claim full public preparation-package replay. The output grants no formal release or completeness authority.
