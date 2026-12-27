@@ -1,0 +1,15 @@
+{
+  "compose_project": "value-investment-agent-denniswong-500-q3-capital-v45",
+  "down_command_exit": 0,
+  "protocol": "issue500-q3-capital-runtime-cleanup-v45",
+  "remaining_containers": [],
+  "remaining_networks": [],
+  "remaining_volumes": [],
+  "removed_containers": true,
+  "removed_networks": true,
+  "removed_volumes": true,
+  "retained_v44_resource_volumes": [
+    "value-investment-agent-denniswong-500-q3-lease-owner_fundamental-postgres-data",
+    "value-investment-agent-denniswong-500-q3-lease-owner_fundamental-service-data"
+  ]
+}

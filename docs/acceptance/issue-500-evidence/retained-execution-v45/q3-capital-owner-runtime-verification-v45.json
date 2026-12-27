@@ -1,0 +1,165 @@
+{
+  "accession_number": "0000019871-26-000025",
+  "artifact_closure_count": 16,
+  "artifact_closure_sha256": "64c538251e97b2ac111faeb863b4b4758bbd0af6fd170068330f326e31519fa5",
+  "audit_rows": [
+    {
+      "correlation_id": "issue500-q3-share-cash-57798e0bec4f-66e5d502367b4a2483c837f8400bd35b-cash-mapping",
+      "outcome": "quarterly-cash-mapping-approved",
+      "source_hash_count": 4,
+      "source_hashes": [
+        "ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b",
+        "cca4c29176acedcc206666a1fe81dffd571ba12417fd3182f794a1550f72d141",
+        "f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e",
+        "fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce"
+      ]
+    },
+    {
+      "correlation_id": "issue500-q3-share-cash-57798e0bec4f-66e5d502367b4a2483c837f8400bd35b-common-shares",
+      "outcome": "quarterly-common-share-mapping-approved",
+      "source_hash_count": 18,
+      "source_hashes": [
+        "3ce2c39b8afd61d2eb193d9c4a08108b888f2d5365e3035e4a94263c6e8cb400",
+        "42533cb9817e88b3b509223b14aeb3a6d3d5c8f67cdf5407c8338e4e816c8a75",
+        "4876ba17bcd88a385b47a15bbf69223ab5694ffbe58221883833fca7c485c179",
+        "4f691a989d368408f382709086d9912a504c41ad89b39398a074ba1e31ec55d3",
+        "6c1966d75b7de24d54990756b031a8b45457fd48c870dc543485e09206d7d62c",
+        "7edc62fd27d330b4f9644492c3a3df9b73fcad7eb40507ffd2c99ae9b895a04f",
+        "85cb1d5c88e689d33d6ea43b8ce5a922f5dcab68857ff7c21cd74db8498044af",
+        "918a9735bd044694aaaf0896437edcd877c56466ea5b49a07e7307941bb461d4",
+        "9f27779871e4c8325dd4936776d82e49ee06ac6e5aba80090a1838faf3eb8cd1",
+        "ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b",
+        "bbd8fc47c2e070af360b89ccb0c70c873a1108a1f4529e370d9c32e18ab3ea40",
+        "c414b0ee6e4affb57170eab3c4894dd3b1716dcc0cb72bdea30d5ff6552f8753",
+        "cadac2ca19955c838114b2cd2fb465d2e33d299818fe2bdf13fe1188225a7827",
+        "cca4c29176acedcc206666a1fe81dffd571ba12417fd3182f794a1550f72d141",
+        "ee27bac3b85365f10a7ac093e862241d800c7164550d8453de5a710ebe913d17",
+        "f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e",
+        "fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce",
+        "fff7d954f53dd1a4b78186daeabeea722a621d53792a888be9ee892d40a81397"
+      ]
+    },
+    {
+      "correlation_id": "issue500-q3-share-cash-57798e0bec4f-66e5d502367b4a2483c837f8400bd35b-held-for-sale",
+      "outcome": "quarterly-held-for-sale-mapping-approved",
+      "source_hash_count": 15,
+      "source_hashes": [
+        "3ce2c39b8afd61d2eb193d9c4a08108b888f2d5365e3035e4a94263c6e8cb400",
+        "42533cb9817e88b3b509223b14aeb3a6d3d5c8f67cdf5407c8338e4e816c8a75",
+        "4876ba17bcd88a385b47a15bbf69223ab5694ffbe58221883833fca7c485c179",
+        "7edc62fd27d330b4f9644492c3a3df9b73fcad7eb40507ffd2c99ae9b895a04f",
+        "85cb1d5c88e689d33d6ea43b8ce5a922f5dcab68857ff7c21cd74db8498044af",
+        "918a9735bd044694aaaf0896437edcd877c56466ea5b49a07e7307941bb461d4",
+        "9f27779871e4c8325dd4936776d82e49ee06ac6e5aba80090a1838faf3eb8cd1",
+        "ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b",
+        "c414b0ee6e4affb57170eab3c4894dd3b1716dcc0cb72bdea30d5ff6552f8753",
+        "cadac2ca19955c838114b2cd2fb465d2e33d299818fe2bdf13fe1188225a7827",
+        "cca4c29176acedcc206666a1fe81dffd571ba12417fd3182f794a1550f72d141",
+        "ee27bac3b85365f10a7ac093e862241d800c7164550d8453de5a710ebe913d17",
+        "f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e",
+        "fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce",
+        "fff7d954f53dd1a4b78186daeabeea722a621d53792a888be9ee892d40a81397"
+      ]
+    },
+    {
+      "correlation_id": "issue500-q3-share-cash-57798e0bec4f-66e5d502367b4a2483c837f8400bd35b-operating-leases",
+      "outcome": "quarterly-operating-lease-mapping-approved",
+      "source_hash_count": 20,
+      "source_hashes": [
+        "0fc05c4fa63142aa36afb5038cca4f534a6b01ed51f80baa8d8cfef000425b4e",
+        "3ce2c39b8afd61d2eb193d9c4a08108b888f2d5365e3035e4a94263c6e8cb400",
+        "42533cb9817e88b3b509223b14aeb3a6d3d5c8f67cdf5407c8338e4e816c8a75",
+        "4876ba17bcd88a385b47a15bbf69223ab5694ffbe58221883833fca7c485c179",
+        "70285db4c6c6c26e465e5593c7e8f6972238556486d62761cf06b2132eceea67",
+        "7edc62fd27d330b4f9644492c3a3df9b73fcad7eb40507ffd2c99ae9b895a04f",
+        "85cb1d5c88e689d33d6ea43b8ce5a922f5dcab68857ff7c21cd74db8498044af",
+        "918a9735bd044694aaaf0896437edcd877c56466ea5b49a07e7307941bb461d4",
+        "9f27779871e4c8325dd4936776d82e49ee06ac6e5aba80090a1838faf3eb8cd1",
+        "aa3985cba3f2487c97c56f41322fb3f1f4e26859c085bf3c01357ac448d54c50",
+        "ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b",
+        "b45fa956ce77bf21bde261d1e0f3c8eecc43abbf0e88841f6547e5c3948a28a3",
+        "b82ed7ffa61f00eea3e9b39c8e07d338b3a79b7873c32aabd73e12d19f3e685f",
+        "c414b0ee6e4affb57170eab3c4894dd3b1716dcc0cb72bdea30d5ff6552f8753",
+        "cadac2ca19955c838114b2cd2fb465d2e33d299818fe2bdf13fe1188225a7827",
+        "cca4c29176acedcc206666a1fe81dffd571ba12417fd3182f794a1550f72d141",
+        "ee27bac3b85365f10a7ac093e862241d800c7164550d8453de5a710ebe913d17",
+        "f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e",
+        "fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce",
+        "fff7d954f53dd1a4b78186daeabeea722a621d53792a888be9ee892d40a81397"
+      ]
+    }
+  ],
+  "cash": {
+    "instant": "2026-09-30",
+    "status": "approved",
+    "unit": "iso4217:USD",
+    "value": "633933"
+  },
+  "common_shares": {
+    "instant": "2026-11-04",
+    "security_id": "CVR",
+    "status": "approved",
+    "unit": "xbrli:shares",
+    "value": "966132"
+  },
+  "compose_config_hash": "5824331e322ff4ac68d19faddbee49b25d6a3cd8d930dead9950a0ad3991113b",
+  "formal_release_or_valuation_authority": false,
+  "held_for_sale_asset": {
+    "alias_table_index": 13,
+    "instant": "2026-09-30",
+    "parent_row_index": 11,
+    "perimeter_status": "single_observed_asset",
+    "status": "approved",
+    "unit": "iso4217:USD",
+    "value": "179254"
+  },
+  "issuer_id": "0000019871",
+  "operating_leases": {
+    "current_value": "106158",
+    "instant": "2026-09-30",
+    "noncurrent_value": "262787",
+    "overlap_current_row_index": 23,
+    "overlap_total_current_liabilities_row_index": 26,
+    "status": "approved",
+    "total_value": "368945",
+    "unit": "iso4217:USD"
+  },
+  "parser_fact_digest": "ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b",
+  "parser_input_sha256": "f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e",
+  "parser_report_artifact_hash": "cca4c29176acedcc206666a1fe81dffd571ba12417fd3182f794a1550f72d141",
+  "persisted_decisions": [
+    {
+      "artifact_id": "quarterly-cash-mapping-decision-v1:194e9ac657f1d3bf79257d426fe0371aaca0f78dff5bbf1dd031d700c3ea12bc",
+      "content_hash": "194e9ac657f1d3bf79257d426fe0371aaca0f78dff5bbf1dd031d700c3ea12bc"
+    },
+    {
+      "artifact_id": "quarterly-common-shares-decision-v1:244745afcca2826e4e1dfd11fb524b141a17d6cd61e5a106fe9aeb54079dd8fa",
+      "content_hash": "244745afcca2826e4e1dfd11fb524b141a17d6cd61e5a106fe9aeb54079dd8fa"
+    },
+    {
+      "artifact_id": "quarterly-operating-lease-decision-v1:630e535ff5174a09dd952b24e221abb601d00ccca12fe60affb7893b0f3dbfb8",
+      "content_hash": "630e535ff5174a09dd952b24e221abb601d00ccca12fe60affb7893b0f3dbfb8"
+    },
+    {
+      "artifact_id": "quarterly-held-for-sale-asset-decision-v1:025cb77d923148205ce59efdc4337a664bb73fca11903555355af331e92adfb4",
+      "content_hash": "025cb77d923148205ce59efdc4337a664bb73fca11903555355af331e92adfb4"
+    }
+  ],
+  "positive_owner_routes_verified": true,
+  "protocol": "issue500-q3-capital-owner-service-verification-v46",
+  "raw_source_sha256": "fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce",
+  "runtime_output_sha256": "45dc6df433baf5ae9032711ac2c9ce78a42ba193621db3dfcb070390a73194ce",
+  "runtime_tuple_sha256": "3a9226e91c6a7753453c7c299a6757973583532cc5a5e96611e5621e3e2d83df",
+  "service_container_id": "80868bd78f3794bd2601077bb81c677b18344b76134aa0122193216f1a058d35",
+  "service_image_id": "sha256:dd39e9f53a55982482f0fcf46f11ea756e38d8ba5f75e016b65c706bd09ab201",
+  "service_source_revision": "57798e0bec4f8b01e5296bbd5af175c35b617abd",
+  "source_file_hashes": {
+    "accounting_roles.py": "2a7bad8468d5983b7c9e1fd49caf6d6b26e8cc75e064fd3c633dd94603d2ec0e",
+    "app.py": "437a49430f448141795fa2739eee2fe46fec5981c566f3d9a5fc2f28c597d5ea",
+    "lease_liability_mapping.py": "d9eb8e86427296c9a765b3d3e1728677533ca9715d8656336e1bf1c0933c3772",
+    "q3_held_for_sale_mapping.py": "b5a3a119073eec2b2d8af2fd5ee19fe75981b416228f9b854c9492d8b1912ac3",
+    "q3_lease_mapping.py": "460a09f6dc346ba03de1220494393e144b087402b1d2d3505bb4c155f31faae8",
+    "quarterly_mapping.py": "912e658122cb4c0a771b9606bd1975fb1033aa3e548bfcd923eaad008062350a",
+    "source_acquisition.py": "c85887aa5277c87ac350b3f98eae8e1a33f39d0acc043c78a7a9d54c13241839"
+  }
+}
