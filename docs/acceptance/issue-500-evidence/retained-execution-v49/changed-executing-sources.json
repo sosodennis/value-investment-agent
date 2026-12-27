@@ -1,10 +1,32 @@
 {
   "accounting_roles.py": {
-    "current_sha256": "f41f23f514e99ad8b5f5ee385eb84a7e4466f21aa0efcb09ff46c8c04ae8a00b",
-    "previous_sha256": "a423c0b71de79657cba8124ce71f3ae7f667b5f4f5769ed3b0c504aa12eb3130"
+    "after": "7d0563926b790514bb42f5d70e1c827d3a97b4edbd098b9be6c035ce671fdbb8",
+    "before": "2a7bad8468d5983b7c9e1fd49caf6d6b26e8cc75e064fd3c633dd94603d2ec0e",
+    "before_exists": true
   },
-  "lease_liability_mapping.py": {
-    "current_sha256": "a5cb322af478d4f1b35d17779f2540aa3d11d215445590f612040c77b306dc0f",
-    "previous_sha256": "b37ef42ebc283415bf57d5eaaa0e05fc05c6868447db6411da2e67e5c38a1778"
+  "current_debt_mapping.py": {
+    "after": "e41cf30b6aef56259a00c0476df2dd6bd3ffd5249b62f657c765cada23607213",
+    "before": "bf3bcef5e1c275bdc3e856737ed40dbd4d9eee3c0852b41caaab8829b83d692c",
+    "before_exists": true
+  },
+  "quarterly_capital_fact_set.py": {
+    "after": "93a374d5c04d22a6d4271660877e91244059ef98d109cd722fe93e8198c46206",
+    "before": "ee63a26b7d5e0282cee30a5a8733bff64b6f6c74c6070be7236840cb27bc259b",
+    "before_exists": true
+  },
+  "quarterly_mapping.py": {
+    "after": "7e78e5af68b839f1c218973ff51a63e72d192c42e8984303d4adec8918040529",
+    "before": "f8572ad438b2d6332ba945d4eb8d71dd2bfffc323ea4c0c0cb6b6020958d35f3",
+    "before_exists": true
+  },
+  "sec_rebuild.py": {
+    "after": "501b6e1abf5ed062aef7bee0d49239c3d9338faf6e89733c2e18d6c95e94f5c4",
+    "before": "453506899994e50ee36c44692140317832743241a31f700d7ff8dd494fd015b0",
+    "before_exists": true
+  },
+  "source_acquisition.py": {
+    "after": "7be2e8ba24f35df5728151e481730711187bd06f7ec2c8a2b5f057240536e0b3",
+    "before": "fd65d3c8414283683cbb9cad7533e00561aeda2e081f074728a9a1ab96a93efd",
+    "before_exists": true
   }
 }

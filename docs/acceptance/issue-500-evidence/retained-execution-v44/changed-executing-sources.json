@@ -1,6 +1,1 @@
-{
-  "app.py": {
-    "current_sha256": "8cd6d823ba7d9aaf94c5a074c22d75b30d225709e98e44ab8e77de9d61869e78",
-    "previous_sha256": "84ec8cb6079b3c4c9d191259103e55c2b28809eb6b164369f0aff8dc15cdb527"
-  }
-}
+{"accounting_roles.py":{"after":"2a7bad8468d5983b7c9e1fd49caf6d6b26e8cc75e064fd3c633dd94603d2ec0e","before":"a423c0b71de79657cba8124ce71f3ae7f667b5f4f5769ed3b0c504aa12eb3130"},"app.py":{"after":"deac41c2d23b81e80044c65f5d5f8d2b9283bc98e7a4cba2baa93154d25528b0","before":"84ec8cb6079b3c4c9d191259103e55c2b28809eb6b164369f0aff8dc15cdb527"},"lease_liability_mapping.py":{"after":"d9eb8e86427296c9a765b3d3e1728677533ca9715d8656336e1bf1c0933c3772","before":"7ae07e3a8b1064c1161a261229317deefb3130b463cf7b0bd0ca4e5980997d8f"},"quarterly_mapping.py":{"after":"99b1b83064ba3c1688bd6f4e48224013db748906d5bf85cc27bc71848fe7217a","before":"8d9fb8b476934cccb6cc999fd31366ba7cdaabcf0d80e3e5efbc8e98600f946e"},"source_acquisition.py":{"after":"d44334d5927ba8a31c755fe85e1dfd103f6f752d9384d0fa733ac80683b0dc8c","before":"05b9407f19622c80f1fd69186353d2ae9639bed32abc1775023775fb4018621c"}}

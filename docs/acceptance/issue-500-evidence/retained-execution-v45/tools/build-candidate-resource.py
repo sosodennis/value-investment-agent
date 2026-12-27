@@ -37,19 +37,23 @@ mapping_raw = (ROOT / "candidate/qualification-output.json").read_bytes()
 mapping = json.loads(mapping_raw)
 historical_raw = (ROOT / "candidate/historical-output.json").read_bytes()
 historical = json.loads(historical_raw)
-baseline_mapping = json.loads(
-    (ROOT / "inputs/issue500-v5/candidate-qualification-output.json").read_bytes()
+predecessor_mapping = json.loads(
+    (ROOT / "predecessors/v44/candidate-qualification-output.json").read_bytes()
 )
-baseline_historical = json.loads(
-    (ROOT / "inputs/issue500-v5/candidate-historical-output.json").read_bytes()
+predecessor_historical = json.loads(
+    (ROOT / "predecessors/v44/candidate-historical-output.json").read_bytes()
 )
-assert mapping == baseline_mapping
-assert historical == baseline_historical
+assert mapping == predecessor_mapping
+assert historical == predecessor_historical
 assert mapping["count"] == 500
 assert mapping["statuses"] == {"approved": 490, "abstain": 10}
 assert historical["status"] == "PASS"
 assert len(historical["cases"]) == 4
 assert sum(len(case["v1_classifications"]) for case in historical["cases"]) == 20
+
+role_inventory = read_json(ROOT / "predecessor-role-inventory.json")
+assert role_inventory["decision_count"] == 500
+assert role_inventory["lease_role_counts"] == {}
 
 replay_scripts = {
     path.name: hashlib.sha256(path.read_bytes()).hexdigest()
@@ -64,8 +68,12 @@ input_value = {
     "predecessor_resource_sha256": hashlib.sha256(predecessor_raw).hexdigest(),
     "executing_closure_digest": sha256_digest(executing),
     "changed_executing_sources": changed,
+    "outside_closure_changes": freeze["outside_closure_changes"],
     "source_freeze_sha256": hashlib.sha256(
         (ROOT / "source-freeze.json").read_bytes()
+    ).hexdigest(),
+    "predecessor_role_inventory_sha256": hashlib.sha256(
+        (ROOT / "predecessor-role-inventory.json").read_bytes()
     ).hexdigest(),
     "replay_tool_source_hashes": replay_scripts,
     "candidate_code_identity_sha256": hashlib.sha256(code_identity_raw).hexdigest(),
@@ -78,6 +86,7 @@ input_value = {
     "uv_lock_sha256": hashlib.sha256(
         (REPOSITORY / "fundamental-service/uv.lock").read_bytes()
     ).hexdigest(),
+    "revalidation_disposition": "full-candidate-and-installed-loader-replay",
 }
 output_value = {
     "protocol": "issue500-retained-annual-successor-output-v45",
@@ -90,7 +99,7 @@ output_value = {
     "historical_classifications": 20,
     "historical_output_sha256": hashlib.sha256(historical_raw).hexdigest(),
     "source_probe_is_positive_valuation": False,
-    "authority_limit": "no new filing, mapping, release, publication or valuation authority",
+    "authority_limit": "no new release, publication, calculation or valuation authority",
 }
 resource = {
     "protocol": "retained-annual-execution-qualification.v1",
@@ -110,8 +119,9 @@ print(
         {
             "qualification_id": resource["qualification_id"],
             "mapping_decisions": 500,
-            "publications": 4,
-            "classifications": 20,
+            "mapping_statuses": mapping["statuses"],
+            "historical_publications": 4,
+            "historical_classifications": 20,
             "candidate_resource_sha256": hashlib.sha256(
                 (ROOT / "candidate-resource.json").read_bytes()
             ).hexdigest(),

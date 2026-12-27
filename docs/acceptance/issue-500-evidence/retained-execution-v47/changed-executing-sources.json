@@ -1,14 +1,1 @@
-{
-  "app.py": {
-    "current_sha256": "c1e7bc97215e61f7de069ad63e1ddd830a352af2bb2661a6ba15ceba023d6301",
-    "previous_sha256": "829445c87ca110376be5622c583d1ad3a5d3f58f1d0d26e521dc0f41e6e4a77b"
-  },
-  "contracts.py": {
-    "current_sha256": "5dbad2382ee27a2aaac9bc56c7886c12b55a09d8f535b8a53ae9a4cbc2f0344c",
-    "previous_sha256": "7d40e6971a1ce021bf6fcd2b63fbe414d7d50200ad1d2c4fb176e3aa7575c65d"
-  },
-  "source_acquisition.py": {
-    "current_sha256": "64304b9ad7eedcc8d26c8948c35556c283cbc21bb2e063c8cdcb4c53d96603cc",
-    "previous_sha256": "05b9407f19622c80f1fd69186353d2ae9639bed32abc1775023775fb4018621c"
-  }
-}
+{"app.py":{"after":"539f1e53c20234735e338762668933ab96d65268cb133c8d62ae13030624ba34","before":"559fdce8769586f8a44d16a8d234c17b15aea3bf43bff376dfcc431ddc55f22b"},"quarterly_capital_fact_set.py":{"after":"ee63a26b7d5e0282cee30a5a8733bff64b6f6c74c6070be7236840cb27bc259b","before":null,"before_exists":false},"quarterly_mapping.py":{"after":"f8572ad438b2d6332ba945d4eb8d71dd2bfffc323ea4c0c0cb6b6020958d35f3","before":"6068d8aa543e7a9c8c02731c128d5989a0f7c581bafca5829b54f28590962508"},"sec_rebuild.py":{"after":"453506899994e50ee36c44692140317832743241a31f700d7ff8dd494fd015b0","before":"d365bc649ef85be9284a5f48b8d0ea05dec1a21ca4a4363bcfde8a55b356e1c5"},"source_acquisition.py":{"after":"fd65d3c8414283683cbb9cad7533e00561aeda2e081f074728a9a1ab96a93efd","before":"686224642893cb0494cef9427837cba5f22c8e04ad955d82b687d3432c4385ab"}}

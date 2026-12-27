@@ -243,6 +243,43 @@ def test_companyfacts_rows_remain_partial_source_candidates_with_exact_provenanc
     assert not any(item.role == "contract_assets" for item in result.observations)
 
 
+def test_companyfacts_preferred_shares_do_not_fill_common_equivalent_share_role():
+    payload = json.loads(body_with())
+    payload["facts"]["us-gaap"]["PreferredStockSharesOutstanding"] = {
+        "label": "Preferred Stock, Shares Outstanding",
+        "units": {
+            "shares": [
+                {
+                    "end": "2023-12-31",
+                    "val": 0,
+                    "accn": ACCESSION,
+                    "fy": 2023,
+                    "fp": "FY",
+                    "form": "10-K",
+                    "filed": "2024-01-29",
+                }
+            ]
+        },
+    }
+
+    result = parse(json.dumps(payload, separators=(",", ":")).encode())
+
+    other_classes = role(result, "other_share_classes")
+    assert other_classes.status == "unsupported"
+    assert other_classes.issue_codes == ("COMPANYFACTS_ROLE_UNMAPPED",)
+    assert not any(
+        observation.role == "other_share_classes" for observation in result.observations
+    )
+    preferred_claim = role(result, "preferred_claims")
+    assert preferred_claim.status == "partial"
+    preferred_value = next(
+        observation
+        for observation in result.observations
+        if observation.role == "preferred_claims"
+    )
+    assert preferred_value.value == Decimal("0")
+
+
 def test_companyfacts_candidates_survive_when_snapshot_periods_are_unresolved():
     result = parse(body_with(), source_snapshot=snapshot(include_period=False))
 

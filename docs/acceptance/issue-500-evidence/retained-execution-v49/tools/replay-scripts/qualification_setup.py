@@ -275,7 +275,7 @@ def verify_frozen_source(*, require_candidate_revision: bool) -> dict[str, str]:
     # post-install identity in the official subdirectory instead of trying to
     # overwrite the candidate receipt.
     identity_path = (
-        root / "candidate" / "code-identity.json"
+        root / "code-identity.json"
         if require_candidate_revision
         else root / "official" / "code-identity.json"
     )
@@ -306,7 +306,7 @@ def policy_inputs(*, official: bool) -> tuple[Any, dict[str, str], Any]:
         candidate_resource = run_root() / "candidate-resource.json"
         require(
             installed.read_bytes() == candidate_resource.read_bytes(),
-            "installed #632 qualification differs from the final resource bytes",
+            "installed V49 qualification differs from the final resource bytes",
         )
         policy = retained_annual_mapping_policy()
     else:

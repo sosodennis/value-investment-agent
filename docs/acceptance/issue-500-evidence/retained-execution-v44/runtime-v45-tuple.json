@@ -1,0 +1,52 @@
+{
+  "compose_config_files": [
+    "/Users/denniswong/.codex/worktrees/issue-500-q3-capital-roles/compose/verification/docker-compose.issue280-operations.yml",
+    "/Users/denniswong/.codex/worktrees/issue-500-q3-capital-roles/compose/verification/docker-compose.issue312-sec-ingestion.yml",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.yml",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-immutable-runtime-v2.yml",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-quarterly-runtime-v3.yml",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-taxonomy-runtime-v4.yml",
+    "/Users/denniswong/.codex/worktrees/issue-500-q3-capital-roles/docs/acceptance/issue-500-evidence/retained-execution-v44/runtime-v45-overlay.yml",
+    "/Users/denniswong/.codex/worktrees/issue-500-q3-capital-roles/docs/acceptance/issue-500-evidence/q3-cvr-evidence-overlay.yml"
+  ],
+  "compose_config_hash": "4e34b4dfd6371ab50b24764bfc5e46693dfe55d4b5a1432829aa39c9798106c5",
+  "compose_environment_files": [
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.env",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/runtime.env",
+    "/Users/denniswong/.codex/worktrees/issue-500-q3-capital-roles/docs/acceptance/issue-500-evidence/retained-execution-v44/runtime-v45.env"
+  ],
+  "compose_project": "value-investment-agent-denniswong-500-q3-capital-v45",
+  "protocol": "issue500-q3-capital-runtime-tuple-v45",
+  "ready_status": 200,
+  "runtime_overlay_sha256": "604de7f43e0e9cfbe6fee42d3b5d5a50ae287a7465048610afacab9429458834",
+  "runtime_runner_sha256": "bc06c1a39963a140ffca127485f794d6d1885823cffb2122e30c4a91843f415c",
+  "service_container_id": "df873a8dde6fbe46547521fc1b4e5004efe793b4f4f9ccb11de5451c98fbe147",
+  "service_health": "healthy",
+  "service_image_id": "sha256:8687ab0066e64c81a1aa21686a52a467cafa3d1193f128fe8dbe6a1d4b17c5e3",
+  "service_image_repo_digests": [],
+  "service_image_repo_tags": [
+    "value-investment-agent-denniswong-500-q3-capital-v45-fundamental-service:latest"
+  ],
+  "service_image_rootfs_layers": [
+    "sha256:04e61ff9ed2c84e88795bf7562d69d0980188e2bb6d6152d6fe721383e10db9e",
+    "sha256:8a6e20eb4e4040b1d94bc6e06af31e37e5fa4bd264ee163f43a15b1e3a18949c",
+    "sha256:4018623d5e6937415351e3d8697eb27327b530a0d1f2f8935b77363f591aadf9",
+    "sha256:bc69d47cb8c450fdb1acccf3e8c91367eed93857769e309acf5ef34894ea28ad",
+    "sha256:aed0e239ac00f1b906cb07a99e1d357188aedb6442e479052950a0560ed0fa48",
+    "sha256:700be3a301836616917c0d294e4b7d364cf015c4a0ae7a733daa4607bee14539",
+    "sha256:4f11a8414c770ffe4fae43674abac4aa6bf8a83a64ccbe490b442103a11d18a2",
+    "sha256:8f4a57066ab5fc5b99217c0a10a4ff4e5af49ba590f0ff5eccba739c08e04e37",
+    "sha256:7e468c22464dd8f14afbc113d8a0b5232ae50317e577cea5cdf09e190d9a925a",
+    "sha256:430dbf0b0f397f5fbd3d9868197b722aa199bed0418311ee41ed3f025fbd9245",
+    "sha256:8baac464957dd4bec1bbf507423fffdde0bfd0802bab3b4962f6d7dfc94de5a2",
+    "sha256:223f7fb70d09fe3a08d67671e47b067a2a0c1939b0ac5ed2acee2f56a38a3e08"
+  ],
+  "service_image_source_hashes": {
+    "accounting_roles.py": "2a7bad8468d5983b7c9e1fd49caf6d6b26e8cc75e064fd3c633dd94603d2ec0e",
+    "app.py": "deac41c2d23b81e80044c65f5d5f8d2b9283bc98e7a4cba2baa93154d25528b0",
+    "lease_liability_mapping.py": "d9eb8e86427296c9a765b3d3e1728677533ca9715d8656336e1bf1c0933c3772",
+    "q3_lease_mapping.py": "460a09f6dc346ba03de1220494393e144b087402b1d2d3505bb4c155f31faae8",
+    "quarterly_mapping.py": "99b1b83064ba3c1688bd6f4e48224013db748906d5bf85cc27bc71848fe7217a",
+    "source_acquisition.py": "d44334d5927ba8a31c755fe85e1dfd103f6f752d9384d0fa733ac80683b0dc8c"
+  }
+}

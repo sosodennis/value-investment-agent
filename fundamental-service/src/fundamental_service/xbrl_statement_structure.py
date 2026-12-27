@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import re
 from datetime import date
 from decimal import Decimal
@@ -16,6 +15,7 @@ from arelle.ModelXbrl import ModelXbrl
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .serialization import sha256_digest
+from .xbrl_document_bytes import document_content_hash
 
 
 class StructureModel(BaseModel):
@@ -451,7 +451,7 @@ def extract_statement_structure(
 
     def document_hash(filename: str) -> str:
         if filename not in hashes:
-            hashes[filename] = hashlib.sha256(Path(filename).read_bytes()).hexdigest()
+            hashes[filename] = document_content_hash(filename)
         return hashes[filename]
 
     relationships: list[XbrlStatementRelationshipV1] = []

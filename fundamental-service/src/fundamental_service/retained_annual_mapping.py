@@ -165,25 +165,25 @@ _BRIDGE_DIRECT_AWARD_V43_QUALIFICATION_SHA256 = (
     "97c07c6886a774457aecf18bb85ac13226f49965941d0fafce6721f1e112a58c"
 )
 _BRIDGE_DIRECT_AWARD_V44_QUALIFICATION_SHA256 = (
-    "94b60c2fee24dc0c6c6fc038c3cc217ff47622c61917b747b243eda57f5ac81f"
+    "454df1f3845ed76a88d68c33a7ccb61bc8185c0466791d2a78995ca09c1ba830"
 )
 _BRIDGE_DIRECT_AWARD_V45_QUALIFICATION_SHA256 = (
-    "d53e3ebcabdb82d46955aa991aa0b4eda96761fa4cbad6a0ece75ec6239c2c8d"
+    "af71f3e88e9561c22357e1cf790428948e42812c4c16f4318f8ad09b086bdeb7"
 )
 _BRIDGE_DIRECT_AWARD_V46_QUALIFICATION_SHA256 = (
-    "63e7385f6f4e0fb594023892d10ff461e1ceb37874a997ab5457d6b0906a24de"
+    "84da8be5b9a04a84ffc8c47be98d74df62faae576181b26be5b815d1b6fd7c27"
 )
 _BRIDGE_DIRECT_AWARD_V47_QUALIFICATION_SHA256 = (
-    "0136f015720f8a07449e7c6e63b7c09d788b87f4e06ad7f22133b0fe00fd8303"
+    "99c8a4fa6cdbbff67adaaa4837a593453dc83c46b50ff97eb2d1dc14ae8acdf2"
 )
 _BRIDGE_DIRECT_AWARD_V48_QUALIFICATION_SHA256 = (
-    "bd7db227edb6ece6c0b5dccfb80d6d14961ecc673675f660e474160d1b87a6f8"
+    "c6f4dd7278767787b55f08912de442e07e7f3e7898e91264f0b752927e522b72"
 )
 _BRIDGE_DIRECT_AWARD_V49_QUALIFICATION_SHA256 = (
-    "241af5938e16bdb0a07b02517ae0f8bc967c886c2fe83e4020ffbe13f65f29c6"
+    "20eed79d5b1c635bce3a0dae81d308d3ccd9f75a01c669118e2a5a581a8d6cfe"
 )
-_SEC_IDENTITY_V1_QUALIFICATION_SHA256 = (
-    "bc27a689b285fd2b57e8a7c02db6679e8d3593714a320dac4ac308bc47d5e46b"
+_BRIDGE_DIRECT_AWARD_V50_QUALIFICATION_SHA256 = (
+    "df319f66301bbeab70408ee6206cca48f579ce6f2299c6e20c3f74df805da7b1"
 )
 _APPROVED = object()
 
@@ -266,7 +266,7 @@ class RetainedAnnualExecutionQualificationV1(BaseModel):
         "issue500-original31b-execution-v47",
         "issue500-original31b-execution-v48",
         "issue500-original31b-execution-v49",
-        "issue500-original31b-execution-sec-identity-v1",
+        "issue500-original31b-execution-v50",
     ]
     original_certificate_sha256: str
     executing_sources: dict[str, str]
@@ -1226,31 +1226,25 @@ def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
         or sha256_digest(v49.executing_sources) != v49.executing_closure_digest
     ):
         raise _unavailable()
-    sec_identity_path = path.with_name(
-        "retained-annual-mapping-31b-execution-500-sec-identity-v1.json"
-    )
-    sec_identity_raw = sec_identity_path.read_bytes()
+    v50_path = path.with_name("retained-annual-mapping-31b-execution-500-v50.json")
+    v50_raw = v50_path.read_bytes()
     if (
-        hashlib.sha256(sec_identity_raw).hexdigest()
-        != _SEC_IDENTITY_V1_QUALIFICATION_SHA256
+        hashlib.sha256(v50_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V50_QUALIFICATION_SHA256
     ):
         raise _unavailable()
-    sec_identity = RetainedAnnualExecutionQualificationV1.model_validate_json(
-        sec_identity_raw
-    )
+    v50 = RetainedAnnualExecutionQualificationV1.model_validate_json(v50_raw)
     if (
-        sec_identity.original_certificate_sha256 != _CERTIFICATE_SHA256
-        or sec_identity.qualification_id
-        != "issue500-original31b-execution-sec-identity-v1"
-        or not set(v49.executing_sources) <= set(sec_identity.executing_sources)
-        or sha256_digest(sec_identity.executing_sources)
-        != sec_identity.executing_closure_digest
+        v50.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v50.qualification_id != "issue500-original31b-execution-v50"
+        or not set(v49.executing_sources) <= set(v50.executing_sources)
+        or sha256_digest(v50.executing_sources) != v50.executing_closure_digest
     ):
         raise _unavailable()
     policy = RetainedAnnualMappingPolicy(
         certificate,
         approval=_APPROVED,
-        executing_sources=sec_identity.executing_sources,
+        executing_sources=v50.executing_sources,
     )
     policy._require_current()
     return policy

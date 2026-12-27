@@ -6,7 +6,6 @@ from pathlib import Path
 
 from fundamental_service.serialization import sha256_digest
 
-
 ROOT = Path(__file__).resolve().parent.parent
 REPOSITORY = Path.cwd().resolve()
 PACKAGE_ROOT = REPOSITORY / "fundamental-service/src/fundamental_service"
@@ -44,6 +43,9 @@ official_mapping = read_json(official_mapping_path)
 candidate_historical = read_json(candidate_historical_path)
 official_historical = read_json(official_historical_path)
 official_identity = read_json(OFFICIAL_ROOT / "code-identity.json")
+qualification_input = read_json(ROOT / "qualification-input.json")
+qualification_output = read_json(ROOT / "qualification-output.json")
+role_inventory = read_json(ROOT / "predecessor-role-inventory.json")
 
 assert resource == installed_resource
 assert resource["qualification_id"] == "issue500-original31b-execution-v45"
@@ -55,7 +57,15 @@ assert digest(predecessor_path) == digest(
 assert set(predecessor["executing_sources"]) <= set(resource["executing_sources"])
 assert current_sources == frozen_sources
 assert closure_digest == resource["executing_closure_digest"]
+assert resource["qualification_input_digest"] == sha256_digest(qualification_input)
+assert resource["qualification_output_digest"] == sha256_digest(qualification_output)
 assert candidate_mapping == official_mapping
+assert candidate_mapping == read_json(
+    ROOT / "predecessors/v44/candidate-qualification-output.json"
+)
+assert candidate_historical == read_json(
+    ROOT / "predecessors/v44/candidate-historical-output.json"
+)
 assert {
     key: value
     for key, value in candidate_historical.items()
@@ -76,12 +86,17 @@ assert len(official_historical["cases"]) == 4
 assert (
     sum(len(case["v1_classifications"]) for case in official_historical["cases"]) == 20
 )
+assert role_inventory["decision_count"] == 500
+assert role_inventory["lease_role_counts"] == {}
 assert official_identity["retained_annual_mapping_loader_sha256"] == digest(
     PACKAGE_ROOT / "retained_annual_mapping.py"
 )
 assert (
     official_identity["modules"]["automatic_mapping"]["sha256"]
     == current_sources["automatic_mapping.py"]
+)
+assert qualification_input["revalidation_disposition"] == (
+    "full-candidate-and-installed-loader-replay"
 )
 
 summary = {

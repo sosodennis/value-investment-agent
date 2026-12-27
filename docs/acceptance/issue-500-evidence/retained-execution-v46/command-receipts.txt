@@ -1,65 +1,196 @@
-Working directory for every command
+# V46 retained annual successor commands
 
-`/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint`
-
-Before the fixture fixes, the canary owner controls reproduced the retained artifact metadata refusal.
+Repository root and command working directory
 
 ```text
-$ uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests/test_automatic_data_release.py::test_machine_signs_only_after_source_checks_and_existing_canary_accepts -q
-exit 1
-failure: expected a passed release decision, received blocked
-
-$ uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests/test_automatic_mapping.py::test_automatic_mapping_canary_rechecks_policy_and_required_profile -q
-exit 1
-2 failed
-failure: ARTIFACT_EVIDENCE_INVALID because the test fixture did not preserve referenced artifact metadata
+/Users/denniswong/.codex/worktrees/issue-500-q3-capital-roles
 ```
 
-After preserving each evidence artifact's declared media type, the affected owner suites passed.
+V46 candidate source revision `aa3db1ba88dcad858f2e3de46dcb2705d47d92c8` was frozen with the V45 resource as predecessor. The private replay locator SHA-256 is `7f12e0ea46ada79ece8475c650225086e27404d4664b8988edb6386c93ddfecc`. The replay input manifest and qualification setup verified all retained local and external inputs before the mapping run.
 
-```text
-$ uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests/test_issuer_operating_release.py fundamental-service/tests/test_retained_annual_mapping.py fundamental-service/tests/test_automatic_data_release.py fundamental-service/tests/test_automatic_mapping.py fundamental-service/tests/test_parser_actions.py::test_release_signer_rechecks_action_after_final_publication -q
-exit 0
-165 passed in 16.52s
+## Candidate replays
 
-$ uv run --frozen --extra dev --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v46/tools/verify-v46.py
-exit 0
-status PASS_CANDIDATE_AND_INSTALLED_LOADER
+Candidate mapping replay exited 0 with 500 decisions, 490 approved and 10 abstain.
 
-$ docker run --rm --network none --mount type=volume,src=value-investment-agent-denniswong-500-cvr-v41_fundamental-service-data,dst=/retained,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint,dst=/repo,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint/docs/acceptance/issue-500-evidence/retained-execution-v46/tools/replay-scripts/rebuild-retained-canonical-facts.py,dst=/rebuild.py,readonly --workdir /repo --env PYTHONPATH=/repo/fundamental-service/src --entrypoint python value-investment-agent-denniswong-500-cvr-v41-fundamental-service:latest /rebuild.py
-exit 1
-SnapshotError: scoped mapping requires its exact approved parser report
-retained mapping policy digest b7f0e705372cd595ad900c63982cbb2ba53db5436ed04d23d9541c772c93939b
-current mapping policy digest 570733d6fe722255e3642677efdbc07d2d08b1767fbbe9be933bc96aec8d92b1
-
-$ docker run --rm --network none --mount type=volume,src=value-investment-agent-denniswong-500-cvr-v41_fundamental-service-data,dst=/retained,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint/docs/acceptance/issue-500-evidence/retained-execution-v46,dst=/evidence,readonly --entrypoint python value-investment-agent-denniswong-500-cvr-v41-fundamental-service:latest /evidence/tools/replay-scripts/verify-working-capital-audit.py --retained /retained --audit /evidence/working-capital-role-audit.json
-exit 0
-{"status": "PASS_RETAINED_WC_FACTS", "validated_rows": 18}
-
-$ python -c 'import json; from pathlib import Path; p=Path("docs/acceptance/issue-500-evidence/retained-execution-v46/working-capital-role-audit.json"); x=json.loads(p.read_bytes()); assert len(x["rows"]) == 18; assert x["rows"][0]["formal_release_admission"] == "unproved"; print("rows", len(x["rows"]))'
-exit 0
-rows 18
-
-$ uv run --frozen --extra dev --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v46/tools/replay-scripts/red-working-capital-binding.py
-exit 0
-status BLOCKED, candidate_fact_count 0, missing_count 21, policy_bound false
-
-$ /tmp/engineering-runbooks-venv/bin/python scripts/check_engineering_runbooks.py
-exit 0
-Engineering runbooks: 100 local references checked; 0 errors.
-
-$ /tmp/engineering-runbooks-venv/bin/python -m pytest scripts/tests/test_check_engineering_runbooks.py -q
-exit 0
-20 passed in 4.48s
-
-$ uvx --from ruff==0.14.10 ruff check fundamental-service/tests/test_automatic_data_release.py fundamental-service/tests/test_automatic_mapping.py docs/acceptance/issue-500-evidence/retained-execution-v46/tools/verify-v46.py
-exit 0
-All checks passed.
-
-$ uvx --from ruff==0.14.10 ruff format --check fundamental-service/tests/test_automatic_data_release.py fundamental-service/tests/test_automatic_mapping.py docs/acceptance/issue-500-evidence/retained-execution-v46/tools/verify-v46.py
-exit 0
-3 files already formatted.
-
-$ git diff --check
-exit 0
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src \
+ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v46" \
+ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json \
+fundamental-service/.venv/bin/python \
+docs/acceptance/issue-500-evidence/retained-execution-v46/tools/replay-scripts/candidate-replay.py
 ```
+
+Candidate historical replay exited 0 with four publications and 20 classifications.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src \
+ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v46" \
+ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json \
+fundamental-service/.venv/bin/python \
+docs/acceptance/issue-500-evidence/retained-execution-v46/tools/replay-scripts/candidate-historical.py
+```
+
+The candidate resource builder exited 0 and preserved the V45 output population.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src \
+fundamental-service/.venv/bin/python \
+docs/acceptance/issue-500-evidence/retained-execution-v46/tools/build-candidate-resource.py
+```
+
+The candidate resource was copied to `fundamental-service/src/fundamental_service/resources/retained-annual-mapping-31b-execution-500-v46.json`. The deployment loader was updated to verify V45 as predecessor, verify the exact V46 resource hash, and pass V46's execution closure to `RetainedAnnualMappingPolicy`.
+
+## Installed-loader replays
+
+Installed-loader mapping replay exited 0 with 500 decisions, 490 approved and 10 abstain. Its mapping output matched the candidate output byte-for-byte.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src \
+ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v46" \
+ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json \
+fundamental-service/.venv/bin/python \
+docs/acceptance/issue-500-evidence/retained-execution-v46/tools/replay-scripts/candidate-replay.py --official
+```
+
+Installed-loader historical replay exited 0 with four publications and 20 classifications. Its historical cases matched the candidate output except for the expected `retained_reprojection` label.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src \
+ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v46" \
+ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json \
+fundamental-service/.venv/bin/python \
+docs/acceptance/issue-500-evidence/retained-execution-v46/tools/replay-scripts/candidate-historical.py --official
+```
+
+The final V46 verifier exited 0 and reported `PASS_CANDIDATE_AND_INSTALLED_LOADER`.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src \
+fundamental-service/.venv/bin/python \
+docs/acceptance/issue-500-evidence/retained-execution-v46/tools/verify-v46.py
+```
+
+## Owner checks after installing V46
+
+The affected retained annual and Q3 owner suite passed 631 tests with one skipped.
+
+```sh
+PYTHONPATH=src:../finance-agent-core/src .venv/bin/python -m pytest -p no:cacheprovider \
+  tests/test_automatic_mapping.py \
+  tests/test_automatic_mapping_batch.py \
+  tests/test_automatic_mapping_evidence.py \
+  tests/test_automatic_mapping_disclosures.py \
+  tests/test_automatic_mapping_security.py \
+  tests/test_registered_depreciation.py \
+  tests/test_registered_capital_expenditure.py \
+  tests/test_registered_investment_assets.py \
+  tests/test_retained_annual_mapping.py \
+  tests/test_retained_annual_transfer.py \
+  tests/test_common_stock_mapping.py \
+  tests/test_annual_history.py \
+  tests/test_operating_forecast.py \
+  tests/test_registered_accrued_operating_liabilities.py \
+  tests/test_issuer_accounting_roles.py \
+  tests/test_current_debt_mapping.py \
+  tests/test_cvr_current_debt_mapping.py \
+  tests/test_lease_liability_mapping.py \
+  tests/test_standard_finance_lease_mapping.py \
+  tests/test_quarterly_mapping_operation.py \
+  tests/test_q3_cash_mapping.py \
+  tests/test_q3_common_stock_mapping.py \
+  tests/test_q3_preferred_stock_mapping.py \
+  tests/test_q3_lease_mapping.py \
+  tests/test_q3_held_for_sale_mapping.py -q --tb=short
+```
+
+The API test that failed on stale V45 policy now passed.
+
+```sh
+PYTHONPATH=src:../finance-agent-core/src .venv/bin/python -m pytest -p no:cacheprovider \
+  tests/test_api.py::test_runtime_injects_deployment_data_release_trust_roots -q --tb=short
+```
+
+## Verifier receipt-binding regression
+
+All commands below ran from the repository root
+`/Users/denniswong/.codex/worktrees/issue-500-q3-capital-roles`.
+
+The resource builder revalidated V45 predecessor hashes and each changed source's before/after identities. It exited 0 and retained V46 resource SHA-256 `84da8be5b9a04a84ffc8c47be98d74df62faae576181b26be5b815d1b6fd7c27`.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v46/tools/build-candidate-resource.py
+```
+
+The tamper regression copied the evidence bundle to a temporary directory, changed only the copied candidate identity revision, and invoked the final verifier. The verifier exited nonzero with `candidate code identity hash differs from bound qualification input`. The temporary copy was removed. The regression command itself exited 0.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v46/tools/test-verifier-receipt-binding.py
+```
+
+The final V46 verifier exited 0 with `PASS_CANDIDATE_AND_INSTALLED_LOADER`. It reported 500 retained mapping decisions (490 approved, 10 abstain), four publications and 20 classifications. Candidate and official mapping output SHA-256 values match at `60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225`.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v46/tools/verify-v46.py
+```
+
+The resulting `verification-summary.json` SHA-256 is `10d13b907296f8e2922cfa0bd87a8b6c90c22e15d97480ff16f4c66458dfcce2`. The private replay locator SHA remains `7f12e0ea46ada79ece8475c650225086e27404d4664b8988edb6386c93ddfecc`.
+
+## Final affected checks
+
+The full affected annual and Q3 owner suite ran from `fundamental-service` and exited 0 with 631 passed and one skipped.
+
+```sh
+PYTHONPATH=src:../finance-agent-core/src .venv/bin/python -m pytest -p no:cacheprovider \
+  tests/test_automatic_mapping.py \
+  tests/test_automatic_mapping_batch.py \
+  tests/test_automatic_mapping_evidence.py \
+  tests/test_automatic_mapping_disclosures.py \
+  tests/test_automatic_mapping_security.py \
+  tests/test_registered_depreciation.py \
+  tests/test_registered_capital_expenditure.py \
+  tests/test_registered_investment_assets.py \
+  tests/test_retained_annual_mapping.py \
+  tests/test_retained_annual_transfer.py \
+  tests/test_common_stock_mapping.py \
+  tests/test_annual_history.py \
+  tests/test_operating_forecast.py \
+  tests/test_registered_accrued_operating_liabilities.py \
+  tests/test_issuer_accounting_roles.py \
+  tests/test_current_debt_mapping.py \
+  tests/test_cvr_current_debt_mapping.py \
+  tests/test_lease_liability_mapping.py \
+  tests/test_standard_finance_lease_mapping.py \
+  tests/test_quarterly_mapping_operation.py \
+  tests/test_q3_cash_mapping.py \
+  tests/test_q3_common_stock_mapping.py \
+  tests/test_q3_preferred_stock_mapping.py \
+  tests/test_q3_lease_mapping.py \
+  tests/test_q3_held_for_sale_mapping.py -q --tb=short
+```
+
+The stale-policy API regression exited 0 with one passed.
+
+```sh
+PYTHONPATH=src:../finance-agent-core/src .venv/bin/python -m pytest -p no:cacheprovider \
+  tests/test_api.py::test_runtime_injects_deployment_data_release_trust_roots -q --tb=short
+```
+
+Pinned Ruff 0.14.10 lint exited 0. The project virtualenv does not contain Ruff, so the check used the same `uvx` command as the monorepo CI workflow.
+
+```sh
+uvx --from ruff==0.14.10 ruff check fundamental-service docs/acceptance/issue-500-evidence/retained-execution-v46/tools/build-candidate-resource.py docs/acceptance/issue-500-evidence/retained-execution-v46/tools/verify-v46.py docs/acceptance/issue-500-evidence/retained-execution-v46/tools/test-verifier-receipt-binding.py
+```
+
+Pinned Ruff formatting exited 0 for the changed Service files and V46 Python tools.
+
+```sh
+uvx --from ruff==0.14.10 ruff format --check fundamental-service/src/fundamental_service/retained_annual_mapping.py fundamental-service/tests/test_retained_annual_mapping.py docs/acceptance/issue-500-evidence/retained-execution-v46/tools/build-candidate-resource.py docs/acceptance/issue-500-evidence/retained-execution-v46/tools/verify-v46.py docs/acceptance/issue-500-evidence/retained-execution-v46/tools/test-verifier-receipt-binding.py
+```
+
+Pinned mypy 1.19.1 exited 0 for the changed production source.
+
+```sh
+MYPYPATH=finance-agent-core uv run --frozen --project fundamental-service --with mypy==1.19.1 mypy --no-incremental --follow-imports=silent --ignore-missing-imports fundamental-service/src/fundamental_service/retained_annual_mapping.py
+```
+
+The first execution of the newly extended verifier exited 1 because its added source comparison referenced an uninitialized `changed` value. The manifest load was added, and the final verifier passed. An initial direct invocation of local Ruff/mypy binaries also found them absent from the project virtualenv; the pinned CI commands above passed.

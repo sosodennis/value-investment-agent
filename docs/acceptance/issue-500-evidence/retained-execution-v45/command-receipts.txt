@@ -1,36 +1,103 @@
-CWD /Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint
-Command ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v45" ISSUE500_REPLAY_INPUT_LOCATOR="/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json" uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v45/tools/replay-scripts/candidate-replay.py
-Exit 0
-Result 500 decisions, 490 approved, 10 abstained, mapping SHA-256 60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225
+Repository command CWD `/Users/denniswong/.codex/worktrees/issue-500-q3-capital-roles`, unless noted.
 
-CWD /Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint
-Command ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v45" ISSUE500_REPLAY_INPUT_LOCATOR="/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json" uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v45/tools/replay-scripts/candidate-historical.py
-Exit 0
-Result 4 annual publications, 20 issuer classifications, historical SHA-256 6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa
+## Owner implementation checks
 
-CWD /Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint
-Command uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v45/tools/build-candidate-resource.py
-Exit 0
-Result V45 resource SHA-256 d53e3ebcabdb82d46955aa991aa0b4eda96761fa4cbad6a0ece75ec6239c2c8d
+The source slice was committed as `847ad89aa0503d414f533deff0e9a806303efacc`.
 
-CWD /Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint/fundamental-service
-Command uv run --frozen --no-sync pytest tests/test_retained_annual_mapping.py -q --tb=short
-Exit 0
-Result 25 passed
+Command from `fundamental-service/`:
 
-CWD /Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint
-Command ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v45" ISSUE500_REPLAY_INPUT_LOCATOR="/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json" uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v45/tools/replay-scripts/candidate-replay.py --official
-Exit 0
-Result 500 decisions, 490 approved, 10 abstained, mapping SHA-256 60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225
-Installed loader revision ac9be91a6bea82b3b05c0cbf9166011efc95385d
+`PYTHONPATH=src:../finance-agent-core/src .venv/bin/python -m pytest -p no:cacheprovider tests/test_q3_held_for_sale_mapping.py tests/test_quarterly_mapping_operation.py -q --tb=short`
 
-CWD /Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint
-Command ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v45" ISSUE500_REPLAY_INPUT_LOCATOR="/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json" uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v45/tools/replay-scripts/candidate-historical.py --official
-Exit 0
-Result 4 annual publications, 20 issuer classifications, historical SHA-256 bb5469da37f0c8bb50a0a10931eecc20b7462fe2d1bcfa4312ec5b1cc4f605e4
-Installed loader revision ac9be91a6bea82b3b05c0cbf9166011efc95385d
+Exit 0. 29 passed.
 
-CWD /Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint
-Command uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v45/tools/verify-v45.py
-Exit 0
-Result PASS_CANDIDATE_AND_INSTALLED_LOADER, V45 resource SHA-256 d53e3ebcabdb82d46955aa991aa0b4eda96761fa4cbad6a0ece75ec6239c2c8d
+Command from repository root:
+
+`uv run --frozen --project fundamental-service --with mypy==1.19.1 mypy --no-incremental --follow-imports=silent --ignore-missing-imports fundamental-service/src/fundamental_service/q3_held_for_sale_mapping.py fundamental-service/src/fundamental_service/quarterly_mapping.py fundamental-service/src/fundamental_service/source_acquisition.py fundamental-service/src/fundamental_service/app.py`
+
+Exit 0. Four source files passed mypy.
+
+The full affected owner suite ran from `fundamental-service/` using the 22 test modules listed in `attempts/annual-suite-before-v45-loader.txt`.
+Exit 0 after the V45 loader resource was installed. 565 passed, 1 skipped.
+
+## V45 candidate and installed annual replay
+
+Candidate annual mapping replay:
+
+`PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v45 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v45/tools/replay-scripts/candidate-replay.py`
+
+Exit 0. 500 decisions, 490 approved and 10 abstain.
+
+Candidate historical replay used the same environment and executable with script `docs/acceptance/issue-500-evidence/retained-execution-v45/tools/replay-scripts/candidate-historical.py`.
+Exit 0. Four publications and 20 classifications.
+
+Installed-loader mapping and historical replays used the same environment and executable, with `--official` on each script. Both exited 0. All 500 mappings and all 20 historical classifications matched the retained outputs.
+
+Command:
+
+`PYTHONPATH=fundamental-service/src:finance-agent-core/src fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v45/tools/verify-v45.py`
+
+Exit 0. `PASS_CANDIDATE_AND_INSTALLED_LOADER`.
+
+## V46 exact-head public Service runtime
+
+The V46 image was built from HEAD `57798e0bec4f8b01e5296bbd5af175c35b617abd` using a distinct isolated project `value-investment-agent-denniswong-500-q3-capital-v46` on ports 19981 and 19982. The project evidence directory was `/Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v46/evidence`. Its environment file in addition to the two V33/V36 runtime env files was `docs/acceptance/issue-500-evidence/retained-execution-v45/runtime-v46.env`. The exact runtime overlay was `/Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v46/runtime/runtime-v46-overlay.yml`.
+
+Exact Compose argument array, from repository root:
+
+```sh
+COMPOSE=(
+  docker compose
+  --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.env
+  --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/runtime.env
+  --env-file docs/acceptance/issue-500-evidence/retained-execution-v45/runtime-v46.env
+  -p value-investment-agent-denniswong-500-q3-capital-v46
+  -f compose/verification/docker-compose.issue280-operations.yml
+  -f compose/verification/docker-compose.issue312-sec-ingestion.yml
+  -f /Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.yml
+  -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-immutable-runtime-v2.yml
+  -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-quarterly-runtime-v3.yml
+  -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-taxonomy-runtime-v4.yml
+  -f /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v46/runtime/runtime-v46-overlay.yml
+  -f docs/acceptance/issue-500-evidence/q3-cvr-evidence-overlay.yml
+)
+"${COMPOSE[@]}" build fundamental-service
+"${COMPOSE[@]}" up -d fundamental-service
+"${COMPOSE[@]}" exec -T -e CVR_Q3_SOURCE_REVISION=57798e0bec4f8b01e5296bbd5af175c35b617abd fundamental-service python - < docs/acceptance/issue-500-evidence/run-q3-share-cash-owner-probes.py
+"${COMPOSE[@]}" exec -T fundamental-service cat /tmp/issue500-q3-share-cash-owner-artifact-closure.json
+"${COMPOSE[@]}" exec -T fundamental-service python - < docs/acceptance/issue-500-evidence/retained-execution-v45/tools/verify-q3-service-persistence-v46.py
+"${COMPOSE[@]}" down --volumes --remove-orphans
+```
+
+Build and start exited 0. Service and PostgreSQL health checks passed. `/readyz` returned 200. The public parser-preparation, cash, common-share, operating-lease, and held-for-sale owner calls returned HTTP 200. Four decisions approved, four decision artifacts persisted, and four audit outcomes bound to their declared source hashes.
+
+The runner response was exported to `/Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v46/evidence/service-owner-result.json`, SHA-256 `45dc6df433baf5ae9032711ac2c9ce78a42ba193621db3dfcb070390a73194ce`.
+
+The 16-artifact closure was copied out with `"${COMPOSE[@]}" exec -T fundamental-service cat /tmp/issue500-q3-share-cash-owner-artifact-closure.json`. Exit 0. SHA-256 `64c538251e97b2ac111faeb863b4b4758bbd0af6fd170068330f326e31519fa5`.
+
+Command: `"${COMPOSE[@]}" exec -T fundamental-service python - < docs/acceptance/issue-500-evidence/retained-execution-v45/tools/verify-q3-service-persistence-v46.py`
+Exit 0. Four persisted decision bytes and four audit rows verified. The receipt SHA-256 is `1cbb2dd7c352e81d54f5909b2cd70d1c4c927425425560461d5366ac7b886e82`.
+
+Command from repository root:
+
+`fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v45/tools/verify-q3-capital-owner-v46.py /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v46/evidence/service-owner-result.json /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v46/evidence/artifact-closure.json docs/acceptance/issue-500-evidence/retained-execution-v45/runtime-v46-tuple.json`
+
+Exit 0. It checked exact Git-head and image source hashes, response bodies and HTTP status, same-source parser facts, all 16 closure members, four persisted decisions, four audits, held-sale alias/segment tie-out, statement table rows, lease overlap rows, and the limited single-observation perimeter status. The summary SHA-256 is `4149d0e84011c3bdac8daed9df0f31389cb350fdb0da8a5c59ed08d5cfcbd4b6`.
+
+The first V46 public probe abstained at `MAPPING_Q3_HELD_FOR_SALE_EVIDENCE_MISSING` because same-period alias facts had identical semantic digests and were counted twice. The retained attempt is `attempts/held-sale-archive-selection-refusal-v46.json`, SHA-256 `ade2e2938cba9048f29df404179caecc4ddda017327164922d2b467665d27135`. The source selector now deduplicates identical facts by digest. A second public run then exposed that the equivalent consolidated alias belongs to a separate note row at table 13, row 37. The refusal receipt and 16-member closure are preserved at external SHA-256 `9ac4ce722644ffa0f739d01903b10c7214b15268bd0af3bb869ae0173be01392`. The owner now binds this separate alias row and validates its amount without double counting.
+
+## V46 cleanup
+
+Command: `"${COMPOSE[@]}" down --volumes --remove-orphans`
+Exit 0. `runtime-cleanup-receipt-v46.json` confirms no V46 containers, volumes, or network remain. The V44 predecessor volumes remain present. No global prune was used.
+
+## Retained V45 predecessor runtime
+
+The earlier three-route Q3 Service result was rechecked using the archived exact runner hash `bc06c1a39963a140ffca127485f794d6d1885823cffb2122e30c4a91843f415c` under `tools/run-q3-share-cash-owner-probes-v45.py`.
+
+Command:
+
+`fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v44/tools/verify-q3-capital-owner-v45.py /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v45/evidence/service-owner-result.json /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v45/evidence/artifact-closure.json docs/acceptance/issue-500-evidence/retained-execution-v44/runtime-v45-tuple.json`
+
+Exit 0. It verified the earlier three-route response, image source hashes, response bodies, persisted decisions, and audit receipts before cleanup.
+
+The predecessor isolated runtime project `value-investment-agent-denniswong-500-q3-capital-v45` was removed with its exact configuration and `down --volumes --remove-orphans`. Exit 0. Its external result, closure, persistence, and runtime tuple receipts were retained. Only that project’s containers, network, and named volumes were removed. The older retained V44 project volumes remain present.

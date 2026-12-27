@@ -11,12 +11,9 @@ from fundamental_service.serialization import sha256_digest
 ROOT = Path(__file__).resolve().parent.parent
 REPOSITORY = Path.cwd().resolve()
 PACKAGE = REPOSITORY / "fundamental-service/src/fundamental_service"
-PREDECESSOR_PATH = (
-    PACKAGE / "resources/retained-annual-mapping-31b-execution-500-v48.json"
-)
-PREVIOUS_SOURCES_PATH = (
-    REPOSITORY
-    / "docs/acceptance/issue-500-evidence/retained-execution-v48/executing-sources-frozen.json"
+PREDECESSOR = PACKAGE / "resources/retained-annual-mapping-31b-execution-500-v48.json"
+PREDECESSOR_COPY = (
+    ROOT / "predecessors/v48/retained-annual-mapping-31b-execution-500-v48.json"
 )
 
 
@@ -24,70 +21,70 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def write_json(path: Path, value: object) -> None:
-    path.write_text(json.dumps(value, sort_keys=True, indent=2) + "\n")
+def write_once(path: Path, value: object) -> None:
+    encoded = json.dumps(value, sort_keys=True, indent=2).encode() + b"\n"
+    if path.exists():
+        if path.read_bytes() != encoded:
+            raise RuntimeError(f"refusing to replace frozen evidence: {path}")
+        return
+    path.write_bytes(encoded)
 
 
-previous = json.loads(PREVIOUS_SOURCES_PATH.read_bytes())
-current = {name: digest(PACKAGE / name) for name in sorted(previous)}
-changed = {
-    name: {"previous_sha256": previous[name], "current_sha256": current[name]}
-    for name in sorted(current)
-    if previous[name] != current[name]
+predecessor_raw = PREDECESSOR.read_bytes()
+predecessor = json.loads(predecessor_raw)
+predecessor_sha256 = hashlib.sha256(predecessor_raw).hexdigest()
+if predecessor_sha256 != digest(PREDECESSOR_COPY):
+    raise RuntimeError("installed V49 resource differs from its retained predecessor")
+if predecessor["qualification_id"] != "issue500-original31b-execution-v48":
+    raise RuntimeError("V49 predecessor is not the qualified V48 resource")
+
+source_names = sorted({*predecessor["executing_sources"], "xbrl_document_bytes.py"})
+executing_sources = {name: digest(PACKAGE / name) for name in source_names}
+changed_sources = {
+    name: {
+        "before": predecessor["executing_sources"].get(name),
+        "after": current_hash,
+        "before_exists": name in predecessor["executing_sources"],
+    }
+    for name, current_hash in executing_sources.items()
+    if predecessor["executing_sources"].get(name) != current_hash
 }
-predecessor_sha256 = digest(PREDECESSOR_PATH)
+if not changed_sources:
+    raise RuntimeError("V49 must identify its changed execution closure")
+
 candidate_revision = subprocess.check_output(
     ["git", "rev-parse", "HEAD"], cwd=REPOSITORY, text=True
 ).strip()
 branch_base_revision = subprocess.check_output(
     ["git", "merge-base", "origin/main", "HEAD"], cwd=REPOSITORY, text=True
 ).strip()
-
-if (
-    not {
-        "accounting_roles.py",
-        "lease_liability_mapping.py",
+candidate_loader_sha256 = digest(PACKAGE / "retained_annual_mapping.py")
+predecessor_official_identity = json.loads(
+    (ROOT / "predecessors/v48/official-code-identity.json").read_bytes()
+)
+outside_closure_changes = {
+    "retained_annual_mapping.py": {
+        "before_sha256": predecessor_official_identity[
+            "retained_annual_mapping_loader_sha256"
+        ],
+        "after_sha256": candidate_loader_sha256,
+        "before_exists": True,
     }
-    <= changed.keys()
-):
-    raise AssertionError(
-        "V49 executing closure does not bind the comparative-period owner"
-    )
+}
 
-write_json(ROOT / "executing-sources-frozen.json", current)
-write_json(ROOT / "changed-executing-sources.json", changed)
-write_json(
-    ROOT / "source-freeze.json",
-    {
-        "branch_base_revision": branch_base_revision,
-        "candidate_revision": candidate_revision,
-        "executing_closure_digest": sha256_digest(current),
-        "executing_source_count": len(current),
-        "issue": 500,
-        "predecessor_qualification_id": "issue500-original31b-execution-v48",
-        "predecessor_resource": PREDECESSOR_PATH.name,
-        "predecessor_resource_sha256": predecessor_sha256,
-        "protocol": "issue500-retained-annual-source-freeze-v49",
-        "scope": (
-            "Successor qualification for the exact CVR FY2023 comparative finance-lease "
-            "absence mapping, preserving FY2024/FY2025 roles and prior annual mapping "
-            "outputs. Grants no new filing, release, publication, or valuation authority."
-        ),
-        "working_tree_state": (
-            "Candidate implementation revision is committed before V49 replay and loader installation."
-        ),
-    },
-)
-print(
-    json.dumps(
-        {
-            "candidate_revision": candidate_revision,
-            "branch_base_revision": branch_base_revision,
-            "executing_source_count": len(current),
-            "executing_closure_digest": sha256_digest(current),
-            "changed_executing_sources": changed,
-            "predecessor_resource_sha256": predecessor_sha256,
-        },
-        sort_keys=True,
-    )
-)
+freeze = {
+    "protocol": "issue500-retained-annual-successor-freeze-v49",
+    "candidate_revision": candidate_revision,
+    "branch_base_revision": branch_base_revision,
+    "predecessor_qualification_id": predecessor["qualification_id"],
+    "predecessor_resource_sha256": predecessor_sha256,
+    "executing_source_count": len(executing_sources),
+    "executing_closure_digest": sha256_digest(executing_sources),
+    "changed_executing_sources": changed_sources,
+    "outside_closure_changes": outside_closure_changes,
+    "revalidation_disposition": "full-candidate-and-installed-loader-replay",
+}
+write_once(ROOT / "executing-sources-frozen.json", executing_sources)
+write_once(ROOT / "changed-executing-sources.json", changed_sources)
+write_once(ROOT / "source-freeze.json", freeze)
+print(json.dumps(freeze, sort_keys=True))

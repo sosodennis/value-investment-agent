@@ -1,10 +1,1 @@
-{
-  "candidate_revision": "222202efdcf72fe276c61e85da8242688d5f616f",
-  "executing_closure_digest": "8df29a4f8994aa2c4c053af182eda03e4ad07583c93e9c4a193298789e773d87",
-  "executing_source_count": 80,
-  "issue": 500,
-  "predecessor_resource": "retained-annual-mapping-31b-execution-500-v43.json",
-  "predecessor_resource_sha256": "97c07c6886a774457aecf18bb85ac13226f49965941d0fafce6721f1e112a58c",
-  "protocol": "issue500-retained-annual-successor-freeze-v44",
-  "scope": "retained annual mapping execution closure only"
-}
+{"annual_mapping_population_has_lease_roles":false,"branch_base_revision":"1dd6d8d12389091f7a3ee905416428149a12ee85","candidate_revision":"1bfe986b3c4b48c83a3eac128702d9ff00836481","changed_executing_sources":{"accounting_roles.py":{"after":"2a7bad8468d5983b7c9e1fd49caf6d6b26e8cc75e064fd3c633dd94603d2ec0e","before":"a423c0b71de79657cba8124ce71f3ae7f667b5f4f5769ed3b0c504aa12eb3130"},"app.py":{"after":"deac41c2d23b81e80044c65f5d5f8d2b9283bc98e7a4cba2baa93154d25528b0","before":"84ec8cb6079b3c4c9d191259103e55c2b28809eb6b164369f0aff8dc15cdb527"},"lease_liability_mapping.py":{"after":"d9eb8e86427296c9a765b3d3e1728677533ca9715d8656336e1bf1c0933c3772","before":"7ae07e3a8b1064c1161a261229317deefb3130b463cf7b0bd0ca4e5980997d8f"},"quarterly_mapping.py":{"after":"99b1b83064ba3c1688bd6f4e48224013db748906d5bf85cc27bc71848fe7217a","before":"8d9fb8b476934cccb6cc999fd31366ba7cdaabcf0d80e3e5efbc8e98600f946e"},"source_acquisition.py":{"after":"d44334d5927ba8a31c755fe85e1dfd103f6f752d9384d0fa733ac80683b0dc8c","before":"05b9407f19622c80f1fd69186353d2ae9639bed32abc1775023775fb4018621c"}},"executing_closure_digest":"c3a0ec011ee86f1d9ad21fdebbb86549a08d58cddd878a2e97a1d93e374039c6","executing_source_count":80,"outside_closure_changes":{"q3_lease_mapping.py":{"after_sha256":"460a09f6dc346ba03de1220494393e144b087402b1d2d3505bb4c155f31faae8","before_revision":"daf23e6d4d59293d7be030554f87d0b408d00a82","before_sha256":"8cf728f9942e8f9c39eeb9b9d3b52709e71d7c0b40d2a286181a2f5884e90f4d"}},"predecessor_qualification_id":"issue500-original31b-execution-v43","predecessor_resource_sha256":"97c07c6886a774457aecf18bb85ac13226f49965941d0fafce6721f1e112a58c","protocol":"issue500-retained-annual-successor-freeze-v44","revalidation_disposition":"full-candidate-and-installed-loader-replay"}

@@ -6,7 +6,6 @@ from pathlib import Path
 
 from fundamental_service.serialization import sha256_digest
 
-
 ROOT = Path(__file__).resolve().parent.parent
 REPOSITORY = Path.cwd().resolve()
 PACKAGE_ROOT = REPOSITORY / "fundamental-service/src/fundamental_service"
@@ -27,13 +26,12 @@ def read_json(path: Path) -> dict[str, object]:
 resource = read_json(ROOT / "candidate-resource.json")
 installed_resource = read_json(RESOURCE_PATH)
 freeze = read_json(ROOT / "source-freeze.json")
-qualification_input = read_json(ROOT / "qualification-input.json")
-qualification_output = read_json(ROOT / "qualification-output.json")
 predecessor_path = (
     PACKAGE_ROOT / "resources/retained-annual-mapping-31b-execution-500-v46.json"
 )
 predecessor = read_json(predecessor_path)
 frozen_sources = read_json(ROOT / "executing-sources-frozen.json")
+changed = read_json(ROOT / "changed-executing-sources.json")
 current_sources = {name: digest(PACKAGE_ROOT / name) for name in sorted(frozen_sources)}
 closure_digest = sha256_digest(current_sources)
 
@@ -46,32 +44,72 @@ official_mapping = read_json(official_mapping_path)
 candidate_historical = read_json(candidate_historical_path)
 official_historical = read_json(official_historical_path)
 official_identity = read_json(OFFICIAL_ROOT / "code-identity.json")
+candidate_identity_path = ROOT / "code-identity.json"
+candidate_identity = read_json(candidate_identity_path)
+qualification_input = read_json(ROOT / "qualification-input.json")
+qualification_output = read_json(ROOT / "qualification-output.json")
+role_inventory = read_json(ROOT / "predecessor-role-inventory.json")
 
 assert resource == installed_resource
 assert resource["qualification_id"] == "issue500-original31b-execution-v47"
-assert sha256_digest(qualification_input) == resource["qualification_input_digest"]
-assert sha256_digest(qualification_output) == resource["qualification_output_digest"]
-assert qualification_input["protocol"] == "issue500-retained-annual-successor-input-v47"
-assert (
-    qualification_output["protocol"] == "issue500-retained-annual-successor-output-v47"
-)
-assert qualification_input["candidate_revision"] == freeze["candidate_revision"]
-assert qualification_input["predecessor_qualification_id"] == (
-    "issue500-original31b-execution-v46"
-)
 assert predecessor["qualification_id"] == "issue500-original31b-execution-v46"
+assert freeze["predecessor_qualification_id"] == predecessor["qualification_id"]
 assert digest(predecessor_path) == freeze["predecessor_resource_sha256"]
 assert digest(predecessor_path) == digest(
     ROOT / "predecessors/v46/retained-annual-mapping-31b-execution-500-v46.json"
 )
 assert set(predecessor["executing_sources"]) <= set(resource["executing_sources"])
 assert current_sources == frozen_sources
+assert freeze["changed_executing_sources"] == changed
+for source_name, source_hashes in changed.items():
+    if source_hashes.get("before_exists") is False:
+        assert source_name not in predecessor["executing_sources"]
+        assert source_hashes["before"] is None
+    else:
+        assert predecessor["executing_sources"][source_name] == source_hashes["before"]
+    assert frozen_sources[source_name] == source_hashes["after"]
 assert closure_digest == resource["executing_closure_digest"]
-assert candidate_mapping == official_mapping
-assert qualification_output["mapping_output_sha256"] == digest(candidate_mapping_path)
-assert qualification_output["historical_output_sha256"] == digest(
-    candidate_historical_path
+assert resource["qualification_input_digest"] == sha256_digest(qualification_input)
+assert resource["qualification_output_digest"] == sha256_digest(qualification_output)
+assert (
+    digest(candidate_identity_path)
+    == qualification_input["candidate_code_identity_sha256"]
+), "candidate code identity hash differs from bound qualification input"
+assert candidate_identity["repository_revision"] == freeze["candidate_revision"]
+assert (
+    candidate_identity["retained_annual_mapping_loader_sha256"]
+    == freeze["outside_closure_changes"]["retained_annual_mapping.py"]["after_sha256"]
 )
+assert candidate_identity["profile_id"] == "us-gaap-nonfinancial-annual-v4"
+assert candidate_identity["cash_policy"] == "source-primary-cash-relations-v2"
+for module_identity in candidate_identity["modules"].values():
+    source_name = Path(module_identity["path"]).name
+    assert module_identity["path"] == (
+        f"fundamental-service/src/fundamental_service/{source_name}"
+    )
+    assert current_sources[source_name] == module_identity["sha256"]
+assert candidate_mapping == official_mapping
+assert candidate_mapping == read_json(
+    ROOT / "predecessors/v46/candidate-qualification-output.json"
+)
+assert candidate_historical == read_json(
+    ROOT / "predecessors/v46/candidate-historical-output.json"
+)
+assert candidate_mapping == read_json(
+    ROOT / "predecessors/v46/official-qualification-output.json"
+)
+predecessor_official_historical = read_json(
+    ROOT / "predecessors/v46/official-historical-output.json"
+)
+assert {
+    key: value
+    for key, value in candidate_historical.items()
+    if key != "retained_reprojection"
+} == {
+    key: value
+    for key, value in predecessor_official_historical.items()
+    if key != "retained_reprojection"
+}
 assert {
     key: value
     for key, value in candidate_historical.items()
@@ -92,12 +130,17 @@ assert len(official_historical["cases"]) == 4
 assert (
     sum(len(case["v1_classifications"]) for case in official_historical["cases"]) == 20
 )
+assert role_inventory["decision_count"] == 500
+assert role_inventory["lease_role_counts"] == {}
 assert official_identity["retained_annual_mapping_loader_sha256"] == digest(
     PACKAGE_ROOT / "retained_annual_mapping.py"
 )
 assert (
     official_identity["modules"]["automatic_mapping"]["sha256"]
     == current_sources["automatic_mapping.py"]
+)
+assert qualification_input["revalidation_disposition"] == (
+    "full-candidate-and-installed-loader-replay"
 )
 
 summary = {
@@ -119,6 +162,10 @@ summary = {
         len(case["v1_classifications"]) for case in official_historical["cases"]
     ),
     "official_loader_sha256": official_identity[
+        "retained_annual_mapping_loader_sha256"
+    ],
+    "candidate_code_identity_sha256": digest(candidate_identity_path),
+    "candidate_loader_sha256": candidate_identity[
         "retained_annual_mapping_loader_sha256"
     ],
     "source_probe_is_positive_valuation": False,

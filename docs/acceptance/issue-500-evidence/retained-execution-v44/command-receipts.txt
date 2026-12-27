@@ -1,0 +1,121 @@
+All repository commands below ran from `/Users/denniswong/.codex/worktrees/issue-500-q3-capital-roles` unless the command says otherwise.
+
+## Review and source freeze
+
+Command: `git status --short --branch && git log -5 --oneline --decorate`
+Exit 0. HEAD `1bfe986b3c4b48c83a3eac128702d9ff00836481`.
+
+Command: Python read-only comparison of all 80 frozen annual source SHA-256 values and the five changed-source after hashes.
+Exit 0. Every frozen digest matched the current worktree. The current Q3 lease module hash is `460a09f6dc346ba03de1220494393e144b087402b1d2d3505bb4c155f31faae8` and is outside the annual closure.
+
+## Retained annual owner checks
+
+Before the V44 loader was installed, from `fundamental-service/`:
+
+Command: `PYTHONPATH=src:../finance-agent-core/src .venv/bin/python -m pytest -p no:cacheprovider tests/test_q3_cash_mapping.py tests/test_q3_common_stock_mapping.py tests/test_q3_lease_mapping.py tests/test_lease_liability_mapping.py tests/test_quarterly_mapping_operation.py tests/test_retained_annual_mapping.py -q --tb=short`
+Exit 1. 139 passed, 5 failed. All five failures were retained annual policy tests refusing because the runtime loader still ended at V43. The failure receipt is `attempts/current-owner-suite-before-v44-loader.txt`.
+
+After V44 resource installation and final loader hash reconciliation, from `fundamental-service/`:
+
+Command: `PYTHONPATH=src:../finance-agent-core/src .venv/bin/python -m pytest -p no:cacheprovider tests/test_retained_annual_mapping.py -q --tb=short`
+Exit 0. 26 passed.
+
+Command: `PYTHONPATH=src:../finance-agent-core/src .venv/bin/python -m pytest -p no:cacheprovider tests/test_automatic_mapping.py tests/test_automatic_mapping_batch.py tests/test_automatic_mapping_evidence.py tests/test_automatic_mapping_disclosures.py tests/test_automatic_mapping_security.py tests/test_registered_depreciation.py tests/test_registered_capital_expenditure.py tests/test_registered_investment_assets.py tests/test_retained_annual_mapping.py tests/test_common_stock_mapping.py tests/test_annual_history.py tests/test_operating_forecast.py tests/test_registered_accrued_operating_liabilities.py tests/test_issuer_accounting_roles.py tests/test_current_debt_mapping.py tests/test_cvr_current_debt_mapping.py tests/test_lease_liability_mapping.py tests/test_quarterly_mapping_operation.py tests/test_q3_cash_mapping.py tests/test_q3_common_stock_mapping.py tests/test_q3_lease_mapping.py -q --tb=short`
+Exit 0. 552 passed, 1 skipped.
+
+Command: `uvx --from ruff==0.14.10 ruff check fundamental-service/src/fundamental_service/accounting_roles.py fundamental-service/src/fundamental_service/app.py fundamental-service/src/fundamental_service/lease_liability_mapping.py fundamental-service/src/fundamental_service/quarterly_mapping.py fundamental-service/src/fundamental_service/source_acquisition.py fundamental-service/src/fundamental_service/q3_lease_mapping.py fundamental-service/src/fundamental_service/retained_annual_mapping.py fundamental-service/tests/test_q3_lease_mapping.py fundamental-service/tests/test_retained_annual_mapping.py docs/acceptance/issue-500-evidence/run-q3-share-cash-owner-probes.py docs/acceptance/issue-500-evidence/retained-execution-v44/tools/build-candidate-resource.py docs/acceptance/issue-500-evidence/retained-execution-v44/tools/verify-v44.py docs/acceptance/issue-500-evidence/retained-execution-v44/tools/verify-q3-capital-owner-v45.py docs/acceptance/issue-500-evidence/retained-execution-v44/tools/verify-q3-service-persistence-v45.py docs/acceptance/issue-500-evidence/retained-execution-v44/tools/replay-scripts/qualification_setup.py`
+Exit 0.
+
+Command: `uvx --from ruff==0.14.10 ruff format --check fundamental-service/src/fundamental_service/accounting_roles.py fundamental-service/src/fundamental_service/app.py fundamental-service/src/fundamental_service/lease_liability_mapping.py fundamental-service/src/fundamental_service/quarterly_mapping.py fundamental-service/src/fundamental_service/source_acquisition.py fundamental-service/src/fundamental_service/q3_lease_mapping.py fundamental-service/src/fundamental_service/retained_annual_mapping.py fundamental-service/tests/test_q3_lease_mapping.py fundamental-service/tests/test_retained_annual_mapping.py docs/acceptance/issue-500-evidence/run-q3-share-cash-owner-probes.py docs/acceptance/issue-500-evidence/retained-execution-v44/tools/build-candidate-resource.py docs/acceptance/issue-500-evidence/retained-execution-v44/tools/verify-v44.py docs/acceptance/issue-500-evidence/retained-execution-v44/tools/verify-q3-capital-owner-v45.py docs/acceptance/issue-500-evidence/retained-execution-v44/tools/verify-q3-service-persistence-v45.py docs/acceptance/issue-500-evidence/retained-execution-v44/tools/replay-scripts/qualification_setup.py`
+Exit 0.
+
+Command: `uv run --frozen --project fundamental-service --with mypy==1.19.1 mypy --no-incremental --follow-imports=silent --ignore-missing-imports fundamental-service/src/fundamental_service/accounting_roles.py fundamental-service/src/fundamental_service/app.py fundamental-service/src/fundamental_service/lease_liability_mapping.py fundamental-service/src/fundamental_service/quarterly_mapping.py fundamental-service/src/fundamental_service/source_acquisition.py fundamental-service/src/fundamental_service/q3_lease_mapping.py fundamental-service/src/fundamental_service/retained_annual_mapping.py`
+Exit 0. No issues in 7 source files.
+
+Command: `git diff --check`
+Exit 0.
+
+## V44 replay and verifier
+
+Candidate annual mapping replay ran with:
+
+`PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=$PWD/docs/acceptance/issue-500-evidence/retained-execution-v44 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v44/tools/replay-scripts/candidate-replay.py`
+
+Exit 0. 500 saved decisions, 490 approved, 10 abstain.
+
+Candidate historical replay used the same environment and executable, with script `docs/acceptance/issue-500-evidence/retained-execution-v44/tools/replay-scripts/candidate-historical.py`.
+Exit 0. Four saved publications and 20 issuer classifications.
+
+The installed-loader mapping and historical commands used the same environment and executable, with `--official` appended to each script. Both exited 0. Mapping output matched the candidate's 500 decisions. Historical outputs matched all result members after excluding the explicit `retained_reprojection` label.
+
+Command: `PYTHONPATH=fundamental-service/src:finance-agent-core/src fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v44/tools/verify-v44.py`
+Exit 0. `PASS_CANDIDATE_AND_INSTALLED_LOADER`.
+
+An earlier verifier attempt exited 1 after Ruff changed the loader bytes following the first official replay. The obsolete identity is preserved under `attempts/pre-final-loader-receipts/`. The loader was reformatted, its resource hash pin rebuilt, focused owner tests rerun, and the installed-loader mapping and historical replays repeated against the final loader before the successful verifier command above.
+
+## Isolated public Service runtime
+
+The temporary overlay uses project `value-investment-agent-denniswong-500-q3-capital-v45`, service port 19971, PostgreSQL port 19972, and the evidence mount `/Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v45/evidence`. Its base environment files are:
+
+- `/Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.env`
+- `/Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/runtime.env`
+- `docs/acceptance/issue-500-evidence/retained-execution-v44/runtime-v45.env`
+
+Its Compose files are the two worktree files under `compose/verification/`, the V33 runtime file, the four V36 parser overlays, `/Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v46/runtime/runtime-v45-overlay.yml`, and `docs/acceptance/issue-500-evidence/q3-cvr-evidence-overlay.yml`. Every `docker compose` runtime command used those same `--env-file`, `-p`, and `-f` arguments in that order.
+
+From repository root, the exact shell argument array for the V45 project was:
+
+```sh
+COMPOSE=(
+  docker compose
+  --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.env
+  --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/runtime.env
+  --env-file docs/acceptance/issue-500-evidence/retained-execution-v44/runtime-v45.env
+  -p value-investment-agent-denniswong-500-q3-capital-v45
+  -f compose/verification/docker-compose.issue280-operations.yml
+  -f compose/verification/docker-compose.issue312-sec-ingestion.yml
+  -f /Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.yml
+  -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-immutable-runtime-v2.yml
+  -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-quarterly-runtime-v3.yml
+  -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-taxonomy-runtime-v4.yml
+  -f /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v46/runtime/runtime-v45-overlay.yml
+  -f docs/acceptance/issue-500-evidence/q3-cvr-evidence-overlay.yml
+)
+"${COMPOSE[@]}" build fundamental-service
+"${COMPOSE[@]}" up -d fundamental-service
+"${COMPOSE[@]}" exec -T -e CVR_Q3_SOURCE_REVISION=1bfe986b3c4b48c83a3eac128702d9ff00836481 fundamental-service python - < docs/acceptance/issue-500-evidence/run-q3-share-cash-owner-probes.py
+"${COMPOSE[@]}" exec -T fundamental-service cat /tmp/issue500-q3-share-cash-owner-artifact-closure.json
+"${COMPOSE[@]}" exec -T fundamental-service python - < docs/acceptance/issue-500-evidence/retained-execution-v44/tools/verify-q3-service-persistence-v45.py
+"${COMPOSE[@]}" down --volumes --remove-orphans
+```
+
+The same commands ran in worktree root `/Users/denniswong/.codex/worktrees/issue-500-q3-capital-roles`. Build, start, probe, closure export, persistence recheck, and scoped cleanup each exited 0.
+
+Command: `docker compose ... build fundamental-service`
+Exit 0. Image ID `sha256:8687ab0066e64c81a1aa21686a52a467cafa3d1193f128fe8dbe6a1d4b17c5e3`.
+
+Command: `docker compose ... up -d fundamental-service`
+Exit 0. Service and PostgreSQL reported healthy. `curl --fail --silent --show-error http://127.0.0.1:19971/readyz -o /dev/null -w 'ready_status=%{http_code}\\n'` exited 0 and returned 200.
+
+The owner probe ran from `fundamental-service/` in the container using the host runner on stdin:
+
+`docker compose ... exec -T -e CVR_Q3_SOURCE_REVISION=1bfe986b3c4b48c83a3eac128702d9ff00836481 fundamental-service python - < docs/acceptance/issue-500-evidence/run-q3-share-cash-owner-probes.py`
+
+Exit 0. All three owner routes returned HTTP 200 and approved expected values. The output records the actual six source-file hashes read from the image. The exact image source hashes match the Git objects at the named source revision.
+
+The exported closure was copied out with `docker compose ... exec -T fundamental-service cat /tmp/issue500-q3-share-cash-owner-artifact-closure.json`.
+Exit 0. The closure has 15 artifacts and hash `064f3ee4faa9c05720c662facb30804a998aa831579e38c7fdbc08643642330f`.
+
+Command: `docker compose ... exec -T fundamental-service python - < docs/acceptance/issue-500-evidence/retained-execution-v44/tools/verify-q3-service-persistence-v45.py`
+Exit 0. Three persisted decision artifacts and three persisted audit rows verified.
+
+Command: `fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v44/tools/verify-q3-capital-owner-v45.py /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v45/evidence/service-owner-result.json /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v45/evidence/artifact-closure.json docs/acceptance/issue-500-evidence/retained-execution-v44/runtime-v45-tuple.json`
+Exit 0. It checked decoded parser and owner HTTP bodies, each response SHA-256, exact closure membership, all parser and decision references, Decimal lease total, same-table row paths and indices, persisted decisions, audit source hashes, image identity, and source file bytes.
+
+The first attempt to copy the runner to `/tmp` was refused by the container's read-only root filesystem. Piping it on stdin worked. The next attempt from `/tmp` was correctly rejected by the parser import-closure check. Running the same runner via stdin kept imports in the image and passed parser build identity. Neither failed attempt produced a positive owner result.
+
+## Cleanup
+
+The isolated V45 project was cleaned with `docker compose ... down --volumes --remove-orphans`, using its exact project and Compose configuration. Exit 0. Its two named volumes and network were removed after the response, closure, persistence, and runtime receipts had been exported and verified. Follow-up `docker ps --filter label=com.docker.compose.project=value-investment-agent-denniswong-500-q3-capital-v45` returned no containers and `docker volume ls --filter name=value-investment-agent-denniswong-500-q3-capital-v45` returned no volumes.
+
+The older V44 project was cleaned with its exact project and configuration using `docker compose ... down --remove-orphans`. Exit 0. Its two retained named volumes remain present. No global prune or cleanup was run.

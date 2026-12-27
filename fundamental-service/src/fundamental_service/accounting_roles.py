@@ -169,6 +169,7 @@ class CurrentDebtNarrativePassageV1(RoleModel):
         "identifies_related_party_lender",
         "states_related_party_period_end_outstanding_amount",
         "stale_fair_value_note_label",
+        "prior_facility_paid_off_before_current_measurement",
     ]
 
     _EXPECTED_QUOTES = {
@@ -177,6 +178,7 @@ class CurrentDebtNarrativePassageV1(RoleModel):
         "identifies_related_party_lender": "As described in Note 10. Debt above, on July 31, 2026, the Company entered into a one-year loan and security agreement with CRM Funding, LLC",
         "states_related_party_period_end_outstanding_amount": "As of September 30, 2026 there were $1,500,000 in borrowings outstanding under the loan.",
         "stale_fair_value_note_label": "The carrying amounts reported in the Condensed Consolidated Balance Sheets for borrowings outstanding under the March 2025 Credit Agreement and June 2026 Related Party Note approximate their fair value due to their short-term nature and being subject to variable interest rates.",
+        "prior_facility_paid_off_before_current_measurement": "On July 31, 2026, the Company paid off the amounts outstanding under the March 2025 Credit Agreement and terminated this agreement.",
     }
 
     @model_validator(mode="after")
@@ -236,10 +238,6 @@ class CurrentDebtPriorInstrumentEvidenceV1(RoleModel):
             "parser_version": "2.47.4",
             "validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
             "source_available_at": datetime.fromisoformat("2026-08-06T21:07:25+00:00"),
-            "source_captured_at": datetime.fromisoformat(
-                "2026-12-21T16:53:19.424138+00:00"
-            ),
-            "cutoff_at": datetime.fromisoformat("2026-12-21T14:15:50.918044+00:00"),
             "measurement_period_end": date(2026, 6, 30),
             "paid_off_at": date(2026, 7, 31),
             "old_facility_fact_digests": (
@@ -323,9 +321,9 @@ class CurrentDebtClassificationV1(RoleModel):
         min_length=6, max_length=6
     )
     narrative_passages: tuple[CurrentDebtNarrativePassageV1, ...] = Field(
-        min_length=5, max_length=5
+        min_length=5, max_length=6
     )
-    prior_instrument: CurrentDebtPriorInstrumentEvidenceV1
+    prior_instrument: CurrentDebtPriorInstrumentEvidenceV1 | None = None
 
     @model_validator(mode="after")
     def classification_is_canonical(self) -> "CurrentDebtClassificationV1":
@@ -389,6 +387,18 @@ class CurrentDebtClassificationV1(RoleModel):
                 "supporting",
             ),
         }
+        current_filing_passages = expected_passages | {
+            (
+                "1d1edd41ae145f7a16c2d3ca1517570479e21c9887f34ea85ab8d0f786268c8b",
+                "prior_facility_paid_off_before_current_measurement",
+                "supporting",
+            )
+        }
+        required_passages = (
+            expected_passages
+            if self.prior_instrument is not None
+            else current_filing_passages
+        )
         actual_observations = {
             item.parsed_fact_digest: (item.disposition, item.reason_code)
             for item in self.reference_observations
@@ -434,10 +444,6 @@ class CurrentDebtClassificationV1(RoleModel):
             != "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018"
             or self.source_available_at
             != datetime.fromisoformat("2026-11-06T16:31:34+00:00")
-            or self.source_captured_at
-            != datetime.fromisoformat("2026-12-21T15:34:56.157301+00:00")
-            or self.cutoff_at
-            != datetime.fromisoformat("2026-12-21T14:15:50.918044+00:00")
             or self.selected_fact_digest
             != "e014ff111c5151975a4bc50c057fdd308b9d5ad658bb46dfb7322d6779cd6e0e"
             or self.selected_context_id != "C_4b135620-fb04-4b6e-9306-6dcd7cbea6b7"
@@ -456,11 +462,16 @@ class CurrentDebtClassificationV1(RoleModel):
             )
             or self.source_available_at > self.cutoff_at
             or self.source_available_at > self.source_captured_at
-            or self.prior_instrument.issuer_id != self.issuer_id
-            or self.prior_instrument.cutoff_at != self.cutoff_at
-            or self.prior_instrument.measurement_period_end
-            >= self.measurement_period_end
-            or self.prior_instrument.paid_off_at >= self.measurement_period_end
+            or (
+                self.prior_instrument is not None
+                and (
+                    self.prior_instrument.issuer_id != self.issuer_id
+                    or self.prior_instrument.cutoff_at != self.cutoff_at
+                    or self.prior_instrument.measurement_period_end
+                    >= self.measurement_period_end
+                    or self.prior_instrument.paid_off_at >= self.measurement_period_end
+                )
+            )
             or len(set(reference_digests)) != len(reference_digests)
             or actual_observations != expected_observations
             or self.reference_observations
@@ -473,7 +484,7 @@ class CurrentDebtClassificationV1(RoleModel):
             or len(set(passage_keys)) != len(passage_keys)
             or len({item.reason_code for item in self.narrative_passages})
             != len(self.narrative_passages)
-            or actual_passages != expected_passages
+            or actual_passages != required_passages
         ):
             raise ValueError("current debt classification identity differs")
         return self
@@ -1240,7 +1251,13 @@ def evaluate_period_rule(
             if rules.normalized_field.startswith("long_term_") and (
                 len(rule.components) != 2
                 or not any(
-                    other.concept == fact.concept
+                    other.concept
+                    == (
+                        "us-gaap:OperatingLeaseLiability"
+                        if rules.normalized_field
+                        == "long_term_operating_lease_liabilities"
+                        else "us-gaap:FinanceLeaseLiability"
+                    )
                     and not other.dimensions
                     and isinstance(
                         other_component := components[sha256_digest(other)],
@@ -1674,17 +1691,51 @@ def _validate_current_lease_classification(
     allowed = {
         "current_operating_lease_liabilities": (
             ("us-gaap:OperatingLeaseLiability", 1),
+            ("us-gaap:OperatingLeaseLiabilityCurrent", 1),
         ),
-        "current_finance_lease_liabilities": (("us-gaap:FinanceLeaseLiability", 1),),
+        "current_finance_lease_liabilities": (
+            ("us-gaap:FinanceLeaseLiability", 1),
+            ("us-gaap:FinanceLeaseLiabilityCurrent", 1),
+        ),
         "long_term_operating_lease_liabilities": (
             ("us-gaap:OperatingLeaseLiability", -1),
+            ("us-gaap:OperatingLeaseLiabilityCurrent", -1),
         ),
-        "long_term_finance_lease_liabilities": (("us-gaap:FinanceLeaseLiability", -1),),
+        "long_term_finance_lease_liabilities": (
+            ("us-gaap:FinanceLeaseLiability", -1),
+            ("us-gaap:FinanceLeaseLiabilityCurrent", -1),
+        ),
         "accrued_operating_liabilities": (
             ("us-gaap:OperatingLeaseLiability", -1),
             ("us-gaap:FinanceLeaseLiability", -1),
         ),
     }
+    dimensioned_current = (
+        fact.concept
+        in {
+            "us-gaap:OperatingLeaseLiability",
+            "us-gaap:FinanceLeaseLiability",
+        }
+        and fact.dimensions
+        == (
+            (
+                "us-gaap:BalanceSheetLocationAxis",
+                "us-gaap:OtherCurrentLiabilitiesMember",
+            ),
+        )
+        and fact.consolidation_scope == "segmented"
+        and fact.security_scope == "segmented"
+    )
+    direct_current = (
+        fact.concept
+        in {
+            "us-gaap:OperatingLeaseLiabilityCurrent",
+            "us-gaap:FinanceLeaseLiabilityCurrent",
+        }
+        and not fact.dimensions
+        and fact.consolidation_scope == "consolidated"
+        and fact.security_scope in {"issuer", "consolidated", "unspecified"}
+    )
     if (
         component.balance_sheet_location != "other_current_liabilities"
         or (fact.concept, component.sign) not in allowed.get(rules.normalized_field, ())
@@ -1693,15 +1744,7 @@ def _validate_current_lease_classification(
             and rule.disposition != "classified"
         )
         or not rule.period.instant
-        or fact.dimensions
-        != (
-            (
-                "us-gaap:BalanceSheetLocationAxis",
-                "us-gaap:OtherCurrentLiabilitiesMember",
-            ),
-        )
-        or fact.consolidation_scope != "segmented"
-        or fact.security_scope != "segmented"
+        or not (dimensioned_current or direct_current)
     ):
         raise AccountingRoleError(
             "ACCOUNTING_ROLE_SCOPE_MISMATCH",

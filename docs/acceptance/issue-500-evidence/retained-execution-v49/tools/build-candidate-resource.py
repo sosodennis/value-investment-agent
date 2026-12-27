@@ -29,77 +29,52 @@ predecessor = json.loads(predecessor_raw)
 assert (
     hashlib.sha256(predecessor_raw).hexdigest() == freeze["predecessor_resource_sha256"]
 )
+assert (
+    predecessor_raw
+    == (
+        ROOT / "predecessors/v48/retained-annual-mapping-31b-execution-500-v48.json"
+    ).read_bytes()
+)
 assert predecessor["qualification_id"] == "issue500-original31b-execution-v48"
+assert freeze["predecessor_qualification_id"] == predecessor["qualification_id"]
 assert set(predecessor["executing_sources"]) <= set(executing)
 assert sha256_digest(executing) == freeze["executing_closure_digest"]
+assert changed == freeze["changed_executing_sources"]
+for source_name, source_hashes in changed.items():
+    if source_hashes.get("before_exists") is False:
+        assert source_name not in predecessor["executing_sources"]
+        assert source_hashes["before"] is None
+    else:
+        assert predecessor["executing_sources"][source_name] == source_hashes["before"]
+    assert executing[source_name] == source_hashes["after"]
 
 mapping_raw = (ROOT / "candidate/qualification-output.json").read_bytes()
 mapping = json.loads(mapping_raw)
 historical_raw = (ROOT / "candidate/historical-output.json").read_bytes()
 historical = json.loads(historical_raw)
-baseline_mapping = json.loads(
-    (ROOT / "inputs/issue500-v5/candidate-qualification-output.json").read_bytes()
+predecessor_mapping = json.loads(
+    (ROOT / "predecessors/v48/candidate-qualification-output.json").read_bytes()
 )
-baseline_historical = json.loads(
-    (ROOT / "inputs/issue500-v5/candidate-historical-output.json").read_bytes()
+predecessor_historical = json.loads(
+    (ROOT / "predecessors/v48/candidate-historical-output.json").read_bytes()
 )
-candidate_finance_lease_path = ROOT / "candidate/finance-lease-absence-output.json"
-official_finance_lease_path = ROOT / "official/finance-lease-absence-output.json"
-candidate_finance_lease_raw = candidate_finance_lease_path.read_bytes()
-official_finance_lease_raw = official_finance_lease_path.read_bytes()
-candidate_finance_lease = json.loads(candidate_finance_lease_raw)
-official_finance_lease = json.loads(official_finance_lease_raw)
-finance_lease_replay_tool_sha256 = hashlib.sha256(
-    (ROOT / "tools/audit-cvr-finance-lease-absence.py").read_bytes()
-).hexdigest()
-validation_export_sha256 = (
-    "4ae150a133a0b36f556d7683b632b21b902b7b86b3fa8bcbf98e41386e41037b"
-)
-expected_finance_roles = {
-    ("0000950170-25-046656", "2023-12-31", "current_finance_lease_liabilities"),
-    ("0000950170-25-046656", "2023-12-31", "long_term_finance_lease_liabilities"),
-    ("0000950170-25-046656", "2024-12-31", "current_finance_lease_liabilities"),
-    ("0000950170-25-046656", "2024-12-31", "long_term_finance_lease_liabilities"),
-    ("0000019871-26-000004", "2025-12-31", "current_finance_lease_liabilities"),
-    ("0000019871-26-000004", "2025-12-31", "long_term_finance_lease_liabilities"),
-}
-candidate_finance_records = candidate_finance_lease["records"]
-official_finance_records = official_finance_lease["records"]
-observed_finance_roles = {
-    (row["accession"], row["period_end"], row["role"])
-    for row in candidate_finance_records
-}
-assert candidate_finance_lease["status"] == "PASS_ALL_REQUIRED_ABSENCE_MAPPINGS"
-assert official_finance_lease["status"] == "PASS_ALL_REQUIRED_ABSENCE_MAPPINGS"
-assert candidate_finance_lease["first_abstention"] is None
-assert official_finance_lease["first_abstention"] is None
-assert candidate_finance_lease["validation_export_sha256"] == validation_export_sha256
-assert official_finance_lease["validation_export_sha256"] == validation_export_sha256
-assert candidate_finance_records == official_finance_records
-assert observed_finance_roles == expected_finance_roles
-assert len(candidate_finance_records) == len(expected_finance_roles)
-assert all(
-    row["status"] == "approved"
-    and row["reason_codes"] == []
-    and row["value"] == "0"
-    and row["unit"] == "iso4217:USD"
-    and len(row["mapping_input_refs"]) == 15
-    and row["mapping_id"] is not None
-    and row["mapping_digest"] is not None
-    for row in candidate_finance_records
-)
-assert mapping == baseline_mapping
-assert historical == baseline_historical
+assert mapping == predecessor_mapping
+assert historical == predecessor_historical
 assert mapping["count"] == 500
 assert mapping["statuses"] == {"approved": 490, "abstain": 10}
 assert historical["status"] == "PASS"
 assert len(historical["cases"]) == 4
 assert sum(len(case["v1_classifications"]) for case in historical["cases"]) == 20
 
+role_inventory = read_json(ROOT / "predecessor-role-inventory.json")
+assert role_inventory["decision_count"] == 500
+assert role_inventory["lease_role_counts"] == {}
+
 replay_scripts = {
     path.name: hashlib.sha256(path.read_bytes()).hexdigest()
     for path in sorted((ROOT / "tools/replay-scripts").glob("*.py"))
 }
+code_identity_raw = (ROOT / "code-identity.json").read_bytes()
 input_value = {
     "protocol": "issue500-retained-annual-successor-input-v49",
     "candidate_revision": freeze["candidate_revision"],
@@ -108,21 +83,17 @@ input_value = {
     "predecessor_resource_sha256": hashlib.sha256(predecessor_raw).hexdigest(),
     "executing_closure_digest": sha256_digest(executing),
     "changed_executing_sources": changed,
+    "outside_closure_changes": freeze["outside_closure_changes"],
     "source_freeze_sha256": hashlib.sha256(
         (ROOT / "source-freeze.json").read_bytes()
     ).hexdigest(),
+    "predecessor_role_inventory_sha256": hashlib.sha256(
+        (ROOT / "predecessor-role-inventory.json").read_bytes()
+    ).hexdigest(),
     "replay_tool_source_hashes": replay_scripts,
+    "candidate_code_identity_sha256": hashlib.sha256(code_identity_raw).hexdigest(),
     "mapping_output_sha256": hashlib.sha256(mapping_raw).hexdigest(),
     "historical_output_sha256": hashlib.sha256(historical_raw).hexdigest(),
-    "finance_lease_validation_export_sha256": validation_export_sha256,
-    "finance_lease_replay_tool_sha256": finance_lease_replay_tool_sha256,
-    "candidate_finance_lease_output_sha256": hashlib.sha256(
-        candidate_finance_lease_raw
-    ).hexdigest(),
-    "official_finance_lease_output_sha256": hashlib.sha256(
-        official_finance_lease_raw
-    ).hexdigest(),
-    "finance_lease_records_digest": sha256_digest(candidate_finance_records),
     "replay_input_manifest_sha256": hashlib.sha256(
         (ROOT / "replay-input-manifest.json").read_bytes()
     ).hexdigest(),
@@ -130,6 +101,7 @@ input_value = {
     "uv_lock_sha256": hashlib.sha256(
         (REPOSITORY / "fundamental-service/uv.lock").read_bytes()
     ).hexdigest(),
+    "revalidation_disposition": "full-candidate-and-installed-loader-replay",
 }
 output_value = {
     "protocol": "issue500-retained-annual-successor-output-v49",
@@ -141,18 +113,8 @@ output_value = {
     "historical_publications": 4,
     "historical_classifications": 20,
     "historical_output_sha256": hashlib.sha256(historical_raw).hexdigest(),
-    "finance_lease_status": candidate_finance_lease["status"],
-    "finance_lease_replay_tool_sha256": finance_lease_replay_tool_sha256,
-    "finance_lease_role_decisions": len(candidate_finance_records),
-    "finance_lease_records_digest": sha256_digest(candidate_finance_records),
-    "candidate_finance_lease_output_sha256": hashlib.sha256(
-        candidate_finance_lease_raw
-    ).hexdigest(),
-    "official_finance_lease_output_sha256": hashlib.sha256(
-        official_finance_lease_raw
-    ).hexdigest(),
     "source_probe_is_positive_valuation": False,
-    "authority_limit": "no new filing, mapping, release, publication or valuation authority",
+    "authority_limit": "no new release, publication, calculation or valuation authority",
 }
 resource = {
     "protocol": "retained-annual-execution-qualification.v1",
@@ -164,6 +126,9 @@ resource = {
     "qualification_output_digest": sha256_digest(output_value),
 }
 
+candidate_resource_path = (
+    PACKAGE / "resources/retained-annual-mapping-31b-execution-500-v49.json"
+)
 (ROOT / "candidate-resource.json").write_bytes(canonical_bytes(resource) + b"\n")
 (ROOT / "qualification-input.json").write_bytes(canonical_bytes(input_value) + b"\n")
 (ROOT / "qualification-output.json").write_bytes(canonical_bytes(output_value) + b"\n")
@@ -172,8 +137,9 @@ print(
         {
             "qualification_id": resource["qualification_id"],
             "mapping_decisions": 500,
-            "publications": 4,
-            "classifications": 20,
+            "mapping_statuses": mapping["statuses"],
+            "historical_publications": 4,
+            "historical_classifications": 20,
             "candidate_resource_sha256": hashlib.sha256(
                 (ROOT / "candidate-resource.json").read_bytes()
             ).hexdigest(),

@@ -99,6 +99,7 @@ jobs:
         run: >
           uv run --frozen --extra dev --project fundamental-service pytest
           scripts/tests/test_fundamental_preparation_boundary.py -q
+          scripts/tests/test_issue500_q3_runtime_source_closure.py
           scripts/tests/test_health_client_boundary.py
           scripts/tests/test_segment_client_boundary.py
           scripts/tests/test_cash_client_boundary.py

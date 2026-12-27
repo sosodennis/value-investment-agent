@@ -1,0 +1,57 @@
+{
+  "compose_config_files": [
+    "/Users/denniswong/.codex/worktrees/issue-500-q3-capital-roles/compose/verification/docker-compose.issue280-operations.yml",
+    "/Users/denniswong/.codex/worktrees/issue-500-q3-capital-roles/compose/verification/docker-compose.issue312-sec-ingestion.yml",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.yml",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-immutable-runtime-v2.yml",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-quarterly-runtime-v3.yml",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-taxonomy-runtime-v4.yml",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v48/runtime/runtime-v48-overlay.yml",
+    "/Users/denniswong/.codex/worktrees/issue-500-q3-capital-roles/docs/acceptance/issue-500-evidence/q3-cvr-evidence-overlay.yml"
+  ],
+  "compose_config_hash": "f68732c53158a7b02ddb050f3490b60b66fe824eebe0b77432dba81a71d087a7",
+  "compose_environment_files": [
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.env",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/runtime.env",
+    "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v48/runtime/runtime-v48.env"
+  ],
+  "compose_project": "value-investment-agent-denniswong-500-q3-capital-v48",
+  "protocol": "issue500-q3-capital-runtime-tuple-v48",
+  "ready_status": 200,
+  "runtime_overlay_sha256": "0d86c6cfbf5dccba4f1ab0ecafe0cf073e1ee86c69ba01d3c2d7715a013c1829",
+  "runtime_runner_sha256": "eec079913e16a7127b390c78dc00c8898f4887917f547171c85be5078f7fbc4a",
+  "service_container_id": "681ec05fb56f427615942583e4d37f753bdf7340981a977b5c7a2fada55e0719",
+  "service_health": "healthy",
+  "service_image_id": "sha256:45c5b8d670dc5225c486f2f66c0f73cf836a767a5800b3f1ed04abf9c8944ea3",
+  "service_image_repo_digests": [],
+  "service_image_repo_tags": [
+    "value-investment-agent-denniswong-500-q3-capital-v48-fundamental-service:latest"
+  ],
+  "service_image_rootfs_layers": [
+    "sha256:04e61ff9ed2c84e88795bf7562d69d0980188e2bb6d6152d6fe721383e10db9e",
+    "sha256:8a6e20eb4e4040b1d94bc6e06af31e37e5fa4bd264ee163f43a15b1e3a18949c",
+    "sha256:4018623d5e6937415351e3d8697eb27327b530a0d1f2f8935b77363f591aadf9",
+    "sha256:bc69d47cb8c450fdb1acccf3e8c91367eed93857769e309acf5ef34894ea28ad",
+    "sha256:aed0e239ac00f1b906cb07a99e1d357188aedb6442e479052950a0560ed0fa48",
+    "sha256:700be3a301836616917c0d294e4b7d364cf015c4a0ae7a733daa4607bee14539",
+    "sha256:4f11a8414c770ffe4fae43674abac4aa6bf8a83a64ccbe490b442103a11d18a2",
+    "sha256:8f4a57066ab5fc5b99217c0a10a4ff4e5af49ba590f0ff5eccba739c08e04e37",
+    "sha256:7e468c22464dd8f14afbc113d8a0b5232ae50317e577cea5cdf09e190d9a925a",
+    "sha256:430dbf0b0f397f5fbd3d9868197b722aa199bed0418311ee41ed3f025fbd9245",
+    "sha256:be557a05ad55d2427fe242d240dcb512ae7fd877f952aa67df0a3c0422230cf4",
+    "sha256:519a90103449ad58ff900ab15eabf0f993147f081a1bbdac3e41c1ce509b426c"
+  ],
+  "service_image_source_hashes": {
+    "accounting_roles.py": "2a7bad8468d5983b7c9e1fd49caf6d6b26e8cc75e064fd3c633dd94603d2ec0e",
+    "app.py": "559fdce8769586f8a44d16a8d234c17b15aea3bf43bff376dfcc431ddc55f22b",
+    "lease_liability_mapping.py": "bf210014ebf6520afb56a2e68fb234a7ead24a2c10227c2e60b89f5aac2fa74e",
+    "q3_cash_mapping.py": "efb1d2ce21965ae1f1e3910a030dca293ea5c8b239b117915372120bcb0d5893",
+    "q3_common_stock_mapping.py": "3af235f9a1faff57da56a8ae9f0831df4431b4d8cc5d61050758012426668ae7",
+    "q3_held_for_sale_mapping.py": "b5a3a119073eec2b2d8af2fd5ee19fe75981b416228f9b854c9492d8b1912ac3",
+    "q3_lease_mapping.py": "460a09f6dc346ba03de1220494393e144b087402b1d2d3505bb4c155f31faae8",
+    "q3_preferred_stock_mapping.py": "29f004c1ac31e0d1032cd5e974292df5a9334b5c7213d3e8ac209ed7dfd30caa",
+    "quarterly_mapping.py": "6068d8aa543e7a9c8c02731c128d5989a0f7c581bafca5829b54f28590962508",
+    "source_acquisition.py": "686224642893cb0494cef9427837cba5f22c8e04ad955d82b687d3432c4385ab"
+  },
+  "service_source_revision": "66ba0a633dc1bfed4dc510aca5ca3523db56a188"
+}
