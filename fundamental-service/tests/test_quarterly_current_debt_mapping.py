@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
+from fundamental_service.accounting_roles import evaluate_period_rule
 from fundamental_service.current_debt_mapping import (
     CurrentDebtParserSourceV1,
     cvr_current_debt_parser_facts,
@@ -17,6 +18,7 @@ from fundamental_service.quarterly_mapping import (
     QuarterlyCurrentDebtMappingRequestV1,
     map_quarterly_current_debt,
 )
+from fundamental_service.serialization import sha256_digest
 
 FIXTURE = (
     Path(__file__).parent
@@ -57,6 +59,27 @@ def test_quarterly_handoff_approves_only_the_bound_cvr_current_debt_role():
     assert decision.mapping.accounting_rules.periods[
         0
     ].period.period_end.isoformat() == ("2026-09-30")
+    assert decision.long_term_mapping is not None
+    assert (
+        decision.long_term_mapping.normalized_field == "long_term_interest_bearing_debt"
+    )
+    assert decision.long_term_debt_maturity_date.isoformat() == "2027-07-31"
+    assert decision.long_term_debt_maturity_fact_digest in decision.evidence_refs
+    assert decision.long_term_mapping.accounting_rules is not None
+    long_term_rule = decision.long_term_mapping.accounting_rules.periods[0]
+    assert long_term_rule.disposition == "confirmed_absent"
+    assert (
+        evaluate_period_rule(
+            decision.long_term_mapping.accounting_rules,
+            long_term_rule,
+            tuple(
+                fact
+                for fact in _request().current.facts
+                if sha256_digest(fact) in long_term_rule.source_references()
+            ),
+        )
+        == 0
+    )
     assert len(decision.eligible_observation_digests) == 9
     assert "sec-parser-action-result-v2:" in " ".join(decision.artifact_ids)
     persisted = decision.model_validate_json(decision.model_dump_json())
@@ -81,6 +104,7 @@ def test_quarterly_handoff_needs_only_the_current_q3_parser_package():
 
     assert decision.status == "approved", decision.reason_codes
     assert decision.mapping is not None
+    assert decision.long_term_mapping is not None
     classification = (
         decision.mapping.accounting_rules.periods[0]
         .components[0]
@@ -98,6 +122,85 @@ def test_quarterly_handoff_needs_only_the_current_q3_parser_package():
         "On July 31, 2026, the Company paid off the amounts outstanding under "
         "the March 2025 Credit Agreement and terminated this agreement."
     )
+
+
+@pytest.mark.parametrize(
+    "missing_concept",
+    (
+        "us-gaap:DebtInstrumentMaturityDate",
+        "us-gaap:SubstantialDoubtAboutGoingConcernTextBlock",
+    ),
+)
+def test_quarterly_handoff_refuses_incomplete_debt_perimeter_evidence(
+    missing_concept,
+):
+    request = _request()
+    incomplete = request.current.model_copy(
+        update={
+            "facts": tuple(
+                fact
+                for fact in request.current.facts
+                if fact.concept != missing_concept
+            )
+        }
+    )
+
+    decision = map_quarterly_current_debt(
+        request.model_copy(update={"current": incomplete})
+    )
+
+    assert decision.status == "abstain"
+    assert decision.mapping is None
+    assert decision.long_term_mapping is None
+    assert "MAPPING_CVR_CURRENT_DEBT_EVIDENCE_CHANGED" in decision.reason_codes
+
+
+def test_quarterly_handoff_refuses_maturity_outside_the_current_debt_horizon():
+    request = _request()
+    facts = tuple(
+        fact.model_copy(update={"value": "2027-10-01"})
+        if fact.concept == "us-gaap:DebtInstrumentMaturityDate"
+        else fact
+        for fact in request.current.facts
+    )
+    mutated = request.current.model_copy(
+        update={"facts": tuple(sorted(facts, key=sha256_digest))}
+    )
+
+    decision = map_quarterly_current_debt(
+        request.model_copy(update={"current": mutated})
+    )
+
+    assert decision.status == "abstain"
+    assert decision.mapping is None
+    assert decision.long_term_mapping is None
+    assert "MAPPING_CVR_CURRENT_DEBT_EVIDENCE_CHANGED" in decision.reason_codes
+
+
+def test_quarterly_decision_rejects_long_term_witness_with_changed_source_binding():
+    decision = map_quarterly_current_debt(_request())
+
+    assert decision.status == "approved"
+    assert decision.long_term_mapping is not None
+    assert decision.long_term_mapping.accounting_rules is not None
+    changed_rules = decision.long_term_mapping.accounting_rules.model_copy(
+        update={
+            "accession_number": "0000019871-26-000022",
+            "raw_content_hash": "0" * 64,
+        }
+    )
+    changed_mapping = decision.long_term_mapping.model_copy(
+        update={"accounting_rules": changed_rules}
+    )
+    changed_decision = decision.model_copy(
+        update={
+            "long_term_mapping": changed_mapping,
+            "long_term_debt_maturity_fact_digest": "f" * 64,
+        }
+    )
+
+    with pytest.raises(ValidationError):
+        type(decision).model_validate_json(changed_decision.model_dump_json())
 
 
 def test_quarterly_handoff_accepts_same_source_facts_from_current_parser_actions():

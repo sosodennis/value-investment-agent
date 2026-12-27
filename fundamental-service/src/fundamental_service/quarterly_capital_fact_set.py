@@ -155,6 +155,12 @@ def _decision_mappings(
 ) -> tuple[CanonicalMappingV1, ...]:
     if isinstance(decision, QuarterlyOperatingLeaseMappingDecisionV1):
         return decision.mappings
+    if (
+        isinstance(decision, QuarterlyCurrentDebtMappingDecisionV1)
+        and decision.mapping is not None
+        and decision.long_term_mapping is not None
+    ):
+        return (decision.mapping, decision.long_term_mapping)
     return (decision.mapping,) if decision.mapping is not None else ()
 
 
@@ -165,6 +171,14 @@ def _decision_role_fields(
         return (
             "current_operating_lease_liabilities",
             "long_term_operating_lease_liabilities",
+        )
+    if (
+        isinstance(decision, QuarterlyCurrentDebtMappingDecisionV1)
+        and decision.long_term_mapping is not None
+    ):
+        return (
+            "current_interest_bearing_debt",
+            "long_term_interest_bearing_debt",
         )
     return (decision.normalized_field,)
 
@@ -195,7 +209,25 @@ def _decision_expected_values(
             values["long_term_operating_lease_liabilities"] = decision.noncurrent_value
         return values
     if isinstance(decision, QuarterlyCurrentDebtMappingDecisionV1):
-        return {}
+        values = {}
+        if (
+            decision.mapping is not None
+            and decision.mapping.accounting_rules is not None
+        ):
+            current_classifications = tuple(
+                component.current_debt_classification
+                for period in decision.mapping.accounting_rules.periods
+                for component in period.components
+                if isinstance(component, AccountingComponentV1)
+                and component.current_debt_classification is not None
+            )
+            if len(current_classifications) == 1:
+                values["current_interest_bearing_debt"] = Decimal(
+                    current_classifications[0].selected_value
+                )
+        if decision.long_term_mapping is not None:
+            values["long_term_interest_bearing_debt"] = decision.long_term_debt_value
+        return values
     value = decision.value
     mapping = decision.mapping
     if value is None or mapping is None:
@@ -490,25 +522,27 @@ def build_quarterly_capital_fact_set(
                         source=source,
                         issuer_id=issuer_id,
                     )
-                    current_debt_values = []
-                    for period in rules.periods:
-                        for component in period.components:
-                            if (
-                                isinstance(component, AccountingComponentV1)
-                                and component.current_debt_classification is not None
-                            ):
-                                current_debt_values.append(
-                                    Decimal(
-                                        component.current_debt_classification.selected_value
-                                    )
-                                )
+                    expected_value = _decision_expected_values(decision).get(
+                        mapping.normalized_field
+                    )
                     if (
-                        len(current_debt_values) != 1
-                        or candidate.value != current_debt_values[0]
+                        expected_value is None
+                        or candidate.value != expected_value
+                        or (
+                            mapping.normalized_field
+                            == "long_term_interest_bearing_debt"
+                            and (
+                                decision.long_term_mapping is None
+                                or decision.long_term_debt_value != Decimal(0)
+                                or decision.long_term_debt_maturity_date is None
+                                or decision.long_term_debt_maturity_fact_digest
+                                not in decision.evidence_refs
+                            )
+                        )
                     ):
                         raise QuarterlyCapitalFactSetError(
                             "QUARTERLY_FACT_SET_DECISION_VALUE_MISMATCH",
-                            "the rebuilt debt candidate differs from its approved owner value",
+                            "the rebuilt debt candidate differs from its approved instrument evidence",
                             field=mapping.normalized_field,
                         )
                     candidates_by_id[candidate.candidate_id] = candidate

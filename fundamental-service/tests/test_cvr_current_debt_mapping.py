@@ -274,7 +274,7 @@ def test_registered_cvr_current_debt_selects_one_balance_sheet_fact():
                     )
                 }
             ),
-            "MAPPING_CVR_CURRENT_DEBT_NOTE_IDENTITY_MISSING",
+            "MAPPING_CVR_CURRENT_DEBT_NARRATIVE_MISMATCH",
         ),
     ),
 )
@@ -285,6 +285,33 @@ def test_changed_or_incomplete_evidence_never_approves(mutate, expected_reason):
 
     assert selection.rules is None
     assert expected_reason in selection.reason_codes
+
+
+def test_changed_complete_debt_inventory_never_approves_long_term_debt_absence():
+    q3, q2 = _sources()
+    changed_inventory = q3.model_copy(
+        update={
+            "facts": tuple(
+                fact.model_copy(
+                    update={
+                        "value": fact.value.replace(
+                            "The Company's debt consists of",
+                            "The Company reports debt of",
+                        )
+                    }
+                )
+                if fact.concept == "us-gaap:SubstantialDoubtAboutGoingConcernTextBlock"
+                else fact
+                for fact in q3.facts
+            )
+        }
+    )
+
+    selection = current_debt_mapping.select_cvr_current_debt(changed_inventory, q2)
+
+    assert selection.rules is None
+    assert selection.long_term_rules is None
+    assert "MAPPING_CVR_CURRENT_DEBT_EVIDENCE_CHANGED" in selection.reason_codes
 
 
 def test_equal_amount_dimensioned_facts_cannot_replace_balance_sheet_claim():

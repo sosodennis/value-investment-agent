@@ -218,6 +218,20 @@ def test_quarterly_fact_set_rebuilds_current_debt_candidate_from_approved_owner(
     assert "current_interest_bearing_debt" not in result.missing_evidence
     assert "current_interest_bearing_debt" not in result.unsupported_evidence
 
+    long_term_debt_facts = tuple(
+        fact
+        for fact in result.facts
+        if fact.normalized_field == "long_term_interest_bearing_debt"
+    )
+    assert len(long_term_debt_facts) == 1
+    assert long_term_debt_facts[0].value == Decimal("0")
+    assert long_term_debt_facts[0].unit == "iso4217:USD"
+    assert long_term_debt_facts[0].instant.isoformat() == "2026-09-30"
+    assert "long_term_interest_bearing_debt" in result.present_roles
+    assert "long_term_interest_bearing_debt" in result.eligible_roles
+    assert "long_term_interest_bearing_debt" not in result.missing_evidence
+    assert "long_term_interest_bearing_debt" not in result.unsupported_evidence
+
 
 def test_quarterly_fact_set_refuses_decision_for_another_parser_report(monkeypatch):
     report, decision = _cash_decision(monkeypatch)
