@@ -254,7 +254,9 @@ def test_quarterly_fact_set_refuses_decision_for_another_parser_report(monkeypat
     assert error.value.code == "QUARTERLY_FACT_SET_REPORT_ARTIFACT_MISMATCH"
 
 
-def test_quarterly_fact_set_keeps_preferred_share_zero_as_shares_only(monkeypatch):
+def test_quarterly_fact_set_derives_zero_preferred_claims_from_no_outstanding_shares(
+    monkeypatch,
+):
     cash_report = _report()
     preferred_fact = ParsedXbrlFactV1(
         concept="us-gaap:PreferredStockSharesOutstanding",
@@ -267,8 +269,28 @@ def test_quarterly_fact_set_keeps_preferred_share_zero_as_shares_only(monkeypatc
         consolidation_scope="consolidated",
         security_scope="unspecified",
     )
+    preferred_authorized_fact = preferred_fact.model_copy(
+        update={
+            "concept": "us-gaap:PreferredStockSharesAuthorized",
+            "value": "500000",
+        }
+    )
+    preferred_value_fact = preferred_fact.model_copy(
+        update={
+            "concept": "us-gaap:PreferredStockValue",
+            "value": "",
+            "unit": "iso4217:USD",
+        }
+    )
     report = cash_report.model_copy(
-        update={"facts": (*cash_report.facts, preferred_fact)}
+        update={
+            "facts": (
+                *cash_report.facts,
+                preferred_fact,
+                preferred_authorized_fact,
+                preferred_value_fact,
+            )
+        }
     )
     report_hash = sha256_digest(report)
     report_ref = "sec-parser-action-report-v1:" + report_hash
@@ -316,4 +338,11 @@ def test_quarterly_fact_set_keeps_preferred_share_zero_as_shares_only(monkeypatc
     )
     assert preferred_fact_set.value == Decimal("0")
     assert preferred_fact_set.unit == "xbrli:shares"
-    assert "preferred_claims" in result.missing_evidence
+    preferred_claim_fact_set = next(
+        fact for fact in result.facts if fact.normalized_field == "preferred_claims"
+    )
+    assert preferred_claim_fact_set.value == Decimal("0")
+    assert preferred_claim_fact_set.unit == "iso4217:USD"
+    assert preferred_claim_fact_set.instant.isoformat() == "2026-09-30"
+    assert "preferred_claims" in result.eligible_roles
+    assert "preferred_claims" not in result.missing_evidence
