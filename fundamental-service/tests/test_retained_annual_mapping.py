@@ -411,7 +411,15 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     v47 = json.loads(v47_raw)
     assert v47["qualification_id"] == "issue500-original31b-execution-v47"
     assert set(v46["executing_sources"]) <= set(v47["executing_sources"])
-    assert policy._executing_sources == v47["executing_sources"]
+    v48_path = resource_root / "retained-annual-mapping-31b-execution-500-v48.json"
+    v48_raw = v48_path.read_bytes()
+    assert hashlib.sha256(v48_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V48_QUALIFICATION_SHA256
+    )
+    v48 = json.loads(v48_raw)
+    assert v48["qualification_id"] == "issue500-original31b-execution-v48"
+    assert set(v47["executing_sources"]) <= set(v48["executing_sources"])
+    assert policy._executing_sources == v48["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
@@ -419,13 +427,18 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     }
 
 
-def test_changed_executing_source_refuses_without_running_mapping(monkeypatch):
+@pytest.mark.parametrize(
+    "source_name", ["automatic_mapping.py", "xbrl_document_bytes.py"]
+)
+def test_changed_executing_source_refuses_without_running_mapping(
+    monkeypatch, source_name
+):
     policy = retained_annual_mapping_policy()
     original = Path.read_bytes
 
     def changed(path):
         raw = original(path)
-        return raw + b"\n" if path.name == "automatic_mapping.py" else raw
+        return raw + b"\n" if path.name == source_name else raw
 
     monkeypatch.setattr(Path, "read_bytes", changed)
     with pytest.raises(DataReleaseError, match="not approved"):
@@ -534,6 +547,7 @@ def test_execution_qualification_preserves_original_certificate_and_refuses_new_
         "retained-annual-mapping-31b-execution-500-v45.json",
         "retained-annual-mapping-31b-execution-500-v46.json",
         "retained-annual-mapping-31b-execution-500-v47.json",
+        "retained-annual-mapping-31b-execution-500-v48.json",
     ],
 )
 def test_execution_qualification_cannot_be_changed_by_untrusted_resource_bytes(
