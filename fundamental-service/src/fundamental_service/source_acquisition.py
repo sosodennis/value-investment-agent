@@ -126,7 +126,9 @@ from .parser_action_identity import IncompleteParserClosure, ParserBuildChecks
 from .parser_action_evidence import require_current_parser_action_refs
 from .parser_actions import postgres_parser_actions
 from .public_acquisition import read_public_source_acquisition
+from .quarterly_capital_fact_set import QuarterlyCapitalFactSetV1
 from .quarterly_mapping import (
+    QuarterlyCapitalFactSetPreparationRequestV1,
     QuarterlyCommonSharesMappingDecisionV1,
     QuarterlyCommonSharesMappingPreparationRequestV1,
     QuarterlyCashMappingDecisionV1,
@@ -139,6 +141,7 @@ from .quarterly_mapping import (
     QuarterlyHeldForSaleAssetMappingPreparationRequestV1,
     QuarterlyPreferredStockMappingDecisionV1,
     QuarterlyPreferredStockMappingPreparationRequestV1,
+    prepare_quarterly_capital_fact_set,
     prepare_quarterly_common_shares,
     prepare_quarterly_cash,
     prepare_quarterly_current_debt,
@@ -741,6 +744,64 @@ class SecAcquisitionUseCase:
             ),
         )
         return decision
+
+    def prepare_quarterly_capital_fact_set(
+        self,
+        request: QuarterlyCapitalFactSetPreparationRequestV1,
+        *,
+        caller_principal: str,
+        organization_id: str,
+        correlation_id: str,
+        deadline_at: datetime,
+    ) -> QuarterlyCapitalFactSetV1:
+        """Rebuild partial Q3 capital candidates from retained owner decisions."""
+        if organization_id not in self.authorized_organizations:
+            raise ServiceError(
+                "QUARTERLY_MAPPING_NOT_AUTHORIZED",
+                "organization is not authorized for quarterly capital preparation",
+                status_code=403,
+                retryable=False,
+            )
+        if self.capture_store is None:
+            raise ServiceError(
+                "QUARTERLY_MAPPING_PERSISTENCE_UNAVAILABLE",
+                "quarterly capital fact-set preparation requires retained artifacts",
+                status_code=503,
+                retryable=False,
+            )
+        guard_execution_deadline(deadline_at)
+        artifact_ids = tuple(
+            sorted(
+                {
+                    ref.receipt_ref.artifact_id
+                    for ref in request.current.source_receipt_refs
+                }
+                | {ref.artifact_id for ref in request.current.parser_action_refs}
+                | {ref.artifact_id for ref in request.mapping_decision_refs}
+            )
+        )
+        with retained_artifact_operation(
+            self.capture_store, artifact_ids
+        ) as evidence_artifacts:
+            result = prepare_quarterly_capital_fact_set(
+                request,
+                artifacts=evidence_artifacts,
+            )
+        guard_execution_deadline(deadline_at)
+        self.capture_store.put_with_receipt(
+            f"quarterly-capital-fact-set-v1:{sha256_digest(result)}",
+            result,
+            dependency_hashes=result.evidence_refs,
+        )
+        self.metadata.publish_source_audit(
+            acquisition_key=sha256_digest(request),
+            caller_principal=caller_principal,
+            organization_id=organization_id,
+            correlation_id=correlation_id,
+            source_hashes=result.evidence_refs,
+            outcome="quarterly-capital-fact-set-partial",
+        )
+        return result
 
     def prepare_quarterly_common_share_mapping(
         self,

@@ -9,6 +9,12 @@ from fundamental_service.arelle_parser import (
     ParsedXbrlFactV1,
     fact_semantic_digest,
 )
+from fundamental_service.contracts import SourceRecordV1, SourceRole
+from fundamental_service.quarterly_capital_fact_set import (
+    QuarterlyCapitalFactSetError,
+    build_quarterly_capital_fact_set,
+)
+from fundamental_service.sec_source import SEC_TERMS
 from fundamental_service.serialization import sha256_digest
 from fundamental_service.xbrl_statement_structure import (
     XbrlFactOccurrenceV1,
@@ -259,6 +265,123 @@ def test_q3_operating_lease_owner_binds_current_noncurrent_and_total(
     assert overlap.table_index == 5
     assert overlap.current_row_index == 23
     assert overlap.gross_current_liabilities_row_index == 26
+
+
+def test_quarterly_fact_set_rebuilds_both_approved_lease_roles(
+    source_report: ArelleParseReportV1,
+):
+    report_hash = sha256_digest(source_report)
+    report_ref = "sec-parser-action-report-v1:" + report_hash
+    decision = map_q3_operating_leases(
+        source_report,
+        source_revision="a" * 40,
+        evaluator_id="quarterly-operating-lease-owner-v1",
+        raw_content_hash="a" * 64,
+        parser_input_hash="b" * 64,
+        parser_fact_digest=fact_semantic_digest(source_report),
+        report_artifact_hash=report_hash,
+        available_at=AVAILABLE_AT,
+        cutoff_at=CUTOFF,
+        artifact_ids=(report_ref,),
+    )
+    source = SourceRecordV1(
+        source_id="sec-filing",
+        uri=(
+            "https://www.sec.gov/Archives/edgar/data/19871/"
+            "000001987126000025/cvr-20260930.htm"
+        ),
+        role=SourceRole.FILING,
+        available_at=AVAILABLE_AT,
+        captured_at=datetime(2026, 12, 21, 15, 34, 56, tzinfo=UTC),
+        publication_at=AVAILABLE_AT,
+        http_status=200,
+        media_type="text/html",
+        terms_reference=SEC_TERMS,
+        content_hash="a" * 64,
+        parser_input_hash="b" * 64,
+        parser_version="2.47.4",
+        accession_number="0000019871-26-000025",
+        form="10-Q",
+        filing_date=AVAILABLE_AT.date(),
+        filed_at=AVAILABLE_AT,
+        filing_version="original",
+        received_size=1,
+    )
+
+    fact_set = build_quarterly_capital_fact_set(
+        issuer_id=CIK,
+        security_id="CVR",
+        currency="USD",
+        source=source,
+        report=source_report,
+        decisions=(decision,),
+        valuation_timestamp=CUTOFF,
+    )
+
+    lease_facts = {fact.normalized_field: fact for fact in fact_set.facts}
+    assert lease_facts["current_operating_lease_liabilities"].value == Decimal("106158")
+    assert lease_facts["long_term_operating_lease_liabilities"].value == Decimal(
+        "262787"
+    )
+    assert all(fact.accounting_evidence is not None for fact in lease_facts.values())
+    assert "current_operating_lease_liabilities" not in fact_set.missing_evidence
+    assert "long_term_operating_lease_liabilities" not in fact_set.missing_evidence
+    assert fact_set.formal_release_authority is False
+
+
+def test_quarterly_fact_set_reports_lease_abstain_as_first_owner_role(
+    source_report: ArelleParseReportV1,
+):
+    report_hash = sha256_digest(source_report)
+    decision = map_q3_operating_leases(
+        source_report,
+        source_revision="a" * 40,
+        evaluator_id="quarterly-operating-lease-owner-v1",
+        raw_content_hash="c" * 64,
+        parser_input_hash="b" * 64,
+        parser_fact_digest=fact_semantic_digest(source_report),
+        report_artifact_hash=report_hash,
+        available_at=AVAILABLE_AT,
+        cutoff_at=CUTOFF,
+        artifact_ids=("sec-parser-action-report-v1:" + report_hash,),
+    )
+    source = SourceRecordV1(
+        source_id="sec-filing",
+        uri=(
+            "https://www.sec.gov/Archives/edgar/data/19871/"
+            "000001987126000025/cvr-20260930.htm"
+        ),
+        role=SourceRole.FILING,
+        available_at=AVAILABLE_AT,
+        captured_at=datetime(2026, 12, 21, 15, 34, 56, tzinfo=UTC),
+        publication_at=AVAILABLE_AT,
+        http_status=200,
+        media_type="text/html",
+        terms_reference=SEC_TERMS,
+        content_hash="a" * 64,
+        parser_input_hash="b" * 64,
+        parser_version="2.47.4",
+        accession_number="0000019871-26-000025",
+        form="10-Q",
+        filing_date=AVAILABLE_AT.date(),
+        filed_at=AVAILABLE_AT,
+        filing_version="original",
+        received_size=1,
+    )
+
+    with pytest.raises(QuarterlyCapitalFactSetError) as error:
+        build_quarterly_capital_fact_set(
+            issuer_id=CIK,
+            security_id="CVR",
+            currency="USD",
+            source=source,
+            report=source_report,
+            decisions=(decision,),
+            valuation_timestamp=CUTOFF,
+        )
+
+    assert error.value.code == "QUARTERLY_FACT_SET_MAPPING_ABSTAIN"
+    assert error.value.field == "current_operating_lease_liabilities"
 
 
 def test_q3_operating_lease_owner_accepts_direct_current_tag_with_matching_total(

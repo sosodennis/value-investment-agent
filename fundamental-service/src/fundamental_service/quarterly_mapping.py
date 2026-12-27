@@ -13,14 +13,15 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
-from pydantic import Field, model_validator
+from pydantic import Field, TypeAdapter, model_validator
 
 from .arelle_parser import ArelleParseReportV1, fact_semantic_digest
 from .artifact_evidence import read_retained_artifact, require_retained_artifact
+from .contracts import SourceRecordV1, SourceRole
 from .current_debt_mapping import (
     CurrentDebtParserSourceV1,
     cvr_current_debt_parser_facts,
@@ -68,8 +69,12 @@ from .sec_capture import (
     SecResponseReceiptV1,
     sec_response_artifact_id,
 )
+from .sec_source import SEC_TERMS
 from .serialization import canonical_bytes, sha256_digest
 from .snapshots import SnapshotError
+
+if TYPE_CHECKING:
+    from .quarterly_capital_fact_set import QuarterlyCapitalFactSetV1
 
 ROLE = "current_interest_bearing_debt"
 Q3_ACCESSION = "0000019871-26-000025"
@@ -1397,4 +1402,116 @@ def map_quarterly_current_debt(
         evidence_refs=evidence_refs,
         artifact_ids=artifact_ids,
         mapping=mapping,
+    )
+
+
+class QuarterlyCapitalFactSetPreparationRequestV1(ReleaseModel):
+    """A retained Q3 parser package and its persisted owner decisions."""
+
+    protocol: Literal["fundamental.quarterly-capital-fact-set-preparation.v1"] = (
+        "fundamental.quarterly-capital-fact-set-preparation.v1"
+    )
+    source_revision: str = Field(pattern=r"^[0-9a-f]{40}$")
+    evaluator_id: str = Field(min_length=1)
+    expected_security_id: str = Field(pattern=r"^[A-Z0-9.\-]{1,32}$")
+    expected_build: ParserBuildIdentityV1
+    expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    current: QuarterlyParserEvidencePackageV1
+    mapping_decision_refs: tuple[ArtifactRefV1, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def request_is_bound(self) -> "QuarterlyCapitalFactSetPreparationRequestV1":
+        if (
+            self.current.accession_number != Q3_ACCESSION
+            or self.current.period_end != Q3_PERIOD_END
+            or self.current.validation_profile_digest
+            != self.expected_validation_profile_digest
+            or self.current.parser_build != self.expected_build
+        ):
+            raise ValueError("quarterly capital fact-set source package differs")
+        refs = self.mapping_decision_refs
+        if any(ref.role != "quarterly-mapping-decision-v1" for ref in refs) or len(
+            {ref.artifact_id for ref in refs}
+        ) != len(refs):
+            raise ValueError(
+                "quarterly fact-set refs must identify unique mapping decisions"
+            )
+        return self
+
+
+QuarterlyMappingDecisionArtifactV1 = (
+    QuarterlyCashMappingDecisionV1
+    | QuarterlyCommonSharesMappingDecisionV1
+    | QuarterlyCurrentDebtMappingDecisionV1
+    | QuarterlyHeldForSaleAssetMappingDecisionV1
+    | QuarterlyOperatingLeaseMappingDecisionV1
+    | QuarterlyPreferredStockMappingDecisionV1
+)
+
+
+def prepare_quarterly_capital_fact_set(
+    request: QuarterlyCapitalFactSetPreparationRequestV1,
+    *,
+    artifacts: MappingInputReader,
+    build_checks: ParserBuildChecks | None = None,
+) -> QuarterlyCapitalFactSetV1:
+    """Verify retained package/decision artifacts before rebuilding candidates."""
+    from .quarterly_capital_fact_set import (
+        build_quarterly_capital_fact_set,
+    )
+
+    checked = _read_quarterly_package(
+        request.current,
+        artifacts=artifacts,
+        build_checks=build_checks or ParserBuildChecks(),
+    )
+    adapter = TypeAdapter(QuarterlyMappingDecisionArtifactV1)
+    decisions: list[QuarterlyMappingDecisionArtifactV1] = []
+    for ref in request.mapping_decision_refs:
+        record = require_retained_artifact(artifacts, ref)
+        raw = read_retained_artifact(artifacts, ref)
+        decision = adapter.validate_json(raw)
+        if (
+            record.content_hash != ref.content_hash
+            or canonical_bytes(decision) != raw
+            or decision.artifact_id != ref.artifact_id
+            or decision.source_revision != request.source_revision
+        ):
+            raise SnapshotError(
+                "QUARTERLY_MAPPING_DECISION_IDENTITY_MISMATCH",
+                "retained quarterly mapping decision does not match its artifact reference",
+            )
+        decisions.append(decision)
+
+    primary = checked.receipts["sec-filing"]
+    source = SourceRecordV1(
+        source_id="sec-filing",
+        uri=primary.uri,
+        role=SourceRole.FILING,
+        available_at=request.current.available_at,
+        captured_at=primary.captured_at,
+        publication_at=request.current.accepted_at,
+        http_status=primary.http_status,
+        media_type=primary.media_type,
+        terms_reference=SEC_TERMS,
+        content_hash=primary.content_hash,
+        parser_input_hash=request.current.parser_input_hash,
+        parser_version=request.current.parser_version,
+        accession_number=request.current.accession_number,
+        form=request.current.form,
+        filing_date=request.current.accepted_at.date(),
+        filed_at=request.current.accepted_at,
+        filing_version="original",
+        declared_size=primary.declared_size,
+        received_size=primary.received_size,
+        response_headers=primary.response_headers,
+    )
+    return build_quarterly_capital_fact_set(
+        issuer_id=request.current.cik,
+        security_id=request.expected_security_id,
+        currency="USD",
+        source=source,
+        report=checked.report,
+        decisions=tuple(decisions),
+        valuation_timestamp=request.current.cutoff_at,
     )

@@ -24,7 +24,9 @@ from fundamental_service.q3_held_for_sale_mapping import (
 from fundamental_service.q3_preferred_stock_mapping import (
     QuarterlyPreferredStockMappingDecisionV1,
 )
+from fundamental_service.quarterly_capital_fact_set import QuarterlyCapitalFactSetV1
 from fundamental_service.quarterly_mapping import (
+    QuarterlyCapitalFactSetPreparationRequestV1,
     QuarterlyCashMappingPreparationRequestV1,
     QuarterlyCommonSharesMappingPreparationRequestV1,
     QuarterlyOperatingLeaseMappingPreparationRequestV1,
@@ -273,6 +275,122 @@ def test_public_quarterly_cash_route_rejects_other_accession_before_execution(
         "/v1/data/quarterly-cash-mappings",
         headers=auth_headers(),
         json=make_internal_envelope(request),
+    )
+
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "invalid_request"
+
+
+def test_public_quarterly_capital_fact_set_route_dispatches_retained_decision_refs(
+    monkeypatch,
+):
+    use_case = object.__new__(SecAcquisitionUseCase)
+    called: list[QuarterlyCapitalFactSetPreparationRequestV1] = []
+
+    def prepare(_self, request, **_kwargs):
+        called.append(request)
+        return QuarterlyCapitalFactSetV1(
+            issuer_id=request.current.cik,
+            security_id=request.expected_security_id,
+            currency="USD",
+            valuation_timestamp=request.current.cutoff_at,
+            accession_number=request.current.accession_number,
+            source_id="sec-filing",
+            source_sha256=request.current.raw_content_hash,
+            parser_input_sha256=request.current.parser_input_hash,
+            parser_report_artifact_id=(
+                "sec-parser-action-report-v1:"
+                + request.current.parser_report_artifact_hash
+            ),
+            parser_report_artifact_hash=request.current.parser_report_artifact_hash,
+            parser_fact_digest=request.current.parser_fact_digest,
+            parser_replay_digest="a" * 64,
+            decision_artifact_ids=tuple(
+                ref.artifact_id for ref in request.mapping_decision_refs
+            ),
+            evidence_refs=(request.current.raw_content_hash,),
+            missing_evidence=("non_operating_assets",),
+        )
+
+    monkeypatch.setattr(
+        SecAcquisitionUseCase,
+        "prepare_quarterly_capital_fact_set",
+        prepare,
+    )
+    payload = {
+        "protocol": "fundamental.quarterly-capital-fact-set-preparation.v1",
+        "source_revision": "1" * 40,
+        "evaluator_id": "quarterly-capital-fact-set-v1",
+        "expected_security_id": "CVR",
+        "expected_build": BUILD.model_dump(mode="json"),
+        "expected_validation_profile_digest": (
+            "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018"
+        ),
+        "current": _package("q3", accession="0000019871-26-000025"),
+        "mapping_decision_refs": [
+            {
+                "artifact_id": "quarterly-cash-mapping-decision-v1:" + "a" * 64,
+                "content_hash": "a" * 64,
+                "media_type": "application/json",
+                "role": "quarterly-mapping-decision-v1",
+            }
+        ],
+    }
+    response = TestClient(create_app(sec_acquisition=use_case)).post(
+        "/v1/data/quarterly-capital-fact-sets",
+        headers=auth_headers(),
+        json=make_internal_envelope(payload),
+    )
+
+    assert response.status_code == 200
+    assert len(called) == 1
+    assert called[0].current.accession_number == "0000019871-26-000025"
+    assert response.json()["result"]["status"] == "partial"
+    assert "non_operating_assets" in response.json()["result"]["missing_evidence"]
+
+
+def test_public_quarterly_capital_fact_set_route_rejects_duplicate_decision_refs(
+    monkeypatch,
+):
+    use_case = object.__new__(SecAcquisitionUseCase)
+
+    def prepare(*_args, **_kwargs):
+        pytest.fail("duplicate decision refs reached capital fact-set preparation")
+
+    monkeypatch.setattr(
+        SecAcquisitionUseCase,
+        "prepare_quarterly_capital_fact_set",
+        prepare,
+    )
+    payload = {
+        "protocol": "fundamental.quarterly-capital-fact-set-preparation.v1",
+        "source_revision": "1" * 40,
+        "evaluator_id": "quarterly-capital-fact-set-v1",
+        "expected_security_id": "CVR",
+        "expected_build": BUILD.model_dump(mode="json"),
+        "expected_validation_profile_digest": (
+            "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018"
+        ),
+        "current": _package("q3", accession="0000019871-26-000025"),
+        "mapping_decision_refs": [
+            {
+                "artifact_id": "quarterly-cash-mapping-decision-v1:" + "a" * 64,
+                "content_hash": "a" * 64,
+                "media_type": "application/json",
+                "role": "quarterly-mapping-decision-v1",
+            },
+            {
+                "artifact_id": "quarterly-cash-mapping-decision-v1:" + "a" * 64,
+                "content_hash": "a" * 64,
+                "media_type": "application/json",
+                "role": "quarterly-mapping-decision-v1",
+            },
+        ],
+    }
+    response = TestClient(create_app(sec_acquisition=use_case)).post(
+        "/v1/data/quarterly-capital-fact-sets",
+        headers=auth_headers(),
+        json=make_internal_envelope(payload),
     )
 
     assert response.status_code == 400

@@ -167,7 +167,9 @@ from .forward_evidence import (
     ForwardEvidenceReviewRequestV1,
     ForwardEvidenceReviewResponseV1,
 )
+from .quarterly_capital_fact_set import QuarterlyCapitalFactSetV1
 from .quarterly_mapping import (
+    QuarterlyCapitalFactSetPreparationRequestV1,
     QuarterlyCommonSharesMappingDecisionV1,
     QuarterlyCommonSharesMappingPreparationRequestV1,
     QuarterlyCashMappingDecisionV1,
@@ -586,6 +588,7 @@ def create_app(
                     "/v1/data/parser-preparations",
                     "/v1/data/quarterly-mappings",
                     "/v1/data/quarterly-cash-mappings",
+                    "/v1/data/quarterly-capital-fact-sets",
                     "/v1/data/quarterly-common-share-mappings",
                     "/v1/data/quarterly-preferred-stock-mappings",
                     "/v1/data/quarterly-operating-lease-mappings",
@@ -1513,6 +1516,53 @@ def create_app(
         context = request.state.context
         result = await run_in_threadpool(
             use_case.prepare_quarterly_cash_mapping,
+            value,
+            caller_principal=context.principal.subject_id,
+            organization_id=context.principal.organization_id,
+            correlation_id=context.correlation_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
+    @app.post(
+        "/v1/data/quarterly-capital-fact-sets",
+        summary="Build a partial Q3 capital fact set from retained mapping owners",
+        description=(
+            "Revalidates the retained Q3 parser package and mapping-decision artifacts, "
+            "then rebuilds source-bound candidate facts and missing FCFF capital roles. "
+            "The result does not publish canonical facts, claim a complete capital "
+            "perimeter, or establish award/instrument completeness."
+        ),
+        response_model=TypedFundamentalResponseEnvelopeV1[QuarterlyCapitalFactSetV1],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/"
+                            "QuarterlyCapitalFactSetPreparationRequestV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def prepare_quarterly_capital_fact_set_route(
+        request: Request,
+    ) -> JSONResponse:
+        use_case = app.state.sec_acquisition
+        if not isinstance(use_case, SecAcquisitionUseCase):
+            raise ServiceError(
+                "SOURCE_ACQUISITION_UNAVAILABLE",
+                "quarterly capital fact-set preparation is not configured for this deployment",
+                status_code=503,
+                retryable=True,
+            )
+        value = decode_input(request, QuarterlyCapitalFactSetPreparationRequestV1)
+        context = request.state.context
+        result = await run_in_threadpool(
+            use_case.prepare_quarterly_capital_fact_set,
             value,
             caller_principal=context.principal.subject_id,
             organization_id=context.principal.organization_id,

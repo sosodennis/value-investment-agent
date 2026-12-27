@@ -1,0 +1,570 @@
+"""Build a source-bound, partial capital candidate set from Q3 mapping owners."""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from collections.abc import Iterable
+from datetime import UTC, datetime
+from decimal import Decimal
+from typing import Literal, TypeAlias
+from urllib.parse import urlsplit
+
+from pydantic import Field
+
+from .accounting_roles import (
+    AccountingRoleError,
+    AccountingRoleEvidenceV1,
+    IssuerAccountingRoleRuleSetV1,
+    accounting_reported_decimals,
+    evaluate_period_rule,
+)
+from .arelle_parser import ArelleParseReportV1, fact_semantic_digest
+from .contracts import (
+    PeriodType,
+    SourceProvenanceV1,
+    SourceRecordV1,
+    SourceRole,
+    StrictModel,
+)
+from .facts import CanonicalMappingV1, FactCandidateV1
+from .quarterly_mapping import (
+    QuarterlyCashMappingDecisionV1,
+    QuarterlyCommonSharesMappingDecisionV1,
+    QuarterlyCurrentDebtMappingDecisionV1,
+    QuarterlyHeldForSaleAssetMappingDecisionV1,
+    QuarterlyOperatingLeaseMappingDecisionV1,
+    QuarterlyPreferredStockMappingDecisionV1,
+)
+from .sec_rebuild import parsed_facts_to_candidates
+from .serialization import sha256_digest
+from .snapshots import SnapshotError
+from .valuation_requirements import valuation_requirements_profile
+
+
+QuarterlyMappingDecisionV1: TypeAlias = (
+    QuarterlyCashMappingDecisionV1
+    | QuarterlyCommonSharesMappingDecisionV1
+    | QuarterlyCurrentDebtMappingDecisionV1
+    | QuarterlyHeldForSaleAssetMappingDecisionV1
+    | QuarterlyOperatingLeaseMappingDecisionV1
+    | QuarterlyPreferredStockMappingDecisionV1
+)
+
+
+class QuarterlyCapitalFactSetError(ValueError):
+    """A source or owner decision cannot produce a quarterly fact set."""
+
+    def __init__(self, code: str, message: str, *, field: str | None = None) -> None:
+        super().__init__(message)
+        self.code = code
+        self.field = field
+
+
+class QuarterlyCapitalFactSetV1(StrictModel):
+    """One filing's source-bound candidate observations with missing roles."""
+
+    protocol: Literal["fundamental.quarterly-capital-fact-set.v1"] = (
+        "fundamental.quarterly-capital-fact-set.v1"
+    )
+    status: Literal["partial"] = "partial"
+    issuer_id: str = Field(min_length=1)
+    security_id: str = Field(min_length=1)
+    currency: str = Field(min_length=1)
+    valuation_timestamp: datetime
+    accession_number: str = Field(min_length=1)
+    source_id: str = Field(min_length=1)
+    source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    parser_input_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    parser_report_artifact_id: str = Field(min_length=1)
+    parser_report_artifact_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    parser_fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    parser_replay_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    decision_artifact_ids: tuple[str, ...] = ()
+    evidence_refs: tuple[str, ...] = ()
+    facts: tuple[FactCandidateV1, ...] = ()
+    present_roles: tuple[str, ...] = ()
+    eligible_roles: tuple[str, ...] = ()
+    missing_evidence: tuple[str, ...] = ()
+    conflicts: tuple[str, ...] = ()
+    unsupported_evidence: tuple[str, ...] = ()
+    formal_release_authority: Literal[False] = False
+    complete_capital_claims: Literal[False] = False
+    complete_award_inventory: Literal[False] = False
+
+
+def _source_matches_report(
+    source: SourceRecordV1,
+    report: ArelleParseReportV1,
+    *,
+    issuer_id: str,
+    valuation_timestamp: datetime,
+) -> None:
+    if source.role is not SourceRole.FILING or source.form != "10-Q":
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_SOURCE_FORM_UNSUPPORTED",
+            "quarterly capital candidates require one original SEC 10-Q source",
+        )
+    if source.is_amendment or source.filing_version != "original":
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_AMENDMENT_UNSUPPORTED",
+            "quarterly capital candidates require the retained original filing",
+        )
+    if source.accession_number is None:
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_ACCESSION_MISSING",
+            "the filing source requires an accession number",
+        )
+    uri = urlsplit(source.uri)
+    cik_path = issuer_id.lstrip("0") or "0"
+    accession_path = source.accession_number.replace("-", "")
+    expected_prefix = f"/Archives/edgar/data/{cik_path}/{accession_path}/"
+    if uri.scheme != "https" or uri.hostname not in {"www.sec.gov", "sec.gov"}:
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_SOURCE_URI_UNSUPPORTED",
+            "the source must be the retained SEC filing URL",
+        )
+    if not uri.path.startswith(expected_prefix) or not uri.path[len(expected_prefix) :]:
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_SOURCE_IDENTITY_MISMATCH",
+            "the SEC filing URI does not match the issuer and accession",
+        )
+    if (
+        report.source_content_hash != (source.parser_input_hash or source.content_hash)
+        or source.parser_version != report.parser_version
+        and source.parser_version != f"arelle-release=={report.parser_version}"
+    ):
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_PARSER_INPUT_MISMATCH",
+            "the parser report does not match the retained source input",
+        )
+    if source.available_at > valuation_timestamp:
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_SOURCE_AFTER_CUTOFF",
+            "the filing was unavailable at the fact-set cutoff",
+        )
+    if not report.offline or report.blocking_finding_codes():
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_PARSER_REPORT_BLOCKED",
+            "the parser report must be offline and free of blocking findings",
+        )
+
+
+def _decision_mappings(
+    decision: QuarterlyMappingDecisionV1,
+) -> tuple[CanonicalMappingV1, ...]:
+    if isinstance(decision, QuarterlyOperatingLeaseMappingDecisionV1):
+        return decision.mappings
+    return (decision.mapping,) if decision.mapping is not None else ()
+
+
+def _decision_role_fields(
+    decision: QuarterlyMappingDecisionV1,
+) -> tuple[str, ...]:
+    if isinstance(decision, QuarterlyOperatingLeaseMappingDecisionV1):
+        return (
+            "current_operating_lease_liabilities",
+            "long_term_operating_lease_liabilities",
+        )
+    return (decision.normalized_field,)
+
+
+def _decision_order(
+    decision: QuarterlyMappingDecisionV1,
+    required_fields: tuple[str, ...],
+) -> tuple[int, str]:
+    field_positions = {field: index for index, field in enumerate(required_fields)}
+    position = min(
+        (
+            field_positions.get(field, len(field_positions))
+            for field in _decision_role_fields(decision)
+        ),
+        default=len(field_positions),
+    )
+    return position, decision.artifact_id
+
+
+def _decision_expected_values(
+    decision: QuarterlyMappingDecisionV1,
+) -> dict[str, Decimal]:
+    if isinstance(decision, QuarterlyOperatingLeaseMappingDecisionV1):
+        values: dict[str, Decimal] = {}
+        if decision.current_value is not None:
+            values["current_operating_lease_liabilities"] = decision.current_value
+        if decision.noncurrent_value is not None:
+            values["long_term_operating_lease_liabilities"] = decision.noncurrent_value
+        return values
+    if isinstance(decision, QuarterlyCurrentDebtMappingDecisionV1):
+        return {}
+    value = decision.value
+    mapping = decision.mapping
+    if value is None or mapping is None:
+        return {}
+    return {mapping.normalized_field: value}
+
+
+def _accounting_candidate(
+    mapping: CanonicalMappingV1,
+    *,
+    report: ArelleParseReportV1,
+    source: SourceRecordV1,
+    issuer_id: str,
+) -> FactCandidateV1:
+    rules = mapping.accounting_rules
+    if not isinstance(rules, IssuerAccountingRoleRuleSetV1):
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_ACCOUNTING_SCOPE_UNSUPPORTED",
+            "quarterly computed candidates require an issuer accounting rule set",
+            field=mapping.normalized_field,
+        )
+    if (
+        rules.issuer_id != issuer_id
+        or rules.accession_number != source.accession_number
+        or rules.raw_content_hash != source.content_hash
+        or rules.parser_input_hash != (source.parser_input_hash or source.content_hash)
+        or rules.parser_fact_digest != fact_semantic_digest(report)
+        or rules.normalized_field != mapping.normalized_field
+        or source.is_amendment
+    ):
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_ACCOUNTING_SOURCE_MISMATCH",
+            "the quarterly accounting rules do not match this retained filing",
+            field=mapping.normalized_field,
+        )
+    periods = tuple(
+        rule
+        for rule in rules.periods
+        if rule.period.instant and rule.period.period_end <= source.available_at.date()
+    )
+    if len(periods) != 1:
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_ACCOUNTING_PERIOD_UNSUPPORTED",
+            "a quarterly capital mapping must identify one eligible instant period",
+            field=mapping.normalized_field,
+        )
+    period_rule = periods[0]
+    facts_by_digest = {sha256_digest(fact): fact for fact in report.facts}
+    source_digests = period_rule.source_references()
+    if not source_digests or any(
+        digest not in facts_by_digest for digest in source_digests
+    ):
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_ACCOUNTING_SOURCE_FACT_MISSING",
+            "the accounting rule references a fact absent from its exact parser report",
+            field=mapping.normalized_field,
+        )
+    source_facts = tuple(
+        sorted(
+            (facts_by_digest[digest] for digest in source_digests), key=sha256_digest
+        )
+    )
+    if any(fact.entity_identifier != issuer_id for fact in source_facts):
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_ACCOUNTING_FACT_SCOPE_MISMATCH",
+            "computed capital roles require exact issuer-owned source facts",
+            field=mapping.normalized_field,
+        )
+    try:
+        value = evaluate_period_rule(rules, period_rule, source_facts)
+    except AccountingRoleError as error:
+        raise QuarterlyCapitalFactSetError(
+            f"QUARTERLY_FACT_SET_{error.code}",
+            str(error),
+            field=mapping.normalized_field,
+        ) from error
+    if value is None:
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_ACCOUNTING_VALUE_MISSING",
+            "a present accounting period must resolve to a numeric candidate value",
+            field=mapping.normalized_field,
+        )
+    evidence = AccountingRoleEvidenceV1(
+        rule_set=rules,
+        period_rule=period_rule,
+        source_facts=source_facts,
+        value=value,
+    )
+    period_end = period_rule.period.period_end
+    provenance = SourceProvenanceV1(
+        source_url=source.uri,
+        content_hash=source.content_hash,
+        source_role=source.role,
+        captured_at=source.captured_at,
+        available_at=source.available_at,
+        filed_at=source.filed_at,
+        accession_number=source.accession_number,
+        parser_version=report.parser_version,
+        taxonomy_version=report.taxonomy_version,
+        terms_reference=source.terms_reference,
+    )
+    candidate_identity = {
+        "source": source.content_hash,
+        "parser_report": sha256_digest(report),
+        "mapping": mapping.decision_id,
+        "period": period_rule,
+        "value": value,
+    }
+    return FactCandidateV1(
+        candidate_id="quarterly-role-candidate-" + sha256_digest(candidate_identity),
+        issuer_id=issuer_id,
+        concept=f"computed:{mapping.normalized_field}",
+        normalized_field=mapping.normalized_field,
+        value=value,
+        unit=rules.unit,
+        scale=0,
+        currency=rules.currency,
+        period_type=PeriodType.INSTANT,
+        instant=period_end,
+        entity_scope=issuer_id,
+        consolidation_scope="consolidated",
+        security_scope="issuer",
+        as_of=datetime.combine(period_end, datetime.min.time(), tzinfo=UTC),
+        available_at=source.available_at,
+        filed_at=source.filed_at,
+        captured_at=source.captured_at,
+        accession_number=source.accession_number,
+        filing_version=source.filing_version or "original",
+        is_amendment=source.is_amendment,
+        amends_accession=source.amends_accession,
+        supersedes_accession=source.supersedes_accession,
+        amendment_scope=source.amendment_scope,
+        decimals=accounting_reported_decimals(period_rule, source_facts),
+        context_id=f"quarterly-accounting-role:{mapping.decision_id}",
+        unit_qname=rules.unit,
+        measure=rules.unit,
+        source=provenance,
+        taxonomy_version=report.taxonomy_version,
+        mapping=mapping,
+        accounting_evidence=evidence,
+    )
+
+
+def _candidate_conflicts(facts: Iterable[FactCandidateV1]) -> tuple[str, ...]:
+    grouped: dict[tuple[object, ...], set[Decimal | str | bool]] = defaultdict(set)
+    for fact in facts:
+        key = (
+            fact.normalized_field,
+            fact.period_start,
+            fact.period_end,
+            fact.instant,
+            fact.unit,
+            fact.security_id,
+            tuple((item.name, item.member) for item in fact.dimensions),
+        )
+        if isinstance(fact.value, (Decimal, str, bool)):
+            grouped[key].add(fact.value)
+    conflicts = [
+        f"{key[0]}:{key[1] or key[3]}:{key[2]}:{key[4]}"
+        for key, values in grouped.items()
+        if len(values) > 1
+    ]
+    return tuple(sorted(conflicts))
+
+
+def build_quarterly_capital_fact_set(
+    *,
+    issuer_id: str,
+    security_id: str,
+    currency: str,
+    source: SourceRecordV1,
+    report: ArelleParseReportV1,
+    decisions: tuple[QuarterlyMappingDecisionV1, ...],
+    valuation_timestamp: datetime,
+) -> QuarterlyCapitalFactSetV1:
+    """Rebuild mapped Q3 facts without granting release or completeness claims."""
+    if valuation_timestamp.tzinfo is None or valuation_timestamp.utcoffset() is None:
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_CUTOFF_UNAWARE",
+            "the quarterly fact-set cutoff must be timezone-aware",
+        )
+    if not issuer_id or not security_id or not currency:
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_IDENTITY_MISSING",
+            "issuer, security, and currency are required",
+        )
+    _source_matches_report(
+        source,
+        report,
+        issuer_id=issuer_id,
+        valuation_timestamp=valuation_timestamp,
+    )
+    report_hash = sha256_digest(report)
+    report_artifact_id = f"sec-parser-action-report-v1:{report_hash}"
+    report_fact_digest = fact_semantic_digest(report)
+    candidates_by_id: dict[str, FactCandidateV1] = {}
+    decision_ids: set[str] = set()
+    unsupported_fields: set[str] = set()
+    evidence_refs = {
+        source.content_hash,
+        source.parser_input_hash or source.content_hash,
+        report_hash,
+        report_fact_digest,
+    }
+
+    required_fields = valuation_requirements_profile(
+        "fcff_dcf"
+    ).point_in_time_fact_fields
+    for decision in sorted(
+        decisions, key=lambda item: _decision_order(item, required_fields)
+    ):
+        if decision.status != "approved":
+            field = _decision_role_fields(decision)[0]
+            raise QuarterlyCapitalFactSetError(
+                "QUARTERLY_FACT_SET_MAPPING_ABSTAIN",
+                "the first abstained required mapping stops fact-set construction",
+                field=field,
+            )
+        mappings = _decision_mappings(decision)
+        if not mappings:
+            raise QuarterlyCapitalFactSetError(
+                "QUARTERLY_FACT_SET_MAPPING_MISSING",
+                "an approved mapping decision must retain its mapping",
+            )
+        if report_artifact_id not in decision.artifact_ids:
+            raise QuarterlyCapitalFactSetError(
+                "QUARTERLY_FACT_SET_REPORT_ARTIFACT_MISMATCH",
+                "the decision does not name this exact retained parser report",
+            )
+        if report_hash not in decision.evidence_refs:
+            raise QuarterlyCapitalFactSetError(
+                "QUARTERLY_FACT_SET_REPORT_ARTIFACT_MISMATCH",
+                "the decision evidence does not bind the parser report bytes",
+            )
+        decision_ids.add(decision.artifact_id)
+        evidence_refs.update(decision.evidence_refs)
+        evidence_refs.add(sha256_digest(decision))
+
+        for mapping in mappings:
+            if mapping.accounting_rules is not None:
+                if isinstance(decision, QuarterlyOperatingLeaseMappingDecisionV1):
+                    candidate = _accounting_candidate(
+                        mapping,
+                        report=report,
+                        source=source,
+                        issuer_id=issuer_id,
+                    )
+                    expected_value = _decision_expected_values(decision).get(
+                        mapping.normalized_field
+                    )
+                    if expected_value is None or candidate.value != expected_value:
+                        raise QuarterlyCapitalFactSetError(
+                            "QUARTERLY_FACT_SET_DECISION_VALUE_MISMATCH",
+                            "the computed lease candidate differs from its approved owner value",
+                            field=mapping.normalized_field,
+                        )
+                    candidates_by_id[candidate.candidate_id] = candidate
+                    continue
+                if isinstance(decision, QuarterlyCurrentDebtMappingDecisionV1):
+                    rules = mapping.accounting_rules
+                    if (
+                        rules.issuer_id != issuer_id
+                        or rules.accession_number != source.accession_number
+                        or rules.raw_content_hash != source.content_hash
+                        or rules.parser_input_hash
+                        != (source.parser_input_hash or source.content_hash)
+                    ):
+                        raise QuarterlyCapitalFactSetError(
+                            "QUARTERLY_FACT_SET_ACCOUNTING_SOURCE_MISMATCH",
+                            "the debt decision does not match this retained filing",
+                            field=mapping.normalized_field,
+                        )
+                    unsupported_fields.add(mapping.normalized_field)
+                    continue
+                raise QuarterlyCapitalFactSetError(
+                    "QUARTERLY_FACT_SET_ACCOUNTING_OWNER_UNSUPPORTED",
+                    "the approved accounting-rule owner has no quarterly candidate adapter",
+                    field=mapping.normalized_field,
+                )
+            observation_scope = mapping.observation_scope
+            if (
+                mapping.status != "approved"
+                or mapping.confidence != "high"
+                or observation_scope is None
+            ):
+                raise QuarterlyCapitalFactSetError(
+                    "QUARTERLY_FACT_SET_MAPPING_SCOPE_UNVERIFIED",
+                    "candidate facts require a high-confidence, source-scoped mapping",
+                    field=mapping.normalized_field,
+                )
+            if (
+                mapping.security_scope == "security"
+                and isinstance(decision, QuarterlyCommonSharesMappingDecisionV1)
+                and decision.security_id != security_id
+            ):
+                raise QuarterlyCapitalFactSetError(
+                    "QUARTERLY_FACT_SET_SECURITY_MISMATCH",
+                    "the common-share decision belongs to another security",
+                    field=mapping.normalized_field,
+                )
+            try:
+                candidates = parsed_facts_to_candidates(
+                    report,
+                    source=source,
+                    issuer_id=issuer_id,
+                    normalized_field=mapping.normalized_field,
+                    mapping=mapping,
+                    security_id=(
+                        security_id if mapping.security_scope == "security" else None
+                    ),
+                )
+            except SnapshotError as error:
+                raise QuarterlyCapitalFactSetError(
+                    f"QUARTERLY_FACT_SET_{error.code}",
+                    str(error),
+                    field=mapping.normalized_field,
+                ) from error
+            if not candidates:
+                raise QuarterlyCapitalFactSetError(
+                    "QUARTERLY_FACT_SET_MAPPING_OBSERVATION_MISSING",
+                    "the approved mapping has no matching parser observation",
+                    field=mapping.normalized_field,
+                )
+            expected_value = _decision_expected_values(decision).get(
+                mapping.normalized_field
+            )
+            if expected_value is not None and all(
+                candidate.value != expected_value for candidate in candidates
+            ):
+                raise QuarterlyCapitalFactSetError(
+                    "QUARTERLY_FACT_SET_DECISION_VALUE_MISMATCH",
+                    "the rebuilt source observation differs from the approved owner value",
+                    field=mapping.normalized_field,
+                )
+            candidates_by_id.update(
+                {candidate.candidate_id: candidate for candidate in candidates}
+            )
+
+    facts = tuple(sorted(candidates_by_id.values(), key=lambda item: item.candidate_id))
+    present_fields = {fact.normalized_field for fact in facts}
+    missing_evidence = tuple(sorted(set(required_fields) - present_fields))
+    conflicts = _candidate_conflicts(facts)
+    conflicted_fields = {item.partition(":")[0] for item in conflicts}
+    return QuarterlyCapitalFactSetV1(
+        issuer_id=issuer_id,
+        security_id=security_id,
+        currency=currency,
+        valuation_timestamp=valuation_timestamp,
+        accession_number=source.accession_number or "",
+        source_id=source.source_id,
+        source_sha256=source.content_hash,
+        parser_input_sha256=source.parser_input_hash or source.content_hash,
+        parser_report_artifact_id=report_artifact_id,
+        parser_report_artifact_hash=report_hash,
+        parser_fact_digest=report_fact_digest,
+        parser_replay_digest=report.replay_digest(),
+        decision_artifact_ids=tuple(sorted(decision_ids)),
+        evidence_refs=tuple(sorted(evidence_refs)),
+        facts=facts,
+        present_roles=tuple(sorted(present_fields)),
+        eligible_roles=tuple(sorted(present_fields - conflicted_fields)),
+        missing_evidence=missing_evidence,
+        conflicts=conflicts,
+        unsupported_evidence=tuple(
+            sorted(
+                unsupported_fields
+                | {
+                    "complete_non_operating_asset_perimeter",
+                    "same_instant_all_holder_award_and_convertible_inventory",
+                }
+            )
+        ),
+    )
