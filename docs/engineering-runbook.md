@@ -42,6 +42,8 @@ For a comparison harness, declare the required input and result identities befor
 
 Match nested comparisons to the owning contract's ordering and duplicate rules. Where only order is irrelevant, compare complete members with their multiplicity. Test reordered, omitted, duplicated and changed members separately. Bind each passing verdict to the expected case and execution, the actual command exit, and the checked output bytes. A summary's `PASS` field or success text is not that evidence.
 
+For a retained qualification bundle, rehash every receipt file named by the qualification input and validate the identity fields inside it against the frozen candidate revision and executing-source closure. Binding the receipt hash into a resource proves the resource references those bytes; it does not prove the final verifier checked the receipt itself.
+
 For a CI acceptance gate, exercise the entrypoint that selects the issue, profile, and schema before calling its validator. Check that an incomplete target issue fails through that entrypoint. Try an older schema or default route that could skip the required checks. A passing validator test does not prove that CI invokes it. Fix a bypass at the routing or validation owner and retain the entrypoint regression.
 
 **Boundary:** A synthetic case can establish a mechanism defect. It does not establish real-source frequency or full-path reachability. Apply [finding impact assessment](issue-worktree-lifecycle.md#assess-findings-before-expanding-scope) before adding blockers, expanding syntax support, or deleting protections. Preserve severe contract risks even when frequency is unknown.
