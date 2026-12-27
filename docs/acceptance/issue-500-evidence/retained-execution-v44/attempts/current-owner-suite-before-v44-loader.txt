@@ -1,0 +1,13 @@
+Focused owner suite before V44 qualification
+CWD /Users/denniswong/.codex/worktrees/issue-500-q3-capital-roles/fundamental-service
+Command: PYTHONPATH=src:../finance-agent-core/src .venv/bin/python -m pytest -p no:cacheprovider tests/test_q3_cash_mapping.py tests/test_q3_common_stock_mapping.py tests/test_q3_lease_mapping.py tests/test_lease_liability_mapping.py tests/test_quarterly_mapping_operation.py tests/test_retained_annual_mapping.py -q --tb=short
+Exit 1: 139 passed, 5 failed.
+
+The five failures are retained annual policy tests that call retained_annual_mapping_policy() and receive RETAINED_ANNUAL_MAPPING_POLICY_UNAVAILABLE because the registered deployment policy still ends at V43 while the annual execution closure changed. The Q3 owner tests and the remaining retained annual tests passed. This is the expected red result before installing the V44 successor.
+
+Failure names:
+- test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_current
+- test_changed_executing_source_refuses_without_running_mapping
+- test_retained_policy_rejects_unknown_policy_or_wrong_source_or_manifest
+- test_execution_qualification_preserves_original_certificate_and_refuses_new_dependency_drift[primary_statement_scope.py]
+- test_execution_qualification_preserves_original_certificate_and_refuses_new_dependency_drift[preparation_runner.py]

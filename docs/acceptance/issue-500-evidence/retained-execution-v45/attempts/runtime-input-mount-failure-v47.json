@@ -1,0 +1,11 @@
+{
+  "attempt": "first V47 public owner probe",
+  "configured_source_mount": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v46/evidence",
+  "disposition": "Retained source directory was corrected to the original captured parser evidence directory before retry.",
+  "error_type": "FileNotFoundError",
+  "exit_code": 1,
+  "missing_container_path": "/q3-evidence/artifacts/.artifact-records.jsonl",
+  "protocol": "issue500-q3-runtime-input-mount-attempt-v1",
+  "service_image_id": "sha256:a4bcd7ef07853d781e98f48dc5e9c4dad46cd4b0fbb39bd7a93008fa69db4929",
+  "source_revision": "bb341a367673fb4053bc68ea59a27bde468e622e"
+}

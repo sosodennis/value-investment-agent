@@ -1,0 +1,53 @@
+# V48 preferred-share owner runtime commands
+
+Working directory
+
+```text
+/Users/denniswong/.codex/worktrees/issue-500-q3-capital-roles
+```
+
+Source commit for the Service image
+
+```text
+66ba0a633dc1bfed4dc510aca5ca3523db56a188
+```
+
+Focused checks passed before runtime execution.
+
+```sh
+uv run --frozen --extra dev --project fundamental-service pytest \
+  scripts/tests/test_issue500_q3_runtime_source_closure.py \
+  fundamental-service/tests/test_q3_preferred_stock_mapping.py \
+  fundamental-service/tests/test_quarterly_mapping_operation.py -q --tb=short
+```
+
+Result was 25 passed. Mypy, Ruff, format, and `git diff --check` passed for the preferred owner, quarterly mapping, Service orchestration, app route, and V48 runner/verifiers.
+
+The exact isolated V48 Compose project used ports 19985 and 19986. Compose config validation, image build, and start exited 0. The image ID was `sha256:45c5b8d670dc5225c486f2f66c0f73cf836a767a5800b3f1ed04abf9c8944ea3`.
+
+```sh
+"${COMPOSE[@]}" config --quiet
+"${COMPOSE[@]}" build fundamental-service
+"${COMPOSE[@]}" up -d fundamental-service
+curl --fail --silent --show-error --write-out '\nHTTP %{http_code}\n' http://127.0.0.1:19985/readyz
+```
+
+The V48 runner exited 0 and approved five source-bound owner decisions.
+
+```sh
+"${COMPOSE[@]}" exec -T -e CVR_Q3_SOURCE_REVISION=66ba0a633dc1bfed4dc510aca5ca3523db56a188 fundamental-service python - < docs/acceptance/issue-500-evidence/run-q3-share-cash-owner-probes-v48.py > /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v48/evidence/service-owner-result.json
+"${COMPOSE[@]}" exec -T fundamental-service cat /tmp/issue500-q3-share-cash-owner-artifact-closure.json > /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v48/evidence/artifact-closure.json
+"${COMPOSE[@]}" exec -T fundamental-service python - < docs/acceptance/issue-500-evidence/retained-execution-v45/tools/verify-q3-service-persistence-v48.py > /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v48/evidence/persistence-recheck.json
+```
+
+The host V48 verifier exited 0.
+
+```sh
+uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v45/tools/verify-q3-capital-owner-v48.py /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v48/evidence/service-owner-result.json /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v48/evidence/artifact-closure.json docs/acceptance/issue-500-evidence/retained-execution-v45/runtime-v48-tuple.json
+```
+
+The V48 project teardown exited 0 and left no project containers, volumes, or network. The image remains for receipt review. No global prune was used.
+
+```sh
+"${COMPOSE[@]}" down --volumes --remove-orphans
+```

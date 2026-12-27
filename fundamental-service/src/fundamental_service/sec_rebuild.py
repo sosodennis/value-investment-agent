@@ -251,12 +251,22 @@ def parsed_facts_to_candidates(
                 or fact.security_scope not in {"unspecified", "issuer"}
                 or fact.consolidation_scope != "consolidated"
                 or dimensions
-                or unit != "iso4217:USD"
+                or not (
+                    unit == "iso4217:USD"
+                    or (
+                        normalized_field
+                        in {
+                            "preferred_shares_outstanding",
+                            "other_share_classes",
+                        }
+                        and unit in {"xbrli:shares", "shares"}
+                    )
+                )
             )
         ):
             raise SnapshotError(
                 "MAPPING_SECURITY_SCOPE_MISMATCH",
-                "issuer mapping requires its approved consolidated monetary observation",
+                "issuer mapping requires its approved consolidated monetary or share observation",
             )
         candidates.append(
             FactCandidateV1(

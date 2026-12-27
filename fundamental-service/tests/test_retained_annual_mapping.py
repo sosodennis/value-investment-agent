@@ -379,7 +379,47 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     v43 = json.loads(v43_raw)
     assert v43["qualification_id"] == "issue500-original31b-execution-v43"
     assert set(v42["executing_sources"]) <= set(v43["executing_sources"])
-    assert policy._executing_sources == v43["executing_sources"]
+    v44_path = resource_root / "retained-annual-mapping-31b-execution-500-v44.json"
+    v44_raw = v44_path.read_bytes()
+    assert hashlib.sha256(v44_raw).hexdigest() == (
+        "454df1f3845ed76a88d68c33a7ccb61bc8185c0466791d2a78995ca09c1ba830"
+    )
+    v44 = json.loads(v44_raw)
+    assert v44["qualification_id"] == "issue500-original31b-execution-v44"
+    assert set(v43["executing_sources"]) <= set(v44["executing_sources"])
+    v45_path = resource_root / "retained-annual-mapping-31b-execution-500-v45.json"
+    v45_raw = v45_path.read_bytes()
+    assert hashlib.sha256(v45_raw).hexdigest() == (
+        "af71f3e88e9561c22357e1cf790428948e42812c4c16f4318f8ad09b086bdeb7"
+    )
+    v45 = json.loads(v45_raw)
+    assert v45["qualification_id"] == "issue500-original31b-execution-v45"
+    assert set(v44["executing_sources"]) <= set(v45["executing_sources"])
+    v46_path = resource_root / "retained-annual-mapping-31b-execution-500-v46.json"
+    v46_raw = v46_path.read_bytes()
+    assert hashlib.sha256(v46_raw).hexdigest() == (
+        "84da8be5b9a04a84ffc8c47be98d74df62faae576181b26be5b815d1b6fd7c27"
+    )
+    v46 = json.loads(v46_raw)
+    assert v46["qualification_id"] == "issue500-original31b-execution-v46"
+    assert set(v45["executing_sources"]) <= set(v46["executing_sources"])
+    v47_path = resource_root / "retained-annual-mapping-31b-execution-500-v47.json"
+    v47_raw = v47_path.read_bytes()
+    assert hashlib.sha256(v47_raw).hexdigest() == (
+        "99c8a4fa6cdbbff67adaaa4837a593453dc83c46b50ff97eb2d1dc14ae8acdf2"
+    )
+    v47 = json.loads(v47_raw)
+    assert v47["qualification_id"] == "issue500-original31b-execution-v47"
+    assert set(v46["executing_sources"]) <= set(v47["executing_sources"])
+    v48_path = resource_root / "retained-annual-mapping-31b-execution-500-v48.json"
+    v48_raw = v48_path.read_bytes()
+    assert hashlib.sha256(v48_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V48_QUALIFICATION_SHA256
+    )
+    v48 = json.loads(v48_raw)
+    assert v48["qualification_id"] == "issue500-original31b-execution-v48"
+    assert set(v47["executing_sources"]) <= set(v48["executing_sources"])
+    assert policy._executing_sources == v48["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
@@ -387,13 +427,18 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     }
 
 
-def test_changed_executing_source_refuses_without_running_mapping(monkeypatch):
+@pytest.mark.parametrize(
+    "source_name", ["automatic_mapping.py", "xbrl_document_bytes.py"]
+)
+def test_changed_executing_source_refuses_without_running_mapping(
+    monkeypatch, source_name
+):
     policy = retained_annual_mapping_policy()
     original = Path.read_bytes
 
     def changed(path):
         raw = original(path)
-        return raw + b"\n" if path.name == "automatic_mapping.py" else raw
+        return raw + b"\n" if path.name == source_name else raw
 
     monkeypatch.setattr(Path, "read_bytes", changed)
     with pytest.raises(DataReleaseError, match="not approved"):
@@ -498,6 +543,11 @@ def test_execution_qualification_preserves_original_certificate_and_refuses_new_
         "retained-annual-mapping-31b-execution-500-v11.json",
         "retained-annual-mapping-31b-execution-500-v13.json",
         "retained-annual-mapping-31b-execution-500-v14.json",
+        "retained-annual-mapping-31b-execution-500-v44.json",
+        "retained-annual-mapping-31b-execution-500-v45.json",
+        "retained-annual-mapping-31b-execution-500-v46.json",
+        "retained-annual-mapping-31b-execution-500-v47.json",
+        "retained-annual-mapping-31b-execution-500-v48.json",
     ],
 )
 def test_execution_qualification_cannot_be_changed_by_untrusted_resource_bytes(

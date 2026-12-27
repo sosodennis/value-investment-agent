@@ -40,6 +40,7 @@ def lease_case(
     extra=(),
     omit_total=False,
     security=False,
+    direct_current_only=False,
 ):
     if security:
         from test_automatic_mapping_security import security_case
@@ -63,16 +64,23 @@ def lease_case(
     )
     current = total.model_copy(
         update={
+            "concept": concept + "Current" if direct_current_only else concept,
             "value": "20",
             "context_id": "classified-current",
             "dimensions": (
-                (
-                    "us-gaap:BalanceSheetLocationAxis",
-                    "us-gaap:OtherCurrentLiabilitiesMember",
-                ),
+                ()
+                if direct_current_only
+                else (
+                    (
+                        "us-gaap:BalanceSheetLocationAxis",
+                        "us-gaap:OtherCurrentLiabilitiesMember",
+                    ),
+                )
             ),
-            "consolidation_scope": "segmented",
-            "security_scope": "segmented",
+            "consolidation_scope": (
+                "consolidated" if direct_current_only else "segmented"
+            ),
+            "security_scope": "unspecified" if direct_current_only else "segmented",
             **(change or {}),
         }
     )
@@ -191,6 +199,39 @@ def test_classified_lease_approval_rebuilds_and_replays_without_scope_loss(
     assert repeated.decision_publication.wrote is False
     assert repeated.approval_publication.wrote is False
     assert inventory(store.root) == before
+
+
+@pytest.mark.parametrize(
+    ("noncurrent", "expected"),
+    ((False, Decimal("20")), (True, Decimal("80"))),
+)
+def test_public_automatic_mapping_selector_accepts_a_direct_current_lease_fact(
+    tmp_path, noncurrent, expected
+):
+    request, store, roots, role, _, _ = lease_case(
+        tmp_path,
+        kind="operating",
+        noncurrent=noncurrent,
+        direct_current_only=True,
+    )
+
+    receipt = approve(request, store, roots)
+    decision = AutomaticMappingDecisionV1.model_validate_json(
+        store.read(receipt.decision_publication.artifact.artifact_id)
+    )
+
+    assert decision.status == "approved", decision.reason_codes
+    assert decision.mapping is not None
+    assert decision.mapping.accounting_rules is not None
+    candidates = parsed_facts_to_candidates(
+        request.original.report,
+        source=request.original.source,
+        issuer_id=request.original.source.cik,
+        normalized_field=role,
+        mapping=decision.mapping,
+    )
+    assert len(candidates) == 1
+    assert candidates[0].value == expected
 
 
 @pytest.mark.parametrize(

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal, InvalidOperation
 import re
 from typing import TYPE_CHECKING, Literal
@@ -17,7 +18,11 @@ from .accounting_roles import (
     IssuerAccountingRoleRuleSetV1,
     evaluate_period_rule,
 )
-from .arelle_parser import fact_semantic_digest, ParsedXbrlFactV1
+from .arelle_parser import (
+    ArelleParseReportV1,
+    fact_semantic_digest,
+    ParsedXbrlFactV1,
+)
 from .original_issuer import OriginalIssuerEvidenceV1
 from .serialization import sha256_digest
 
@@ -48,8 +53,18 @@ def lease_liability_concept(
     original: OriginalIssuerEvidenceV1, normalized_field: str
 ) -> str | None:
     concept = _CONCEPTS.get(normalized_field)
+    operating_lease = normalized_field in {
+        "current_operating_lease_liabilities",
+        "long_term_operating_lease_liabilities",
+    }
     if concept is not None and any(
         fact.concept == concept and fact.dimensions == _CURRENT_LOCATION
+        for fact in original.report.facts
+    ):
+        return "classified:" + normalized_field
+    direct_current = concept + "Current" if concept is not None else None
+    if operating_lease and any(
+        fact.concept == direct_current and not fact.dimensions
         for fact in original.report.facts
     ):
         return "classified:" + normalized_field
@@ -122,49 +137,136 @@ def select_lease_liability(
     security_id: str | None = None,
     input_digests: MappingInputDigests | None = None,
 ) -> LeaseLiabilitySelection:
-    if lease_liability_concept(original, normalized_field) is None:
+    return select_lease_liability_from_report(
+        original.report,
+        issuer_id=original.source.cik,
+        accession_number=original.source.accession_number,
+        raw_content_hash=original.source.content_hash,
+        parser_input_hash=original.source.parser_input_hash,
+        report_period_end=original.report_period_end,
+        normalized_field=normalized_field,
+        security_id=security_id,
+        input_digests=input_digests,
+    )
+
+
+def select_lease_liability_from_report(
+    report: ArelleParseReportV1,
+    *,
+    issuer_id: str,
+    accession_number: str,
+    raw_content_hash: str,
+    parser_input_hash: str,
+    report_period_end: date | None,
+    normalized_field: str,
+    security_id: str | None = None,
+    target_instant: date | None = None,
+    input_digests: MappingInputDigests | None = None,
+) -> LeaseLiabilitySelection:
+    """Select lease facts from an already verified parser report.
+
+    Source-package and filing-policy validation belong to the caller. This
+    function owns only lease role selection, arithmetic, and overlap metadata.
+    """
+    concept = _CONCEPTS.get(normalized_field)
+    direct_current_concept = concept + "Current" if concept is not None else None
+    dimensional_current_evidence = tuple(
+        fact
+        for fact in report.facts
+        if fact.concept == concept
+        and fact.dimensions == _CURRENT_LOCATION
+        and (target_instant is None or fact.instant == target_instant)
+    )
+    direct_current_evidence = tuple(
+        fact
+        for fact in report.facts
+        if fact.concept == direct_current_concept
+        and not fact.dimensions
+        and (target_instant is None or fact.instant == target_instant)
+    )
+    if concept is None or not (dimensional_current_evidence or direct_current_evidence):
         return LeaseLiabilitySelection(
             reason_codes=("MAPPING_LEASE_SCOPE_UNSUPPORTED",)
         )
-    concept = _CONCEPTS[normalized_field]
     noncurrent = normalized_field.startswith("long_term_")
     direct_concept = concept + ("Noncurrent" if noncurrent else "Current")
     facts = tuple(
         sorted(
             (
                 fact
-                for fact in original.report.facts
-                if fact.concept in {concept, direct_concept}
+                for fact in report.facts
+                if fact.concept in {concept, direct_concept, direct_current_concept}
             ),
             key=sha256_digest,
         )
     )
-    current_facts = tuple(
+    dimensional_current_facts = dimensional_current_evidence
+    dimensional_instants = {fact.instant for fact in dimensional_current_facts}
+    direct_current_facts = tuple(
         fact
-        for fact in facts
-        if fact.concept == concept and fact.dimensions == _CURRENT_LOCATION
+        for fact in direct_current_evidence
+        if not dimensional_current_facts or fact.instant in dimensional_instants
     )
     if any(
-        not _eligible(f, original.source.cik, location="current") for f in current_facts
+        not _eligible(fact, issuer_id, location="current")
+        for fact in dimensional_current_facts
+    ) or any(
+        not _eligible(fact, issuer_id, location=None) for fact in direct_current_facts
     ):
         return LeaseLiabilitySelection(
             reason_codes=("MAPPING_LEASE_COMPONENT_INVALID",)
         )
     selected: list[ParsedXbrlFactV1] = []
     periods: list[AccountingPeriodRuleV1] = []
-    for instant in sorted({f.instant for f in current_facts if f.instant is not None}):
-        if original.report_period_end is None or instant > original.report_period_end:
+    current_instants = {
+        fact.instant
+        for fact in (*dimensional_current_facts, *direct_current_facts)
+        if fact.instant is not None
+    }
+    for instant in sorted(current_instants):
+        if report_period_end is None or instant > report_period_end:
             return LeaseLiabilitySelection(
                 reason_codes=("MAPPING_PERIOD_AFTER_ORIGINAL",)
             )
-        current, reason = _one(
-            tuple(f for f in current_facts if f.instant == instant),
-            original.source.cik,
-            location="current",
+        dimensional_current, reason = (
+            _one(
+                tuple(
+                    fact
+                    for fact in dimensional_current_facts
+                    if fact.instant == instant
+                ),
+                issuer_id,
+                location="current",
+            )
+            if any(fact.instant == instant for fact in dimensional_current_facts)
+            else (None, None)
         )
         if reason is not None:
             return LeaseLiabilitySelection(reason_codes=(reason,))
-        assert current is not None
+        direct_current, reason = (
+            _one(
+                tuple(fact for fact in direct_current_facts if fact.instant == instant),
+                issuer_id,
+            )
+            if any(fact.instant == instant for fact in direct_current_facts)
+            else (None, None)
+        )
+        if reason is not None:
+            return LeaseLiabilitySelection(reason_codes=(reason,))
+        if (
+            dimensional_current is not None
+            and direct_current is not None
+            and (
+                dimensional_current.namespace_uri != direct_current.namespace_uri
+                or Decimal(dimensional_current.value) != Decimal(direct_current.value)
+            )
+        ):
+            return LeaseLiabilitySelection(
+                reason_codes=("MAPPING_OBSERVATION_CONFLICT",)
+            )
+        current = dimensional_current or direct_current
+        if current is None:
+            continue
         components = [
             AccountingComponentV1(
                 parsed_fact_digest=sha256_digest(current),
@@ -181,7 +283,7 @@ def select_lease_liability(
         if noncurrent or totals:
             total, reason = _one(
                 totals,
-                original.source.cik,
+                issuer_id,
             )
             if reason is not None:
                 return LeaseLiabilitySelection(reason_codes=(reason,))
@@ -212,14 +314,14 @@ def select_lease_liability(
     rules: AccountingRoleRules = IssuerAccountingRoleRuleSetV1(
         policy_version=_POLICY,
         normalized_field=normalized_field,
-        issuer_id=original.source.cik,
-        accession_number=original.source.accession_number,
-        raw_content_hash=original.source.content_hash,
-        parser_input_hash=original.source.parser_input_hash,
+        issuer_id=issuer_id,
+        accession_number=accession_number,
+        raw_content_hash=raw_content_hash,
+        parser_input_hash=parser_input_hash,
         parser_fact_digest=(
-            input_digests.report_fact_digest(original.report)
+            input_digests.report_fact_digest(report)
             if input_digests is not None
-            else fact_semantic_digest(original.report)
+            else fact_semantic_digest(report)
         ),
         unit="iso4217:USD",
         currency="USD",
@@ -251,7 +353,7 @@ def select_lease_liability(
             )
             if not matches:
                 continue
-            observation, reason = _one(matches, original.source.cik, location=location)
+            observation, reason = _one(matches, issuer_id, location=location)
             if reason is not None:
                 return LeaseLiabilitySelection(reason_codes=(reason,))
             assert observation is not None
