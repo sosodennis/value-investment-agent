@@ -178,6 +178,8 @@ from .quarterly_mapping import (
     QuarterlyOperatingLeaseMappingPreparationRequestV1,
     QuarterlyHeldForSaleAssetMappingDecisionV1,
     QuarterlyHeldForSaleAssetMappingPreparationRequestV1,
+    QuarterlyPreferredStockMappingDecisionV1,
+    QuarterlyPreferredStockMappingPreparationRequestV1,
 )
 
 LOGGER = logging.getLogger("fundamental_service")
@@ -585,6 +587,7 @@ def create_app(
                     "/v1/data/quarterly-mappings",
                     "/v1/data/quarterly-cash-mappings",
                     "/v1/data/quarterly-common-share-mappings",
+                    "/v1/data/quarterly-preferred-stock-mappings",
                     "/v1/data/quarterly-operating-lease-mappings",
                     "/v1/identity/resolve",
                 }
@@ -1559,6 +1562,57 @@ def create_app(
         context = request.state.context
         result = await run_in_threadpool(
             use_case.prepare_quarterly_common_share_mapping,
+            value,
+            caller_principal=context.principal.subject_id,
+            organization_id=context.principal.organization_id,
+            correlation_id=context.correlation_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
+    @app.post(
+        "/v1/data/quarterly-preferred-stock-mappings",
+        summary="Prepare a retained CVR Q3 preferred-share observation",
+        description=(
+            "Validates the pinned CVR Q3 parser package and returns a source-bound "
+            "preferred-share observation. The shares-only result records a "
+            "none-outstanding witness when zero and does not derive a USD preferred "
+            "claim or admit a capital release."
+        ),
+        response_model=TypedFundamentalResponseEnvelopeV1[
+            QuarterlyPreferredStockMappingDecisionV1
+        ],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/"
+                            "QuarterlyPreferredStockMappingPreparationRequestV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def prepare_quarterly_preferred_stock_mapping(
+        request: Request,
+    ) -> JSONResponse:
+        use_case = app.state.sec_acquisition
+        if not isinstance(use_case, SecAcquisitionUseCase):
+            raise ServiceError(
+                "SOURCE_ACQUISITION_UNAVAILABLE",
+                "quarterly preferred-stock mapping is not configured for this service deployment",
+                status_code=503,
+                retryable=True,
+            )
+        value = decode_input(
+            request, QuarterlyPreferredStockMappingPreparationRequestV1
+        )
+        context = request.state.context
+        result = await run_in_threadpool(
+            use_case.prepare_quarterly_preferred_stock_mapping,
             value,
             caller_principal=context.principal.subject_id,
             organization_id=context.principal.organization_id,

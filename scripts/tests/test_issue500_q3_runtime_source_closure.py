@@ -4,11 +4,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNNER_PATH = (
-    ROOT / "docs/acceptance/issue-500-evidence/run-q3-share-cash-owner-probes-v47.py"
+    ROOT / "docs/acceptance/issue-500-evidence/run-q3-share-cash-owner-probes-v48.py"
 )
 VERIFIER_PATH = (
     ROOT
-    / "docs/acceptance/issue-500-evidence/retained-execution-v45/tools/verify-q3-capital-owner-v47.py"
+    / "docs/acceptance/issue-500-evidence/retained-execution-v45/tools/verify-q3-capital-owner-v48.py"
 )
 QUARTERLY_MAPPING_PATH = (
     ROOT / "fundamental-service/src/fundamental_service/quarterly_mapping.py"

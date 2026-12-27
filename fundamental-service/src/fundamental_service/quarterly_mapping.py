@@ -41,6 +41,12 @@ from .q3_lease_mapping import (
     QuarterlyOperatingLeaseMappingDecisionV1,
     map_q3_operating_leases,
 )
+from .q3_preferred_stock_mapping import (
+    Q3_PREFERRED_ACCESSION,
+    Q3_PREFERRED_PERIOD_END,
+    QuarterlyPreferredStockMappingDecisionV1,
+    map_q3_preferred_stock,
+)
 from .data_releases import ArtifactRefV1, DataReleaseError, ReleaseModel
 from .facts import CanonicalMappingV1
 from .mapping_input_storage import MappingInputReader
@@ -293,6 +299,34 @@ class QuarterlyCashMappingPreparationRequestV1(ReleaseModel):
             or self.current.parser_build != self.expected_build
         ):
             raise ValueError("quarterly cash parser package build/profile differs")
+        return self
+
+
+class QuarterlyPreferredStockMappingPreparationRequestV1(ReleaseModel):
+    protocol: Literal["fundamental.quarterly-preferred-stock-preparation.v1"] = (
+        "fundamental.quarterly-preferred-stock-preparation.v1"
+    )
+    source_revision: str = Field(pattern=r"^[0-9a-f]{40}$")
+    evaluator_id: str = Field(min_length=1)
+    cutoff_at: datetime
+    expected_build: ParserBuildIdentityV1
+    expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    current: QuarterlyParserEvidencePackageV1
+
+    @model_validator(mode="after")
+    def request_is_bound(self) -> "QuarterlyPreferredStockMappingPreparationRequestV1":
+        if self.current.cutoff_at != self.cutoff_at:
+            raise ValueError("quarterly preferred-stock parser package cutoff differs")
+        if (
+            self.current.accession_number != Q3_PREFERRED_ACCESSION
+            or self.current.period_end != Q3_PREFERRED_PERIOD_END
+            or self.current.validation_profile_digest
+            != self.expected_validation_profile_digest
+            or self.current.parser_build != self.expected_build
+        ):
+            raise ValueError(
+                "quarterly preferred-stock parser package build/profile differs"
+            )
         return self
 
 
@@ -1000,6 +1034,46 @@ def prepare_quarterly_cash(
         )
     except (ValueError, DataReleaseError, SnapshotError, OSError) as error:
         return QuarterlyCashMappingDecisionV1(
+            request_digest=sha256_digest(request),
+            source_revision=request.source_revision,
+            evaluator_id=request.evaluator_id,
+            status="abstain",
+            reason_codes=(_quarterly_package_failure_code(error),),
+            evidence_refs=declared_content_hashes,
+            artifact_ids=declared_artifact_ids,
+        )
+
+
+def prepare_quarterly_preferred_stock(
+    request: QuarterlyPreferredStockMappingPreparationRequestV1,
+    *,
+    artifacts: MappingInputReader,
+    build_checks: ParserBuildChecks | None = None,
+) -> QuarterlyPreferredStockMappingDecisionV1:
+    """Resolve one persisted parser package before invoking the preferred-share owner."""
+    package = request.current
+    declared_artifact_ids = _package_artifact_ids(package)
+    declared_content_hashes = _package_content_hashes(package)
+    try:
+        checked = _read_quarterly_package(
+            package,
+            artifacts=artifacts,
+            build_checks=build_checks or ParserBuildChecks(),
+        )
+        return map_q3_preferred_stock(
+            checked.report,
+            source_revision=request.source_revision,
+            evaluator_id=request.evaluator_id,
+            raw_content_hash=package.raw_content_hash,
+            parser_input_hash=package.parser_input_hash,
+            parser_fact_digest=package.parser_fact_digest,
+            report_artifact_hash=package.parser_report_artifact_hash,
+            available_at=package.available_at,
+            cutoff_at=request.cutoff_at,
+            artifact_ids=declared_artifact_ids,
+        )
+    except (ValueError, DataReleaseError, SnapshotError, OSError) as error:
+        return QuarterlyPreferredStockMappingDecisionV1(
             request_digest=sha256_digest(request),
             source_revision=request.source_revision,
             evaluator_id=request.evaluator_id,

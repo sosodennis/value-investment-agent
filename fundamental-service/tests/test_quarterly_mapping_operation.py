@@ -21,6 +21,9 @@ from fundamental_service.q3_lease_mapping import (
 from fundamental_service.q3_held_for_sale_mapping import (
     QuarterlyHeldForSaleAssetMappingDecisionV1,
 )
+from fundamental_service.q3_preferred_stock_mapping import (
+    QuarterlyPreferredStockMappingDecisionV1,
+)
 from fundamental_service.quarterly_mapping import (
     QuarterlyCashMappingPreparationRequestV1,
     QuarterlyCommonSharesMappingPreparationRequestV1,
@@ -200,6 +203,18 @@ def _lease_request() -> dict[str, object]:
     }
 
 
+def _preferred_stock_request() -> dict[str, object]:
+    return {
+        "protocol": "fundamental.quarterly-preferred-stock-preparation.v1",
+        "source_revision": "1" * 40,
+        "evaluator_id": "quarterly-preferred-stock-owner-v1",
+        "cutoff_at": CUTOFF,
+        "expected_build": BUILD.model_dump(mode="json"),
+        "expected_validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+        "current": _package("q3", accession="0000019871-26-000025"),
+    }
+
+
 def _held_for_sale_request() -> dict[str, object]:
     return {
         "protocol": "fundamental.quarterly-held-for-sale-preparation.v1",
@@ -295,6 +310,39 @@ def test_public_quarterly_common_share_route_dispatches_typed_source_package(
     assert len(called) == 1
     assert called[0].current.accession_number == "0000019871-26-000025"
     assert called[0].expected_security_id == "CVR"
+    assert response.json()["result"]["status"] == "abstain"
+
+
+def test_public_quarterly_preferred_stock_route_dispatches_typed_source_package(
+    monkeypatch,
+):
+    use_case = object.__new__(SecAcquisitionUseCase)
+    called = []
+
+    def prepare(_self, request, **_kwargs):
+        called.append(request)
+        return QuarterlyPreferredStockMappingDecisionV1(
+            request_digest="a" * 64,
+            source_revision=request.source_revision,
+            evaluator_id=request.evaluator_id,
+            status="abstain",
+            reason_codes=("MAPPING_Q3_PREFERRED_EVIDENCE_MISSING",),
+        )
+
+    monkeypatch.setattr(
+        SecAcquisitionUseCase,
+        "prepare_quarterly_preferred_stock_mapping",
+        prepare,
+    )
+    response = TestClient(create_app(sec_acquisition=use_case)).post(
+        "/v1/data/quarterly-preferred-stock-mappings",
+        headers=auth_headers(),
+        json=make_internal_envelope(_preferred_stock_request()),
+    )
+
+    assert response.status_code == 200
+    assert len(called) == 1
+    assert called[0].current.accession_number == "0000019871-26-000025"
     assert response.json()["result"]["status"] == "abstain"
 
 
