@@ -1,0 +1,132 @@
+# V50 command receipts
+
+Repository root for all commands below
+
+```text
+/Users/denniswong/.codex/worktrees/issue-500-q3-capital-completeness
+```
+
+Candidate revision `d25a9313daefc7be32d80efdfdba7a92ad57abfc`. Base revision
+`dadf3242de6054791c4a103229579e6dd940c8bb`. No new SEC sources were fetched.
+
+## Freeze and candidate replays
+
+The first V50 freeze exited 1 because the copied V49 predecessor path still
+contained V48 bytes. The freeze guard reported `installed V50 resource differs
+from its retained predecessor`. The predecessor directory was corrected from
+the verified installed V49 resource and V49 candidate/official receipts. The
+freeze then exited 0 with an 82-source closure digest of
+`5cb536f8b0c08aabd14507b1d12310fd3b64551dbd75844541dc7996c83311d6`.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v50/tools/freeze-v50.py
+```
+
+Candidate mapping replay exited 0 with 500 decisions, 490 approved and 10
+abstained.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v50" ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v50/tools/replay-scripts/candidate-replay.py
+```
+
+Candidate historical replay exited 0 with four publications and 20 issuer
+classifications.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v50" ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v50/tools/replay-scripts/candidate-historical.py
+```
+
+Candidate resource build exited 0 with SHA-256
+`df319f66301bbeab70408ee6206cca48f579ce6f2299c6e20c3f74df805da7b1`.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v50/tools/build-candidate-resource.py
+```
+
+The candidate resource was copied byte-for-byte to the installed V50 resource
+path. Its installed SHA-256 matched the candidate resource SHA above.
+
+## Installed-loader replays and verifier
+
+Installed mapping replay exited 0 with the same 500 decisions and status
+counts as the candidate replay.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v50" ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v50/tools/replay-scripts/candidate-replay.py --official
+```
+
+Installed historical replay exited 0 with four publications and 20
+classifications.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v50" ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v50/tools/replay-scripts/candidate-historical.py --official
+```
+
+The V50 verifier exited 0 with `PASS_CANDIDATE_AND_INSTALLED_LOADER`.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v50/tools/verify-v50.py
+```
+
+The verifier summary records resource SHA-256
+`df319f66301bbeab70408ee6206cca48f579ce6f2299c6e20c3f74df805da7b1`, official
+mapping output SHA-256
+`60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225`, and
+official historical output SHA-256
+`bb5469da37f0c8bb50a0a10931eecc20b7462fe2d1bcfa4312ec5b1cc4f605e4`. The
+formatted V50 verifier SHA-256 is
+`28512dc828be6470f9c6f9baac9567880ddf031d0288713ab02ad2f1ff994d73`.
+
+## Affected owner suites
+
+The annual retained mapping and verifier suites exited 0 with 44 passed.
+
+```sh
+uv run --project fundamental-service --extra dev pytest fundamental-service/tests/test_retained_annual_mapping.py fundamental-service/tests/test_retained_execution_verification.py -q --tb=short
+```
+
+The Q3 capital owner suites exited 0 with 157 passed.
+
+```sh
+uv run --project fundamental-service --extra dev pytest fundamental-service/tests/test_q3_preferred_stock_mapping.py fundamental-service/tests/test_q3_common_stock_mapping.py fundamental-service/tests/test_quarterly_capital_fact_set.py fundamental-service/tests/test_quarterly_current_debt_mapping.py fundamental-service/tests/test_quarterly_mapping_operation.py fundamental-service/tests/test_cvr_current_debt_mapping.py fundamental-service/tests/test_q3_lease_mapping.py fundamental-service/tests/test_current_debt_mapping.py fundamental-service/tests/test_issuer_accounting_roles.py -q --tb=short
+```
+
+The first mypy run exited 1 with two errors in
+`quarterly_capital_fact_set.py`. One assignment did not narrow the optional
+long-term debt value. The other indexed the witness facts before proving that
+the witness existed. The source owner was fixed, the annual execution closure
+was advanced from V49 to V50, and the pinned mypy command then exited 0.
+
+```sh
+MYPYPATH=finance-agent-core uv run --frozen --project . --with mypy==1.19.1 mypy --no-incremental --follow-imports=silent --ignore-missing-imports fundamental-service/src/fundamental_service/accounting_roles.py fundamental-service/src/fundamental_service/current_debt_mapping.py fundamental-service/src/fundamental_service/q3_preferred_stock_mapping.py fundamental-service/src/fundamental_service/quarterly_capital_fact_set.py fundamental-service/src/fundamental_service/quarterly_mapping.py fundamental-service/src/fundamental_service/sec_rebuild.py fundamental-service/src/fundamental_service/source_acquisition.py fundamental-service/src/fundamental_service/retained_annual_mapping.py
+```
+
+Pinned Ruff 0.14.10 lint and format checks exited 0. The architecture guard
+and `git diff --check` exited 0.
+
+## Preserved test failures
+
+Before the retained verifier test was advanced to V50, its V48 positive fixture
+failed two assertions because that historical verifier compared V48 frozen
+sources against the later Q3 owner closure. The V50 verifier test retains the
+positive receipt-chain check and the tamper refusals against the current
+successor. Its first annual test run exited 1 because the test omitted the V49
+predecessor object before checking V49-to-V50 monotonicity. That object was
+added and the full annual suite passed with 44 tests.
+
+After V50 changed the executing source closure, rerunning the historical V49
+verifier against the V50 worktree correctly exited 1 at its frozen-source
+identity check. V49 remains the retained predecessor receipt. V50 is the exact
+current successor verifier and is the only verifier result used for this
+branch.
+
+## Current Q3 runtime boundary
+
+The retained V62 Q3 output has nine eligible roles but is bound to source
+revision `935530e24995f1507425f4a39d1f42c04f9f8bba`. A host replay with system
+Python exited 1 because `lxml` was unavailable. A second replay with the
+worktree virtual environment exited 1 because
+`ParserBuildChecks.current()` reported `immutable parser image is unavailable`.
+The V62 saved aggregate-response bytes are absent, so its recorded raw-response
+SHA-256 cannot be independently recomputed. V62 is not current exact-head Q3
+acceptance.
