@@ -1,5 +1,8 @@
 from datetime import UTC, date, datetime
 
+import pytest
+from pydantic import ValidationError
+
 from fundamental_service.arelle_parser import (
     ArelleParseReportV1,
     ArelleValidationProfileV1,
@@ -33,6 +36,19 @@ def _report(value: str = "0") -> ArelleParseReportV1:
         consolidation_scope="consolidated",
         security_scope="unspecified",
     )
+    authorized = fact.model_copy(
+        update={
+            "concept": "us-gaap:PreferredStockSharesAuthorized",
+            "value": "500000",
+        }
+    )
+    reported_value = fact.model_copy(
+        update={
+            "concept": "us-gaap:PreferredStockValue",
+            "value": "",
+            "unit": "iso4217:USD",
+        }
+    )
     return ArelleParseReportV1(
         filing_path="/retained/cvr-20260930.htm",
         parser_version="2.47.4",
@@ -42,7 +58,7 @@ def _report(value: str = "0") -> ArelleParseReportV1:
         parsed_at=CUTOFF,
         offline=True,
         source_content_hash="b" * 64,
-        facts=(fact,),
+        facts=(fact, authorized, reported_value),
     )
 
 
@@ -66,7 +82,7 @@ def _map(report: ArelleParseReportV1):
     )
 
 
-def test_zero_preferred_shares_is_a_shares_only_none_outstanding_witness():
+def test_zero_preferred_shares_is_a_source_bound_zero_claim_witness():
     decision = _map(_report())
 
     assert decision.status == "approved"
@@ -75,6 +91,90 @@ def test_zero_preferred_shares_is_a_shares_only_none_outstanding_witness():
     assert decision.perimeter_status == "none_outstanding_witness"
     assert decision.mapping is not None
     assert decision.mapping.normalized_field == "preferred_shares_outstanding"
+    assert decision.preferred_claims_value == 0
+    assert getattr(decision, "preferred_claims_unit", None) == "iso4217:USD"
+    claims_mapping = decision.preferred_claims_mapping
+    assert claims_mapping is not None
+    assert claims_mapping.normalized_field == "preferred_claims"
+    assert decision.preferred_claims_witness is not None
+    assert claims_mapping.mapping_version == (
+        "quarterly-cvr-preferred-claims-zero-outstanding-v1"
+    )
+    assert claims_mapping.observation_scope is not None
+    assert (
+        decision.preferred_claims_witness.reported_value_fact_digest
+        in claims_mapping.observation_scope.observation_digests
+    )
+
+
+def test_nonzero_preferred_shares_do_not_admit_zero_dollar_claims():
+    decision = _map(_report("10"))
+
+    assert decision.status == "approved"
+    assert decision.value == 10
+    assert decision.preferred_claims_mapping is None
+    assert decision.preferred_claims_value is None
+    assert decision.preferred_claims_reason_codes == (
+        "MAPPING_Q3_PREFERRED_CLAIMS_SHARES_OUTSTANDING",
+    )
+
+
+def test_blank_preferred_value_is_never_transcribed_as_a_dollar_zero():
+    report = _report().model_copy(
+        update={
+            "facts": tuple(
+                fact.model_copy(update={"value": "0"})
+                if fact.concept == "us-gaap:PreferredStockValue"
+                else fact
+                for fact in _report().facts
+            )
+        }
+    )
+
+    decision = _map(report)
+
+    assert decision.status == "approved"
+    assert decision.value == 0
+    assert decision.preferred_claims_mapping is None
+    assert decision.preferred_claims_value is None
+    assert decision.preferred_claims_reason_codes == (
+        "MAPPING_Q3_PREFERRED_CLAIMS_WITNESS_INCOMPLETE",
+    )
+
+
+def test_changed_authorized_share_inventory_abstains_from_claim_zero():
+    report = _report().model_copy(
+        update={
+            "facts": tuple(
+                fact.model_copy(update={"value": "500001"})
+                if fact.concept == "us-gaap:PreferredStockSharesAuthorized"
+                else fact
+                for fact in _report().facts
+            )
+        }
+    )
+
+    decision = _map(report)
+
+    assert decision.status == "approved"
+    assert decision.value == 0
+    assert decision.preferred_claims_mapping is None
+    assert decision.preferred_claims_reason_codes == (
+        "MAPPING_Q3_PREFERRED_CLAIMS_WITNESS_INCOMPLETE",
+    )
+
+
+def test_persisted_claim_mapping_rejects_changed_witness_digest():
+    decision = _map(_report())
+    assert decision.preferred_claims_witness is not None
+
+    changed_witness = decision.preferred_claims_witness.model_copy(
+        update={"outstanding_shares_fact_digest": "0" * 64}
+    )
+    changed = decision.model_copy(update={"preferred_claims_witness": changed_witness})
+
+    with pytest.raises(ValidationError):
+        type(decision).model_validate_json(changed.model_dump_json())
 
 
 def test_nonzero_preferred_shares_remains_observed_shares_only():

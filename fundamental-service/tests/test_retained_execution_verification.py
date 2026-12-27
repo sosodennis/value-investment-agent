@@ -12,7 +12,7 @@ from fundamental_service.serialization import sha256_digest
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-V48_ROOT = REPOSITORY_ROOT / "docs/acceptance/issue-500-evidence/retained-execution-v48"
+V50_ROOT = REPOSITORY_ROOT / "docs/acceptance/issue-500-evidence/retained-execution-v50"
 PACKAGE_ROOT = REPOSITORY_ROOT / "fundamental-service/src/fundamental_service"
 
 
@@ -22,9 +22,9 @@ def _write_json(path: Path, value: dict[str, object]) -> None:
 
 def _verification_sandbox(tmp_path: Path) -> tuple[Path, Path, Path]:
     sandbox = tmp_path / "repository"
-    bundle = sandbox / "docs/acceptance/issue-500-evidence/retained-execution-v48"
+    bundle = sandbox / "docs/acceptance/issue-500-evidence/retained-execution-v50"
     shutil.copytree(
-        V48_ROOT,
+        V50_ROOT,
         bundle,
         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
     )
@@ -52,7 +52,7 @@ def _verification_sandbox(tmp_path: Path) -> tuple[Path, Path, Path]:
     resource["qualification_input_digest"] = sha256_digest(qualification_input)
     _write_json(resource_path, resource)
     _write_json(
-        package / "resources/retained-annual-mapping-31b-execution-500-v48.json",
+        package / "resources/retained-annual-mapping-31b-execution-500-v50.json",
         resource,
     )
     _update_sandbox_loader_pin(bundle, package)
@@ -61,12 +61,12 @@ def _verification_sandbox(tmp_path: Path) -> tuple[Path, Path, Path]:
 
 def _update_sandbox_loader_pin(bundle: Path, package: Path) -> None:
     resource_path = (
-        package / "resources/retained-annual-mapping-31b-execution-500-v48.json"
+        package / "resources/retained-annual-mapping-31b-execution-500-v50.json"
     )
     resource_sha256 = hashlib.sha256(resource_path.read_bytes()).hexdigest()
     loader_path = package / "retained_annual_mapping.py"
     loader = loader_path.read_text()
-    pin_start = loader.index("_BRIDGE_DIRECT_AWARD_V48_QUALIFICATION_SHA256")
+    pin_start = loader.index("_BRIDGE_DIRECT_AWARD_V50_QUALIFICATION_SHA256")
     pin_value_start = loader.index('"', pin_start) + 1
     pin_value_end = loader.index('"', pin_value_start)
     loader_path.write_text(
@@ -90,7 +90,7 @@ def _run_verifier(
         [str(package_source), environment.get("PYTHONPATH", "")]
     )
     environment["ISSUE500_REPLAY_INPUT_LOCATOR"] = str(locator)
-    verifier = bundle / "tools/verify-v48.py"
+    verifier = bundle / "tools/verify-v50.py"
     runner = "\n".join(
         (
             "import runpy, sys",
@@ -122,7 +122,7 @@ def _tamper_receipt(path: Path) -> None:
     path.write_bytes(path.read_bytes() + b"\n")
 
 
-def test_v48_verifier_accepts_a_complete_retained_receipt_chain(tmp_path):
+def test_v50_verifier_accepts_a_complete_retained_receipt_chain(tmp_path):
     sandbox, bundle, locator = _verification_sandbox(tmp_path)
 
     result = _run_verifier(sandbox, bundle, locator)
@@ -142,7 +142,7 @@ def test_v48_verifier_accepts_a_complete_retained_receipt_chain(tmp_path):
         "tools/replay-scripts/candidate-replay.py",
     ],
 )
-def test_v48_verifier_rejects_changed_repo_receipt_inputs(tmp_path, relative_path):
+def test_v50_verifier_rejects_changed_repo_receipt_inputs(tmp_path, relative_path):
     sandbox, bundle, locator = _verification_sandbox(tmp_path)
     _tamper_receipt(bundle / relative_path)
 
@@ -151,7 +151,7 @@ def test_v48_verifier_rejects_changed_repo_receipt_inputs(tmp_path, relative_pat
     assert result.returncode != 0
 
 
-def test_v48_verifier_rejects_a_changed_uv_lock(tmp_path):
+def test_v50_verifier_rejects_a_changed_uv_lock(tmp_path):
     sandbox, bundle, locator = _verification_sandbox(tmp_path)
     lock_path = sandbox / "fundamental-service/uv.lock"
     lock_path.write_bytes(lock_path.read_bytes() + b"\n")
@@ -161,7 +161,7 @@ def test_v48_verifier_rejects_a_changed_uv_lock(tmp_path):
     assert result.returncode != 0
 
 
-def test_v48_verifier_rejects_a_changed_private_locator(tmp_path):
+def test_v50_verifier_rejects_a_changed_private_locator(tmp_path):
     sandbox, bundle, locator = _verification_sandbox(tmp_path)
     locator.write_bytes(locator.read_bytes() + b"changed")
 
@@ -170,7 +170,7 @@ def test_v48_verifier_rejects_a_changed_private_locator(tmp_path):
     assert result.returncode != 0
 
 
-def test_v48_verifier_rejects_resource_source_map_outside_frozen_closure(tmp_path):
+def test_v50_verifier_rejects_resource_source_map_outside_frozen_closure(tmp_path):
     sandbox, bundle, locator = _verification_sandbox(tmp_path)
     resource_path = bundle / "candidate-resource.json"
     resource = json.loads(resource_path.read_bytes())
@@ -178,7 +178,7 @@ def test_v48_verifier_rejects_resource_source_map_outside_frozen_closure(tmp_pat
     _write_json(resource_path, resource)
     package = sandbox / "fundamental-service/src/fundamental_service"
     _write_json(
-        package / "resources/retained-annual-mapping-31b-execution-500-v48.json",
+        package / "resources/retained-annual-mapping-31b-execution-500-v50.json",
         resource,
     )
     _update_sandbox_loader_pin(bundle, package)
@@ -186,10 +186,10 @@ def test_v48_verifier_rejects_resource_source_map_outside_frozen_closure(tmp_pat
     result = _run_verifier(sandbox, bundle, locator)
 
     assert result.returncode != 0
-    assert "V48 resource source map differs from frozen closure" in result.stderr
+    assert "V50 resource source map differs from frozen closure" in result.stderr
 
 
-def test_v48_verifier_rejects_resource_outside_installed_loader_pin(tmp_path):
+def test_v50_verifier_rejects_resource_outside_installed_loader_pin(tmp_path):
     sandbox, bundle, locator = _verification_sandbox(tmp_path)
     resource_path = bundle / "candidate-resource.json"
     resource = json.loads(resource_path.read_bytes())
@@ -197,7 +197,7 @@ def test_v48_verifier_rejects_resource_outside_installed_loader_pin(tmp_path):
     _write_json(resource_path, resource)
     package = sandbox / "fundamental-service/src/fundamental_service"
     _write_json(
-        package / "resources/retained-annual-mapping-31b-execution-500-v48.json",
+        package / "resources/retained-annual-mapping-31b-execution-500-v50.json",
         resource,
     )
 

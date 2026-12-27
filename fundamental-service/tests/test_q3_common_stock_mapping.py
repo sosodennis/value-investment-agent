@@ -9,6 +9,13 @@ from fundamental_service.arelle_parser import (
     ParsedXbrlFactV1,
     fact_semantic_digest,
 )
+from fundamental_service.contracts import SourceRecordV1, SourceRole
+from fundamental_service.quarterly_capital_fact_set import (
+    QuarterlyCapitalFactSetError,
+    build_quarterly_capital_fact_set,
+)
+from fundamental_service.sec_source import SEC_TERMS
+from fundamental_service.serialization import sha256_digest
 import fundamental_service.q3_common_stock_mapping as common_stock_mapping
 from fundamental_service.q3_common_stock_mapping import map_q3_common_shares
 
@@ -154,6 +161,88 @@ def test_q3_common_shares_bind_count_to_cutoff_and_listed_security(
     assert decision.mapping.observation_scope.observation_digests == (
         decision.eligible_observation_digests
     )
+
+
+@pytest.mark.parametrize("requested_security_id", ("CVR", "OTHER"))
+def test_quarterly_fact_set_binds_common_shares_to_requested_security(
+    monkeypatch,
+    source_report: ArelleParseReportV1,
+    requested_security_id: str,
+):
+    report_hash = sha256_digest(source_report)
+    decision = map_q3_common_shares(
+        source_report,
+        source_revision="a" * 40,
+        evaluator_id="quarterly-common-stock-owner-v1",
+        expected_security_id=TRADING_SYMBOL,
+        raw_content_hash=common_stock_mapping.Q3_COMMON_SHARES_RAW_CONTENT_HASH,
+        parser_input_hash=source_report.source_content_hash,
+        parser_fact_digest=fact_semantic_digest(source_report),
+        report_artifact_hash=report_hash,
+        available_at=AVAILABLE_AT,
+        cutoff_at=CUTOFF,
+        artifact_ids=(f"sec-parser-action-report-v1:{report_hash}",),
+    )
+    source = SourceRecordV1(
+        source_id="sec-filing",
+        uri=(
+            "https://www.sec.gov/Archives/edgar/data/19871/"
+            "000001987126000025/cvr-20260930.htm"
+        ),
+        role=SourceRole.FILING,
+        available_at=AVAILABLE_AT,
+        captured_at=datetime(2026, 12, 21, 15, 34, 56, tzinfo=UTC),
+        publication_at=AVAILABLE_AT,
+        http_status=200,
+        media_type="text/html",
+        terms_reference=SEC_TERMS,
+        content_hash=common_stock_mapping.Q3_COMMON_SHARES_RAW_CONTENT_HASH,
+        parser_input_hash=common_stock_mapping.Q3_COMMON_SHARES_PARSER_INPUT_HASH,
+        parser_version="2.47.4",
+        accession_number=ACCESSION,
+        form="10-Q",
+        filing_date=AVAILABLE_AT.date(),
+        filed_at=AVAILABLE_AT,
+        filing_version="original",
+        received_size=1,
+    )
+
+    if requested_security_id != TRADING_SYMBOL:
+        with pytest.raises(QuarterlyCapitalFactSetError) as error:
+            build_quarterly_capital_fact_set(
+                issuer_id=CIK,
+                security_id=requested_security_id,
+                currency="USD",
+                source=source,
+                report=source_report,
+                parser_report_artifact_hash=report_hash,
+                decisions=(decision,),
+                valuation_timestamp=CUTOFF,
+            )
+        assert error.value.code == "QUARTERLY_FACT_SET_SECURITY_MISMATCH"
+        return
+
+    fact_set = build_quarterly_capital_fact_set(
+        issuer_id=CIK,
+        security_id=requested_security_id,
+        currency="USD",
+        source=source,
+        report=source_report,
+        parser_report_artifact_hash=report_hash,
+        decisions=(decision,),
+        valuation_timestamp=CUTOFF,
+    )
+
+    shares = next(
+        fact
+        for fact in fact_set.facts
+        if fact.normalized_field == "common_shares_outstanding"
+    )
+    assert shares.value == Decimal("966132")
+    assert shares.unit == "xbrli:shares"
+    assert shares.instant == SHARE_DATE
+    assert shares.security_id == TRADING_SYMBOL
+    assert "common_shares_outstanding" not in fact_set.missing_evidence
 
 
 def test_q3_common_shares_retain_equal_duplicate_observations(

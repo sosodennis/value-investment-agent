@@ -22,7 +22,7 @@ from .serialization import canonical_bytes, sha256_digest
 from .valuation_requirements import valuation_requirements_profile
 
 
-COMPANYFACTS_ROLE_MAP_VERSION = "sec-companyfacts-role-candidates-v1"
+COMPANYFACTS_ROLE_MAP_VERSION = "sec-companyfacts-role-candidates-v2"
 
 
 class CompanyFactsCaptureV1(StrictModel):
@@ -267,7 +267,8 @@ _ROLE_CONCEPTS: dict[str, tuple[str, ...]] = {
         "us-gaap:ConvertibleDebtNoncurrent",
     ),
     "common_shares_outstanding": ("us-gaap:CommonStockSharesOutstanding",),
-    "other_share_classes": ("us-gaap:PreferredStockSharesOutstanding",),
+    # CompanyFacts omits class and rights dimensions, so it cannot establish
+    # common-equivalent shares for the diluted-share denominator.
 }
 
 _SUPPORTED_UNITS: dict[str, frozenset[str]] = {

@@ -314,6 +314,7 @@ def test_quarterly_fact_set_rebuilds_both_approved_lease_roles(
         currency="USD",
         source=source,
         report=source_report,
+        parser_report_artifact_hash=report_hash,
         decisions=(decision,),
         valuation_timestamp=CUTOFF,
     )
@@ -376,6 +377,7 @@ def test_quarterly_fact_set_reports_lease_abstain_as_first_owner_role(
             currency="USD",
             source=source,
             report=source_report,
+            parser_report_artifact_hash=report_hash,
             decisions=(decision,),
             valuation_timestamp=CUTOFF,
         )

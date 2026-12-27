@@ -643,16 +643,21 @@ class SecAcquisitionUseCase:
                 retryable=False,
             )
         guard_execution_deadline(deadline_at)
+        packages = tuple(
+            package
+            for package in (request.prior, request.current)
+            if package is not None
+        )
         artifact_ids = tuple(
             sorted(
                 {
                     ref.receipt_ref.artifact_id
-                    for package in (request.current, request.prior)
+                    for package in packages
                     for ref in package.source_receipt_refs
                 }
                 | {
                     ref.artifact_id
-                    for package in (request.current, request.prior)
+                    for package in packages
                     for ref in package.parser_action_refs
                 }
             )

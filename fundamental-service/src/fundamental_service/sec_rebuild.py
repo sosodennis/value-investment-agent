@@ -256,6 +256,7 @@ def parsed_facts_to_candidates(
                     or (
                         normalized_field
                         in {
+                            "common_shares_outstanding",
                             "preferred_shares_outstanding",
                             "other_share_classes",
                         }

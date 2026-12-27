@@ -13,16 +13,21 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from decimal import Decimal
 from typing import TYPE_CHECKING, Literal
 from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
 from pydantic import Field, TypeAdapter, model_validator
 
+from .accounting_roles import IssuerAccountingRoleRuleSetV1
 from .arelle_parser import ArelleParseReportV1, fact_semantic_digest
 from .artifact_evidence import read_retained_artifact, require_retained_artifact
 from .contracts import SourceRecordV1, SourceRole
 from .current_debt_mapping import (
+    CVR_Q3_MATURITY_DATE,
+    CVR_Q3_MATURITY_FACT_DIGEST,
+    CVR_Q3_TOTAL_DEBT_FACT_DIGEST,
     CurrentDebtParserSourceV1,
     cvr_current_debt_parser_facts,
     select_cvr_current_debt,
@@ -253,27 +258,28 @@ class QuarterlyCurrentDebtMappingPreparationRequestV1(ReleaseModel):
     expected_build: ParserBuildIdentityV1
     expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     current: QuarterlyParserEvidencePackageV1
-    prior: QuarterlyParserEvidencePackageV1
+    prior: QuarterlyParserEvidencePackageV1 | None = None
 
     @model_validator(mode="after")
     def request_is_bound(self) -> QuarterlyCurrentDebtMappingPreparationRequestV1:
-        if (
-            self.current.cutoff_at != self.cutoff_at
-            or self.prior.cutoff_at != self.cutoff_at
+        if self.current.cutoff_at != self.cutoff_at or (
+            self.prior is not None and self.prior.cutoff_at != self.cutoff_at
         ):
             raise ValueError("quarterly parser package cutoff differs")
+        if self.current.accession_number != Q3_ACCESSION:
+            raise ValueError("quarterly parser package differs")
         if (
-            self.current.accession_number != Q3_ACCESSION
-            or self.prior.accession_number != "0000019871-26-000022"
+            self.prior is not None
+            and self.prior.accession_number != "0000019871-26-000022"
         ):
-            raise ValueError("quarterly parser package pair differs")
+            raise ValueError("quarterly prior parser package differs")
         if (
             self.current.validation_profile_digest
             != self.expected_validation_profile_digest
             or self.current.parser_build != self.expected_build
         ):
             raise ValueError("quarterly parser package build/profile differs")
-        if (
+        if self.prior is not None and (
             self.prior.validation_profile_digest
             != self.expected_validation_profile_digest
         ):
@@ -423,7 +429,7 @@ class QuarterlyHeldForSaleAssetMappingPreparationRequestV1(ReleaseModel):
 
 
 class QuarterlyCurrentDebtMappingRequestV1(ReleaseModel):
-    """The exact two parser packages needed by the CVR current-debt selector."""
+    """The current CVR parser package and optional prior-period context."""
 
     protocol: Literal["fundamental.quarterly-current-debt-input.v1"] = (
         "fundamental.quarterly-current-debt-input.v1"
@@ -434,7 +440,7 @@ class QuarterlyCurrentDebtMappingRequestV1(ReleaseModel):
     expected_build: ParserBuildIdentityV1
     expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     current: CurrentDebtParserSourceV1
-    prior: CurrentDebtParserSourceV1
+    prior: CurrentDebtParserSourceV1 | None = None
 
     @model_validator(mode="after")
     def current_package_is_bound(self) -> QuarterlyCurrentDebtMappingRequestV1:
@@ -465,7 +471,7 @@ class QuarterlyCurrentDebtMappingRequestV1(ReleaseModel):
             )
         ):
             raise ValueError("quarterly mapping parser package is not source-bound")
-        if (
+        if self.prior is not None and (
             self.prior.cik != current.cik
             or self.prior.cutoff_at != self.cutoff_at
             or self.prior.available_at > self.cutoff_at
@@ -908,16 +914,19 @@ def prepare_quarterly_current_debt(
     build_checks: ParserBuildChecks | None = None,
 ) -> QuarterlyCurrentDebtMappingDecisionV1:
     """Resolve persisted parser evidence before invoking the accounting owner."""
+    packages = tuple(
+        package for package in (request.prior, request.current) if package is not None
+    )
     declared_artifact_ids = tuple(
         sorted(
             {
                 ref.receipt_ref.artifact_id
-                for package in (request.current, request.prior)
+                for package in packages
                 for ref in package.source_receipt_refs
             }
             | {
                 ref.artifact_id
-                for package in (request.current, request.prior)
+                for package in packages
                 for ref in package.parser_action_refs
             }
         )
@@ -926,13 +935,13 @@ def prepare_quarterly_current_debt(
         sorted(
             {
                 digest
-                for package in (request.current, request.prior)
+                for package in packages
                 for ref in package.source_receipt_refs
                 for digest in (ref.receipt_ref.content_hash, ref.source_content_hash)
             }
             | {
                 ref.content_hash
-                for package in (request.current, request.prior)
+                for package in packages
                 for ref in package.parser_action_refs
             }
         )
@@ -942,19 +951,21 @@ def prepare_quarterly_current_debt(
         current = _package_to_source(
             request.current, artifacts=artifacts, build_checks=checks
         )
-        prior = _package_to_source(
-            request.prior, artifacts=artifacts, build_checks=checks
+        prior = (
+            _package_to_source(request.prior, artifacts=artifacts, build_checks=checks)
+            if request.prior is not None
+            else None
         )
         source_artifact_ids = tuple(
             sorted(
                 {
                     ref.receipt_ref.artifact_id
-                    for package in (request.current, request.prior)
+                    for package in packages
                     for ref in package.source_receipt_refs
                 }
                 | {
                     ref.artifact_id
-                    for package in (request.current, request.prior)
+                    for package in packages
                     for ref in package.parser_action_refs
                 }
             )
@@ -963,7 +974,7 @@ def prepare_quarterly_current_debt(
             sorted(
                 {
                     digest
-                    for package in (request.current, request.prior)
+                    for package in packages
                     for ref in package.source_receipt_refs
                     for digest in (
                         ref.receipt_ref.content_hash,
@@ -987,7 +998,7 @@ def prepare_quarterly_current_debt(
         )
         return decision.model_copy(
             update={
-                "source_evidence": (request.prior, request.current),
+                "source_evidence": packages,
                 "source_evidence_status": "verified",
                 "artifact_ids": tuple(
                     sorted(set(decision.artifact_ids) | set(declared_artifact_ids))
@@ -1005,7 +1016,7 @@ def prepare_quarterly_current_debt(
             reason_codes=(_quarterly_package_failure_code(error),),
             evidence_refs=declared_content_hashes,
             artifact_ids=declared_artifact_ids,
-            source_evidence=(request.prior, request.current),
+            source_evidence=packages,
             source_evidence_status="declared",
         )
 
@@ -1259,25 +1270,112 @@ class QuarterlyCurrentDebtMappingDecisionV1(ReleaseModel):
     mapping: CanonicalMappingV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    long_term_mapping: CanonicalMappingV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    long_term_debt_value: Decimal | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    long_term_debt_maturity_date: date | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    long_term_debt_maturity_fact_digest: str | None = Field(
+        default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def decision_is_coherent(self) -> QuarterlyCurrentDebtMappingDecisionV1:
+        source_accessions = tuple(
+            package.accession_number for package in self.source_evidence
+        )
+        if self.source_evidence and source_accessions not in {
+            (Q3_ACCESSION,),
+            ("0000019871-26-000022", Q3_ACCESSION),
+        }:
+            raise ValueError(
+                "quarterly source evidence does not bind the current Q3 filing"
+            )
         if self.status == "approved":
-            if self.reason_codes or self.mapping is None:
-                raise ValueError("approved quarterly decisions require one mapping")
+            if (
+                self.reason_codes
+                or self.mapping is None
+                or self.long_term_mapping is None
+            ):
+                raise ValueError("approved quarterly decisions require both debt roles")
             if self.mapping.status != "approved" or self.mapping.confidence != "high":
                 raise ValueError("approved quarterly mapping must be high confidence")
+            current_rules = self.mapping.accounting_rules
+            long_term_rules = self.long_term_mapping.accounting_rules
+            if (
+                current_rules is None
+                or not isinstance(long_term_rules, IssuerAccountingRoleRuleSetV1)
+                or long_term_rules.issuer_id != current_rules.issuer_id
+                or long_term_rules.accession_number != current_rules.accession_number
+                or long_term_rules.raw_content_hash != current_rules.raw_content_hash
+                or long_term_rules.parser_input_hash != current_rules.parser_input_hash
+                or long_term_rules.parser_fact_digest
+                != current_rules.parser_fact_digest
+                or long_term_rules.policy_version
+                != "cvr-q3-long-term-debt-inventory-and-maturity-v1"
+                or long_term_rules.unit != "iso4217:USD"
+                or long_term_rules.currency != "USD"
+                or len(current_rules.periods) != 1
+                or current_rules.periods[0].period.period_end != date(2026, 9, 30)
+                or not current_rules.periods[0].period.instant
+                or current_rules.periods[0].disposition != "classified"
+                or len(long_term_rules.periods) != 1
+                or long_term_rules.periods[0].period.period_end != date(2026, 9, 30)
+                or not long_term_rules.periods[0].period.instant
+                or long_term_rules.periods[0].disposition != "confirmed_absent"
+                or len(long_term_rules.periods[0].absence_passages) != 1
+                or long_term_rules.periods[0].absence_passages[0].parsed_fact_digest
+                != CVR_Q3_TOTAL_DEBT_FACT_DIGEST
+                or self.long_term_debt_maturity_date != CVR_Q3_MATURITY_DATE
+                or self.long_term_debt_maturity_fact_digest
+                != CVR_Q3_MATURITY_FACT_DIGEST
+                or self.long_term_debt_maturity_fact_digest
+                not in self.long_term_mapping.evidence_refs
+                or self.long_term_debt_maturity_fact_digest not in self.evidence_refs
+                or CVR_Q3_TOTAL_DEBT_FACT_DIGEST
+                not in self.long_term_mapping.evidence_refs
+                or CVR_Q3_TOTAL_DEBT_FACT_DIGEST not in self.evidence_refs
+            ):
+                raise ValueError(
+                    "approved long-term debt witness must bind the current filing, maturity, and complete debt inventory"
+                )
+            if (
+                self.mapping.normalized_field != "current_interest_bearing_debt"
+                or self.long_term_mapping.status != "approved"
+                or self.long_term_mapping.confidence != "high"
+                or self.long_term_mapping.normalized_field
+                != "long_term_interest_bearing_debt"
+                or self.long_term_debt_value != 0
+                or CVR_Q3_MATURITY_DATE != date(2027, 7, 31)
+            ):
+                raise ValueError(
+                    "approved long-term debt requires a bound zero witness"
+                )
             if not self.eligible_observation_digests or not self.evidence_refs:
                 raise ValueError("approved quarterly decisions require evidence")
             if not self.artifact_ids:
                 raise ValueError(
                     "approved quarterly decisions require source artifacts"
                 )
-            if self.source_evidence and len(self.source_evidence) != 2:
-                raise ValueError("quarterly source evidence must contain two packages")
             if self.source_evidence and self.source_evidence_status != "verified":
                 raise ValueError("approved quarterly evidence must be verified")
-        elif self.mapping is not None or not self.reason_codes:
+        elif (
+            any(
+                value is not None
+                for value in (
+                    self.mapping,
+                    self.long_term_mapping,
+                    self.long_term_debt_value,
+                    self.long_term_debt_maturity_date,
+                    self.long_term_debt_maturity_fact_digest,
+                )
+            )
+            or not self.reason_codes
+        ):
             raise ValueError("abstained quarterly decisions retain reasons only")
         elif self.source_evidence and self.source_evidence_status not in {
             "declared",
@@ -1340,6 +1438,17 @@ def map_quarterly_current_debt(
             status="abstain",
             reason_codes=tuple(sorted(set(selection.reason_codes))),
         )
+    if (
+        selection.long_term_rules is None
+        or selection.maturity_date is None
+        or selection.maturity_fact_digest is None
+    ):
+        return QuarterlyCurrentDebtMappingDecisionV1(
+            request_digest=request_digest,
+            source_revision=request.source_revision,
+            status="abstain",
+            reason_codes=("MAPPING_CVR_CURRENT_DEBT_EVIDENCE_MISSING",),
+        )
 
     selected = tuple(sorted(selection.selected, key=sha256_digest))
     if not selected:
@@ -1349,30 +1458,37 @@ def map_quarterly_current_debt(
             status="abstain",
             reason_codes=("MAPPING_CVR_CURRENT_DEBT_EVIDENCE_MISSING",),
         )
-    evidence_refs = tuple(
-        sorted(
-            {
-                request.current.raw_content_hash,
-                request.current.parser_input_hash,
-                request.current.parser_report_artifact_hash,
-                request.current.parser_fact_digest,
-                request.prior.raw_content_hash,
-                request.prior.parser_input_hash,
-                request.prior.parser_report_artifact_hash,
-                request.prior.parser_fact_digest,
-                *source_content_hashes,
-            }
-        )
+    source_packages = (
+        (request.current,)
+        if request.prior is None
+        else (request.prior, request.current)
     )
+    evidence_ref_set = {
+        digest
+        for package in source_packages
+        for digest in (
+            package.raw_content_hash,
+            package.parser_input_hash,
+            package.parser_report_artifact_hash,
+            package.parser_fact_digest,
+        )
+    } | set(source_content_hashes)
+    evidence_ref_set.update(selection.rules.periods[0].source_references())
+    evidence_ref_set.update(selection.long_term_rules.periods[0].source_references())
+    evidence_ref_set.add(selection.maturity_fact_digest)
+    evidence_refs = tuple(sorted(evidence_ref_set))
     artifact_ids = tuple(
         sorted(
             {
-                request.current.parser_action_delivery_artifact_id,
-                request.current.parser_result_artifact_id,
-                request.current.parser_action_use_artifact_id,
-                request.prior.parser_action_delivery_artifact_id,
-                request.prior.parser_result_artifact_id,
-                request.prior.parser_action_use_artifact_id,
+                artifact_id
+                for package in source_packages
+                for artifact_id in (
+                    package.parser_action_delivery_artifact_id,
+                    package.parser_result_artifact_id,
+                    package.parser_action_use_artifact_id,
+                )
+            }
+            | {
                 *source_artifact_ids,
             }
         )
@@ -1392,6 +1508,31 @@ def map_quarterly_current_debt(
         security_scope="issuer",
         accounting_rules=selection.rules,
     )
+    long_term_mapping_evidence = tuple(
+        sorted(
+            {
+                *evidence_refs,
+                *artifact_ids,
+                request.source_revision,
+                selection.maturity_fact_digest,
+            }
+        )
+    )
+    long_term_mapping = CanonicalMappingV1(
+        contract_version="fundamental.v1",
+        decision_id="quarterly-cvr-long-term-debt-"
+        + sha256_digest(long_term_mapping_evidence),
+        source_concept="computed:long_term_interest_bearing_debt",
+        normalized_field="long_term_interest_bearing_debt",
+        mapping_version="quarterly-cvr-long-term-debt-absence-v1",
+        anchor_concept="us-gaap:DebtInstrumentMaturityDate",
+        confidence="high",
+        evidence_refs=long_term_mapping_evidence,
+        reviewer=f"automatic:{request.evaluator_id}",
+        status="approved",
+        security_scope="issuer",
+        accounting_rules=selection.long_term_rules,
+    )
     return QuarterlyCurrentDebtMappingDecisionV1(
         request_digest=request_digest,
         source_revision=request.source_revision,
@@ -1402,6 +1543,10 @@ def map_quarterly_current_debt(
         evidence_refs=evidence_refs,
         artifact_ids=artifact_ids,
         mapping=mapping,
+        long_term_mapping=long_term_mapping,
+        long_term_debt_value=Decimal(0),
+        long_term_debt_maturity_date=selection.maturity_date,
+        long_term_debt_maturity_fact_digest=selection.maturity_fact_digest,
     )
 
 
@@ -1512,6 +1657,7 @@ def prepare_quarterly_capital_fact_set(
         currency="USD",
         source=source,
         report=checked.report,
+        parser_report_artifact_hash=request.current.parser_report_artifact_hash,
         decisions=tuple(decisions),
         valuation_timestamp=request.current.cutoff_at,
     )

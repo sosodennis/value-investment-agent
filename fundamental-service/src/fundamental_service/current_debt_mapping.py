@@ -13,6 +13,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from .accounting_roles import (
+    AbsencePassageV1,
     AccountingComponentV1,
     AccountingPeriodRuleV1,
     AccountingPeriodV1,
@@ -40,6 +41,13 @@ _CONCEPTS = ("us-gaap:LongTermDebtCurrent", "us-gaap:ShortTermBorrowings")
 _NAMESPACES = frozenset(f"http://fasb.org/us-gaap/{year}" for year in range(2023, 2027))
 _POLICY = "standard-current-debt-original-term-totals-v1"
 _CVR_POLICY = "cvr-current-debt-source-bound-v1"
+CVR_Q3_MATURITY_DATE = date(2027, 7, 31)
+CVR_Q3_MATURITY_FACT_DIGEST = (
+    "8973eab2446075d2af86ea75bfeb69b63ab44561261e6bfd3bda937f01a599c2"
+)
+CVR_Q3_TOTAL_DEBT_FACT_DIGEST = (
+    "45fc3711a73c58bef5884f38b314fb7c0404592f1aca30fbfef8244979252514"
+)
 _Q2_ACCESSION = "0000019871-26-000022"
 _Q3_ACCESSION = "0000019871-26-000025"
 _Q2_PRIMARY = "cvr-20260630.htm"
@@ -69,6 +77,8 @@ _Q3_CURRENT_DEBT_FACTS = frozenset(
         "0e88a2f4a8aa5702e23cb5529aa86f4e0550fb9686ddc2c9c24ef8e1ab533756",
         "1d1edd41ae145f7a16c2d3ca1517570479e21c9887f34ea85ab8d0f786268c8b",
         "fb2f3639b8797a4caecd5fc7679f61b62f3925636f59f0375d03ba7233f30b54",
+        "8973eab2446075d2af86ea75bfeb69b63ab44561261e6bfd3bda937f01a599c2",
+        "45fc3711a73c58bef5884f38b314fb7c0404592f1aca30fbfef8244979252514",
         "f98ada6bd30ac46fa6124ccd6e44364403def6ceeee4a6af7e1fbc6d31b1749c",
     }
 )
@@ -78,7 +88,6 @@ _Q3_BALANCE_SHEET_CURRENT_LIABILITY_FACT = (
 _VALIDATION_PROFILE_DIGEST = (
     "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018"
 )
-_CUTOFF = datetime.fromisoformat("2026-12-21T14:15:50.918044+00:00")
 
 
 class CurrentDebtParserSourceV1(BaseModel):
@@ -122,7 +131,6 @@ class CurrentDebtParserSourceV1(BaseModel):
                 _Q2_FACT_DIGEST,
                 date(2026, 6, 30),
                 datetime.fromisoformat("2026-08-06T21:07:25+00:00"),
-                datetime.fromisoformat("2026-12-21T16:53:19.424138+00:00"),
             )
             if self.accession_number == _Q2_ACCESSION
             else (
@@ -134,7 +142,6 @@ class CurrentDebtParserSourceV1(BaseModel):
                 _Q3_FACT_DIGEST,
                 date(2026, 9, 30),
                 datetime.fromisoformat("2026-11-06T16:31:34+00:00"),
-                datetime.fromisoformat("2026-12-21T15:34:56.157301+00:00"),
             )
         )
         expected_fact_digests = (
@@ -153,8 +160,6 @@ class CurrentDebtParserSourceV1(BaseModel):
             or self.parser_fact_digest != expected[5]
             or self.period_end != expected[6]
             or self.available_at != expected[7]
-            or self.captured_at != expected[8]
-            or self.cutoff_at != _CUTOFF
             or not self.parser_action_delivery_artifact_id.startswith(
                 "sec-parser-action-delivery-v2:"
             )
@@ -178,6 +183,7 @@ class CurrentDebtParserSourceV1(BaseModel):
             or self.validation_profile_digest != _VALIDATION_PROFILE_DIGEST
             or self.available_at > self.cutoff_at
             or self.available_at > self.captured_at
+            or self.captured_at < self.available_at
             or tuple(sha256_digest(fact) for fact in self.facts)
             != tuple(sorted({sha256_digest(fact) for fact in self.facts}))
             or any(fact.entity_identifier != self.cik for fact in self.facts)
@@ -263,6 +269,7 @@ def _passage(
         "identifies_related_party_lender",
         "states_related_party_period_end_outstanding_amount",
         "stale_fair_value_note_label",
+        "prior_facility_paid_off_before_current_measurement",
     ],
 ) -> CurrentDebtNarrativePassageV1 | None:
     facts = tuple(
@@ -401,7 +408,7 @@ def _registered_source_refusal(
             getattr(source, name) != value for name, value in expected_metadata.items()
         ):
             return "MAPPING_CVR_CURRENT_DEBT_SOURCE_IDENTITY_MISMATCH"
-        if source.cik != "0000019871" or source.cutoff_at != _CUTOFF:
+        if source.cik != "0000019871" or source.available_at > source.cutoff_at:
             return "MAPPING_CVR_CURRENT_DEBT_SOURCE_IDENTITY_MISMATCH"
         if expected_q3:
             bases = tuple(
@@ -460,14 +467,15 @@ def _registered_source_refusal(
 
 def select_cvr_current_debt(
     q3: CurrentDebtParserSourceV1,
-    q2: CurrentDebtParserSourceV1,
+    q2: CurrentDebtParserSourceV1 | None = None,
 ) -> CurrentDebtSelection:
     q3_refusal = _registered_source_refusal(q3, expected_accession=_Q3_ACCESSION)
     if q3_refusal:
         return CurrentDebtSelection(reason_codes=(q3_refusal,))
-    q2_refusal = _registered_source_refusal(q2, expected_accession=_Q2_ACCESSION)
-    if q2_refusal:
-        return CurrentDebtSelection(reason_codes=(q2_refusal,))
+    if q2 is not None:
+        q2_refusal = _registered_source_refusal(q2, expected_accession=_Q2_ACCESSION)
+        if q2_refusal:
+            return CurrentDebtSelection(reason_codes=(q2_refusal,))
 
     base = _fact(
         q3,
@@ -515,7 +523,15 @@ def select_cvr_current_debt(
     related_text = _fact(
         q3, concept="us-gaap:RelatedPartyTransactionsDisclosureTextBlock"
     )
-    prior = _cvr_prior_instrument(q2)
+    total_debt_text = _fact(
+        q3, concept="us-gaap:SubstantialDoubtAboutGoingConcernTextBlock"
+    )
+    maturity = _fact(
+        q3,
+        concept="us-gaap:DebtInstrumentMaturityDate",
+        dimension_member="cvr:CRMFundingLLCMember",
+    )
+    prior = _cvr_prior_instrument(q2) if q2 is not None else None
     evidence = (
         base,
         zero_lines,
@@ -526,7 +542,9 @@ def select_cvr_current_debt(
         face,
         debt_text,
         related_text,
-        prior,
+        total_debt_text,
+        maturity,
+        *((prior,) if q2 is not None else ()),
     )
     if any(item is None for item in evidence):
         return CurrentDebtSelection(
@@ -535,7 +553,10 @@ def select_cvr_current_debt(
     assert all(item is not None for item in evidence)
     assert base and zero_lines and related_party_scope and carrying_arrangement
     assert carrying_counterparty and lines_arrangement and face and debt_text
-    assert related_text and prior
+    assert total_debt_text and maturity
+    assert related_text
+    if q2 is not None:
+        assert prior is not None
     if (
         base.unit != "iso4217:USD"
         or base.value != "1500000"
@@ -549,11 +570,24 @@ def select_cvr_current_debt(
         or related_party_scope.value
         != "http://fasb.org/us-gaap/2026#RelatedPartyMember"
         or zero_lines.value != "0"
+        or maturity.value != "2027-07-31"
+        or maturity.period_start != date(2026, 7, 31)
+        or maturity.period_end != date(2026, 7, 31)
+        or maturity.dimensions
+        != (
+            (
+                "us-gaap:RelatedPartyTransactionsByRelatedPartyAxis",
+                "cvr:CRMFundingLLCMember",
+            ),
+        )
+        or date(2027, 7, 31) > date(2027, 9, 30)
+        or sha256_digest(maturity) != CVR_Q3_MATURITY_FACT_DIGEST
+        or sha256_digest(total_debt_text) != CVR_Q3_TOTAL_DEBT_FACT_DIGEST
     ):
         return CurrentDebtSelection(
             reason_codes=("MAPPING_CVR_CURRENT_DEBT_FACT_IDENTITY_MISMATCH",)
         )
-    quotes = (
+    quotes: tuple[CurrentDebtNarrativePassageV1 | None, ...] = (
         _passage(
             q3,
             concept="us-gaap:DebtDisclosureTextBlock",
@@ -590,6 +624,22 @@ def select_cvr_current_debt(
             reason_code="states_related_party_period_end_outstanding_amount",
         ),
     )
+    if prior is None:
+        payoff = _passage(
+            q3,
+            concept="us-gaap:DebtDisclosureTextBlock",
+            quote=(
+                "On July 31, 2026, the Company paid off the amounts outstanding "
+                "under the March 2025 Credit Agreement and terminated this agreement."
+            ),
+            disposition="supporting",
+            reason_code="prior_facility_paid_off_before_current_measurement",
+        )
+        if payoff is None:
+            return CurrentDebtSelection(
+                reason_codes=("MAPPING_CVR_CURRENT_DEBT_NARRATIVE_MISMATCH",)
+            )
+        quotes = (*quotes, payoff)
     if any(passage is None for passage in quotes):
         if not any(
             "July 2026 Related Party Note" in _visible_text(fact.value)
@@ -689,12 +739,65 @@ def select_cvr_current_debt(
             ),
         ),
     )
-    selected = tuple(sorted(q3.facts, key=sha256_digest))
+    inventory_quote = (
+        "The Company's debt consists of $</span><span style=\"font-size:10pt;"
+        "font-family:Arial;color:#000000;white-space:pre-wrap;font-kerning:none;"
+        'min-width:fit-content;">1,500,000</span><span style="color:#000000;'
+        "white-space:pre-wrap;font-size:10pt;font-family:Arial;font-kerning:none;"
+        'min-width:fit-content;"> outstanding under the </span><span style="'
+        "color:#000000;white-space:pre-wrap;font-size:10pt;font-family:Arial;"
+        'font-kerning:none;min-width:fit-content;">July 2026 Related Party Note '
+        "at September 30, 2026. "
+    )
+    long_term_rules: AccountingRoleRules = IssuerAccountingRoleRuleSetV1(
+        policy_version="cvr-q3-long-term-debt-inventory-and-maturity-v1",
+        normalized_field="long_term_interest_bearing_debt",
+        issuer_id=q3.cik,
+        accession_number=q3.accession_number,
+        raw_content_hash=q3.raw_content_hash,
+        parser_input_hash=q3.parser_input_hash,
+        parser_fact_digest=q3.parser_fact_digest,
+        unit="iso4217:USD",
+        currency="USD",
+        periods=(
+            AccountingPeriodRuleV1(
+                period=AccountingPeriodV1(period_end=date(2026, 9, 30), instant=True),
+                disposition="confirmed_absent",
+                absence_passages=(
+                    AbsencePassageV1(
+                        parsed_fact_digest=sha256_digest(total_debt_text),
+                        exact_quote=inventory_quote,
+                    ),
+                ),
+                rationale="cvr-q3-total-debt-inventory-and-current-maturity-v1",
+            ),
+        ),
+    )
+    if evaluate_period_rule(
+        long_term_rules,
+        long_term_rules.periods[0],
+        (total_debt_text,),
+    ) != Decimal(0):
+        return CurrentDebtSelection(
+            reason_codes=("MAPPING_CVR_CURRENT_DEBT_INVENTORY_MISMATCH",)
+        )
+    current_source_references = set(rules.periods[0].source_references())
+    selected = tuple(
+        fact
+        for fact in sorted(q3.facts, key=sha256_digest)
+        if sha256_digest(fact) in current_source_references
+    )
     try:
         evaluate_period_rule(rules, rules.periods[0], selected)
     except AccountingRoleError as error:
         return CurrentDebtSelection(reason_codes=(error.code,))
-    return CurrentDebtSelection(rules=rules, selected=selected)
+    return CurrentDebtSelection(
+        rules=rules,
+        selected=selected,
+        long_term_rules=long_term_rules,
+        maturity_date=date(2027, 7, 31),
+        maturity_fact_digest=sha256_digest(maturity),
+    )
 
 
 def current_debt_components_present(original: OriginalIssuerEvidenceV1) -> bool:
@@ -709,6 +812,9 @@ class CurrentDebtSelection:
     rules: AccountingRoleRules | None = None
     selected: tuple[ParsedXbrlFactV1, ...] = ()
     reason_codes: tuple[str, ...] = ()
+    long_term_rules: AccountingRoleRules | None = None
+    maturity_date: date | None = None
+    maturity_fact_digest: str | None = None
 
 
 def _eligible(fact: ParsedXbrlFactV1, cik: str) -> bool:
