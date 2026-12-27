@@ -78,7 +78,6 @@ _Q3_BALANCE_SHEET_CURRENT_LIABILITY_FACT = (
 _VALIDATION_PROFILE_DIGEST = (
     "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018"
 )
-_CUTOFF = datetime.fromisoformat("2026-12-21T14:15:50.918044+00:00")
 
 
 class CurrentDebtParserSourceV1(BaseModel):
@@ -122,7 +121,6 @@ class CurrentDebtParserSourceV1(BaseModel):
                 _Q2_FACT_DIGEST,
                 date(2026, 6, 30),
                 datetime.fromisoformat("2026-08-06T21:07:25+00:00"),
-                datetime.fromisoformat("2026-12-21T16:53:19.424138+00:00"),
             )
             if self.accession_number == _Q2_ACCESSION
             else (
@@ -134,7 +132,6 @@ class CurrentDebtParserSourceV1(BaseModel):
                 _Q3_FACT_DIGEST,
                 date(2026, 9, 30),
                 datetime.fromisoformat("2026-11-06T16:31:34+00:00"),
-                datetime.fromisoformat("2026-12-21T15:34:56.157301+00:00"),
             )
         )
         expected_fact_digests = (
@@ -153,8 +150,6 @@ class CurrentDebtParserSourceV1(BaseModel):
             or self.parser_fact_digest != expected[5]
             or self.period_end != expected[6]
             or self.available_at != expected[7]
-            or self.captured_at != expected[8]
-            or self.cutoff_at != _CUTOFF
             or not self.parser_action_delivery_artifact_id.startswith(
                 "sec-parser-action-delivery-v2:"
             )
@@ -178,6 +173,7 @@ class CurrentDebtParserSourceV1(BaseModel):
             or self.validation_profile_digest != _VALIDATION_PROFILE_DIGEST
             or self.available_at > self.cutoff_at
             or self.available_at > self.captured_at
+            or self.captured_at < self.available_at
             or tuple(sha256_digest(fact) for fact in self.facts)
             != tuple(sorted({sha256_digest(fact) for fact in self.facts}))
             or any(fact.entity_identifier != self.cik for fact in self.facts)
@@ -263,6 +259,7 @@ def _passage(
         "identifies_related_party_lender",
         "states_related_party_period_end_outstanding_amount",
         "stale_fair_value_note_label",
+        "prior_facility_paid_off_before_current_measurement",
     ],
 ) -> CurrentDebtNarrativePassageV1 | None:
     facts = tuple(
@@ -401,7 +398,7 @@ def _registered_source_refusal(
             getattr(source, name) != value for name, value in expected_metadata.items()
         ):
             return "MAPPING_CVR_CURRENT_DEBT_SOURCE_IDENTITY_MISMATCH"
-        if source.cik != "0000019871" or source.cutoff_at != _CUTOFF:
+        if source.cik != "0000019871" or source.available_at > source.cutoff_at:
             return "MAPPING_CVR_CURRENT_DEBT_SOURCE_IDENTITY_MISMATCH"
         if expected_q3:
             bases = tuple(
@@ -460,14 +457,15 @@ def _registered_source_refusal(
 
 def select_cvr_current_debt(
     q3: CurrentDebtParserSourceV1,
-    q2: CurrentDebtParserSourceV1,
+    q2: CurrentDebtParserSourceV1 | None = None,
 ) -> CurrentDebtSelection:
     q3_refusal = _registered_source_refusal(q3, expected_accession=_Q3_ACCESSION)
     if q3_refusal:
         return CurrentDebtSelection(reason_codes=(q3_refusal,))
-    q2_refusal = _registered_source_refusal(q2, expected_accession=_Q2_ACCESSION)
-    if q2_refusal:
-        return CurrentDebtSelection(reason_codes=(q2_refusal,))
+    if q2 is not None:
+        q2_refusal = _registered_source_refusal(q2, expected_accession=_Q2_ACCESSION)
+        if q2_refusal:
+            return CurrentDebtSelection(reason_codes=(q2_refusal,))
 
     base = _fact(
         q3,
@@ -515,7 +513,7 @@ def select_cvr_current_debt(
     related_text = _fact(
         q3, concept="us-gaap:RelatedPartyTransactionsDisclosureTextBlock"
     )
-    prior = _cvr_prior_instrument(q2)
+    prior = _cvr_prior_instrument(q2) if q2 is not None else None
     evidence = (
         base,
         zero_lines,
@@ -526,7 +524,7 @@ def select_cvr_current_debt(
         face,
         debt_text,
         related_text,
-        prior,
+        *((prior,) if q2 is not None else ()),
     )
     if any(item is None for item in evidence):
         return CurrentDebtSelection(
@@ -535,7 +533,9 @@ def select_cvr_current_debt(
     assert all(item is not None for item in evidence)
     assert base and zero_lines and related_party_scope and carrying_arrangement
     assert carrying_counterparty and lines_arrangement and face and debt_text
-    assert related_text and prior
+    assert related_text
+    if q2 is not None:
+        assert prior is not None
     if (
         base.unit != "iso4217:USD"
         or base.value != "1500000"
@@ -553,7 +553,7 @@ def select_cvr_current_debt(
         return CurrentDebtSelection(
             reason_codes=("MAPPING_CVR_CURRENT_DEBT_FACT_IDENTITY_MISMATCH",)
         )
-    quotes = (
+    quotes: tuple[CurrentDebtNarrativePassageV1 | None, ...] = (
         _passage(
             q3,
             concept="us-gaap:DebtDisclosureTextBlock",
@@ -590,6 +590,22 @@ def select_cvr_current_debt(
             reason_code="states_related_party_period_end_outstanding_amount",
         ),
     )
+    if prior is None:
+        payoff = _passage(
+            q3,
+            concept="us-gaap:DebtDisclosureTextBlock",
+            quote=(
+                "On July 31, 2026, the Company paid off the amounts outstanding "
+                "under the March 2025 Credit Agreement and terminated this agreement."
+            ),
+            disposition="supporting",
+            reason_code="prior_facility_paid_off_before_current_measurement",
+        )
+        if payoff is None:
+            return CurrentDebtSelection(
+                reason_codes=("MAPPING_CVR_CURRENT_DEBT_NARRATIVE_MISMATCH",)
+            )
+        quotes = (*quotes, payoff)
     if any(passage is None for passage in quotes):
         if not any(
             "July 2026 Related Party Note" in _visible_text(fact.value)

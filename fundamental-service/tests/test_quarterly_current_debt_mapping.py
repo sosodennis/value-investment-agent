@@ -63,6 +63,43 @@ def test_quarterly_handoff_approves_only_the_bound_cvr_current_debt_role():
     assert persisted.artifact_id == decision.artifact_id
 
 
+def test_quarterly_handoff_needs_only_the_current_q3_parser_package():
+    payload = json.loads(FIXTURE.read_text())
+    current = CurrentDebtParserSourceV1.model_validate_json(
+        json.dumps(payload["sources"]["Q3"])
+    )
+    request = QuarterlyCurrentDebtMappingRequestV1(
+        source_revision=REVISION,
+        evaluator_id="quarterly-current-debt-owner-v1",
+        cutoff_at=current.cutoff_at,
+        expected_build=current.parser_build,
+        expected_validation_profile_digest=Q3_VALIDATION_PROFILE_DIGEST,
+        current=current,
+    )
+
+    decision = map_quarterly_current_debt(request)
+
+    assert decision.status == "approved", decision.reason_codes
+    assert decision.mapping is not None
+    classification = (
+        decision.mapping.accounting_rules.periods[0]
+        .components[0]
+        .current_debt_classification
+    )
+    assert classification is not None
+    assert classification.prior_instrument is None
+    payoff = tuple(
+        passage
+        for passage in classification.narrative_passages
+        if passage.reason_code == "prior_facility_paid_off_before_current_measurement"
+    )
+    assert len(payoff) == 1
+    assert payoff[0].exact_quote == (
+        "On July 31, 2026, the Company paid off the amounts outstanding under "
+        "the March 2025 Credit Agreement and terminated this agreement."
+    )
+
+
 def test_quarterly_handoff_accepts_same_source_facts_from_current_parser_actions():
     request = _request()
     current_build = ParserBuildIdentityV1(

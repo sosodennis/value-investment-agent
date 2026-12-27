@@ -253,27 +253,28 @@ class QuarterlyCurrentDebtMappingPreparationRequestV1(ReleaseModel):
     expected_build: ParserBuildIdentityV1
     expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     current: QuarterlyParserEvidencePackageV1
-    prior: QuarterlyParserEvidencePackageV1
+    prior: QuarterlyParserEvidencePackageV1 | None = None
 
     @model_validator(mode="after")
     def request_is_bound(self) -> QuarterlyCurrentDebtMappingPreparationRequestV1:
-        if (
-            self.current.cutoff_at != self.cutoff_at
-            or self.prior.cutoff_at != self.cutoff_at
+        if self.current.cutoff_at != self.cutoff_at or (
+            self.prior is not None and self.prior.cutoff_at != self.cutoff_at
         ):
             raise ValueError("quarterly parser package cutoff differs")
+        if self.current.accession_number != Q3_ACCESSION:
+            raise ValueError("quarterly parser package differs")
         if (
-            self.current.accession_number != Q3_ACCESSION
-            or self.prior.accession_number != "0000019871-26-000022"
+            self.prior is not None
+            and self.prior.accession_number != "0000019871-26-000022"
         ):
-            raise ValueError("quarterly parser package pair differs")
+            raise ValueError("quarterly prior parser package differs")
         if (
             self.current.validation_profile_digest
             != self.expected_validation_profile_digest
             or self.current.parser_build != self.expected_build
         ):
             raise ValueError("quarterly parser package build/profile differs")
-        if (
+        if self.prior is not None and (
             self.prior.validation_profile_digest
             != self.expected_validation_profile_digest
         ):
@@ -423,7 +424,7 @@ class QuarterlyHeldForSaleAssetMappingPreparationRequestV1(ReleaseModel):
 
 
 class QuarterlyCurrentDebtMappingRequestV1(ReleaseModel):
-    """The exact two parser packages needed by the CVR current-debt selector."""
+    """The current CVR parser package and optional prior-period context."""
 
     protocol: Literal["fundamental.quarterly-current-debt-input.v1"] = (
         "fundamental.quarterly-current-debt-input.v1"
@@ -434,7 +435,7 @@ class QuarterlyCurrentDebtMappingRequestV1(ReleaseModel):
     expected_build: ParserBuildIdentityV1
     expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     current: CurrentDebtParserSourceV1
-    prior: CurrentDebtParserSourceV1
+    prior: CurrentDebtParserSourceV1 | None = None
 
     @model_validator(mode="after")
     def current_package_is_bound(self) -> QuarterlyCurrentDebtMappingRequestV1:
@@ -465,7 +466,7 @@ class QuarterlyCurrentDebtMappingRequestV1(ReleaseModel):
             )
         ):
             raise ValueError("quarterly mapping parser package is not source-bound")
-        if (
+        if self.prior is not None and (
             self.prior.cik != current.cik
             or self.prior.cutoff_at != self.cutoff_at
             or self.prior.available_at > self.cutoff_at
@@ -908,16 +909,19 @@ def prepare_quarterly_current_debt(
     build_checks: ParserBuildChecks | None = None,
 ) -> QuarterlyCurrentDebtMappingDecisionV1:
     """Resolve persisted parser evidence before invoking the accounting owner."""
+    packages = tuple(
+        package for package in (request.prior, request.current) if package is not None
+    )
     declared_artifact_ids = tuple(
         sorted(
             {
                 ref.receipt_ref.artifact_id
-                for package in (request.current, request.prior)
+                for package in packages
                 for ref in package.source_receipt_refs
             }
             | {
                 ref.artifact_id
-                for package in (request.current, request.prior)
+                for package in packages
                 for ref in package.parser_action_refs
             }
         )
@@ -926,13 +930,13 @@ def prepare_quarterly_current_debt(
         sorted(
             {
                 digest
-                for package in (request.current, request.prior)
+                for package in packages
                 for ref in package.source_receipt_refs
                 for digest in (ref.receipt_ref.content_hash, ref.source_content_hash)
             }
             | {
                 ref.content_hash
-                for package in (request.current, request.prior)
+                for package in packages
                 for ref in package.parser_action_refs
             }
         )
@@ -942,19 +946,21 @@ def prepare_quarterly_current_debt(
         current = _package_to_source(
             request.current, artifacts=artifacts, build_checks=checks
         )
-        prior = _package_to_source(
-            request.prior, artifacts=artifacts, build_checks=checks
+        prior = (
+            _package_to_source(request.prior, artifacts=artifacts, build_checks=checks)
+            if request.prior is not None
+            else None
         )
         source_artifact_ids = tuple(
             sorted(
                 {
                     ref.receipt_ref.artifact_id
-                    for package in (request.current, request.prior)
+                    for package in packages
                     for ref in package.source_receipt_refs
                 }
                 | {
                     ref.artifact_id
-                    for package in (request.current, request.prior)
+                    for package in packages
                     for ref in package.parser_action_refs
                 }
             )
@@ -963,7 +969,7 @@ def prepare_quarterly_current_debt(
             sorted(
                 {
                     digest
-                    for package in (request.current, request.prior)
+                    for package in packages
                     for ref in package.source_receipt_refs
                     for digest in (
                         ref.receipt_ref.content_hash,
@@ -987,7 +993,7 @@ def prepare_quarterly_current_debt(
         )
         return decision.model_copy(
             update={
-                "source_evidence": (request.prior, request.current),
+                "source_evidence": packages,
                 "source_evidence_status": "verified",
                 "artifact_ids": tuple(
                     sorted(set(decision.artifact_ids) | set(declared_artifact_ids))
@@ -1005,7 +1011,7 @@ def prepare_quarterly_current_debt(
             reason_codes=(_quarterly_package_failure_code(error),),
             evidence_refs=declared_content_hashes,
             artifact_ids=declared_artifact_ids,
-            source_evidence=(request.prior, request.current),
+            source_evidence=packages,
             source_evidence_status="declared",
         )
 
@@ -1262,6 +1268,16 @@ class QuarterlyCurrentDebtMappingDecisionV1(ReleaseModel):
 
     @model_validator(mode="after")
     def decision_is_coherent(self) -> QuarterlyCurrentDebtMappingDecisionV1:
+        source_accessions = tuple(
+            package.accession_number for package in self.source_evidence
+        )
+        if self.source_evidence and source_accessions not in {
+            (Q3_ACCESSION,),
+            ("0000019871-26-000022", Q3_ACCESSION),
+        }:
+            raise ValueError(
+                "quarterly source evidence does not bind the current Q3 filing"
+            )
         if self.status == "approved":
             if self.reason_codes or self.mapping is None:
                 raise ValueError("approved quarterly decisions require one mapping")
@@ -1273,8 +1289,6 @@ class QuarterlyCurrentDebtMappingDecisionV1(ReleaseModel):
                 raise ValueError(
                     "approved quarterly decisions require source artifacts"
                 )
-            if self.source_evidence and len(self.source_evidence) != 2:
-                raise ValueError("quarterly source evidence must contain two packages")
             if self.source_evidence and self.source_evidence_status != "verified":
                 raise ValueError("approved quarterly evidence must be verified")
         elif self.mapping is not None or not self.reason_codes:
@@ -1349,30 +1363,38 @@ def map_quarterly_current_debt(
             status="abstain",
             reason_codes=("MAPPING_CVR_CURRENT_DEBT_EVIDENCE_MISSING",),
         )
+    source_packages = (
+        (request.current,)
+        if request.prior is None
+        else (request.prior, request.current)
+    )
     evidence_refs = tuple(
         sorted(
             {
-                request.current.raw_content_hash,
-                request.current.parser_input_hash,
-                request.current.parser_report_artifact_hash,
-                request.current.parser_fact_digest,
-                request.prior.raw_content_hash,
-                request.prior.parser_input_hash,
-                request.prior.parser_report_artifact_hash,
-                request.prior.parser_fact_digest,
-                *source_content_hashes,
+                digest
+                for package in source_packages
+                for digest in (
+                    package.raw_content_hash,
+                    package.parser_input_hash,
+                    package.parser_report_artifact_hash,
+                    package.parser_fact_digest,
+                )
             }
+            | set(source_content_hashes)
         )
     )
     artifact_ids = tuple(
         sorted(
             {
-                request.current.parser_action_delivery_artifact_id,
-                request.current.parser_result_artifact_id,
-                request.current.parser_action_use_artifact_id,
-                request.prior.parser_action_delivery_artifact_id,
-                request.prior.parser_result_artifact_id,
-                request.prior.parser_action_use_artifact_id,
+                artifact_id
+                for package in source_packages
+                for artifact_id in (
+                    package.parser_action_delivery_artifact_id,
+                    package.parser_result_artifact_id,
+                    package.parser_action_use_artifact_id,
+                )
+            }
+            | {
                 *source_artifact_ids,
             }
         )

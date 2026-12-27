@@ -41,6 +41,7 @@ from fundamental_service.quarterly_mapping import (
     QuarterlyCapitalFactSetPreparationRequestV1,
     QuarterlyCashMappingPreparationRequestV1,
     QuarterlyCommonSharesMappingPreparationRequestV1,
+    QuarterlyCurrentDebtMappingDecisionV1,
     QuarterlyOperatingLeaseMappingPreparationRequestV1,
     QuarterlySourceReceiptRefV1,
     _read_receipt,
@@ -292,6 +293,97 @@ def test_public_quarterly_cash_route_rejects_other_accession_before_execution(
 
     assert response.status_code == 400
     assert response.json()["error"]["code"] == "invalid_request"
+
+
+def test_public_current_debt_route_persists_current_only_owner_decision(
+    tmp_path,
+    monkeypatch,
+):
+    from fundamental_service import source_acquisition
+    from fundamental_service.current_debt_mapping import CurrentDebtParserSourceV1
+    from fundamental_service.quarterly_mapping import (
+        Q3_VALIDATION_PROFILE_DIGEST,
+        QuarterlyCurrentDebtMappingPreparationRequestV1,
+        QuarterlyCurrentDebtMappingRequestV1,
+        map_quarterly_current_debt,
+    )
+
+    use_case = object.__new__(SecAcquisitionUseCase)
+    store = ArtifactStore(tmp_path / "artifacts")
+    metadata = _AuditMetadata()
+    use_case.authorized_organizations = frozenset({"organization-test"})
+    use_case.capture_store = store
+    use_case.metadata = metadata
+
+    preparation = _request()
+    preparation.pop("prior")
+    typed_preparation = (
+        QuarterlyCurrentDebtMappingPreparationRequestV1.model_validate_json(
+            json.dumps(preparation)
+        )
+    )
+    fixture_path = (
+        Path(__file__).parent
+        / "fixtures"
+        / "issue500-cvr-current-debt-source-evidence.json"
+    )
+    fixture = json.loads(fixture_path.read_text())
+    current = CurrentDebtParserSourceV1.model_validate_json(
+        json.dumps(fixture["sources"]["Q3"])
+    )
+    owner_decision = map_quarterly_current_debt(
+        QuarterlyCurrentDebtMappingRequestV1(
+            source_revision=typed_preparation.source_revision,
+            evaluator_id=typed_preparation.evaluator_id,
+            cutoff_at=current.cutoff_at,
+            expected_build=current.parser_build,
+            expected_validation_profile_digest=Q3_VALIDATION_PROFILE_DIGEST,
+            current=current,
+        )
+    )
+    assert owner_decision.status == "approved", owner_decision.reason_codes
+
+    def prepare(request, *, artifacts):
+        assert request.prior is None
+        return owner_decision.model_copy(
+            update={
+                "source_evidence": (request.current,),
+                "source_evidence_status": "verified",
+                "artifact_ids": tuple(
+                    sorted(
+                        set(owner_decision.artifact_ids)
+                        | {
+                            ref.receipt_ref.artifact_id
+                            for ref in request.current.source_receipt_refs
+                        }
+                        | {
+                            ref.artifact_id
+                            for ref in request.current.parser_action_refs
+                        }
+                    )
+                ),
+            }
+        )
+
+    monkeypatch.setattr(source_acquisition, "prepare_quarterly_current_debt", prepare)
+    response = TestClient(create_app(sec_acquisition=use_case)).post(
+        "/v1/data/quarterly-mappings",
+        headers=auth_headers(),
+        json=make_internal_envelope(typed_preparation.model_dump(mode="json")),
+    )
+
+    assert response.status_code == 200
+    returned = QuarterlyCurrentDebtMappingDecisionV1.model_validate_json(
+        json.dumps(response.json()["result"])
+    )
+    assert returned.status == "approved"
+    assert returned.source_evidence_status == "verified"
+    assert len(returned.source_evidence) == 1
+    persisted = QuarterlyCurrentDebtMappingDecisionV1.model_validate_json(
+        store.read(returned.artifact_id)
+    )
+    assert persisted == returned
+    assert metadata.audits[-1]["outcome"] == "quarterly-mapping-approved"
 
 
 def test_public_quarterly_capital_fact_set_route_dispatches_retained_decision_refs(

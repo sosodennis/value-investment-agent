@@ -1,6 +1,6 @@
 import json
 import hashlib
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 
@@ -383,6 +383,50 @@ def test_q2_march_facility_is_prior_paid_off_evidence_not_a_q3_component():
         component.parsed_fact_digest
         not in classification.prior_instrument.old_facility_fact_digests
         for component in period_rule.components
+    )
+
+
+def test_registered_sources_can_replay_same_filings_at_a_later_cutoff():
+    q3, q2 = _sources()
+    cutoff = datetime.fromisoformat("2026-12-26T08:30:40.918930+00:00")
+    current_q3 = q3.model_copy(
+        update={
+            "cutoff_at": cutoff,
+            "parser_report_artifact_hash": "f" * 64,
+            "parser_action_delivery_artifact_id": (
+                "sec-parser-action-delivery-v2:" + "1" * 64
+            ),
+            "parser_result_artifact_id": (
+                "sec-parser-action-result-v2:" + "2" * 64 + ":" + "3" * 64
+            ),
+            "parser_action_use_artifact_id": ("sec-parser-action-use-v2:" + "4" * 64),
+        }
+    )
+    prior_q2 = q2.model_copy(
+        update={
+            "cutoff_at": cutoff,
+            "parser_report_artifact_hash": "e" * 64,
+            "parser_action_delivery_artifact_id": (
+                "sec-parser-action-delivery-v2:" + "5" * 64
+            ),
+            "parser_result_artifact_id": (
+                "sec-parser-action-result-v2:" + "6" * 64 + ":" + "7" * 64
+            ),
+            "parser_action_use_artifact_id": ("sec-parser-action-use-v2:" + "8" * 64),
+        }
+    )
+
+    registered_q3 = type(q3).model_validate_json(current_q3.model_dump_json())
+    registered_q2 = type(q2).model_validate_json(prior_q2.model_dump_json())
+    selection = current_debt_mapping.select_cvr_current_debt(
+        registered_q3, registered_q2
+    )
+
+    assert selection.rules is not None, selection.reason_codes
+    assert selection.rules.periods[0].period.period_end == date(2026, 9, 30)
+    assert (
+        selection.rules.periods[0].components[0].current_debt_classification.cutoff_at
+        == cutoff
     )
 
 
