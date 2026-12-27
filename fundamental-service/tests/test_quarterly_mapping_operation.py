@@ -4,14 +4,26 @@ import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
 
+import fundamental_service.q3_cash_mapping as cash_mapping
+import fundamental_service.quarterly_mapping as quarterly_mapping
+from fundamental_service.arelle_parser import (
+    ArelleParseReportV1,
+    ArelleValidationProfileV1,
+    ParsedXbrlFactV1,
+    fact_semantic_digest,
+)
 from fundamental_service.app import create_app
 from fundamental_service.data_releases import ArtifactRefV1
 from fundamental_service.parser_action_contracts import ParserBuildIdentityV1
-from fundamental_service.q3_cash_mapping import QuarterlyCashMappingDecisionV1
+from fundamental_service.q3_cash_mapping import (
+    QuarterlyCashMappingDecisionV1,
+    map_q3_cash,
+)
 from fundamental_service.q3_common_stock_mapping import (
     QuarterlyCommonSharesMappingDecisionV1,
 )
@@ -32,6 +44,7 @@ from fundamental_service.quarterly_mapping import (
     QuarterlyOperatingLeaseMappingPreparationRequestV1,
     QuarterlySourceReceiptRefV1,
     _read_receipt,
+    prepare_quarterly_capital_fact_set,
 )
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.sec_capture import (
@@ -347,6 +360,143 @@ def test_public_quarterly_capital_fact_set_route_dispatches_retained_decision_re
     assert called[0].current.accession_number == "0000019871-26-000025"
     assert response.json()["result"]["status"] == "partial"
     assert "non_operating_assets" in response.json()["result"]["missing_evidence"]
+
+
+def test_public_quarterly_capital_fact_set_route_has_typed_openapi_contract():
+    operation = create_app().openapi()["paths"]["/v1/data/quarterly-capital-fact-sets"][
+        "post"
+    ]
+
+    assert operation["requestBody"]["content"]["application/json"]["schema"] == {
+        "$ref": "#/components/schemas/QuarterlyCapitalFactSetPreparationRequestV1"
+    }
+    assert operation["responses"]["200"]["content"]["application/json"]["schema"][
+        "$ref"
+    ].endswith("QuarterlyCapitalFactSetV1_")
+
+
+def test_fact_set_preparation_resolves_canonical_retained_decision_artifact(
+    monkeypatch,
+):
+    request_body = _cash_request()
+    package = request_body["current"]
+    profile = ArelleValidationProfileV1(profile_id="sec-efm-us-gaap-v1")
+    report = ArelleParseReportV1(
+        filing_path="/retained/cvr-20260930.htm",
+        parser_version="2.47.4",
+        taxonomy_version="us-gaap-2026",
+        validation_profile=profile,
+        validation_profile_digest=profile.digest(),
+        parsed_at=datetime(2026, 12, 26, 8, 30, tzinfo=UTC),
+        offline=True,
+        source_content_hash=package["parser_input_hash"],
+        facts=(
+            ParsedXbrlFactV1(
+                concept="us-gaap:CashAndCashEquivalentsAtCarryingValue",
+                value="633933",
+                context_id="cash-context",
+                unit="iso4217:USD",
+                entity_identifier="0000019871",
+                instant=datetime(2026, 9, 30, tzinfo=UTC).date(),
+                is_numeric=True,
+                consolidation_scope="consolidated",
+                security_scope="issuer",
+            ),
+        ),
+    )
+    report_hash = sha256_digest(report)
+    monkeypatch.setattr(
+        cash_mapping, "Q3_CASH_RAW_CONTENT_HASH", package["raw_content_hash"]
+    )
+    monkeypatch.setattr(
+        cash_mapping, "Q3_CASH_PARSER_INPUT_HASH", package["parser_input_hash"]
+    )
+    monkeypatch.setattr(
+        cash_mapping,
+        "Q3_CASH_PARSER_FACT_DIGEST",
+        fact_semantic_digest(report),
+    )
+    monkeypatch.setattr(
+        cash_mapping,
+        "Q3_CASH_VALIDATION_PROFILE_DIGEST",
+        report.validation_profile_digest,
+    )
+    decision = map_q3_cash(
+        report,
+        source_revision="1" * 40,
+        evaluator_id="quarterly-cash-owner-v1",
+        raw_content_hash=package["raw_content_hash"],
+        parser_input_hash=package["parser_input_hash"],
+        parser_fact_digest=fact_semantic_digest(report),
+        report_artifact_hash=report_hash,
+        cutoff_at=datetime.fromisoformat(CUTOFF.replace("Z", "+00:00")),
+        artifact_ids=("sec-parser-action-report-v1:" + report_hash,),
+    )
+    assert decision.status == "approved"
+
+    with TemporaryDirectory() as root:
+        artifacts = ArtifactStore(Path(root))
+        publication = artifacts.put_with_receipt(
+            decision.artifact_id,
+            decision,
+            dependency_hashes=decision.evidence_refs,
+        )
+        decision_ref = ArtifactRefV1(
+            artifact_id=decision.artifact_id,
+            content_hash=publication.artifact.content_hash,
+            media_type="application/json",
+            role="quarterly-mapping-decision-v1",
+        )
+        request = QuarterlyCapitalFactSetPreparationRequestV1.model_validate_json(
+            json.dumps(
+                {
+                    "protocol": "fundamental.quarterly-capital-fact-set-preparation.v1",
+                    "source_revision": "1" * 40,
+                    "evaluator_id": "quarterly-capital-fact-set-v1",
+                    "expected_security_id": "CVR",
+                    "expected_build": BUILD.model_dump(mode="json"),
+                    "expected_validation_profile_digest": (
+                        "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018"
+                    ),
+                    "current": package,
+                    "mapping_decision_refs": (decision_ref.model_dump(mode="json"),),
+                }
+            )
+        )
+        refs = {item.role: item for item in request.current.parser_action_refs}
+        primary = SimpleNamespace(
+            uri=(
+                "https://www.sec.gov/Archives/edgar/data/19871/"
+                "000001987126000025/cvr-20260930.htm"
+            ),
+            content_hash=request.current.raw_content_hash,
+            captured_at=request.current.captured_at,
+            http_status=200,
+            media_type="text/html",
+            declared_size=1,
+            received_size=1,
+            response_headers=(),
+        )
+        checked = quarterly_mapping._QuarterlyPackageRead(
+            report=report,
+            result_ref=refs["sec-parser-action-result-v2"],
+            delivery_ref=refs["sec-parser-action-delivery-v2"],
+            use_ref=refs["sec-parser-action-use-v2"],
+            receipts={"sec-filing": primary},
+        )
+        monkeypatch.setattr(
+            quarterly_mapping,
+            "_read_quarterly_package",
+            lambda *_args, **_kwargs: checked,
+        )
+
+        result = prepare_quarterly_capital_fact_set(request, artifacts=artifacts)
+
+    assert result.status == "partial"
+    assert result.decision_artifact_ids == (decision.artifact_id,)
+    assert result.facts[0].normalized_field == "cash_and_equivalents"
+    assert result.facts[0].value == 633933
+    assert result.parser_report_artifact_hash == report_hash
 
 
 def test_public_quarterly_capital_fact_set_route_rejects_duplicate_decision_refs(
