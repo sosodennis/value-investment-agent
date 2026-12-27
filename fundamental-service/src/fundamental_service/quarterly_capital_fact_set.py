@@ -237,7 +237,10 @@ def _decision_expected_values(
                 values["current_interest_bearing_debt"] = Decimal(
                     current_classifications[0].selected_value
                 )
-        if decision.long_term_mapping is not None:
+        if (
+            decision.long_term_mapping is not None
+            and decision.long_term_debt_value is not None
+        ):
             values["long_term_interest_bearing_debt"] = decision.long_term_debt_value
         return values
     if (
@@ -406,23 +409,6 @@ def _preferred_claims_candidate(
 ) -> FactCandidateV1:
     witness = decision.preferred_claims_witness
     scope = mapping.observation_scope
-    expected_roles = {
-        "us-gaap:PreferredStockSharesOutstanding": (
-            witness.outstanding_shares_fact_digest if witness is not None else None,
-            "0",
-            "xbrli:shares",
-        ),
-        "us-gaap:PreferredStockSharesAuthorized": (
-            witness.authorized_shares_fact_digest if witness is not None else None,
-            "500000",
-            "xbrli:shares",
-        ),
-        "us-gaap:PreferredStockValue": (
-            witness.reported_value_fact_digest if witness is not None else None,
-            "",
-            "iso4217:USD",
-        ),
-    }
     if (
         mapping != decision.preferred_claims_mapping
         or mapping.normalized_field != "preferred_claims"
@@ -453,6 +439,23 @@ def _preferred_claims_candidate(
             field="preferred_claims",
         )
 
+    expected_roles = {
+        "us-gaap:PreferredStockSharesOutstanding": (
+            witness.outstanding_shares_fact_digest,
+            "0",
+            "xbrli:shares",
+        ),
+        "us-gaap:PreferredStockSharesAuthorized": (
+            witness.authorized_shares_fact_digest,
+            "500000",
+            "xbrli:shares",
+        ),
+        "us-gaap:PreferredStockValue": (
+            witness.reported_value_fact_digest,
+            "",
+            "iso4217:USD",
+        ),
+    }
     facts_by_digest = {
         sha256_digest(fact): fact
         for fact in report.facts
