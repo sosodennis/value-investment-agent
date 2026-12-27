@@ -28,6 +28,7 @@ from .contracts import (
     StrictModel,
 )
 from .facts import CanonicalMappingV1, FactCandidateV1
+from .q3_preferred_stock_mapping import Q3_PREFERRED_PERIOD_END
 from .quarterly_mapping import (
     QuarterlyCashMappingDecisionV1,
     QuarterlyCommonSharesMappingDecisionV1,
@@ -161,6 +162,12 @@ def _decision_mappings(
         and decision.long_term_mapping is not None
     ):
         return (decision.mapping, decision.long_term_mapping)
+    if (
+        isinstance(decision, QuarterlyPreferredStockMappingDecisionV1)
+        and decision.mapping is not None
+        and decision.preferred_claims_mapping is not None
+    ):
+        return (decision.mapping, decision.preferred_claims_mapping)
     return (decision.mapping,) if decision.mapping is not None else ()
 
 
@@ -180,6 +187,11 @@ def _decision_role_fields(
             "current_interest_bearing_debt",
             "long_term_interest_bearing_debt",
         )
+    if (
+        isinstance(decision, QuarterlyPreferredStockMappingDecisionV1)
+        and decision.preferred_claims_mapping is not None
+    ):
+        return ("preferred_shares_outstanding", "preferred_claims")
     return (decision.normalized_field,)
 
 
@@ -227,6 +239,16 @@ def _decision_expected_values(
                 )
         if decision.long_term_mapping is not None:
             values["long_term_interest_bearing_debt"] = decision.long_term_debt_value
+        return values
+    if (
+        isinstance(decision, QuarterlyPreferredStockMappingDecisionV1)
+        and decision.preferred_claims_mapping is not None
+    ):
+        values = {}
+        if decision.value is not None:
+            values["preferred_shares_outstanding"] = decision.value
+        if decision.preferred_claims_value is not None:
+            values["preferred_claims"] = decision.preferred_claims_value
         return values
     value = decision.value
     mapping = decision.mapping
@@ -372,6 +394,156 @@ def _accounting_candidate(
     )
 
 
+def _preferred_claims_candidate(
+    decision: QuarterlyPreferredStockMappingDecisionV1,
+    mapping: CanonicalMappingV1,
+    *,
+    report: ArelleParseReportV1,
+    parser_report_artifact_hash: str,
+    source: SourceRecordV1,
+    issuer_id: str,
+    valuation_timestamp: datetime,
+) -> FactCandidateV1:
+    witness = decision.preferred_claims_witness
+    scope = mapping.observation_scope
+    expected_roles = {
+        "us-gaap:PreferredStockSharesOutstanding": (
+            witness.outstanding_shares_fact_digest if witness is not None else None,
+            "0",
+            "xbrli:shares",
+        ),
+        "us-gaap:PreferredStockSharesAuthorized": (
+            witness.authorized_shares_fact_digest if witness is not None else None,
+            "500000",
+            "xbrli:shares",
+        ),
+        "us-gaap:PreferredStockValue": (
+            witness.reported_value_fact_digest if witness is not None else None,
+            "",
+            "iso4217:USD",
+        ),
+    }
+    if (
+        mapping != decision.preferred_claims_mapping
+        or mapping.normalized_field != "preferred_claims"
+        or witness is None
+        or scope is None
+        or decision.preferred_claims_value != Decimal(0)
+        or decision.preferred_claims_unit != "iso4217:USD"
+        or witness.issuer_id != issuer_id
+        or witness.accession_number != source.accession_number
+        or witness.raw_content_hash != source.content_hash
+        or witness.parser_input_hash
+        != (source.parser_input_hash or source.content_hash)
+        or witness.parser_fact_digest != fact_semantic_digest(report)
+        or witness.report_artifact_hash != parser_report_artifact_hash
+        or witness.available_at != source.available_at
+        or witness.cutoff_at != valuation_timestamp
+        or witness.period_end != Q3_PREFERRED_PERIOD_END
+        or report.source_content_hash != witness.parser_input_hash
+        or scope.issuer_id != issuer_id
+        or scope.accession_number != source.accession_number
+        or scope.raw_content_hash != source.content_hash
+        or scope.parser_input_hash != (source.parser_input_hash or source.content_hash)
+        or set(scope.observation_digests) != set(witness.source_fact_digests())
+    ):
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_PREFERRED_CLAIMS_WITNESS_MISMATCH",
+            "the preferred-claims witness does not bind this Q3 parser report",
+            field="preferred_claims",
+        )
+
+    facts_by_digest = {
+        sha256_digest(fact): fact
+        for fact in report.facts
+        if sha256_digest(fact) in set(witness.source_fact_digests())
+    }
+    if set(facts_by_digest) != set(witness.source_fact_digests()):
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_PREFERRED_CLAIMS_SOURCE_MISSING",
+            "the retained report does not contain every preferred-claims witness fact",
+            field="preferred_claims",
+        )
+    if len({fact.context_id for fact in facts_by_digest.values()}) != 1:
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_PREFERRED_CLAIMS_SCOPE_MISMATCH",
+            "preferred-claims witness facts must share one balance-sheet context",
+            field="preferred_claims",
+        )
+    for concept, (
+        expected_digest,
+        expected_value,
+        expected_unit,
+    ) in expected_roles.items():
+        fact = facts_by_digest[expected_digest]
+        if (
+            fact.concept != concept
+            or fact.value != expected_value
+            or fact.unit != expected_unit
+            or fact.instant != witness.period_end
+            or fact.dimensions
+            or fact.entity_identifier != issuer_id
+            or fact.consolidation_scope != "consolidated"
+            or fact.security_scope != "unspecified"
+        ):
+            raise QuarterlyCapitalFactSetError(
+                "QUARTERLY_FACT_SET_PREFERRED_CLAIMS_SOURCE_MISMATCH",
+                "the preferred-claims witness facts differ from the retained report",
+                field="preferred_claims",
+            )
+    provenance = SourceProvenanceV1(
+        source_url=source.uri,
+        content_hash=source.content_hash,
+        source_role=source.role,
+        captured_at=source.captured_at,
+        available_at=source.available_at,
+        filed_at=source.filed_at,
+        accession_number=source.accession_number,
+        parser_version=report.parser_version,
+        taxonomy_version=report.taxonomy_version,
+        terms_reference=source.terms_reference,
+    )
+    candidate_identity = {
+        "source": source.content_hash,
+        "parser_report": parser_report_artifact_hash,
+        "mapping": mapping.decision_id,
+        "witness": witness,
+        "value": Decimal(0),
+    }
+    return FactCandidateV1(
+        candidate_id="quarterly-role-candidate-" + sha256_digest(candidate_identity),
+        issuer_id=issuer_id,
+        concept="computed:preferred_claims",
+        normalized_field="preferred_claims",
+        value=Decimal(0),
+        unit="iso4217:USD",
+        scale=0,
+        currency="USD",
+        period_type=PeriodType.INSTANT,
+        instant=witness.period_end,
+        entity_scope=issuer_id,
+        consolidation_scope="consolidated",
+        security_scope="issuer",
+        as_of=datetime.combine(witness.period_end, datetime.min.time(), tzinfo=UTC),
+        available_at=source.available_at,
+        filed_at=source.filed_at,
+        captured_at=source.captured_at,
+        accession_number=source.accession_number,
+        filing_version=source.filing_version or "original",
+        is_amendment=source.is_amendment,
+        amends_accession=source.amends_accession,
+        supersedes_accession=source.supersedes_accession,
+        amendment_scope=source.amendment_scope,
+        decimals=0,
+        context_id=f"quarterly-preferred-claims:{mapping.decision_id}",
+        unit_qname="iso4217:USD",
+        measure="iso4217:USD",
+        source=provenance,
+        taxonomy_version=report.taxonomy_version,
+        mapping=mapping,
+    )
+
+
 def _candidate_conflicts(facts: Iterable[FactCandidateV1]) -> tuple[str, ...]:
     grouped: dict[tuple[object, ...], set[Decimal | str | bool]] = defaultdict(set)
     for fact in facts:
@@ -481,6 +653,30 @@ def build_quarterly_capital_fact_set(
         evidence_refs.add(sha256_digest(decision))
 
         for mapping in mappings:
+            if (
+                isinstance(decision, QuarterlyPreferredStockMappingDecisionV1)
+                and mapping.normalized_field == "preferred_claims"
+            ):
+                candidate = _preferred_claims_candidate(
+                    decision,
+                    mapping,
+                    report=report,
+                    parser_report_artifact_hash=report_hash,
+                    source=source,
+                    issuer_id=issuer_id,
+                    valuation_timestamp=valuation_timestamp,
+                )
+                expected_value = _decision_expected_values(decision).get(
+                    mapping.normalized_field
+                )
+                if expected_value is None or candidate.value != expected_value:
+                    raise QuarterlyCapitalFactSetError(
+                        "QUARTERLY_FACT_SET_DECISION_VALUE_MISMATCH",
+                        "the preferred-claims candidate differs from its no-outstanding-share witness",
+                        field=mapping.normalized_field,
+                    )
+                candidates_by_id[candidate.candidate_id] = candidate
+                continue
             if mapping.accounting_rules is not None:
                 if isinstance(decision, QuarterlyOperatingLeaseMappingDecisionV1):
                     candidate = _accounting_candidate(
