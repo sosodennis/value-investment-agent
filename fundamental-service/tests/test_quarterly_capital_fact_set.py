@@ -1,10 +1,13 @@
 from datetime import UTC, datetime
 from decimal import Decimal
+import json
+from pathlib import Path
 
 import pytest
 
 import fundamental_service.q3_cash_mapping as cash_mapping
 import fundamental_service.q3_preferred_stock_mapping as preferred_mapping
+import fundamental_service.quarterly_capital_fact_set as capital_fact_set
 from fundamental_service.arelle_parser import (
     ArelleParseReportV1,
     ArelleValidationProfileV1,
@@ -12,8 +15,14 @@ from fundamental_service.arelle_parser import (
     fact_semantic_digest,
 )
 from fundamental_service.contracts import SourceRecordV1, SourceRole
+from fundamental_service.current_debt_mapping import CurrentDebtParserSourceV1
 from fundamental_service.q3_cash_mapping import map_q3_cash
 from fundamental_service.q3_preferred_stock_mapping import map_q3_preferred_stock
+from fundamental_service.quarterly_mapping import (
+    Q3_VALIDATION_PROFILE_DIGEST,
+    QuarterlyCurrentDebtMappingRequestV1,
+    map_quarterly_current_debt,
+)
 from fundamental_service.serialization import sha256_digest
 from fundamental_service.quarterly_capital_fact_set import (
     QuarterlyCapitalFactSetError,
@@ -131,6 +140,83 @@ def test_quarterly_fact_set_rebuilds_source_bound_candidate_facts(monkeypatch):
     assert result.formal_release_authority is False
     assert result.complete_capital_claims is False
     assert result.complete_award_inventory is False
+
+
+def test_quarterly_fact_set_rebuilds_current_debt_candidate_from_approved_owner(
+    monkeypatch,
+):
+    fixture_path = (
+        Path(__file__).parent
+        / "fixtures"
+        / "issue500-cvr-current-debt-source-evidence.json"
+    )
+    fixture = json.loads(fixture_path.read_text())
+    current = CurrentDebtParserSourceV1.model_validate_json(
+        json.dumps(fixture["sources"]["Q3"])
+    )
+    report = _report().model_copy(
+        update={
+            "source_content_hash": current.parser_input_hash,
+            "facts": current.facts,
+        }
+    )
+    report_hash = sha256_digest(report)
+    current = current.model_copy(update={"parser_report_artifact_hash": report_hash})
+    monkeypatch.setattr(
+        capital_fact_set,
+        "fact_semantic_digest",
+        lambda _report: current.parser_fact_digest,
+    )
+    decision = map_quarterly_current_debt(
+        QuarterlyCurrentDebtMappingRequestV1(
+            source_revision="c" * 40,
+            evaluator_id="quarterly-current-debt-owner-v1",
+            cutoff_at=current.cutoff_at,
+            expected_build=current.parser_build,
+            expected_validation_profile_digest=Q3_VALIDATION_PROFILE_DIGEST,
+            current=current,
+        ),
+        source_artifact_ids=(f"sec-parser-action-report-v1:{report_hash}",),
+        source_content_hashes=(report_hash,),
+    )
+    assert decision.status == "approved", decision.reason_codes
+    source = _source().model_copy(
+        update={
+            "content_hash": current.raw_content_hash,
+            "parser_input_hash": current.parser_input_hash,
+            "available_at": current.available_at,
+            "captured_at": current.captured_at,
+            "publication_at": current.available_at,
+            "accession_number": current.accession_number,
+            "filing_date": current.available_at.date(),
+            "filed_at": current.available_at,
+        }
+    )
+
+    result = build_quarterly_capital_fact_set(
+        issuer_id="0000019871",
+        security_id="CVR",
+        currency="USD",
+        source=source,
+        report=report,
+        parser_report_artifact_hash=report_hash,
+        decisions=(decision,),
+        valuation_timestamp=current.cutoff_at,
+    )
+
+    debt_facts = tuple(
+        fact
+        for fact in result.facts
+        if fact.normalized_field == "current_interest_bearing_debt"
+    )
+    assert len(debt_facts) == 1
+    assert debt_facts[0].value == Decimal("1500000")
+    assert debt_facts[0].unit == "iso4217:USD"
+    assert debt_facts[0].instant.isoformat() == "2026-09-30"
+    assert "current_interest_bearing_debt" in result.present_roles
+    assert "current_interest_bearing_debt" in result.eligible_roles
+    assert "current_interest_bearing_debt" not in result.missing_evidence
+    assert "current_interest_bearing_debt" not in result.unsupported_evidence
 
 
 def test_quarterly_fact_set_refuses_decision_for_another_parser_report(monkeypatch):

@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from pydantic import Field
 
 from .accounting_roles import (
+    AccountingComponentV1,
     AccountingRoleError,
     AccountingRoleEvidenceV1,
     IssuerAccountingRoleRuleSetV1,
@@ -482,7 +483,35 @@ def build_quarterly_capital_fact_set(
                             "the debt decision does not match this retained filing",
                             field=mapping.normalized_field,
                         )
-                    unsupported_fields.add(mapping.normalized_field)
+                    candidate = _accounting_candidate(
+                        mapping,
+                        report=report,
+                        parser_report_artifact_hash=report_hash,
+                        source=source,
+                        issuer_id=issuer_id,
+                    )
+                    current_debt_values = []
+                    for period in rules.periods:
+                        for component in period.components:
+                            if (
+                                isinstance(component, AccountingComponentV1)
+                                and component.current_debt_classification is not None
+                            ):
+                                current_debt_values.append(
+                                    Decimal(
+                                        component.current_debt_classification.selected_value
+                                    )
+                                )
+                    if (
+                        len(current_debt_values) != 1
+                        or candidate.value != current_debt_values[0]
+                    ):
+                        raise QuarterlyCapitalFactSetError(
+                            "QUARTERLY_FACT_SET_DECISION_VALUE_MISMATCH",
+                            "the rebuilt debt candidate differs from its approved owner value",
+                            field=mapping.normalized_field,
+                        )
+                    candidates_by_id[candidate.candidate_id] = candidate
                     continue
                 raise QuarterlyCapitalFactSetError(
                     "QUARTERLY_FACT_SET_ACCOUNTING_OWNER_UNSUPPORTED",
