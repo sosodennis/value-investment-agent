@@ -53,16 +53,20 @@ def lease_liability_concept(
     original: OriginalIssuerEvidenceV1, normalized_field: str
 ) -> str | None:
     concept = _CONCEPTS.get(normalized_field)
-    direct_current = concept + "Current" if concept is not None else None
-    has_dimensioned_current = concept is not None and any(
+    operating_lease = normalized_field in {
+        "current_operating_lease_liabilities",
+        "long_term_operating_lease_liabilities",
+    }
+    if concept is not None and any(
         fact.concept == concept and fact.dimensions == _CURRENT_LOCATION
         for fact in original.report.facts
-    )
-    has_direct_current = concept is not None and any(
+    ):
+        return "classified:" + normalized_field
+    direct_current = concept + "Current" if concept is not None else None
+    if operating_lease and any(
         fact.concept == direct_current and not fact.dimensions
         for fact in original.report.facts
-    )
-    if has_dimensioned_current or has_direct_current:
+    ):
         return "classified:" + normalized_field
     return None
 

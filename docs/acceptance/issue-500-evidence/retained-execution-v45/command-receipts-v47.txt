@@ -127,3 +127,25 @@ path = Path('.github/workflows/monorepo-contract-gates.yml')
 yaml.compose(path.read_text())
 PY
 ```
+
+## Full-suite finance-lease root cause
+
+GitHub run `52030275774` at code head `bb341a367673fb4053bc68ea59a27bde468e622e` reached the full Fundamental Service suite and exited 1. It reported 5 failures, 7,599 passed, 872 skipped, and 6 warnings in 1,200 seconds. The five failures were four year variants of the direct current finance-lease mapping contract and one wrong-namespace refusal contract. The later exact PR head `2d7e660acea6026377c5dd4271ebbc171512e76a` reproduced the same five failures.
+
+Standalone reproduction before the repair exited 1 with 5 failed and 26 passed.
+
+```sh
+uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests/test_standard_finance_lease_mapping.py -q --tb=short
+```
+
+The first attempted helper repair removed direct-current classification for all lease roles. The affected combined suite then exited 1 with 2 failures because direct-current operating-lease selection needs that classification. The final source repair scopes the helper path to operating leases and leaves finance leases on standard direct-concept mapping.
+
+```sh
+uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests/test_standard_finance_lease_mapping.py fundamental-service/tests/test_lease_liability_mapping.py fundamental-service/tests/test_q3_lease_mapping.py fundamental-service/tests/test_quarterly_mapping_operation.py -q --tb=short
+```
+
+After the final repair, that combined suite passed 127 tests. Mypy passed for the three affected source modules.
+
+```sh
+MYPYPATH=finance-agent-core uv run --frozen --project fundamental-service --with mypy==1.19.1 mypy --no-incremental --follow-imports=silent --ignore-missing-imports fundamental-service/src/fundamental_service/lease_liability_mapping.py fundamental-service/src/fundamental_service/accounting_roles.py fundamental-service/src/fundamental_service/q3_lease_mapping.py
+```
