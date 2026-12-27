@@ -893,7 +893,7 @@
           "items": {
             "$ref": "#/$defs/CurrentDebtNarrativePassageV1"
           },
-          "maxItems": 5,
+          "maxItems": 6,
           "minItems": 5,
           "title": "Narrative Passages",
           "type": "array"
@@ -947,7 +947,15 @@
           "type": "string"
         },
         "prior_instrument": {
-          "$ref": "#/$defs/CurrentDebtPriorInstrumentEvidenceV1"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CurrentDebtPriorInstrumentEvidenceV1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "protocol": {
           "const": "sec-current-debt-classification-v1",
@@ -1042,8 +1050,7 @@
         "measurement_period_end",
         "note_identity",
         "reference_observations",
-        "narrative_passages",
-        "prior_instrument"
+        "narrative_passages"
       ],
       "title": "CurrentDebtClassificationV1",
       "type": "object"
@@ -1081,7 +1088,8 @@
             "states_period_end_outstanding_amount",
             "identifies_related_party_lender",
             "states_related_party_period_end_outstanding_amount",
-            "stale_fair_value_note_label"
+            "stale_fair_value_note_label",
+            "prior_facility_paid_off_before_current_measurement"
           ],
           "title": "Reason Code",
           "type": "string"
