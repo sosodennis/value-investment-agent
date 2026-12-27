@@ -38,16 +38,16 @@ source_owner = read_json(ROOT / "source-owner-result.json")
 
 assert result["source_revision"] == runtime_tuple["service_source_revision"]
 expected_service_source_hashes = {
-    "accounting_roles.py": "3b3a4132d15a7fa31b5d1632a15f34f1af48d6c2",
-    "app.py": "c4c4f806920c29b6d3b2d823dcf9418d7be2f979",
-    "lease_liability_mapping.py": "a0b42106b35b32eba6fdd6b571d59f0f3c67a0cc",
-    "quarterly_mapping.py": "57412721324b85a3ed8049cdf33f928c5a9d20a6",
-    "source_acquisition.py": "744bde6e3a2ec0971bd7f57b9c9e81d6b01869ea",
-    "q3_lease_mapping.py": "643b0257917ab595cdf10078995c2ec0fac29334",
-    "q3_held_for_sale_mapping.py": "b7ab6f2ec14c6e9d7e25ed70d4a800ecbeffab66",
-    "q3_cash_mapping.py": "d73a2df64a24a105d3d604659e6b67fc5a2f51b9",
-    "q3_common_stock_mapping.py": "395e97b122df258fd73fd6b49fe0c2a081d4edcf",
-    "q3_preferred_stock_mapping.py": "dfce67519712171090d2f5b9f0dd740eaeb0f328",
+    "accounting_roles.py": "2a7bad8468d5983b7c9e1fd49caf6d6b26e8cc75e064fd3c633dd94603d2ec0e",
+    "app.py": "559fdce8769586f8a44d16a8d234c17b15aea3bf43bff376dfcc431ddc55f22b",
+    "lease_liability_mapping.py": "bf210014ebf6520afb56a2e68fb234a7ead24a2c10227c2e60b89f5aac2fa74e",
+    "quarterly_mapping.py": "6068d8aa543e7a9c8c02731c128d5989a0f7c581bafca5829b54f28590962508",
+    "source_acquisition.py": "686224642893cb0494cef9427837cba5f22c8e04ad955d82b687d3432c4385ab",
+    "q3_lease_mapping.py": "460a09f6dc346ba03de1220494393e144b087402b1d2d3505bb4c155f31faae8",
+    "q3_held_for_sale_mapping.py": "b5a3a119073eec2b2d8af2fd5ee19fe75981b416228f9b854c9492d8b1912ac3",
+    "q3_cash_mapping.py": "efb1d2ce21965ae1f1e3910a030dca293ea5c8b239b117915372120bcb0d5893",
+    "q3_common_stock_mapping.py": "3af235f9a1faff57da56a8ae9f0831df4431b4d8cc5d61050758012426668ae7",
+    "q3_preferred_stock_mapping.py": "29f004c1ac31e0d1032cd5e974292df5a9334b5c7213d3e8ac209ed7dfd30caa",
 }
 assert result["source_file_hashes"] == expected_service_source_hashes
 expected_git_sources = {

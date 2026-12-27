@@ -45,6 +45,24 @@ The isolated V46 Service image is `sha256:dd39e9f53a55982482f0fcf46f11ea756e38d8
 
 V46 cleanup receipt `runtime-cleanup-receipt-v46.json` confirms that its project containers, network, and named volumes were removed after the evidence above was copied and verified. The older V44 project volumes remain present.
 
+## V48 preferred-share observation owner
+
+V48 adds a public Service owner for the retained CVR Q3 preferred-share observation. It is intentionally a shares-only role. It records a typed `none_outstanding_witness` when `us-gaap:PreferredStockSharesOutstanding` is zero at 2026-09-30. It does not derive USD `preferred_claims`, bridge the observation to the 2026-11-04 common-share measurement date, or claim issuer-wide instrument absence.
+
+- The source revision is `66ba0a633dc1bfed4dc510aca5ca3523db56a188`.
+- The isolated image is `sha256:45c5b8d670dc5225c486f2f66c0f73cf836a767a5800b3f1ed04abf9c8944ea3`.
+- The retained source is accession `0000019871-26-000025`, raw SHA-256 `fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce`, parser input SHA-256 `f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e`, parser fact digest `ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b`, and parser report artifact `5c9a75638f453f7ce1b618380bd36eb32c60b496bbc9b983c88e6e3498394fb8`.
+- The preferred fact is `us-gaap:PreferredStockSharesOutstanding = 0 xbrli:shares` at 2026-09-30, with issuer scope and no dimensions. The owner result is `approved`, `perimeter_status=none_outstanding_witness`.
+- Cash remained USD 633,933 at 2026-09-30. Common shares remained 966,132 at 2026-11-04 for `CVR`. Operating leases remained USD 106,158 current and USD 262,787 noncurrent. Held-for-sale remained USD 179,254 with `single_observed_asset` perimeter.
+- Five decisions and five audit rows were persisted. The 17-artifact closure SHA-256 is `638c87f6c9a0c4e2a54a3aadfdd2d1de5303c3cb763bc0fa78cb8911db5f3386`.
+- The service result SHA-256 is `e90868355dedca9eef896fa591f0c02ffc1aba184c3d5e294a9fe72264c49537`.
+- The V48 persistence reread SHA-256 is `ac1313f1778fac9067c5293e644ea73a2b575c78ee251a9b1f23b4251f50934b`.
+- The V48 runtime tuple SHA-256 is `2799ea46e12687f5ad7a6c8ae715290fd05cd7e01173982a9844da57c60eb221`.
+- The independent V48 verification summary SHA-256 is `f286d8d454a2443fd10ebd1407e09f39ab71367247b35f5189d2fd086f9955f6`.
+- The project-scoped V48 cleanup receipt SHA-256 is `16daddd0c69752ca2004bbfb4fddbfb6545bd9edfcbebd6e5f75646239cc236c`.
+
+The V48 owner evidence remains observation mapping. The preferred zero-share witness still does not satisfy the all-instrument, same-instant awards/convertibles/warrants/rights inventory gate.
+
 ## V47 source closure and CI repair
 
 V47 re-ran the same four public Q3 owner routes from source commit `bb341a367673fb4053bc68ea59a27bde468e622e` in an isolated project. Its image is `sha256:a4bcd7ef07853d781e98f48dc5e9c4dad46cd4b0fbb39bd7a93008fa69db4929`. The runner reports nine service source modules, including both cash and common-share owner modules. The verifier matches every reported module hash to `git show` at the recorded source revision, verifies the response and 16-artifact closure bytes, rechecks four persisted decision artifacts and four audit rows, and recomputes the Compose configuration digest.
@@ -66,4 +84,4 @@ The first PR #688 CI run at `bb341a367673fb4053bc68ea59a27bde468e622e` failed my
 
 The final focused lease and quarterly owner suite passed 127 tests after the root fix. Changed-source mypy, Ruff, Ruff format, and the Q3 source-closure regression passed locally. The V47 Service run remains pinned to source commit `bb341a367673fb4053bc68ea59a27bde468e622e`; the lease-helper repair is a later source change. The source-closure regression is part of the Fundamental Service contract gate. The latest PR-head CI result is recorded after it completes.
 
-The V46 affected owner suite passed 565 tests with one skipped. Ruff, Ruff format, mypy, candidate and installed annual replays, the V45 qualification verifier, and the V46 owner and persistence verifiers passed. The V47 focused owner and source-closure suite passed 67 tests. This work does not establish a cutoff-bound share denominator, issuer-wide award and convertible scope, complete capital claims, a canonical release, formal EV-to-equity calculation, Workspace acceptance, or a Decimal whole-bridge oracle. #500 remains OPEN.
+The V46 affected owner suite passed 565 tests with one skipped. Ruff, Ruff format, mypy, candidate and installed annual replays, the V45 qualification verifier, and the V46 owner and persistence verifiers passed. The V47 focused owner and source-closure suite passed 67 tests. The V48 preferred owner and route/source-closure suite passed 25 tests. This work does not establish a cutoff-bound share denominator, issuer-wide award and convertible scope, complete capital claims, a canonical release, formal EV-to-equity calculation, Workspace acceptance, or a Decimal whole-bridge oracle. #500 remains OPEN.

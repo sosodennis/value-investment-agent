@@ -579,7 +579,7 @@ def main() -> int:
             == {"cvr:AssemblyEquipmentMember": 0, "cvr:FastenerMember": 179254}
         )
         persisted = []
-        for decision in (cash, shares, leases, held_for_sale):
+        for decision in (cash, shares, leases, preferred_stock, held_for_sale):
             record = artifacts.get(decision.artifact_id)
             body = artifacts.read(decision.artifact_id)
             if hashlib.sha256(body).hexdigest() != record.content_hash:
