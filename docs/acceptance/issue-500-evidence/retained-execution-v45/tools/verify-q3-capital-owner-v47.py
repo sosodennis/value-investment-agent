@@ -25,7 +25,7 @@ def digest_file(path: Path) -> str:
 
 if len(sys.argv) != 4:
     raise SystemExit(
-        "usage: verify-q3-capital-owner-v46.py RESULT_JSON CLOSURE_JSON RUNTIME_TUPLE_JSON"
+        "usage: verify-q3-capital-owner-v47.py RESULT_JSON CLOSURE_JSON RUNTIME_TUPLE_JSON"
     )
 
 result_path = Path(sys.argv[1]).resolve()
@@ -73,9 +73,18 @@ assert runtime_tuple["runtime_runner_sha256"] == digest_file(
 assert runtime_tuple["runtime_overlay_sha256"] == digest_file(
     Path(
         "/Users/denniswong/.codex/issue-evidence/500-qualified/"
-        "q3-capital-roles-v46/runtime/runtime-v46-overlay.yml"
+        "q3-capital-roles-v47/runtime/runtime-v47-overlay.yml"
     )
 )
+compose_args = ["docker", "compose"]
+for environment_file in runtime_tuple["compose_environment_files"]:
+    compose_args.extend(("--env-file", environment_file))
+compose_args.extend(("-p", runtime_tuple["compose_project"]))
+for compose_file in runtime_tuple["compose_config_files"]:
+    compose_args.extend(("-f", compose_file))
+compose_args.append("config")
+compose_config = subprocess.check_output(compose_args, cwd=Path.cwd())
+assert digest_bytes(compose_config) == runtime_tuple["compose_config_hash"]
 assert result["positive_owner_results_match"] is True
 assert result["audit_rows_match"] is True
 assert result["parser_preparation"]["http_status"] == 200
@@ -264,7 +273,7 @@ for outcome, decision in expected_audits:
     assert sorted(set(audit["source_hashes"])) == sorted(set(decision["evidence_refs"]))
 
 summary = {
-    "protocol": "issue500-q3-capital-owner-service-verification-v46",
+    "protocol": "issue500-q3-capital-owner-service-verification-v47",
     "service_source_revision": result["source_revision"],
     "issuer_id": source_owner["issuer_id"],
     "accession_number": source_owner["accession_number"],
@@ -319,6 +328,6 @@ summary = {
     "positive_owner_routes_verified": True,
     "formal_release_or_valuation_authority": False,
 }
-destination = ROOT / "q3-capital-owner-runtime-verification-v45.json"
+destination = ROOT / "q3-capital-owner-runtime-verification-v47.json"
 destination.write_text(json.dumps(summary, sort_keys=True, indent=2) + "\n")
 print(json.dumps(summary, sort_keys=True))

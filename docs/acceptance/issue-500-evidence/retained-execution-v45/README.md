@@ -33,7 +33,7 @@ The filing note says these H&L assets meet ASC 360 held-for-sale criteria. Their
 
 The owner checks exact raw, parser-input, report, and fact identities, source availability versus cutoff, canonical and alias values, exact segment population and sum, the current-assets parent, table and row identity, response bytes, persisted decision bytes, and audit source hashes. Owner tests exercise valid, conflicting alias, segment conflict, missing parent, missing or mismatched row, unit, period, source, cutoff, and wrong-accession conditions.
 
-The isolated V46 Service image is `sha256:dd39e9f53a55982482f0fcf46f11ea756e38d8ba5f75e016b65c706bd09ab201`. Its source files match commit `57798e0bec4f8b01e5296bbd5af175c35b617abd`, the container was healthy, and `/readyz` returned 200. All four public owner routes returned HTTP 200 and approved their source-bound observations. The result verifier checked response body hashes, exact 16-artifact closure membership and bytes, all four persisted decision bodies, all four audit outcomes and source hash sets, and the independent container source hashes.
+The isolated V46 Service image is `sha256:dd39e9f53a55982482f0fcf46f11ea756e38d8ba5f75e016b65c706bd09ab201`. Its runner and verifier checked seven source modules from commit `57798e0bec4f8b01e5296bbd5af175c35b617abd`, the container was healthy, and `/readyz` returned 200. All four public owner routes returned HTTP 200 and approved their source-bound observations. A later review found that `q3_cash_mapping.py` and `q3_common_stock_mapping.py` were omitted from the V46 source list even though `quarterly_mapping.py` imports both. The V46 outputs remain recorded as historical results, with this source-closure limitation.
 
 | External runtime receipt | SHA-256 |
 | --- | --- |
@@ -45,4 +45,23 @@ The isolated V46 Service image is `sha256:dd39e9f53a55982482f0fcf46f11ea756e38d8
 
 V46 cleanup receipt `runtime-cleanup-receipt-v46.json` confirms that its project containers, network, and named volumes were removed after the evidence above was copied and verified. The older V44 project volumes remain present.
 
-The final affected owner suite passed 565 tests with one skipped. Ruff, Ruff format, mypy, candidate and installed annual replays, the V45 qualification verifier, and the V46 owner and persistence verifiers passed. This slice does not establish a cutoff-bound share denominator, issuer-wide award and convertible scope, complete capital claims, a canonical release, formal EV-to-equity calculation, Workspace acceptance, or a Decimal whole-bridge oracle. #500 remains OPEN.
+## V47 source closure and CI repair
+
+V47 re-ran the same four public Q3 owner routes from source commit `bb341a367673fb4053bc68ea59a27bde468e622e` in an isolated project. Its image is `sha256:a4bcd7ef07853d781e98f48dc5e9c4dad46cd4b0fbb39bd7a93008fa69db4929`. The runner reports nine service source modules, including both cash and common-share owner modules. The verifier matches every reported module hash to `git show` at the recorded source revision, verifies the response and 16-artifact closure bytes, rechecks four persisted decision artifacts and four audit rows, and recomputes the Compose configuration digest.
+
+- Cash was approved at USD 633,933 for 2026-09-30.
+- Common shares were approved at 966,132 shares for 2026-11-04, security `CVR`.
+- Operating leases were approved at USD 106,158 current and USD 262,787 noncurrent for 2026-09-30.
+- Held-for-sale current assets were approved at USD 179,254 for 2026-09-30 as `single_observed_asset`.
+- The 16-artifact closure SHA-256 is `26e5427c0fb4b5b8970327d2de9affae1ddf463d6882e44795da8f3885c09868`.
+- The service result SHA-256 is `9097a9f44dc4e62c93241627d0fa4b975c8e317c7d356a7e6a0d5d4732b097df`.
+- The persistence reread verified four decision artifacts and four audit rows. Its receipt SHA-256 is `1cbb2dd7c352e81d54f5909b2cd70d1c4c927425425560461d5366ac7b886e82`.
+- The V47 runtime tuple SHA-256 is `76f20a2b87e5b44706ac9f31e15260bb68f38f36237322662a3b3f1076cd4f34`.
+- The independent V47 verification summary SHA-256 is `e4919de7f0bdf33fc9e89f57443faf1e1c1cb1d2e9a9d311a429a533c8fc6e27`.
+- The V47 project-scoped cleanup receipt SHA-256 is `9e76b423600a6b35d20a57816b4447c5ca2fdb881bec5f4f085d46fe09f31c18`.
+
+The first V47 probe used the V46 output directory as its source mount and stopped before parsing because the retained artifact index was absent. That attempt is preserved in `attempts/runtime-input-mount-failure-v47.json`. The retry used the retained parser evidence directory and completed the owner probe. V47 runtime verification grants observation-mapping evidence only. It does not admit a canonical valuation release or calculation.
+
+The first PR #688 CI run at `bb341a367673fb4053bc68ea59a27bde468e622e` had failed mypy because the cash and common-share field constants were inferred as `str` while their decision fields require `Literal` types. Both constants now declare their matching `Literal` type. The owner and source-closure focused suite passed 67 tests, and changed-source mypy, Ruff, and Ruff format passed locally. Exact-head GitHub checks for the follow-up evidence commit are recorded separately after they complete.
+
+The V46 affected owner suite passed 565 tests with one skipped. Ruff, Ruff format, mypy, candidate and installed annual replays, the V45 qualification verifier, and the V46 owner and persistence verifiers passed. The V47 focused owner and source-closure suite passed 67 tests. This work does not establish a cutoff-bound share denominator, issuer-wide award and convertible scope, complete capital claims, a canonical release, formal EV-to-equity calculation, Workspace acceptance, or a Decimal whole-bridge oracle. #500 remains OPEN.

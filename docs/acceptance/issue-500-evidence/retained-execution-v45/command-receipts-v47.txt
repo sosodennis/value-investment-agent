@@ -1,0 +1,109 @@
+# V47 repair and runtime commands
+
+Repository root and command working directory
+
+```text
+/Users/denniswong/.codex/worktrees/issue-500-q3-capital-roles
+```
+
+The owner type and source-closure changes were committed as `bb341a367673fb4053bc68ea59a27bde468e622e`. Commit hooks all passed. The branch push completed with exit code 0.
+
+## Red checks before the fixes
+
+The changed-owner mypy check reproduced both CI errors and exited 1.
+
+```sh
+MYPYPATH=finance-agent-core uv run --frozen --project fundamental-service --with mypy==1.19.1 mypy --no-incremental --follow-imports=silent --ignore-missing-imports fundamental-service/src/fundamental_service/q3_common_stock_mapping.py fundamental-service/src/fundamental_service/q3_cash_mapping.py
+```
+
+The source-closure regression test found the two missing modules and exited 1.
+
+```sh
+uv run --frozen --extra dev --project fundamental-service pytest scripts/tests/test_issue500_q3_runtime_source_closure.py -q --tb=short
+```
+
+The first V47 public probe exited 1 before parsing. Its source mount pointed at the V46 output folder, which has no `artifacts/.artifact-records.jsonl`. The failed attempt is retained in `attempts/runtime-input-mount-failure-v47.json`. The runtime env was corrected to the retained parser evidence folder at `/Users/denniswong/.codex/issue-evidence/500-qualified/cvr-release-preflight.Iapqa0/fresh-q3-capital-parser-headers` before the retry.
+
+## Focused checks after the fixes
+
+The affected Q3 owners, quarterly route, and runtime source-closure regression test passed 67 tests.
+
+```sh
+uv run --frozen --extra dev --project fundamental-service pytest scripts/tests/test_issue500_q3_runtime_source_closure.py fundamental-service/tests/test_q3_cash_mapping.py fundamental-service/tests/test_q3_common_stock_mapping.py fundamental-service/tests/test_q3_lease_mapping.py fundamental-service/tests/test_q3_held_for_sale_mapping.py fundamental-service/tests/test_quarterly_mapping_operation.py -q --tb=short
+```
+
+The CI-equivalent changed-source mypy check passed all 10 source modules.
+
+```sh
+MYPYPATH=finance-agent-core uv run --frozen --project fundamental-service --with mypy==1.19.1 mypy --no-incremental --follow-imports=silent --ignore-missing-imports fundamental-service/src/fundamental_service/accounting_roles.py fundamental-service/src/fundamental_service/app.py fundamental-service/src/fundamental_service/lease_liability_mapping.py fundamental-service/src/fundamental_service/q3_cash_mapping.py fundamental-service/src/fundamental_service/q3_common_stock_mapping.py fundamental-service/src/fundamental_service/q3_held_for_sale_mapping.py fundamental-service/src/fundamental_service/q3_lease_mapping.py fundamental-service/src/fundamental_service/quarterly_mapping.py fundamental-service/src/fundamental_service/retained_annual_mapping.py fundamental-service/src/fundamental_service/source_acquisition.py
+```
+
+Ruff and format checks passed.
+
+```sh
+uvx --from ruff==0.14.10 ruff check fundamental-service
+uvx --from ruff==0.14.10 ruff format --check fundamental-service scripts/tests/test_issue500_q3_runtime_source_closure.py docs/acceptance/issue-500-evidence/run-q3-share-cash-owner-probes-v47.py docs/acceptance/issue-500-evidence/retained-execution-v45/tools/verify-q3-capital-owner-v47.py
+```
+
+## V47 runtime invocation
+
+The exact Compose argument array was used from the repository root.
+
+```sh
+COMPOSE=(
+  docker compose
+  --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.env
+  --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/runtime.env
+  --env-file /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v47/runtime/runtime-v47.env
+  -p value-investment-agent-denniswong-500-q3-capital-v47
+  -f compose/verification/docker-compose.issue280-operations.yml
+  -f compose/verification/docker-compose.issue312-sec-ingestion.yml
+  -f /Users/denniswong/.codex/issue-evidence/500-qualified/v33-cvr-runtime/runtime.yml
+  -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-immutable-runtime-v2.yml
+  -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-quarterly-runtime-v3.yml
+  -f /Users/denniswong/.codex/issue-evidence/500-qualified/v36-cvr-runtime/parser-taxonomy-runtime-v4.yml
+  -f /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v47/runtime/runtime-v47-overlay.yml
+  -f docs/acceptance/issue-500-evidence/q3-cvr-evidence-overlay.yml
+)
+```
+
+Compose config validation, image build, and start each exited 0.
+
+```sh
+"${COMPOSE[@]}" config --quiet
+"${COMPOSE[@]}" build fundamental-service
+"${COMPOSE[@]}" up -d fundamental-service
+```
+
+The Service readiness probe returned HTTP 200.
+
+```sh
+curl --fail --silent --show-error --write-out '\nHTTP %{http_code}\n' http://127.0.0.1:19983/readyz
+```
+
+The public owner probe exited 0. It ran from commit `bb341a367673fb4053bc68ea59a27bde468e622e` and wrote the result to the external V47 evidence folder.
+
+```sh
+"${COMPOSE[@]}" exec -T -e CVR_Q3_SOURCE_REVISION=bb341a367673fb4053bc68ea59a27bde468e622e fundamental-service python - < docs/acceptance/issue-500-evidence/run-q3-share-cash-owner-probes-v47.py > /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v47/evidence/service-owner-result.json
+```
+
+Artifact closure export and persisted decision/audit reread each exited 0.
+
+```sh
+"${COMPOSE[@]}" exec -T fundamental-service cat /tmp/issue500-q3-share-cash-owner-artifact-closure.json > /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v47/evidence/artifact-closure.json
+"${COMPOSE[@]}" exec -T fundamental-service python - < docs/acceptance/issue-500-evidence/retained-execution-v45/tools/verify-q3-service-persistence-v46.py > /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v47/evidence/persistence-recheck.json
+```
+
+The host verifier exited 0 and wrote `q3-capital-owner-runtime-verification-v47.json`.
+
+```sh
+uv run --frozen --project fundamental-service python docs/acceptance/issue-500-evidence/retained-execution-v45/tools/verify-q3-capital-owner-v47.py /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v47/evidence/service-owner-result.json /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v47/evidence/artifact-closure.json docs/acceptance/issue-500-evidence/retained-execution-v45/runtime-v47-tuple.json
+```
+
+The exact project was removed with its named volumes and network. Cleanup exited 0. A subsequent Docker listing found no V47 container, volume, or network.
+
+```sh
+"${COMPOSE[@]}" down --volumes --remove-orphans
+```
+
+The V47 image remains available locally for receipt review. No global prune was run.
