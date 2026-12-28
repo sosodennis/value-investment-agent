@@ -41,6 +41,10 @@ from .q3_held_for_sale_mapping import (
     QuarterlyHeldForSaleAssetMappingDecisionV1,
     map_q3_held_for_sale_assets,
 )
+from .q3_asset_perimeter_mapping import (
+    QuarterlyAssetPerimeterDecisionV1,
+    map_q3_asset_perimeter,
+)
 from .q3_lease_mapping import (
     Q3_LEASE_ACCESSION,
     Q3_LEASE_PERIOD_END,
@@ -425,6 +429,32 @@ class QuarterlyHeldForSaleAssetMappingPreparationRequestV1(ReleaseModel):
             raise ValueError(
                 "quarterly held-for-sale parser package build/profile differs"
             )
+        return self
+
+
+class QuarterlyAssetPerimeterMappingPreparationRequestV1(ReleaseModel):
+    protocol: Literal["fundamental.quarterly-asset-perimeter-preparation.v1"] = (
+        "fundamental.quarterly-asset-perimeter-preparation.v1"
+    )
+    source_revision: str = Field(pattern=r"^[0-9a-f]{40}$")
+    evaluator_id: str = Field(min_length=1)
+    cutoff_at: datetime
+    expected_build: ParserBuildIdentityV1
+    expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    current: QuarterlyParserEvidencePackageV1
+
+    @model_validator(mode="after")
+    def request_is_bound(self) -> "QuarterlyAssetPerimeterMappingPreparationRequestV1":
+        if self.current.cutoff_at != self.cutoff_at:
+            raise ValueError("quarterly asset-perimeter parser package cutoff differs")
+        if (
+            self.current.accession_number != Q3_ACCESSION
+            or self.current.period_end != Q3_PERIOD_END
+            or self.current.validation_profile_digest
+            != self.expected_validation_profile_digest
+            or self.current.parser_build != self.expected_build
+        ):
+            raise ValueError("quarterly asset-perimeter parser package differs")
         return self
 
 
@@ -1249,6 +1279,65 @@ def prepare_quarterly_held_for_sale_assets(
         )
 
 
+def prepare_quarterly_asset_perimeter(
+    request: QuarterlyAssetPerimeterMappingPreparationRequestV1,
+    *,
+    artifacts: MappingInputReader,
+    build_checks: ParserBuildChecks | None = None,
+) -> QuarterlyAssetPerimeterDecisionV1:
+    """Resolve the pinned parser package before classifying Q3 asset rows."""
+    package = request.current
+    declared_artifact_ids = _package_artifact_ids(package)
+    declared_content_hashes = _package_content_hashes(package)
+    try:
+        checked = _read_quarterly_package(
+            package,
+            artifacts=artifacts,
+            build_checks=build_checks or ParserBuildChecks(),
+        )
+        decision = map_q3_asset_perimeter(
+            checked.report,
+            source_revision=request.source_revision,
+            evaluator_id=request.evaluator_id,
+            raw_content_hash=package.raw_content_hash,
+            parser_input_hash=package.parser_input_hash,
+            parser_fact_digest=package.parser_fact_digest,
+            report_artifact_hash=package.parser_report_artifact_hash,
+            available_at=package.available_at,
+            cutoff_at=request.cutoff_at,
+            artifact_ids=declared_artifact_ids,
+        )
+        return decision.model_copy(
+            update={
+                "artifact_ids": tuple(
+                    sorted(set(decision.artifact_ids) | set(declared_artifact_ids))
+                ),
+                "evidence_refs": tuple(
+                    sorted(set(decision.evidence_refs) | set(declared_content_hashes))
+                ),
+            }
+        )
+    except (ValueError, DataReleaseError, SnapshotError, OSError) as error:
+        return QuarterlyAssetPerimeterDecisionV1(
+            request_digest=sha256_digest(request),
+            source_revision=request.source_revision,
+            evaluator_id=request.evaluator_id,
+            status="abstain",
+            reason_codes=(_quarterly_package_failure_code(error),),
+            perimeter_status="unresolved",
+            issuer_id=package.cik,
+            accession_number=package.accession_number,
+            raw_content_hash=package.raw_content_hash,
+            parser_input_hash=package.parser_input_hash,
+            parser_fact_digest=package.parser_fact_digest,
+            parser_report_artifact_hash=package.parser_report_artifact_hash,
+            cutoff_at=request.cutoff_at,
+            period_end=package.period_end,
+            evidence_refs=declared_content_hashes,
+            artifact_ids=declared_artifact_ids,
+        )
+
+
 class QuarterlyCurrentDebtMappingDecisionV1(ReleaseModel):
     """A proposal/decision receipt that has no release or fact authority."""
 
@@ -1563,6 +1652,7 @@ class QuarterlyCapitalFactSetPreparationRequestV1(ReleaseModel):
     expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     current: QuarterlyParserEvidencePackageV1
     mapping_decision_refs: tuple[ArtifactRefV1, ...] = Field(min_length=1)
+    asset_perimeter_decision_ref: ArtifactRefV1 | None = None
 
     @model_validator(mode="after")
     def request_is_bound(self) -> "QuarterlyCapitalFactSetPreparationRequestV1":
@@ -1580,6 +1670,14 @@ class QuarterlyCapitalFactSetPreparationRequestV1(ReleaseModel):
         ) != len(refs):
             raise ValueError(
                 "quarterly fact-set refs must identify unique mapping decisions"
+            )
+        if self.asset_perimeter_decision_ref is not None and (
+            self.asset_perimeter_decision_ref.role != "quarterly-mapping-decision-v1"
+            or self.asset_perimeter_decision_ref.artifact_id
+            in {ref.artifact_id for ref in refs}
+        ):
+            raise ValueError(
+                "asset-perimeter ref must identify a distinct mapping decision"
             )
         return self
 
@@ -1628,6 +1726,23 @@ def prepare_quarterly_capital_fact_set(
             )
         decisions.append(decision)
 
+    asset_perimeter = None
+    asset_perimeter_ref = request.asset_perimeter_decision_ref
+    if asset_perimeter_ref is not None:
+        record = require_retained_artifact(artifacts, asset_perimeter_ref)
+        raw = read_retained_artifact(artifacts, asset_perimeter_ref)
+        asset_perimeter = QuarterlyAssetPerimeterDecisionV1.model_validate_json(raw)
+        if (
+            record.content_hash != asset_perimeter_ref.content_hash
+            or canonical_bytes(asset_perimeter) != raw
+            or asset_perimeter.artifact_id != asset_perimeter_ref.artifact_id
+            or asset_perimeter.source_revision != request.source_revision
+        ):
+            raise SnapshotError(
+                "QUARTERLY_ASSET_PERIMETER_DECISION_IDENTITY_MISMATCH",
+                "retained asset-perimeter decision does not match its artifact reference",
+            )
+
     primary = checked.receipts["sec-filing"]
     source = SourceRecordV1(
         source_id="sec-filing",
@@ -1660,4 +1775,5 @@ def prepare_quarterly_capital_fact_set(
         parser_report_artifact_hash=request.current.parser_report_artifact_hash,
         decisions=tuple(decisions),
         valuation_timestamp=request.current.cutoff_at,
+        asset_perimeter=asset_perimeter,
     )

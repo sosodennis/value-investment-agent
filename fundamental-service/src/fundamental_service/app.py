@@ -185,6 +185,8 @@ from .quarterly_mapping import (
     QuarterlyOperatingLeaseMappingPreparationRequestV1,
     QuarterlyHeldForSaleAssetMappingDecisionV1,
     QuarterlyHeldForSaleAssetMappingPreparationRequestV1,
+    QuarterlyAssetPerimeterDecisionV1,
+    QuarterlyAssetPerimeterMappingPreparationRequestV1,
     QuarterlyPreferredStockMappingDecisionV1,
     QuarterlyPreferredStockMappingPreparationRequestV1,
 )
@@ -611,6 +613,7 @@ def create_app(
                     "/v1/data/quarterly-common-share-mappings",
                     "/v1/data/quarterly-preferred-stock-mappings",
                     "/v1/data/quarterly-operating-lease-mappings",
+                    "/v1/data/quarterly-asset-perimeter-mappings",
                     "/v1/identity/resolve",
                 }
                 if request.url.path in sec_acquisition_paths and not (
@@ -1815,6 +1818,57 @@ def create_app(
         context = request.state.context
         result = await run_in_threadpool(
             use_case.prepare_quarterly_held_for_sale_asset_mapping,
+            value,
+            caller_principal=context.principal.subject_id,
+            organization_id=context.principal.organization_id,
+            correlation_id=context.correlation_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
+    @app.post(
+        "/v1/data/quarterly-asset-perimeter-mappings",
+        summary="Prepare a retained CVR Q3 asset-perimeter decision",
+        description=(
+            "Revalidates the pinned CVR Q3 parser package, reconciles every "
+            "consolidated balance-sheet asset row, and retains source-bound "
+            "non-operating asset bounds. An approved decision does not produce a "
+            "scalar non-operating-assets fact or authorize capital release."
+        ),
+        response_model=TypedFundamentalResponseEnvelopeV1[
+            QuarterlyAssetPerimeterDecisionV1
+        ],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/"
+                            "QuarterlyAssetPerimeterMappingPreparationRequestV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def prepare_quarterly_asset_perimeter_mapping(
+        request: Request,
+    ) -> JSONResponse:
+        use_case = app.state.sec_acquisition
+        if not isinstance(use_case, SecAcquisitionUseCase):
+            raise ServiceError(
+                "SOURCE_ACQUISITION_UNAVAILABLE",
+                "quarterly asset-perimeter mapping is not configured for this deployment",
+                status_code=503,
+                retryable=True,
+            )
+        value = decode_input(
+            request, QuarterlyAssetPerimeterMappingPreparationRequestV1
+        )
+        context = request.state.context
+        result = await run_in_threadpool(
+            use_case.prepare_quarterly_asset_perimeter_mapping,
             value,
             caller_principal=context.principal.subject_id,
             organization_id=context.principal.organization_id,

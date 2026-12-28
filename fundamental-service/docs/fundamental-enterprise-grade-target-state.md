@@ -504,7 +504,7 @@ The new service owns its calculation engine and model registry. It may reuse rev
 - Record whether debt is gross or net, whether leases are included, and whether preferred stock and non-controlling interests are deducted.
 - Keep equity value and enterprise value distinct. The bridge must show cash, debt, preferred stock, lease liabilities, minority interest, and other adjustments separately.
 - Use diluted weighted-average shares for per-share earnings and an as-of diluted share count for equity value. Do not mix the two without a policy record.
-- Represent each capital-bridge input as `present`, `confirmed_absent`, `unknown`, or `unsupported`, with source and policy provenance. Any `unknown` in debt, cash, preferred stock, lease liabilities, non-controlling interests, dilutive instruments, or share scope blocks an intrinsic-value calculation. V1 has no materiality threshold that turns an unknown claim into zero. A model may return `provisional` or `degraded` only for a declared non-blocking limitation; otherwise it abstains.
+- Represent each capital-bridge input as `present`, `confirmed_absent`, `unknown`, or `unsupported`, with source and policy provenance. Any `unknown` in debt, cash, preferred stock, lease liabilities, non-controlling interests, dilutive instruments, or share scope blocks an intrinsic-value calculation. Non-operating-asset uncertainty may use the source-bound range policy in section 25.10.1. A missing or unsupported amount without a defensible bound remains unknown and blocks dependent output. A model may return `provisional` or `degraded` only for a declared non-blocking limitation; otherwise it abstains.
 - Make mid-year versus end-year discounting explicit.
 - Store monetary inputs and outputs as typed decimal amounts with an explicit currency and scale. Binary floating point is forbidden in the V1 calculation path.
 - Record all rounding only at presentation boundaries. Never round intermediate values.
@@ -1621,6 +1621,53 @@ versions cannot be executed as the current graph. Synthetic bridge amounts and
 zero assumptions in engineering fixtures do not approve an actual issuer's
 classification or absence. #381 and #361 require real-source completion and
 an independent source-backed validation before closure.
+
+### 25.10.1 Source-bound uncertainty for non-operating assets
+
+The asset owner records every consolidated balance-sheet asset row with the
+original source and observation identities, amount, currency, instant, reported
+precision, disposition, and parent, subtotal, segment-alias, and overlap edges.
+It admits material non-operating components when the source supports their
+classification. An unresolved row remains unresolved. It never supplies zero
+from silence or a missing tag.
+
+When retained evidence supplies defensible endpoints, the owner records a
+source-bound lower and upper amount for the unresolved component. A carrying
+amount bound limits what can be reclassified from reported assets. Using it
+in valuation also requires evidence that it bounds economic value under the
+model and that the component is disjoint from FCFF and other bridge roles. The
+valuation bridge propagates qualified valuation endpoints with Decimal arithmetic and preserves the
+resulting equity and per-share interval in a separate evidence-uncertainty
+field. This interval is not a forecast distribution, statistical confidence
+interval, or calibrated prediction interval.
+
+A single-point result requires a policy artifact frozen before issuer evidence
+review. The artifact binds a model version, output precision, decision context,
+permitted point-error tolerance, qualitative triggers, and a policy digest.
+The maximum equity and per-share impact from every unresolved bounded asset
+must fall within that policy, and no qualitative trigger may apply. The system
+does not use a universal percentage default. A missing bound, unresolved
+subtotal/overlap, or impact outside tolerance keeps the dependent result as a
+range, partial result, or refusal according to the output contract.
+
+Asset bounds do not change the complete-capital-claims requirements for cash,
+debt, leases, preferred claims, non-controlling interests, or other claims.
+They do not change cutoff-bound share requirements. Diluted-share output still
+requires the same-measurement-date issuer-wide awards, convertibles, warrants,
+rights, and other share claims inventory, or a complete absence witness.
+
+Damodaran's discussion of operating and non-operating assets informs the
+separation of those roles, while its examples also show that classification can
+require judgment. The IVSC 2010 valuation-uncertainty discussion supports
+considering the valuation purpose and context, and distinguishes qualitative
+explanation from quantitative ranges. SEC SAB 99 informs qualitative review as
+a financial-reporting materiality reference. It does not define valuation
+tolerances. The policy artifact and its model-specific tolerance remain product
+owners of the valuation model and release.
+
+- [Damodaran, *Dealing with Cash, Cross Holdings and Other Non-Operating Assets* (2005)](https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/cashvaluation.pdf)
+- [IVSC, *Discussion Paper: Valuation Uncertainty* (2010)](https://www.ivsc.org/wp-content/uploads/2021/10/Discussion-Paper-Valuation-Uncertainty.pdf)
+- [SEC Staff Accounting Bulletin No. 99 (1999)](https://www.sec.gov/interps/account/sab99.htm)
 
 ## 26. Isolated service architecture decision
 

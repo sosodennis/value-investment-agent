@@ -32,6 +32,8 @@ from fundamental_service.q3_preferred_stock_mapping import (
 )
 from fundamental_service.quarterly_capital_fact_set import QuarterlyCapitalFactSetV1
 from fundamental_service.quarterly_mapping import (
+    QuarterlyAssetPerimeterDecisionV1,
+    QuarterlyAssetPerimeterMappingPreparationRequestV1,
     QuarterlyCapitalFactSetPreparationRequestV1,
     QuarterlyCurrentDebtMappingDecisionV1,
     QuarterlyPreferredStockMappingPreparationRequestV1,
@@ -40,6 +42,20 @@ from fundamental_service.serialization import canonical_bytes, sha256_digest
 
 HELPER_PATH = Path("/q3-share-cash-owner-probes-v47.py")
 OUTPUT_ROOT = Path("/evidence/q3-current-debt-fact-set")
+SOURCE_FILE_PATHS = (
+    "accounting_roles.py",
+    "app.py",
+    "lease_liability_mapping.py",
+    "q3_asset_perimeter_mapping.py",
+    "q3_cash_mapping.py",
+    "q3_common_stock_mapping.py",
+    "q3_held_for_sale_mapping.py",
+    "q3_lease_mapping.py",
+    "q3_preferred_stock_mapping.py",
+    "quarterly_capital_fact_set.py",
+    "quarterly_mapping.py",
+    "source_acquisition.py",
+)
 
 
 def load_helper(source_revision: str):
@@ -244,6 +260,65 @@ def main(source_revision: str, current_debt_run: Path) -> int:
             correlation_ids.append(correlation_id)
             write_json(run_root / f"{name}-mapping-response.json", json.loads(body))
 
+        asset_perimeter_request = QuarterlyAssetPerimeterMappingPreparationRequestV1(
+            source_revision=source_revision,
+            evaluator_id="quarterly-asset-perimeter-owner-v1",
+            cutoff_at=helper.CUTOFF,
+            expected_build=build,
+            expected_validation_profile_digest=prepared.validation_profile_digest,
+            current=package,
+        )
+        asset_perimeter_correlation_id = (
+            f"issue500-q3-capital-{source_revision[:12]}-"
+            f"{uuid.uuid4().hex}-asset-perimeter"
+        )
+        asset_perimeter_payload = asset_perimeter_request.model_dump(mode="json")
+        write_json(
+            run_root / "asset-perimeter-mapping-request.json", asset_perimeter_payload
+        )
+        asset_perimeter_status, asset_perimeter_body = helper.post_internal_json(
+            "/v1/data/quarterly-asset-perimeter-mappings",
+            asset_perimeter_payload,
+            correlation_id=asset_perimeter_correlation_id,
+        )
+        if asset_perimeter_status != 200:
+            raise RuntimeError(
+                f"asset perimeter mapping returned HTTP {asset_perimeter_status}: "
+                f"{asset_perimeter_body.decode('utf-8', errors='replace')}"
+            )
+        asset_perimeter = QuarterlyAssetPerimeterDecisionV1.model_validate_json(
+            json.dumps(json.loads(asset_perimeter_body)["result"])
+        )
+        if (
+            asset_perimeter.status != "approved"
+            or asset_perimeter.perimeter_status
+            != "source_population_reconciled_bounded"
+            or asset_perimeter.non_operating_assets_carrying_amount_lower_bound != 0
+            or asset_perimeter.non_operating_assets_carrying_amount_upper_bound
+            != 1741353
+            or asset_perimeter.accession_number != "0000019871-26-000025"
+            or asset_perimeter.raw_content_hash
+            != "fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce"
+        ):
+            raise RuntimeError(
+                "asset-perimeter owner decision differs: "
+                + ", ".join(asset_perimeter.reason_codes)
+            )
+        stored_asset_perimeter = artifacts.read(asset_perimeter.artifact_id)
+        asset_perimeter_record = artifacts.get(asset_perimeter.artifact_id)
+        if (
+            asset_perimeter_record.status != "valid"
+            or stored_asset_perimeter != canonical_bytes(asset_perimeter)
+            or hashlib.sha256(stored_asset_perimeter).hexdigest()
+            != asset_perimeter_record.content_hash
+        ):
+            raise RuntimeError("persisted asset-perimeter decision failed read-back")
+        asset_perimeter_ref = artifact_reference(artifacts, asset_perimeter)
+        write_json(
+            run_root / "asset-perimeter-mapping-response.json",
+            json.loads(asset_perimeter_body),
+        )
+
         decision_refs = tuple(
             artifact_reference(artifacts, decision)
             for decision in (
@@ -263,6 +338,7 @@ def main(source_revision: str, current_debt_run: Path) -> int:
             expected_validation_profile_digest=prepared.validation_profile_digest,
             current=package,
             mapping_decision_refs=decision_refs,
+            asset_perimeter_decision_ref=asset_perimeter_ref,
         )
         aggregate_correlation_id = (
             f"issue500-q3-capital-{source_revision[:12]}-{uuid.uuid4().hex}-fact-set"
@@ -355,6 +431,17 @@ def main(source_revision: str, current_debt_run: Path) -> int:
             or "preferred_claims" in aggregate.missing_evidence
             or "preferred_claims" in aggregate.unsupported_evidence
             or "non_operating_assets" not in aggregate.missing_evidence
+            or aggregate.non_operating_asset_perimeter_status != "bounded"
+            or aggregate.non_operating_assets_carrying_amount_lower_bound != 0
+            or aggregate.non_operating_assets_carrying_amount_upper_bound != 1741353
+            or aggregate.asset_perimeter_decision_artifact_id
+            != asset_perimeter.artifact_id
+            or any(
+                fact.normalized_field == "non_operating_assets"
+                for fact in aggregate.facts
+            )
+            or "non_operating_assets_point_value_unresolved"
+            not in aggregate.unsupported_evidence
             or aggregate.formal_release_authority
             or aggregate.complete_capital_claims
             or aggregate.complete_award_inventory
@@ -363,6 +450,7 @@ def main(source_revision: str, current_debt_run: Path) -> int:
 
         correlation_ids.extend(
             (
+                asset_perimeter_correlation_id,
                 debt_summary_correlation_id(debt_summary),
                 aggregate_correlation_id,
             )
@@ -374,6 +462,7 @@ def main(source_revision: str, current_debt_run: Path) -> int:
             correlation_ids[2]: "quarterly-operating-lease-mapping-approved",
             correlation_ids[3]: "quarterly-preferred-stock-mapping-approved",
             correlation_ids[4]: "quarterly-held-for-sale-mapping-approved",
+            asset_perimeter_correlation_id: "quarterly-asset-perimeter-approved",
             debt_summary_correlation_id(debt_summary): "quarterly-mapping-approved",
             aggregate_correlation_id: "quarterly-capital-fact-set-partial",
         }
@@ -390,6 +479,7 @@ def main(source_revision: str, current_debt_run: Path) -> int:
         decisions_by_correlation[debt_summary_correlation_id(debt_summary)] = (
             debt_decision
         )
+        decisions_by_correlation[asset_perimeter_correlation_id] = asset_perimeter
         decisions_by_correlation[aggregate_correlation_id] = aggregate
         expected_sources = {
             correlation_id: tuple(sorted(decision.evidence_refs))
@@ -413,6 +503,7 @@ def main(source_revision: str, current_debt_run: Path) -> int:
                 {ref.receipt_ref.artifact_id for ref in package.source_receipt_refs}
                 | {ref.artifact_id for ref in package.parser_action_refs}
                 | {ref.artifact_id for ref in decision_refs}
+                | {asset_perimeter_ref.artifact_id}
                 | {aggregate_artifact_id}
             )
         )
@@ -443,6 +534,12 @@ def main(source_revision: str, current_debt_run: Path) -> int:
         summary = {
             "protocol": "issue500-q3-current-debt-fact-set-public-route-v1",
             "source_revision": source_revision,
+            "source_file_hashes": {
+                name: hashlib.sha256(
+                    (helper.FUNDAMENTAL_PACKAGE_ROOT / name).read_bytes()
+                ).hexdigest()
+                for name in SOURCE_FILE_PATHS
+            },
             "cutoff_at": prepared.cutoff_at,
             "accession_number": prepared.accession_number,
             "raw_content_hash": prepared.integrity_evidence.raw_content_hash,
@@ -452,6 +549,18 @@ def main(source_revision: str, current_debt_run: Path) -> int:
             "network_attempt_count": prepared.integrity_evidence.network_attempt_count,
             "mapping_statuses": {
                 name: decision.status for name, decision in decisions.items()
+            },
+            "asset_perimeter_status": asset_perimeter.status,
+            "non_operating_asset_carrying_amount_bounds": {
+                "lower": str(
+                    asset_perimeter.non_operating_assets_carrying_amount_lower_bound
+                ),
+                "upper": str(
+                    asset_perimeter.non_operating_assets_carrying_amount_upper_bound
+                ),
+                "unit": asset_perimeter.unit,
+                "period_end": asset_perimeter.period_end.isoformat(),
+                "decision_artifact_id": asset_perimeter.artifact_id,
             },
             "current_debt_status": debt_decision.status,
             "current_debt_artifact_id": debt_decision.artifact_id,

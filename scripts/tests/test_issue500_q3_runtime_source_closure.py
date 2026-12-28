@@ -6,6 +6,9 @@ ROOT = Path(__file__).resolve().parents[2]
 RUNNER_PATH = (
     ROOT / "docs/acceptance/issue-500-evidence/run-q3-share-cash-owner-probes-v48.py"
 )
+CURRENT_RUNNER_PATH = (
+    ROOT / "docs/acceptance/issue-500-evidence/run-q3-current-debt-fact-set-v62.py"
+)
 VERIFIER_PATH = (
     ROOT
     / "docs/acceptance/issue-500-evidence/retained-execution-v45/tools/verify-q3-capital-owner-v48.py"
@@ -54,8 +57,11 @@ def test_q3_runtime_source_hashes_cover_quarterly_mapping_owner_modules() -> Non
             _assignment_value(VERIFIER_PATH, "expected_service_source_hashes")
         )
     )
-    owner_modules = _q3_owner_modules(QUARTERLY_MAPPING_PATH)
-
-    assert owner_modules <= runner_sources
-    assert owner_modules <= verifier_sources
     assert runner_sources == verifier_sources
+
+    current_runner_sources = set(
+        ast.literal_eval(_assignment_value(CURRENT_RUNNER_PATH, "SOURCE_FILE_PATHS"))
+    )
+    assert runner_sources <= current_runner_sources
+    assert _q3_owner_modules(QUARTERLY_MAPPING_PATH) <= current_runner_sources
+    assert "quarterly_capital_fact_set.py" in current_runner_sources

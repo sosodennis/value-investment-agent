@@ -1,7 +1,8 @@
 """Service-owned quarterly mapping preparation boundary tests."""
 
 import json
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -33,6 +34,11 @@ from fundamental_service.q3_lease_mapping import (
 from fundamental_service.q3_held_for_sale_mapping import (
     QuarterlyHeldForSaleAssetMappingDecisionV1,
 )
+from fundamental_service.q3_asset_perimeter_mapping import (
+    QuarterlyAssetAliasV1,
+    QuarterlyAssetPerimeterDecisionV1,
+    QuarterlyAssetRowV1,
+)
 from fundamental_service.q3_preferred_stock_mapping import (
     QuarterlyPreferredStockMappingDecisionV1,
 )
@@ -43,6 +49,7 @@ from fundamental_service.quarterly_mapping import (
     QuarterlyCommonSharesMappingPreparationRequestV1,
     QuarterlyCurrentDebtMappingDecisionV1,
     QuarterlyOperatingLeaseMappingPreparationRequestV1,
+    QuarterlyAssetPerimeterMappingPreparationRequestV1,
     QuarterlySourceReceiptRefV1,
     _read_receipt,
     prepare_quarterly_capital_fact_set,
@@ -236,6 +243,18 @@ def _held_for_sale_request() -> dict[str, object]:
         "protocol": "fundamental.quarterly-held-for-sale-preparation.v1",
         "source_revision": "1" * 40,
         "evaluator_id": "quarterly-held-for-sale-owner-v1",
+        "cutoff_at": CUTOFF,
+        "expected_build": BUILD.model_dump(mode="json"),
+        "expected_validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
+        "current": _package("q3", accession="0000019871-26-000025"),
+    }
+
+
+def _asset_perimeter_request() -> dict[str, object]:
+    return {
+        "protocol": "fundamental.quarterly-asset-perimeter-preparation.v1",
+        "source_revision": "1" * 40,
+        "evaluator_id": "quarterly-asset-perimeter-owner-v1",
         "cutoff_at": CUTOFF,
         "expected_build": BUILD.model_dump(mode="json"),
         "expected_validation_profile_digest": "6f42bdbf9060f90e0a5037feb28b05b7ae62d289a551758607703a5457683018",
@@ -544,6 +563,73 @@ def test_fact_set_preparation_resolves_canonical_retained_decision_artifact(
             media_type="application/json",
             role="quarterly-mapping-decision-v1",
         )
+        asset_rows = tuple(
+            QuarterlyAssetRowV1(
+                row_index=row_index,
+                source_row_label=f"asset row {row_index}",
+                source_concept=f"test:Asset{row_index}",
+                amount=Decimal("10") if row_index == 10 else Decimal(0),
+                unit="iso4217:USD",
+                instant=date(2026, 9, 30),
+                reported_decimals=("0",),
+                source_fact_digests=(f"{row_index:064x}",),
+                parent_row_index=11 if row_index <= 10 else 16,
+                disposition=(
+                    "bounded_unresolved" if row_index == 10 else "operating_fixed_asset"
+                ),
+                non_operating_carrying_amount_lower_bound=Decimal(0),
+                non_operating_carrying_amount_upper_bound=(
+                    Decimal("10") if row_index == 10 else Decimal(0)
+                ),
+                qualitative_triggers=("TEST_UNRESOLVED",) if row_index == 10 else (),
+            )
+            for row_index in range(4, 17)
+        )
+        alias = QuarterlyAssetAliasV1(
+            concept="test:OtherAssets",
+            amount=Decimal(0),
+            unit="iso4217:USD",
+            instant=date(2026, 9, 30),
+            dimensions=(("test:SegmentAxis", "test:UnallocatedMember"),),
+            source_fact_digests=("e" * 64,),
+            component_row_indices=(4,),
+            overlap_roles=("already_reported_balance_sheet_assets",),
+        )
+        asset_perimeter = QuarterlyAssetPerimeterDecisionV1(
+            request_digest="f" * 64,
+            source_revision="1" * 40,
+            evaluator_id="quarterly-asset-perimeter-owner-v1",
+            status="approved",
+            reason_codes=(),
+            perimeter_status="source_population_reconciled_bounded",
+            issuer_id="0000019871",
+            accession_number=request_body["current"]["accession_number"],
+            raw_content_hash=request_body["current"]["raw_content_hash"],
+            parser_input_hash=request_body["current"]["parser_input_hash"],
+            parser_fact_digest=fact_semantic_digest(report),
+            parser_report_artifact_hash=report_hash,
+            cutoff_at=datetime.fromisoformat(CUTOFF.replace("Z", "+00:00")),
+            period_end=date(2026, 9, 30),
+            rows=asset_rows,
+            segment_other_assets_residual=alias,
+            held_for_sale_segment_alias=alias.model_copy(
+                update={"concept": "test:HeldForSale", "dimensions": ()}
+            ),
+            non_operating_assets_carrying_amount_lower_bound=Decimal(0),
+            non_operating_assets_carrying_amount_upper_bound=Decimal("10"),
+            evidence_refs=("e" * 64,),
+        )
+        asset_publication = artifacts.put_with_receipt(
+            asset_perimeter.artifact_id,
+            asset_perimeter,
+            dependency_hashes=asset_perimeter.evidence_refs,
+        )
+        asset_perimeter_ref = ArtifactRefV1(
+            artifact_id=asset_perimeter.artifact_id,
+            content_hash=asset_publication.artifact.content_hash,
+            media_type="application/json",
+            role="quarterly-mapping-decision-v1",
+        )
         request = QuarterlyCapitalFactSetPreparationRequestV1.model_validate_json(
             json.dumps(
                 {
@@ -557,6 +643,9 @@ def test_fact_set_preparation_resolves_canonical_retained_decision_artifact(
                     ),
                     "current": package,
                     "mapping_decision_refs": (decision_ref.model_dump(mode="json"),),
+                    "asset_perimeter_decision_ref": asset_perimeter_ref.model_dump(
+                        mode="json"
+                    ),
                 }
             )
         )
@@ -590,10 +679,19 @@ def test_fact_set_preparation_resolves_canonical_retained_decision_artifact(
         result = prepare_quarterly_capital_fact_set(request, artifacts=artifacts)
 
     assert result.status == "partial"
-    assert result.decision_artifact_ids == (decision.artifact_id,)
+    assert result.decision_artifact_ids == tuple(
+        sorted((decision.artifact_id, asset_perimeter.artifact_id))
+    )
     assert result.facts[0].normalized_field == "cash_and_equivalents"
     assert result.facts[0].value == 633933
     assert result.parser_report_artifact_hash == report_hash
+    assert result.non_operating_asset_perimeter_status == "bounded"
+    assert result.non_operating_assets_carrying_amount_lower_bound == Decimal(0)
+    assert result.non_operating_assets_carrying_amount_upper_bound == Decimal("10")
+    assert "non_operating_assets" in result.missing_evidence
+    assert not any(
+        fact.normalized_field == "non_operating_assets" for fact in result.facts
+    )
 
 
 def test_public_quarterly_capital_fact_set_route_rejects_duplicate_decision_refs(
@@ -838,6 +936,110 @@ def test_public_held_for_sale_route_rejects_other_accession(monkeypatch):
 
     assert response.status_code == 400
     assert response.json()["error"]["code"] == "invalid_request"
+
+
+def test_public_asset_perimeter_route_dispatches_typed_source_package(monkeypatch):
+    use_case = object.__new__(SecAcquisitionUseCase)
+    called = []
+
+    def prepare(_self, request, **_kwargs):
+        called.append(request)
+        return QuarterlyAssetPerimeterDecisionV1(
+            request_digest="a" * 64,
+            source_revision=request.source_revision,
+            evaluator_id=request.evaluator_id,
+            status="abstain",
+            reason_codes=("MAPPING_Q3_ASSET_SOURCE_IDENTITY_MISMATCH",),
+            perimeter_status="unresolved",
+            issuer_id="0000019871",
+            accession_number="0000019871-26-000025",
+            raw_content_hash="b" * 64,
+            parser_input_hash="c" * 64,
+            parser_fact_digest="d" * 64,
+            parser_report_artifact_hash="e" * 64,
+            cutoff_at=datetime.fromisoformat(CUTOFF.replace("Z", "+00:00")),
+            period_end=date(2026, 9, 30),
+        )
+
+    monkeypatch.setattr(
+        SecAcquisitionUseCase,
+        "prepare_quarterly_asset_perimeter_mapping",
+        prepare,
+    )
+    response = TestClient(create_app(sec_acquisition=use_case)).post(
+        "/v1/data/quarterly-asset-perimeter-mappings",
+        headers=auth_headers(),
+        json=make_internal_envelope(_asset_perimeter_request()),
+    )
+
+    assert response.status_code == 200
+    assert len(called) == 1
+    assert isinstance(called[0], QuarterlyAssetPerimeterMappingPreparationRequestV1)
+    assert called[0].current.accession_number == "0000019871-26-000025"
+    assert response.json()["result"]["status"] == "abstain"
+
+
+def test_public_asset_perimeter_route_rejects_other_accession(monkeypatch):
+    use_case = object.__new__(SecAcquisitionUseCase)
+
+    def prepare(*_args, **_kwargs):
+        pytest.fail("a non-Q3 accession reached asset-perimeter mapping")
+
+    monkeypatch.setattr(
+        SecAcquisitionUseCase,
+        "prepare_quarterly_asset_perimeter_mapping",
+        prepare,
+    )
+    request = _asset_perimeter_request()
+    request["current"] = _package("q2", accession="0000019871-26-000022")
+    response = TestClient(create_app(sec_acquisition=use_case)).post(
+        "/v1/data/quarterly-asset-perimeter-mappings",
+        headers=auth_headers(),
+        json=make_internal_envelope(request),
+    )
+
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "invalid_request"
+
+
+def test_asset_perimeter_service_persists_and_audits_parser_refusal():
+    request = QuarterlyAssetPerimeterMappingPreparationRequestV1.model_validate_json(
+        json.dumps(_asset_perimeter_request())
+    )
+    metadata = _AuditMetadata()
+
+    with TemporaryDirectory() as root:
+        store = ArtifactStore(Path(root))
+        use_case = object.__new__(SecAcquisitionUseCase)
+        use_case.authorized_organizations = frozenset({"organization-test"})
+        use_case.capture_store = store
+        use_case.metadata = metadata
+        result = use_case.prepare_quarterly_asset_perimeter_mapping(
+            request,
+            caller_principal="principal-test",
+            organization_id="organization-test",
+            correlation_id="asset-perimeter-test",
+            deadline_at=datetime.now(UTC) + timedelta(minutes=1),
+        )
+        persisted = QuarterlyAssetPerimeterDecisionV1.model_validate_json(
+            store.read(result.artifact_id)
+        )
+        record = store.get(result.artifact_id)
+
+    assert result.status == "abstain"
+    assert result.reason_codes == ("PARSER_ACTION_EVIDENCE_INVALID",)
+    assert persisted == result
+    assert record.dependency_hashes == result.evidence_refs
+    assert metadata.audits == [
+        {
+            "acquisition_key": sha256_digest(request),
+            "caller_principal": "principal-test",
+            "organization_id": "organization-test",
+            "correlation_id": "asset-perimeter-test",
+            "source_hashes": result.evidence_refs,
+            "outcome": "quarterly-asset-perimeter-abstain",
+        }
+    ]
 
 
 def test_quarterly_cash_service_persists_and_audits_refusal_without_retained_evidence():

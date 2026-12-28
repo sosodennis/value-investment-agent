@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Iterable
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Literal, TypeAlias
 from urllib.parse import urlsplit
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from .accounting_roles import (
     AccountingComponentV1,
@@ -29,6 +29,7 @@ from .contracts import (
 )
 from .facts import CanonicalMappingV1, FactCandidateV1
 from .q3_preferred_stock_mapping import Q3_PREFERRED_PERIOD_END
+from .q3_asset_perimeter_mapping import QuarterlyAssetPerimeterDecisionV1
 from .quarterly_mapping import (
     QuarterlyCashMappingDecisionV1,
     QuarterlyCommonSharesMappingDecisionV1,
@@ -89,9 +90,46 @@ class QuarterlyCapitalFactSetV1(StrictModel):
     missing_evidence: tuple[str, ...] = ()
     conflicts: tuple[str, ...] = ()
     unsupported_evidence: tuple[str, ...] = ()
+    non_operating_asset_perimeter_status: Literal[
+        "unresolved",
+        "bounded",
+    ] = Field(default="unresolved", exclude_if=lambda value: value == "unresolved")
+    non_operating_assets_carrying_amount_lower_bound: Decimal | None = Field(
+        default=None, ge=0, exclude_if=lambda value: value is None
+    )
+    non_operating_assets_carrying_amount_upper_bound: Decimal | None = Field(
+        default=None, ge=0, exclude_if=lambda value: value is None
+    )
+    asset_perimeter_decision_artifact_id: str | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     formal_release_authority: Literal[False] = False
     complete_capital_claims: Literal[False] = False
     complete_award_inventory: Literal[False] = False
+
+    @model_validator(mode="after")
+    def asset_perimeter_bounds_are_coherent(self) -> "QuarterlyCapitalFactSetV1":
+        if self.non_operating_asset_perimeter_status == "bounded":
+            if (
+                self.non_operating_assets_carrying_amount_lower_bound is None
+                or self.non_operating_assets_carrying_amount_upper_bound is None
+                or self.asset_perimeter_decision_artifact_id is None
+                or self.non_operating_assets_carrying_amount_lower_bound
+                > self.non_operating_assets_carrying_amount_upper_bound
+            ):
+                raise ValueError(
+                    "bounded asset perimeters require exact decision bounds"
+                )
+        elif any(
+            value is not None
+            for value in (
+                self.non_operating_assets_carrying_amount_lower_bound,
+                self.non_operating_assets_carrying_amount_upper_bound,
+                self.asset_perimeter_decision_artifact_id,
+            )
+        ):
+            raise ValueError("unresolved asset perimeters cannot retain numeric bounds")
+        return self
 
 
 def _source_matches_report(
@@ -579,6 +617,7 @@ def build_quarterly_capital_fact_set(
     parser_report_artifact_hash: str,
     decisions: tuple[QuarterlyMappingDecisionV1, ...],
     valuation_timestamp: datetime,
+    asset_perimeter: QuarterlyAssetPerimeterDecisionV1 | None = None,
 ) -> QuarterlyCapitalFactSetV1:
     """Rebuild mapped Q3 facts without granting release or completeness claims."""
     if valuation_timestamp.tzinfo is None or valuation_timestamp.utcoffset() is None:
@@ -610,6 +649,23 @@ def build_quarterly_capital_fact_set(
             "QUARTERLY_FACT_SET_REPORT_ARTIFACT_MISMATCH",
             "the parsed report does not reproduce its retained canonical artifact hash",
         )
+    if asset_perimeter is not None and (
+        asset_perimeter.status != "approved"
+        or asset_perimeter.issuer_id != issuer_id
+        or asset_perimeter.accession_number != source.accession_number
+        or asset_perimeter.raw_content_hash != source.content_hash
+        or asset_perimeter.parser_input_hash
+        != (source.parser_input_hash or source.content_hash)
+        or asset_perimeter.parser_report_artifact_hash != report_hash
+        or asset_perimeter.parser_fact_digest != fact_semantic_digest(report)
+        or asset_perimeter.period_end != date(2026, 9, 30)
+        or asset_perimeter.cutoff_at != valuation_timestamp
+    ):
+        raise QuarterlyCapitalFactSetError(
+            "QUARTERLY_FACT_SET_ASSET_PERIMETER_IDENTITY_MISMATCH",
+            "asset bounds must match the exact Q3 filing, parser report, and cutoff",
+            field="non_operating_assets",
+        )
     report_artifact_id = f"sec-parser-action-report-v1:{report_hash}"
     report_fact_digest = fact_semantic_digest(report)
     candidates_by_id: dict[str, FactCandidateV1] = {}
@@ -621,6 +677,10 @@ def build_quarterly_capital_fact_set(
         report_hash,
         report_fact_digest,
     }
+    if asset_perimeter is not None:
+        decision_ids.add(asset_perimeter.artifact_id)
+        evidence_refs.update(asset_perimeter.evidence_refs)
+        evidence_refs.add(sha256_digest(asset_perimeter))
 
     required_fields = valuation_requirements_profile(
         "fcff_dcf"
@@ -841,9 +901,29 @@ def build_quarterly_capital_fact_set(
             sorted(
                 unsupported_fields
                 | {
-                    "complete_non_operating_asset_perimeter",
+                    (
+                        "non_operating_assets_point_value_unresolved"
+                        if asset_perimeter is not None
+                        else "complete_non_operating_asset_perimeter"
+                    ),
                     "same_instant_all_holder_award_and_convertible_inventory",
                 }
             )
+        ),
+        non_operating_asset_perimeter_status=(
+            "bounded" if asset_perimeter is not None else "unresolved"
+        ),
+        non_operating_assets_carrying_amount_lower_bound=(
+            asset_perimeter.non_operating_assets_carrying_amount_lower_bound
+            if asset_perimeter is not None
+            else None
+        ),
+        non_operating_assets_carrying_amount_upper_bound=(
+            asset_perimeter.non_operating_assets_carrying_amount_upper_bound
+            if asset_perimeter is not None
+            else None
+        ),
+        asset_perimeter_decision_artifact_id=(
+            asset_perimeter.artifact_id if asset_perimeter is not None else None
         ),
     )

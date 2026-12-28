@@ -1385,3 +1385,40 @@ and new dependencies, after reproducing the 500 retained decisions and four
 historical statement envelopes. Old signing policies decode only within the
 qualified manifest/revision/profile context; new publication still requires the
 installed annual profile.
+
+### CVR Q3 non-operating asset perimeter bounds
+
+The FY2024/FY2025 registered short-term-investment rule above applies only to
+its two exact annual originals. It does not authorize a Q3 amount or a Q3
+absence conclusion. The Q3 owner in `q3_asset_perimeter_mapping.py` instead
+binds accession `0000019871-26-000025`, the retained primary bytes, parser input,
+complete parser-fact digest, and public statement-row evidence. Its ledger
+records every top-level consolidated asset row from the same 2026-09-30
+balance-sheet context, including source fact digests, precision, parent totals,
+segment aliases, overlaps, and owner disposition.
+
+The owner reconciles the reported current-asset subtotal and total assets using
+Decimal amounts. Equivalent contract-asset observations retain both source
+digests when their reported precision differs. Held-for-sale consolidated and
+segment observations remain aliases of one balance-sheet row. The segment
+`OtherAssets` residual reconciles to already reported balance-sheet rows and
+does not become a second asset.
+
+Cash, FCFF operating working-capital rows, PPE, and lease right-of-use assets
+have dispositions that exclude their carrying amounts from this pool. An
+unclassified row retains a range from zero to the reported carrying amount,
+with any potential cash-tax, lease, or working-capital overlap recorded on
+the row. The Q3 rows reconcile to USD 0–1,741,353 of unclassified carrying
+amount. Held-for-sale carrying value can differ from net sale proceeds. The
+range describes the filing's carrying amounts and has no valuation or release
+authority.
+
+The downstream capital fact set retains the persisted carrying-amount bounds
+beside the missing scalar role. It remains partial, with
+`complete_capital_claims=false` and `formal_release_authority=false`. Before
+using any source interval in a bridge, the model must prove disjointness and
+establish bounds on the attributable economic value. Point outputs also require
+the frozen tolerance policy and clearance of all qualitative triggers.
+This asset policy does not relax same-measurement-date cutoff-bound common
+shares or complete issuer-wide award, convertible, warrant, and rights
+inventory/absence evidence.
