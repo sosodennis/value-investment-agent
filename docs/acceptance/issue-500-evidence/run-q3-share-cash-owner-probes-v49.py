@@ -225,7 +225,7 @@ def parser_package(
     *,
     artifacts: PostgresArtifactStore,
     current_build,
-) -> tuple[QuarterlyParserEvidencePackageV1, object]:
+) -> QuarterlyParserEvidencePackageV1:
     normalized_actions = []
     for ref in prepared.parser_action_refs:
         if ref.role != "sec-parser-action-result-v2":
@@ -336,7 +336,7 @@ def parser_package(
         source_receipt_refs=tuple(source_refs),
         parser_action_refs=parser_refs,
     )
-    return package, report
+    return package
 
 
 def share_fact_value(report, concept: str, expected_digest: str) -> Decimal:
@@ -456,8 +456,15 @@ def main() -> int:
         prepared = SecParserPreparationResponseV1.model_validate_json(
             json.dumps(json.loads(prep_body)["result"])
         )
-        package, parser_report = parser_package(
-            prepared, artifacts=artifacts, current_build=build
+        package = parser_package(prepared, artifacts=artifacts, current_build=build)
+        normalized_result_ref = next(
+            item
+            for item in package.parser_action_refs
+            if item.role == "sec-parser-action-result-v2"
+        )
+        parser_report, _, _ = read_parser_action_result(
+            normalized_result_ref.artifact_id,
+            artifacts=artifacts,
         )
         cash_request = QuarterlyCashMappingPreparationRequestV1(
             source_revision=SOURCE_REVISION,

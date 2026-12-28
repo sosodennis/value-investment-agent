@@ -532,3 +532,58 @@ fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/verify-q
 The aggregate Q3 capital fact set remains partial and has not been rebuilt from
 this current public decision. The all-holder award/instrument gate remains
 NO-GO, so no diluted-share or complete per-share output is admitted.
+
+## Public Q3 partial fact-set rebuild at the current bridge-gate head
+
+The public owner chain now replays the Q3 current-debt, cash, common-share,
+operating-lease, preferred-share, NCI, held-for-sale and asset-perimeter
+owners through the existing `/v1/data/quarterly-capital-fact-sets` route. It ran
+at service code commit `84176708b49f2bbcb1a02a7bc7a5074363814077` for the same
+CVR accession, raw SHA, parser input SHA, parser fact digest, and cutoff above.
+The retained current debt decision is USD 1,500,000 at 2026-09-30, artifact
+`quarterly-current-debt-decision-v1:9c6eba66f5670652a22073c14f3b20eee257b8c3d68c1c1924923e746e1dc08f`.
+
+The aggregate artifact is
+`quarterly-capital-fact-set-v1:5e0e224f2bb90514224a75142512a0e67f6cde7001328fab3f77cbaffdac5e98`.
+It includes the 966,132-share 2026-09-30 candidate mapped to the exact
+outstanding-fact digest. The aggregate is `partial`, with
+`formal_release_authority=false`, `complete_capital_claims=false`, and
+`complete_award_inventory=false`. It explicitly retains
+`convertible_instruments`, `non_operating_assets`, and `other_share_classes`
+as missing and retains `non_operating_assets_point_value_unresolved` plus
+`same_instant_all_holder_award_and_convertible_inventory` as unsupported.
+There is no scalar non-operating-assets fact. The 17-artifact closure SHA-256
+is `4f6ced221266bdf8f48447114a9d1288e826f0f2dccc0c661f0e6a0e14f75530`.
+
+Independent readback verified each closure body against its retained artifact
+record, matched the aggregate body to its stored digest, checked the 9/30
+common-share fact and its observation digest, and confirmed all partial/no-
+authority flags and missing claims. The verifier exited `0`:
+
+```sh
+fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/verify-q3-capital-fact-set-v63.py /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-factset-2026-12-28-84176708
+```
+
+The verifier also checks that every referenced decision, current-debt,
+asset-perimeter, parser-report, and aggregate artifact is present in the
+closure; it rechecks the persisted summary digest and exact source-file hashes.
+A negative probe removed the referenced asset-perimeter artifact, recomputed
+the closure count and digest, and confirmed that the verifier exits `1` while
+the aggregate still references the omitted decision. The original verifier
+accepted that malformed closure, so this check closes a concrete evidence-
+lineage gap.
+
+The current-debt mapping, aggregate route response, runtime tuple, exact
+commands, artifact closures, cleanup log, and post-clean verification are
+retained under
+`/Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-factset-2026-12-28-84176708/`.
+Compose cleanup exited `0`, and the project, containers, volumes, network, and
+port listeners are absent. The first current-head debt-owner invocation
+exited `1` because a replay helper returned a tuple instead of its established
+parser-package contract. The helper API was corrected and the retry passed.
+
+The public rebuild proves the mapped common-share role reaches the existing
+partial aggregate owner without changing any hard gates. The remaining first
+unproved bridge integration is a trusted capital-release owner that binds
+these source-bound observations to a release/snapshot and refuses the current
+missing all-holder claim inventory and unresolved economic-value bounds.
