@@ -121,5 +121,29 @@ uv run --frozen --extra dev python -m pytest -p no:cacheprovider tests/test_reta
 
 This qualification preserves prior annual mapping decisions and historical
 replays. It grants no release, calculation, valuation, dilution, per-share, or
-Workspace authority. The exact-head CI run for the final PR head and cleanup
-receipt remain pending.
+Workspace authority. At the point this initial receipt was assembled, exact-
+head CI remained pending.
+
+## Exact-head CI and follow-on documentation reconciliation
+
+At PR head `296ed4bc6b5603e2ef2da000b8b9b41df9f868b3`, Monorepo Contract Gates
+run `52230069942` exited 0. All 13 applicable jobs passed and
+`fundamental-release-gate` was skipped by workflow condition. Engineering
+runbooks run `52230069935` also exited 0. No Compose, Service, release,
+calculation, or Workspace runtime was started for the documentation-only
+readback reconciliation. No new cleanup action or runtime cleanup receipt was
+required for that step.
+
+```text
+https://github.com/sosodennis/value-investment-agent/actions/runs/52230069942
+https://github.com/sosodennis/value-investment-agent/actions/runs/52230069935
+```
+
+The documentation-only reconciliation command exited 0 with
+`PASS_RETAINED_FCFF_INPUT_ROLE_ADMISSION`, matching 18 of 18 FY2023–FY2025
+annual role rows in the pinned issuer-operating release readback to the V43
+owner disposition. Its exact identities and the command are recorded in
+[`../cvr-fcff-input-release-audit-2026-12-28.md`](../cvr-fcff-input-release-audit-2026-12-28.md).
+
+This receipt records prior-head CI evidence. Any later change to this PR
+requires exact-head CI for its new head before acceptance is complete.

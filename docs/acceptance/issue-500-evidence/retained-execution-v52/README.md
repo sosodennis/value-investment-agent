@@ -2,7 +2,7 @@
 
 V52 preserves V51 as its direct predecessor and requalifies the existing 500-decision annual mapping plus four saved historical releases after the Q3 capital owners changed shared Service sources pinned by V51. It preserves the V51 500-decision and 20-classification outputs and adds the current asset-perimeter, finance-lease, and NCI owner modules to the executing closure. Candidate and installed-loader replays must reproduce those predecessor outputs byte-for-byte. This is a retained annual execution qualification. It does not grant valuation or release authority.
 
-The candidate source revision, execution source closure, replay output digests, resource digest, official loader verification, affected owner tests, and source commands are recorded in this directory. Exact-head CI and cleanup receipts will be added after the final PR head is verified.
+The candidate source revision, execution source closure, replay output digests, resource digest, official loader verification, affected owner tests, and source commands are recorded in this directory. The exact-head run at `296ed4bc6b5603e2ef2da000b8b9b41df9f868b3` passed all 13 applicable jobs in run `52230069942`; `fundamental-release-gate` was skipped by its workflow condition. The operating-release readback reconciliation did not start a runtime or create temporary runtime state.
 
 ## Frozen result
 
