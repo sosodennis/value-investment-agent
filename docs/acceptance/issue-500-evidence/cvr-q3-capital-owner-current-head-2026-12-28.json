@@ -15,14 +15,18 @@
     "value": "633933"
   },
   "common_shares": {
-    "instant": "2026-11-04",
+    "instant": "2026-09-30",
     "status": "approved",
     "unit": "xbrli:shares",
     "value": "966132"
   },
+  "unselected_common_share_cover_observation": {
+    "instant": "2026-11-04",
+    "status": "unselected"
+  },
   "compose_config_sha256": "76b47507ec006003fc66bb7cb120c5e74ceadce4cab4c5bc5b505d44ada52d89",
   "compose_project": "value-investment-agent-denniswong-500-q3-current-head",
-  "first_unproved_product_judgment": "The bounded carrying-amount interval has no model-linked, disjoint economic-value bounds or Decimal equity/per-share propagation. Same-instant issuer-wide awards, convertibles, warrants and rights inventory or a complete absence witness also remain unproved. The common-share observation is dated 2026-11-04.",
+  "first_unproved_product_judgment": "The bounded carrying-amount interval has no model-linked, disjoint economic-value bounds or Decimal equity/per-share propagation. Same-instant issuer-wide awards, convertibles, warrants and rights inventory or a complete absence witness also remain unproved. The selected 966,132 common-share fact is dated 2026-09-30; a 2026-11-04 cover-page observation remains unselected.",
   "held_for_sale_asset": {
     "instant": "2026-09-30",
     "perimeter_status": "single_observed_asset",
