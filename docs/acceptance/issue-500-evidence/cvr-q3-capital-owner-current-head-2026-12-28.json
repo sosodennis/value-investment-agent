@@ -22,7 +22,7 @@
   },
   "compose_config_sha256": "76b47507ec006003fc66bb7cb120c5e74ceadce4cab4c5bc5b505d44ada52d89",
   "compose_project": "value-investment-agent-denniswong-500-q3-current-head",
-  "first_unproved_product_judgment": "Source-bound carrying-amount bounds still lack a model-linked, disjoint economic-value bound and a policy-bound equity/per-share interval. NCI is the next capital role. Common shares remain dated 2026-11-04 and there is no same-instant issuer-wide awards, convertibles, warrants and rights inventory or complete absence witness.",
+  "first_unproved_product_judgment": "The bounded carrying-amount interval has no model-linked, disjoint economic-value bounds or Decimal equity/per-share propagation. Same-instant issuer-wide awards, convertibles, warrants and rights inventory or a complete absence witness also remain unproved. The common-share observation is dated 2026-11-04.",
   "held_for_sale_asset": {
     "instant": "2026-09-30",
     "perimeter_status": "single_observed_asset",
@@ -70,6 +70,72 @@
       "sha256": "bac2b91049b7a36c3a5d8223c4e97c40f14d046f3be222e9bc459016745171bc"
     },
     "source_revision": "59c3f27c50cec47f40d13964fd07b4fd97fcd51f"
+  },
+  "latest_q3_asset_lease_nci_runtime": {
+    "artifact_closure": {
+      "artifact_count": 17,
+      "bytes": 7947335,
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-nci-capital-63f3fd7ccd/q3-current-debt-fact-set/run-4e5ac5628afa4badb48dae2ebcc1ab2f/artifact-closure.json",
+      "sha256": "5db469dd75ce6b6d9c14fdbffebda27610e0e7a18bf681142fd0bb0a51eea780"
+    },
+    "assets": {
+      "period_end": "2026-09-30",
+      "reported_carrying_amount_lower": "0",
+      "reported_carrying_amount_upper": "1741353",
+      "scalar_admitted": false,
+      "status": "approved",
+      "unit": "iso4217:USD"
+    },
+    "canonical_disposition": {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-nci-capital-63f3fd7ccd/capital-role-disposition.json",
+      "sha256": "46ec76f526f53b0752088cd20a6632bb113632adf8acc172a8c4232d3bbcd5a0"
+    },
+    "cleanup_receipt": {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-nci-capital-63f3fd7ccd/cleanup-receipt.json",
+      "sha256": "0572b12e5f623f8e15f6150d8a037fa7d2a3ce0be64e4620e53554969ba38548"
+    },
+    "finance_leases": {
+      "current": {
+        "basis": "confirmed_absent",
+        "status": "eligible",
+        "value": "0"
+      },
+      "long_term": {
+        "basis": "confirmed_absent",
+        "status": "eligible",
+        "value": "0"
+      },
+      "note_fact_digest": "c99f2af18eff79a546bb8a9f489a4b39320f7bf16fd320a92a58df30f48501cb"
+    },
+    "nci": {
+      "basis": "confirmed_absent",
+      "decision_artifact_id": "quarterly-noncontrolling-interest-decision-v1:3f48e7c2faf9116868dd8d79dedc541bb7268f8f16a9ff2ae70a291c4f01d73e",
+      "note_fact_digest": "46f44fefc2d64db4fb84207c1885a79673a25bde373da33a54359219b56ac3b2",
+      "status": "eligible",
+      "unit": "iso4217:USD",
+      "value": "0"
+    },
+    "partial_fact_set": {
+      "complete_award_inventory": false,
+      "complete_capital_claims": false,
+      "formal_release_authority": false,
+      "missing": [
+        "convertible_instruments",
+        "non_operating_assets",
+        "other_share_classes"
+      ],
+      "status": "partial",
+      "unsupported": [
+        "non_operating_assets_point_value_unresolved",
+        "same_instant_all_holder_award_and_convertible_inventory"
+      ]
+    },
+    "protocol": "issue500-q3-capital-owner-runtime-tuple-v1",
+    "runtime_tuple": {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-nci-capital-63f3fd7ccd/runtime-tuple.json",
+      "sha256": "73ea7640855c909693da65dc92f76f2af7c06a14099b63c1b7c5cf4c59b68fb4"
+    },
+    "source_revision": "63f3fd7ccd434275799bf298547c48b271e652d3"
   },
   "operating_leases": {
     "current_value": "106158",

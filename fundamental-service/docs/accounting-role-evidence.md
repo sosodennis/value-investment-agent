@@ -1470,3 +1470,27 @@ This owner registration applies to this CVR filing. Other issuers and other
 filings require their own consolidation perimeter and complete balance-sheet
 evidence. The admitted zero becomes an eligible accounting candidate in the
 partial Q3 capital fact set. It does not authorize capital release.
+
+### Evidence lineage and verification frequency
+
+Each owning stage preserves the evidence needed to follow an admitted role from
+the exact filing and accession through raw-content SHA-256, parser build,
+taxonomy/profile, report identity, fact concept/context/period/unit/dimensions,
+and then the role policy/version, sign, rationale, disposition, and valuation
+use. Stages pass typed source-bound decisions and retained artifact references.
+A trust boundary verifies parser identity and report digest once before reuse.
+An owner validates only the source facts it consumes. Qualification and release
+replay the retained source and full report at their own boundary.
+
+A local owner microbenchmark reported at commit
+6673bea7e495dc1b12e87307027bc55752af88ef used the 20-fact asset-owner test
+fixture, eight warmups, and seven rounds of 40 calls. Its three paths produced
+equal outputs. Median cost was 1.063 ms with a cached digest and mapping,
+1.243 ms when recalculating the report digest, and 1.762 ms when revalidating
+report JSON before digest and mapping. The extra costs were 0.180 ms and
+0.699 ms per call for those paths. Digest-only repeated-fact synthetic runs
+reported 0.173, 0.842, 8.549, and 85.293 ms for 20, 100, 1,000, and 10,000
+facts. Those results do not include SEC I/O or Arelle parsing. They do not
+represent real large filings, a production performance SLO, or a generalized
+benchmark. Use a retained real large filing and the production parser profile
+before setting a performance gate.
