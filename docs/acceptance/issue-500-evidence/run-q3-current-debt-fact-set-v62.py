@@ -385,6 +385,18 @@ def main(source_revision: str, current_debt_run: Path) -> int:
                 "iso4217:USD",
                 "2026-09-30",
             ),
+            (
+                "current_finance_lease_liabilities",
+                "0",
+                "iso4217:USD",
+                "2026-09-30",
+            ),
+            (
+                "long_term_finance_lease_liabilities",
+                "0",
+                "iso4217:USD",
+                "2026-09-30",
+            ),
             ("preferred_shares_outstanding", "0", "xbrli:shares", "2026-09-30"),
             ("preferred_claims", "0", "iso4217:USD", "2026-09-30"),
             ("held_for_sale_assets", "179254", "iso4217:USD", "2026-09-30"),
@@ -437,6 +449,14 @@ def main(source_revision: str, current_debt_run: Path) -> int:
             or "preferred_claims" not in aggregate.eligible_roles
             or "preferred_claims" in aggregate.missing_evidence
             or "preferred_claims" in aggregate.unsupported_evidence
+            or "current_finance_lease_liabilities" not in aggregate.present_roles
+            or "current_finance_lease_liabilities" not in aggregate.eligible_roles
+            or "current_finance_lease_liabilities" in aggregate.missing_evidence
+            or "current_finance_lease_liabilities" in aggregate.unsupported_evidence
+            or "long_term_finance_lease_liabilities" not in aggregate.present_roles
+            or "long_term_finance_lease_liabilities" not in aggregate.eligible_roles
+            or "long_term_finance_lease_liabilities" in aggregate.missing_evidence
+            or "long_term_finance_lease_liabilities" in aggregate.unsupported_evidence
             or "non_operating_assets" not in aggregate.missing_evidence
             or aggregate.non_operating_asset_perimeter_status != "bounded"
             or aggregate.non_operating_assets_carrying_amount_lower_bound != 0

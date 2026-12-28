@@ -193,7 +193,7 @@ def _decision_mappings(
     decision: QuarterlyMappingDecisionV1,
 ) -> tuple[CanonicalMappingV1, ...]:
     if isinstance(decision, QuarterlyOperatingLeaseMappingDecisionV1):
-        return decision.mappings
+        return (*decision.mappings, *decision.finance_lease_absence_mappings)
     if (
         isinstance(decision, QuarterlyCurrentDebtMappingDecisionV1)
         and decision.mapping is not None
@@ -216,6 +216,10 @@ def _decision_role_fields(
         return (
             "current_operating_lease_liabilities",
             "long_term_operating_lease_liabilities",
+            *(
+                item.normalized_field
+                for item in decision.finance_lease_absence_mappings
+            ),
         )
     if (
         isinstance(decision, QuarterlyCurrentDebtMappingDecisionV1)
@@ -257,6 +261,12 @@ def _decision_expected_values(
             values["current_operating_lease_liabilities"] = decision.current_value
         if decision.noncurrent_value is not None:
             values["long_term_operating_lease_liabilities"] = decision.noncurrent_value
+        values.update(
+            {
+                item.normalized_field: Decimal(0)
+                for item in decision.finance_lease_absence_mappings
+            }
+        )
         return values
     if isinstance(decision, QuarterlyCurrentDebtMappingDecisionV1):
         values = {}

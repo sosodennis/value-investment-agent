@@ -67,6 +67,7 @@ class OriginalFinanceLeaseAbsence:
     lease_note_digest: str
     report_period_end: date
     exact_quotes: tuple[str, ...]
+    date_quote: str | None = None
     comparative_periods: tuple[OriginalFinanceLeaseAbsencePeriod, ...] = ()
 
 
@@ -120,6 +121,28 @@ _FINANCE_LEASE_ABSENCE_ORIGINALS = {
         exact_quotes=(
             "The Company classified the agreement as an operating lease under ASC 842.",
             "This exemption applied to the month-to-month lease agreement for the Company’s former headquarters located in Naperville, Illinois.",
+        ),
+    ),
+    ("0000019871", "0000019871-26-000025"): OriginalFinanceLeaseAbsence(
+        raw_content_hash=(
+            "fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce"
+        ),
+        parser_input_hash=(
+            "f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e"
+        ),
+        fact_digest=(
+            "ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b"
+        ),
+        lease_note_digest=(
+            "c99f2af18eff79a546bb8a9f489a4b39320f7bf16fd320a92a58df30f48501cb"
+        ),
+        report_period_end=date(2026, 9, 30),
+        exact_quotes=(
+            "The Company classified the agreement as an operating lease under ASC 842 Leases.",
+            "As of September 30, 2026, the expected annual minimum lease payments of the Company’s operating lease liability were as follows:",
+        ),
+        date_quote=(
+            "As of September 30, 2026, the expected annual minimum lease payments of the Company’s operating lease liability were as follows:"
         ),
     ),
 }
@@ -205,6 +228,31 @@ def registered_finance_lease_absence_concept(
 def select_registered_finance_lease_absence(
     original: OriginalIssuerEvidenceV1, normalized_field: str
 ) -> LeaseLiabilitySelection:
+    if original.report_period_end is None:
+        return LeaseLiabilitySelection(
+            reason_codes=("MAPPING_FINANCE_LEASE_ABSENCE_PERIOD_MISSING",)
+        )
+    return select_registered_finance_lease_absence_from_report(
+        cik=original.source.cik,
+        accession_number=original.source.accession_number,
+        raw_content_hash=original.source.content_hash,
+        parser_input_hash=original.source.parser_input_hash,
+        report_period_end=original.report_period_end,
+        report=original.report,
+        normalized_field=normalized_field,
+    )
+
+
+def select_registered_finance_lease_absence_from_report(
+    *,
+    cik: str,
+    accession_number: str,
+    raw_content_hash: str,
+    parser_input_hash: str,
+    report_period_end: date,
+    report: ArelleParseReportV1,
+    normalized_field: str,
+) -> LeaseLiabilitySelection:
     if normalized_field not in {
         "current_finance_lease_liabilities",
         "long_term_finance_lease_liabilities",
@@ -212,19 +260,18 @@ def select_registered_finance_lease_absence(
         return LeaseLiabilitySelection(
             reason_codes=("MAPPING_FINANCE_LEASE_ABSENCE_ROLE_UNSUPPORTED",)
         )
-    source = original.source
-    entry = _FINANCE_LEASE_ABSENCE_ORIGINALS.get((source.cik, source.accession_number))
+    entry = _FINANCE_LEASE_ABSENCE_ORIGINALS.get((cik, accession_number))
     if (
         entry is None
-        or source.content_hash != entry.raw_content_hash
-        or source.parser_input_hash != entry.parser_input_hash
+        or raw_content_hash != entry.raw_content_hash
+        or parser_input_hash != entry.parser_input_hash
     ):
         return LeaseLiabilitySelection(
             reason_codes=("MAPPING_FINANCE_LEASE_ABSENCE_SCOPE_UNREVIEWED",)
         )
     if (
-        fact_semantic_digest(original.report) != entry.fact_digest
-        or original.report_period_end != entry.report_period_end
+        fact_semantic_digest(report) != entry.fact_digest
+        or report_period_end != entry.report_period_end
     ):
         return LeaseLiabilitySelection(
             reason_codes=("MAPPING_FINANCE_LEASE_ABSENCE_SOURCE_MISMATCH",)
@@ -234,13 +281,13 @@ def select_registered_finance_lease_absence(
         "us-gaap:FinanceLeaseLiabilityCurrent",
         "us-gaap:FinanceLeaseLiabilityNoncurrent",
     }
-    if any(fact.concept in finance_lease_concepts for fact in original.report.facts):
+    if any(fact.concept in finance_lease_concepts for fact in report.facts):
         return LeaseLiabilitySelection(
             reason_codes=("MAPPING_FINANCE_LEASE_OBSERVATION_PRESENT",)
         )
     lease_notes = tuple(
         fact
-        for fact in original.report.facts
+        for fact in report.facts
         if fact.concept == "us-gaap:LesseeOperatingLeasesTextBlock"
         and not fact.is_numeric
     )
@@ -256,6 +303,7 @@ def select_registered_finance_lease_absence(
         OriginalFinanceLeaseAbsencePeriod(
             period_end=entry.report_period_end,
             exact_quotes=entry.exact_quotes,
+            date_quote=entry.date_quote,
         ),
         *entry.comparative_periods,
     )
@@ -271,7 +319,14 @@ def select_registered_finance_lease_absence(
                 or _period_date_witness(item.period_end, item.date_quote) is None
             )
         )
-        or (item.period_end == entry.report_period_end and item.date_quote is not None)
+        or (
+            item.period_end == entry.report_period_end
+            and item.date_quote is not None
+            and (
+                item.date_quote not in item.exact_quotes
+                or _period_date_witness(item.period_end, item.date_quote) is None
+            )
+        )
         for item in periods
     ):
         return LeaseLiabilitySelection(
@@ -280,10 +335,10 @@ def select_registered_finance_lease_absence(
     rules: AccountingRoleRules = IssuerAccountingRoleRuleSetV1(
         policy_version="registered-cvr-finance-lease-absence-v1",
         normalized_field=normalized_field,
-        issuer_id=source.cik,
-        accession_number=source.accession_number,
-        raw_content_hash=source.content_hash,
-        parser_input_hash=source.parser_input_hash,
+        issuer_id=cik,
+        accession_number=accession_number,
+        raw_content_hash=raw_content_hash,
+        parser_input_hash=parser_input_hash,
         parser_fact_digest=entry.fact_digest,
         unit="iso4217:USD",
         currency="USD",

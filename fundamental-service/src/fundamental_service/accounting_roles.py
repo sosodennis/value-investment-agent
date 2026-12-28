@@ -864,7 +864,9 @@ class AccountingPeriodRuleV1(RoleModel):
                     ]
                 )
             )
-        return tuple(item.parsed_fact_digest for item in self.absence_passages)
+        return tuple(
+            dict.fromkeys(item.parsed_fact_digest for item in self.absence_passages)
+        )
 
 
 class _AccountingRoleRules(RoleModel):

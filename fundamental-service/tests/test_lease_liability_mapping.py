@@ -34,6 +34,27 @@ from test_issuer_operating_release import inventory
 from fundamental_service.valuation_requirements import valuation_requirements_profile
 
 
+def test_q3_finance_lease_absence_registry_binds_note_and_cutoff():
+    registration = lease_policy._FINANCE_LEASE_ABSENCE_ORIGINALS[
+        ("0000019871", "0000019871-26-000025")
+    ]
+
+    assert registration.raw_content_hash == (
+        "fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce"
+    )
+    assert registration.parser_input_hash == (
+        "f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e"
+    )
+    assert registration.fact_digest == (
+        "ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b"
+    )
+    assert registration.lease_note_digest == (
+        "c99f2af18eff79a546bb8a9f489a4b39320f7bf16fd320a92a58df30f48501cb"
+    )
+    assert registration.report_period_end == date(2026, 9, 30)
+    assert registration.date_quote in registration.exact_quotes
+
+
 def lease_case(
     tmp_path,
     *,
@@ -195,6 +216,7 @@ def registered_finance_lease_absence_case(
         lease_note_digest=sha256_digest(note),
         report_period_end=period_end,
         exact_quotes=(quote,),
+        date_quote=None,
         comparative_periods=tuple(
             lease_policy.OriginalFinanceLeaseAbsencePeriod(
                 period_end=period,
@@ -537,6 +559,7 @@ def test_registered_finance_lease_absence_refuses_finance_lease_observation(
                 lease_note_digest=registered.lease_note_digest,
                 report_period_end=registered.report_period_end,
                 exact_quotes=registered.exact_quotes,
+                date_quote=registered.date_quote,
                 comparative_periods=registered.comparative_periods,
             )
         },

@@ -1422,3 +1422,26 @@ the frozen tolerance policy and clearance of all qualitative triggers.
 This asset policy does not relax same-measurement-date cutoff-bound common
 shares or complete issuer-wide award, convertible, warrant, and rights
 inventory/absence evidence.
+
+### CVR Q3 finance-lease absence
+
+The lease owner admits Q3 current and long-term finance-lease absences only
+from the exact 2026-09-30 CVR 10-Q. The registration binds accession
+`0000019871-26-000025`, raw SHA-256
+`fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce`, parser
+input SHA-256
+`f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e`, full
+fact digest
+`ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b`, and Note
+7 fact digest
+`c99f2af18eff79a546bb8a9f489a4b39320f7bf16fd320a92a58df30f48501cb`.
+
+The note classifies the current headquarters agreement as an operating lease,
+discloses the operating-liability maturity schedule as of September 30, 2026,
+and describes the former headquarters month-to-month lease as terminated on
+April 30, 2025. The registered dated passage anchors the two finance-lease
+absence rules to the Q3 balance-sheet instant. The selector refuses the absence
+when the parser report contains any recognized finance-lease liability tag or
+when its source, note digest, period, or dated passage differs. The decision
+then flows through the quarterly lease owner and contributes USD 0 only through
+its source-backed `confirmed_absent` accounting rules.
