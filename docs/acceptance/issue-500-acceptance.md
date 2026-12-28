@@ -60,7 +60,8 @@ The existing signed empty-award review is still verified independently.
 The SEC submissions index and history shard identities also have to be
 available and captured by the frozen cutoff.
 
-At the prior V53 checkpoint, the owner suite passed 374 tests with 5 skips. The new share-claims tests use
+At the prior V53 checkpoint, the owner suite passed 374 tests with 5 skips.
+The new share-claims tests use
 synthetic inputs and include the public `DataReleaseCanaryRunner` path. They do
 not establish CVR source coverage, a trusted real capital release, a complete
 calculation, diluted per-share value, Workspace acceptance, or #500 closure.
@@ -86,9 +87,25 @@ The current-deployment verifier test now exercises V54 only. Its prior V53
 positive case ran the archived verifier against the active V54 loader and
 refused because V53 is no longer the approved current deployment. V53 remains
 covered by predecessor and refusal checks. The affected owner suite passed 437
-tests with 5 skips. Mypy, Ruff, format, and the V54 verifier passed. The local
-head and receipts are not pushed to PR #684, and no exact-head CI has run for
-this head. This retained-mapping qualification does not establish real-source
+tests with 5 skips. Mypy, Ruff, format, and the V54 verifier passed.
+
+Exact-head run `52318294798` on `b8d959d5ac29f0105c458e21672fa435dfcd2ed5`
+passed 7,766 tests and skipped 872, with two failures in
+`test_preparation_and_calculation_reuse_postgres_artifacts_after_restart_and_restore`
+when `empty_awards=True`. Recovery correctly rejected a backup whose snapshot
+referenced the SEC submissions artifact while the test release fixture omitted
+that artifact reference and bytes. Commit
+`a875e331fe19324b2d92f6f24eef9b1f48dde595` adds
+`empty-award-submission-scope-v1` to the candidate reference set and persists
+its bytes in the recovery fixture. All four recovery parameterizations then
+passed, and the complete `test_preparation_runner.py` suite passed 80 tests
+locally. Ruff and formatting passed.
+
+Exact-head Monorepo Contract Gates run `52327133817` and Engineering Runbooks
+run `52327133754` passed on `a875e331fe19324b2d92f6f24eef9b1f48dde595`.
+`fundamental-release-gate` was skipped by its workflow condition because there
+is no complete formal capital-release artifact. This retained-mapping
+qualification and recovery-fixture correction do not establish real-source
 all-holder share coverage, economic asset bounds, a full capital bridge,
 formal calculation, per-share result, or Workspace positive acceptance.
 
