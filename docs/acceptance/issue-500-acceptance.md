@@ -91,6 +91,17 @@ refused because V53 is no longer the approved current deployment. V53 remains
 covered by predecessor and refusal checks. The affected owner suite passed 437
 tests with 5 skips. Mypy, Ruff, format, and the V54 verifier passed.
 
+V55 is the active retained annual execution qualification after the preferred
+stock conflict check changed `equity_coverage.py`. The retained Q3 text
+reports zero outstanding preferred shares for the listed class. Inline tags
+split the word “none” in the visible text and caused a false conflict. The
+owner now recognizes that row while still requiring a separate dated witness
+for the complete issuer-wide claims population. The current V55 result
+therefore leaves the convertible and all-holder coverage judgments open.
+The [V55 qualification](issue-500-evidence/retained-execution-v55/README.md)
+records the candidate and installation commits, exact commands, refusals and
+the installed-loader replay.
+
 Exact-head run `52318294798` on `b8d959d5ac29f0105c458e21672fa435dfcd2ed5`
 passed 7,766 tests and skipped 872, with two failures in
 `test_preparation_and_calculation_reuse_postgres_artifacts_after_restart_and_restore`

@@ -2,6 +2,7 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 from hashlib import sha256
 import json
+from typing import cast
 
 import pytest
 from pydantic import ValidationError
@@ -17,6 +18,7 @@ from fundamental_service.equity_dilution import DilutionError
 from fundamental_service.equity_coverage import (
     CoverageDisclosureV1,
     IssuerWideShareClaimsCoverageV1,
+    ShareClaimCategory,
     ShareClaimCategoryCoverageV1,
     ShareClaimFactRefV1,
     SHARE_CLAIM_CATEGORIES,
@@ -44,7 +46,7 @@ SUBMISSIONS_SOURCE = ArtifactRefV1(
 )
 
 
-def _absence(category: str) -> ShareClaimCategoryCoverageV1:
+def _absence(category: ShareClaimCategory) -> ShareClaimCategoryCoverageV1:
     statements = {
         "convertible_instruments": "No convertible instruments were outstanding",
         "equity_awards": "No equity awards were outstanding",
@@ -85,7 +87,7 @@ def _complete_empty_claims() -> IssuerWideShareClaimsCoverageV1:
     categories = tuple(
         common_share_coverage
         if category == "common_shares_outstanding"
-        else _absence(category)
+        else _absence(cast(ShareClaimCategory, category))
         for category in SHARE_CLAIM_CATEGORIES
     )
     return IssuerWideShareClaimsCoverageV1(
