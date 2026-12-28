@@ -234,3 +234,63 @@ bounds and resolves tax, lease, and operating-working-capital overlaps, or
 records an explicit unbounded refusal for the affected output. The strict
 same-instant share-claims gate is unchanged. Issue #500 remains OPEN and PR
 #684 remains Draft / Refs #500.
+
+## Period-end common-share denominator owner slice
+
+The source is accession `0000019871-26-000025`, primary document
+`cvr-20260930.htm`, raw SHA-256
+`fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce`. The
+pinned parser report artifact SHA-256 is
+`3fa0c7c4b5fcbd02bffd32a5ca77a3781167ae8ab6d6822fb65705e6c1490483`, and the
+parser fact digest is
+`ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b`.
+
+The same retained parser report contains an issuer-level
+`us-gaap:CommonStockSharesOutstanding` fact for CIK `0000019871`, value
+966,132, unit `xbrli:shares`, instant 2026-09-30, no dimensions, decimals
+`INF`, consolidated scope, and unspecified security scope. Its fact digest is
+`ff9897570edbc3e19fd7e070ced3dcfbb9bc12981345f12b376d237cf9b8204e`. The
+report also contains 1,138,096 `us-gaap:CommonStockSharesIssued`, digest
+`e291ce7b03a55b0e608b95a9f188bcfb49e28d22bdf5147e29be3156d66ddea7`, and
+171,964 `us-gaap:TreasuryStockCommonShares`, digest
+`e09b0a5339d18599d7996db15e0bdbbbf5f520929c573cf9e489712c33ccac53`.
+`1,138,096 - 171,964 = 966,132` exactly. The filing's DEI cover-page fact
+reports the same 966,132 shares on 2026-11-04, digest
+`7cdefab49cf5473cec443e6cb0ab0b02c4275dc8a4c1973f43911dcd58b9beb1`.
+
+The Q3 common-share owner now prefers the exact balance-sheet instant fact and
+binds it to the DEI-listed CVR common security identity. The same parser report
+retains the unselected November 4 observation, which reports the same count at
+a later date. The owner refuses conflicting issuer-level 2026-09-30
+observations and refuses when the issued-share count less treasury shares does
+not reconcile to outstanding shares. The quarterly fact-set owner test verifies
+the selected 2026-09-30 observation rebuilds as `common_shares_outstanding` for
+security `CVR`.
+
+The initial red owner run from the Fundamental Service directory was
+
+```sh
+.venv/bin/python -m pytest -q tests/test_q3_common_stock_mapping.py::test_q3_common_shares_select_period_end_statement_fact_over_later_cover_fact tests/test_q3_common_stock_mapping.py::test_q3_common_shares_refuse_conflicting_period_end_statement_facts
+```
+
+It exited 1 because the owner selected the November 4 cover-page fact and
+approved conflicting September 30 statement counts. A second red run used
+
+```sh
+.venv/bin/python -m pytest -q tests/test_q3_common_stock_mapping.py::test_q3_common_shares_refuse_statement_issued_treasury_reconciliation_error
+```
+
+It also exited 1 because the owner approved a one-share issued/treasury
+mismatch. After the owner fix, the affected mapping and fact-set suite used
+
+```sh
+.venv/bin/python -m pytest -q tests/test_q3_common_stock_mapping.py tests/test_quarterly_capital_fact_set.py tests/test_quarterly_mapping_operation.py
+```
+
+It exited 0 with 58 tests passed.
+
+The owner now has the source-bound September 30 common-share denominator. The
+separate same-instant issuer-wide awards, convertibles, warrants, rights, and
+other-share-class inventory or complete absence witness still does not pass.
+No diluted-share or per-share output is admitted by this slice. Issue #500
+remains OPEN and PR #684 remains Draft / Refs #500.
