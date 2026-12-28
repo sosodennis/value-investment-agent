@@ -1,0 +1,125 @@
+# V52 retained annual execution qualification receipts
+
+Repository root for freeze, candidate replay, installation, and verification
+commands
+
+```text
+/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync
+```
+
+The private replay locator is
+`/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json`.
+Its SHA-256 is
+`7f12e0ea46ada79ece8475c650225086e27404d4664b8988edb6386c93ddfecc`.
+The retained replay used no new source acquisition.
+
+## Freeze and candidate replays
+
+The V52 freeze exited 0 at candidate revision
+`135d472714b35930c3ace7c260335b5913702e68`. It preserved V51 as the direct
+predecessor and added exactly the three current quarterly owner modules to the
+86-source execution closure.
+
+```sh
+PYTHONPATH=fundamental-service/src fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v52/tools/freeze-v52.py
+```
+
+Candidate mapping replay exited 0 with 500 decisions, 490 approved and 10
+abstained.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync/docs/acceptance/issue-500-evidence/retained-execution-v52 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v52/tools/replay-scripts/candidate-replay.py
+```
+
+Candidate historical replay exited 0 with four saved publications and 20
+classifications. The build command exited 0 and produced resource SHA-256
+`1978d26ab7214dc4ae60deea800424c47d6e05759fd709ee762d91cd2b32a4a2`.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync/docs/acceptance/issue-500-evidence/retained-execution-v52 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v52/tools/replay-scripts/candidate-historical.py
+PYTHONPATH=fundamental-service/src fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v52/tools/build-candidate-resource.py
+```
+
+After installing the resource and updating its loader SHA pin, the installed
+loader mapping replay exited 0 with the same 500 mapping decisions and digest.
+The installed historical replay exited 0 with the same four publications and
+20 classifications.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync/docs/acceptance/issue-500-evidence/retained-execution-v52 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v52/tools/replay-scripts/candidate-replay.py --official
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync/docs/acceptance/issue-500-evidence/retained-execution-v52 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v52/tools/replay-scripts/candidate-historical.py --official
+```
+
+The verifier exited 0 with `PASS_CANDIDATE_AND_INSTALLED_LOADER`. It verified
+both replay pairs, the V51 resource, exact source closure, candidate and
+installed code identities, installed loader policy, replay manifest, lockfile,
+and private replay locator.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v52/tools/verify-v52.py
+```
+
+## Affected owner suites
+
+The focused annual mapping and retained execution verifier suites exited 0
+with 47 passed.
+
+```sh
+uv run --frozen --extra dev python -m pytest -p no:cacheprovider tests/test_retained_annual_mapping.py tests/test_retained_execution_verification.py -q --tb=short
+```
+
+The broader affected Service, annual mapping, automatic mapping, and quarterly
+capital owner suites exited 0 with 851 passed.
+
+```sh
+uv run --frozen --extra dev python -m pytest -p no:cacheprovider tests/test_api.py tests/test_automatic_award_coverage.py tests/test_automatic_data_release.py tests/test_automatic_mapping.py tests/test_enterprise_research.py tests/test_enterprise_research_api.py tests/test_identity_resolution_api.py tests/test_issuer_identity.py tests/test_issuer_operating_release.py tests/test_lease_liability_mapping.py tests/test_retained_annual_mapping.py tests/test_retained_execution_verification.py tests/test_q3_preferred_stock_mapping.py tests/test_q3_common_stock_mapping.py tests/test_quarterly_capital_fact_set.py tests/test_quarterly_current_debt_mapping.py tests/test_quarterly_mapping_operation.py tests/test_cvr_current_debt_mapping.py tests/test_q3_lease_mapping.py tests/test_current_debt_mapping.py tests/test_issuer_accounting_roles.py -q --tb=short
+```
+
+Both pytest commands ran from
+
+```text
+/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync/fundamental-service
+```
+
+## Retained red attempts and root cause
+
+The first red V52 test ran before the V52 resource existed. It exited 1 at
+`FileNotFoundError` while opening
+`retained-annual-mapping-31b-execution-500-v52.json`. This established the
+missing resource as the first unproved state.
+
+The initial targeted red command was run from
+
+```text
+/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync/fundamental-service
+```
+
+```sh
+uv run --frozen --extra dev python -m pytest -p no:cacheprovider tests/test_retained_annual_mapping.py::test_v52_qualification_successor_covers_quarterly_owner_sources -q --tb=short
+```
+
+It exited 1 because the installed V52 resource had not yet been generated.
+
+After candidate and installed replay artifacts were produced, the affected
+suite exited 1 with 13 failed and 37 passed. The first failure showed that the
+typed `RetainedAnnualExecutionQualificationV1.qualification_id` Literal did
+not admit `issue500-original31b-execution-v52`. The failure was corrected at
+that contract owner by adding the V52 identity. The suite then passed 47 tests.
+No V51 digest or source-closure guard was weakened.
+
+The failing suite command and its working directory were
+
+```sh
+uv run --frozen --extra dev python -m pytest -p no:cacheprovider tests/test_retained_annual_mapping.py tests/test_retained_execution_verification.py -q --tb=short
+```
+
+```text
+/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync/fundamental-service
+```
+
+## Authority boundary
+
+This qualification preserves prior annual mapping decisions and historical
+replays. It grants no release, calculation, valuation, dilution, per-share, or
+Workspace authority. The exact-head CI run for the final PR head and cleanup
+receipt remain pending.

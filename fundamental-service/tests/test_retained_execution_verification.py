@@ -11,15 +11,7 @@ import pytest
 from fundamental_service.serialization import sha256_digest
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-
-
-def _bundle_root(version: int) -> Path:
-    return (
-        REPOSITORY_ROOT
-        / f"docs/acceptance/issue-500-evidence/retained-execution-v{version}"
-    )
-
-
+V52_ROOT = REPOSITORY_ROOT / "docs/acceptance/issue-500-evidence/retained-execution-v52"
 PACKAGE_ROOT = REPOSITORY_ROOT / "fundamental-service/src/fundamental_service"
 
 
@@ -27,15 +19,11 @@ def _write_json(path: Path, value: dict[str, object]) -> None:
     path.write_text(json.dumps(value, sort_keys=True, indent=2) + "\n")
 
 
-def _verification_sandbox(
-    tmp_path: Path, *, version: int = 52
-) -> tuple[Path, Path, Path]:
+def _verification_sandbox(tmp_path: Path) -> tuple[Path, Path, Path]:
     sandbox = tmp_path / "repository"
-    bundle = (
-        sandbox / f"docs/acceptance/issue-500-evidence/retained-execution-v{version}"
-    )
+    bundle = sandbox / "docs/acceptance/issue-500-evidence/retained-execution-v52"
     shutil.copytree(
-        _bundle_root(version),
+        V52_ROOT,
         bundle,
         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
     )
@@ -63,24 +51,21 @@ def _verification_sandbox(
     resource["qualification_input_digest"] = sha256_digest(qualification_input)
     _write_json(resource_path, resource)
     _write_json(
-        package
-        / f"resources/retained-annual-mapping-31b-execution-500-v{version}.json",
+        package / "resources/retained-annual-mapping-31b-execution-500-v52.json",
         resource,
     )
-    _update_sandbox_loader_pin(bundle, package, version=version)
+    _update_sandbox_loader_pin(bundle, package)
     return sandbox, bundle, locator
 
 
-def _update_sandbox_loader_pin(
-    bundle: Path, package: Path, *, version: int = 52
-) -> None:
+def _update_sandbox_loader_pin(bundle: Path, package: Path) -> None:
     resource_path = (
-        package / f"resources/retained-annual-mapping-31b-execution-500-v{version}.json"
+        package / "resources/retained-annual-mapping-31b-execution-500-v52.json"
     )
     resource_sha256 = hashlib.sha256(resource_path.read_bytes()).hexdigest()
     loader_path = package / "retained_annual_mapping.py"
     loader = loader_path.read_text()
-    pin_start = loader.index(f"_BRIDGE_DIRECT_AWARD_V{version}_QUALIFICATION_SHA256")
+    pin_start = loader.index("_BRIDGE_DIRECT_AWARD_V52_QUALIFICATION_SHA256")
     pin_value_start = loader.index('"', pin_start) + 1
     pin_value_end = loader.index('"', pin_value_start)
     loader_path.write_text(
@@ -96,7 +81,7 @@ def _update_sandbox_loader_pin(
 
 
 def _run_verifier(
-    sandbox: Path, bundle: Path, locator: Path, *, version: int = 52
+    sandbox: Path, bundle: Path, locator: Path
 ) -> subprocess.CompletedProcess:
     environment = os.environ.copy()
     package_source = sandbox / "fundamental-service/src"
@@ -104,7 +89,7 @@ def _run_verifier(
         [str(package_source), environment.get("PYTHONPATH", "")]
     )
     environment["ISSUE500_REPLAY_INPUT_LOCATOR"] = str(locator)
-    verifier = bundle / f"tools/verify-v{version}.py"
+    verifier = bundle / "tools/verify-v52.py"
     runner = "\n".join(
         (
             "import runpy, sys",
@@ -137,16 +122,16 @@ def _tamper_receipt(path: Path) -> None:
 
 
 def test_v52_verifier_accepts_a_complete_retained_receipt_chain(tmp_path):
-    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=52)
+    sandbox, bundle, locator = _verification_sandbox(tmp_path)
 
-    result = _run_verifier(sandbox, bundle, locator, version=52)
+    result = _run_verifier(sandbox, bundle, locator)
 
     assert result.returncode == 0, result.stderr
     assert "PASS_CANDIDATE_AND_INSTALLED_LOADER" in result.stdout
 
 
 def test_v52_verifier_rejects_resource_source_map_outside_frozen_closure(tmp_path):
-    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=52)
+    sandbox, bundle, locator = _verification_sandbox(tmp_path)
     resource_path = bundle / "candidate-resource.json"
     resource = json.loads(resource_path.read_bytes())
     resource["executing_sources"]["q3_asset_perimeter_mapping.py"] = "0" * 64
@@ -156,16 +141,16 @@ def test_v52_verifier_rejects_resource_source_map_outside_frozen_closure(tmp_pat
         package / "resources/retained-annual-mapping-31b-execution-500-v52.json",
         resource,
     )
-    _update_sandbox_loader_pin(bundle, package, version=52)
+    _update_sandbox_loader_pin(bundle, package)
 
-    result = _run_verifier(sandbox, bundle, locator, version=52)
+    result = _run_verifier(sandbox, bundle, locator)
 
     assert result.returncode != 0
     assert "V52 resource source map differs from frozen closure" in result.stderr
 
 
 def test_v52_verifier_rejects_resource_outside_installed_loader_pin(tmp_path):
-    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=52)
+    sandbox, bundle, locator = _verification_sandbox(tmp_path)
     resource_path = bundle / "candidate-resource.json"
     resource = json.loads(resource_path.read_bytes())
     resource["original_certificate_sha256"] = "0" * 64
@@ -176,7 +161,7 @@ def test_v52_verifier_rejects_resource_outside_installed_loader_pin(tmp_path):
         resource,
     )
 
-    result = _run_verifier(sandbox, bundle, locator, version=52)
+    result = _run_verifier(sandbox, bundle, locator)
 
     assert result.returncode != 0
 
@@ -193,28 +178,28 @@ def test_v52_verifier_rejects_resource_outside_installed_loader_pin(tmp_path):
     ],
 )
 def test_v52_verifier_rejects_changed_repo_receipt_inputs(tmp_path, relative_path):
-    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=52)
+    sandbox, bundle, locator = _verification_sandbox(tmp_path)
     _tamper_receipt(bundle / relative_path)
 
-    result = _run_verifier(sandbox, bundle, locator, version=52)
+    result = _run_verifier(sandbox, bundle, locator)
 
     assert result.returncode != 0
 
 
 def test_v52_verifier_rejects_a_changed_uv_lock(tmp_path):
-    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=52)
+    sandbox, bundle, locator = _verification_sandbox(tmp_path)
     lock_path = sandbox / "fundamental-service/uv.lock"
     lock_path.write_bytes(lock_path.read_bytes() + b"\n")
 
-    result = _run_verifier(sandbox, bundle, locator, version=52)
+    result = _run_verifier(sandbox, bundle, locator)
 
     assert result.returncode != 0
 
 
 def test_v52_verifier_rejects_a_changed_private_locator(tmp_path):
-    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=52)
+    sandbox, bundle, locator = _verification_sandbox(tmp_path)
     locator.write_bytes(locator.read_bytes() + b"changed")
 
-    result = _run_verifier(sandbox, bundle, locator, version=52)
+    result = _run_verifier(sandbox, bundle, locator)
 
     assert result.returncode != 0
