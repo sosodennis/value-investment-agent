@@ -159,9 +159,7 @@ def select_registered_wholly_owned_nci_absence_from_report(
         "us-gaap:MinorityInterest",
     }
     if any(
-        fact.concept in nci_concepts
-        and fact.instant == registration.report_period_end
-        and not fact.dimensions
+        fact.concept in nci_concepts and fact.instant == registration.report_period_end
         for fact in report.facts
     ):
         return NoncontrollingEquitySelection(

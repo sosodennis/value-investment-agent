@@ -29,7 +29,9 @@ CONSOLIDATION_QUOTE = (
 )
 
 
-def _report(*, include_nci: bool = False) -> ArelleParseReportV1:
+def _report(
+    *, include_nci: bool = False, include_dimensional_nci: bool = False
+) -> ArelleParseReportV1:
     profile = ArelleValidationProfileV1(profile_id="sec-efm-us-dqc-v31.0.3")
 
     def numeric(concept: str, value: str, context: str) -> ParsedXbrlFactV1:
@@ -77,12 +79,27 @@ def _report(*, include_nci: bool = False) -> ArelleParseReportV1:
             "q3-liabilities-equity",
         ),
     ]
-    if include_nci:
+    if include_nci or include_dimensional_nci:
         facts.append(
             numeric(
                 "us-gaap:NonredeemableNoncontrollingInterest",
                 "1",
                 "q3-nci",
+            ).model_copy(
+                update=(
+                    {
+                        "dimensions": (
+                            (
+                                "us-gaap:StatementEquityComponentsAxis",
+                                "test:NoncontrollingInterestMember",
+                            ),
+                        ),
+                        "consolidation_scope": "segmented",
+                        "security_scope": "segmented",
+                    }
+                    if include_dimensional_nci
+                    else {}
+                )
             )
         )
     return ArelleParseReportV1(
@@ -163,6 +180,27 @@ def test_q3_wholly_owned_consolidation_and_equity_reconcile_to_zero_nci(
 
 def test_q3_wholly_owned_nci_absence_refuses_a_reported_nci_claim(monkeypatch):
     report = _report(include_nci=True)
+    monkeypatch.setattr(
+        nci_policy,
+        "_Q3_WHOLELY_OWNED_NCI_ABSENCE",
+        {(CIK, ACCESSION): _registration(report)},
+    )
+
+    selection = nci_policy.select_registered_wholly_owned_nci_absence_from_report(
+        cik=CIK,
+        accession_number=ACCESSION,
+        raw_content_hash=RAW_HASH,
+        parser_input_hash=PARSER_HASH,
+        report_period_end=PERIOD_END,
+        report=report,
+    )
+
+    assert selection.rules is None
+    assert selection.reason_codes == ("MAPPING_NONCONTROLLING_OBSERVATION_PRESENT",)
+
+
+def test_q3_wholly_owned_nci_absence_refuses_a_dimensional_nci_claim(monkeypatch):
+    report = _report(include_dimensional_nci=True)
     monkeypatch.setattr(
         nci_policy,
         "_Q3_WHOLELY_OWNED_NCI_ABSENCE",
