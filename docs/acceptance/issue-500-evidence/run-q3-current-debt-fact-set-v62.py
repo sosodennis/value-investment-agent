@@ -30,12 +30,16 @@ from fundamental_service.parser_action_identity import ParserBuildChecks
 from fundamental_service.q3_preferred_stock_mapping import (
     QuarterlyPreferredStockMappingDecisionV1,
 )
+from fundamental_service.q3_noncontrolling_interest_mapping import (
+    QuarterlyNoncontrollingInterestMappingDecisionV1,
+)
 from fundamental_service.quarterly_capital_fact_set import QuarterlyCapitalFactSetV1
 from fundamental_service.quarterly_mapping import (
     QuarterlyAssetPerimeterDecisionV1,
     QuarterlyAssetPerimeterMappingPreparationRequestV1,
     QuarterlyCapitalFactSetPreparationRequestV1,
     QuarterlyCurrentDebtMappingDecisionV1,
+    QuarterlyNoncontrollingInterestMappingPreparationRequestV1,
     QuarterlyPreferredStockMappingPreparationRequestV1,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
@@ -51,9 +55,11 @@ SOURCE_FILE_PATHS = (
     "q3_common_stock_mapping.py",
     "q3_held_for_sale_mapping.py",
     "q3_lease_mapping.py",
+    "q3_noncontrolling_interest_mapping.py",
     "q3_preferred_stock_mapping.py",
     "quarterly_capital_fact_set.py",
     "quarterly_mapping.py",
+    "registered_noncontrolling_equity.py",
     "source_acquisition.py",
 )
 
@@ -210,6 +216,19 @@ def main(source_revision: str, current_debt_run: Path) -> int:
                 QuarterlyPreferredStockMappingDecisionV1,
             ),
             (
+                "noncontrolling_interests",
+                "/v1/data/quarterly-noncontrolling-interest-mappings",
+                QuarterlyNoncontrollingInterestMappingPreparationRequestV1(
+                    source_revision=source_revision,
+                    evaluator_id="quarterly-noncontrolling-interest-owner-v1",
+                    cutoff_at=helper.CUTOFF,
+                    expected_build=build,
+                    expected_validation_profile_digest=prepared.validation_profile_digest,
+                    current=package,
+                ),
+                QuarterlyNoncontrollingInterestMappingDecisionV1,
+            ),
+            (
                 "held_for_sale",
                 "/v1/data/quarterly-held-for-sale-asset-mappings",
                 helper.QuarterlyHeldForSaleAssetMappingPreparationRequestV1(
@@ -326,6 +345,7 @@ def main(source_revision: str, current_debt_run: Path) -> int:
                 decisions["common_shares"],
                 decisions["operating_leases"],
                 decisions["preferred_stock"],
+                decisions["noncontrolling_interests"],
                 decisions["held_for_sale"],
                 debt_decision,
             )
@@ -399,6 +419,7 @@ def main(source_revision: str, current_debt_run: Path) -> int:
             ),
             ("preferred_shares_outstanding", "0", "xbrli:shares", "2026-09-30"),
             ("preferred_claims", "0", "iso4217:USD", "2026-09-30"),
+            ("noncontrolling_interests", "0", "iso4217:USD", "2026-09-30"),
             ("held_for_sale_assets", "179254", "iso4217:USD", "2026-09-30"),
             (
                 "current_interest_bearing_debt",
@@ -449,6 +470,11 @@ def main(source_revision: str, current_debt_run: Path) -> int:
             or "preferred_claims" not in aggregate.eligible_roles
             or "preferred_claims" in aggregate.missing_evidence
             or "preferred_claims" in aggregate.unsupported_evidence
+            or "noncontrolling_interests" not in aggregate.present_roles
+            or "noncontrolling_interests" not in aggregate.eligible_roles
+            or "noncontrolling_interests" in aggregate.missing_evidence
+            or "noncontrolling_interests" in aggregate.unsupported_evidence
+            or aggregate.conflicts
             or "current_finance_lease_liabilities" not in aggregate.present_roles
             or "current_finance_lease_liabilities" not in aggregate.eligible_roles
             or "current_finance_lease_liabilities" in aggregate.missing_evidence
@@ -488,7 +514,8 @@ def main(source_revision: str, current_debt_run: Path) -> int:
             correlation_ids[1]: "quarterly-common-share-mapping-approved",
             correlation_ids[2]: "quarterly-operating-lease-mapping-approved",
             correlation_ids[3]: "quarterly-preferred-stock-mapping-approved",
-            correlation_ids[4]: "quarterly-held-for-sale-mapping-approved",
+            correlation_ids[4]: "quarterly-noncontrolling-interest-mapping-approved",
+            correlation_ids[5]: "quarterly-held-for-sale-mapping-approved",
             asset_perimeter_correlation_id: "quarterly-asset-perimeter-approved",
             debt_summary_correlation_id(debt_summary): "quarterly-mapping-approved",
             aggregate_correlation_id: "quarterly-capital-fact-set-partial",

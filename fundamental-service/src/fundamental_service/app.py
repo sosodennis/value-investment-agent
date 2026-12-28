@@ -187,6 +187,8 @@ from .quarterly_mapping import (
     QuarterlyHeldForSaleAssetMappingPreparationRequestV1,
     QuarterlyAssetPerimeterDecisionV1,
     QuarterlyAssetPerimeterMappingPreparationRequestV1,
+    QuarterlyNoncontrollingInterestMappingDecisionV1,
+    QuarterlyNoncontrollingInterestMappingPreparationRequestV1,
     QuarterlyPreferredStockMappingDecisionV1,
     QuarterlyPreferredStockMappingPreparationRequestV1,
 )
@@ -1716,6 +1718,56 @@ def create_app(
         context = request.state.context
         result = await run_in_threadpool(
             use_case.prepare_quarterly_preferred_stock_mapping,
+            value,
+            caller_principal=context.principal.subject_id,
+            organization_id=context.principal.organization_id,
+            correlation_id=context.correlation_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
+    @app.post(
+        "/v1/data/quarterly-noncontrolling-interest-mappings",
+        summary="Prepare a retained CVR Q3 noncontrolling-interest decision",
+        description=(
+            "Validates the pinned CVR Q3 parser package and the registered "
+            "wholly-owned consolidation witness. An approved zero role remains "
+            "source-bound accounting evidence and does not admit capital release."
+        ),
+        response_model=TypedFundamentalResponseEnvelopeV1[
+            QuarterlyNoncontrollingInterestMappingDecisionV1
+        ],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/"
+                            "QuarterlyNoncontrollingInterestMappingPreparationRequestV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def prepare_quarterly_noncontrolling_interest_mapping(
+        request: Request,
+    ) -> JSONResponse:
+        use_case = app.state.sec_acquisition
+        if not isinstance(use_case, SecAcquisitionUseCase):
+            raise ServiceError(
+                "SOURCE_ACQUISITION_UNAVAILABLE",
+                "quarterly NCI mapping is not configured for this service deployment",
+                status_code=503,
+                retryable=True,
+            )
+        value = decode_input(
+            request, QuarterlyNoncontrollingInterestMappingPreparationRequestV1
+        )
+        context = request.state.context
+        result = await run_in_threadpool(
+            use_case.prepare_quarterly_noncontrolling_interest_mapping,
             value,
             caller_principal=context.principal.subject_id,
             organization_id=context.principal.organization_id,

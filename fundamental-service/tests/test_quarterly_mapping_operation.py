@@ -42,6 +42,9 @@ from fundamental_service.q3_asset_perimeter_mapping import (
 from fundamental_service.q3_preferred_stock_mapping import (
     QuarterlyPreferredStockMappingDecisionV1,
 )
+from fundamental_service.q3_noncontrolling_interest_mapping import (
+    QuarterlyNoncontrollingInterestMappingDecisionV1,
+)
 from fundamental_service.quarterly_capital_fact_set import QuarterlyCapitalFactSetV1
 from fundamental_service.quarterly_mapping import (
     QuarterlyCapitalFactSetPreparationRequestV1,
@@ -801,6 +804,50 @@ def test_public_quarterly_preferred_stock_route_dispatches_typed_source_package(
         "/v1/data/quarterly-preferred-stock-mappings",
         headers=auth_headers(),
         json=make_internal_envelope(_preferred_stock_request()),
+    )
+
+    assert response.status_code == 200
+    assert len(called) == 1
+    assert called[0].current.accession_number == "0000019871-26-000025"
+    assert response.json()["result"]["status"] == "abstain"
+
+
+def test_public_quarterly_nci_route_dispatches_typed_source_package(monkeypatch):
+    use_case = object.__new__(SecAcquisitionUseCase)
+    called = []
+
+    def prepare(_self, request, **_kwargs):
+        called.append(request)
+        return QuarterlyNoncontrollingInterestMappingDecisionV1(
+            request_digest="a" * 64,
+            source_revision=request.source_revision,
+            evaluator_id=request.evaluator_id,
+            status="abstain",
+            reason_codes=("MAPPING_NONCONTROLLING_CONSOLIDATION_WITNESS_MISMATCH",),
+        )
+
+    monkeypatch.setattr(
+        SecAcquisitionUseCase,
+        "prepare_quarterly_noncontrolling_interest_mapping",
+        prepare,
+    )
+    source_package = _package("q3-nci", accession="0000019871-26-000025")
+    source_request = {
+        "protocol": "fundamental.quarterly-nci-preparation.v1",
+        "source_revision": "a" * 40,
+        "evaluator_id": "quarterly-noncontrolling-interest-owner-v1",
+        "cutoff_at": CUTOFF,
+        "expected_build": BUILD.model_dump(mode="json"),
+        "expected_validation_profile_digest": source_package[
+            "validation_profile_digest"
+        ],
+        "current": source_package,
+    }
+
+    response = TestClient(create_app(sec_acquisition=use_case)).post(
+        "/v1/data/quarterly-noncontrolling-interest-mappings",
+        headers=auth_headers(),
+        json=make_internal_envelope(source_request),
     )
 
     assert response.status_code == 200

@@ -65,3 +65,4 @@ def test_q3_runtime_source_hashes_cover_quarterly_mapping_owner_modules() -> Non
     assert runner_sources <= current_runner_sources
     assert _q3_owner_modules(QUARTERLY_MAPPING_PATH) <= current_runner_sources
     assert "quarterly_capital_fact_set.py" in current_runner_sources
+    assert "registered_noncontrolling_equity.py" in current_runner_sources

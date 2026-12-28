@@ -45,6 +45,10 @@ from .q3_asset_perimeter_mapping import (
     QuarterlyAssetPerimeterDecisionV1,
     map_q3_asset_perimeter,
 )
+from .q3_noncontrolling_interest_mapping import (
+    QuarterlyNoncontrollingInterestMappingDecisionV1,
+    map_q3_noncontrolling_interest_absence,
+)
 from .q3_lease_mapping import (
     Q3_LEASE_ACCESSION,
     Q3_LEASE_PERIOD_END,
@@ -455,6 +459,34 @@ class QuarterlyAssetPerimeterMappingPreparationRequestV1(ReleaseModel):
             or self.current.parser_build != self.expected_build
         ):
             raise ValueError("quarterly asset-perimeter parser package differs")
+        return self
+
+
+class QuarterlyNoncontrollingInterestMappingPreparationRequestV1(ReleaseModel):
+    protocol: Literal["fundamental.quarterly-nci-preparation.v1"] = (
+        "fundamental.quarterly-nci-preparation.v1"
+    )
+    source_revision: str = Field(pattern=r"^[0-9a-f]{40}$")
+    evaluator_id: str = Field(min_length=1)
+    cutoff_at: datetime
+    expected_build: ParserBuildIdentityV1
+    expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    current: QuarterlyParserEvidencePackageV1
+
+    @model_validator(mode="after")
+    def request_is_bound(
+        self,
+    ) -> "QuarterlyNoncontrollingInterestMappingPreparationRequestV1":
+        if self.current.cutoff_at != self.cutoff_at:
+            raise ValueError("quarterly NCI parser package cutoff differs")
+        if (
+            self.current.accession_number != Q3_ACCESSION
+            or self.current.period_end != Q3_PERIOD_END
+            or self.current.validation_profile_digest
+            != self.expected_validation_profile_digest
+            or self.current.parser_build != self.expected_build
+        ):
+            raise ValueError("quarterly NCI parser package build/profile differs")
         return self
 
 
@@ -1130,6 +1162,56 @@ def prepare_quarterly_preferred_stock(
         )
 
 
+def prepare_quarterly_noncontrolling_interest(
+    request: QuarterlyNoncontrollingInterestMappingPreparationRequestV1,
+    *,
+    artifacts: MappingInputReader,
+    build_checks: ParserBuildChecks | None = None,
+) -> QuarterlyNoncontrollingInterestMappingDecisionV1:
+    """Resolve retained Q3 inputs before invoking the registered NCI owner."""
+    package = request.current
+    declared_artifact_ids = _package_artifact_ids(package)
+    declared_content_hashes = _package_content_hashes(package)
+    try:
+        checked = _read_quarterly_package(
+            package,
+            artifacts=artifacts,
+            build_checks=build_checks or ParserBuildChecks(),
+        )
+        decision = map_q3_noncontrolling_interest_absence(
+            checked.report,
+            source_revision=request.source_revision,
+            evaluator_id=request.evaluator_id,
+            raw_content_hash=package.raw_content_hash,
+            parser_input_hash=package.parser_input_hash,
+            parser_fact_digest=package.parser_fact_digest,
+            report_artifact_hash=package.parser_report_artifact_hash,
+            available_at=package.available_at,
+            cutoff_at=request.cutoff_at,
+            artifact_ids=declared_artifact_ids,
+        )
+        return decision.model_copy(
+            update={
+                "artifact_ids": tuple(
+                    sorted(set(decision.artifact_ids) | set(declared_artifact_ids))
+                ),
+                "evidence_refs": tuple(
+                    sorted(set(decision.evidence_refs) | set(declared_content_hashes))
+                ),
+            }
+        )
+    except (ValueError, DataReleaseError, SnapshotError, OSError) as error:
+        return QuarterlyNoncontrollingInterestMappingDecisionV1(
+            request_digest=sha256_digest(request),
+            source_revision=request.source_revision,
+            evaluator_id=request.evaluator_id,
+            status="abstain",
+            reason_codes=(_quarterly_package_failure_code(error),),
+            evidence_refs=declared_content_hashes,
+            artifact_ids=declared_artifact_ids,
+        )
+
+
 def prepare_quarterly_common_shares(
     request: QuarterlyCommonSharesMappingPreparationRequestV1,
     *,
@@ -1688,6 +1770,7 @@ QuarterlyMappingDecisionArtifactV1 = (
     | QuarterlyCurrentDebtMappingDecisionV1
     | QuarterlyHeldForSaleAssetMappingDecisionV1
     | QuarterlyOperatingLeaseMappingDecisionV1
+    | QuarterlyNoncontrollingInterestMappingDecisionV1
     | QuarterlyPreferredStockMappingDecisionV1
 )
 

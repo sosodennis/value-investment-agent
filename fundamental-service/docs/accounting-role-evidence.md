@@ -1445,3 +1445,28 @@ when the parser report contains any recognized finance-lease liability tag or
 when its source, note digest, period, or dated passage differs. The decision
 then flows through the quarterly lease owner and contributes USD 0 only through
 its source-backed `confirmed_absent` accounting rules.
+
+### CVR Q3 wholly-owned NCI absence
+
+The quarterly NCI owner registers the exact Q3 original
+`0000019871-26-000025`, raw SHA-256
+`fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce`, parser
+input SHA-256
+`f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e`, and full
+parser fact digest
+`ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b`. Note 1
+fact digest `46f44fefc2d64db4fb84207c1885a79673a25bde373da33a54359219b56ac3b2`
+names the parent and its wholly owned H & L Tool subsidiary.
+
+At September 30, 2026 the source records parent equity USD 16,536,798, total
+liabilities USD 6,929,621, total assets USD 23,466,419, and liabilities plus
+stockholders' equity USD 23,466,419. The owner pins those facts and requires
+liabilities plus parent equity to reconcile exactly to assets and the reported
+liabilities-and-equity total. It also refuses the NCI absence if an inclusive,
+permanent, redeemable, temporary, or minority-interest claim appears in that
+instant. The registered Note 1 passage binds the `confirmed_absent` rule.
+
+This owner registration applies to this CVR filing. Other issuers and other
+filings require their own consolidation perimeter and complete balance-sheet
+evidence. The admitted zero becomes an eligible accounting candidate in the
+partial Q3 capital fact set. It does not authorize capital release.

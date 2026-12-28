@@ -30,6 +30,9 @@ from .contracts import (
 from .facts import CanonicalMappingV1, FactCandidateV1
 from .q3_preferred_stock_mapping import Q3_PREFERRED_PERIOD_END
 from .q3_asset_perimeter_mapping import QuarterlyAssetPerimeterDecisionV1
+from .q3_noncontrolling_interest_mapping import (
+    QuarterlyNoncontrollingInterestMappingDecisionV1,
+)
 from .quarterly_mapping import (
     QuarterlyCashMappingDecisionV1,
     QuarterlyCommonSharesMappingDecisionV1,
@@ -50,6 +53,7 @@ QuarterlyMappingDecisionV1: TypeAlias = (
     | QuarterlyCurrentDebtMappingDecisionV1
     | QuarterlyHeldForSaleAssetMappingDecisionV1
     | QuarterlyOperatingLeaseMappingDecisionV1
+    | QuarterlyNoncontrollingInterestMappingDecisionV1
     | QuarterlyPreferredStockMappingDecisionV1
 )
 
@@ -194,6 +198,8 @@ def _decision_mappings(
 ) -> tuple[CanonicalMappingV1, ...]:
     if isinstance(decision, QuarterlyOperatingLeaseMappingDecisionV1):
         return (*decision.mappings, *decision.finance_lease_absence_mappings)
+    if isinstance(decision, QuarterlyNoncontrollingInterestMappingDecisionV1):
+        return (decision.mapping,) if decision.mapping is not None else ()
     if (
         isinstance(decision, QuarterlyCurrentDebtMappingDecisionV1)
         and decision.mapping is not None
@@ -221,6 +227,8 @@ def _decision_role_fields(
                 for item in decision.finance_lease_absence_mappings
             ),
         )
+    if isinstance(decision, QuarterlyNoncontrollingInterestMappingDecisionV1):
+        return ("noncontrolling_interests",)
     if (
         isinstance(decision, QuarterlyCurrentDebtMappingDecisionV1)
         and decision.long_term_mapping is not None
@@ -268,6 +276,12 @@ def _decision_expected_values(
             }
         )
         return values
+    if isinstance(decision, QuarterlyNoncontrollingInterestMappingDecisionV1):
+        return (
+            {"noncontrolling_interests": decision.value}
+            if decision.value is not None
+            else {}
+        )
     if isinstance(decision, QuarterlyCurrentDebtMappingDecisionV1):
         values = {}
         if (
@@ -751,7 +765,13 @@ def build_quarterly_capital_fact_set(
                 candidates_by_id[candidate.candidate_id] = candidate
                 continue
             if mapping.accounting_rules is not None:
-                if isinstance(decision, QuarterlyOperatingLeaseMappingDecisionV1):
+                if isinstance(
+                    decision,
+                    (
+                        QuarterlyOperatingLeaseMappingDecisionV1,
+                        QuarterlyNoncontrollingInterestMappingDecisionV1,
+                    ),
+                ):
                     candidate = _accounting_candidate(
                         mapping,
                         report=report,
@@ -765,7 +785,7 @@ def build_quarterly_capital_fact_set(
                     if expected_value is None or candidate.value != expected_value:
                         raise QuarterlyCapitalFactSetError(
                             "QUARTERLY_FACT_SET_DECISION_VALUE_MISMATCH",
-                            "the computed lease candidate differs from its approved owner value",
+                            "the computed capital candidate differs from its approved owner value",
                             field=mapping.normalized_field,
                         )
                     candidates_by_id[candidate.candidate_id] = candidate

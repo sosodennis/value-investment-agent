@@ -6,14 +6,16 @@ from decimal import Decimal, InvalidOperation
 import re
 
 from .accounting_roles import (
+    AbsencePassageV1,
     AccountingComponentV1,
     AccountingPeriodRuleV1,
     AccountingPeriodV1,
     AccountingRoleRules,
     AccountingRoleRuleSetV1,
     IssuerAccountingRoleRuleSetV1,
+    visible_accounting_text,
 )
-from .arelle_parser import fact_semantic_digest, ParsedXbrlFactV1
+from .arelle_parser import ArelleParseReportV1, fact_semantic_digest, ParsedXbrlFactV1
 from .original_issuer import (
     OriginalIssuerEvidenceV1,
     parser_input_matches_registered_original,
@@ -35,6 +37,20 @@ class OriginalClassification:
     instants: tuple[date, ...]
 
 
+@dataclass(frozen=True)
+class WhollyOwnedNciAbsenceRegistrationV1:
+    raw_content_hash: str
+    parser_input_hash: str
+    parser_fact_digest: str
+    consolidation_note_digest: str
+    report_period_end: date
+    consolidation_quote: str
+    parent_equity_value: Decimal
+    total_liabilities_value: Decimal
+    total_assets_value: Decimal
+    liabilities_and_equity_value: Decimal
+
+
 # These complete statements have no temporary-equity claims outside this pair.
 # The classification and taxonomy definitions are in accounting-role-evidence.md.
 _ORIGINALS = {
@@ -50,12 +66,183 @@ _ORIGINALS = {
     ),
 }
 
+_Q3_WHOLELY_OWNED_NCI_ABSENCE = {
+    ("0000019871", "0000019871-26-000025"): WhollyOwnedNciAbsenceRegistrationV1(
+        raw_content_hash=(
+            "fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce"
+        ),
+        parser_input_hash=(
+            "f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e"
+        ),
+        parser_fact_digest=(
+            "ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b"
+        ),
+        consolidation_note_digest=(
+            "46f44fefc2d64db4fb84207c1885a79673a25bde373da33a54359219b56ac3b2"
+        ),
+        report_period_end=date(2026, 9, 30),
+        consolidation_quote=(
+            "The consolidated financial statements include the accounts of the "
+            "Company and its wholly-owned subsidiary, H & L Tool Company, Inc. "
+            "(“H & L Tool”)."
+        ),
+        parent_equity_value=Decimal("16536798"),
+        total_liabilities_value=Decimal("6929621"),
+        total_assets_value=Decimal("23466419"),
+        liabilities_and_equity_value=Decimal("23466419"),
+    ),
+}
+
 
 @dataclass(frozen=True)
 class NoncontrollingEquitySelection:
     rules: AccountingRoleRules | None = None
     selected: tuple[ParsedXbrlFactV1, ...] = ()
     reason_codes: tuple[str, ...] = ()
+    supporting_fact_digests: tuple[str, ...] = ()
+
+
+def select_registered_wholly_owned_nci_absence_from_report(
+    *,
+    cik: str,
+    accession_number: str,
+    raw_content_hash: str,
+    parser_input_hash: str,
+    report_period_end: date,
+    report: ArelleParseReportV1,
+) -> NoncontrollingEquitySelection:
+    """Register Q3 NCI absence only from its exact wholly-owned statement."""
+    registration = _Q3_WHOLELY_OWNED_NCI_ABSENCE.get((cik, accession_number))
+    if (
+        registration is None
+        or raw_content_hash != registration.raw_content_hash
+        or parser_input_hash != registration.parser_input_hash
+    ):
+        return NoncontrollingEquitySelection(
+            reason_codes=("MAPPING_NONCONTROLLING_SCOPE_UNREVIEWED",)
+        )
+    if (
+        report_period_end != registration.report_period_end
+        or report.source_content_hash != registration.parser_input_hash
+        or fact_semantic_digest(report) != registration.parser_fact_digest
+    ):
+        return NoncontrollingEquitySelection(
+            reason_codes=("MAPPING_NONCONTROLLING_SOURCE_MISMATCH",)
+        )
+
+    note_facts = tuple(
+        fact
+        for fact in report.facts
+        if fact.concept == "us-gaap:ConsolidationPolicyTextBlock"
+        and fact.entity_scheme == "http://www.sec.gov/CIK"
+        and fact.entity_identifier == cik
+        and fact.period_end == registration.report_period_end
+        and not fact.dimensions
+        and not fact.is_numeric
+    )
+    note_digests = {sha256_digest(fact): fact for fact in note_facts}
+    note = note_digests.get(registration.consolidation_note_digest)
+    if (
+        len(note_digests) != 1
+        or note is None
+        or registration.consolidation_quote not in visible_accounting_text(note.value)
+    ):
+        return NoncontrollingEquitySelection(
+            reason_codes=("MAPPING_NONCONTROLLING_CONSOLIDATION_WITNESS_MISMATCH",)
+        )
+
+    nci_concepts = {
+        "us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+        "us-gaap:NonredeemableNoncontrollingInterest",
+        "us-gaap:RedeemableNoncontrollingInterestEquityCarryingAmount",
+        "us-gaap:TemporaryEquityCarryingAmountIncludingPortionAttributableToNoncontrollingInterests",
+        "us-gaap:MinorityInterest",
+    }
+    if any(
+        fact.concept in nci_concepts
+        and fact.instant == registration.report_period_end
+        and not fact.dimensions
+        for fact in report.facts
+    ):
+        return NoncontrollingEquitySelection(
+            reason_codes=("MAPPING_NONCONTROLLING_OBSERVATION_PRESENT",)
+        )
+
+    expected_values = {
+        PARENT_EQUITY: registration.parent_equity_value,
+        "us-gaap:Liabilities": registration.total_liabilities_value,
+        "us-gaap:Assets": registration.total_assets_value,
+        "us-gaap:LiabilitiesAndStockholdersEquity": (
+            registration.liabilities_and_equity_value
+        ),
+    }
+    selected_by_digest: dict[str, ParsedXbrlFactV1] = {}
+    for concept, expected in expected_values.items():
+        observations = {
+            sha256_digest(fact): fact
+            for fact in report.facts
+            if fact.concept == concept
+            and fact.instant == registration.report_period_end
+            and not fact.dimensions
+        }
+        if len(observations) != 1:
+            return NoncontrollingEquitySelection(
+                reason_codes=("MAPPING_NONCONTROLLING_EQUITY_SURFACE_INCOMPLETE",)
+            )
+        fact = next(iter(observations.values()))
+        if (
+            not _eligible(fact, cik)
+            or fact.decimals != "0"
+            or Decimal(fact.value) != expected
+        ):
+            return NoncontrollingEquitySelection(
+                reason_codes=("MAPPING_NONCONTROLLING_EQUITY_SURFACE_CONFLICT",)
+            )
+        selected_by_digest[sha256_digest(fact)] = fact
+
+    parent_equity = expected_values[PARENT_EQUITY]
+    if (
+        registration.total_liabilities_value + parent_equity
+        != registration.total_assets_value
+        or registration.total_assets_value != registration.liabilities_and_equity_value
+    ):
+        return NoncontrollingEquitySelection(
+            reason_codes=("MAPPING_NONCONTROLLING_EQUITY_RECONCILIATION_FAILED",)
+        )
+
+    rules: AccountingRoleRules = IssuerAccountingRoleRuleSetV1(
+        policy_version="registered-cvr-wholly-owned-nci-absence-v1",
+        normalized_field="noncontrolling_interests",
+        issuer_id=cik,
+        accession_number=accession_number,
+        raw_content_hash=raw_content_hash,
+        parser_input_hash=parser_input_hash,
+        parser_fact_digest=registration.parser_fact_digest,
+        unit="iso4217:USD",
+        currency="USD",
+        periods=(
+            AccountingPeriodRuleV1(
+                period=AccountingPeriodV1(
+                    period_end=registration.report_period_end,
+                    instant=True,
+                ),
+                disposition="confirmed_absent",
+                absence_passages=(
+                    AbsencePassageV1(
+                        parsed_fact_digest=registration.consolidation_note_digest,
+                        exact_quote=registration.consolidation_quote,
+                    ),
+                ),
+                rationale="registered-cvr-wholly-owned-nci-absence-v1",
+            ),
+        ),
+    )
+    supporting_digests = tuple(sorted(selected_by_digest))
+    return NoncontrollingEquitySelection(
+        rules=rules,
+        selected=(note,),
+        supporting_fact_digests=supporting_digests,
+    )
 
 
 def select_registered_noncontrolling_equity(
