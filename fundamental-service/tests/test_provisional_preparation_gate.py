@@ -67,18 +67,18 @@ def _service_owned_scenario_preparation():
     return assess_prepared_valuation(preparation, model=model, facts=facts)
 
 
-def test_exact_service_preparation_refuses_provisional_readiness_without_share_claims():
+def test_exact_service_preparation_keeps_share_claims_missing_in_provisional_readiness():
     preparation = _prepared()
     assert preparation.input.quality.status is QualityStatus.PROVISIONAL
-    assert preparation.capital_bridge_evidence.calculation_readiness == "refused"
+    assert preparation.capital_bridge_evidence.calculation_readiness == "provisional"
     assert "issuer_wide_share_claims_inventory" in (
         preparation.capital_bridge_evidence.supporting_missing_evidence
     )
 
-    assert not _is_exact_provisional_preparation(preparation.input, preparation)
+    assert _is_exact_provisional_preparation(preparation.input, preparation)
 
 
-def test_three_of_five_history_refuses_on_quality_and_share_claim_gates():
+def test_three_of_five_history_remains_provisional_with_share_claims_limit():
     preparation = _prepared(_three_of_five_facts())
 
     assert preparation.status == "prepared"
@@ -91,14 +91,15 @@ def test_three_of_five_history_refuses_on_quality_and_share_claim_gates():
     assert preparation.capital_bridge_evidence.status == "complete"
     assert preparation.capital_bridge_evidence.supporting_status == "partial"
     assert preparation.capital_bridge_evidence.valuation_eligibility == "not_eligible"
-    assert preparation.capital_bridge_evidence.calculation_readiness == "refused"
-    assert "INSUFFICIENT_QUALITY" in (
-        preparation.capital_bridge_evidence.calculation_limitations
-    )
+    assert preparation.capital_bridge_evidence.calculation_readiness == "provisional"
+    assert set(preparation.capital_bridge_evidence.calculation_limitations) == {
+        *preparation.issue_codes,
+        "ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING",
+    }
     assert "issuer_wide_share_claims_inventory" in (
         preparation.capital_bridge_evidence.supporting_missing_evidence
     )
-    assert not _is_exact_provisional_preparation(preparation.input, preparation)
+    assert _is_exact_provisional_preparation(preparation.input, preparation)
 
 
 def test_two_of_five_history_remains_abstained():
@@ -136,7 +137,7 @@ def test_incomplete_or_refused_bridge_cannot_authorize_provisional_calculation()
     assert not _is_exact_provisional_preparation(refused.input, refused)
 
 
-def test_calculate_refuses_provisional_input_without_issuer_wide_share_claims(
+def test_calculate_reprepares_exact_input_with_share_claims_limit(
     monkeypatch,
 ):
     preparation = _prepared(_three_of_five_facts())
@@ -167,12 +168,11 @@ def test_calculate_refuses_provisional_input_without_issuer_wide_share_claims(
     )
     monkeypatch.setattr(FundamentalApplication, "_calculate_resolved", calculate)
 
-    with pytest.raises(ServiceError) as error:
-        object.__new__(FundamentalApplication).calculate_valuation(
-            preparation.input, correlation_id="provisional-gate"
-        )
+    result = object.__new__(FundamentalApplication).calculate_valuation(
+        preparation.input, correlation_id="provisional-gate"
+    )
 
-    assert error.value.code == "PROVISIONAL_CALCULATION_NOT_PREPARED"
+    assert result == "calculated"
     assert (
         calls["request"].snapshot_id
         == preparation.input.valuation_context.data_snapshot_id
@@ -183,7 +183,7 @@ def test_calculate_refuses_provisional_input_without_issuer_wide_share_claims(
     )
     assert calls["request"].model_id == preparation.input.model_id
     assert calls["policy_id"] == preparation.input.policy_id
-    assert "allow_assessed_provisional" not in calls
+    assert calls["allow_assessed_provisional"] is True
 
 
 def test_calculate_refuses_a_preparation_with_changed_top_level_quality(monkeypatch):

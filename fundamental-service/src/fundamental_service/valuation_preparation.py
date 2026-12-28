@@ -1643,13 +1643,25 @@ def assess_prepared_valuation(
         and not value.quality.missing_evidence
         and not release_issue_codes
         and bridge.status == "complete"
-        and bridge.supporting_status == "complete"
         and value.quality.issue_codes
         and set(value.quality.issue_codes) <= PROVISIONAL_CALCULATION_LIMITATIONS
         and "HISTORY_THRESHOLD_UNVALIDATED" in value.quality.issue_codes
+        and (
+            bridge.supporting_status == "complete"
+            or bridge.only_missing_issuer_wide_share_claims
+        )
     ):
         calculation_readiness = "provisional"
-        calculation_limitations = tuple(sorted(set(value.quality.issue_codes)))
+        calculation_limitations = tuple(
+            sorted(
+                set(value.quality.issue_codes)
+                | (
+                    {"ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING"}
+                    if bridge.only_missing_issuer_wide_share_claims
+                    else set()
+                )
+            )
+        )
     else:
         calculation_limitations = tuple(
             sorted(

@@ -346,6 +346,41 @@ PY
 Exit code `0`. The source-screen result is NO-GO for same-instant issuer-wide
 share-claims admission.
 
+## Other retained CVR share-claims sources
+
+The retained definitive proxy is accession `0000019871-26-000010`, primary
+`cvr-20260402.htm`, raw SHA-256
+`5651f0b557a8c0db37f201c7afbd9724fd5252b5ad5592a926b7788f8f67b246`. Its
+record date is 2026-03-13. It reports 966,132 common shares and says no other
+class was outstanding on that record date. Its no-award language concerns
+named executive officers and directors for FY2025/FY2024, not all holders at
+2026-09-30. The retained source is `docs/acceptance/issue-500-evidence/v32-cvr-proxy-screen/proxy.html.gz`.
+
+The retained November 20 8-K is accession `0000019871-26-000028`, primary
+`cvr-20261120.htm`. The V32 source-screen copy has raw SHA-256
+`c4ebcc003e3d44ab31d97649956d6f5cebf2f2d41716c6c729d75cb11da80bdc`; the
+December 20 follow-up copy has raw SHA-256
+`abb2338c035f189a7dcef6840d61d5779b8e3381818012e934612a08c5794ace`. They
+have different bytes but the same 4,994-character visible text. It reports a
+planned CEO departure and contains no equity-claim disclosure.
+
+The retained Q1 and Q2 10-Qs are accessions `0000019871-26-000014` and
+`0000019871-26-000022`, with raw SHA-256 values
+`19583c0a9478a93bfc91fa09fbdb5b9effead04a0aaf93dbd6e693e642c5fb8b` and
+`39c00fc5fb85ed012529d823cbce00ac90ee007b5269199e1b9a0128c44a34a7`. Their
+visible-text search found no convertible, stock-option, equity-award,
+restricted-stock, performance-stock, equity-compensation, or outstanding-award
+terms. Their `warrant` references are product warranty claims and their
+`right` references are lease right-of-use assets. These filings do not state
+complete all-holder absence.
+
+The proxy's March record-date statement and management-only award statements,
+the 8-K's CEO transition, and Q1/Q2/Q3 filing silence do not establish issuer-
+wide share-claim scope at the Q3 balance date or frozen cutoff. The first
+unproved judgment is source coverage, not XBRL fact selection. No retained CVR
+source in the screened set provides the required same-date full inventory or
+complete absence witness.
+
 ## MVP boundary and next integration contract
 
 A local MVP prototype report exercised `CapitalBridgeEvidenceV1`-shaped
@@ -382,10 +417,14 @@ The formal bridge owner now emits a missing
 `issuer_wide_share_claims_inventory` role when the complete source-bound
 inventory or absence witness is missing. A verified scalar zero for
 `convertible_instruments` or `other_share_classes` cannot fill this role. The
-affected preparation remains a candidate, while formal eligibility and
-provisional calculation readiness are refused. This owner change is covered by
-the zero-scalar regression in `tests/test_equity_bridge.py` and the
-preparation/refusal checks in `tests/test_provisional_preparation_gate.py`.
+affected preparation remains a candidate and formal eligibility plus verified
+calculation readiness remain refused. Existing history-provisional arithmetic
+may still run only with this role preserved as missing and the
+`ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING` limitation recorded. This preserves
+the Service's established provisional path without promoting it to a complete
+per-share result. The owner change is covered by the zero-scalar regression in
+`tests/test_equity_bridge.py` and the preparation/readiness checks in
+`tests/test_provisional_preparation_gate.py`.
 
 The first red test was run from
 `/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync/fundamental-service`:
@@ -405,6 +444,19 @@ The focused affected-owner command, from the same working directory, was
 ```
 
 The final run after the API assertion exited `0` with 144 tests passed.
+
+Exact-head CI run `52262930220` on implementation commit
+`68213a25b73bef6944973ff97c7b23c5a8dbdfdf` found 16 failures in existing
+Service workflows. They shared one root cause: adding the missing share-claims
+role had also disabled history-provisional calculations that were previously
+available under the Service's provisional contract. The owner contract now
+keeps the missing role and `ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING`
+calculation limitation visible in those provisional results. Verified
+eligibility and verified readiness still require complete claims coverage.
+The exact affected current/award/market-policy tests passed 3/3 locally, the
+four preparation/public-admission/quote owner suites passed 140 with 6 skips,
+and the 500 bridge/preparation/interval owner suite passed 144. A fresh
+exact-head CI run remains pending for the corrected commit.
 
 Ruff check and formatting used the repository's CI-pinned version from the
 worktree root and both exited `0`:
@@ -428,3 +480,55 @@ verify the source-bound share-claims coverage owner against the retained source
 scope, then feed that evidence through the public preparation and release
 boundary. The stop condition remains refusal of full diluted-share/per-share
 admission until this owner and every other #500 close criterion pass.
+
+## Public Q3 9/30 common-share owner replay
+
+The current public Service owner replay was executed against implementation
+commit `68213a25b73bef6944973ff97c7b23c5a8dbdfdf`, branch
+`codex/issue-500-ev-only-entrypoint`, using an isolated Compose project
+`value-investment-agent-denniswong-500-q3-share-owner-68213a25` and host ports
+19943/19944. The replay used CIK `0000019871`, accession
+`0000019871-26-000025`, raw SHA-256
+`fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce`, parser
+input SHA-256
+`f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e`, parser
+fact digest
+`ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b`, and
+cutoff `2026-12-26T08:30:40.918930Z`.
+
+The public route persisted approved `common_shares_outstanding` of 966,132
+`xbrli:shares` at the balance-sheet instant 2026-09-30 for security `CVR`.
+Selected observation digest
+`ff9897570edbc3e19fd7e070ced3dcfbb9bc12981345f12b376d237cf9b8204e` is the
+exact-period `us-gaap:CommonStockSharesOutstanding` fact. The parser report
+also independently reconciles 1,138,096
+`us-gaap:CommonStockSharesIssued` (digest
+`e291ce7b03a55b0e608b95a9f188bcfb49e28d22bdf5147e29be3156d66ddea7`) less
+171,964 `us-gaap:TreasuryStockCommonShares` (digest
+`e09b0a5339d18599d7996db15e0bdbbbf5f520929c573cf9e489712c33ccac53`) to
+966,132. The later DEI fact at 2026-11-04 remains unselected and is not treated
+as the balance-date denominator.
+
+The persisted decision is
+`quarterly-common-shares-decision-v1:a064443af29b1f06abff0e8b61cbc299bb3e708bbf475b28c1b31ac9003fc2d4`.
+All five public owner results and all audit rows matched. The 17-artifact
+closure SHA-256 is
+`e2101fbb67e1d9b93fba01f8921fbb0fda4ca06ad2be75073c894b80bf06bede`.
+Independent closure verification checked every retained body against its
+artifact record, the selected share fact, the reported value/period/unit, and
+the issued-minus-treasury arithmetic.
+
+The runtime tuple, owner output, closure, command receipt and cleanup log are
+preserved under
+`/Users/denniswong/.codex/issue-evidence/500-qualified/q3-share-owner-2026-12-28-68213a25/`.
+Compose cleanup exited 0. Post-clean verification found no project, containers,
+volumes, network, or port listeners owned by this run. The independent
+readback command, from the worktree root, exited 0:
+
+```sh
+fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/verify-q3-share-owner-v49.py /Users/denniswong/.codex/issue-evidence/500-qualified/q3-share-owner-2026-12-28-68213a25
+```
+
+The aggregate Q3 capital fact set remains partial and has not been rebuilt from
+this current public decision. The all-holder award/instrument gate remains
+NO-GO, so no diluted-share or complete per-share output is admitted.

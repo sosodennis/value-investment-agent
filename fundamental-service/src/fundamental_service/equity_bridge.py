@@ -24,6 +24,7 @@ PROVISIONAL_CALCULATION_LIMITATIONS = frozenset(
     {
         "HISTORY_THRESHOLD_UNVALIDATED",
         "HISTORY_WINDOW_PARTIALLY_UNAVAILABLE",
+        "ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING",
     }
 )
 BridgeMovement = Literal["add", "subtract", "denominator", "memo"]
@@ -233,6 +234,25 @@ class CapitalBridgeEvidenceV1(StrictModel):
     evidence_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     input_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
+    @property
+    def only_missing_issuer_wide_share_claims(self) -> bool:
+        row = next(
+            (item for item in self.roles if item.role == ISSUER_WIDE_SHARE_CLAIMS_ROLE),
+            None,
+        )
+        return (
+            row is not None
+            and row.status == "missing"
+            and self.supporting_missing_evidence == (ISSUER_WIDE_SHARE_CLAIMS_ROLE,)
+            and "ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING"
+            in self.supporting_issue_codes
+            and set(self.supporting_issue_codes)
+            <= {
+                "AWARD_ROLE_NOT_APPLICABLE",
+                "ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING",
+            }
+        )
+
     @model_validator(mode="after")
     def bindings_and_completeness_match(self) -> CapitalBridgeEvidenceV1:
         if (
@@ -265,7 +285,7 @@ class CapitalBridgeEvidenceV1(StrictModel):
             raise ValueError(
                 "evaluated capital evidence requires issuer-wide share-claims coverage"
             )
-        if self.calculation_readiness in {"verified", "provisional"} and (
+        if self.calculation_readiness == "verified" and (
             share_claims_role is None
             or share_claims_role.status not in {"present", "not_applicable"}
         ):
@@ -339,7 +359,10 @@ class CapitalBridgeEvidenceV1(StrictModel):
                 if (
                     self.valuation_eligibility != "not_eligible"
                     or self.status != "complete"
-                    or self.supporting_status != "complete"
+                    or (
+                        self.supporting_status != "complete"
+                        and not self.only_missing_issuer_wide_share_claims
+                    )
                     or self.eligibility_report is None
                     or self.eligibility_report.status is not QualityStatus.ABSTAIN
                     or self.eligibility_report.selected_model is not None

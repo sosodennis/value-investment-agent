@@ -7,7 +7,14 @@ previous checkpoint head was `5da371fa32d1eff4ad6ebad6c5d8791761ba7ec6`; its
 Monorepo Contract Gates run `52253910772` completed successfully, with the
 separate `fundamental-release-gate` conditionally skipped. That run predates
 the share-claims owner change documented below and does not verify it. The
-changed head requires its own exact-head CI receipt.
+first share-claims implementation was pushed at `68213a25b73bef6944973ff97c7b23c5a8dbdfdf`.
+Its exact-head CI run `52262930220` failed 16 Fundamental Service tests
+because it also disabled the established history-provisional calculation path.
+The owner contract has been corrected to preserve provisional calculations
+with the missing share-claims role explicitly retained, while verified
+eligibility and verified calculation readiness still refuse. Focused affected
+tests now pass locally. A fresh exact-head CI run is required for the corrected
+commit.
 
 The frozen CVR operating release now admits three aligned annual FCFF periods,
 including D&A and cash capex, with 18 annual period-role rows reconciled to
@@ -31,6 +38,14 @@ owners while preserving refusal for incomplete share claims, unresolved
 economic bounds, and missing release bindings. The acceptance criteria below
 remain authoritative. All criteria must pass against the frozen issuer/model/
 cutoff tuple before the issue can close.
+
+The `issuer_wide_share_claims_inventory` bridge role now blocks verified
+eligibility when no all-holder inventory or complete absence witness exists.
+The existing history-provisional calculation path remains available only with
+that missing role and limitation preserved in its typed bridge evidence. It
+does not produce verified calculation readiness. The zero-scalar regression
+proves that `convertible_instruments=0` and `other_share_classes=0` do not
+satisfy complete claims coverage.
 
 ### Conditional EV and Workspace stage
 
@@ -89,6 +104,15 @@ The exact parent head `5da371fa32d1eff4ad6ebad6c5d8791761ba7ec6` passed
 Monorepo Contract Gates run `52253910772`; the new share-claims owner change
 still needs exact-head CI. The conditional stage does not admit equity value,
 diluted shares, or per-share value.
+
+The public Q3 owner routes subsequently replayed the balance-date common-share
+decision at service revision `68213a25b73bef6944973ff97c7b23c5a8dbdfdf`.
+They persisted 966,132 `xbrli:shares` for CVR at `2026-09-30`, reconciled as
+1,138,096 issued less 171,964 treasury shares. The 17-artifact closure and
+runtime tuple are recorded under
+`/Users/denniswong/.codex/issue-evidence/500-qualified/q3-share-owner-2026-12-28-68213a25/`.
+The separate same-date all-holder share-claims gate remains NO-GO, so the
+diluted-share/per-share acceptance checkbox stays open.
 
 ## Historical status, 2026-12-19
 

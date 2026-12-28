@@ -106,9 +106,12 @@ def test_formal_eligibility_rejects_provisional_history_and_binds_the_assessment
     bridge = assessed.capital_bridge_evidence
     assert bridge.valuation_eligibility == "not_eligible"
     assert bridge.eligibility_report.issue_codes == ("INSUFFICIENT_QUALITY",)
-    assert bridge.calculation_readiness == "refused"
+    assert bridge.calculation_readiness == "provisional"
     assert "issuer_wide_share_claims_inventory" in bridge.supporting_missing_evidence
-    assert bridge.calculation_limitations == ("INSUFFICIENT_QUALITY",)
+    assert bridge.calculation_limitations == (
+        "HISTORY_THRESHOLD_UNVALIDATED",
+        "ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING",
+    )
     assert bridge.model_spec_digest == sha256_digest(model)
     assert assessed.quality_status is QualityStatus.PROVISIONAL
     assert "HISTORY_THRESHOLD_UNVALIDATED" in assessed.issue_codes
@@ -162,9 +165,12 @@ def test_assessment_binds_automatic_role_profile_to_installed_model_profile():
     assert assessed.input.valuation_context.coverage_profile == model.profile_id
     assert assessed.input.input_digest != preparation.input.input_digest
     assert bridge.eligibility_report.issue_codes == ("INSUFFICIENT_QUALITY",)
-    assert bridge.calculation_readiness == "refused"
+    assert bridge.calculation_readiness == "provisional"
     assert "issuer_wide_share_claims_inventory" in bridge.supporting_missing_evidence
-    assert bridge.calculation_limitations == ("INSUFFICIENT_QUALITY",)
+    assert bridge.calculation_limitations == (
+        "HISTORY_THRESHOLD_UNVALIDATED",
+        "ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING",
+    )
     assert bridge.input_digest == assessed.input.input_digest
 
 
@@ -312,7 +318,7 @@ def test_provisional_quality_with_unapproved_limitations_is_not_calculable():
     assert bridge.calculation_limitations == ("INSUFFICIENT_QUALITY",)
 
 
-def test_three_of_five_history_cannot_bypass_the_share_claims_gate():
+def test_three_of_five_history_keeps_the_share_claims_limit_visible():
     facts = tuple(fact for fact in _facts() if fact.period_end.year >= 2023)
     preparation = _prepare(facts, market_policy=_market_policy())
     model = initial_model_specs()[0].model_copy(
@@ -323,9 +329,13 @@ def test_three_of_five_history_cannot_bypass_the_share_claims_gate():
 
     bridge = assessed.capital_bridge_evidence
     assert bridge.valuation_eligibility == "not_eligible"
-    assert bridge.calculation_readiness == "refused"
+    assert bridge.calculation_readiness == "provisional"
     assert "issuer_wide_share_claims_inventory" in bridge.supporting_missing_evidence
-    assert bridge.calculation_limitations == ("INSUFFICIENT_QUALITY",)
+    assert bridge.calculation_limitations == (
+        "HISTORY_THRESHOLD_UNVALIDATED",
+        "HISTORY_WINDOW_PARTIALLY_UNAVAILABLE",
+        "ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING",
+    )
 
 
 def test_refused_readiness_preserves_partial_supporting_roles():

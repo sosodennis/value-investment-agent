@@ -518,7 +518,10 @@ def _is_exact_service_preparation(
         or value.policy_id != prepared.policy_id
         or value.quality.status is not QualityStatus.PROVISIONAL
         or bridge.status != "complete"
-        or bridge.supporting_status != "complete"
+        or (
+            bridge.supporting_status != "complete"
+            and not bridge.only_missing_issuer_wide_share_claims
+        )
         or bridge.input_digest != prepared.input_digest
         or prepared.assumptions.trace is None
     ):
@@ -539,8 +542,19 @@ def _is_exact_provisional_preparation(
         and bridge.calculation_readiness == "provisional"
         and bridge.valuation_eligibility == "not_eligible"
         and bridge.status == "complete"
-        and bridge.supporting_status == "complete"
-        and set(bridge.calculation_limitations) == set(preparation.issue_codes)
+        and (
+            bridge.supporting_status == "complete"
+            or bridge.only_missing_issuer_wide_share_claims
+        )
+        and set(bridge.calculation_limitations)
+        == (
+            set(preparation.issue_codes)
+            | (
+                {"ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING"}
+                if bridge.only_missing_issuer_wide_share_claims
+                else set()
+            )
+        )
         and not preparation.missing_evidence
         and bool(preparation.issue_codes)
         and set(preparation.issue_codes) <= PROVISIONAL_CALCULATION_LIMITATIONS
