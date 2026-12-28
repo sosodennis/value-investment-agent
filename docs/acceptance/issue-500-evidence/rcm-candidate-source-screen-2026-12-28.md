@@ -48,6 +48,15 @@ share classes, source completeness, and exact owner semantics.
 | Market quote and policy | `missing` | No approved cutoff-bound quote source and policy bundle exists. |
 | Trusted release / formal calculation / Workspace / Decimal oracle | `missing` | No candidate artifact exists. |
 
+A focused quote-source probe for ticker `RCMT` used the existing Nasdaq
+historical-close profile at
+`https://api.nasdaq.com/api/quote/RCMT/historical` for the relevant October
+2026 date range and returned no response bytes. The HTTP/2 request exited `92`
+and the HTTP/1.1 retry exited `28` after the bounded timeout. The filing's
+`$42.01` closing-price disclosure for 2026-10-02 remains a filing observation,
+not a reproduced market-provider response. It therefore does not satisfy the
+quote source, availability, or age policy for a formal valuation artifact.
+
 **Decision:** RCM is a conditional source lead, not a positive #500
 candidate. A scope revision would be justified only after the source owner
 builds the complete retained filing closure, parser-backed annual role release,
