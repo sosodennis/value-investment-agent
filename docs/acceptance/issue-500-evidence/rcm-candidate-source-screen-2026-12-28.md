@@ -1,24 +1,88 @@
 # RCM Technologies candidate source screen
 
-Status: **CONDITIONAL research candidate — not admitted into #500**.
+Status: **NO-GO on the three retained annual originals**.
 
-This screen records a specific retained-source path that could be considered
-only through a transparent frozen-tuple scope revision. It does not change the
-current CVR issuer, model, cutoff, PR acceptance, or release state.
+RCMT, CIK `0000700841`, remains outside the #500 acceptance cohort. The
+frozen cohort is CVR with model `fcff_dcf-v2` at
+`2026-12-26T08:30:40.918930Z`.
 
 ## Source identities
 
 | Role | Accession | Filing / period | Source or artifact | SHA-256 | Availability judgment |
 | --- | --- | --- | --- | --- | --- |
-| Annual source | `0001437749-26-011236` | 10-K, report date 2026-01-03, filed 2026-04-03 | `rcmt20260103_10k.htm` | `7d92f38efa1dd8e9ddbc99cba040db493ca92b3fc6a8e7bbed0954c9499d5b67` | Filed before the frozen 2026-12-26 cutoff. Three-year annual FCFF role admission is not yet performed. |
-| Annual source | `0001437749-25-007557` | 10-K, report date 2024-12-28, filed 2025-03-13 | `rcmt20241228_10k.htm` | `d0f4bb723905488bffb18d808446913a6908a23f6d24f7f978c37c5f2379db12` | Filed before the frozen cutoff. Retained for source-scope review only. |
-| Annual source | `0001437749-24-007884` | 10-K, report date 2023-12-30, filed 2024-03-14 | `rcmt20231230_10k.htm` | `3f397e796ffc081908998ce4bb7248b0c78c2b311e551dc4661f507130afc55a` | Filed before the frozen cutoff. Retained for source-scope review only. |
+| Annual source | `0001437749-26-011236` | 10-K, report date 2026-01-03 | `rcmt20260103_10k.htm` | `7d92f38efa1dd8e9ddbc99cba040db493ca92b3fc6a8e7bbed0954c9499d5b67` | SEC accepted 2026-04-03T18:39:57Z. Captured 2026-12-28T22:33:45.964534Z. |
+| Annual source | `0001437749-25-007557` | 10-K, report date 2024-12-28 | `rcmt20241228_10k.htm` | `d0f4bb723905488bffb18d808446913a6908a23f6d24f7f978c37c5f2379db12` | SEC accepted 2025-03-13T21:13:19Z. Captured 2026-12-28T22:33:49.785409Z. |
+| Annual source | `0001437749-24-007884` | 10-K, report date 2023-12-30 | `rcmt20231230_10k.htm` | `3f397e796ffc081908998ce4bb7248b0c78c2b311e551dc4661f507130afc55a` | SEC accepted 2024-03-14T21:25:48Z. Captured 2026-12-28T22:33:54.135421Z. |
 | Quarterly share-claims source | `0001437749-26-036337` | 10-Q, report date 2026-10-03, filed 2026-11-12 | retained `primary.htm` | `3a8031b8f52683ca5e7a1919712606cd6c3a17b1518e09d78b451acf7c11ff89` | Filed before the frozen cutoff. Q3 source directory index SHA is `c3e462de7c94b428cb35a924e1a9ce9d1eb16519974421be34131d97740877a8`. |
 
-The annual bytes were captured on 2026-12-28 for this research screen. Their
-SEC filing dates precede the frozen cutoff, but the captures have not been
-converted into the repository's retained source closure, parser identity,
-validation profile, or trusted release artifacts.
+All three annual captures postdate the CVR cutoff. The retained SEC
+submissions feed supplies the exact acceptance times. Its SHA-256 is
+`d668a2b7a66be17329b7d633555acb83c6f05cbd3a78837f923a856533eeca03`.
+[SEC submissions for CIK 0000700841](https://data.sec.gov/submissions/CIK0000700841.json)
+
+## Annual source owner replay
+
+The accession-specific XBRL ZIP supplies the extension schema and linkbases
+that the standalone HTML probe lacked. The SEC integrity owner reproduced
+the exact ZIP primary from the direct response and retained complete
+submission using `sec-edgar-submission-html-line-padding-v1`. Arelle 2.47.4
+produced nonempty reports with SEC EFM and DQC execution evidence.
+
+The replay applies the pinned DQC v31.0.3 filing-date policy to the official
+filing date. `evaluate_original_issuer` matched all three originals. The
+first required role in the `fcff_dcf` requirements profile is `revenue`.
+For all three annual originals, `parsed_facts_to_candidates` refused it with
+`PARSER_VALIDATION_BLOCKED`. `issuer_release_evidence` also requires the set
+of blocking parser codes to be empty.
+
+| Accession | Parser input SHA-256 | Parser report SHA-256 | Facts | Blocking codes after date binding |
+| --- | --- | --- | ---: | --- |
+| `0001437749-24-007884` | `0e635b6442294f81b6ab50074b7147f2e8bfc420d5620741ecdf8f91a5fac30b` | `c6f158c9658278b1b98501bdce3d87ca6f7ec3e60820e00adaaee43298e5083f` | 1,492 | `DQC.US.0137.9838`, `DQC.US.0145.9867`, `EFM.6.08.05.firstLetter` |
+| `0001437749-25-007557` | `174f4b6e701c6edf9da06eb36c423e0198709214ab12b2084e00eafcb5ca7e33` | `6d6b3620c7dc397d0afa3ad591fd9dafb324ab71a2159083b1f36778a27a6f98` | 1,095 | `DQC.US.0170.10129`, `EFM.6.08.05.firstLetter` |
+| `0001437749-26-011236` | `3695a2e6948471b5a04ca4dc0d389a560f9599d2cab0d1439f0112d0590ec5f8` | `845def3b978eaf338ed45d0d678064932b93c55b0da369ef63d1a8bb7dc58803` | 1,046 | `EFM.6.08.05.firstLetter` |
+
+EFM flags the lowercase first letter of the same issuer extension concept in
+the three filings, `rcmt:statement-statement-note-1-summary-of-significant-accounting-policies-disaggregation-of-revenue-details`.
+The error persists after applying the dates. The retained rule code in
+Arelle EDGAR `validate/DTS.py` emits `ERROR-SEMANTIC` for this condition.
+[Arelle EDGAR plugin](https://github.com/Arelle/EDGAR)
+
+The consolidated statement labels the base-context row Revenue and tags it
+`us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax`. Note 1
+describes collecting Canadian sales tax and recording the uncollected
+amount in prepaid and other current assets. The equivalence to the existing
+`ExcludingAssessedTax` selector remains unproved.
+
+| Accession | Duration | Revenue in `iso4217:USD` | Observation digest | Disposition |
+| --- | --- | ---: | --- | --- |
+| `0001437749-24-007884` | 2023-01-01 to 2023-12-30 | 263,237,000 | `cb1ede2226d284b56f26ce0ce1c1862af3761a9d690949990d7e541165f8d909` | Present. Fact rebuild refused. |
+| `0001437749-25-007557` | 2023-12-31 to 2024-12-28 | 278,380,000 | `33fc6cfee7737a675dda3198d4d1dcc524e7ff85dfe5b1b694455282fdd915b6` | Present. Fact rebuild refused. |
+| `0001437749-26-011236` | 2024-12-29 to 2026-01-03 | 319,404,000 | `cac9c627db6d7df81ee9a743508769f98a0f6c7f38a5cf9062271c10b45a2709` | Present. Fact rebuild refused. |
+
+The annual role gate stops at revenue. Other duration and year-end roles
+have no admission judgment from this run.
+
+## Amendment lead
+
+The SEC submissions feed lists four amendments for the three report dates.
+CompanyFacts contains 392 US-GAAP observations for
+`0001437749-25-010202`, accepted at `2025-03-31T20:17:43Z`, across 200
+concepts. For `0001437749-24-013713`, `0001437749-25-013134` and
+`0001437749-26-014678`, the response contains only DEI observations.
+The financial amendment includes common share observations at
+2023-12-31 and 2024-12-31, while the original report dates are
+2023-12-30 and 2024-12-28. Its original inline contexts and amendment
+scope need verification. CompanyFacts response SHA-256 is
+`de3f2cc1f161d49b266af24926f61fbe57193c566d2a0d09abb8f3a0a05ca12f`.
+[SEC CompanyFacts for CIK 0000700841](https://data.sec.gov/api/xbrl/companyfacts/CIK0000700841.json)
+
+Direct primary requests for all four amendments returned HTTP 403
+with curl exit 56. For the March 31 amendment, the complete-submission and
+directory-index requests also returned HTTP 403, as did the XBRL ZIP request
+over HTTP/1.1 (curl exit 22). The issuer filing page loaded, and its embedded
+filings script returned HTTP 410. The amendment scope and parser disposition
+remain unproved.
+[Issuer filing page](https://www.rcmt.com/investor-relations/sec-filings/)
 
 ## Share-claims observations
 
@@ -40,7 +104,7 @@ share classes, source completeness, and exact owner semantics.
 
 | Required area | Status | First missing proof |
 | --- | --- | --- |
-| Three aligned FCFF annual roles | `unsupported` | No parser-backed annual role release or owner mapping has been built from the three originals. |
+| Three aligned FCFF annual roles | `unsupported` | The three retained originals refuse the first required role at canonical fact rebuild. The March 31 amendment's scope and validation need original bytes. |
 | Common shares | `present research evidence` | No public Service owner admission exists for this candidate. |
 | Awards / employee purchase rights | `present research evidence` | Exact issuer-wide inventory and cutoff-bound dilution calculation are not admitted. |
 | Convertibles / warrants / rights / other classes | `missing` | The retained Q3 screen does not yet prove all categories with typed owner evidence. |
@@ -57,9 +121,30 @@ and the HTTP/1.1 retry exited `28` after the bounded timeout. The filing's
 not a reproduced market-provider response. It therefore does not satisfy the
 quote source, availability, or age policy for a formal valuation artifact.
 
-**Decision:** RCM is a conditional source lead, not a positive #500
-candidate. A scope revision would be justified only after the source owner
-builds the complete retained filing closure, parser-backed annual role release,
-cutoff-bound share-claims inventory, capital bridge, quote policy, and formal
-calculation path. Until then, the frozen CVR path and its refusal controls remain
-authoritative.
+The next RCMT source action is to acquire the March 31 amendment directly
+with its index, submission, and XBRL ZIP. Verify the amendment scope,
+actual periods, and applicable EFM and DQC findings with the source owner
+before assessing a mapping change. Stop if the corrected source cohort
+cannot produce three aligned annual periods under the required parser and
+scope checks. Keep the common-share, issuer-wide claims, and market quote
+owners as separate prerequisites for a cohort revision.
+
+## Replay receipt
+
+Working directory `/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync`
+at `a22864c365571258b608f4b461cd35711e44eb3c`. Absolute paths below refer to
+the retained research evidence.
+
+```sh
+research_dir=/Users/denniswong/.codex/issue-evidence/500-qualified/research/rcm-annual-closed-sources-20261228
+PYTHONPATH=fundamental-service/src fundamental-service/.venv/bin/python "$research_dir/replay-annual-owner-gate.py"
+fundamental-service/.venv/bin/python -m pytest -q fundamental-service/tests/test_sec_rebuild.py fundamental-service/tests/test_dqc_applicability.py fundamental-service/tests/test_capital_bridge_interval.py
+fundamental-service/.venv/bin/python -m pytest -q fundamental-service/tests/test_retained_execution_verification.py
+```
+
+All three commands exited 0. The replay asserts the three expected
+refusals. The focused suites passed 51 and 21 tests respectively. The
+`annual-owner-gate.json` receipt has SHA-256
+`9f91afadfa6df95666516ce9723ba9173b62d80b8eb76176c7ae94f5b5e06d34`.
+The `amendment-catalog-probe.json` receipt has SHA-256
+`ceb6f57929f03776eba00c582b99af98af9ddde2ae4e4971c8b53aeb9a8b085c`.
