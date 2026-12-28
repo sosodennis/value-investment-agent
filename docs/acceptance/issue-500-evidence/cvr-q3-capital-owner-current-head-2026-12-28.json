@@ -22,13 +22,54 @@
   },
   "compose_config_sha256": "76b47507ec006003fc66bb7cb120c5e74ceadce4cab4c5bc5b505d44ada52d89",
   "compose_project": "value-investment-agent-denniswong-500-q3-current-head",
-  "first_unproved_product_judgment": "complete non-operating-assets perimeter and held-for-sale overlap/disposition",
+  "first_unproved_product_judgment": "Source-bound carrying-amount bounds still lack a model-linked, disjoint economic-value bound and a policy-bound equity/per-share interval. NCI is the next capital role. Common shares remain dated 2026-11-04 and there is no same-instant issuer-wide awards, convertibles, warrants and rights inventory or complete absence witness.",
   "held_for_sale_asset": {
     "instant": "2026-09-30",
     "perimeter_status": "single_observed_asset",
     "status": "approved",
     "unit": "iso4217:USD",
     "value": "179254"
+  },
+  "latest_q3_asset_and_lease_owner_replay": {
+    "artifact_closure": {
+      "artifact_count": 16,
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-lease-roles-59c3f27c50/q3-current-debt-fact-set/run-c707d9bd4b6c4615983045cc74f37cb7/artifact-closure.json",
+      "sha256": "4583c4e9e98be2f5b4ba57ea23d9ae5c547fdee5af4bbdb6ef33a90a1f7fe2d3"
+    },
+    "asset_perimeter": {
+      "carrying_amount_lower_bound": "0",
+      "carrying_amount_upper_bound": "1741353",
+      "decision_artifact_id": "quarterly-asset-perimeter-decision-v1:6da359b036c526c52e7d819afd9a3038bfc1e6c7f0b4f5e5bd810d57148c3134",
+      "period_end": "2026-09-30",
+      "scalar_admitted": false,
+      "status": "approved",
+      "unit": "iso4217:USD"
+    },
+    "canonical_disposition": {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-lease-roles-59c3f27c50/capital-role-disposition.json",
+      "sha256": "a513c5fe206bd67f025c581b871835d99dc4944b862dbed1bbb7e30eb6bfd953"
+    },
+    "capital_fact_set_status": "partial",
+    "cleanup_receipt": {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-lease-roles-59c3f27c50/cleanup-receipt.json",
+      "sha256": "709567d42632dfcf6e1595b22b17f8ee44cdb5d716bbc7c407b0d2c4103e4092"
+    },
+    "complete_award_inventory": false,
+    "complete_capital_claims": false,
+    "finance_leases": {
+      "absence_note_fact_digest": "c99f2af18eff79a546bb8a9f489a4b39320f7bf16fd320a92a58df30f48501cb",
+      "current_value": "0",
+      "long_term_value": "0",
+      "period_end": "2026-09-30",
+      "status": "eligible"
+    },
+    "formal_release_authority": false,
+    "protocol": "issue500-q3-capital-owner-runtime-tuple-v1",
+    "runtime_tuple": {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-lease-roles-59c3f27c50/runtime-tuple.json",
+      "sha256": "bac2b91049b7a36c3a5d8223c4e97c40f14d046f3be222e9bc459016745171bc"
+    },
+    "source_revision": "59c3f27c50cec47f40d13964fd07b4fd97fcd51f"
   },
   "operating_leases": {
     "current_value": "106158",
@@ -55,6 +96,10 @@
     "bytes": 72898,
     "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-current-head-c33b5b902/service-owner-result.json",
     "sha256": "c4fe94b58ff21a6838ad70e75b98223807e581bf9602b58ee4220025bd41aff5"
+  },
+  "runtime_tuple": {
+    "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-current-head-c33b5b902/runtime-tuple.json",
+    "sha256": "69db210c0e46b8092317fa471333ef5649f34e7c6e6b951a9aa09040c32f3452"
   },
   "service_container_id": "94325e224940aacff90abeb80b267fe9676d54a8b9948ffb453aa2d0f8eadbe1",
   "service_image_id": "sha256:30cee89cd902726e969fd02f3b7210e085801ce6cf628b89d64d47223850d33f",
