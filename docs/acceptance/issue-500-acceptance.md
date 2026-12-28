@@ -1,6 +1,6 @@
 # Issue #500 acceptance
 
-## Current status, 2026-12-28
+## Current status, 2026-12-29
 
 Issue #500 remains OPEN. PR #684 remains OPEN, Draft, and `Refs #500`. The
 previous checkpoint head was `5da371fa32d1eff4ad6ebad6c5d8791761ba7ec6`; its
@@ -90,6 +90,12 @@ positive case ran the archived verifier against the active V54 loader and
 refused because V53 is no longer the approved current deployment. V53 remains
 covered by predecessor and refusal checks. The affected owner suite passed 437
 tests with 5 skips. Mypy, Ruff, format, and the V54 verifier passed.
+
+The latest implementation head is `b47e94432ff20e422e8edca883db2011e4955d12`. The V55 affected owner run passed 454 tests and skipped 5. Exact-head run `52407025973` completed all 14 applicable jobs successfully in 36m18s. The full release gate was conditionally skipped because no formal complete capital release exists.
+
+The quote source screen found that Massive's free Stocks Basic plan is labeled for individual use. Its captured Individual Terms prohibit employer or organizational use and providing a service or application to other users. This cannot support quote admission in the current Service and Workspace deployment. The Business plan is a paid route outside the existing #493 public-free source scope. No quote data was captured. The exact rights and endpoint receipt is in [the CVR quote rights screen](issue-500-evidence/cvr-massive-quote-rights-screen-2026-12-29.md). This rules out one source for the current deployment and leaves the 2026-12-24 close and approved quote admission missing.
+
+Run `52407025973` used the Fundamental Service command with `--durations=25`, as configured in the existing workflow. Its page reports 36m18s total workflow duration. The earlier exact-head timing breakdown remains the measured basis for the 97% full-pytest share. This run confirms that full serial CI remains a material iteration cost. It does not establish that parallel workers are isolated or deterministic, so the serial exact-head gate remains in place.
 
 V55 is the active retained annual execution qualification after the preferred
 stock conflict check changed `equity_coverage.py`. The retained Q3 text
