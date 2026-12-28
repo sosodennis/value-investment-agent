@@ -24,7 +24,7 @@ matched the accepted outcome.
 | Role | Result | Decision artifact | Period | Perimeter |
 |---|---|---|---|---|
 | `cash_and_equivalents` | approved, USD 633,933 | `quarterly-cash-mapping-decision-v1:5c63b118cc44bb8c533bb77121061a2bff0f92c6925e8d498136234706d4d4bb` | 2026-09-30 | issuer, consolidated |
-| `common_shares_outstanding` | approved, 966,132 shares | persisted decision in runtime result | 2026-11-04 | CVR security |
+| `common_shares_outstanding` | approved, 966,132 shares | selected balance-sheet fact, digest `ff9897570edbc3e19fd7e070ced3dcfbb9bc12981345f12b376d237cf9b8204e` | 2026-09-30 | CVR security; 2026-11-04 cover-page observation remains unselected |
 | operating leases | approved, current USD 106,158 and noncurrent USD 262,787 | persisted decision in runtime result | 2026-09-30 | lease roles |
 | `held_for_sale_assets` | approved, USD 179,254 | persisted decision in runtime result | 2026-09-30 | `single_observed_asset` |
 
@@ -194,7 +194,7 @@ The persisted asset decision retains reported carrying-amount bounds of USD 0–
 
 Focused verification passed 158 tests. Ruff, mypy, architecture guard, isolated Compose health and public-route replay passed. Dedicated Compose cleanup exited 0. The runtime tuple, cleanup receipt and canonical role disposition are retained under /Users/denniswong/.codex/issue-evidence/500-qualified/q3-nci-capital-63f3fd7ccd.
 
-The capital fact set still lacks a model-usable non-operating-assets value, convertibles, and other share classes. The 966,132 common-share fact is dated November 4, 2026. Same-instant issuer-wide awards, convertibles, warrants, and rights inventory or complete absence witness remain unsupported. The remaining close gates include policy-bound valuation-interval propagation, trusted capital release, formal full calculation, independent Decimal whole-bridge oracle, full and refusal Workspace controls, exact-head CI and final cleanup. Issue #500 remains OPEN and PR #684 remains Draft / Refs #500.
+The capital fact set still lacks a model-usable non-operating-assets value, convertibles, and other share classes. The selected 966,132 common-share fact is the 2026-09-30 balance-sheet instant, bound to accession `0000019871-26-000025` and fact digest `ff9897570edbc3e19fd7e070ced3dcfbb9bc12981345f12b376d237cf9b8204e`. A 2026-11-04 cover-page observation exists in the same parser report but is not the selected denominator. Same-instant issuer-wide awards, convertibles, warrants, and rights inventory or complete absence witness remain unsupported. The remaining close gates include policy-bound valuation-interval propagation, trusted capital release, formal full calculation, independent Decimal whole-bridge oracle, full and refusal Workspace controls, exact-head CI and final cleanup. Issue #500 remains OPEN and PR #684 remains Draft / Refs #500.
 
 ## Retained Q3 economic-value bound screen
 
@@ -393,14 +393,13 @@ release repository, a retained complete capital snapshot, production release
 signatures, or the public Service/Workspace path. It is technical feasibility
 evidence only and creates no #500 release or calculation evidence.
 
-The first unproved integration contract is how exact Q3 owner decisions can
-enter the existing trusted-release and snapshot-bound bridge path while
-preserving all missing-role refusals and release bindings. The current
-`QuarterlyCapitalFactSetV1` deliberately remains partial and has no snapshot,
-release, or all-holder inventory authority. The next owner slice must test the
-public admission boundary, preserve the partial/refusal behavior, and connect
-only through existing release and bridge contracts. Do not add a parallel
-generic release schema or promote the prototype inputs as evidence.
+The synthetic owner integration now carries a typed share-claims artifact
+through the existing generic signed-release manifest and snapshot-bound bridge
+consumer. The current `QuarterlyCapitalFactSetV1` remains partial and grants no
+release or all-holder inventory authority. The first unproved product judgment
+remains whether the exact retained CVR sources supply a cutoff-bound all-holder
+witness and the unresolved economic-value evidence. No real CVR share-claims
+release is admitted by this synthetic owner test.
 
 ## Evidence-lineage invariant
 
@@ -475,11 +474,14 @@ MYPYPATH=finance-agent-core uv run --frozen --project fundamental-service --with
 
 The first unproved source judgment is whether the frozen retained source set
 contains a cutoff-matched all-holder inventory or complete absence witness.
-The retained Q3 filing screen is NO-GO. The next owner action is to build and
-verify the source-bound share-claims coverage owner against the retained source
-scope, then feed that evidence through the public preparation and release
-boundary. The stop condition remains refusal of full diluted-share/per-share
-admission until this owner and every other #500 close criterion pass.
+The retained Q3 filing screen remains NO-GO. The new owner verifies typed
+coverage against source-bound filing bytes, the SEC submission index and all
+history shards, plus every indexed filing from the selected share date through
+cutoff. A missing original or a present claim inconsistent with an absence
+disposition refuses. Synthetic public-canary and bridge tests passed, but no
+retained CVR artifact populates this coverage. Full diluted-share/per-share
+admission remains refused until this source gate and every other #500 criterion
+pass.
 
 ## Public Q3 9/30 common-share owner replay
 

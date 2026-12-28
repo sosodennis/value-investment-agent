@@ -91,7 +91,7 @@ jobs:
           FUNDAMENTAL_TEST_DATABASE_URL: postgresql+asyncpg://fundamental:fundamental@127.0.0.1:5432/fundamental_test
           FUNDAMENTAL_TEST_TRACKING_OFF_DATABASE_URL: postgresql+asyncpg://fundamental:fundamental@127.0.0.1:5433/fundamental_tracking_off_test
           PYTHONHASHSEED: "0"
-        run: uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests -ra
+        run: uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests -ra --durations=25
 
       - name: Verify Fundamental Service and typed caller preparation boundary
         env:

@@ -1431,6 +1431,18 @@ This asset policy does not relax same-measurement-date cutoff-bound common
 shares or complete issuer-wide award, convertible, warrant, and rights
 inventory/absence evidence.
 
+Issuer-wide share-claims admission binds the exact SEC submissions index and
+all history shards to the snapshot. It requires every filing indexed from the
+share measurement date through the valuation cutoff to be present in the
+release. Passage checks replay retained source bytes, require the measurement
+date in the same statement, reject narrow-holder statements as all-holder
+evidence, and compare present-claim text and canonical facts against absence
+dispositions. Complete coverage does not imply calculation support. Present
+convertibles, other share classes, warrants, rights, and other claims remain
+unsupported until an owning bridge calculation path admits their economic and
+dilution treatment. The existing independent empty-award coverage verification
+continues to apply.
+
 ### CVR Q3 finance-lease absence
 
 The lease owner admits Q3 current and long-term finance-lease absences only

@@ -24,12 +24,23 @@ from fundamental_service.data_releases import (
 )
 from fundamental_service.equity_award_evidence import (
     EQUITY_DILUTION_ARTIFACT_ROLE,
+    EQUITY_DILUTION_ARTIFACT_ROLE_V3,
     EQUITY_QUOTE_SOURCE_ROLE,
+    EquityDilutionEvidenceV3,
     load_release_dilution_evidence,
     verify_dilution_fact_bindings,
 )
 from fundamental_service.equity_dilution import DilutionError, PerformanceStockAwardV1
-from fundamental_service.facts import select_fact_groups
+from fundamental_service.equity_coverage import (
+    AwardSubmissionScopeSourceV1,
+    CoverageDisclosureV1,
+    IssuerWideShareClaimsCoverageV1,
+    SHARE_CLAIM_CATEGORIES,
+    ShareClaimCategoryCoverageV1,
+    ShareClaimFactRefV1,
+    visible_disclosure_text,
+)
+from fundamental_service.facts import canonical_fact_digest, select_fact_groups
 from fundamental_service.sec_rebuild import parsed_facts_to_candidates
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.quote_sources import default_quote_providers
@@ -40,6 +51,7 @@ from quote_provider_fixtures import (
 )
 from fundamental_service.valuation_preparation import prepare_automatic_valuation
 from test_preparation_runner import _fixture, _reviewed_candidate
+from test_release_runner import _candidate
 from test_valuation_preparation import _market_policy
 from test_api import _release_manifest_for
 
@@ -54,14 +66,19 @@ def _load(fixture, **changes):
         source_use_policy=changes.get(
             "source_use_policy", fixture.application.source_use_policy
         ),
+        trust_roots=changes.get("trust_roots"),
     )
 
 
-def _manifest(fixture, references):
+def _manifest(fixture, references, *, released_facts=None):
     from test_api import _release_verification_for
 
     payload = fixture.manifest.model_dump(exclude={"manifest_digest"})
     payload["artifact_refs"] = references
+    if released_facts is not None:
+        payload["snapshot_refs"] = _release_manifest_for(
+            fixture.snapshot, released_facts
+        ).snapshot_refs
     manifest = DataReleaseManifestV1(**payload, manifest_digest=sha256_digest(payload))
     fixture.metadata.get_data_release_verification = lambda digest: (
         _release_verification_for(current)
@@ -83,6 +100,186 @@ def _prepare(fixture, evidence):
         market_policy=_market_policy(),
         equity_dilution_evidence=evidence,
     )
+
+
+def _with_issuer_wide_share_claims(fixture):
+    released_facts = tuple(
+        fact.model_copy(
+            update={
+                "context": fact.context.model_copy(
+                    update={"entity_scope": fixture.snapshot.identity.issuer_id}
+                )
+            }
+        )
+        if fact.normalized_field == "common_shares_outstanding"
+        else fact
+        for fact in fixture.facts.list()
+    )
+    for fact in released_facts:
+        fixture.facts._path(fact.fact_id).write_bytes(canonical_bytes(fact))
+    source_ref = next(
+        ref
+        for ref in fixture.manifest.artifact_refs
+        if ref.role == "empty-award-original-v1"
+    )
+    source_text = visible_disclosure_text(
+        fixture.artifacts.read(source_ref.artifact_id)
+    )
+    measurement_date = fixture.dilution.inventory.period_end
+    common_share_fact = next(
+        fact
+        for fact in fixture.facts.list()
+        if fact.normalized_field == "common_shares_outstanding"
+    )
+    categories = []
+    for category in SHARE_CLAIM_CATEGORIES:
+        if category == "common_shares_outstanding":
+            categories.append(
+                ShareClaimCategoryCoverageV1(
+                    category=category,
+                    disposition="enumerated",
+                    fact_refs=(
+                        ShareClaimFactRefV1(
+                            fact_id=common_share_fact.fact_id,
+                            fact_digest=canonical_fact_digest(common_share_fact),
+                        ),
+                    ),
+                )
+            )
+            continue
+        mapped_roles = {
+            "convertible_instruments": {"convertible_instruments"},
+            "other_share_classes": {
+                "other_share_classes",
+                "preferred_claims",
+                "preferred_shares_outstanding",
+            },
+        }.get(category)
+        mapped_facts = tuple(
+            fact
+            for fact in fixture.facts.list()
+            if mapped_roles is not None
+            and fact.normalized_field in mapped_roles
+            and fact.instant == measurement_date
+        )
+        if category == "equity_awards" and fixture.dilution.inventory.instruments:
+            categories.append(
+                ShareClaimCategoryCoverageV1(
+                    category=category,
+                    disposition="enumerated",
+                    fact_refs=tuple(
+                        ShareClaimFactRefV1(
+                            fact_id=fact.fact_id,
+                            fact_digest=canonical_fact_digest(fact),
+                        )
+                        for fact in sorted(
+                            fixture.dilution.facts, key=lambda item: item.fact_id
+                        )
+                    ),
+                )
+            )
+            continue
+        if mapped_facts and any(fact.value != 0 for fact in mapped_facts):
+            categories.append(
+                ShareClaimCategoryCoverageV1(
+                    category=category,
+                    disposition="enumerated",
+                    fact_refs=tuple(
+                        ShareClaimFactRefV1(
+                            fact_id=fact.fact_id,
+                            fact_digest=canonical_fact_digest(fact),
+                        )
+                        for fact in sorted(mapped_facts, key=lambda item: item.fact_id)
+                    ),
+                )
+            )
+            continue
+        statement = {
+            "convertible_instruments": "No convertible instruments were outstanding",
+            "equity_awards": "No equity awards were outstanding",
+            "other_share_claims": "No other share claims were outstanding",
+            "other_share_classes": "No shares of any other class of capital stock were outstanding",
+            "rights": "No subscription rights were outstanding",
+            "warrants": "No warrants were outstanding",
+        }[category]
+        witness = next(
+            (
+                sentence
+                for sentence in source_text.split(".")
+                if statement.casefold() in sentence.casefold()
+            ),
+            None,
+        )
+        if witness is None:
+            raise AssertionError(f"synthetic filing fixture lacks {category} absence")
+        start = source_text.index(witness)
+        end = start + len(witness)
+        categories.append(
+            ShareClaimCategoryCoverageV1(
+                category=category,
+                disposition="explicit_absence",
+                rule_id=f"issuer-wide-no-{category}-at-measurement-date-v1",
+                disclosures=(
+                    CoverageDisclosureV1(
+                        source=source_ref,
+                        section=(
+                            "equity_compensation"
+                            if category == "equity_awards"
+                            else "capitalization"
+                        ),
+                        start=start,
+                        end=end,
+                        passage_sha256=sha256(witness.encode()).hexdigest(),
+                        original_location=f"synthetic all-holder {category} statement",
+                    ),
+                ),
+            )
+        )
+    coverage = IssuerWideShareClaimsCoverageV1(
+        issuer_id=fixture.snapshot.identity.issuer_id,
+        security_id=fixture.snapshot.identity.security_id,
+        currency=fixture.snapshot.identity.currency,
+        measurement_date=measurement_date,
+        valuation_timestamp=fixture.snapshot.valuation_timestamp,
+        snapshot_manifest_digest=fixture.snapshot.manifest_digest,
+        common_shares_fact_digest=canonical_fact_digest(common_share_fact),
+        source_refs=(source_ref,),
+        submission_scope_sources=(
+            AwardSubmissionScopeSourceV1(
+                source=fixture.submission_scope_ref,
+                source_id="sec-submissions",
+                uri=fixture.submission_scope_uri,
+                captured_at=fixture.submission_scope_captured_at,
+            ),
+        ),
+        categories=tuple(categories),
+    )
+    evidence = EquityDilutionEvidenceV3.model_validate(
+        {
+            **fixture.dilution.model_dump(),
+            "protocol": EQUITY_DILUTION_ARTIFACT_ROLE_V3,
+            "issuer_wide_share_claims_coverage": coverage,
+        }
+    )
+    artifact_id = f"equity-dilution:{evidence.digest}"
+    fixture.artifacts.put_with_receipt(artifact_id, evidence)
+    references = tuple(
+        ref
+        for ref in fixture.manifest.artifact_refs
+        if ref.role != EQUITY_DILUTION_ARTIFACT_ROLE
+    ) + (
+        ArtifactRefV1(
+            artifact_id=artifact_id,
+            content_hash=evidence.digest,
+            media_type="application/json",
+            role=EQUITY_DILUTION_ARTIFACT_ROLE_V3,
+        ),
+    )
+    fixture.manifest = _manifest(fixture, references, released_facts=released_facts)
+    fixture.metadata.get_data_release_manifest = lambda digest: (
+        fixture.manifest if digest == fixture.manifest.manifest_digest else None
+    )
+    return evidence
 
 
 def test_pinned_release_drives_composer_and_preserves_award_quote_provenance(tmp_path):
@@ -541,6 +738,110 @@ def test_legacy_release_without_award_artifact_cannot_prepare_per_share_value(tm
     result = application.prepare_valuation(request)
     assert result.status == "abstained"
     assert "DILUTION_EVIDENCE_MISSING" in result.issue_codes
+
+
+def test_release_bound_complete_empty_share_claims_coverage_reaches_the_bridge(
+    tmp_path,
+):
+    fixture = _fixture(tmp_path, empty_awards=True)
+    released_facts = tuple(
+        fact.model_copy(
+            update={
+                "value": Decimal(0),
+                "context": fact.context.model_copy(
+                    update={"entity_scope": fixture.snapshot.identity.issuer_id}
+                ),
+            }
+        )
+        if fact.normalized_field
+        in {"convertible_instruments", "other_share_classes", "preferred_claims"}
+        else fact.model_copy(
+            update={
+                "context": fact.context.model_copy(
+                    update={"entity_scope": fixture.snapshot.identity.issuer_id}
+                )
+            }
+        )
+        if fact.normalized_field == "common_shares_outstanding"
+        else fact
+        for fact in fixture.facts.list()
+    )
+    for fact in released_facts:
+        fixture.facts._path(fact.fact_id).write_bytes(canonical_bytes(fact))
+
+    _with_issuer_wide_share_claims(fixture)
+    evidence = _load(fixture, trust_roots=_candidate()[-1])
+    prepared = _prepare(fixture, evidence)
+
+    claims_role = next(
+        item
+        for item in prepared.capital_bridge_evidence.roles
+        if item.role == "issuer_wide_share_claims_inventory"
+    )
+    assert isinstance(evidence, EquityDilutionEvidenceV3)
+    assert evidence.issuer_wide_share_claims_coverage.coverage_status == "complete"
+    assert claims_role.status == "present"
+    assert claims_role.assumption is not None
+    assert claims_role.fact_candidates
+
+    candidate, canary = _reviewed_candidate(fixture)
+    report = canary.validate(candidate.manifest, candidate.verification)
+    assert report.candidate_manifest_digest == candidate.manifest.manifest_digest
+
+
+def test_release_bound_present_unsupported_claim_keeps_bridge_role_unsupported(
+    tmp_path,
+):
+    source_text = (
+        "No equity awards were outstanding as of December 31, 2025. "
+        "No other share claims were outstanding as of December 31, 2025. "
+        "No subscription rights were outstanding as of December 31, 2025. "
+        "No warrants were outstanding as of December 31, 2025."
+    )
+    fixture = _fixture(
+        tmp_path,
+        empty_awards=True,
+        share_claims_source_text=source_text,
+    )
+
+    _with_issuer_wide_share_claims(fixture)
+    evidence = _load(fixture, trust_roots=_candidate()[-1])
+    prepared = _prepare(fixture, evidence)
+
+    claims_role = next(
+        item
+        for item in prepared.capital_bridge_evidence.roles
+        if item.role == "issuer_wide_share_claims_inventory"
+    )
+    assert isinstance(evidence, EquityDilutionEvidenceV3)
+    assert evidence.issuer_wide_share_claims_coverage.coverage_status == "complete"
+    assert (
+        evidence.issuer_wide_share_claims_coverage.unsupported_present_categories
+        == (
+            "convertible_instruments",
+            "other_share_classes",
+        )
+    )
+    assert claims_role.status == "unsupported"
+    assert "ISSUER_WIDE_SHARE_CLAIMS_TREATMENT_UNSUPPORTED" in claims_role.issue_codes
+
+
+def test_release_must_pin_sec_submission_scope_used_by_share_claims_coverage(tmp_path):
+    fixture = _fixture(tmp_path, empty_awards=True)
+    _with_issuer_wide_share_claims(fixture)
+    manifest = _manifest(
+        fixture,
+        tuple(
+            reference
+            for reference in fixture.manifest.artifact_refs
+            if reference.role != "empty-award-submission-scope-v1"
+        ),
+    )
+
+    with pytest.raises(DilutionError) as error:
+        _load(fixture, manifest=manifest, trust_roots=_candidate()[-1])
+
+    assert error.value.code == "DILUTION_SHARE_CLAIMS_SOURCE_NOT_RELEASED"
 
 
 @pytest.mark.parametrize(

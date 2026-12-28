@@ -32,12 +32,13 @@ interval endpoint propagation against synthetic bridge inputs. It did not
 exercise the trusted release repository, a retained complete capital bridge,
 or a formal calculation, so it is feasibility evidence only.
 
-The current first unproved integration contract is admission of retained Q3
-capital facts into the existing trusted-release and snapshot-bound bridge
-owners while preserving refusal for incomplete share claims, unresolved
-economic bounds, and missing release bindings. The acceptance criteria below
-remain authoritative. All criteria must pass against the frozen issuer/model/
-cutoff tuple before the issue can close.
+The typed share-claims owner now has synthetic release-bound tests through the
+existing generic data-release manifest, canary, and capital-bridge role. The
+first unproved product judgment remains whether the retained CVR source set can
+produce complete issuer-wide claims coverage and the other missing economic
+capital evidence at the frozen cutoff. Synthetic release tests establish the
+owner boundary only. All criteria below still have to pass against the frozen
+issuer/model/cutoff tuple before the issue can close.
 
 The `issuer_wide_share_claims_inventory` bridge role now blocks verified
 eligibility when no all-holder inventory or complete absence witness exists.
@@ -46,6 +47,24 @@ that missing role and limitation preserved in its typed bridge evidence. It
 does not produce verified calculation readiness. The zero-scalar regression
 proves that `convertible_instruments=0` and `other_share_classes=0` do not
 satisfy complete claims coverage.
+
+The new `EquityDilutionEvidenceV3` owner path carries a typed, source-bound
+all-holder category disposition in the existing `DataReleaseManifestV1` artifact
+references. Admission replays the exact common-share fact, all retained filing
+bytes, dated category passages, the SEC submissions index, every indexed history
+shard, and every filing from the selected share date through the valuation
+cutoff. A missing original, stale submission scope, passage/date mismatch, or
+conflicting present-claim disclosure refuses. Complete coverage with a present
+claim lacking supported bridge arithmetic keeps the bridge role `unsupported`.
+The existing signed empty-award review is still verified independently.
+
+The owner suite passed 374 tests with 5 skips. The new share-claims tests use
+synthetic inputs and include the public `DataReleaseCanaryRunner` path. They do
+not establish CVR source coverage, a trusted real capital release, a complete
+calculation, diluted per-share value, Workspace acceptance, or #500 closure.
+Ruff, formatting, mypy, and diff checks passed. No full Service suite, exact-head
+CI, Service release, calculation, or Workspace run was performed for this
+owner slice.
 
 ### Conditional EV and Workspace stage
 

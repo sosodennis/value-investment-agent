@@ -57,6 +57,7 @@ from .contracts import (
     ProvenanceInputV1,
     QualityInputV1,
     QualityStatus,
+    SourceRecordV1,
     SourceRole,
     ScenarioInputV1,
     SourceSnapshotV1,
@@ -70,6 +71,7 @@ from .contracts import (
 from .numerical_policy import VALUATION_NUMERICAL_POLICY, using_valuation_context
 from .equity_award_evidence import (
     EquityDilutionEvidence,
+    EquityDilutionEvidenceV3,
     verify_dilution_fact_bindings,
 )
 from .forecast_timeline import ForecastTimelineError, build_forecast_timeline
@@ -976,6 +978,109 @@ def _bridge_assumption(
     )
 
 
+def _issuer_share_claims_bridge_role(
+    *,
+    dilution: EquityDilutionEvidence | None,
+    snapshot: SourceSnapshotV1,
+    selected_facts: dict[str, CanonicalFactV1],
+    source_records: dict[str, SourceRecordV1],
+) -> CapitalBridgeRoleV1:
+    if not isinstance(dilution, EquityDilutionEvidenceV3):
+        return CapitalBridgeRoleV1(
+            role=ISSUER_WIDE_SHARE_CLAIMS_ROLE,
+            calculation_path="assumptions.capital_bridge.diluted_shares",
+            movement="memo",
+            status="missing",
+            issue_codes=("ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING",),
+        )
+    coverage = dilution.issuer_wide_share_claims_coverage
+
+    fact_ids = tuple(
+        sorted(
+            {
+                reference.fact_id
+                for category in coverage.categories
+                for reference in category.fact_refs
+            }
+        )
+    )
+    witnesses = [
+        _bridge_fact_witness(selected_facts[fact_id], candidate_status="selected")
+        for fact_id in fact_ids
+        if fact_id in selected_facts
+    ]
+    for source_ref in coverage.source_refs:
+        record = source_records.get(source_ref.content_hash)
+        if record is None:
+            continue
+        witnesses.append(
+            BridgeSourceWitnessV1(
+                source_kind="filing",
+                source_id=record.source_id,
+                source_uri=record.uri,
+                content_hash=record.content_hash,
+                accession_number=record.accession_number,
+                issuer_id=snapshot.identity.issuer_id,
+                security_id=snapshot.identity.security_id,
+                period_type="observation",
+                unit="evidence",
+                currency=snapshot.identity.currency,
+                available_at=record.available_at,
+                captured_at=record.captured_at,
+                filed_at=record.filed_at or record.publication_at,
+                parser_version=record.parser_version,
+                source_version=record.taxonomy_manifest_id,
+                selection_reason=(
+                    "retained original used by issuer-wide share-claims coverage"
+                ),
+            )
+        )
+    unsupported = coverage.unsupported_present_categories
+    status: BridgeEvidenceStatus = (
+        "missing"
+        if coverage.coverage_status == "partial"
+        else "unsupported"
+        if unsupported
+        else "present"
+    )
+    source_refs = tuple(
+        sorted(
+            {
+                *(item.content_hash for item in coverage.source_refs),
+                dilution.digest,
+            }
+        )
+    )
+    assumption = BridgeAssumptionV1(
+        assumption_path="issuer-wide-share-claims-coverage-v1",
+        method="approved_source",
+        transform_id=coverage.protocol,
+        expression=(
+            "source-bound all-holder share-claims coverage at the common-share "
+            "measurement instant"
+        ),
+        fact_ids=fact_ids,
+        source_refs=source_refs,
+        policy_version=coverage.protocol,
+        as_of=snapshot.valuation_timestamp,
+    )
+    return CapitalBridgeRoleV1(
+        role=ISSUER_WIDE_SHARE_CLAIMS_ROLE,
+        calculation_path="assumptions.capital_bridge.diluted_shares",
+        movement="memo",
+        status=status,
+        fact_candidates=tuple(witnesses),
+        assumption=assumption,
+        issue_codes=(
+            ("ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING",)
+            if status == "missing"
+            else ("ISSUER_WIDE_SHARE_CLAIMS_TREATMENT_UNSUPPORTED",)
+            if status == "unsupported"
+            else ()
+        ),
+    )
+
+
 def _build_capital_bridge_evidence(
     *,
     preparation: AutomaticValuationPreparationV1,
@@ -1329,14 +1434,12 @@ def _build_capital_bridge_evidence(
             ),
         )
     )
-    # Award inventory completeness does not cover the other issuer-wide share claims.
     rows.append(
-        CapitalBridgeRoleV1(
-            role=ISSUER_WIDE_SHARE_CLAIMS_ROLE,
-            calculation_path="assumptions.capital_bridge.diluted_shares",
-            movement="memo",
-            status="missing",
-            issue_codes=("ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING",),
+        _issuer_share_claims_bridge_role(
+            dilution=dilution,
+            snapshot=snapshot,
+            selected_facts=selected_by_id,
+            source_records=source_hashes,
         )
     )
     quote = dilution.quote if dilution is not None else preparation.conditional_quote
