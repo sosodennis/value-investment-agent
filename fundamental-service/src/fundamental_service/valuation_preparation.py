@@ -91,6 +91,7 @@ from .equity_bridge import (
     CapitalBridgeRoleV1,
     PROVISIONAL_CALCULATION_LIMITATIONS,
     FCFF_EQUITY_BRIDGE_REQUIRED_ROLES,
+    ISSUER_WIDE_SHARE_CLAIMS_ROLE,
     bridge_status_for_roles,
 )
 from .operating_scenario_policy import (
@@ -1000,6 +1001,7 @@ def _build_capital_bridge_evidence(
         *fields,
         *award_fields,
         "equity_award_inventory",
+        ISSUER_WIDE_SHARE_CLAIMS_ROLE,
         "valuation_date_common_share_quote",
     )
     required_roles = tuple(
@@ -1325,6 +1327,16 @@ def _build_capital_bridge_evidence(
                 if conditional_inventory
                 else (("EQUITY_AWARD_INVENTORY_MISSING",) if dilution is None else ())
             ),
+        )
+    )
+    # Award inventory completeness does not cover the other issuer-wide share claims.
+    rows.append(
+        CapitalBridgeRoleV1(
+            role=ISSUER_WIDE_SHARE_CLAIMS_ROLE,
+            calculation_path="assumptions.capital_bridge.diluted_shares",
+            movement="memo",
+            status="missing",
+            issue_codes=("ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING",),
         )
     )
     quote = dilution.quote if dilution is not None else preparation.conditional_quote

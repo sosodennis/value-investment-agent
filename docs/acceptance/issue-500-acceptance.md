@@ -1,6 +1,96 @@
 # Issue #500 acceptance
 
-## Current status, 2026-12-19
+## Current status, 2026-12-28
+
+Issue #500 remains OPEN. PR #684 remains OPEN, Draft, and `Refs #500`. The
+previous checkpoint head was `5da371fa32d1eff4ad6ebad6c5d8791761ba7ec6`; its
+Monorepo Contract Gates run `52253910772` completed successfully, with the
+separate `fundamental-release-gate` conditionally skipped. That run predates
+the share-claims owner change documented below and does not verify it. The
+changed head requires its own exact-head CI receipt.
+
+The frozen CVR operating release now admits three aligned annual FCFF periods,
+including D&A and cash capex, with 18 annual period-role rows reconciled to
+retained originals. The retained Q3 owner path also has a source-bound
+September 30 common-share observation of 966,132, reconciled as 1,138,096
+issued less 171,964 treasury shares. These owner results do not establish a
+complete same-date issuer-wide inventory of awards, convertibles, warrants,
+rights, and other share classes. The Q3 fact set remains partial and has no
+formal capital-release authority.
+
+The retained Q3 asset evidence bounds reported carrying amounts at USD 0 to
+1,741,353. It does not establish an economic-value upper bound. A local
+prototype report demonstrated typed missing-role/cutoff refusal and Decimal
+interval endpoint propagation against synthetic bridge inputs. It did not
+exercise the trusted release repository, a retained complete capital bridge,
+or a formal calculation, so it is feasibility evidence only.
+
+The current first unproved integration contract is admission of retained Q3
+capital facts into the existing trusted-release and snapshot-bound bridge
+owners while preserving refusal for incomplete share claims, unresolved
+economic bounds, and missing release bindings. The acceptance criteria below
+remain authoritative. All criteria must pass against the frozen issuer/model/
+cutoff tuple before the issue can close.
+
+### Conditional EV and Workspace stage
+
+The retained public Service result is CIK `0000019871`, security `CVR`,
+`fcff_dcf-v2`, cutoff `2026-12-26T08:30:40.918930Z`, security snapshot
+`snapshot-02c40d87ac4fc02614e6f3545ae8f62e`, and release manifest
+`667c9da1c3659384642490388de305b38ad7fdea253bcada886562ce0abf6c14`. It uses
+36 retained source facts across the three aligned annual periods. The declared
+illustrative scenario produced conditional EV
+`-28112580.741481415310260997355688699473835607075143` USD. The undated
+scenario abstained with `ENTERPRISE_SCENARIO_EVIDENCE_UNDATED`. The report has
+scope `conditional_enterprise_value_only` and records
+`supported_history_threshold=null`.
+The report explicitly leaves `capital_claim_completeness`,
+`complete_award_inventory`, `common_equity_value`, and `per_share_value`
+unestablished, along with market-policy authority and model suitability.
+
+An independent Decimal-50 replay matched all 22 EV nodes and the service
+report digest `91a29136a006f65391c735e24d0d2f8810b0d881a164227e72a7425722ebb037`.
+It did not compute a whole equity bridge. The normal Workspace flow saved the
+result, and the Artifact API returned HTTP 200 with artifact SHA-256
+`842002a5e7b369394e5184836e054c2086cbc8fa623f7af5f85bed55311e6375`. Its
+retained readback covers 36 facts and records
+`positive_and_refusal_match_service=true`.
+
+The focused current-worktree Service route suite passed 20 tests, the Core
+conditional-artifact suite passed 10 tests, and the frontend report model/output
+suite passed 108 tests. Each command exited `0`.
+
+```sh
+# working directory fundamental-service
+.venv/bin/python -m pytest -q tests/test_enterprise_research_api.py
+
+# working directory finance-agent-core
+uv run --frozen --project . pytest -q tests/agents/fundamental/test_conditional_enterprise_artifact.py
+
+# working directory frontend
+pnpm exec vitest run src/features/workspace/outputs/fundamental-analysis/fundamental-report-model.test.ts src/features/workspace/outputs/fundamental-analysis/fundamental-analysis-output.test.tsx src/types/agents/fundamental-service-facts.test.ts
+```
+
+The independent EV checker is retained at
+`/Users/denniswong/.codex/issue-evidence/500-qualified/cvr-release-preflight.Iapqa0/check-cvr-conditional-ev-decimal.py`.
+It recomputed the exact report's 22 nodes under Decimal precision 50 and
+exited `0`.
+
+```sh
+fundamental-service/.venv/bin/python /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-release-preflight.Iapqa0/check-cvr-conditional-ev-decimal.py /Users/denniswong/.codex/issue-evidence/500-qualified/cvr-release-preflight.Iapqa0/staging-http-verified/staging-enterprise-research.json
+```
+
+The runtime tuple and external readbacks are preserved under
+`/Users/denniswong/.codex/issue-evidence/500-qualified/cvr-release-preflight.Iapqa0/`.
+The Service report and Workspace artifact ran at commit
+`7a35837632d76f3f3b453821af34e746e8de6b6a`. The conditional-research route,
+Workspace flow, and frontend report rendering are unchanged after that commit.
+The exact parent head `5da371fa32d1eff4ad6ebad6c5d8791761ba7ec6` passed
+Monorepo Contract Gates run `52253910772`; the new share-claims owner change
+still needs exact-head CI. The conditional stage does not admit equity value,
+diluted shares, or per-share value.
+
+## Historical status, 2026-12-19
 
 Issue #500 remains open. PR #671 remains Draft and uses `Refs #500`. The
 reviewed product code and source-comparison head is

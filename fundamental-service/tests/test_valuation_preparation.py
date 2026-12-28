@@ -672,6 +672,36 @@ def test_diluted_share_inputs_refuse_when_common_share_period_differs_from_award
         assert row.issue_codes == ("DILUTION_SHARE_PERIOD_MISMATCH",)
 
 
+def test_zero_scalar_share_claims_remain_unverified_without_issuer_wide_coverage():
+    facts = tuple(
+        fact.model_copy(update={"value": Decimal("0")})
+        if fact.normalized_field in {"convertible_instruments", "other_share_classes"}
+        else fact
+        for fact in _facts()
+    )
+
+    result = _prepare(facts, market_policy=_market_policy())
+
+    assert result.status == "prepared"
+    assert result.input is not None
+    evidence = result.capital_bridge_evidence
+    assert evidence is not None
+    assert evidence.supporting_status == "partial"
+    assert "ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING" in (
+        evidence.supporting_issue_codes
+    )
+    assert "issuer_wide_share_claims_inventory" in (
+        evidence.supporting_missing_evidence
+    )
+    row = next(
+        item
+        for item in evidence.roles
+        if item.role == "issuer_wide_share_claims_inventory"
+    )
+    assert row.status == "missing"
+    assert row.value is None
+
+
 def test_capital_bridge_refuses_a_currency_amount_with_a_share_unit() -> None:
     facts = list(_facts())
     index = next(

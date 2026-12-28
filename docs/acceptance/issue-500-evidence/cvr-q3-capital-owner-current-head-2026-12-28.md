@@ -228,12 +228,18 @@ overlaps operating working capital.
 
 The sum of these five unresolved carrying amounts is USD 1,741,353. This is the
 asset owner's approved source-population carrying-amount upper bound. It does
-not establish an economic-value upper bound. The source-backed screen is
-NO-GO for interval admission until the asset owner establishes finite economic
-bounds and resolves tax, lease, and operating-working-capital overlaps, or
-records an explicit unbounded refusal for the affected output. The strict
-same-instant share-claims gate is unchanged. Issue #500 remains OPEN and PR
-#684 remains Draft / Refs #500.
+not establish an economic-value upper bound. Materiality-bounded admission
+requires source-supported finite economic bounds and disjoint or explicitly
+bounded tax, lease, and operating-working-capital overlaps. The bridge must
+propagate each attributable bound through equity and per-share values and
+compare the maximum impact with a frozen, model-specific tolerance and
+qualitative triggers. No universal percentage is a pass rule. A supported
+range may be shown as an explicitly labeled range or partial result. An
+unbounded row, unresolved overlap, or impact outside the frozen policy keeps
+the dependent complete output refused. The current source-backed screen
+remains NO-GO because no retained evidence supports finite economic bounds for
+these unresolved rows. The strict same-instant share-claims gate is unchanged.
+Issue #500 remains OPEN and PR #684 remains Draft / Refs #500.
 
 ## Period-end common-share denominator owner slice
 
@@ -294,3 +300,131 @@ separate same-instant issuer-wide awards, convertibles, warrants, rights, and
 other-share-class inventory or complete absence witness still does not pass.
 No diluted-share or per-share output is admitted by this slice. Issue #500
 remains OPEN and PR #684 remains Draft / Refs #500.
+
+## Retained Q3 share-claims scope screen
+
+The retained primary filing was read from
+`/Users/denniswong/.codex/issue-evidence/500-qualified/research/cvr-five-followups-20261220/0000019871-26-000025-cvr-20260930.htm`.
+It is accession `0000019871-26-000025`, filed for the September 30, 2026
+period, and its raw SHA-256 is
+`fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce`.
+
+The visible-text search found no use of `convertible`, `restricted stock`,
+`performance stock`, `equity compensation`, or `outstanding award`. The three
+`warrant` matches refer to product warranty claims. The `right` matches refer
+to operating lease right-of-use assets. This search is a source screen only.
+The filing does not state that all holders have no outstanding awards,
+convertibles, warrants, rights, or other share classes as of September 30,
+2026. Silence in this original remains unknown and cannot produce a zero.
+
+Command, from
+`/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync`:
+
+```sh
+fundamental-service/.venv/bin/python - <<'PY'
+from hashlib import sha256
+from pathlib import Path
+from lxml import html
+import re
+path = Path('/Users/denniswong/.codex/issue-evidence/500-qualified/research/cvr-five-followups-20261220/0000019871-26-000025-cvr-20260930.htm')
+raw = path.read_bytes()
+print('path=' + str(path))
+print('bytes=' + str(len(raw)))
+print('sha256=' + sha256(raw).hexdigest())
+text = ' '.join(html.fromstring(raw).itertext())
+text = re.sub(r'\s+', ' ', text)
+patterns = [r'convertible', r'warrant', r'rights?', r'options?', r'restricted stock', r'performance stock', r'equity compensation', r'outstanding awards?']
+for pattern in patterns:
+    matches = list(re.finditer(pattern, text, re.IGNORECASE))
+    print(f'\n[{pattern}] count={len(matches)}')
+    for match in matches[:10]:
+        start, end = max(0, match.start()-190), min(len(text), match.end()+260)
+        print(text[start:end])
+PY
+```
+
+Exit code `0`. The source-screen result is NO-GO for same-instant issuer-wide
+share-claims admission.
+
+## MVP boundary and next integration contract
+
+A local MVP prototype report exercised `CapitalBridgeEvidenceV1`-shaped
+source-bound roles and the existing Decimal calculator with a synthetic
+non-operating-asset interval. It reported admission of 13 roles, refusal when
+`convertible_instruments` was removed, refusal on a cutoff mismatch, and exact
+Decimal propagation of the interval through equity and per-share endpoints.
+Its source and parser hashes were placeholders. It did not use the trusted
+release repository, a retained complete capital snapshot, production release
+signatures, or the public Service/Workspace path. It is technical feasibility
+evidence only and creates no #500 release or calculation evidence.
+
+The first unproved integration contract is how exact Q3 owner decisions can
+enter the existing trusted-release and snapshot-bound bridge path while
+preserving all missing-role refusals and release bindings. The current
+`QuarterlyCapitalFactSetV1` deliberately remains partial and has no snapshot,
+release, or all-holder inventory authority. The next owner slice must test the
+public admission boundary, preserve the partial/refusal behavior, and connect
+only through existing release and bridge contracts. Do not add a parallel
+generic release schema or promote the prototype inputs as evidence.
+
+## Evidence-lineage invariant
+
+The source chain for each admitted role runs from exact issuer/accession/raw
+SHA-256 through parser build and taxonomy/profile/report digest, fact
+concept/context/period/unit/dimensions, owner rule version/sign/rationale/
+disposition, and final admission. The trusted boundary validates parser
+identity and report digest once. Each owner verifies the facts it consumes.
+Qualification and release replay the full retained source and report. This
+keeps exact evidence reusable across owner slices without weakening the final
+release check.
+
+The formal bridge owner now emits a missing
+`issuer_wide_share_claims_inventory` role when the complete source-bound
+inventory or absence witness is missing. A verified scalar zero for
+`convertible_instruments` or `other_share_classes` cannot fill this role. The
+affected preparation remains a candidate, while formal eligibility and
+provisional calculation readiness are refused. This owner change is covered by
+the zero-scalar regression in `tests/test_equity_bridge.py` and the
+preparation/refusal checks in `tests/test_provisional_preparation_gate.py`.
+
+The first red test was run from
+`/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync/fundamental-service`:
+
+```sh
+.venv/bin/python -m pytest -q tests/test_equity_bridge.py::test_zero_scalar_claims_do_not_replace_issuer_wide_coverage
+```
+
+It exited `1` because the formal assessment returned `eligible` even though
+convertible and other-share-class scalar facts were zero and no issuer-wide
+share-claims witness existed.
+
+The focused affected-owner command, from the same working directory, was
+
+```sh
+.venv/bin/python -m pytest -q tests/test_equity_bridge.py tests/test_provisional_preparation_gate.py tests/test_equity_award_evidence.py tests/test_valuation_preparation.py tests/test_capital_bridge_interval.py tests/test_api.py::test_valuation_evidence_read_uses_profile_roles_and_abstains_on_missing_facts
+```
+
+The final run after the API assertion exited `0` with 144 tests passed.
+
+Ruff check and formatting used the repository's CI-pinned version from the
+worktree root and both exited `0`:
+
+```sh
+uvx --from ruff==0.14.10 ruff check fundamental-service/src/fundamental_service/equity_bridge.py fundamental-service/src/fundamental_service/valuation_preparation.py fundamental-service/tests/test_equity_bridge.py fundamental-service/tests/test_provisional_preparation_gate.py fundamental-service/tests/test_valuation_preparation.py fundamental-service/tests/test_capital_bridge_interval.py
+uvx --from ruff==0.14.10 ruff format --check fundamental-service/src/fundamental_service/equity_bridge.py fundamental-service/src/fundamental_service/valuation_preparation.py fundamental-service/tests/test_equity_bridge.py fundamental-service/tests/test_provisional_preparation_gate.py fundamental-service/tests/test_valuation_preparation.py fundamental-service/tests/test_capital_bridge_interval.py
+```
+
+The changed service-owner modules passed mypy, exit `0`, from the worktree
+root:
+
+```sh
+MYPYPATH=finance-agent-core uv run --frozen --project fundamental-service --with mypy==1.19.1 mypy --no-incremental --follow-imports=silent --ignore-missing-imports fundamental-service/src/fundamental_service/equity_bridge.py fundamental-service/src/fundamental_service/valuation_preparation.py
+```
+
+The first unproved source judgment is whether the frozen retained source set
+contains a cutoff-matched all-holder inventory or complete absence witness.
+The retained Q3 filing screen is NO-GO. The next owner action is to build and
+verify the source-bound share-claims coverage owner against the retained source
+scope, then feed that evidence through the public preparation and release
+boundary. The stop condition remains refusal of full diluted-share/per-share
+admission until this owner and every other #500 close criterion pass.

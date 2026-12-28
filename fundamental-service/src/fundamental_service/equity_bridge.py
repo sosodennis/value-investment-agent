@@ -40,6 +40,7 @@ FCFF_EQUITY_BRIDGE_REQUIRED_ROLES = (
     "noncontrolling_interests",
     "common_shares_outstanding",
 )
+ISSUER_WIDE_SHARE_CLAIMS_ROLE = "issuer_wide_share_claims_inventory"
 
 
 class BridgeDimensionV1(StrictModel):
@@ -253,6 +254,24 @@ class CapitalBridgeEvidenceV1(StrictModel):
             )
         if len(role_names) != len(self.roles):
             raise ValueError("capital bridge roles must be unique")
+        share_claims_role = next(
+            (row for row in self.roles if row.role == ISSUER_WIDE_SHARE_CLAIMS_ROLE),
+            None,
+        )
+        if self.valuation_eligibility != "not_evaluated" and (
+            share_claims_role is None
+            or ISSUER_WIDE_SHARE_CLAIMS_ROLE not in self.supporting_roles
+        ):
+            raise ValueError(
+                "evaluated capital evidence requires issuer-wide share-claims coverage"
+            )
+        if self.calculation_readiness in {"verified", "provisional"} and (
+            share_claims_role is None
+            or share_claims_role.status not in {"present", "not_applicable"}
+        ):
+            raise ValueError(
+                "calculation readiness requires admitted issuer-wide share-claims coverage"
+            )
         if self.evidence_digest != self.digest_for(self):
             raise ValueError(
                 "capital bridge evidence digest does not match its content"

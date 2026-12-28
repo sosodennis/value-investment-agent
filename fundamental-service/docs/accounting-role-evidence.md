@@ -1415,10 +1415,18 @@ authority.
 
 The downstream capital fact set retains the persisted carrying-amount bounds
 beside the missing scalar role. It remains partial, with
-`complete_capital_claims=false` and `formal_release_authority=false`. Before
-using any source interval in a bridge, the model must prove disjointness and
-establish bounds on the attributable economic value. Point outputs also require
-the frozen tolerance policy and clearance of all qualitative triggers.
+`complete_capital_claims=false` and `formal_release_authority=false`. Carrying
+amount bounds do not establish economic-value bounds. Every unresolved asset
+row must retain its source fact, amount, period, unit, parent/subtotal/alias
+relations, overlap state, and owner disposition. A bridge may use an unresolved
+row only after its attributable economic value has a source-supported finite
+bound and every overlap has a disjoint or explicitly bounded treatment. The
+owner then propagates the bound through the actual equity and per-share bridge.
+A complete point result requires the maximum equity and per-share impacts to
+fit a frozen, model-specific tolerance and to clear its qualitative triggers.
+The policy cannot use a universal percentage. A bounded uncertainty may remain
+an explicitly labeled range or partial result. An unbounded, overlapping, or
+above-tolerance row withholds the dependent complete result and remains unknown.
 This asset policy does not relax same-measurement-date cutoff-bound common
 shares or complete issuer-wide award, convertible, warrant, and rights
 inventory/absence evidence.

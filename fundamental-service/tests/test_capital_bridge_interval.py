@@ -10,7 +10,10 @@ from fundamental_service.capital_bridge_interval import (
     CapitalBridgeIntervalError,
     calculate_capital_bridge_interval,
 )
-from fundamental_service.equity_bridge import CapitalBridgeEvidenceV1
+from fundamental_service.equity_bridge import (
+    BridgeAssumptionV1,
+    CapitalBridgeEvidenceV1,
+)
 from fundamental_service.contracts import UncertaintyV1
 from test_valuation_preparation import (
     RELEASE_DIGEST,
@@ -29,6 +32,39 @@ from fundamental_service.verification import compare_artifact, independent_calcu
 def _deterministic_pair(preparation):
     assert preparation.input is not None
     assert preparation.capital_bridge_evidence is not None
+    evidence = preparation.capital_bridge_evidence
+    rows = tuple(
+        row.model_copy(
+            update={
+                "status": "not_applicable",
+                "issue_codes": (),
+                "assumption": BridgeAssumptionV1(
+                    assumption_path="fixture.issuer-wide-share-claims-absence",
+                    method="approved_policy",
+                    transform_id="synthetic-share-claims-coverage-v1",
+                    expression=(
+                        "synthetic interval fixture supplies an explicit complete "
+                        "issuer-wide share-claims absence witness"
+                    ),
+                    policy_version="synthetic-test-only-v1",
+                    as_of=preparation.input.valuation_context.valuation_timestamp,
+                ),
+            }
+        )
+        if row.role == "issuer_wide_share_claims_inventory"
+        else row
+        for row in evidence.roles
+    )
+    evidence = CapitalBridgeEvidenceV1.create(
+        **evidence.model_dump(exclude={"evidence_digest", "input_digest"})
+        | {
+            "roles": rows,
+            "supporting_status": "complete",
+            "supporting_issue_codes": (),
+            "supporting_missing_evidence": (),
+        }
+    )
+    preparation = _bind_prepared_bridge(preparation, evidence)
     request = preparation.input.model_copy(
         update={
             "uncertainty": UncertaintyV1(mode="none"),
