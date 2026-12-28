@@ -435,7 +435,16 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     v50 = json.loads(v50_raw)
     assert v50["qualification_id"] == "issue500-original31b-execution-v50"
     assert set(v49["executing_sources"]) <= set(v50["executing_sources"])
-    assert policy._executing_sources == v50["executing_sources"]
+    v51_path = resource_root / "retained-annual-mapping-31b-execution-500-v51.json"
+    v51_raw = v51_path.read_bytes()
+    assert hashlib.sha256(v51_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V51_QUALIFICATION_SHA256
+    )
+    v51 = json.loads(v51_raw)
+    assert v51["qualification_id"] == "issue500-original31b-execution-v51"
+    assert set(v50["executing_sources"]) <= set(v51["executing_sources"])
+    assert "sec_identity_resolution.py" in v51["executing_sources"]
+    assert policy._executing_sources == v51["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
@@ -444,7 +453,8 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
 
 
 @pytest.mark.parametrize(
-    "source_name", ["automatic_mapping.py", "xbrl_document_bytes.py"]
+    "source_name",
+    ["automatic_mapping.py", "sec_identity_resolution.py", "xbrl_document_bytes.py"],
 )
 def test_changed_executing_source_refuses_without_running_mapping(
     monkeypatch, source_name
@@ -566,6 +576,7 @@ def test_execution_qualification_preserves_original_certificate_and_refuses_new_
         "retained-annual-mapping-31b-execution-500-v48.json",
         "retained-annual-mapping-31b-execution-500-v49.json",
         "retained-annual-mapping-31b-execution-500-v50.json",
+        "retained-annual-mapping-31b-execution-500-v51.json",
     ],
 )
 def test_execution_qualification_cannot_be_changed_by_untrusted_resource_bytes(
