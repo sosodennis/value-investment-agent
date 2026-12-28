@@ -201,6 +201,12 @@ _NARROW_HOLDER_SCOPE = re.compile(
     r"named\s+executives?|management|plan\s+participants?)\b",
     re.IGNORECASE,
 )
+_ZERO_PREFERRED_SHARE_ROW = re.compile(
+    r"\bpreferred stock, no par value, [0-9,]+ shares authorized: "
+    # Inline tags can split the word "none" in the visible disclosure.
+    r"no\s*ne outstanding\s+—\s+—(?=\s|$)",
+    re.IGNORECASE,
+)
 
 
 def visible_disclosure_text(raw: bytes) -> str:
@@ -608,6 +614,8 @@ def _has_conflicting_claim_disclosure(
     positive_pattern = _SHARE_CLAIM_POSITIVE_PATTERNS.get(category)
     if positive_pattern is None:
         return False
+    if category == "other_share_classes":
+        text = _ZERO_PREFERRED_SHARE_ROW.sub(" ", text)
     for sentence in re.split(r"(?<=[.!?])\s+|;\s+", text):
         if positive_pattern.search(sentence) and not _absence_passage_matches(
             category, sentence, measurement_date=measurement_date

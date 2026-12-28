@@ -109,7 +109,7 @@ def _complete_empty_claims() -> IssuerWideShareClaimsCoverageV1:
     )
 
 
-def _release_bound_fixture(tmp_path, *, source_text=None):
+def _release_bound_fixture(tmp_path, *, source_text=None, appended_text=""):
     source_text = source_text or (
         "No convertible instruments were outstanding as of September 30, 2026. "
         "No equity awards were outstanding as of September 30, 2026. "
@@ -118,7 +118,7 @@ def _release_bound_fixture(tmp_path, *, source_text=None):
         "No subscription rights were outstanding as of September 30, 2026. "
         "No warrants were outstanding as of September 30, 2026."
     )
-    raw = source_text.encode()
+    raw = (source_text + appended_text).encode()
     digest = sha256(raw).hexdigest()
     snapshot = _snapshot(
         "issuer-share-claims",
@@ -446,6 +446,70 @@ def test_present_claim_text_in_any_retained_original_conflicts_with_absence(
             snapshot=snapshot,
             artifacts=artifacts,
             released_facts=facts,
+        )
+
+
+def test_zero_preferred_stock_statement_does_not_conflict_with_dated_absence(tmp_path):
+    coverage, snapshot, artifacts, facts = _release_bound_fixture(
+        tmp_path,
+        appended_text=(
+            " Preferred stock, no par value, 500,000 shares authorized: no ne "
+            "outstanding &mdash; &mdash; Common stock, $ 1.00 par value."
+        ),
+    )
+
+    verify_issuer_wide_share_claims_coverage(
+        coverage, snapshot=snapshot, artifacts=artifacts, released_facts=facts
+    )
+
+
+def test_zero_preferred_stock_statement_does_not_hide_positive_disclosure(tmp_path):
+    coverage, snapshot, artifacts, facts = _release_bound_fixture(
+        tmp_path,
+        appended_text=(
+            " Preferred stock, no par value, 500,000 shares authorized: none "
+            "outstanding &mdash; &mdash; Class B common stock had 100 shares outstanding."
+        ),
+    )
+
+    with pytest.raises(ValueError, match="present-claim disclosure"):
+        verify_issuer_wide_share_claims_coverage(
+            coverage, snapshot=snapshot, artifacts=artifacts, released_facts=facts
+        )
+
+
+def test_positive_preferred_stock_statement_conflicts_with_dated_absence(tmp_path):
+    coverage, snapshot, artifacts, facts = _release_bound_fixture(
+        tmp_path,
+        appended_text=(
+            " Preferred stock, no par value, 500,000 shares authorized: "
+            "100 shares outstanding."
+        ),
+    )
+
+    with pytest.raises(ValueError, match="present-claim disclosure"):
+        verify_issuer_wide_share_claims_coverage(
+            coverage, snapshot=snapshot, artifacts=artifacts, released_facts=facts
+        )
+
+
+def test_zero_preferred_stock_statement_cannot_supply_all_class_absence(tmp_path):
+    coverage, snapshot, artifacts, facts = _release_bound_fixture(
+        tmp_path,
+        source_text=(
+            "No convertible instruments were outstanding as of September 30, 2026. "
+            "No equity awards were outstanding as of September 30, 2026. "
+            "No other share claims were outstanding as of September 30, 2026. "
+            "Preferred stock, no par value, 500,000 shares authorized: "
+            "none outstanding &mdash; &mdash;. "
+            "No subscription rights were outstanding as of September 30, 2026. "
+            "No warrants were outstanding as of September 30, 2026."
+        ),
+    )
+
+    with pytest.raises(ValueError, match="absence witness"):
+        verify_issuer_wide_share_claims_coverage(
+            coverage, snapshot=snapshot, artifacts=artifacts, released_facts=facts
         )
 
 
