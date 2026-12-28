@@ -6,6 +6,7 @@ from typing import Literal
 from urllib.parse import quote, urlsplit
 from zoneinfo import ZoneInfo
 
+from holidays import NYSE
 from pydantic import Field, model_validator
 
 from .contracts import IdentityV1, StrictModel
@@ -61,8 +62,12 @@ class AutomaticDailyQuoteRequestTemplateV1(StrictModel):
         if identity.currency != "USD":
             raise ValueError("US daily quote template requires a USD security")
         valuation_at = valuation_at.astimezone(UTC)
-        day = valuation_at.astimezone(_NEW_YORK).date() - timedelta(days=1)
-        while day.weekday() >= 5:
+        local_valuation_date = valuation_at.astimezone(_NEW_YORK).date()
+        day = local_valuation_date - timedelta(days=1)
+        exchange_holidays = NYSE(
+            years=(local_valuation_date.year - 1, local_valuation_date.year)
+        )
+        while day.weekday() >= 5 or day in exchange_holidays:
             day -= timedelta(days=1)
         selection = PublicQuoteSelectionV1(
             issuer_id=identity.issuer_id,

@@ -77,6 +77,33 @@ def test_previous_complete_new_york_weekday_is_fixed_and_zoned(
 
 
 @pytest.mark.parametrize(
+    "timestamp,observation,as_of",
+    (
+        (
+            "2026-12-26T08:30:40.918930+00:00",
+            "2026-12-24",
+            "2026-12-24T05:00:00+00:00",
+        ),
+        (
+            "2026-04-05T12:00:00+00:00",
+            "2026-04-02",
+            "2026-04-02T04:00:00+00:00",
+        ),
+    ),
+)
+def test_quote_template_selects_previous_nyse_session_across_market_holidays(
+    identity, timestamp, observation, as_of
+):
+    request, selection = quote_template().render(
+        identity=identity,
+        valuation_at=datetime.fromisoformat(timestamp),
+    )
+
+    assert parse_qs(urlsplit(request.uri).query)["date"] == [observation]
+    assert selection.as_of.isoformat() == as_of
+
+
+@pytest.mark.parametrize(
     "uri",
     (
         "http://example.com/{security_id}/{observation_date}",
