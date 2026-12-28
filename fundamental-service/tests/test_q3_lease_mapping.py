@@ -115,10 +115,10 @@ def _report(
     )
     lease_note = _fact(
         "us-gaap:LesseeOperatingLeasesTextBlock",
-        "Note 7. The Company classified the agreement as an operating lease "
-        "under ASC 842 Leases. As of September 30, 2026, the expected annual "
-        "minimum lease payments of the Company’s operating lease liability "
-        "were as follows:",
+        "<div>Note 7. The Company classified <span>the agreement</span> as "
+        "an operating lease under ASC 842 Leases. <p>As of September 30, "
+        "2026, the expected annual minimum lease payments of the Company’s "
+        "operating lease liability were as follows:</p></div>",
         context_id="lease-note",
     ).model_copy(
         update={

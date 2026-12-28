@@ -19,6 +19,7 @@ from .accounting_roles import (
     DisclosedInstantDateV1,
     IssuerAccountingRoleRuleSetV1,
     evaluate_period_rule,
+    visible_accounting_text,
 )
 from .arelle_parser import (
     ArelleParseReportV1,
@@ -299,6 +300,7 @@ def select_registered_finance_lease_absence_from_report(
             reason_codes=("MAPPING_FINANCE_LEASE_ABSENCE_WITNESS_MISMATCH",)
         )
     note = lease_notes[0]
+    visible_note = visible_accounting_text(note.value)
     periods = (
         OriginalFinanceLeaseAbsencePeriod(
             period_end=entry.report_period_end,
@@ -310,7 +312,7 @@ def select_registered_finance_lease_absence_from_report(
     if len({item.period_end for item in periods}) != len(periods) or any(
         item.period_end > entry.report_period_end
         or not item.exact_quotes
-        or any(quote not in note.value for quote in item.exact_quotes)
+        or any(quote not in visible_note for quote in item.exact_quotes)
         or (
             item.period_end < entry.report_period_end
             and (

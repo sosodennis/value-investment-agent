@@ -47,7 +47,8 @@ class _VisibleAccountingText(HTMLParser):
         self.parts.append(data)
 
 
-def _visible_accounting_text(value: str) -> str:
+def visible_accounting_text(value: str) -> str:
+    """Project a parser text-block value to its visible disclosure text."""
     parser = _VisibleAccountingText()
     parser.feed(value)
     return " ".join("".join(parser.parts).split())
@@ -1147,7 +1148,7 @@ def _validate_current_debt_reference(
             "ACCOUNTING_CURRENT_DEBT_NARRATIVE_SCOPE_MISMATCH",
             "current debt narrative must be a same-period issuer text block",
         )
-    visible = _visible_accounting_text(fact.value)
+    visible = visible_accounting_text(fact.value)
     if any(passage.exact_quote not in visible for passage in passages):
         raise AccountingRoleError(
             "ACCOUNTING_CURRENT_DEBT_NARRATIVE_MISMATCH",
@@ -1345,7 +1346,10 @@ def evaluate_period_rule(
         witnessed_fact_digests: set[str] = set()
         for passage in passages:
             fact = by_digest[passage.parsed_fact_digest]
-            if fact.is_numeric or passage.exact_quote not in fact.value:
+            if fact.is_numeric or (
+                passage.exact_quote not in fact.value
+                and passage.exact_quote not in visible_accounting_text(fact.value)
+            ):
                 raise AccountingRoleError(
                     "ACCOUNTING_ABSENCE_PASSAGE_MISMATCH",
                     "absence assertion requires its exact original passage",
