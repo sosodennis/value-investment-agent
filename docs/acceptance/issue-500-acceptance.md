@@ -7,14 +7,16 @@ previous checkpoint head was `5da371fa32d1eff4ad6ebad6c5d8791761ba7ec6`; its
 Monorepo Contract Gates run `52253910772` completed successfully, with the
 separate `fundamental-release-gate` conditionally skipped. That run predates
 the share-claims owner change documented below and does not verify it. The
-first share-claims implementation was pushed at `68213a25b73bef6944973ff97c7b23c5a8dbdfdf`.
-Its exact-head CI run `52262930220` failed 16 Fundamental Service tests
-because it also disabled the established history-provisional calculation path.
-The owner contract has been corrected to preserve provisional calculations
-with the missing share-claims role explicitly retained, while verified
-eligibility and verified calculation readiness still refuse. Focused affected
-tests now pass locally. A fresh exact-head CI run is required for the corrected
-commit.
+first share-claims implementation was pushed at
+`68213a25b73bef6944973ff97c7b23c5a8dbdfdf`. Its exact-head CI run
+`52262930220` failed 16 Fundamental Service tests because it also disabled the
+established history-provisional calculation path. The owner contract was
+corrected to preserve provisional calculations with the missing share-claims
+role explicitly retained, while verified eligibility and calculation
+readiness still refuse. The corrected owner was later covered by exact-head
+runs `52327133817` and `52334272374`, which passed all applicable jobs.
+`fundamental-release-gate` remains conditionally skipped because a complete
+formal capital release has not been produced.
 
 The frozen CVR operating release now admits three aligned annual FCFF periods,
 including D&A and cash capex, with 18 annual period-role rows reconciled to
