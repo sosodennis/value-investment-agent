@@ -682,6 +682,7 @@ def _reviewed_candidate(fixture, *, quote_providers=None):
                     "conditional-reinvestment-assumptions-v1",
                     "reviewed-empty-equity-award-coverage-v1",
                     "empty-award-original-v1",
+                    "empty-award-submission-scope-v1",
                 }
             ),
         ),
@@ -1618,6 +1619,7 @@ def test_preparation_and_calculation_reuse_postgres_artifacts_after_restart_and_
                     QUOTE_TERMS_ROLE,
                     "reviewed-empty-equity-award-coverage-v1",
                     "empty-award-original-v1",
+                    "empty-award-submission-scope-v1",
                 }
                 else review_artifacts
             ).read(reference.artifact_id)
