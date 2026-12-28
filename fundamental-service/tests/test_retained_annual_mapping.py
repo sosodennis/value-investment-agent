@@ -444,7 +444,18 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     assert v51["qualification_id"] == "issue500-original31b-execution-v51"
     assert set(v50["executing_sources"]) <= set(v51["executing_sources"])
     assert "sec_identity_resolution.py" in v51["executing_sources"]
-    assert policy._executing_sources == v51["executing_sources"]
+    v52_path = resource_root / "retained-annual-mapping-31b-execution-500-v52.json"
+    v52_raw = v52_path.read_bytes()
+    assert hashlib.sha256(v52_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V52_QUALIFICATION_SHA256
+    )
+    v52 = json.loads(v52_raw)
+    assert v52["qualification_id"] == "issue500-original31b-execution-v52"
+    assert set(v51["executing_sources"]) <= set(v52["executing_sources"])
+    assert "q3_asset_perimeter_mapping.py" in v52["executing_sources"]
+    assert "q3_lease_mapping.py" in v52["executing_sources"]
+    assert "q3_noncontrolling_interest_mapping.py" in v52["executing_sources"]
+    assert policy._executing_sources == v52["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
@@ -546,6 +557,29 @@ def test_execution_qualification_preserves_original_certificate_and_refuses_new_
     monkeypatch.setattr(Path, "read_bytes", changed)
     with pytest.raises(DataReleaseError):
         policy.finish()
+
+
+def test_v52_qualification_successor_covers_quarterly_owner_sources():
+    resource_root = Path(__file__).resolve().parents[1] / (
+        "src/fundamental_service/resources"
+    )
+    predecessor = json.loads(
+        (
+            resource_root / "retained-annual-mapping-31b-execution-500-v51.json"
+        ).read_bytes()
+    )
+    resource_path = resource_root / "retained-annual-mapping-31b-execution-500-v52.json"
+    raw = resource_path.read_bytes()
+    successor = json.loads(raw)
+
+    assert hashlib.sha256(raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V52_QUALIFICATION_SHA256
+    )
+    assert successor["qualification_id"] == "issue500-original31b-execution-v52"
+    assert set(predecessor["executing_sources"]) <= set(successor["executing_sources"])
+    assert "q3_asset_perimeter_mapping.py" in successor["executing_sources"]
+    assert "q3_lease_mapping.py" in successor["executing_sources"]
+    assert "q3_noncontrolling_interest_mapping.py" in successor["executing_sources"]
 
 
 @pytest.mark.parametrize(

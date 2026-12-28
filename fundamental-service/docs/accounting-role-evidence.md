@@ -1473,13 +1473,14 @@ partial Q3 capital fact set. It does not authorize capital release.
 
 ### Evidence lineage and verification frequency
 
-Each owning stage preserves the evidence needed to follow an admitted role from
-the exact filing and accession through raw-content SHA-256, parser build,
-taxonomy/profile, report identity, fact concept/context/period/unit/dimensions,
-and then the role policy/version, sign, rationale, disposition, and valuation
-use. Stages pass typed source-bound decisions and retained artifact references.
-A trust boundary verifies parser identity and report digest once before reuse.
-An owner validates only the source facts it consumes. Qualification and release
+The #500 acceptance invariant requires each stage to preserve enough evidence
+to follow an admitted role from the exact filing and accession through
+raw-content SHA-256, parser build, taxonomy/profile, report identity, fact
+concept/context/period/unit/dimensions, and then the role policy/version, sign,
+rationale, disposition, and valuation use. Typed source-bound decisions and
+retained artifact references should carry that lineage. A trust boundary should
+verify parser identity and report digest once before reuse. An owner should
+validate only the source facts it consumes. Qualification and release must
 replay the retained source and full report at their own boundary.
 
 A local owner microbenchmark reported at commit
