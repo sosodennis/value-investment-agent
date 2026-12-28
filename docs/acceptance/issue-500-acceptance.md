@@ -164,10 +164,11 @@ The runtime tuple and external readbacks are preserved under
 The Service report and Workspace artifact ran at commit
 `7a35837632d76f3f3b453821af34e746e8de6b6a`. The conditional-research route,
 Workspace flow, and frontend report rendering are unchanged after that commit.
-The exact parent head `5da371fa32d1eff4ad6ebad6c5d8791761ba7ec6` passed
-Monorepo Contract Gates run `52253910772`; the new share-claims owner change
-still needs exact-head CI. The conditional stage does not admit equity value,
-diluted shares, or per-share value.
+At that checkpoint, exact parent head `5da371fa32d1eff4ad6ebad6c5d8791761ba7ec6`
+passed Monorepo Contract Gates run `52253910772`, while the newer share-claims
+owner change still needed its own exact-head run. The later V54 and final-head
+CI results are recorded above. The conditional stage does not admit equity
+value, diluted shares, or per-share value.
 
 The public Q3 owner routes subsequently replayed the balance-date common-share
 decision at service revision `68213a25b73bef6944973ff97c7b23c5a8dbdfdf`.
