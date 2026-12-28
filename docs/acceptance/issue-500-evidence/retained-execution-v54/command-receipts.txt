@@ -1,0 +1,75 @@
+# V54 command receipts
+
+Repository root: `/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync`.
+Candidate revision recorded by the qualification: `12c9221ffaefa9e42978fb7c90cb4f7a831c6086`.
+
+## Current-deployment verifier tests
+
+The first run against both V53 and V54 positive verifier sandboxes failed only
+for V53. The archived V53 verifier was being tested against the active V54
+loader. V53 is retained as predecessor evidence, so the active-deployment
+positive test now targets V54. V53 predecessor integrity and refusal tests
+remain in the suite.
+
+Working directory:
+`/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync/fundamental-service`.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_retained_execution_verification.py
+```
+
+Exit code `0`. Result was 21 passed in 18.33 seconds.
+
+## V54 receipt verification
+
+Working directory:
+`/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync`.
+
+```sh
+PYTHONPATH=fundamental-service/src ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v54/tools/verify-v54.py
+```
+
+Exit code `0`. Status was `PASS_CANDIDATE_AND_INSTALLED_LOADER`. The verifier
+checked 500 mapping decisions, 490 approved and 10 abstained, four historical
+publications, and 20 classifications. Resource SHA-256 was
+`4e3ed9f6103479862a7a52f7cb0d8b3b1863a34a9661d39a5fb60b9ff29d82b8`. Closure
+digest was `395a693c7f0ce1b282974e05c1e31031ae73c4a35a52e8a5a822fd76e1db5e7e`.
+
+## Affected owner tests
+
+Working directory:
+`/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync/fundamental-service`.
+
+```sh
+.venv/bin/python -m pytest -q --durations=25 tests/test_issuer_share_claims_coverage.py tests/test_equity_award_evidence.py tests/test_automatic_award_coverage.py tests/test_empty_award_coverage.py tests/test_empty_award_inventory.py tests/test_equity_bridge.py tests/test_valuation_preparation.py tests/test_capital_bridge_interval.py tests/test_release_runner.py tests/test_automatic_data_release.py tests/test_preparation_runner.py tests/test_retained_annual_mapping.py tests/test_retained_execution_verification.py
+```
+
+Exit code `0`. Result was 437 passed and 5 skipped in 65.74 seconds. The
+slowest call was 1.37 seconds.
+
+## Static checks
+
+Working directory:
+`/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync`.
+
+```sh
+MYPYPATH=finance-agent-core uv run --frozen --project fundamental-service --with mypy==1.19.1 mypy --no-incremental --follow-imports=silent --ignore-missing-imports fundamental-service/src/fundamental_service/retained_annual_mapping.py fundamental-service/src/fundamental_service/equity_coverage.py fundamental-service/src/fundamental_service/equity_award_evidence.py fundamental-service/src/fundamental_service/valuation_preparation.py fundamental-service/tests/test_retained_annual_mapping.py fundamental-service/tests/test_retained_execution_verification.py
+```
+
+Exit code `0`. Mypy reported no issues in six source files.
+
+```sh
+uvx --from ruff==0.14.10 ruff check fundamental-service/src/fundamental_service/retained_annual_mapping.py fundamental-service/src/fundamental_service/equity_coverage.py fundamental-service/src/fundamental_service/equity_award_evidence.py fundamental-service/src/fundamental_service/valuation_preparation.py fundamental-service/tests/test_retained_annual_mapping.py fundamental-service/tests/test_retained_execution_verification.py docs/acceptance/issue-500-evidence/retained-execution-v54/tools && uvx --from ruff==0.14.10 ruff format --check fundamental-service/src/fundamental_service/retained_annual_mapping.py fundamental-service/src/fundamental_service/equity_coverage.py fundamental-service/src/fundamental_service/equity_award_evidence.py fundamental-service/src/fundamental_service/valuation_preparation.py fundamental-service/tests/test_retained_annual_mapping.py fundamental-service/tests/test_retained_execution_verification.py docs/acceptance/issue-500-evidence/retained-execution-v54/tools
+```
+
+Exit code `0`. Ruff checks passed and 12 files were already formatted.
+
+```sh
+git diff --check
+```
+
+Exit code `0`.
+
+No full Fundamental Service suite, exact-head CI, trusted full capital
+release, formal full calculation, whole-bridge Decimal oracle, or Workspace
+full-result run was performed for this retained qualification slice.

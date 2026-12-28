@@ -62,8 +62,7 @@ candidate_revision = subprocess.check_output(
 branch_base_revision = subprocess.check_output(
     ["git", "merge-base", "origin/main", "HEAD"], cwd=REPOSITORY, text=True
 ).strip()
-candidate_identity = json.loads((ROOT / "code-identity.json").read_bytes())
-candidate_loader_sha256 = candidate_identity["retained_annual_mapping_loader_sha256"]
+candidate_loader_sha256 = digest(PACKAGE / "retained_annual_mapping.py")
 predecessor_official_identity = json.loads(
     (ROOT / "predecessors/v53/official/code-identity.json").read_bytes()
 )

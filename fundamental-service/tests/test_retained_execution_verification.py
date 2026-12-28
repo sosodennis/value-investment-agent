@@ -139,8 +139,8 @@ def _tamper_receipt(path: Path) -> None:
     path.write_bytes(path.read_bytes() + b"\n")
 
 
-@pytest.mark.parametrize("version", [53, 54])
-def test_retained_verifier_accepts_a_complete_receipt_chain(tmp_path, version):
+def test_active_retained_verifier_accepts_a_complete_receipt_chain(tmp_path):
+    version = 54
     sandbox, bundle, locator = _verification_sandbox(tmp_path, version=version)
 
     result = _run_verifier(sandbox, bundle, locator)

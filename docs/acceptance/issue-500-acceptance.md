@@ -60,7 +60,7 @@ The existing signed empty-award review is still verified independently.
 The SEC submissions index and history shard identities also have to be
 available and captured by the frozen cutoff.
 
-The owner suite passed 374 tests with 5 skips. The new share-claims tests use
+At the prior V53 checkpoint, the owner suite passed 374 tests with 5 skips. The new share-claims tests use
 synthetic inputs and include the public `DataReleaseCanaryRunner` path. They do
 not establish CVR source coverage, a trusted real capital release, a complete
 calculation, diluted per-share value, Workspace acceptance, or #500 closure.
@@ -71,6 +71,26 @@ mapping decisions and four historical release replays. It requalifies the
 retained execution closure that changed in the share-claims owner slice, but
 does not establish CVR share-claims source completeness or any full valuation
 output.
+
+The V54 source closure was frozen from implementation revision
+`12c9221ffaefa9e42978fb7c90cb4f7a831c6086`.
+V54 is now the active retained annual execution qualification and directly
+preserves V53 as its predecessor. Its resource SHA-256 is
+`4e3ed9f6103479862a7a52f7cb0d8b3b1863a34a9661d39a5fb60b9ff29d82b8`, with
+87-source closure digest
+`395a693c7f0ce1b282974e05c1e31031ae73c4a35a52e8a5a822fd76e1db5e7e`.
+The V54 verifier reproduced 500 mapping decisions, 490 approved and 10
+abstained, plus four historical publications and 20 classifications.
+
+The current-deployment verifier test now exercises V54 only. Its prior V53
+positive case ran the archived verifier against the active V54 loader and
+refused because V53 is no longer the approved current deployment. V53 remains
+covered by predecessor and refusal checks. The affected owner suite passed 437
+tests with 5 skips. Mypy, Ruff, format, and the V54 verifier passed. The local
+head and receipts are not pushed to PR #684, and no exact-head CI has run for
+this head. This retained-mapping qualification does not establish real-source
+all-holder share coverage, economic asset bounds, a full capital bridge,
+formal calculation, per-share result, or Workspace positive acceptance.
 
 ### Conditional EV and Workspace stage
 

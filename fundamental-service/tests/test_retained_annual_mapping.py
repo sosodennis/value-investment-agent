@@ -464,7 +464,15 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     assert v53["qualification_id"] == "issue500-original31b-execution-v53"
     assert set(v52["executing_sources"]) <= set(v53["executing_sources"])
     assert "valuation_preparation.py" in v53["executing_sources"]
-    assert policy._executing_sources == v53["executing_sources"]
+    v54_path = resource_root / "retained-annual-mapping-31b-execution-500-v54.json"
+    v54_raw = v54_path.read_bytes()
+    assert hashlib.sha256(v54_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V54_QUALIFICATION_SHA256
+    )
+    v54 = json.loads(v54_raw)
+    assert v54["qualification_id"] == "issue500-original31b-execution-v54"
+    assert set(v53["executing_sources"]) <= set(v54["executing_sources"])
+    assert policy._executing_sources == v54["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
@@ -614,6 +622,27 @@ def test_v53_qualification_successor_covers_share_claims_owner_sources():
     assert "valuation_preparation.py" in successor["executing_sources"]
 
 
+def test_v54_qualification_successor_covers_cutoff_share_claims_source_guard():
+    resource_root = Path(__file__).resolve().parents[1] / (
+        "src/fundamental_service/resources"
+    )
+    predecessor = json.loads(
+        (
+            resource_root / "retained-annual-mapping-31b-execution-500-v53.json"
+        ).read_bytes()
+    )
+    resource_path = resource_root / "retained-annual-mapping-31b-execution-500-v54.json"
+    raw = resource_path.read_bytes()
+    successor = json.loads(raw)
+
+    assert hashlib.sha256(raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V54_QUALIFICATION_SHA256
+    )
+    assert successor["qualification_id"] == "issue500-original31b-execution-v54"
+    assert set(predecessor["executing_sources"]) <= set(successor["executing_sources"])
+    assert "equity_coverage.py" in successor["executing_sources"]
+
+
 @pytest.mark.parametrize(
     "resource",
     [
@@ -645,6 +674,7 @@ def test_v53_qualification_successor_covers_share_claims_owner_sources():
         "retained-annual-mapping-31b-execution-500-v51.json",
         "retained-annual-mapping-31b-execution-500-v52.json",
         "retained-annual-mapping-31b-execution-500-v53.json",
+        "retained-annual-mapping-31b-execution-500-v54.json",
     ],
 )
 def test_execution_qualification_cannot_be_changed_by_untrusted_resource_bytes(
