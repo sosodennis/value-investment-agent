@@ -188,7 +188,9 @@ _BRIDGE_DIRECT_AWARD_V50_QUALIFICATION_SHA256 = (
 _BRIDGE_DIRECT_AWARD_V51_QUALIFICATION_SHA256 = (
     "5443e778fc186479905d27a0300eeb815c9a301941d5b9bc05a37a88efef6b54"
 )
-_BRIDGE_DIRECT_AWARD_V52_QUALIFICATION_SHA256 = "0" * 64
+_BRIDGE_DIRECT_AWARD_V52_QUALIFICATION_SHA256 = (
+    "c9c2f5cc299bcc312f330d3b19c28a80d4188f8bc96a12c3a1a98f0a57bec4b7"
+)
 _APPROVED = object()
 
 
@@ -272,6 +274,7 @@ class RetainedAnnualExecutionQualificationV1(BaseModel):
         "issue500-original31b-execution-v49",
         "issue500-original31b-execution-v50",
         "issue500-original31b-execution-v51",
+        "issue500-original31b-execution-v52",
     ]
     original_certificate_sha256: str
     executing_sources: dict[str, str]
