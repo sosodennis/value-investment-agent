@@ -417,7 +417,14 @@ def main(source_revision: str, current_debt_run: Path) -> int:
             or aggregate.accession_number != "0000019871-26-000025"
             or actual_facts != expected_facts
             or tuple(aggregate.decision_artifact_ids)
-            != tuple(sorted(ref.artifact_id for ref in decision_refs))
+            != tuple(
+                sorted(
+                    {
+                        *(ref.artifact_id for ref in decision_refs),
+                        asset_perimeter.artifact_id,
+                    }
+                )
+            )
             or "current_interest_bearing_debt" not in aggregate.present_roles
             or "current_interest_bearing_debt" not in aggregate.eligible_roles
             or "current_interest_bearing_debt" in aggregate.missing_evidence
