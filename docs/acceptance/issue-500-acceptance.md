@@ -57,6 +57,8 @@ cutoff. A missing original, stale submission scope, passage/date mismatch, or
 conflicting present-claim disclosure refuses. Complete coverage with a present
 claim lacking supported bridge arithmetic keeps the bridge role `unsupported`.
 The existing signed empty-award review is still verified independently.
+The SEC submissions index and history shard identities also have to be
+available and captured by the frozen cutoff.
 
 The owner suite passed 374 tests with 5 skips. The new share-claims tests use
 synthetic inputs and include the public `DataReleaseCanaryRunner` path. They do
@@ -64,7 +66,11 @@ not establish CVR source coverage, a trusted real capital release, a complete
 calculation, diluted per-share value, Workspace acceptance, or #500 closure.
 Ruff, formatting, mypy, and diff checks passed. No full Service suite, exact-head
 CI, Service release, calculation, or Workspace run was performed for this
-owner slice.
+owner slice. The V53 installed-loader successor replay also passed its 500
+mapping decisions and four historical release replays. It requalifies the
+retained execution closure that changed in the share-claims owner slice, but
+does not establish CVR share-claims source completeness or any full valuation
+output.
 
 ### Conditional EV and Workspace stage
 

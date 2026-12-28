@@ -401,6 +401,16 @@ remains whether the exact retained CVR sources supply a cutoff-bound all-holder
 witness and the unresolved economic-value evidence. No real CVR share-claims
 release is admitted by this synthetic owner test.
 
+The owner change was committed as `9c23a194696e733a06719919d9538e88cc4b6e55`.
+The V53 retained annual execution successor pinned resource SHA-256
+`99c07357334674f88edad40e3cbe3ab084d358c6ca40ac3b2a6e14be2202fc94` and
+verified all 87 executing sources. Candidate and installed-loader replay both
+reproduced 500 mappings (490 approved, 10 abstained), four saved publications,
+and 20 classifications. Receipt details are under
+`docs/acceptance/issue-500-evidence/retained-execution-v53/`. This qualification
+protects the shared annual mapping behavior. It grants no share-claims, release,
+calculation, dilution, or Workspace authority.
+
 ## Evidence-lineage invariant
 
 The source chain for each admitted role runs from exact issuer/accession/raw
@@ -478,7 +488,8 @@ The retained Q3 filing screen remains NO-GO. The new owner verifies typed
 coverage against source-bound filing bytes, the SEC submission index and all
 history shards, plus every indexed filing from the selected share date through
 cutoff. A missing original or a present claim inconsistent with an absence
-disposition refuses. Synthetic public-canary and bridge tests passed, but no
+disposition refuses. Submission indexes first captured after the cutoff also
+refuse, regardless of their filing-date contents. Synthetic public-canary and bridge tests passed, but no
 retained CVR artifact populates this coverage. Full diluted-share/per-share
 admission remains refused until this source gate and every other #500 criterion
 pass.

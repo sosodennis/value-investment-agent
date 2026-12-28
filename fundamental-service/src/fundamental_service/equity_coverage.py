@@ -658,6 +658,15 @@ def _verify_share_claim_submission_scope(
     from .sec_submissions import SecRecentFilingsV1, SecSubmissionsV1
 
     records = _submission_scope_records(snapshot)
+    if any(
+        record.available_at > coverage.valuation_timestamp
+        or record.captured_at > coverage.valuation_timestamp
+        for record in records
+    ):
+        raise DilutionError(
+            "DILUTION_SHARE_CLAIMS_SUBMISSIONS_AFTER_CUTOFF",
+            "SEC submission indexes must have been available and captured by the valuation cutoff",
+        )
     expected_scope = {
         (item.source_id, item.content_hash, item.uri, item.captured_at)
         for item in records

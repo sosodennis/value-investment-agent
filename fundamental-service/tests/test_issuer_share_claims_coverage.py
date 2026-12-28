@@ -506,6 +506,42 @@ def test_submission_index_post_measurement_filing_must_be_retained(tmp_path):
     assert error.value.code == "DILUTION_SHARE_CLAIMS_FILINGS_INCOMPLETE"
 
 
+def test_submission_index_captured_after_cutoff_cannot_authorize_coverage(tmp_path):
+    coverage, snapshot, artifacts, facts = _release_bound_fixture(tmp_path)
+    submission_scope = coverage.submission_scope_sources[0]
+    record = snapshot.source_records[-1]
+    after_cutoff = CUTOFF.replace(day=27)
+    changed_record = record.model_copy(
+        update={"available_at": after_cutoff, "captured_at": after_cutoff}
+    )
+    changed_snapshot = snapshot.model_copy(
+        update={
+            "source_records": (*snapshot.source_records[:-1], changed_record),
+            "captured_at": after_cutoff,
+            "manifest_digest": "e" * 64,
+        }
+    )
+    changed_coverage = IssuerWideShareClaimsCoverageV1.model_validate(
+        {
+            **coverage.model_dump(),
+            "snapshot_manifest_digest": changed_snapshot.manifest_digest,
+            "submission_scope_sources": (
+                submission_scope.model_copy(update={"captured_at": after_cutoff}),
+            ),
+        }
+    )
+
+    with pytest.raises(DilutionError) as error:
+        verify_issuer_wide_share_claims_coverage(
+            changed_coverage,
+            snapshot=changed_snapshot,
+            artifacts=artifacts,
+            released_facts=facts,
+        )
+
+    assert error.value.code == "DILUTION_SHARE_CLAIMS_SUBMISSIONS_AFTER_CUTOFF"
+
+
 def test_absence_witness_does_not_hide_conflicting_nonzero_facts(tmp_path):
     coverage, snapshot, artifacts, facts = _release_bound_fixture(tmp_path)
     common_share_fact = facts[0]

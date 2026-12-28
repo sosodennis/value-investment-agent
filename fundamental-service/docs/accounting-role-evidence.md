@@ -1432,9 +1432,10 @@ shares or complete issuer-wide award, convertible, warrant, and rights
 inventory/absence evidence.
 
 Issuer-wide share-claims admission binds the exact SEC submissions index and
-all history shards to the snapshot. It requires every filing indexed from the
-share measurement date through the valuation cutoff to be present in the
-release. Passage checks replay retained source bytes, require the measurement
+all history shards to the snapshot with their availability and capture times no
+later than the frozen cutoff. It requires every filing indexed from the share
+measurement date through the valuation cutoff to be present in the release.
+Passage checks replay retained source bytes, require the measurement
 date in the same statement, reject narrow-holder statements as all-holder
 evidence, and compare present-claim text and canonical facts against absence
 dispositions. Complete coverage does not imply calculation support. Present
