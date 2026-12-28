@@ -62,27 +62,43 @@ amount in prepaid and other current assets. The equivalence to the existing
 The annual role gate stops at revenue. Other duration and year-end roles
 have no admission judgment from this run.
 
-## Amendment lead
+## Amendments leave the annual refusal in place
 
 The SEC submissions feed lists four amendments for the three report dates.
 CompanyFacts contains 392 US-GAAP observations for
 `0001437749-25-010202`, accepted at `2025-03-31T20:17:43Z`, across 200
 concepts. For `0001437749-24-013713`, `0001437749-25-013134` and
 `0001437749-26-014678`, the response contains only DEI observations.
-The financial amendment includes common share observations at
+The March 31 amendment includes common share observations at
 2023-12-31 and 2024-12-31, while the original report dates are
-2023-12-30 and 2024-12-28. Its original inline contexts and amendment
-scope need verification. CompanyFacts response SHA-256 is
+2023-12-30 and 2024-12-28. CompanyFacts response SHA-256 is
 `de3f2cc1f161d49b266af24926f61fbe57193c566d2a0d09abb8f3a0a05ca12f`.
 [SEC CompanyFacts for CIK 0000700841](https://data.sec.gov/api/xbrl/companyfacts/CIK0000700841.json)
 
-Direct primary requests for all four amendments returned HTTP 403
-with curl exit 56. For the March 31 amendment, the complete-submission and
-directory-index requests also returned HTTP 403, as did the XBRL ZIP request
-over HTTP/1.1 (curl exit 22). The issuer filing page loaded, and its embedded
-filings script returned HTTP 410. The amendment scope and parser disposition
-remain unproved.
-[Issuer filing page](https://www.rcmt.com/investor-relations/sec-filings/)
+The existing SEC adapter with the configured requester identity retrieved all
+four amendment primaries with HTTP 200. Direct curl requests had returned
+HTTP 403, and the issuer's embedded filings script had returned HTTP 410.
+The March 31 amendment's index, complete submission, and XBRL ZIP checked
+against the retained primary. Its explanatory note and
+`dei:AmendmentDescription` limit the revision to correcting the
+independent auditor's report. The parser confirms a 2024-12-28 report date
+and 7,602,113 `xbrli:shares` in a 2024-12-31 context.
+[March 31 amendment](https://www.sec.gov/Archives/edgar/data/700841/000143774925010202/rcmt20241228_10ka.htm)
+
+The March 31 raw primary SHA-256 is
+`49f64820e0edc230c1970117584ed8f4881fa7c101860b3aaf0379a3b95b58e9`.
+The normalized ZIP primary SHA-256 is
+`abb1e019dca7a453db5fb85053e471efbef1ee496bb149859769fc0faa0ed018`.
+The offline report has 1,094 facts and SHA-256
+`db1595287439df2e734a79a649cdbe38ed6a4ec0fc1914d57068368b9cf28ae5`.
+The DQC date-bound report still blocks on `EFM.6.08.05.firstLetter`.
+
+The explanatory notes in `0001437749-24-013713`,
+`0001437749-25-013134`, and `0001437749-26-014678` limit each
+amendment to Part III Items 10–14 and Part IV Item 15. They retain the other
+items from their respective original filing. Their primary hashes and exact
+acceptance times are in `other-annual-amendment-scopes.json`, SHA-256
+`d7043e8766ec7a34eb09e4d94899de24baf5d62d6e46d574b5a6e43dfde698da`.
 
 ## Share-claims observations
 
@@ -104,7 +120,7 @@ share classes, source completeness, and exact owner semantics.
 
 | Required area | Status | First missing proof |
 | --- | --- | --- |
-| Three aligned FCFF annual roles | `unsupported` | The three retained originals refuse the first required role at canonical fact rebuild. The March 31 amendment's scope and validation need original bytes. |
+| Three aligned FCFF annual roles | `unsupported` | The three retained originals fail canonical fact rebuild. The March 31 amendment retains the EFM finding. The other amendments leave the financial statement items unchanged. |
 | Common shares | `present research evidence` | No public Service owner admission exists for this candidate. |
 | Awards / employee purchase rights | `present research evidence` | Exact issuer-wide inventory and cutoff-bound dilution calculation are not admitted. |
 | Convertibles / warrants / rights / other classes | `missing` | The retained Q3 screen does not yet prove all categories with typed owner evidence. |
@@ -121,13 +137,10 @@ and the HTTP/1.1 retry exited `28` after the bounded timeout. The filing's
 not a reproduced market-provider response. It therefore does not satisfy the
 quote source, availability, or age policy for a formal valuation artifact.
 
-The next RCMT source action is to acquire the March 31 amendment directly
-with its index, submission, and XBRL ZIP. Verify the amendment scope,
-actual periods, and applicable EFM and DQC findings with the source owner
-before assessing a mapping change. Stop if the corrected source cohort
-cannot produce three aligned annual periods under the required parser and
-scope checks. Keep the common-share, issuer-wide claims, and market quote
-owners as separate prerequisites for a cohort revision.
+Reopen the RCMT annual role gate when a scoped original or correction can
+pass the required parser checks for three aligned periods. Any proposal to
+revise the frozen cohort also needs cutoff-bound common shares, issuer-wide
+claims and an eligible quote path.
 
 ## Replay receipt
 
@@ -148,3 +161,18 @@ refusals. The focused suites passed 51 and 21 tests respectively. The
 `9f91afadfa6df95666516ce9723ba9173b62d80b8eb76176c7ae94f5b5e06d34`.
 The `amendment-catalog-probe.json` receipt has SHA-256
 `ceb6f57929f03776eba00c582b99af98af9ddde2ae4e4971c8b53aeb9a8b085c`.
+
+The March 31 scope and parser checks used the same source code at
+`296ae9aea`. Both capture and parse commands exited 0. The saved report
+still carries the EFM refusal.
+
+```sh
+PYTHONPATH=fundamental-service/src fundamental-service/.venv/bin/python "$research_dir/capture-march31-amendment.py"
+amendment_dir="$research_dir/0001437749-25-010202"
+PYTHONPATH=fundamental-service/src fundamental-service/.venv/bin/python /tmp/parse_rcm_sec.py "$amendment_dir/xbrl-package/rcmt20241228_10ka.htm" "$amendment_dir/parser-report.json"
+```
+
+The `amendment-closure.json` receipt has SHA-256
+`d8b5d657481af19a4f36ae53af291fc36be823e22830331cfdbb09369165f767`.
+The date-bound `march31-amendment-validation.json` receipt has SHA-256
+`456ad66ae738671259312d092b2b55bf9b03b7798278ecb3c9b4c16c356c9ac7`.
