@@ -195,3 +195,42 @@ The persisted asset decision retains reported carrying-amount bounds of USD 0–
 Focused verification passed 158 tests. Ruff, mypy, architecture guard, isolated Compose health and public-route replay passed. Dedicated Compose cleanup exited 0. The runtime tuple, cleanup receipt and canonical role disposition are retained under /Users/denniswong/.codex/issue-evidence/500-qualified/q3-nci-capital-63f3fd7ccd.
 
 The capital fact set still lacks a model-usable non-operating-assets value, convertibles, and other share classes. The 966,132 common-share fact is dated November 4, 2026. Same-instant issuer-wide awards, convertibles, warrants, and rights inventory or complete absence witness remain unsupported. The remaining close gates include policy-bound valuation-interval propagation, trusted capital release, formal full calculation, independent Decimal whole-bridge oracle, full and refusal Workspace controls, exact-head CI and final cleanup. Issue #500 remains OPEN and PR #684 remains Draft / Refs #500.
+
+## Retained Q3 economic-value bound screen
+
+The retained original was read from
+`/Users/denniswong/.codex/issue-evidence/500-qualified/research/cvr-five-followups-20261220/0000019871-26-000025-cvr-20260930.htm`.
+It is accession `0000019871-26-000025`, primary document `cvr-20260930.htm`,
+raw SHA-256 `fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce`.
+The balance-sheet instant is 2026-09-30, currency is `iso4217:USD`, and the
+frozen valuation cutoff is `2026-12-26T08:30:40.918930Z`. The retained parser
+fact digest is
+`ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b`.
+
+For held-for-sale assets, Note 2 says the assets are “measured at the lower of
+their carrying amount or fair value less cost to sell” and the company assesses
+fair value less selling costs each reporting period. The balance sheet reports
+USD 179,254. MD&A says CVR was taking action to sell certain H&L assets. The
+owner decision records the disposal as not completed while the September 30
+balance sheet still reports the asset as held for sale. This does not give a
+sale price or a finite upper bound on economic proceeds. The fact digest for
+the held-for-sale row is
+`9dd384799fb87e09bd76a8404e1406f05113fa839e7957e20c0cfdfdc5f6ae22`; the row
+overlaps operating working capital.
+
+| Unresolved row | Source fact digest | Instant and unit | Current owner disposition |
+| --- | --- | --- | --- |
+| Held-for-sale assets, USD 179,254 | `9dd384799fb87e09bd76a8404e1406f05113fa839e7957e20c0cfdfdc5f6ae22` | 2026-09-30, `iso4217:USD` | Present as `held_for_sale_assets`; finite economic-value upper bound unavailable; sale incomplete; overlaps operating working capital. |
+| Income taxes receivable, USD 602 | `4a9c2c5dbdda4d60f9a0ca2a814f3d046a573c20230ee1600f36e887918eaf19` | 2026-09-30, `iso4217:USD` | Present, tax classification unresolved. |
+| Other current assets, USD 516,285 | `b614c25093fe05f3cd1a4bf85fa5865c1c9ae4f468eb7168fa437ff07c095da7` | 2026-09-30, `iso4217:USD` | Present, composition unitemized; overlaps operating working capital. |
+| Deferred income taxes, USD 1,001,242 | `5639bf15e315a888102f43be45e444dfd449f7ff03603e2c91746df0877b2bfb` | 2026-09-30, `iso4217:USD` | Present, realizability unresolved; overlaps cash-tax treatment. |
+| Deposits with vendors, USD 43,970 | `acc2af3bdf6ea788835959228566924605b0be651f8d3ee9e3ddd14262af60ee` | 2026-09-30, `iso4217:USD` | Present, recovery and lease overlap unresolved. Note 7 identifies a security deposit but does not establish its current recovery terms. |
+
+The sum of these five unresolved carrying amounts is USD 1,741,353. This is the
+asset owner's approved source-population carrying-amount upper bound. It does
+not establish an economic-value upper bound. The source-backed screen is
+NO-GO for interval admission until the asset owner establishes finite economic
+bounds and resolves tax, lease, and operating-working-capital overlaps, or
+records an explicit unbounded refusal for the affected output. The strict
+same-instant share-claims gate is unchanged. Issue #500 remains OPEN and PR
+#684 remains Draft / Refs #500.
