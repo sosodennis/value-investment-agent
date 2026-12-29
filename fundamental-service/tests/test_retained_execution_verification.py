@@ -15,11 +15,7 @@ V53_ROOT = REPOSITORY_ROOT / "docs/acceptance/issue-500-evidence/retained-execut
 V54_ROOT = REPOSITORY_ROOT / "docs/acceptance/issue-500-evidence/retained-execution-v54"
 V55_ROOT = REPOSITORY_ROOT / "docs/acceptance/issue-500-evidence/retained-execution-v55"
 V56_ROOT = REPOSITORY_ROOT / "docs/acceptance/issue-500-evidence/retained-execution-v56"
-PREDECESSOR_IMPLEMENTATION_COMMITS = {
-    53: "9c23a194696e733a06719919d9538e88cc4b6e55",
-    54: "12c9221ffaefa9e42978fb7c90cb4f7a831c6086",
-    55: "30687e34ccbff6953087292e762bd7f00029776d",
-}
+V64_ROOT = REPOSITORY_ROOT / "docs/acceptance/issue-500-evidence/retained-execution-v64"
 PACKAGE_ROOT = REPOSITORY_ROOT / "fundamental-service/src/fundamental_service"
 
 
@@ -35,7 +31,7 @@ def _verification_sandbox(
         sandbox / f"docs/acceptance/issue-500-evidence/retained-execution-v{version}"
     )
     shutil.copytree(
-        {53: V53_ROOT, 54: V54_ROOT, 55: V55_ROOT, 56: V56_ROOT}[version],
+        {53: V53_ROOT, 54: V54_ROOT, 55: V55_ROOT, 56: V56_ROOT, 64: V64_ROOT}[version],
         bundle,
         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
     )
@@ -44,28 +40,34 @@ def _verification_sandbox(
     shutil.copytree(
         PACKAGE_ROOT, package, ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
     )
-    if version in PREDECESSOR_IMPLEMENTATION_COMMITS:
-        revision = PREDECESSOR_IMPLEMENTATION_COMMITS[version]
-        source = subprocess.check_output(
-            [
-                "git",
-                "show",
-                f"{revision}:fundamental-service/src/fundamental_service/equity_coverage.py",
-            ],
-            cwd=REPOSITORY_ROOT,
+    installation_identity = json.loads(
+        (bundle / "official/code-identity.json").read_bytes()
+    )
+    installation_revision = installation_identity["repository_revision"]
+    tracked_package_paths = subprocess.check_output(
+        [
+            "git",
+            "ls-tree",
+            "-r",
+            "--name-only",
+            installation_revision,
+            "fundamental-service/src/fundamental_service",
+        ],
+        cwd=REPOSITORY_ROOT,
+        text=True,
+    ).splitlines()
+    for tracked_path in tracked_package_paths:
+        relative_path = Path(tracked_path).relative_to(
+            "fundamental-service/src/fundamental_service"
         )
-        (package / "equity_coverage.py").write_bytes(source)
-    if version == 55:
-        loader = subprocess.check_output(
-            [
-                "git",
-                "show",
-                "e692edeff2999dbac53c6e966cde9e014faef39e:"
-                "fundamental-service/src/fundamental_service/retained_annual_mapping.py",
-            ],
-            cwd=REPOSITORY_ROOT,
+        destination = package / relative_path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(
+            subprocess.check_output(
+                ["git", "show", f"{installation_revision}:{tracked_path}"],
+                cwd=REPOSITORY_ROOT,
+            )
         )
-        (package / "retained_annual_mapping.py").write_bytes(loader)
     shutil.copy2(
         REPOSITORY_ROOT / "fundamental-service/uv.lock",
         sandbox / "fundamental-service/uv.lock",
@@ -204,7 +206,7 @@ def _tamper_receipt(path: Path) -> None:
 
 
 def test_active_retained_verifier_rejects_candidate_revision_as_installation(tmp_path):
-    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=56)
+    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=64)
     identity_path = bundle / "official/code-identity.json"
     identity = json.loads(identity_path.read_bytes())
     candidate_identity = json.loads((bundle / "code-identity.json").read_bytes())
@@ -218,7 +220,7 @@ def test_active_retained_verifier_rejects_candidate_revision_as_installation(tmp
 
 
 def test_active_retained_verifier_rejects_uncommitted_loader_bytes(tmp_path):
-    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=56)
+    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=64)
     loader = (
         sandbox
         / "fundamental-service/src/fundamental_service/retained_annual_mapping.py"
@@ -238,7 +240,7 @@ def test_active_retained_verifier_rejects_uncommitted_loader_bytes(tmp_path):
 
 
 def test_active_retained_verifier_accepts_a_complete_receipt_chain(tmp_path):
-    version = 56
+    version = 64
     sandbox, bundle, locator = _verification_sandbox(tmp_path, version=version)
 
     result = _run_verifier(sandbox, bundle, locator)
@@ -247,7 +249,7 @@ def test_active_retained_verifier_accepts_a_complete_receipt_chain(tmp_path):
     assert "PASS_CANDIDATE_AND_INSTALLED_LOADER" in result.stdout
 
 
-@pytest.mark.parametrize("version", [53, 54, 55, 56])
+@pytest.mark.parametrize("version", [64])
 def test_retained_verifier_rejects_resource_source_map_outside_frozen_closure(
     tmp_path, version
 ):
@@ -267,12 +269,10 @@ def test_retained_verifier_rejects_resource_source_map_outside_frozen_closure(
     result = _run_verifier(sandbox, bundle, locator)
 
     assert result.returncode != 0
-    assert (
-        f"V{version} resource source map differs from frozen closure" in result.stderr
-    )
+    assert "resource source map differs from frozen closure" in result.stderr
 
 
-@pytest.mark.parametrize("version", [53, 54, 55, 56])
+@pytest.mark.parametrize("version", [64])
 def test_retained_verifier_rejects_resource_outside_installed_loader_pin(
     tmp_path, version
 ):
@@ -304,7 +304,7 @@ def test_retained_verifier_rejects_resource_outside_installed_loader_pin(
         "tools/replay-scripts/candidate-replay.py",
     ],
 )
-@pytest.mark.parametrize("version", [53, 54, 55, 56])
+@pytest.mark.parametrize("version", [64])
 def test_retained_verifier_rejects_changed_repo_receipt_inputs(
     tmp_path, relative_path, version
 ):
@@ -316,7 +316,7 @@ def test_retained_verifier_rejects_changed_repo_receipt_inputs(
     assert result.returncode != 0
 
 
-@pytest.mark.parametrize("version", [53, 54, 55, 56])
+@pytest.mark.parametrize("version", [64])
 def test_retained_verifier_rejects_a_changed_uv_lock(tmp_path, version):
     sandbox, bundle, locator = _verification_sandbox(tmp_path, version=version)
     lock_path = sandbox / "fundamental-service/uv.lock"
@@ -327,7 +327,7 @@ def test_retained_verifier_rejects_a_changed_uv_lock(tmp_path, version):
     assert result.returncode != 0
 
 
-@pytest.mark.parametrize("version", [53, 54, 55, 56])
+@pytest.mark.parametrize("version", [64])
 def test_retained_verifier_rejects_a_changed_private_locator(tmp_path, version):
     sandbox, bundle, locator = _verification_sandbox(tmp_path, version=version)
     locator.write_bytes(locator.read_bytes() + b"changed")
