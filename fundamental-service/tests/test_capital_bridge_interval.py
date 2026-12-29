@@ -4,9 +4,11 @@ from decimal import Decimal, localcontext
 import pytest
 from pydantic import ValidationError
 
+from fundamental_service.calculator import calculate
 from fundamental_service.capital_bridge_interval import (
     CapitalBridgeAssetSourceRefV1,
     CapitalBridgeAssetValueBoundV1,
+    CapitalBridgeIntervalCalculationV1,
     CapitalBridgeIntervalError,
     calculate_capital_bridge_interval,
 )
@@ -153,6 +155,12 @@ def test_interval_replays_exact_decimal_equity_and_per_share_endpoints():
         interval.upper_input.assumptions.capital_bridge.non_operating_assets
         == Decimal("1741353")
     )
+    assert (
+        CapitalBridgeIntervalCalculationV1.model_validate_json(
+            interval.model_dump_json()
+        )
+        == interval
+    )
     assert interval.lower_calculation.intrinsic_value is not None
     assert interval.upper_calculation.intrinsic_value is not None
     assert interval.lower_calculation.per_share_value is not None
@@ -193,6 +201,68 @@ def test_interval_replays_exact_decimal_equity_and_per_share_endpoints():
         )
         assert interval.lower_calculation.per_share_value == expected_lower_per_share
         assert interval.upper_calculation.per_share_value == expected_upper_per_share
+
+
+@pytest.mark.parametrize("changed_assumption", ["wacc", "diluted_shares"])
+def test_interval_rejects_an_endpoint_that_changes_other_assumptions(
+    changed_assumption,
+):
+    request, evidence = _deterministic_pair(
+        _prepare(_facts(), market_policy=_market_policy())
+    )
+    interval = calculate_capital_bridge_interval(
+        request,
+        bridge_evidence=evidence,
+        asset_value_bound=_synthetic_unadmitted_economic_bound(request, evidence),
+        allow_provisional=True,
+    )
+    assumptions = interval.upper_input.assumptions
+    if changed_assumption == "wacc":
+        assert assumptions.wacc is not None
+        assumptions = assumptions.model_copy(
+            update={
+                "wacc": assumptions.wacc.model_copy(
+                    update={
+                        "risk_free_rate": assumptions.wacc.risk_free_rate
+                        - Decimal("0.001")
+                    }
+                )
+            }
+        )
+    else:
+        assert assumptions.capital_bridge is not None
+        assumptions = assumptions.model_copy(
+            update={
+                "capital_bridge": assumptions.capital_bridge.model_copy(
+                    update={
+                        "diluted_shares": assumptions.capital_bridge.diluted_shares - 1
+                    }
+                )
+            }
+        )
+    upper_input = interval.upper_input.model_copy(
+        update={"assumptions": assumptions, "input_digest": None}
+    ).with_digest()
+    upper_calculation = calculate(upper_input, allow_provisional=True)
+    assert upper_calculation.input_digest == upper_input.input_digest
+    assert (
+        upper_calculation.per_share_value != interval.upper_calculation.per_share_value
+    )
+
+    changed_interval = interval.model_copy(
+        update={"upper_input": upper_input, "upper_calculation": upper_calculation}
+    )
+    changed_interval = changed_interval.model_copy(
+        update={
+            "result_digest": CapitalBridgeIntervalCalculationV1.digest_for(
+                changed_interval
+            )
+        }
+    )
+    with pytest.raises(ValidationError, match="must derive from the same base input"):
+        CapitalBridgeIntervalCalculationV1.model_validate_json(
+            changed_interval.model_dump_json()
+        )
 
 
 def test_interval_applies_model_bound_tolerances_and_qualitative_triggers():

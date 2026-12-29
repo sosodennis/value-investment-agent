@@ -34,13 +34,22 @@ interval endpoint propagation against synthetic bridge inputs. It did not
 exercise the trusted release repository, a retained complete capital bridge,
 or a formal calculation, so it is feasibility evidence only.
 
+Candidate interval replay now reconstructs both endpoint inputs from one base
+input and the asset bound. The readback tests recompute an upper endpoint
+with a different WACC or diluted-share denominator and reject the resulting
+artifact even when it has matching input and calculation digests. A normal
+range survives JSON readback and matches the independent Decimal calculation
+at both endpoints. The tests use synthetic inputs. Formal range publication
+still requires a trusted release that admits a source-bound economic-value
+decision and complete share-claims coverage.
+
 The typed share-claims owner now has synthetic release-bound tests through the
 existing generic data-release manifest, canary, and capital-bridge role. The
-first unproved product judgment remains whether the retained CVR source set can
-produce complete issuer-wide claims coverage and the other missing economic
-capital evidence at the frozen cutoff. Synthetic release tests establish the
-owner boundary only. All criteria below still have to pass against the frozen
-issuer/model/cutoff tuple before the issue can close.
+first unresolved requirement for the full positive control is a separate
+issuer whose original sources can establish complete same-date share-claims
+coverage. Use frozen CVR for the conditional EV and refusal controls. The
+positive control also needs its own complete capital evidence, market policy,
+trusted release, formal calculation, and Workspace readback.
 
 The `issuer_wide_share_claims_inventory` bridge role now blocks verified
 eligibility when no all-holder inventory or complete absence witness exists.
@@ -278,6 +287,27 @@ and owner dispositions are retained in the [OFLX preflight receipt](issue-500-ev
 The first unproved judgment remains exact-date preferred-share status and
 complete all-holder coverage for convertibles, warrants, rights, and other
 claims. No positive criterion is newly checked.
+
+## PCSV current-quarter source stop
+
+The PCSV 2026 Q3 filing was retained as a more current source lead than the
+FY2026 10-K. Accession `0001493152-26-051599` (raw SHA-256
+`31981fbc8bde4c7bde705b733f8dfa31f96f5bcb163b235cfe1348e2dc10106d`) reports
+9,484,430 common shares and no preferred shares at 2026-09-30. Its November 13
+cover page reports 9,475,497 common shares. The Q3 source does not provide a
+same-date all-holder claims inventory or complete absence witness. The Q2
+statement of no outstanding dilutive instruments applies to 2026-06-30. The
+FY2026 10-K's no-options/no-warrants statement is dated 2026-03-31. Neither
+statement proves the September 30 scope. The annual report also describes
+quarterly restricted common-share compensation for a director, which must be
+reconciled to issued shares and award scope.
+
+The exact filing sources, raw and retained hashes, owner dispositions, and
+stop condition are in the [PCSV source screen](issue-500-evidence/pcsv-share-claims-source-screen-2026-11-13/README.md).
+PCSV is NO-GO at the first required owner, same-date issuer-wide share-claims
+coverage. No owner code changed and no positive #500 criterion changed.
+
+## TAYD retained annual admission stop
 
 The retained TAYD FY2024–FY2026 originals provide another concrete source
 screen. Full-DTS replay returned 541, 541, and 538 normalized facts for the

@@ -129,48 +129,31 @@ class CapitalBridgeIntervalCalculationV1(StrictModel):
         _require_interval_bridge(
             self.base_input, self.bridge_evidence, self.asset_value_bound
         )
-        base_trace = self.base_input.assumptions.trace
-        if self.base_input.input_digest is None or base_trace is None:
-            raise ValueError("capital interval requires a digest-bound base input")
-        if not self.bridge_evidence.is_bound_to_input(
-            self.base_input.input_digest, base_trace.source_refs
-        ):
-            raise ValueError(
-                "capital interval must retain its prepared bridge evidence"
-            )
         if (
             self.data_release_manifest_digest
             != self.base_input.valuation_context.data_release_manifest_digest
-            or self.data_release_manifest_digest
-            != self.asset_value_bound.data_release_manifest_digest
         ):
             raise ValueError("capital interval must retain its exact data release")
-        bound_ref = (
-            "capital-asset-value-bound-candidate.v1:"
-            f"{self.asset_value_bound.evidence_digest}"
+        expected_endpoints = tuple(
+            _endpoint_input(
+                self.base_input,
+                asset_value=asset_value,
+                asset_value_bound=self.asset_value_bound,
+            )
+            for asset_value in (
+                self.asset_value_bound.lower_bound,
+                self.asset_value_bound.upper_bound,
+            )
         )
-        lower_bridge = self.lower_input.assumptions.capital_bridge
-        upper_bridge = self.upper_input.assumptions.capital_bridge
-        if lower_bridge is None or upper_bridge is None:
-            raise ValueError("capital interval endpoints require FCFF assumptions")
+        if (self.lower_input, self.upper_input) != expected_endpoints:
+            raise ValueError(
+                "interval endpoints must derive from the same base input using only the asset bound"
+            )
         if (
-            self.lower_input.input_digest is None
-            or self.upper_input.input_digest is None
-            or self.lower_calculation.input_digest != self.lower_input.input_digest
+            self.lower_calculation.input_digest != self.lower_input.input_digest
             or self.upper_calculation.input_digest != self.upper_input.input_digest
         ):
             raise ValueError("interval calculations must bind to endpoint inputs")
-        if (
-            lower_bridge.non_operating_assets != self.asset_value_bound.lower_bound
-            or upper_bridge.non_operating_assets != self.asset_value_bound.upper_bound
-        ):
-            raise ValueError("interval inputs must use the source-bound endpoints")
-        if any(
-            endpoint.assumptions.trace is None
-            or bound_ref not in endpoint.assumptions.trace.source_refs
-            for endpoint in (self.lower_input, self.upper_input)
-        ):
-            raise ValueError("interval endpoints must retain the asset bound reference")
         lower_equity = self.lower_calculation.intrinsic_value
         upper_equity = self.upper_calculation.intrinsic_value
         lower_per_share = self.lower_calculation.per_share_value
