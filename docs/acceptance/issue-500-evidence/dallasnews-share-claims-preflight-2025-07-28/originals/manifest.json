@@ -1,0 +1,39 @@
+{
+  "protocol": "dallasnews-share-claims-preflight-v1",
+  "issuer_id": "0001413898",
+  "security_id": "DALN",
+  "proposed_measurement_date": "2025-07-28",
+  "captured_at": "2026-12-29T21:05:15.744170+00:00",
+  "sources": [
+    {
+      "name": "q2-10q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1413898/000141389825000042/daln-20250630x10q.htm",
+      "raw_bytes": 3684401,
+      "raw_sha256": "d9e7d167ee7807827337da2b733cc9d63552213da32414fbe0ccda2138f233df",
+      "retained_file": "originals/daln-20250630x10q.htm.gz",
+      "compressed_sha256": "aa9d640dda6ea0d6cdf00804853100b254492c8c772c499e8c3183025ae13e3b",
+      "http_status": 200,
+      "last_modified": "Wed, 30 Jul 2025 21:27:43 GMT"
+    },
+    {
+      "name": "merger-amendment",
+      "url": "https://www.sec.gov/Archives/edgar/data/1413898/000119312525165887/d912186dex21.htm",
+      "raw_bytes": 26694,
+      "raw_sha256": "b11269da6a99699f90206126a7cb1bd23015cafb63468afc0c31b3752f4fff0d",
+      "retained_file": "originals/d912186dex21.htm.gz",
+      "compressed_sha256": "bd2a2c444a86eb11dc30341bcf5bf3a94fa0a3a9db59115558b8cf92da39dac6",
+      "http_status": 200,
+      "last_modified": "Mon, 28 Jul 2025 11:36:06 GMT"
+    },
+    {
+      "name": "rights-agreement",
+      "url": "https://www.sec.gov/Archives/edgar/data/1413898/000119312525165887/d912186dex41.htm",
+      "raw_bytes": 342611,
+      "raw_sha256": "bf74b7e1640c9fcd24807239b62a2b3ec8421c60c65e24b3a9832314d4ae9214",
+      "retained_file": "originals/d912186dex41.htm.gz",
+      "compressed_sha256": "7b09181667c9ba83cacad28ee1eb41bfd7db27d80c04cfd18ded9502729ffb62",
+      "http_status": 200,
+      "last_modified": "Mon, 28 Jul 2025 11:36:06 GMT"
+    }
+  ]
+}
