@@ -95,6 +95,17 @@ The latest implementation head is `b47e94432ff20e422e8edca883db2011e4955d12`. Th
 
 The quote source screen found that Massive's free Stocks Basic plan is labeled for individual use. Its captured Individual Terms prohibit employer or organizational use and providing a service or application to other users. This cannot support quote admission in the current Service and Workspace deployment. The Business plan is a paid route outside the existing #493 public-free source scope. No quote data was captured. The exact rights and endpoint receipt is in [the CVR quote rights screen](issue-500-evidence/cvr-massive-quote-rights-screen-2026-12-29.md). This rules out one source for the current deployment and leaves the 2026-12-24 close and approved quote admission missing.
 
+Quote admission is consumer-dependent. A complete issuer-wide empty award
+inventory may use the existing `empty-award-inventory-no-quote-v1` path, which
+marks `valuation_date_common_share_quote` not applicable while retaining the
+source-bound WACC and terminal-value inputs required by the approved market
+policy. Any nonempty award inventory continues to require a qualifying quote
+for treasury-stock dilution. A quote is also required when the selected model
+or policy consumes a market price directly. This clarification does not relax
+the cutoff, rights, or source-identity requirements and does not create a new
+zero-price award policy. #503 remains the owner for market-comparison and
+price-consuming paths.
+
 Run `52407025973` used the Fundamental Service command with `--durations=25`, as configured in the existing workflow. Its page reports 36m18s total workflow duration. The earlier exact-head timing breakdown remains the measured basis for the 97% full-pytest share. This run confirms that full serial CI remains a material iteration cost. It does not establish that parallel workers are isolated or deterministic, so the serial exact-head gate remains in place.
 
 V55 is the active retained annual execution qualification after the preferred

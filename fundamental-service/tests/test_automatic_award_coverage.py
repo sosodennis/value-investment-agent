@@ -9,6 +9,7 @@ import pytest
 
 from fundamental_service.contracts import SourceRole
 from fundamental_service.equity_coverage import (
+    _absence_passage_matches,
     produce_automatic_empty_award_coverage,
     verify_empty_award_coverage,
 )
@@ -18,6 +19,25 @@ from fundamental_service.serialization import canonical_bytes
 from fundamental_service.snapshots import FilesystemContentStore
 from test_history_composition import _changed, _original
 from test_valuation_preparation import _fact
+
+
+def test_issuer_wide_absence_accepts_dated_parallel_options_and_warrants():
+    statement = (
+        "As of March 31, 2026, and March 31, 2025, the Company had no "
+        "outstanding warrants or options."
+    )
+
+    assert _absence_passage_matches(
+        "warrants", statement, measurement_date=date(2026, 3, 31)
+    )
+    assert _absence_passage_matches(
+        "equity_awards", statement, measurement_date=date(2026, 3, 31)
+    )
+    assert not _absence_passage_matches(
+        "warrants",
+        "As of March 31, 2026, employees had no outstanding warrants.",
+        measurement_date=date(2026, 3, 31),
+    )
 
 
 def _automatic_fixture(

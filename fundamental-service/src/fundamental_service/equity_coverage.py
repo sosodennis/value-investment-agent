@@ -119,8 +119,10 @@ _SHARE_CLAIM_ABSENCE_PATTERNS = {
         re.IGNORECASE,
     ),
     "equity_awards": re.compile(
-        r"\bno\s+(?:outstanding\s+)?equity\s+awards\s+"
-        r"(?:were\s+)?outstanding\b",
+        r"(?:\bno\s+(?:outstanding\s+)?equity\s+awards\s+"
+        r"(?:were\s+)?outstanding\b|"
+        r"\bno\s+outstanding\s+(?:stock\s+)?options?\b|"
+        r"\bno\s+outstanding\s+warrants?\s+or\s+options?\b)",
         re.IGNORECASE,
     ),
     "other_share_claims": re.compile(
@@ -137,7 +139,9 @@ _SHARE_CLAIM_ABSENCE_PATTERNS = {
         re.IGNORECASE,
     ),
     "warrants": re.compile(
-        r"\bno\s+warrants\s+(?:were\s+)?outstanding\b", re.IGNORECASE
+        r"(?:\bno\s+warrants\s+(?:were\s+)?outstanding\b|"
+        r"\bno\s+outstanding\s+warrants?\b)",
+        re.IGNORECASE,
     ),
 }
 _SHARE_CLAIM_FACT_FIELDS = {
