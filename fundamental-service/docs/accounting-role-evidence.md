@@ -1175,6 +1175,26 @@ preferred, convertible, noncontrolling or award claims are absent. Those remain
 separate capital completeness and release gates. No share-price pairing,
 dilution distribution or valuation formula is inferred here.
 
+### Other share classes in interim statements
+
+Do not treat an omitted equity class in a condensed interim balance sheet as
+an issuer-wide absence witness. Regulation S-X § 210.10-01(a)(2) allows interim
+balance sheets to show only major captions and permits certain captions to be
+combined. A complete total-equity calculation therefore does not prove that
+each common or preferred class has a separate row. Sections 210.5-02(28) and
+(29) describe class-specific preferred- and common-share disclosures, but
+their application to condensed interim statements must account for § 210.10-01.
+
+For a structural absence witness, use a non-condensed balance sheet that
+identifies the period and presents the complete shareholders' equity section,
+including each class required by the applicable presentation rule. Otherwise
+require a date-bound issuer statement or source artifact that explicitly
+covers the full class population. Conflicting share facts, authorized classes
+whose outstanding status is unknown, and incomplete filing scope remain
+unresolved. Verify the result through the public share-claims entrypoint and
+retain negative controls for condensed statements, wrong dates, preferred
+classes, and multiple common classes.
+
 ### Automatic preparation fact inventory
 
 An automatic source preparation report with a verified snapshot and retained
