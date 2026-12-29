@@ -42,6 +42,18 @@ September 30, 2026. This supports the existing dated-absence passage matcher
 for the corresponding claims categories. It does not resolve the share-count
 conflict.
 
+The issuer's 2025 Form 10-K, accession `0001104659-26-015820`, states that
+260,000 preferred shares are authorized and that none were outstanding at
+December 31, 2025. Its original SEC response SHA-256 was
+`30d11ae510211a37c780d7d6d3745c941335e97bf68e1ba276e8104f8d715ed4` when
+retrieved for this preflight. It does not establish preferred-share status at
+September 30, 2026. The December 8, 2026 Form 8-K, accession
+`0001104659-26-135418`, was an officer appointment filing and contains no
+capitalization update. Its in-memory SEC response SHA-256 was
+`efc633c4cecdb99b50df677cafce4ff2505265202571fae1fd7d66f7d57b2050`. Neither
+later-period fact is used as a same-date absence witness, and these two
+responses are not retained source-admission artifacts.
+
 ## Disclosure-rule cross-check
 
 Official eCFR text was retrieved on 2026-12-29 from
