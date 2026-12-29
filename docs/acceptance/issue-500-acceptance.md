@@ -156,7 +156,7 @@ boundary check reported 21 passed. All 13 applicable jobs passed.
 formal capital release exists. This run is tied to the remote PR head and does
 not include the current uncommitted acceptance-document update.
 
-The current positive-candidate preflight stops at issuer-wide share-claims
+The NVEC positive-candidate preflight stopped at issuer-wide share-claims
 coverage. NVEC's September 30 common-share fact is present, but the Q3 filing
 reports option grants and exercises as period activity without an exact-date
 outstanding option balance. Its March 31 balance of 40,000 options cannot be
@@ -171,8 +171,8 @@ The Q3 source is accession `0001376474-26-000664`, raw SHA-256
 September 30 common-share observation is 4,844,079 shares. The six-month
 option activity is 7,500 granted and 16,500 exercised. These facts do not
 establish September 30 options outstanding, and the filing provides no
-all-holder witness for the other required claims categories. This is the
-first failing owner for the candidate. Keep the candidate tuple unfrozen
+all-holder witness for the other required claims categories. This was the
+first failing owner for NVEC. Keep its tuple unfrozen
 until its public share-claims entrypoint admits complete coverage. The focused
 share-claims and award-evidence suites pass 56 tests, which confirms existing
 owner behavior but does not admit NVEC's missing source evidence.
@@ -184,19 +184,24 @@ the Core caller boundary suite. From
 exited 0 with 99 passed in 2.23 seconds. In parallel,
 `finance-agent-core/.venv/bin/python -m pytest -p no:cacheprovider finance-agent-core/tests/agents/fundamental/test_fundamental_service_cutover.py -q`
 exited 0 with 44 passed in 1.77 seconds. Together they cover 143 focused
-checks in 3.70 seconds of wall time. These checks support fast iteration only.
-They do not replace the full Fundamental Service/PostgreSQL and exact-head
-gates. The current exact-head run remains the delivery check for this receipt.
+checks in 3.70 seconds of wall time. Use diff-selected owner and caller focused
+checks for each daily slice, with a three-minute feedback target. The 35-minute
+full PostgreSQL suite must not delay retained-source verification, candidate
+screening, or an independent next owner slice. For changes to schema,
+migrations, permissions, persistence, or restore behavior, run the affected
+database integration tests before proceeding. Before delivery, verify the
+final SHA with all applicable full and exact-head CI, then complete formal
+release, Workspace, and independent recalculation acceptance. The local
+measurements above are not CI timings. The current workflow still runs the
+full Fundamental Service/PostgreSQL suite and has not yet split out a fast CI
+owner job. Focused checks do not replace that final gate. Run `52451830498`
+remains in progress on head `ae61cbb2a074cb4018d06f45f3ba6e9b03dc76b2`.
 From `/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync`,
 `fundamental-service/.venv/bin/python /Users/denniswong/.codex/issue-evidence/500-qualified/research/nvec-fy2026-marketable-assets-preflight-20261229/verify-preflight.py`
 exited 0 and rechecked all five original hashes, fifteen annual facts, four
 Q3 facts, and the marketable-securities sum. This verifier does not admit
-annual mappings or share-claims coverage. The next owner action is to obtain
-and submit an exact-measurement-date NVEC all-holder claims inventory or
-complete absence witness through the public share-claims entrypoint. Stop
-NVEC positive preflight if no such retained, cutoff-eligible artifact can be
-admitted. Resume only after that gate passes, then verify the unresolved asset
-overlap, remaining capital roles, and market policy before freezing a tuple.
+annual mappings or share-claims coverage. The NVEC tuple remains unfrozen.
+The separate OFLX source review below is the active candidate screen.
 
 The SEC issuer submissions index was checked for NVEC filings from March 31
 through December 29, 2026. The subsequent issuer 8-Ks—accessions
@@ -211,6 +216,49 @@ the same order. Absence of these topics from those filings does not establish
 an all-holder witness at September 30. These three 8-K response bodies were
 inspected in memory and were not added to the retained evidence bundle, so
 they do not count as source admission evidence.
+
+## OFLX September 30, 2026 candidate source stop
+
+The OFLX source preflight retained the Q3 10-Q and the two directly relevant
+plan documents. The 10-Q accession `0001493152-26-049387`, raw SHA-256
+`31761d01c41443feb881e39504cd20b0741a73f41b84cca20850c39df9a14e20`, reports
+10,153,633 parent common shares issued and 10,094,322 outstanding at
+September 30, 2026. The October 30 cover observation is also 10,094,322.
+The Phantom Plan, accession `0001493152-22-030807`, SHA-256
+`2594864cbe344c4a43952abb3f6f41189b1c4f1b0ecabf28b2fe55c993f18661`, is
+cash-settled compensation tied to the parent stock price and denies rights to
+own or acquire parent shares. The Flex-Trac plan, accession
+`0001493152-25-009512`, SHA-256
+`0445717b717c597fff57949341f2accea7e22055bc5091678ad2fbab48b54783`, supports
+370,000 already-issued subsidiary restricted shares and 448,458 available
+subsidiary plan shares. The filing identifies the restricted shares as a
+noncontrolling interest. These are relevant capital claims and cannot be
+added to the parent common-share denominator.
+
+OFLX is NO-GO for a complete diluted-share denominator on this retained
+source set. The 2005 amended and restated Articles and 2020 common-stock
+description authorize 5,000,000 preferred shares and permit the board to set
+series terms, including conversion rights. Their hashes are
+`959c1713f39ccbf10fe0249f33aa14c45ee4e6f90d91b898728831f5f1598950` and
+`a0ba64061c1232fd06bacf7e3be20f484e49324c7c65ad90c0c9d9bb03580221`. The
+2026 Q3 10-Q does not state whether preferred shares were issued or outstanding.
+It contains no convertible, subscription-right, or securities-warrant term.
+The four textual `warrant` hits describe customer product warranties. The Q3
+filing index has no charter or security-description exhibit, and the FY2026
+10-K index has no charter exhibit. The current charter and complete amendment
+chain, and a complete same-date all-holder inventory for preferred, other
+classes, convertibles, warrants, rights, and other claims, remain unproved.
+Filing silence is not an absence witness.
+
+The exact source table, per-category disposition, hashes, reproduction command,
+and stop condition are in the [OFLX share-claims preflight receipt](issue-500-evidence/oflx-share-claims-preflight-2026-09-30/README.md).
+No owner code was changed because these originals do not establish complete
+coverage for the public share-claims entrypoint to admit. The next owner action
+is to retain the current charter and complete amendment chain plus any
+applicable security descriptions, then resolve preferred outstanding status
+and submit source-bound all-holder coverage. Stop OFLX if those records or a complete dated issuer witness are
+unavailable. Do not freeze an issuer/model/cutoff tuple before this gate
+passes.
 
 Run `52407025973` used the Fundamental Service command with `--durations=25`, as configured in the existing workflow. Its page reports 36m18s total workflow duration. The earlier exact-head timing breakdown remains the measured basis for the 97% full-pytest share. This run confirms that full serial CI remains a material iteration cost. It does not establish that parallel workers are isolated or deterministic, so the serial exact-head gate remains in place.
 
