@@ -115,6 +115,20 @@ conditional EV and refusal control. Positive preflight requires an eligible
 issuer-wide share-claims source package, an economic asset disposition,
 and the market evidence consumed by the selected model and output.
 
+The retained November 15 market-source originals reproduce all seven source
+admissions at the frozen CVR cutoff under their recorded V5 source-use policy.
+The separate risk-free-rate selector still refuses the 2026-11-13 latest
+Treasury observation as stale at the 2026-12-26 cutoff. This is admission
+evidence, not complete `MarketPolicyInputsV1` or release authority. The
+[market-source replay receipt](issue-500-evidence/cvr-market-source-admission-2026-12-26.md)
+records the exact hashes and output digests. A later BEA terms capture on
+December 29 cannot be backdated to this cutoff.
+
+The policy owner now preserves the exact V5 policy digest for historical
+replay and can construct an explicit V6 policy with the newly observed BEA
+article digest. V6 does not establish what the BEA page contained at the
+frozen cutoff, and it does not activate a complete CVR market policy.
+
 Run `52407025973` used the Fundamental Service command with `--durations=25`, as configured in the existing workflow. Its page reports 36m18s total workflow duration. The earlier exact-head timing breakdown remains the measured basis for the 97% full-pytest share. This run confirms that full serial CI remains a material iteration cost. It does not establish that parallel workers are isolated or deterministic, so the serial exact-head gate remains in place.
 
 V55 qualified retained annual execution after the preferred
