@@ -176,6 +176,17 @@ first failing owner for the candidate. Keep the candidate tuple unfrozen
 until its public share-claims entrypoint admits complete coverage. The focused
 share-claims and award-evidence suites pass 56 tests, which confirms existing
 owner behavior but does not admit NVEC's missing source evidence.
+For high-frequency feedback, the affected source and public owner checks were
+also run without pytest's cache provider and without PostgreSQL URLs, alongside
+the Core caller boundary suite. From
+`/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync`,
+`fundamental-service/.venv/bin/python -m pytest -p no:cacheprovider fundamental-service/tests/test_source_admission.py fundamental-service/tests/test_bea_source.py fundamental-service/tests/test_issuer_share_claims_coverage.py fundamental-service/tests/test_provisional_preparation_gate.py -q`
+exited 0 with 99 passed in 2.23 seconds. In parallel,
+`finance-agent-core/.venv/bin/python -m pytest -p no:cacheprovider finance-agent-core/tests/agents/fundamental/test_fundamental_service_cutover.py -q`
+exited 0 with 44 passed in 1.77 seconds. Together they cover 143 focused
+checks in 3.70 seconds of wall time. These checks support fast iteration only.
+They do not replace the full Fundamental Service/PostgreSQL and exact-head
+gates. The current exact-head run remains the delivery check for this receipt.
 From `/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync`,
 `fundamental-service/.venv/bin/python /Users/denniswong/.codex/issue-evidence/500-qualified/research/nvec-fy2026-marketable-assets-preflight-20261229/verify-preflight.py`
 exited 0 and rechecked all five original hashes, fifteen annual facts, four
