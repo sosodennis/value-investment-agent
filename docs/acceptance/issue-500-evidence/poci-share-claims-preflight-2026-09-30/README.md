@@ -65,3 +65,43 @@ instruments, rights or other claims cannot be admitted without inferring
 absence. If share claims pass, independently verify the quote policy, three
 annual FCFF roles, capital bridge, market policy and release before freezing a
 positive tuple.
+
+## Retained Main Street Bank debt lineage
+
+The Q3 note identifies the following current debt perimeter: the October 4,
+2021 term loan, the associated revolver (with no borrowings at the measurement
+date), and the June 2, 2023 permanent working-capital loan. It says there
+were no other changes or modifications beyond the September 25, 2026 third
+amendment. The following SEC originals are retained under
+`originals/debt-contracts/` and independently hash-verified by the source
+verifier.
+
+| Instrument source | Accession | Effective date | Raw SHA-256 |
+| --- | --- | --- | --- |
+| Original Loan Agreement | `0001683168-21-004762` | 2021-10-04 | `c160bc09599c44e6bbae191ddb6e01ead8975edba2588bebd425061b969ea12f` |
+| Demand Revolving Line of Credit Note | `0001683168-21-004762` | 2021-10-04 | `590a587c57d8c994d87982503f3d1fc5c14e943f84052ff826233c4fb7d116c1` |
+| Term Note | `0001683168-21-004762` | 2021-10-04 | `8764ffbf2d731ec5b100e32431be712b48e922605f830b937fd78d4b1ed4babc` |
+| Second Loan Agreement Amendment | `0001683168-23-003966` | 2023-06-02 | `8fa5a7d46f6a096202ed92352f2315788ddc51432d7c9899afaadfe87784c583` |
+| Permanent Working Capital Promissory Note | `0001683168-23-003966` | 2023-06-02 | `6eef1e87649b6f2205ac04f8fd7bd74a238b61b98fac287a3a3ce1eda0820809` |
+| Second Revolver Amendment | `0001683168-23-003966` | 2023-06-02 | `aa8283e10087f7b12f4794629a0d43ba7aa1e3f7cde8081eba1c3c05f7e152f5` |
+| Term Note Modification | `0001683168-24-006760` | 2024-09-30 | `9def0135efb16faec143f0f153444197f9a33300b7bc905249106e9a72c3b261` |
+| Working Capital Note Modification | `0001683168-24-006760` | 2024-09-30 | `78452b1b357c2e139cd06a2badeee9fa955a9e1dd9b766540d76283ffa3489ce` |
+| Third Loan Agreement Amendment | `0001683168-26-007462` | 2026-09-25 | `a253fe049d7807687fa53fe23ff2f55aeb970252d79d1b2b70e1c788021565f9` |
+| Bank waiver letter | `0001683168-26-007462` | 2026-09-25 | `32603eff41058dbdff3ae50470b661901ef2da6c6d674156c75ede18738fb2bc` |
+
+The 2023 second amendment and Q3 disclosure refer to a first amendment dated
+May 17, 2022. A standalone exhibit for that amendment was not found in the
+issuer's targeted 2022 SEC filing indexes and is not included here. The
+retained contract packet therefore does not establish a complete amendment
+chain.
+
+The source screen found no `convertible`, `conversion`, `convert into`, or
+`exchangeable` wording in these contract bodies. That lexical result is not an
+issuer-wide absence witness. The public share-claims owner currently refuses
+all enumerated `instrument_refs` because it has no calculation owner for
+contract instrument artifacts. The first unproved judgment is whether this
+partial contract lineage, including the missing May 2022 amendment, can be
+completed and reconciled to the Q3 debt rows, then classified through a typed
+public owner contract without relying on silence. The retained artifacts make
+that a concrete owner design question. They do not support
+`convertible_instruments=0` yet.
