@@ -1929,6 +1929,137 @@ async def test_preparation_outcome_publishes_a_report_without_execution(
 
 
 @pytest.mark.asyncio
+async def test_prepared_share_claims_gap_abstains_at_publication() -> None:
+    role = "issuer_wide_share_claims_inventory"
+    issue = "ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING"
+    evidence_digest = "a" * 64
+    input_digest = "b" * 64
+
+    class RestrictedPreparationClient(_FactsOnlyClient):
+        async def prepare_valuation(self, input_payload, **kwargs):
+            prepared = await super().prepare_valuation(input_payload, **kwargs)
+            wire = prepared.model_dump(mode="json", exclude_unset=True)
+            assert prepared.input is not None
+            wire["input"]["input_digest"] = input_digest
+            wire["input"]["assumptions"]["trace"] = {
+                "source_refs": [f"equity-bridge.v1:{evidence_digest}"]
+            }
+            wire["capital_bridge_evidence"] = {
+                "contract_version": "equity-bridge.v1",
+                "status": "complete",
+                "valuation_eligibility": "not_eligible",
+                "eligibility_report": {
+                    "contract_version": "fundamental.v1",
+                    "status": "abstain",
+                    "issue_codes": ["INSUFFICIENT_QUALITY"],
+                    "rationale": "Historical coverage is provisional.",
+                },
+                "eligibility_policy_id": "quality-policy-v1",
+                "model_spec_digest": "d" * 64,
+                "issuer_id": self.identity["issuer_id"],
+                "security_id": self.identity["security_id"],
+                "currency": "USD",
+                "model_id": prepared.model_id,
+                "model_version": prepared.model_version,
+                "profile_id": prepared.profile_id,
+                "profile_digest": prepared.profile_digest,
+                "preparation_profile_id": prepared.profile_id,
+                "preparation_profile_digest": prepared.profile_digest,
+                "snapshot_id": input_payload["snapshot_id"],
+                "snapshot_manifest_digest": "f" * 64,
+                "data_release_manifest_digest": input_payload[
+                    "data_release_manifest_digest"
+                ],
+                "valuation_timestamp": "2026-11-04T00:00:00Z",
+                "required_roles": ["cash_and_equivalents"],
+                "supporting_roles": [role],
+                "roles": [
+                    {
+                        "role": "cash_and_equivalents",
+                        "movement": "add",
+                        "status": "present",
+                        "value": "100",
+                        "assumption": {
+                            "assumption_path": "assumptions.capital_bridge.cash",
+                            "method": "derived",
+                            "transform_id": "cash-selection-v1",
+                            "expression": "cash_and_equivalents",
+                            "policy_version": "policy-v1",
+                            "as_of": "2026-11-04T00:00:00Z",
+                        },
+                    },
+                    {"role": role, "movement": "memo", "status": "missing"},
+                ],
+                "supporting_status": "missing",
+                "supporting_issue_codes": [issue],
+                "supporting_missing_evidence": [role],
+                "calculation_readiness": "provisional",
+                "calculation_limitations": ["HISTORY_THRESHOLD_UNVALIDATED", issue],
+                "evidence_digest": evidence_digest,
+                "input_digest": input_digest,
+            }
+            self.preparation_wire = wire
+            return FundamentalValuationPreparationResultV1.model_validate(wire)
+
+    runtime = _Runtime()
+    client = RestrictedPreparationClient()
+    token = set_request_principal(
+        InternalPrincipal(
+            subject_id="caller-1",
+            organization_id="org-1",
+            membership_id="membership-1",
+        )
+    )
+    try:
+        result = await run_service_valuation_flow(
+            runtime,
+            {
+                "valuation_request": {
+                    "assumptions": {},
+                    "uncertainty": {"mode": "none"},
+                },
+                "company_profile": CompanyProfile(ticker="AAPL", name="Apple Inc."),
+                "fundamental_analysis": {
+                    "model_type": "dcf_standard",
+                    "artifact": {"reference": {"artifact_id": "previous-success"}},
+                    "input_digest": "previous-input",
+                    "result_hash": "previous-result",
+                    "assumption_breakdown": {"source": "previous-execution"},
+                },
+            },
+            client=client,
+            clock=lambda: datetime(2026, 11, 4, tzinfo=UTC),
+            release_selector=_RELEASE_SELECTOR,
+        )
+    finally:
+        reset_request_principal(token)
+
+    assert {operation for operation, _ in client.calls}.isdisjoint(
+        {"validate", "validate_with_policy", "calculate"}
+    )
+    [saved] = runtime.saved_calls
+    report = FinancialReportsArtifactData.model_validate_json(
+        json.dumps(saved["data"])
+    ).fundamental_service
+    assert report.projection_type == "preparation_outcome", report
+    assert report.valuation_status == "abstained"
+    assert report.quality_status == "abstain"
+    assert report.missing_evidence == (role,)
+    assert issue in report.issue_codes
+    assert (
+        report.automatic_preparation.model_dump(mode="json", exclude_unset=True)
+        == client.preparation_wire
+    )
+    assert "service_result" not in report.model_dump(mode="json")
+    state = result.update["fundamental_analysis"]
+    assert state["artifact"]["reference"]["artifact_id"] == "service-valuation-artifact"
+    assert state["input_digest"] is None
+    assert state["result_hash"] is None
+    assert state["assumption_breakdown"] is None
+    assert result.update["workflow_activity_updates"]["calculation"] == "skipped"
+
+
+@pytest.mark.asyncio
 async def test_failed_publication_clears_previous_execution_and_artifact() -> None:
     class UnavailableStorage(_Runtime):
         async def save_financial_reports(self, **kwargs):

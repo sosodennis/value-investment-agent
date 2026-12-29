@@ -150,6 +150,82 @@ describe('Fundamental report projection', () => {
         expect(report.base.quality).toBe('provisional');
         expect(report.base.perShare?.raw).toBe('25.1234567890123456789');
     });
+    describe('provisional preparation with missing issuer-wide share claims', () => {
+        const role = 'issuer_wide_share_claims_inventory';
+        const issue = 'ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING';
+        const history = ['HISTORY_THRESHOLD_UNVALIDATED', 'HISTORY_WINDOW_PARTIALLY_UNAVAILABLE'];
+        const missingClaims: components['schemas']['FundamentalCapitalBridgeRoleV1'] = {
+            role, movement: 'memo', status: 'missing', fact_candidates: [], issue_codes: [issue],
+        };
+        const bridge = capitalBridge({
+            valuation_eligibility: 'not_eligible',
+            calculation_readiness: 'provisional',
+            calculation_limitations: [...history, issue],
+            supporting_roles: [role],
+            roles: [...capitalBridge().roles, missingClaims],
+            supporting_status: 'missing',
+            supporting_issue_codes: ['AWARD_ROLE_NOT_APPLICABLE', issue],
+            supporting_missing_evidence: [role],
+        });
+        const automatic = (evidence = bridge) => preparation({
+            quality_status: 'provisional', issue_codes: history, capital_bridge_evidence: evidence,
+        });
+        const outcome = {
+            ...preparationOutcome('abstained'),
+            quality_status: 'abstain',
+            automatic_preparation: automatic(),
+            issue_codes: [...history, issue],
+            missing_evidence: [role],
+        };
+
+        it('reads back an abstention with its original prepared input and no execution result', () => {
+            const retained = parseFundamentalServiceArtifact(JSON.parse(JSON.stringify(outcome)));
+            expect(retained).toEqual(outcome);
+            const report = project(retained);
+            expect(report).toMatchObject({ kind: 'preparation-outcome', outcome: 'abstained', missingEvidence: [role] });
+            expect(report).not.toHaveProperty('base');
+            expect(() => project({ ...outcome, missing_evidence: [] })).toThrow(/valuation_status/);
+        });
+
+        it('withholds derived equity, diluted shares and per-share output in a retained valuation', () => {
+            const report = project(valuationReport({
+                automatic_preparation: automatic(),
+                service_result: calculation({ quality_status: 'provisional' }),
+            }));
+            if (report.kind !== 'valuation') throw new Error('Expected valuation.');
+            expect(report.preparationSummary?.capitalBridge).toMatchObject({
+                boundToCalculation: true, displayEquity: false, displayPerShare: false, displayAsComplete: false,
+            });
+            expect(report.base.equity).toBeNull();
+            expect(report.base.perShare).toBeNull();
+            expect(report.base.nodes.find((node) => node.id === 'diluted_shares')?.value).toBeNull();
+        });
+
+        const otherRole = 'equity_award_inventory';
+        const extraGap = {
+            supporting_roles: [role, otherRole],
+            roles: [...bridge.roles, { ...missingClaims, role: otherRole }],
+        };
+        const invalidCases = [
+            ['missing limitation', { calculation_limitations: history }],
+            ['limitation without a missing role', {
+                supporting_roles: [], roles: capitalBridge().roles, supporting_status: 'complete',
+                supporting_issue_codes: [], supporting_missing_evidence: [],
+            }],
+            ['second declared gap', { ...extraGap, supporting_missing_evidence: [role, otherRole] }],
+            ['second unlisted gap', extraGap],
+            ['conflicting role', {
+                roles: [...capitalBridge().roles, { ...missingClaims, status: 'conflict' }],
+                supporting_status: 'conflict',
+            }],
+        ] satisfies [string, Partial<typeof bridge>][];
+
+        it.each(invalidCases)('rejects provisional evidence with %s', (_case, overrides) => {
+            expect(() => project({
+                ...outcome, automatic_preparation: automatic({ ...bridge, ...overrides }),
+            })).toThrow(/provisional calculation readiness/);
+        });
+    });
     it('keeps long-tail role gaps in supporting evidence without expanding required bridge roles', () => {
         const supportingRole: components['schemas']['FundamentalCapitalBridgeRoleV1'] = {
             role: 'other_share_classes', calculation_path: 'assumptions.capital_bridge.diluted_shares', movement: 'denominator', status: 'missing',

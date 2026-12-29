@@ -320,6 +320,9 @@ const parseFundamentalCapitalBridgeEvidenceFields = object<Contracts['Fundamenta
     valuation_timestamp: timestamp,
 });
 
+const shareClaimsRole = 'issuer_wide_share_claims_inventory';
+const shareClaimsMissing = 'ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING';
+
 const parseFundamentalCapitalBridgeEvidence: Parser<Contracts['FundamentalCapitalBridgeEvidenceV1']> = (value, context) => {
     const raw = record(value, context);
     const legacy = raw.calculation_readiness === undefined && raw.calculation_limitations === undefined;
@@ -374,16 +377,25 @@ const parseFundamentalCapitalBridgeEvidence: Parser<Contracts['FundamentalCapita
                 throw new TypeError(`${context} verified calculation readiness requires complete eligible evidence.`);
             }
         } else if (evidence.calculation_readiness === 'provisional') {
-            const allowed = new Set(['HISTORY_THRESHOLD_UNVALIDATED', 'HISTORY_WINDOW_PARTIALLY_UNAVAILABLE']);
+            const allowed = new Set(['HISTORY_THRESHOLD_UNVALIDATED', 'HISTORY_WINDOW_PARTIALLY_UNAVAILABLE', shareClaimsMissing]);
+            const missingShareClaims = evidence.supporting_missing_evidence.length === 1
+                && evidence.supporting_missing_evidence[0] === shareClaimsRole
+                && supporting.has(shareClaimsRole)
+                && evidence.roles.some((role) => role.role === shareClaimsRole && role.status === 'missing')
+                && evidence.roles.every((role) => role.role === shareClaimsRole || !supporting.has(role.role)
+                    || role.status === 'present' || role.status === 'not_applicable')
+                && evidence.supporting_issue_codes.includes(shareClaimsMissing)
+                && evidence.supporting_issue_codes.every((issue) => issue === shareClaimsMissing || issue === 'AWARD_ROLE_NOT_APPLICABLE');
             if (evidence.valuation_eligibility !== 'not_eligible' || report.status !== 'abstain'
                 || report.selected_model !== null || report.missing_fields.length > 0
                 || report.forbidden_conditions.length > 0
                 || report.issue_codes.length !== 1 || report.issue_codes[0] !== 'INSUFFICIENT_QUALITY'
-                || evidence.status !== 'complete' || evidence.supporting_status !== 'complete'
+                || evidence.status !== 'complete' || (evidence.supporting_status !== 'complete' && !missingShareClaims)
+                || evidence.calculation_limitations.includes(shareClaimsMissing) !== missingShareClaims
                 || evidence.calculation_limitations.length === 0
                 || evidence.calculation_limitations.some((issue) => !allowed.has(issue))
                 || !evidence.calculation_limitations.includes('HISTORY_THRESHOLD_UNVALIDATED')) {
-                throw new TypeError(`${context} provisional calculation readiness requires complete roles and only declared history limitations.`);
+                throw new TypeError(`${context} provisional calculation readiness requires source roles to match the declared limitations.`);
             }
         } else if (evidence.calculation_readiness === 'refused') {
             if (evidence.calculation_limitations.length === 0) throw new TypeError(`${context} refused calculation readiness requires a reason.`);
@@ -1015,7 +1027,15 @@ export function parseFundamentalServiceArtifact(value: unknown, context = 'funda
         case 'preparation_outcome': {
             const outcome = parseFundamentalPreparationOutcome(value, context);
             const preparation = parseFundamentalAutomaticPreparation(outcome.automatic_preparation, `${context}.automatic_preparation`);
-            assertSame(`${context}.valuation_status`, outcome.valuation_status, preparation.status);
+            const bridge = preparation.capital_bridge_evidence;
+            const publicationRestricted = outcome.valuation_status === 'abstained'
+                && outcome.quality_status === 'abstain'
+                && preparation.status === 'prepared'
+                && bridge?.calculation_readiness === 'provisional'
+                && bridge.calculation_limitations.includes(shareClaimsMissing)
+                && outcome.issue_codes.includes(shareClaimsMissing)
+                && outcome.missing_evidence.includes(shareClaimsRole);
+            if (!publicationRestricted) assertSame(`${context}.valuation_status`, outcome.valuation_status, preparation.status);
             return outcome;
         }
         case 'facts_only': {

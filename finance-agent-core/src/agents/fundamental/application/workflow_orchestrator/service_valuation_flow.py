@@ -54,6 +54,8 @@ from src.artifacts.public import (
 )
 from src.shared.artifacts.artifact_data_models import FinancialReportsArtifactData
 from src.shared.artifacts.fundamental_contracts import (
+    ISSUER_WIDE_SHARE_CLAIMS_MISSING,
+    ISSUER_WIDE_SHARE_CLAIMS_ROLE,
     FundamentalCanonicalFactV1,
     FundamentalFactsReadResultV1,
     FundamentalServiceResultV1,
@@ -1584,6 +1586,17 @@ async def _preparation_gate_update(
     preparation = prepared.preparation.model_dump(mode="json", exclude_unset=True)
     status = preparation.get("status")
     quality_status = preparation.get("quality_status")
+    issue_codes = list(prepared.preparation.issue_codes)
+    missing_evidence = list(prepared.preparation.missing_evidence)
+    reason = prepared.reason
+    if prepared.preparation.publication_requires_share_claims:
+        status = "abstained"
+        quality_status = "abstain"
+        issue_codes = list(
+            dict.fromkeys((*issue_codes, ISSUER_WIDE_SHARE_CLAIMS_MISSING))
+        )
+        missing_evidence = [ISSUER_WIDE_SHARE_CLAIMS_ROLE]
+        reason = "Publication requires complete issuer-wide share-claims evidence."
     if status not in {"requires_input", "abstained", "unsupported"}:
         raise FundamentalServiceFailure(
             "UPSTREAM_MALFORMED",
@@ -1605,8 +1618,8 @@ async def _preparation_gate_update(
             "quality_status": quality_status,
             "automatic_preparation": dict(preparation),
             "preparation_status": status,
-            "preparation_issue_codes": list(preparation.get("issue_codes", ())),
-            "missing_evidence": list(preparation.get("missing_evidence", ())),
+            "preparation_issue_codes": issue_codes,
+            "missing_evidence": missing_evidence,
             "preparation_digest": preparation.get("preparation_digest"),
             "model_type": preparation["model_id"],
             "model_version": preparation["model_version"],
@@ -1620,9 +1633,9 @@ async def _preparation_gate_update(
         "automatic_preparation": preparation,
         "identity": prepared.identity,
         "snapshot_selector": prepared.snapshot_selector,
-        "issue_codes": list(preparation.get("issue_codes", ())),
-        "missing_evidence": list(preparation.get("missing_evidence", ())),
-        "reason": prepared.reason,
+        "issue_codes": issue_codes,
+        "missing_evidence": missing_evidence,
+        "reason": reason,
     }
     payload = FinancialReportsArtifactData.model_validate(
         {
@@ -1872,13 +1885,14 @@ async def run_service_valuation_flow(
             model_selection_reason = prepared.model_selection_reason
             if model_selection_reason is not None:
                 fundamental["model_selection_reasoning"] = model_selection_reason
+            if prepared.preparation is not None and (
+                prepared.valuation_request is None
+                or prepared.preparation.publication_requires_share_claims
+            ):
+                return await _preparation_gate_update(
+                    runtime=runtime, fundamental=fundamental, prepared=prepared
+                )
             if prepared.valuation_request is None:
-                if prepared.preparation is not None:
-                    return await _preparation_gate_update(
-                        runtime=runtime,
-                        fundamental=fundamental,
-                        prepared=prepared,
-                    )
                 facts_projection = await _facts_only_projection(
                     prepared,
                     client=client,

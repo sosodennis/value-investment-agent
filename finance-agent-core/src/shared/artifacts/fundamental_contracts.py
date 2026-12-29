@@ -510,6 +510,10 @@ class FundamentalBridgeEligibilityReportV1(BaseModel):
     rationale: str = Field(min_length=1)
 
 
+ISSUER_WIDE_SHARE_CLAIMS_ROLE = "issuer_wide_share_claims_inventory"
+ISSUER_WIDE_SHARE_CLAIMS_MISSING = "ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING"
+
+
 class FundamentalCapitalBridgeEvidenceV1(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -577,6 +581,26 @@ class FundamentalCapitalBridgeEvidenceV1(BaseModel):
             ("CALCULATION_READINESS_UNAVAILABLE",) if readiness == "refused" else ()
         )
         return migrated
+
+    @property
+    def only_missing_issuer_wide_share_claims(self) -> bool:
+        return (
+            self.supporting_missing_evidence == (ISSUER_WIDE_SHARE_CLAIMS_ROLE,)
+            and ISSUER_WIDE_SHARE_CLAIMS_MISSING in self.supporting_issue_codes
+            and set(self.supporting_issue_codes)
+            <= {"AWARD_ROLE_NOT_APPLICABLE", ISSUER_WIDE_SHARE_CLAIMS_MISSING}
+            and all(
+                row.status in {"present", "not_applicable"}
+                for row in self.roles
+                if row.role in self.supporting_roles
+                and row.role != ISSUER_WIDE_SHARE_CLAIMS_ROLE
+            )
+            and ISSUER_WIDE_SHARE_CLAIMS_ROLE in self.supporting_roles
+            and any(
+                row.role == ISSUER_WIDE_SHARE_CLAIMS_ROLE and row.status == "missing"
+                for row in self.roles
+            )
+        )
 
     @model_validator(mode="after")
     def identity_and_role_set(self) -> FundamentalCapitalBridgeEvidenceV1:
@@ -648,7 +672,9 @@ class FundamentalCapitalBridgeEvidenceV1(BaseModel):
                 allowed_limitations = {
                     "HISTORY_THRESHOLD_UNVALIDATED",
                     "HISTORY_WINDOW_PARTIALLY_UNAVAILABLE",
+                    ISSUER_WIDE_SHARE_CLAIMS_MISSING,
                 }
+                missing_share_claims = self.only_missing_issuer_wide_share_claims
                 if (
                     self.valuation_eligibility != "not_eligible"
                     or report.status != "abstain"
@@ -657,14 +683,21 @@ class FundamentalCapitalBridgeEvidenceV1(BaseModel):
                     or report.forbidden_conditions
                     or report.issue_codes != ("INSUFFICIENT_QUALITY",)
                     or self.status != "complete"
-                    or self.supporting_status != "complete"
+                    or (
+                        self.supporting_status != "complete"
+                        and not missing_share_claims
+                    )
+                    or (
+                        ISSUER_WIDE_SHARE_CLAIMS_MISSING in self.calculation_limitations
+                    )
+                    != missing_share_claims
                     or not self.calculation_limitations
                     or not set(self.calculation_limitations) <= allowed_limitations
                     or "HISTORY_THRESHOLD_UNVALIDATED"
                     not in self.calculation_limitations
                 ):
                     raise ValueError(
-                        "provisional calculation readiness requires complete source roles and only declared history limitations"
+                        "provisional calculation readiness requires source roles to match the declared limitations"
                     )
             elif self.calculation_readiness == "refused":
                 if not self.calculation_limitations:
@@ -725,6 +758,16 @@ class FundamentalValuationPreparationResultV1(BaseModel):
     companyfacts_role_evidence: FundamentalCompanyFactsRoleEvidenceV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+
+    @property
+    def publication_requires_share_claims(self) -> bool:
+        bridge = self.capital_bridge_evidence
+        return (
+            self.status == "prepared"
+            and bridge is not None
+            and bridge.calculation_readiness == "provisional"
+            and bridge.only_missing_issuer_wide_share_claims
+        )
 
     @model_validator(mode="after")
     def status_matches_input(
@@ -1099,6 +1142,23 @@ class FundamentalPreparationOutcomeV1(BaseModel):
     issue_codes: tuple[str, ...] = ()
     missing_evidence: tuple[str, ...] = ()
     reason: str | None = None
+
+    @model_validator(mode="after")
+    def status_matches_preparation(self) -> FundamentalPreparationOutcomeV1:
+        preparation = self.automatic_preparation
+        if self.valuation_status == preparation.status:
+            return self
+        if (
+            self.valuation_status == "abstained"
+            and self.quality_status == "abstain"
+            and preparation.publication_requires_share_claims
+            and ISSUER_WIDE_SHARE_CLAIMS_MISSING in self.issue_codes
+            and ISSUER_WIDE_SHARE_CLAIMS_ROLE in self.missing_evidence
+        ):
+            return self
+        raise ValueError(
+            "outcome status must match the preparation or its publication restriction"
+        )
 
 
 class FundamentalServiceFailureV1(BaseModel):

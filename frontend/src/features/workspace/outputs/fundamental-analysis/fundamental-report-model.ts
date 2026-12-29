@@ -19,6 +19,7 @@ const MATERIAL_SUPPORTING_CAPITAL_ROLES = new Set([
     'equity_award_unrecognized_compensation',
     'equity_award_exercise_price',
     'equity_award_inventory',
+    'issuer_wide_share_claims_inventory',
     'valuation_date_common_share_quote',
 ]);
 type Quality = Calculation['quality_status'];
