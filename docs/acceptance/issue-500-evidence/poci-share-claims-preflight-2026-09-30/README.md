@@ -105,3 +105,58 @@ completed and reconciled to the Q3 debt rows, then classified through a typed
 public owner contract without relying on silence. The retained artifacts make
 that a concrete owner design question. They do not support
 `convertible_instruments=0` yet.
+
+## Public owner audit
+
+The retained Q3 filing was also checked against the existing source-review
+helpers without constructing a synthetic POCI release. At measurement date
+2026-09-30, `_balance_sheet_has_only_common_class` returned `False` for the
+retained Q3 filing. The whole-source `_has_conflicting_claim_disclosure`
+returned `True` for `equity_awards` and `warrants`, matching the disclosed
+1,709,909 outstanding options and 159,722 outstanding warrants. The absence
+matcher only returns true for a supplied witness passage; the Q3 filing has no
+convertible-instrument absence passage. No `IssuerWideShareClaimsCoverageV1`
+was constructed or submitted through the public verification entrypoint, so
+these helper outputs are owner diagnostics rather than admission.
+
+Exact command from the PR worktree:
+
+```sh
+PYTHONPATH=fundamental-service/src fundamental-service/.venv/bin/python - <<'PY'
+import gzip
+from datetime import date
+from pathlib import Path
+
+from fundamental_service.equity_coverage import (
+    _balance_sheet_has_only_common_class,
+    _has_conflicting_claim_disclosure,
+    visible_disclosure_text,
+)
+
+source = Path(
+    "docs/acceptance/issue-500-evidence/"
+    "poci-share-claims-preflight-2026-09-30/originals/"
+    "poci_i10q-093026.htm.gz"
+)
+text = visible_disclosure_text(gzip.decompress(source.read_bytes()))
+measurement_date = date(2026, 9, 30)
+print(
+    "single_common_class_structural=",
+    _balance_sheet_has_only_common_class(
+        text, measurement_date=measurement_date
+    ),
+)
+for category in ("equity_awards", "warrants"):
+    print(
+        category,
+        _has_conflicting_claim_disclosure(
+            category, text, measurement_date=measurement_date
+        ),
+    )
+PY
+```
+
+Result was `single_common_class_structural=False`,
+`equity_awards=True`, `warrants=True`, exit 0. This confirms that the
+source-only packet has not passed share-class or positive-instrument owner
+admission. POCI remains conditional NO-GO at `convertible_instruments`.
