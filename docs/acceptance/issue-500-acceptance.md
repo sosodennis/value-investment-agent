@@ -13,12 +13,26 @@ run `52527313754` passed. These checks do not establish a real-issuer complete
 valuation or authorize issue closure.
 
 The current local owner slice narrows the single-common-class absence rule to
-non-condensed balance sheets after checking the SEC interim-statement rule.
-Its five focused Service suites passed 198 tests in 8.96 seconds; the retained
-SCIA original verifier passed and records a share-count conflict and a NO-GO
-candidate disposition. The runbook tests passed 20 and the reference checker
-reported 100 local references with 0 errors. This new local commit has no
-exact-head CI run and does not check a new product acceptance item.
+non-condensed balance sheets after checking SEC Regulation S-X. Its five
+focused Service suites passed 198 tests in 8.96 seconds. The retained SCIA Q3
+original verifier records an XBRL share-count conflict and a NO-GO candidate
+disposition. SCIA FY2025 source preflight stops at the first unproved
+`convertible_instruments` category.
+
+Exact-head Fundamental Service run `52549062165` on PR head
+`4335f7c019f2ff9c800ef35b887efac8fad823c5` failed 12 tests after 7,788 passed
+and 872 skipped. The common failure was a stale V64 deployment qualification
+after `equity_coverage.py` changed. Commit `5c4c44b675b8ef3e6d23f9fe98ddaae7049a5fe8` installed V66 as a direct
+successor to V64. V66 candidate and installed-loader replays matched 500
+mapping decisions (490 approved, 10 abstained) and four historical
+publications with 20 classifications. V67 is now prepared as a direct
+successor to V66 with the same 87-source execution closure. Its candidate
+mapping and historical replays passed with the same 500 decisions and four
+publications / 20 classifications. The V67 loader owner suites passed 83 tests
+in 1.91 seconds, and Ruff plus format checks passed. The installed V67 replay
+and verifier remain pending on a commit containing the new resource. This
+local work has no exact-head CI run and checks no new #500 product acceptance
+item.
 
 At checkpoint `4e3f48f0dbb9b46667f6ecef9f0660bbdd462e6`, the focused Service
 owner/API set passed 380 tests with 5 skips in 32.86 seconds. After the SCIA

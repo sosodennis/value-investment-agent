@@ -1,0 +1,29 @@
+{
+  "branch_base_revision": "30106cbcc0fe1099d185371e0ab747378ec6475f",
+  "candidate_revision": "12c40e3c9ba26905376930f9ec3a8de1ccdc3239",
+  "changed_executing_sources": {
+    "equity_coverage.py": {
+      "after": "9e2a7614e805d355dc2dce9f11b41813f96fca7454db3dc22e9e745cb2e3bd8c",
+      "before": "20d7e0c49deaf7e68c8d8b20cf011c4af2c5b5d9cd002ef98732048304b9390a",
+      "before_exists": true
+    }
+  },
+  "executing_closure_digest": "13d8795af722c0099f0803a9d2c78807bbe3d8d509ff789b5754b5bb334931e3",
+  "executing_source_count": 87,
+  "outside_closure_changes": {
+    "retained_annual_mapping.py": {
+      "after_sha256": "c701c59bcc79ffb1b9c059db58d9452f856855cae8ff5a63e027a552d2c1e4bc",
+      "before_exists": true,
+      "before_sha256": "c701c59bcc79ffb1b9c059db58d9452f856855cae8ff5a63e027a552d2c1e4bc"
+    }
+  },
+  "predecessor_qualification_id": "issue500-original31b-execution-v64",
+  "predecessor_resource_sha256": "393519932268d82c5481e914c1daaba371a5f829d591ebace9c15f5df235c8b7",
+  "protocol": "issue500-retained-annual-successor-freeze-v66",
+  "qualification_tool_source_hashes": {
+    "build-candidate-resource.py": "967f9bba8c126127eba386e7fd24ad3b6b857f014d6d5a85c440b146d7f9bd7b",
+    "freeze-v66.py": "bd2230b28424cff00008449f11b3ef5044a533d685027e90e8d543ffd814501e",
+    "verify-v66.py": "4d9745deff1a49cd5d3066b0cfec5bc9b52cf96a57b66ed2979a5b1ad41486f5"
+  },
+  "revalidation_disposition": "full-candidate-and-installed-loader-replay"
+}
