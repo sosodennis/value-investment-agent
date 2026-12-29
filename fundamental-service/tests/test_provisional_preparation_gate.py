@@ -198,6 +198,22 @@ def test_public_calculate_api_returns_numeric_share_sensitivity_with_claims_refu
     assert sensitivity[0] == report["base"]["per_share_value"]
     assert Decimal(sensitivity[1]) < Decimal(sensitivity[0])
     assert preparation.capital_bridge_evidence.valuation_eligibility == "not_eligible"
+    calculation_reference = next(
+        reference
+        for reference in report["base"]["artifact_references"]
+        if reference["artifact_type"] == "calculation_evidence"
+    )
+    saved_calculation = app.state.application.artifact_store.read(
+        calculation_reference["artifact_id"]
+    )
+    assert (
+        hashlib.sha256(saved_calculation).hexdigest()
+        == calculation_reference["content_hash"]
+    )
+    saved_calculation_result = json.loads(saved_calculation)["calculation"]
+    assert (
+        saved_calculation_result["per_share_value"] == report["base"]["per_share_value"]
+    )
     uncertainty_reference = next(
         reference
         for reference in report["artifact_references"]
