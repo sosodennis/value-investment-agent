@@ -12,8 +12,12 @@ from fundamental_service.application.service import (
     _is_exact_provisional_preparation,
 )
 from fundamental_service.contracts import (
+    PolicyResolutionV1,
     PolicyValuationInputV1,
     QualityStatus,
+    SourceRecordV1,
+    SourceRole,
+    SourceSnapshotV1,
 )
 from fundamental_service.operations import ServiceError
 from fundamental_service.policies import initial_model_specs
@@ -133,6 +137,77 @@ def test_share_claims_scenario_calculates_numeric_basic_and_incremental_share_va
     assert preparation.share_claims_scenario_policy.interpretation == (
         "conditional_scenario_not_inventory_or_bound"
     )
+
+
+def test_public_calculate_api_returns_numeric_share_sensitivity_with_claims_refused(
+    monkeypatch,
+):
+    preparation = _prepared()
+    value = preparation.input
+    source_hash = "f" * 64
+    snapshot = SourceSnapshotV1.model_construct(
+        contract_version="fundamental.v1",
+        snapshot_id=value.valuation_context.data_snapshot_id,
+        identity=value.identity,
+        valuation_timestamp=value.valuation_context.valuation_timestamp,
+        captured_at=value.valuation_context.valuation_timestamp,
+        source_records=(
+            SourceRecordV1.model_construct(
+                source_id="retained-share-scenario-source",
+                uri="https://example.test/share-scenario-source",
+                role=SourceRole.FILING,
+                available_at=value.valuation_context.valuation_timestamp,
+                captured_at=value.valuation_context.valuation_timestamp,
+                http_status=200,
+                media_type="text/html",
+                terms_reference="test-policy",
+                content_hash=source_hash,
+                parser_version="test-parser-v1",
+            ),
+        ),
+        parser_version="test-parser-v1",
+        policy_version="fcff_dcf-us-gaap-public-v3",
+        coverage_status=QualityStatus.PROVISIONAL,
+        issues=(),
+        manifest_digest="a" * 64,
+    )
+    resolution = PolicyResolutionV1(
+        contract_version="fundamental.v1",
+        policy_id=value.policy_id,
+        policy_version="fcff_dcf-us-gaap-public-v3",
+        policy_digest="b" * 64,
+        selection_mode="pinned",
+        resolved_fields={},
+        precedence={},
+        input_digest=value.input_digest,
+    )
+    application_patches = {
+        "_require_released_calculator_model": lambda self, request: None,
+        "_data_release_manifest": lambda self, digest: None,
+        "prepare_valuation": lambda self, *args, **kwargs: preparation,
+        "_resolve_policy": lambda self, request: (request, resolution),
+        "snapshot": lambda self, snapshot_id: snapshot,
+        "_verify_fact_references": lambda self, request: None,
+        "_persist_evidence": lambda self, request, result: result,
+    }
+    for method_name, replacement in application_patches.items():
+        monkeypatch.setattr(FundamentalApplication, method_name, replacement)
+
+    response = TestClient(create_app()).post(
+        "/v1/valuation/calculate",
+        headers=auth_headers(),
+        json=make_internal_envelope(value.model_dump(mode="json")),
+    )
+
+    assert response.status_code == 200, response.text
+    report = response.json()["result"]
+    assert report["status"] == "provisional"
+    assert report["base"]["per_share_value"] is not None
+    sensitivity = report["sensitivity"]["assumptions.capital_bridge.diluted_shares"]
+    assert len(sensitivity) == 2
+    assert sensitivity[0] == report["base"]["per_share_value"]
+    assert Decimal(sensitivity[1]) < Decimal(sensitivity[0])
+    assert preparation.capital_bridge_evidence.valuation_eligibility == "not_eligible"
 
 
 def test_three_of_five_history_remains_provisional_with_share_claims_limit():

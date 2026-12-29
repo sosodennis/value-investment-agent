@@ -1743,21 +1743,40 @@ def _bind_bridge_evidence_to_preparation(
         common_shares = next(
             row for row in bridge.roles if row.role == "common_shares_outstanding"
         )
-        if common_shares.status != "present" or len(common_shares.fact_candidates) != 1:
+        if (
+            common_shares.status != "present"
+            or common_shares.value is None
+            or len(common_shares.fact_candidates) != 1
+        ):
             raise PreparationError(
                 "SHARE_SCENARIO_BASIC_DENOMINATOR_UNAVAILABLE",
                 "a numeric share scenario requires one selected basic-share fact",
                 missing=("common_shares_outstanding",),
             )
+        common_share_fact = common_shares.fact_candidates[0]
+        if common_share_fact.fact_id is None:
+            raise PreparationError(
+                "SHARE_SCENARIO_BASIC_DENOMINATOR_UNAVAILABLE",
+                "a numeric share scenario requires an identified selected common-share fact",
+                missing=("common_shares_outstanding",),
+            )
+        common_share_fact_id = common_share_fact.fact_id
+        other_share_classes = next(
+            row for row in bridge.roles if row.role == "other_share_classes"
+        )
+        if other_share_classes.status != "present" or other_share_classes.value is None:
+            raise PreparationError(
+                "SHARE_SCENARIO_OTHER_CLASS_INPUT_UNAVAILABLE",
+                "a numeric share scenario requires a present and valued other-share-class role",
+                missing=("other_share_classes",),
+            )
         scenario_policy = ShareClaimScenarioPolicyV1.create(
             basic_share_count=common_shares.value,
-            common_share_fact=common_shares.fact_candidates[0],
+            common_share_fact=common_share_fact,
             assumed_incremental_award_shares=preparation.equity_dilution.incremental_shares
             if preparation.equity_dilution is not None
             else Decimal("0"),
-            assumed_other_share_class_shares=next(
-                row.value for row in bridge.roles if row.role == "other_share_classes"
-            ),
+            assumed_other_share_class_shares=other_share_classes.value,
             other_share_class_source_digests=tuple(
                 sorted(
                     candidate.content_hash
@@ -1793,7 +1812,7 @@ def _bind_bridge_evidence_to_preparation(
             value=scenario_policy.scenario_share_count,
             method="approved_policy",
             formula="source-reported common shares plus admitted award increments and enumerated other share classes under a conditional scenario; see separate one-share sensitivity",
-            fact_ids=(scenario_policy.common_share_fact.fact_id,),
+            fact_ids=(common_share_fact_id,),
             source_refs=tuple(
                 sorted(
                     {
