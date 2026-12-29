@@ -1,3 +1,5 @@
+import hashlib
+import json
 from decimal import Decimal
 from types import SimpleNamespace
 
@@ -12,7 +14,6 @@ from fundamental_service.application.service import (
     _is_exact_provisional_preparation,
 )
 from fundamental_service.contracts import (
-    PolicyResolutionV1,
     PolicyValuationInputV1,
     QualityStatus,
     SourceRecordV1,
@@ -166,34 +167,23 @@ def test_public_calculate_api_returns_numeric_share_sensitivity_with_claims_refu
             ),
         ),
         parser_version="test-parser-v1",
-        policy_version="fcff_dcf-us-gaap-public-v3",
+        policy_version=value.provenance.policy_version,
         coverage_status=QualityStatus.PROVISIONAL,
         issues=(),
         manifest_digest="a" * 64,
-    )
-    resolution = PolicyResolutionV1(
-        contract_version="fundamental.v1",
-        policy_id=value.policy_id,
-        policy_version="fcff_dcf-us-gaap-public-v3",
-        policy_digest="b" * 64,
-        selection_mode="pinned",
-        resolved_fields={},
-        precedence={},
-        input_digest=value.input_digest,
     )
     application_patches = {
         "_require_released_calculator_model": lambda self, request: None,
         "_data_release_manifest": lambda self, digest: None,
         "prepare_valuation": lambda self, *args, **kwargs: preparation,
-        "_resolve_policy": lambda self, request: (request, resolution),
         "snapshot": lambda self, snapshot_id: snapshot,
         "_verify_fact_references": lambda self, request: None,
-        "_persist_evidence": lambda self, request, result: result,
     }
     for method_name, replacement in application_patches.items():
         monkeypatch.setattr(FundamentalApplication, method_name, replacement)
 
-    response = TestClient(create_app()).post(
+    app = create_app()
+    response = TestClient(app).post(
         "/v1/valuation/calculate",
         headers=auth_headers(),
         json=make_internal_envelope(value.model_dump(mode="json")),
@@ -208,6 +198,22 @@ def test_public_calculate_api_returns_numeric_share_sensitivity_with_claims_refu
     assert sensitivity[0] == report["base"]["per_share_value"]
     assert Decimal(sensitivity[1]) < Decimal(sensitivity[0])
     assert preparation.capital_bridge_evidence.valuation_eligibility == "not_eligible"
+    uncertainty_reference = next(
+        reference
+        for reference in report["artifact_references"]
+        if reference["artifact_type"] == "uncertainty_evidence"
+    )
+    saved_uncertainty = app.state.application.artifact_store.read(
+        uncertainty_reference["artifact_id"]
+    )
+    assert (
+        hashlib.sha256(saved_uncertainty).hexdigest()
+        == uncertainty_reference["content_hash"]
+    )
+    saved_report = json.loads(saved_uncertainty)["report"]
+    assert tuple(
+        saved_report["sensitivity"]["assumptions.capital_bridge.diluted_shares"]
+    ) == tuple(str(value) for value in sensitivity)
 
 
 def test_three_of_five_history_remains_provisional_with_share_claims_limit():
