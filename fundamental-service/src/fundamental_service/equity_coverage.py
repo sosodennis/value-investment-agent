@@ -146,6 +146,19 @@ _COMPARATIVE_WARRANT_ABSENCE = re.compile(
     r"the\s+company\s+had\s+no\s+outstanding\s+warrants\s+or\s+options\.",
     re.IGNORECASE,
 )
+_POTENTIALLY_DILUTIVE_SECURITY_ABSENCE = re.compile(
+    r"\bthere\s+were\s+no\s+stock\s+options\s+or\s+other\s+potentially\s+"
+    r"dilutive\s+securities\s+outstanding\b",
+    re.IGNORECASE,
+)
+_POTENTIALLY_DILUTIVE_SECURITY_CATEGORIES = frozenset(
+    {
+        "convertible_instruments",
+        "other_share_claims",
+        "rights",
+        "warrants",
+    }
+)
 _SHARE_CLAIM_FACT_FIELDS = {
     "common_shares_outstanding": frozenset({"common_shares_outstanding"}),
     "convertible_instruments": frozenset({"convertible_instruments"}),
@@ -602,12 +615,27 @@ def _absence_passage_matches(
         re.compile(rf"\b(?:as\s+of|on|at)\s+{re.escape(token)}\b", re.IGNORECASE)
         for token in _measurement_date_tokens(measurement_date)
     )
+    period_end_patterns = tuple(
+        re.compile(
+            rf"\b(?:during|for)\b.{{0,48}}\b(?:months?|quarters?)\s+ended\s+{re.escape(token)}\b",
+            re.IGNORECASE,
+        )
+        for token in _measurement_date_tokens(measurement_date)
+    )
     sentences = re.split(r"(?<=[.!?])\s+|;\s+", text)
     for sentence in sentences:
         if _NARROW_HOLDER_SCOPE.search(sentence):
             continue
         if pattern.search(sentence) and any(
             date_pattern.search(sentence) for date_pattern in date_patterns
+        ):
+            return True
+        if (
+            category in _POTENTIALLY_DILUTIVE_SECURITY_CATEGORIES
+            and _POTENTIALLY_DILUTIVE_SECURITY_ABSENCE.search(sentence)
+            and any(
+                date_pattern.search(sentence) for date_pattern in period_end_patterns
+            )
         ):
             return True
         if category == "warrants":

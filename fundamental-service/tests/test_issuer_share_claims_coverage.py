@@ -111,7 +111,9 @@ def _complete_empty_claims() -> IssuerWideShareClaimsCoverageV1:
     )
 
 
-def _release_bound_fixture(tmp_path, *, source_text=None, appended_text=""):
+def _release_bound_fixture(
+    tmp_path, *, source_text=None, appended_text="", unresolved_categories=()
+):
     source_text = source_text or (
         "No convertible instruments were outstanding as of September 30, 2026. "
         "No equity awards were outstanding as of September 30, 2026. "
@@ -207,6 +209,11 @@ def _release_bound_fixture(tmp_path, *, source_text=None, appended_text=""):
                 ),
             )
             if category == "common_shares_outstanding"
+            else ShareClaimCategoryCoverageV1(
+                category=category,
+                disposition="unresolved",
+            )
+            if category in unresolved_categories
             else ShareClaimCategoryCoverageV1(
                 category=category,
                 disposition="explicit_absence",
@@ -576,6 +583,57 @@ def test_zero_preferred_stock_statement_cannot_supply_all_class_absence(tmp_path
         verify_issuer_wide_share_claims_coverage(
             coverage, snapshot=snapshot, artifacts=artifacts, released_facts=facts
         )
+
+
+def test_no_dilutive_securities_passage_keeps_awards_and_share_classes_open(tmp_path):
+    coverage, snapshot, artifacts, facts = _release_bound_fixture(
+        tmp_path,
+        source_text=(
+            "There were no stock options or other potentially dilutive securities "
+            "outstanding during the three and nine months ended September 30, 2026."
+        ),
+        unresolved_categories=("equity_awards", "other_share_classes"),
+    )
+
+    verify_issuer_wide_share_claims_coverage(
+        coverage, snapshot=snapshot, artifacts=artifacts, released_facts=facts
+    )
+
+    assert coverage.coverage_status == "partial"
+    assert tuple(
+        row.category for row in coverage.categories if row.disposition == "unresolved"
+    ) == ("equity_awards", "other_share_classes")
+
+
+@pytest.mark.parametrize(
+    "passage",
+    [
+        (
+            "There were no stock options or other potentially dilutive securities "
+            "outstanding during the three and nine months ended September 30, 2025."
+        ),
+        (
+            "For the named executive officers, there were no stock options or other "
+            "potentially dilutive securities outstanding during the three and nine "
+            "months ended September 30, 2026."
+        ),
+    ],
+    ids=("wrong-measurement-date", "named-executive-scope"),
+)
+def test_no_dilutive_securities_passage_requires_issuer_scope_and_exact_period(
+    tmp_path, passage
+):
+    coverage, snapshot, artifacts, facts = _release_bound_fixture(
+        tmp_path, source_text=passage
+    )
+
+    with pytest.raises(DilutionError) as error:
+        verify_issuer_wide_share_claims_coverage(
+            coverage, snapshot=snapshot, artifacts=artifacts, released_facts=facts
+        )
+
+    assert error.value.code == "DILUTION_SHARE_CLAIMS_ABSENCE_WITNESS_INVALID"
+    assert "convertible_instruments" in str(error.value)
 
 
 def test_submission_index_post_measurement_filing_must_be_retained(tmp_path):
