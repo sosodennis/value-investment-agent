@@ -200,6 +200,9 @@ _BRIDGE_DIRECT_AWARD_V54_QUALIFICATION_SHA256 = (
 _BRIDGE_DIRECT_AWARD_V55_QUALIFICATION_SHA256 = (
     "c9921e6f368e5bb060a7ba75f6231442c0e30ba15129103b4e5936d88ecc06ea"
 )
+_BRIDGE_DIRECT_AWARD_V56_QUALIFICATION_SHA256 = (
+    "f0e8cd4815cf0d9c56cffd6c1b2594076296fe04d1c5550629f0fde0db5e4064"
+)
 _APPROVED = object()
 
 
@@ -287,6 +290,7 @@ class RetainedAnnualExecutionQualificationV1(BaseModel):
         "issue500-original31b-execution-v53",
         "issue500-original31b-execution-v54",
         "issue500-original31b-execution-v55",
+        "issue500-original31b-execution-v56",
     ]
     original_certificate_sha256: str
     executing_sources: dict[str, str]
@@ -1336,10 +1340,25 @@ def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
         or sha256_digest(v55.executing_sources) != v55.executing_closure_digest
     ):
         raise _unavailable()
+    v56_path = path.with_name("retained-annual-mapping-31b-execution-500-v56.json")
+    v56_raw = v56_path.read_bytes()
+    if (
+        hashlib.sha256(v56_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V56_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v56 = RetainedAnnualExecutionQualificationV1.model_validate_json(v56_raw)
+    if (
+        v56.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v56.qualification_id != "issue500-original31b-execution-v56"
+        or not set(v55.executing_sources) <= set(v56.executing_sources)
+        or sha256_digest(v56.executing_sources) != v56.executing_closure_digest
+    ):
+        raise _unavailable()
     policy = RetainedAnnualMappingPolicy(
         certificate,
         approval=_APPROVED,
-        executing_sources=v55.executing_sources,
+        executing_sources=v56.executing_sources,
     )
     policy._require_current()
     return policy
