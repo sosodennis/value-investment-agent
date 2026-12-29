@@ -805,3 +805,30 @@ def test_execution_qualification_cannot_be_changed_by_untrusted_resource_bytes(
     monkeypatch.setattr(Path, "read_bytes", changed)
     with pytest.raises(DataReleaseError):
         retained_annual_mapping_policy()
+
+
+def test_current_retained_policy_uses_verified_v66_share_class_successor():
+    policy = retained_annual_mapping_policy()
+    resource_root = Path(__file__).parents[1] / "src/fundamental_service/resources"
+    v64 = json.loads(
+        (
+            resource_root / "retained-annual-mapping-31b-execution-500-v64.json"
+        ).read_bytes()
+    )
+    v66_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v66.json"
+    ).read_bytes()
+    v66 = json.loads(v66_raw)
+
+    assert hashlib.sha256(v66_raw).hexdigest() == (
+        "1ad8f744d519e8d4a00af93ecfbabaa04c3f1176bda4957d3093677c6cce0c88"
+    )
+    assert v64["qualification_id"] == "issue500-original31b-execution-v64"
+    assert v66["qualification_id"] == "issue500-original31b-execution-v66"
+    assert v64["executing_sources"].keys() == v66["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v64["executing_sources"].items()
+        if digest != v66["executing_sources"][source]
+    } == {"equity_coverage.py"}
+    assert policy._executing_sources == v66["executing_sources"]
