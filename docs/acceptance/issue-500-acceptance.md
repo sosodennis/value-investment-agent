@@ -29,10 +29,14 @@ publications with 20 classifications. V67 is now prepared as a direct
 successor to V66 with the same 87-source execution closure. Its candidate
 mapping and historical replays passed with the same 500 decisions and four
 publications / 20 classifications. The V67 loader owner suites passed 83 tests
-in 1.91 seconds, and Ruff plus format checks passed. The installed V67 replay
-and verifier remain pending on a commit containing the new resource. This
-local work has no exact-head CI run and checks no new #500 product acceptance
-item.
+in 1.91 seconds, and Ruff plus format checks passed. Installed mapping and
+historical replays passed on clean commit
+`77841dca2e937f9e4d7230e8ee4a7c6b9126f1a1`. The verifier returned
+`PASS_CANDIDATE_AND_INSTALLED_LOADER` for resource SHA
+`34a632c43464b7fc2218718897c43da3548f4b29c61d3cb8fca890d554895422`. The
+affected Service owner set passed 83 tests in 2.54 seconds on that installed
+worktree. This local work has no exact-head CI run and checks no new #500
+product acceptance item.
 
 At checkpoint `4e3f48f0dbb9b46667f6ecef9f0660bbdd462e6`, the focused Service
 owner/API set passed 380 tests with 5 skips in 32.86 seconds. After the SCIA
