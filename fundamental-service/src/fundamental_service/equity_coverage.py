@@ -193,8 +193,7 @@ _SHARE_CLAIM_POSITIVE_PATTERNS = {
     "equity_awards": re.compile(
         r"\b(?:equity\s+awards?|stock\s+options?|restricted\s+stock(?:\s+units?)?|"
         r"performance\s+stock(?:\s+units?|\s+awards?)?)\b"
-        r"\s+(?:(?:that|which)\s+(?:are|were)\s+)?"
-        r"(?:outstanding|unvested|exercisable|vested|granted)\b",
+        r"[^.;]{0,160}\b(?:outstanding|unvested|exercisable|vested|granted)\b",
         re.IGNORECASE,
     ),
     "other_share_claims": re.compile(
@@ -664,6 +663,16 @@ def _has_conflicting_claim_disclosure(
         text = _ZERO_PREFERRED_SHARE_ROW.sub(" ", text)
     for sentence in re.split(r"(?<=[.!?])\s+|;\s+", text):
         if not positive_pattern.search(sentence):
+            continue
+        if (
+            category == "equity_awards"
+            and re.search(r"\beffect\s+of\s+dilution\b", sentence, re.IGNORECASE)
+            and re.search(
+                r"\bweighted\s+average\s+shares?\s+outstanding\b",
+                sentence,
+                re.IGNORECASE,
+            )
+        ):
             continue
         referenced_years = {
             int(year) for year in re.findall(r"\b(?:19|20)\d{2}\b", sentence)
