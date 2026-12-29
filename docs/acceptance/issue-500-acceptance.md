@@ -129,6 +129,25 @@ replay and can construct an explicit V6 policy with the newly observed BEA
 article digest. V6 does not establish what the BEA page contained at the
 frozen cutoff, and it does not activate a complete CVR market policy.
 
+A source-only review of NVE Corporation (`NVEC`, CIK `0000724910`, SIC 3674)
+found three annual filings with FY2024-FY2026 operating-income, tax, D&A and
+cash-capex observations, plus a September 30, 2026 common-share fact and
+marketable-securities facts in the Q3 10-Q. The original filing hashes and
+values are in the retained [NVEC source preflight receipt] at
+`/Users/denniswong/.codex/issue-evidence/500-qualified/research/nvec-fy2026-marketable-assets-preflight-20261229/preflight-receipt.json`.
+These raw observations have not passed annual mapping, investment-asset
+admission or release. The Q3 10-Q reports stock options granted and exercised
+but supplies no complete same-instant all-holder option inventory or absence
+witness. Its FY2026 10-K reports 40,000 options outstanding at March 31 and
+the Q3 filing reports 7,500 grants and 16,500 exercises through September 30.
+The apparent 31,000 remainder is not admitted because the Q3 disclosure does
+not report forfeitures or an exact-date outstanding balance. Its fair-value
+hierarchy distinguishes USD 4,697,185 of Treasuries and USD 35,721,427 of
+corporate bonds from USD 3,663,146 of money-market funds. The latter must be
+reconciled against reported cash before the investment-asset owner admits a
+bridge amount. No proposed-candidate cutoff or quote policy has been approved.
+NVEC remains a conditional source lead, not a positive valuation.
+
 Run `52407025973` used the Fundamental Service command with `--durations=25`, as configured in the existing workflow. Its page reports 36m18s total workflow duration. The earlier exact-head timing breakdown remains the measured basis for the 97% full-pytest share. This run confirms that full serial CI remains a material iteration cost. It does not establish that parallel workers are isolated or deterministic, so the serial exact-head gate remains in place.
 
 V55 qualified retained annual execution after the preferred
