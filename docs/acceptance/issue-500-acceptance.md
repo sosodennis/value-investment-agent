@@ -280,20 +280,21 @@ complete all-holder coverage for convertibles, warrants, rights, and other
 claims. No positive criterion is newly checked.
 
 The retained TAYD FY2024–FY2026 originals provide another concrete source
-screen. The FY2026 10-K says 4,295,765 shares were issued and reports
-1,070,762 treasury shares at May 31, 2026, implying 3,225,003 non-treasury
-shares. Its `CommonStockSharesOutstanding` XBRL fact repeats the issued count.
-The cover reports 3,225,015 shares outstanding on August 18, a 12-share
-difference from the arithmetic net. It also reports 382,445 outstanding and
-exercisable options at May 31 and lists Preferred Stock Purchase Rights. The
-retained 2018 rights agreement remains effective until October 5, 2028 unless
-earlier redeemed. The candidate annual extraction has three aligned periods,
-but it has not passed the pinned parser and annual-role owner. The shares are
-not reconciled to a selected cutoff and no complete issuer-wide claims,
-capital bridge, approved quote policy, or formal result exists. TAYD is
-therefore NO-GO and no acceptance criterion is newly checked. Exact retained
-artifact identities, role dispositions, and the parser stop are recorded in
-the [TAYD source screen](issue-500-evidence/tayd-fcff-share-claims-source-screen-2026-05-31.md).
+screen. Full-DTS replay returned 541, 541, and 538 normalized facts for the
+three exact accessions. After binding each SEC filing date to the pinned DQC
+policy, all three are refused with 4, 6, and 9 active blocking DQC codes. The
+formal integrity verifier rejects reports with blocking findings, so annual
+roles cannot enter a trusted release. The FY2026 10-K says 4,295,765 shares
+were issued and reports 1,070,762 treasury shares at May 31, 2026, implying
+3,225,003 non-treasury shares. Its `CommonStockSharesOutstanding` XBRL fact
+repeats the issued count. The cover reports 3,225,015 shares outstanding on
+August 18, a 12-share difference from the arithmetic net. It also reports
+382,445 outstanding and exercisable options at May 31 and lists Preferred
+Stock Purchase Rights. The retained 2018 rights agreement remains effective
+until October 5, 2028 unless earlier redeemed. TAYD is NO-GO and no acceptance
+criterion is newly checked. Exact parser reports, hashes, and dispositions
+are in the [TAYD source screen](issue-500-evidence/tayd-fcff-share-claims-source-screen-2026-05-31.md)
+and its [replay receipt](issue-500-evidence/tayd-fcff-share-claims-source-screen-2026-05-31/README.md).
 
 Run `52407025973` used the Fundamental Service command with `--durations=25`, as configured in the existing workflow. Its page reports 36m18s total workflow duration. The earlier exact-head timing breakdown remains the measured basis for the 97% full-pytest share. This run confirms that full serial CI remains a material iteration cost. It does not establish that parallel workers are isolated or deterministic, so the serial exact-head gate remains in place.
 

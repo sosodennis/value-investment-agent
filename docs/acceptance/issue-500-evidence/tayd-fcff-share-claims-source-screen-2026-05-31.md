@@ -20,8 +20,10 @@ The source bundles and capture receipts remain in
 and
 `/Users/denniswong/.codex/issue-evidence/500-qualified/research/tayd-rights-agreement-20181005/`.
 The three annual periods align consecutively from 2023-06-01 through
-2026-05-31. Inline fact extraction is candidate evidence only. The retained
-screen records that the annual parser profile did not admit these facts.
+2026-05-31. Candidate fact extraction is not release admission. The corrected
+full-DTS replay parses all three originals, then refuses each report on active
+DQC findings under its filing-date-bound policy. Exact report hashes and the
+replay commands are in the [parser replay receipt](tayd-fcff-share-claims-source-screen-2026-05-31/README.md).
 
 ## Required-role evidence
 
@@ -35,9 +37,10 @@ screen records that the annual parser profile did not admit these facts.
 | Market policy and quote | No TAYD policy bundle or quote artifact is in these retained source packages. | Missing. |
 | Formal result | No TAYD release, calculation, Workspace artifact, or independent Decimal oracle exists. | Missing. |
 
-The first unproved owner judgment is annual source admission. The existing
-candidate extraction is not a parser-qualified source report, so its FCFF
-facts cannot enter a formal three-period series. Even if that owner passes,
+The first failing owner judgment is trusted annual source admission. The
+full-DTS parser returns the normalized facts, but active DQC findings make the
+formal integrity verifier refuse all three originals. Their FCFF facts cannot
+enter a trusted three-period release. Even if that owner passes,
 TAYD still needs a selected cutoff and security scope and a date-eligible
 common-share denominator. The common-share XBRL conflict also needs an owner
 disposition. It needs complete all-holder claims coverage including the active
@@ -61,10 +64,13 @@ retained parser preflight was invoked with:
 PYTHONPATH=fundamental-service/src fundamental-service/.venv/bin/python /Users/denniswong/.codex/issue-evidence/500-qualified/research/tayd-annual-history-originals-20261228/dts-preflight/parse-tayd-sec.py /Users/denniswong/.codex/issue-evidence/500-qualified/research/tayd-annual-history-originals-20261228/parse-only-probes/0001376474-24-000456-tayd-20240531.htm /tmp/tayd-2024-full-parser.json
 ```
 
-The process exited 0 but printed
+The original wrapper process exited 0 but printed
 `ArelleParserError loaded US GAAP taxonomy has no unique pinned DQC ruleset`.
 The wrapper catches parser exceptions and returns normally, so that shell
 exit code is not a parser pass. `/tmp/tayd-2024-full-parser.json` was not
-created. The parser command therefore confirms the source admission is still
-unproved. The retained wrapper's zero-exit error handling should be corrected
-before it is used as an acceptance receipt.
+created. This failure came from passing the isolated primary HTML without its
+extension schema and linkbases. The corrected replay uses the full retained
+XBRL archive, verifies both archive and primary hashes, binds exact filing
+dates to the DQC policy, preserves compressed parser reports, and exits 2 on
+an active blocking finding. All three archives parse, but the reports remain
+rejected by the formal integrity owner. See the [replay receipt](tayd-fcff-share-claims-source-screen-2026-05-31/README.md).
