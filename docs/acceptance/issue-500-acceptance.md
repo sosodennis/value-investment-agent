@@ -35,8 +35,13 @@ historical replays passed on clean commit
 `PASS_CANDIDATE_AND_INSTALLED_LOADER` for resource SHA
 `34a632c43464b7fc2218718897c43da3548f4b29c61d3cb8fca890d554895422`. The
 affected Service owner set passed 83 tests in 2.54 seconds on that installed
-worktree. This local work has no exact-head CI run and checks no new #500
-product acceptance item.
+worktree. Exact-head Monorepo Contract Gates run `52564486113` completed
+successfully on `fa194405fae7ff3ef9b3fdbdf201c4f07aa5c49b`. The Fundamental
+Service suite reported 7,803 passed and 872 skipped in 1,286.19 seconds. The
+typed caller boundary reported 21 passed in 5.14 seconds. Every applicable
+check passed. `fundamental-release-gate` was conditionally skipped because no
+complete formal capital release exists. This run verifies the V67 engineering
+head and checks no new #500 product acceptance item.
 
 At checkpoint `4e3f48f0dbb9b46667f6ecef9f0660bbdd462e6`, the focused Service
 owner/API set passed 380 tests with 5 skips in 32.86 seconds. After the SCIA
