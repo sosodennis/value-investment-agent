@@ -385,6 +385,14 @@ unproved judgment is source coverage, not XBRL fact selection. No retained CVR
 source in the screened set provides the required same-date full inventory or
 complete absence witness.
 
+The bounded loan and convertible source preflight is recorded in
+[cvr-convertible-source-preflight-2026-12-29.md](cvr-convertible-source-preflight-2026-12-29.md).
+It confirms the retained Q2 and Q3 descriptions of the July 2026 CRM Funding
+loan and the USD 1.5m September 30 balance. Neither 10-Q includes the executed
+loan agreement. The official SEC submissions response has no separate 8-K in
+the checked July 1–August 15 window. The loan evidence supports the admitted
+debt fact only. It does not resolve the issuer-wide share-claims gate.
+
 ## MVP boundary and next integration contract
 
 A local MVP prototype report exercised `CapitalBridgeEvidenceV1`-shaped
