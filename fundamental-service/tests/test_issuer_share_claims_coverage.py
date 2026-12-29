@@ -681,7 +681,7 @@ def test_complete_balance_sheet_single_common_class_is_an_absence_witness(
         "No other share claims were outstanding as of September 30, 2026. "
         "No subscription rights were outstanding as of September 30, 2026. "
         "No warrants were outstanding as of September 30, 2026. "
-        "Condensed Balance Sheets. September 30, December 31, 2026, 2025. "
+        "Balance Sheets. September 30, December 31, 2026, 2025. "
         "Shareholders' Equity. Common stock, no par value, authorized 15,000,000 "
         "shares; 4,600,003 and 4,583,407 shares issued, respectively. "
         "Additional paid-in capital 2,233,384 and 2,233,384. Retained earnings "
@@ -725,12 +725,21 @@ def test_complete_balance_sheet_single_common_class_is_an_absence_witness(
             "Shareholders' Equity. Class A common stock and Class B common stock "
             "were issued. Total shareholders' equity 14,177,893."
         ),
+        (
+            "Condensed Balance Sheets. September 30, December 31, 2026, 2025. "
+            "Shareholders' Equity. Common stock, no par value, authorized "
+            "15,000,000 shares; 4,600,003 and 4,583,407 shares issued, "
+            "respectively. Additional paid-in capital 2,233,384 and 2,233,384. "
+            "Retained earnings 4,185,830 and 1,690,980. Total shareholders' "
+            "equity 16,492,372 and 14,177,893."
+        ),
     ],
     ids=(
         "incomplete-equity-total",
         "wrong-balance-sheet-date",
         "preferred",
         "second-common-class",
+        "condensed-balance-sheet",
     ),
 )
 def test_balance_sheet_class_absence_witness_rejects_incomplete_or_conflicting_rows(

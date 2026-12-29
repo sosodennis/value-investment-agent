@@ -194,20 +194,30 @@ output contract. The public API and Workspace readback for this narrow
 share-claims scenario are verified. Broader scenario coverage and real-issuer
 formal release/calculation remain unchecked.
 
-SCIA source preflight is a promising claims lead, not an approved positive
-control. Its retained Q3 accession `0001104659-26-119901` reports a
-2026-09-30 common-share fact of 4,583,407 shares and states that no stock
-options or other potentially dilutive securities were outstanding during the
-three and nine months ended September 30, 2026. The parser report source digest
-is `48eceaf2d13f9df272c2f47e3adddabd9331922b124108566884798cfbeb3e16` and the
-fact digest is `e60aef99270d7a7e2cbb8e15c46270578c146e7ae180362baf2a03e8ba823e3e`.
-The share-claims owner now admits the dated all-holder zero-potentially-dilutive
-passage for awards and the corresponding categories, while preserving
-2025-only historical options as out of period. Q3 source raw SHA-256 is
-`4b9b2eb815b11a4de3e3aa91f0967beca8ecf4be57af5b6962a16216a90c4654`.
-Same-date other share classes, especially preferred shares, still lack a
-qualifying absence witness. No candidate tuple is frozen, and no capital or
-market-policy roles have been admitted.
+SCIA source preflight remains a no-go candidate, not an approved positive
+control. Its retained Q3 accession `0001104659-26-119901` has a balance-sheet
+row reporting 4,600,003 common shares issued at September 30, 2026, and 150,000
+common shares held in treasury. The comparative 4,583,407 issued shares belong
+to December 31, 2025. The filing's inline XBRL also assigns 4,583,407 to a
+September 30, 2026 `CommonStockSharesOutstanding` fact, while the cover reports
+4,450,003 outstanding at October 28, 2026. The resulting same-date share-count
+conflict is unresolved. The later cover fact cannot replace a September 30
+denominator. The exact source and fact-level conflict are recorded in the
+[SCIA share-class preflight receipt](issue-500-evidence/scia-share-class-preflight-2026-09-30/README.md).
+
+The filing states that no stock options or other potentially dilutive
+securities were outstanding during the three- and nine-month periods ended
+September 30, 2026. A dated-absence owner rule recognizes that passage for the
+corresponding claims categories, while preserving 2025-only historical options
+as out of period. The balance-sheet structure does not independently establish
+absence of other share classes because the filing labels its statements
+condensed. Regulation S-X § 210.10-01(a)(2) permits interim balance sheets to
+show only major captions and permits some captions to be combined. The
+class-specific disclosures in §§ 210.5-02(28) and (29) therefore do not make an
+omitted class in this condensed statement a complete absence witness. The
+owner now reserves the single-common-class structural rule for non-condensed
+balance sheets. No candidate tuple is frozen, and no capital or market-policy
+roles have been admitted.
 
 The retained November 15 market-source originals reproduce all seven source
 admissions at the frozen CVR cutoff under their recorded V5 source-use policy.

@@ -143,7 +143,9 @@ _SHARE_CLAIM_ABSENCE_PATTERNS = {
 _BALANCE_SHEET_SINGLE_COMMON_CLASS_RULE = (
     "issuer-wide-balance-sheet-single-common-class-v1"
 )
-_BALANCE_SHEET_HEADER = re.compile(r"\b(?:condensed\s+)?balance\s+sheets?\b", re.I)
+_BALANCE_SHEET_HEADER = re.compile(
+    r"\b(?P<condensed>condensed\s+)?balance\s+sheets?\b", re.IGNORECASE
+)
 _BALANCE_SHEET_EQUITY_SECTION = re.compile(
     r"\bshareholders['’]\s+equity\b(?P<section>.*?)"
     r"\btotal\s+shareholders['’]\s+equity\b",
@@ -683,6 +685,8 @@ def _balance_sheet_has_only_common_class(text: str, *, measurement_date: date) -
         return False
 
     for header in _BALANCE_SHEET_HEADER.finditer(text):
+        if header.group("condensed") is not None:
+            continue
         equity = _BALANCE_SHEET_EQUITY_SECTION.search(text, header.end())
         if equity is None:
             continue
