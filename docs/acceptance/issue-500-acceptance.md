@@ -3,15 +3,14 @@
 ## Current status, 2026-12-29
 
 Issue #500 remains OPEN. PR #684 remains OPEN, Draft, and `Refs #500`. The
-issue still has 7 of 17 acceptance items checked. The remote PR head is `ce1b2723c730a3c1b40f1f81bb67bdab4b1101a1`. Exact-head
-Monorepo Contract Gates run `52521169742` completed successfully on that
-commit, with all 13 applicable jobs passing. Fundamental Service reported
-7,794 passed and 872 skipped in 1,956.01 seconds; the typed caller boundary
-reported 21 passed in 7.51 seconds. `fundamental-release-gate` was conditionally
+issue still has 7 of 17 acceptance items checked. The remote PR head is `f3e3c0d397a3f499aef119e89e4b7358e5568791`.
+Exact-head Monorepo Contract Gates run `52527313797` completed successfully on
+that head with all 13 applicable jobs passing. Fundamental Service reported
+7,794 passed and 872 skipped in 1,825.59 seconds; the typed caller boundary
+reported 21 passed in 7.18 seconds. `fundamental-release-gate` was conditionally
 skipped because no complete formal capital release exists. Engineering runbooks
-run `52521169773` also passed. These checks verify the latest pushed code head.
-They do not establish a real-issuer complete valuation or authorize issue
-closure.
+run `52527313754` passed. These checks do not establish a real-issuer complete
+valuation or authorize issue closure.
 
 At checkpoint `4e3f48f0dbb9b46667f6ecef9f0660bbdd462e6`, the focused Service
 owner/API set passed 380 tests with 5 skips in 32.86 seconds. After the SCIA
