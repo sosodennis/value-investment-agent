@@ -22,6 +22,16 @@ unproved category is `convertible_instruments`; exact option grant terms are
 also missing. Electro-Sensors is NO-GO, with no tuple frozen and no new #500
 acceptance item checked. Its originals and receipt are in
 [`electro-sensors-share-claims-source-preflight-2026-03-31`](issue-500-evidence/electro-sensors-share-claims-source-preflight-2026-03-31/README.md).
+The targeted SEC capitalization screen then identified Track Group (`TRCK`,
+CIK `0001045942`) as a same-date source candidate. Its FY2026 10-K, accession
+`0001437749-26-040556`, raw SHA-256
+`9b958377aae273b9114044395e7c5b2bf488690928570433dea144c0bdc3b53d`, reports
+46,065,185 common shares, zero preferred shares, no options, and exact PIPE
+warrant terms. It conflicts on the Chatham prefunded warrant count at
+2026-09-30: 1,200,389 in the narrative and 1,079,108 in the financial-note
+table. Track Group is NO-GO at the `warrants` owner, and no positive tuple is
+frozen. Its source and conflict receipt are in
+[`trck-share-claims-source-preflight-2026-09-30`](issue-500-evidence/trck-share-claims-source-preflight-2026-09-30/README.md).
 
 Exact-head Monorepo Contract Gates run `52527313797` completed successfully on
 that head with all 13 applicable jobs passing. Fundamental Service reported
