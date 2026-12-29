@@ -60,6 +60,32 @@ preferred-share count or complete witness for convertibles, rights, warrants,
 and other claims. No owner test was run because the source evidence itself
 does not support a complete admission judgment.
 
+## Post-measurement filing screen through 2026-12-29
+
+The retained SEC submissions response, captured on 2026-12-29, is
+`originals/0001317945-2026-12-29-submissions.json`, raw SHA-256
+`47b4e7713a5e3721ee78398cd658356773bf6c319a4371cfce7ee45216f6d78d`. From
+September 30 through December 29 it lists the October 28 8-K, October 30
+10-Q, November 19 S-8 POS, November 19 Form 15, December 4 8-K, and December 9
+Form 4. The 10-Q and all other originals in this list are retained under
+`originals/` with their raw hashes.
+
+| Filing | Accession and SHA-256 | Scope and disposition | Owner |
+| --- | --- | --- | --- |
+| 2026-10-28 8-K and Exhibit 99.1 | `0001493152-26-048979`; form SHA-256 `33066a3b8c7241c9c7fcb64d46afe7c2c6cf5f343bdd2e0c3ac728dbea9a5e31`; exhibit SHA-256 `934f6984c3a18445476d7f2e4cb8798a037d539d7c30aec8e14228472e075e0f` | Earnings announcement. The retained text screen found no share issuance, class, award, convertible, warrant, or rights term. | Share-claims source screen |
+| 2026-11-19 S-8 POS | `0001493152-26-053247`; raw SHA-256 `1492e461ab77f820bb8124b8c9dae18440aefeb8072220eb380a37c1a8744faa` | Post-effective amendment deregisters unsold securities from a 100,000-share common-stock registration for the Omega Flex 401(k) Plan. The common-share fund stopped accepting new contributions effective 2026-11-02. Existing participant balances may remain invested. This resolves new issuance under that registration, not all plan balances or issuer-wide awards. | Equity-award and common-share owners |
+| 2026-11-19 Form 15 | `0001493152-26-053263`; raw SHA-256 `a43ffc4e40dc4128e93febab26f6bc3ddde5866173c632d1c50624e6a18c4b9c` | Applies to interests in the 401(k) Plan and reports approximately 18 holders of record for those plan interests. It is not an issuer-wide holder or claims witness. | Share-claims owner |
+| 2026-12-04 8-K and Exhibit 99.1 | `0001493152-26-055396`; form SHA-256 `c6ec11adc568a2177501e06b976310504b62c517ca4a63f9c92bc178ee046ddb`; exhibit SHA-256 `5786ebfdcf239887a558eb20c05635cd917bb4ddc7f6593affbe6e0b556b03c9` | Declares a regular USD 0.34 per-share dividend, record date 2026-12-18, payable 2027-01-06. No new share-class or dilution instrument is disclosed. | Common-share and capital owners |
+| 2026-12-09 Form 4 | `0001317945-26-000012`; raw SHA-256 `1c10be4050dfc9d622a1c0f7cdd87c3892357360d9125508b2a980ff9d021ed1` | Reports a 275-share common-stock purchase at USD 21.48 through a corporation. This is a reported common-share transaction, not an issuer issuance or an all-holder inventory. | Common-share owner |
+
+These filings add no complete witness for preferred stock outstanding,
+convertibles, warrants, rights, other claims, or all-holder award coverage.
+The S-8 POS removes unsold registered shares from that specific plan's
+registration while preserving existing participant share balances. The
+December Form 4 is one holder's transaction. Neither can be used as an
+issuer-wide denominator or absence witness. The latest filing list does not
+change the NO-GO decision.
+
 The Flex-Trac plan's available share reserve and nonvested restricted stock
 cannot be added to the parent denominator. They remain relevant to the
 subsidiary's noncontrolling-interest claim and require a separate capital

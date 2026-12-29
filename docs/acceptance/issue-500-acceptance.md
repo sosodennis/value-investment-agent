@@ -256,9 +256,28 @@ No owner code was changed because these originals do not establish complete
 coverage for the public share-claims entrypoint to admit. The next owner action
 is to retain the current charter and complete amendment chain plus any
 applicable security descriptions, then resolve preferred outstanding status
-and submit source-bound all-holder coverage. Stop OFLX if those records or a complete dated issuer witness are
+and submit source-bound all-holder coverage. Stop OFLX if those records or a
+complete dated issuer witness are
 unavailable. Do not freeze an issuer/model/cutoff tuple before this gate
 passes.
+
+The SEC submissions response captured on 2026-12-29, raw SHA-256
+`47b4e7713a5e3721ee78398cd658356773bf6c319a4371cfce7ee45216f6d78d`, lists
+the October 28 8-K, October 30 10-Q, November 19 S-8 POS and Form 15,
+December 4 8-K, and December 9 Form 4 after the September 30 measurement
+date. The S-8 POS deregisters unsold securities from the 401(k) Plan's
+100,000-share common-stock registration after the common-share fund stopped
+accepting new contributions on November 2. Existing participant balances may
+remain invested. The Form 15 covers only 401(k) Plan interests and reports
+approximately 18 record holders for those interests. The December 4 8-K
+declares a USD 0.34 per-share dividend for holders of record on December 18.
+The December 9 Form 4 reports one 275-share common-stock purchase at USD
+21.48 through a corporation. These are plan-specific or individual facts,
+not an issuer-wide inventory or absence witness. Exact accessions, hashes,
+and owner dispositions are retained in the [OFLX preflight receipt](issue-500-evidence/oflx-share-claims-preflight-2026-09-30/README.md).
+The first unproved judgment remains exact-date preferred-share status and
+complete all-holder coverage for convertibles, warrants, rights, and other
+claims. No positive criterion is newly checked.
 
 Run `52407025973` used the Fundamental Service command with `--durations=25`, as configured in the existing workflow. Its page reports 36m18s total workflow duration. The earlier exact-head timing breakdown remains the measured basis for the 97% full-pytest share. This run confirms that full serial CI remains a material iteration cost. It does not establish that parallel workers are isolated or deterministic, so the serial exact-head gate remains in place.
 
