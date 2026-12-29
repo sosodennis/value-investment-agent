@@ -1,0 +1,111 @@
+{
+  "protocol": "newmarket-debt-instrument-source-preflight-v1",
+  "issuer_id": "0001282637",
+  "captured_at": "2026-12-29T18:53:43.514755+00:00",
+  "sources": [
+    {
+      "accession": "0001193125-17-003080",
+      "filed_date": "2017-01-05",
+      "description": "3.78% senior-note purchase agreement",
+      "uri": "https://www.sec.gov/Archives/edgar/data/1282637/000119312517003080/0001193125-17-003080-index.htm",
+      "http_status": 200,
+      "media_type": "text/html",
+      "last_modified": "Thu, 05 Jan 2017 22:01:32 GMT",
+      "raw_bytes": 8347,
+      "raw_sha256": "8b1bff273c3b6947cf3cbc36314963eb0fc4a3b718a1ec2134d558ccbb0a4ccf",
+      "retained_file": "0001193125-17-003080-index.htm.gz",
+      "compressed_sha256": "f39e3b9a85a032954c343cea12a9a12cf54623ddccc16a458348626a0df63641"
+    },
+    {
+      "accession": "0001193125-17-003080",
+      "filed_date": "2017-01-05",
+      "description": "3.78% senior-note purchase agreement",
+      "uri": "https://www.sec.gov/Archives/edgar/data/1282637/000119312517003080/d325688dex101.htm",
+      "http_status": 200,
+      "media_type": "text/html",
+      "last_modified": "Wed, 27 Sep 2017 12:13:53 GMT",
+      "raw_bytes": 382804,
+      "raw_sha256": "88ba1fc547ab58bc64790847838bed9dee8230a85a481ec5571daf88571ea6ac",
+      "retained_file": "0001193125-17-003080-d325688dex101.htm.gz",
+      "compressed_sha256": "1237cc613db0b2e3f8e6045292f4d5262ca16f91cc5a37e4763998485b556a93"
+    },
+    {
+      "accession": "0001193125-21-085408",
+      "filed_date": "2021-03-18",
+      "description": "senior-note indenture",
+      "uri": "https://www.sec.gov/Archives/edgar/data/1282637/000119312521085408/0001193125-21-085408-index.htm",
+      "http_status": 200,
+      "media_type": "text/html",
+      "last_modified": "Thu, 18 Mar 2021 15:26:05 GMT",
+      "raw_bytes": 11781,
+      "raw_sha256": "1ec3feac4ba69d33fa4cb1b0a97a2de69861b8f638b660fb2b348a15b4014a8b",
+      "retained_file": "0001193125-21-085408-index.htm.gz",
+      "compressed_sha256": "6fe3dcb67c5741edff84701444557b019edc257e12b3f51c073e6324e66f4557"
+    },
+    {
+      "accession": "0001193125-21-085408",
+      "filed_date": "2021-03-18",
+      "description": "senior-note indenture",
+      "uri": "https://www.sec.gov/Archives/edgar/data/1282637/000119312521085408/d125756dex41.htm",
+      "http_status": 200,
+      "media_type": "text/html",
+      "last_modified": "Thu, 18 Mar 2021 15:26:32 GMT",
+      "raw_bytes": 405090,
+      "raw_sha256": "5753181b92bdba269930eb1f6861bf1159ca19448d4047e77154ecd0294041b0",
+      "retained_file": "0001193125-21-085408-d125756dex41.htm.gz",
+      "compressed_sha256": "555ee1d56a651d346bfd54b160fb3335a7932945796083e4d5a04f02aaf9dc64"
+    },
+    {
+      "accession": "0001193125-21-085408",
+      "filed_date": "2021-03-18",
+      "description": "2.70% senior-notes first supplemental indenture",
+      "uri": "https://www.sec.gov/Archives/edgar/data/1282637/000119312521085408/d125756dex42.htm",
+      "http_status": 200,
+      "media_type": "text/html",
+      "last_modified": "Thu, 18 Mar 2021 15:26:32 GMT",
+      "raw_bytes": 98023,
+      "raw_sha256": "69eda9e4d4ea28747c8051b12f82e5f765e89e584486429446a8fd1e05bc7a79",
+      "retained_file": "0001193125-21-085408-d125756dex42.htm.gz",
+      "compressed_sha256": "deda85e24d89fb6137fb8e7c2ebc93b87a7908f12a49da66100ee3747274b80e"
+    },
+    {
+      "accession": "0001193125-24-014859",
+      "filed_date": "2024-01-25",
+      "description": "revolving credit agreement",
+      "uri": "https://www.sec.gov/Archives/edgar/data/1282637/000119312524014859/0001193125-24-014859-index.htm",
+      "http_status": 200,
+      "media_type": "text/html",
+      "last_modified": "Thu, 25 Jan 2024 12:45:29 GMT",
+      "raw_bytes": 10893,
+      "raw_sha256": "834e786cf024dc796cbe7faaf09b429b417a33bbacd68344980ad8ac9f587e8d",
+      "retained_file": "0001193125-24-014859-index.htm.gz",
+      "compressed_sha256": "eaee1714ac1f82deb193c322344729e3b4c222adb9f3e921640bcd22fd55af83"
+    },
+    {
+      "accession": "0001193125-24-014859",
+      "filed_date": "2024-01-25",
+      "description": "revolving credit agreement",
+      "uri": "https://www.sec.gov/Archives/edgar/data/1282637/000119312524014859/d725603dex101.htm",
+      "http_status": 200,
+      "media_type": "text/html",
+      "last_modified": "Thu, 25 Jan 2024 12:46:10 GMT",
+      "raw_bytes": 700987,
+      "raw_sha256": "3720d8f4da0a482a4db4ccb65676d0f9e8debd17dc6ce4702993ebae9b20a773",
+      "retained_file": "0001193125-24-014859-d725603dex101.htm.gz",
+      "compressed_sha256": "8671719227d055d85c7217be2dd7aa13bc165555d911f6bd119d6e6db1572d88"
+    },
+    {
+      "accession": "0001193125-24-014859",
+      "filed_date": "2024-01-25",
+      "description": "term-loan credit agreement",
+      "uri": "https://www.sec.gov/Archives/edgar/data/1282637/000119312524014859/d725603dex102.htm",
+      "http_status": 200,
+      "media_type": "text/html",
+      "last_modified": "Thu, 25 Jan 2024 12:46:10 GMT",
+      "raw_bytes": 500961,
+      "raw_sha256": "bacf997dd0837b6ed39d40bcc76e8001d60b961e540e92bc5efb1b4605277b29",
+      "retained_file": "0001193125-24-014859-d725603dex102.htm.gz",
+      "compressed_sha256": "0a066e24fb71301119d2ac299f10706068f540cd1b300ac04b484f3172cc0fea"
+    }
+  ]
+}
