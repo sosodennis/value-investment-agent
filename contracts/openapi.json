@@ -10711,6 +10711,20 @@
             "title": "Quality Status",
             "type": "string"
           },
+          "share_claims_scenario_policy": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Claims Scenario Policy"
+          },
           "status": {
             "enum": [
               "prepared",

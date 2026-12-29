@@ -191,6 +191,62 @@ describe('Fundamental report', () => {
         screen.getByText(/Capital and reinvestment hypotheses remain fixed/);
         screen.getByText(`Joint scenarios digest ${conditionalQuantileBasis.joint_scenarios_digest}`);
     });
+    it('shows numeric share scenarios with source provenance and an incomplete-dilution label', () => {
+        const source = uncertaintyReport({
+            quantiles: {},
+            sensitivity: {
+                'assumptions.capital_bridge.diluted_shares': ['25.1234567890123456789', '24.876543210987654321'],
+            },
+        });
+        source.automatic_preparation = preparation({
+            quality_status: 'provisional',
+            share_claims_scenario_policy: {
+                protocol: 'share-claim-scenario-policy-v1',
+                policy_id: 'basic-share-only-unit-increment-v1',
+                policy_version: 'issuer-share-claims-scenario-v1',
+                interpretation: 'conditional_scenario_not_inventory_or_bound',
+                basic_share_count: '100',
+                assumed_incremental_award_shares: '0',
+                assumed_other_share_class_shares: '0',
+                other_share_class_source_digests: [sourceHash],
+                scenario_share_count: '100',
+                award_evidence_digest: null,
+                incremental_share_sensitivity: ['0', '1'],
+                common_share_fact: {
+                    source_kind: 'filing',
+                    source_id: '0000000001-26-000001',
+                    source_uri: 'https://www.sec.gov/Archives/edgar/data/1/000000000126000001/example.htm',
+                    content_hash: sourceHash,
+                    fact_id: 'common-shares-2026-09-30',
+                    accession_number: '0000000001-26-000001',
+                    concept: 'us-gaap:CommonStockSharesOutstanding',
+                    normalized_field: 'common_shares_outstanding',
+                    candidate_status: 'selected',
+                    issuer_id: 'issuer-1',
+                    security_id: 'EXAMPLE',
+                    period_type: 'instant',
+                    instant: '2026-09-30',
+                    period_end: '2026-09-30',
+                    unit: 'xbrli:shares',
+                    currency: 'USD',
+                    value: '100',
+                    available_at: timestamp,
+                    captured_at: timestamp,
+                    source_version: 'parser-v1',
+                },
+                policy_digest: rootDigest,
+            },
+        });
+        render(<FundamentalReport report={model(source)} />);
+        screen.getByText('Conditional basic-share scenario');
+        screen.getByText(/not a complete diluted-share inventory, an upper bound, or a verified per-share result/);
+        screen.getByText(/0000000001-26-000001/);
+        screen.getByText('Sensitivity results per share');
+        expect(screen.getAllByText(/assumptions.capital_bridge.diluted_shares/).length).toBeGreaterThan(0);
+        screen.getByText(/25\.12/);
+        screen.getByText(/24\.88/);
+        expect(screen.queryByText('Verified per-share value')).toBeNull();
+    });
     it('announces the readable financial value with each source action', () => {
         render(<FundamentalReport report={model(uncertaintyReport())} onSelectEvidence={() => undefined} />);
         const summary = within(screen.getByRole('region', { name: 'Valuation result' }));

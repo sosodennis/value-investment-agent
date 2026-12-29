@@ -4916,6 +4916,10 @@ export interface components {
              * @enum {string}
              */
             quality_status: "verified" | "provisional" | "degraded" | "unsupported" | "abstain" | "error";
+            /** Share Claims Scenario Policy */
+            share_claims_scenario_policy?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            } | null;
             /**
              * Status
              * @enum {string}

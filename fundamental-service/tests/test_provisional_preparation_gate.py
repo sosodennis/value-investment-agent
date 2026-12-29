@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from fundamental_service.app import create_app
+from fundamental_service.calculator import calculate
 from fundamental_service.application.service import (
     FundamentalApplication,
     UncertaintyRequestV1,
@@ -21,6 +22,7 @@ from fundamental_service.valuation_preparation import (
     assess_prepared_valuation,
     rebind_capital_bridge_evidence,
 )
+from fundamental_service.uncertainty import run_uncertainty
 from test_valuation_preparation import _facts, _market_policy, _prepare
 
 
@@ -76,6 +78,61 @@ def test_exact_service_preparation_keeps_share_claims_missing_in_provisional_rea
     )
 
     assert _is_exact_provisional_preparation(preparation.input, preparation)
+
+
+def test_share_claims_provisional_preparation_has_a_versioned_numeric_scenario():
+    preparation = _prepared()
+
+    policy = preparation.share_claims_scenario_policy
+
+    assert policy is not None
+    assert policy.policy_id == "basic-share-only-unit-increment-v1"
+    assert policy.interpretation == "conditional_scenario_not_inventory_or_bound"
+    assert policy.basic_share_count == Decimal("100")
+    assert policy.incremental_share_sensitivity == (Decimal("0"), Decimal("1"))
+    assert policy.common_share_fact.fact_id
+    assert policy.common_share_fact.content_hash
+    assert policy.policy_digest
+    assert preparation.input.uncertainty.sensitivity[0].values == (
+        Decimal("120"),
+        Decimal("121"),
+    )
+    assert preparation.capital_bridge_evidence.calculation_readiness == "provisional"
+    assert preparation.capital_bridge_evidence.valuation_eligibility == "not_eligible"
+
+
+def test_share_claims_scenario_calculates_numeric_basic_and_incremental_share_values():
+    preparation = _prepared()
+    assert preparation.input is not None
+    deterministic = preparation.input.model_copy(
+        update={
+            "uncertainty": preparation.input.uncertainty.model_copy(
+                update={
+                    "mode": "none",
+                    "sensitivity": (),
+                }
+            ),
+            "input_digest": None,
+        }
+    ).with_digest()
+    base = calculate(deterministic, allow_provisional=True)
+
+    result = run_uncertainty(
+        preparation.input,
+        base_result=base,
+        allow_provisional=True,
+    )
+
+    sensitivity = result.sensitivity["assumptions.capital_bridge.diluted_shares"]
+    assert result.status is QualityStatus.PROVISIONAL
+    assert base.per_share_value is not None
+    assert len(sensitivity) == 2
+    assert all(isinstance(value, Decimal) for value in sensitivity)
+    assert sensitivity[0] == base.per_share_value
+    assert sensitivity[1] < sensitivity[0]
+    assert preparation.share_claims_scenario_policy.interpretation == (
+        "conditional_scenario_not_inventory_or_bound"
+    )
 
 
 def test_three_of_five_history_remains_provisional_with_share_claims_limit():

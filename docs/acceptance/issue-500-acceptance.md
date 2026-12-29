@@ -39,9 +39,11 @@ input and the asset bound. The readback tests recompute an upper endpoint
 with a different WACC or diluted-share denominator and reject the resulting
 artifact even when it has matching input and calculation digests. A normal
 range survives JSON readback and matches the independent Decimal calculation
-at both endpoints. The tests use synthetic inputs. Formal range publication
-still requires a trusted release that admits a source-bound economic-value
-decision and complete share-claims coverage.
+at both endpoints. The tests use synthetic inputs. A source-supported formal
+range still requires a trusted release that admits its source-bound economic-
+value decision and required share-claims coverage. Separately, every partial,
+range, or refused result must expose a clearly labeled assumption-based numeric
+scenario while those owners remain unresolved.
 
 The interval calculation checks the role declarations against the FCFF
 requirements before using row status. Removing a declaration and its row
@@ -829,3 +831,55 @@ CI at implementation head `51e40c4fec03e41aaa787efc88c29866337eab2e` passed
 all 14 applicable checks before this V33 packet. The V33 evidence update requires
 a new exact-head CI run. The manifest records the current implementation head,
 current source disposition, and the checks that remain unrun.
+
+## Numeric output when evidence is partial or refused, 2026-12-29
+
+The evidence state describes what the product can claim about an estimate. It
+does not decide whether the product returns an estimate. Every Service/API and
+Workspace valuation request must persist a non-empty numeric scenario result
+with its issuer, security, model, cutoff, input digest, evidence state, and
+assumptions. A missing or refused source may reduce confidence in the result,
+but it must not silently suppress all valuation output.
+
+- `complete` means the required inputs passed their source, scope, cutoff,
+  mapping, and calculation owners. A complete point or source-supported range
+  may be labeled verified.
+- `partial` means some roles passed and at least one role is missing,
+  conflicting, or unsupported. Return numeric results for supported
+  components and an assumption-labeled scenario for downstream values that can
+  still be calculated.
+- `range` returns numeric endpoints and records whether each endpoint comes
+  from a source-supported interval or an explicit assumption/sensitivity
+  scenario. An assumption-based range is never represented as a source bound.
+- `refusal` refuses a claim of complete source admission or a verified final
+  point estimate. It still returns an assumption-labeled numerical scenario or
+  range, the blocking reasons, unresolved roles, and the sensitivities those
+  roles affect. If the common-share denominator is verified but share claims
+  are not, a basic-share scenario may be returned with its denominator and
+  unmodeled-claims limitation visible. Missing dilution must not be described
+  as a fact that dilution is zero.
+
+Scenario assumptions come from explicit caller input or a versioned,
+machine-authorized model policy. The artifact keeps those assumptions separate
+from admitted source facts. A full share-claims inventory remains necessary to
+label diluted shares and per-share output complete or fully verified. This
+evidence gate controls the claim and confidence label, while scenario output
+remains available under partial/range/refusal.
+
+### Acceptance effects
+
+The complete positive control still proves the source-admitted
+EV-to-equity-to-diluted-shares-to-per-share path. In addition, retained CVR
+partial/refusal controls must replay through public Service and Workspace and
+display numerical conditional estimates for each requested stage that can be
+calculated from observed roles and explicit assumptions. When an input is
+missing, identify the assumption used, show its numerical impact or
+sensitivity, and keep completeness refused. These controls do not admit
+missing evidence, change a refusal into a verified result, or equate a scenario
+assumption with an absence witness.
+
+The affected acceptance items remain unchecked until actual artifacts prove
+the calibrated contract. This clarification does not mark the complete
+positive-control checklist complete. #500 remains OPEN until its acceptance
+criteria, including a complete positive path and its partial/refusal controls,
+have been implemented and verified.

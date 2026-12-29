@@ -126,6 +126,24 @@ export type PreparationSummary = {
     canApplyResearch: boolean;
     capitalCompleteness: CapitalCompleteness;
     capitalBridge: CapitalBridgeModel | null;
+    shareClaimsScenarioPolicy: {
+        policyId: string;
+        policyVersion: string;
+        policyDigest: string;
+        interpretation: string;
+        basicShareCount: ExactNumber;
+        assumedIncrementalAwardShares: ExactNumber;
+        assumedOtherShareClassShares: ExactNumber;
+        scenarioShareCount: ExactNumber;
+        otherShareClassSourceDigests: string[];
+        awardEvidenceDigest: string | null;
+        incrementalShareSensitivity: ExactNumber[];
+        factId: string;
+        sourceId: string;
+        sourceHash: string;
+        sourceUri: string;
+        measurementDate: string;
+    } | null;
     status: Contracts['FundamentalValuationPreparationResultV1']['status'];
     modelId: Contracts['FundamentalValuationPreparationResultV1']['model_id'];
     modelVersion: string;
@@ -774,6 +792,32 @@ function preparationSummary(
         digest: preparation.preparation_digest, status: preparation.status,
         capitalCompleteness: capitalCompleteness(preparation),
         capitalBridge: capitalBridgeModel(preparation, identity, result, expectedIdentity, bridgeBindingInputDigest),
+        shareClaimsScenarioPolicy: preparation.share_claims_scenario_policy == null
+            ? null
+            : {
+                policyId: String(preparation.share_claims_scenario_policy.policy_id),
+                policyVersion: String(preparation.share_claims_scenario_policy.policy_version),
+                policyDigest: String(preparation.share_claims_scenario_policy.policy_digest),
+                interpretation: String(preparation.share_claims_scenario_policy.interpretation),
+                basicShareCount: exactNumber(String(preparation.share_claims_scenario_policy.basic_share_count)),
+                assumedIncrementalAwardShares: exactNumber(String(preparation.share_claims_scenario_policy.assumed_incremental_award_shares)),
+                assumedOtherShareClassShares: exactNumber(String(preparation.share_claims_scenario_policy.assumed_other_share_class_shares)),
+                scenarioShareCount: exactNumber(String(preparation.share_claims_scenario_policy.scenario_share_count)),
+                otherShareClassSourceDigests: Array.isArray(preparation.share_claims_scenario_policy.other_share_class_source_digests)
+                    ? preparation.share_claims_scenario_policy.other_share_class_source_digests.filter((value): value is string => typeof value === 'string')
+                    : [],
+                awardEvidenceDigest: typeof preparation.share_claims_scenario_policy.award_evidence_digest === 'string'
+                    ? preparation.share_claims_scenario_policy.award_evidence_digest
+                    : null,
+                incrementalShareSensitivity: Array.isArray(preparation.share_claims_scenario_policy.incremental_share_sensitivity)
+                    ? preparation.share_claims_scenario_policy.incremental_share_sensitivity.map((value) => exactNumber(String(value)))
+                    : [],
+                factId: String((preparation.share_claims_scenario_policy.common_share_fact as Record<string, unknown>).fact_id),
+                sourceId: String((preparation.share_claims_scenario_policy.common_share_fact as Record<string, unknown>).source_id),
+                sourceHash: String((preparation.share_claims_scenario_policy.common_share_fact as Record<string, unknown>).content_hash),
+                sourceUri: String((preparation.share_claims_scenario_policy.common_share_fact as Record<string, unknown>).source_uri),
+                measurementDate: String((preparation.share_claims_scenario_policy.common_share_fact as Record<string, unknown>).instant),
+            },
         canApplyResearch: preparation.conditional_capital != null || preparation.conditional_operating != null,
         modelId: preparation.model_id, modelVersion: preparation.model_version,
         policyId: preparation.policy_id, policyVersion: preparation.policy_version,
@@ -961,6 +1005,9 @@ export function projectFundamentalReport({ artifact, reference, threadId = null,
             );
             const showEquity = projectedPreparation?.capitalBridge?.displayEquity ?? false;
             const showPerShare = projectedPreparation?.capitalBridge?.displayPerShare ?? false;
+            const showConditionalShareScenario =
+                projectedPreparation?.shareClaimsScenarioPolicy !== null
+                && projectedPreparation?.shareClaimsScenarioPolicy !== undefined;
             return {
                 ...common, kind: 'valuation', modelId: artifact.valuation_trace.model_id,
                 modelVersion: artifact.valuation_trace.model_version, calculationVersion: artifact.calculation_version,
@@ -994,7 +1041,9 @@ export function projectFundamentalReport({ artifact, reference, threadId = null,
                         invalidRatio: result.convergence_diagnostics?.invalid_ratio == null ? null : exactNumber(result.convergence_diagnostics.invalid_ratio),
                         converged: result.convergence_diagnostics?.converged ?? null,
                     },
-                    sensitivity: showPerShare ? Object.entries(result.sensitivity ?? {}).map(([path, values]) => ({ path, values: values.map(exactNumber) })) : [],
+                    sensitivity: showPerShare || showConditionalShareScenario
+                        ? Object.entries(result.sensitivity ?? {}).map(([path, values]) => ({ path, values: values.map(exactNumber) }))
+                        : [],
                     dominantDrivers: result.dominant_drivers,
                     scenarios: result.scenario_results.map((scenario, index) => calculationModel(scenario, currency, identity, `scenario:${index + 1}`, showEquity, showPerShare, projectedPreparation?.capitalBridge ?? null, facts, projectedPreparation?.assumptions ?? [], bridgeBindingInputDigest)),
                     evidenceReferences: result.artifact_references,

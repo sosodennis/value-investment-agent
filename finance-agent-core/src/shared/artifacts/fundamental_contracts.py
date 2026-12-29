@@ -744,6 +744,9 @@ class FundamentalValuationPreparationResultV1(BaseModel):
     conditional_capital: dict[str, JsonValue] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    share_claims_scenario_policy: dict[str, JsonValue] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     conditional_quote: dict[str, JsonValue] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )

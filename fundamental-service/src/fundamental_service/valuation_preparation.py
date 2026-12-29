@@ -60,6 +60,7 @@ from .contracts import (
     SourceRecordV1,
     SourceRole,
     ScenarioInputV1,
+    SensitivityInputV1,
     SourceSnapshotV1,
     StrictModel,
     TraceV1,
@@ -196,6 +197,92 @@ class ConditionalOperatingForecastsV1(StrictModel):
     @property
     def output_digest(self) -> str:
         return sha256_digest(self)
+
+
+class ShareClaimScenarioPolicyV1(StrictModel):
+    """A basic-share scenario and one-share marginal sensitivity policy."""
+
+    protocol: Literal["share-claim-scenario-policy-v1"] = (
+        "share-claim-scenario-policy-v1"
+    )
+    policy_id: Literal["basic-share-only-unit-increment-v1"] = (
+        "basic-share-only-unit-increment-v1"
+    )
+    policy_version: Literal["issuer-share-claims-scenario-v1"] = (
+        "issuer-share-claims-scenario-v1"
+    )
+    interpretation: Literal["conditional_scenario_not_inventory_or_bound"] = (
+        "conditional_scenario_not_inventory_or_bound"
+    )
+    basic_share_count: Decimal = Field(gt=0)
+    assumed_incremental_award_shares: Decimal = Field(ge=0)
+    assumed_other_share_class_shares: Decimal = Field(ge=0)
+    other_share_class_source_digests: tuple[str, ...] = ()
+    scenario_share_count: Decimal = Field(gt=0)
+    award_evidence_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    incremental_share_sensitivity: tuple[Decimal, Decimal] = (
+        Decimal("0"),
+        Decimal("1"),
+    )
+    common_share_fact: BridgeSourceWitnessV1
+    policy_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+    @model_validator(mode="after")
+    def policy_digest_matches_content(self) -> ShareClaimScenarioPolicyV1:
+        if self.incremental_share_sensitivity != (Decimal("0"), Decimal("1")):
+            raise ValueError("share scenario policy requires zero and one added share")
+        if self.common_share_fact.candidate_status != "selected":
+            raise ValueError(
+                "share scenario requires the selected common-share witness"
+            )
+        if self.common_share_fact.unit != "xbrli:shares":
+            raise ValueError("share scenario requires a shares-unit source witness")
+        if (
+            self.scenario_share_count
+            != self.basic_share_count
+            + self.assumed_incremental_award_shares
+            + self.assumed_other_share_class_shares
+        ):
+            raise ValueError(
+                "scenario shares must equal basic shares plus included award increments"
+            )
+        if self.policy_digest != self.digest_for(self):
+            raise ValueError("share scenario policy digest does not match its content")
+        return self
+
+    @staticmethod
+    def digest_for(policy: ShareClaimScenarioPolicyV1) -> str:
+        return sha256_digest(policy.model_dump(mode="json", exclude={"policy_digest"}))
+
+    @classmethod
+    def create(
+        cls,
+        *,
+        basic_share_count: Decimal,
+        common_share_fact: BridgeSourceWitnessV1,
+        assumed_incremental_award_shares: Decimal,
+        assumed_other_share_class_shares: Decimal,
+        other_share_class_source_digests: tuple[str, ...],
+        award_evidence_digest: str | None,
+    ) -> ShareClaimScenarioPolicyV1:
+        draft = cls.model_construct(
+            basic_share_count=basic_share_count,
+            assumed_incremental_award_shares=assumed_incremental_award_shares,
+            assumed_other_share_class_shares=assumed_other_share_class_shares,
+            other_share_class_source_digests=other_share_class_source_digests,
+            scenario_share_count=basic_share_count
+            + assumed_incremental_award_shares
+            + assumed_other_share_class_shares,
+            award_evidence_digest=award_evidence_digest,
+            common_share_fact=common_share_fact,
+            policy_digest="0" * 64,
+        )
+        return cls.model_validate(
+            {
+                **draft.model_dump(mode="python"),
+                "policy_digest": cls.digest_for(draft),
+            }
+        )
 
 
 class ApprovedMarketPolicyInputsV1(StrictModel):
@@ -359,6 +446,9 @@ class AutomaticValuationPreparationV1(StrictModel):
     conditional_quote: CommonShareQuoteV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    share_claims_scenario_policy: ShareClaimScenarioPolicyV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     conditional_operating: ConditionalOperatingForecastsV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -377,6 +467,50 @@ class AutomaticValuationPreparationV1(StrictModel):
         if (self.status == "prepared") != (self.input is not None):
             raise ValueError("prepared status must match the presence of input")
         bridge = self.capital_bridge_evidence
+        scenario_policy = self.share_claims_scenario_policy
+        if scenario_policy is not None:
+            if (
+                self.input is None
+                or bridge is None
+                or not bridge.only_missing_issuer_wide_share_claims
+                or bridge.status != "complete"
+            ):
+                raise ValueError(
+                    "share scenario policy requires a provisional share-claims gap"
+                )
+            common_shares = next(
+                row for row in bridge.roles if row.role == "common_shares_outstanding"
+            )
+            if (
+                common_shares.status != "present"
+                or common_shares.value != scenario_policy.basic_share_count
+                or len(common_shares.fact_candidates) != 1
+                or common_shares.fact_candidates[0] != scenario_policy.common_share_fact
+            ):
+                raise ValueError(
+                    "share scenario policy must bind the selected basic-share role"
+                )
+            expected_values = (
+                scenario_policy.scenario_share_count,
+                scenario_policy.scenario_share_count + Decimal("1"),
+            )
+            if (
+                self.input.assumptions.capital_bridge is None
+                or self.input.assumptions.capital_bridge.diluted_shares
+                != scenario_policy.scenario_share_count
+                or self.input.uncertainty.mode != "scenarios"
+                or self.input.uncertainty.scenarios
+                or self.input.uncertainty.sensitivity
+                != (
+                    SensitivityInputV1(
+                        path="assumptions.capital_bridge.diluted_shares",
+                        values=expected_values,
+                    ),
+                )
+            ):
+                raise ValueError(
+                    "prepared share scenario input differs from its versioned policy"
+                )
         if bridge is not None and self.input is not None:
             trace = self.input.assumptions.trace
             if (
@@ -1598,14 +1732,136 @@ def _bind_bridge_evidence_to_preparation(
         data_release_manifest_digest=data_release_manifest_digest,
         dilution=dilution,
     )
-    return _bind_prepared_bridge(preparation, bridge)
+    input_value = preparation.input
+    scenario_policy = None
+    if (
+        input_value is not None
+        and input_value.quality.status is QualityStatus.PROVISIONAL
+        and bridge.only_missing_issuer_wide_share_claims
+        and "HISTORY_THRESHOLD_UNVALIDATED" in input_value.quality.issue_codes
+    ):
+        common_shares = next(
+            row for row in bridge.roles if row.role == "common_shares_outstanding"
+        )
+        if common_shares.status != "present" or len(common_shares.fact_candidates) != 1:
+            raise PreparationError(
+                "SHARE_SCENARIO_BASIC_DENOMINATOR_UNAVAILABLE",
+                "a numeric share scenario requires one selected basic-share fact",
+                missing=("common_shares_outstanding",),
+            )
+        scenario_policy = ShareClaimScenarioPolicyV1.create(
+            basic_share_count=common_shares.value,
+            common_share_fact=common_shares.fact_candidates[0],
+            assumed_incremental_award_shares=preparation.equity_dilution.incremental_shares
+            if preparation.equity_dilution is not None
+            else Decimal("0"),
+            assumed_other_share_class_shares=next(
+                row.value for row in bridge.roles if row.role == "other_share_classes"
+            ),
+            other_share_class_source_digests=tuple(
+                sorted(
+                    candidate.content_hash
+                    for row in bridge.roles
+                    if row.role == "other_share_classes"
+                    for candidate in row.fact_candidates
+                )
+            ),
+            award_evidence_digest=preparation.equity_dilution.digest
+            if preparation.equity_dilution is not None
+            else None,
+        )
+        capital_assumptions = input_value.assumptions.capital_bridge
+        if (
+            capital_assumptions is None
+            or capital_assumptions.diluted_shares
+            != scenario_policy.scenario_share_count
+        ):
+            raise PreparationError(
+                "SHARE_SCENARIO_CAPITAL_INPUT_UNAVAILABLE",
+                "the share scenario must match the prepared basic shares and known award increments",
+            )
+        previous_dilution_evidence = next(
+            (
+                row
+                for row in preparation.assumptions_evidence
+                if row.path == "assumptions.capital_bridge.diluted_shares"
+            ),
+            None,
+        )
+        scenario_assumption = AssumptionEvidenceV1(
+            path="assumptions.capital_bridge.diluted_shares",
+            value=scenario_policy.scenario_share_count,
+            method="approved_policy",
+            formula="source-reported common shares plus admitted award increments and enumerated other share classes under a conditional scenario; see separate one-share sensitivity",
+            fact_ids=(scenario_policy.common_share_fact.fact_id,),
+            source_refs=tuple(
+                sorted(
+                    {
+                        ref
+                        for ref in (
+                            scenario_policy.common_share_fact.content_hash,
+                            scenario_policy.policy_digest,
+                            scenario_policy.award_evidence_digest,
+                            *scenario_policy.other_share_class_source_digests,
+                            *(
+                                previous_dilution_evidence.source_refs
+                                if previous_dilution_evidence is not None
+                                else ()
+                            ),
+                        )
+                        if ref is not None
+                    }
+                )
+            ),
+            policy_version=(
+                previous_dilution_evidence.policy_version
+                if previous_dilution_evidence is not None
+                else scenario_policy.policy_version
+            ),
+            as_of=input_value.valuation_context.valuation_timestamp,
+            editable=False,
+        )
+        assumption_evidence = tuple(
+            row
+            for row in preparation.assumptions_evidence
+            if row.path != "assumptions.capital_bridge.diluted_shares"
+        ) + (scenario_assumption,)
+        sensitivity_input = SensitivityInputV1(
+            path="assumptions.capital_bridge.diluted_shares",
+            values=(
+                scenario_policy.scenario_share_count,
+                scenario_policy.scenario_share_count + Decimal("1"),
+            ),
+        )
+        input_value = input_value.model_copy(
+            update={
+                "uncertainty": UncertaintyV1(
+                    mode="scenarios",
+                    sensitivity=(sensitivity_input,),
+                ),
+                "input_digest": None,
+            }
+        ).with_digest()
+    if input_value is preparation.input and scenario_policy is None:
+        return _bind_prepared_bridge(preparation, bridge)
+    return _bind_prepared_bridge(
+        preparation,
+        bridge,
+        input_value=input_value,
+        share_claims_scenario_policy=scenario_policy,
+        assumptions_evidence=assumption_evidence,
+    )
 
 
 def _bind_prepared_bridge(
     preparation: AutomaticValuationPreparationV1,
     bridge: CapitalBridgeEvidenceV1,
+    *,
+    input_value: ValuationInputV1 | None = None,
+    share_claims_scenario_policy: ShareClaimScenarioPolicyV1 | None = None,
+    assumptions_evidence: tuple[AssumptionEvidenceV1, ...] | None = None,
 ) -> AutomaticValuationPreparationV1:
-    input_value = preparation.input
+    input_value = input_value or preparation.input
     if input_value is not None:
         trace = input_value.assumptions.trace
         if trace is None:
@@ -1635,9 +1891,24 @@ def _bind_prepared_bridge(
                 "input_digest": input_value.input_digest,
             }
         )
+    bound_scenario_policy = (
+        share_claims_scenario_policy
+        if share_claims_scenario_policy is not None
+        else preparation.share_claims_scenario_policy
+    )
+    if (
+        share_claims_scenario_policy is None
+        and bound_scenario_policy is not None
+        and not bridge.only_missing_issuer_wide_share_claims
+    ):
+        bound_scenario_policy = None
     payload = {
         **preparation.model_dump(mode="python", exclude={"preparation_digest"}),
         "input": input_value,
+        "share_claims_scenario_policy": bound_scenario_policy,
+        "assumptions_evidence": assumptions_evidence
+        if assumptions_evidence is not None
+        else preparation.assumptions_evidence,
         "capital_bridge_evidence": bridge,
     }
     return AutomaticValuationPreparationV1.model_validate(

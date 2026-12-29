@@ -258,19 +258,26 @@ class _Client:
         valuation_context = input_payload["valuation_context"]
         provenance = input_payload["provenance"]
         uncertainty = input_payload["uncertainty"]
-        has_monte_carlo = (
+        has_uncertainty_report = (
             operation == "calculate"
             and isinstance(uncertainty, Mapping)
-            and uncertainty.get("mode") == "monte_carlo"
+            and uncertainty.get("mode") in {"scenarios", "monte_carlo"}
         )
         calculation_digest = (
-            self.uncertainty_base_digest if has_monte_carlo else self.result_digest
+            self.uncertainty_base_digest
+            if has_uncertainty_report
+            else self.result_digest
         )
         primary = {
             "contract_version": "fundamental.v1",
             "calculation_version": "calculator-v1",
             "calculation_status": "completed",
-            "quality_status": "verified",
+            "quality_status": (
+                "provisional"
+                if isinstance(uncertainty, Mapping)
+                and uncertainty.get("mode") == "scenarios"
+                else "verified"
+            ),
             "input_digest": calculation_digest,
             "result_hash": "b" * 64,
             "intrinsic_value": "123.45",
@@ -323,7 +330,11 @@ class _Client:
         primary["trace"].update(self.calculation_trace_overrides)
         primary.update(self.calculation_overrides)
         result: dict[str, object] = primary
-        if has_monte_carlo:
+        if (
+            has_uncertainty_report
+            and isinstance(uncertainty, Mapping)
+            and uncertainty.get("mode") == "monte_carlo"
+        ):
             assert isinstance(uncertainty, Mapping)
             monte_carlo = uncertainty
             uncertainty_reference = {
@@ -361,6 +372,21 @@ class _Client:
                 ),
                 "quantiles": {"p05": "1.0", "p50": "1.2", "p95": "1.4"},
                 "convergence_diagnostics": {"converged": True},
+            }
+        elif has_uncertainty_report:
+            assert isinstance(uncertainty, Mapping)
+            sensitivities = uncertainty.get("sensitivity", ())
+            result = {
+                "status": "provisional",
+                "result_hash": "8" * 64,
+                "input_digest": self.uncertainty_report_digest,
+                "base": primary,
+                "scenario_results": [],
+                "sensitivity": {
+                    item["path"]: [str(value) for value in item["values"]]
+                    for item in sensitivities
+                },
+                "artifact_references": primary["artifact_references"],
             }
         return FundamentalServiceResponseV1(
             correlation_id="trace-281",
@@ -1944,6 +1970,49 @@ async def test_prepared_share_claims_gap_abstains_at_publication() -> None:
             wire["input"]["assumptions"]["trace"] = {
                 "source_refs": [f"equity-bridge.v1:{evidence_digest}"]
             }
+            wire["input"]["uncertainty"] = {
+                "mode": "scenarios",
+                "sensitivity": [
+                    {
+                        "path": "assumptions.capital_bridge.diluted_shares",
+                        "values": ["100", "101"],
+                    }
+                ],
+            }
+            wire["share_claims_scenario_policy"] = {
+                "protocol": "share-claim-scenario-policy-v1",
+                "policy_id": "basic-share-only-unit-increment-v1",
+                "policy_version": "issuer-share-claims-scenario-v1",
+                "interpretation": "conditional_scenario_not_inventory_or_bound",
+                "basic_share_count": "100",
+                "assumed_incremental_award_shares": "0",
+                "assumed_other_share_class_shares": "0",
+                "other_share_class_source_digests": ["f" * 64],
+                "scenario_share_count": "100",
+                "award_evidence_digest": None,
+                "incremental_share_sensitivity": ["0", "1"],
+                "common_share_fact": {
+                    "source_kind": "filing",
+                    "source_id": "0000000001-26-000001",
+                    "source_uri": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/example.htm",
+                    "content_hash": "f" * 64,
+                    "fact_id": "common-shares-2026-09-30",
+                    "accession_number": "0000000001-26-000001",
+                    "concept": "us-gaap:CommonStockSharesOutstanding",
+                    "normalized_field": "common_shares_outstanding",
+                    "candidate_status": "selected",
+                    "issuer_id": self.identity["issuer_id"],
+                    "period_type": "instant",
+                    "instant": "2026-09-30",
+                    "unit": "xbrli:shares",
+                    "currency": "USD",
+                    "value": "100",
+                    "available_at": "2026-11-01T00:00:00Z",
+                    "captured_at": "2026-11-02T00:00:00Z",
+                    "source_version": "parser-v1",
+                },
+                "policy_digest": "e" * 64,
+            }
             wire["capital_bridge_evidence"] = {
                 "contract_version": "equity-bridge.v1",
                 "status": "complete",
@@ -2034,29 +2103,35 @@ async def test_prepared_share_claims_gap_abstains_at_publication() -> None:
     finally:
         reset_request_principal(token)
 
-    assert {operation for operation, _ in client.calls}.isdisjoint(
-        {"validate", "validate_with_policy", "calculate"}
-    )
+    assert "calculate" in {operation for operation, _ in client.calls}
     [saved] = runtime.saved_calls
     report = FinancialReportsArtifactData.model_validate_json(
         json.dumps(saved["data"])
     ).fundamental_service
-    assert report.projection_type == "preparation_outcome", report
-    assert report.valuation_status == "abstained"
-    assert report.quality_status == "abstain"
-    assert report.missing_evidence == (role,)
-    assert issue in report.issue_codes
+    assert report.projection_type == "valuation", report
+    assert report.quality_status == "provisional"
     assert (
-        report.automatic_preparation.model_dump(mode="json", exclude_unset=True)
-        == client.preparation_wire
+        report.automatic_preparation.capital_bridge_evidence.valuation_eligibility
+        == "not_eligible"
     )
-    assert "service_result" not in report.model_dump(mode="json")
+    assert report.automatic_preparation.missing_evidence == ()
+    assert (
+        issue
+        in report.automatic_preparation.capital_bridge_evidence.supporting_issue_codes
+    )
+    assert report.service_result.sensitivity[
+        "assumptions.capital_bridge.diluted_shares"
+    ] == ("100", "101")
+    assert (
+        report.automatic_preparation.share_claims_scenario_policy["interpretation"]
+        == "conditional_scenario_not_inventory_or_bound"
+    )
     state = result.update["fundamental_analysis"]
     assert state["artifact"]["reference"]["artifact_id"] == "service-valuation-artifact"
-    assert state["input_digest"] is None
-    assert state["result_hash"] is None
-    assert state["assumption_breakdown"] is None
-    assert result.update["workflow_activity_updates"]["calculation"] == "skipped"
+    assert state["input_digest"] == "a" * 64
+    assert state["result_hash"] == "8" * 64
+    assert state["assumption_breakdown"] is not None
+    assert result.update["workflow_activity_updates"]["calculation"] == "done"
 
 
 @pytest.mark.asyncio

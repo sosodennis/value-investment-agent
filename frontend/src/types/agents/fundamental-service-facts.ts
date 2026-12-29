@@ -411,6 +411,7 @@ const parseFundamentalValuationPreparationResultFields = object<Contracts['Funda
     assumptions_evidence: array(parseFundamentalAssumptionEvidence),
     capital_bridge_evidence: optional(nullable(parseFundamentalCapitalBridgeEvidence)),
     conditional_capital: optional(union(dictionary(json), nullValue)),
+    share_claims_scenario_policy: optional(union(dictionary(json), nullValue)),
     conditional_operating: optional(union(dictionary(json), nullValue)),
     conditional_quote: optional(union(dictionary(json), nullValue)),
     base_preparation_digest: optional(union(digest, nullValue)),

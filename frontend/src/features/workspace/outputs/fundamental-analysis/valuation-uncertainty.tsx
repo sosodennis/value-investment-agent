@@ -92,6 +92,18 @@ export function ValuationUncertainty({
                             {uncertainty.quality}
                         </Badge>
                     </div>
+                    {report.preparationSummary?.shareClaimsScenarioPolicy && (
+                        <div className="rounded-md border border-warning/40 bg-warning/5 p-3 text-sm">
+                            <p className="font-medium">Conditional basic-share scenario</p>
+                            <p className="mt-1 text-muted-foreground">
+                                Starts with {report.preparationSummary.shareClaimsScenarioPolicy.basicShareCount.raw} source-reported common shares dated {report.preparationSummary.shareClaimsScenarioPolicy.measurementDate}, includes {report.preparationSummary.shareClaimsScenarioPolicy.assumedIncrementalAwardShares.raw} admitted award shares and {report.preparationSummary.shareClaimsScenarioPolicy.assumedOtherShareClassShares.raw} enumerated other-class shares, then tests a one-share increment under {report.preparationSummary.shareClaimsScenarioPolicy.policyVersion}.
+                                This is not a complete diluted-share inventory, an upper bound, or a verified per-share result.
+                            </p>
+                            <p className="mt-1 break-all text-xs text-muted-foreground">
+                                Source · {report.preparationSummary.shareClaimsScenarioPolicy.sourceId} · {report.preparationSummary.shareClaimsScenarioPolicy.factId} · {report.preparationSummary.shareClaimsScenarioPolicy.sourceHash}
+                            </p>
+                        </div>
+                    )}
                     {uncertainty.quantileBasis !== null && (
                         <div className="rounded-md border border-warning/40 bg-warning/5 p-3 text-sm">
                             <p className="font-medium">Conditional on the retained base hypotheses</p>
@@ -139,10 +151,16 @@ export function ValuationUncertainty({
                     {uncertainty.sensitivity.length > 0 && (
                         <div className="space-y-2">
                             <h4 className="text-sm font-medium">Sensitivity results per share</h4>
-                            <p className="text-xs text-muted-foreground">
-                                Input coordinates were not supplied in this result. Values are listed in
-                                service order.
-                            </p>
+                            {report.preparationSummary?.shareClaimsScenarioPolicy ? (
+                                <p className="text-xs text-muted-foreground">
+                                    Each value uses the source-bound conditional denominator shown above. The sensitivity adds zero or one further share and is not an inventory or a bound.
+                                </p>
+                            ) : (
+                                <p className="text-xs text-muted-foreground">
+                                    Input coordinates were not supplied in this result. Values are listed in
+                                    service order.
+                                </p>
+                            )}
                             <dl className="grid gap-3 @min-[36rem]:grid-cols-2">
                                 {uncertainty.sensitivity.map((row) => (
                                     <div key={row.path} className="min-w-0 rounded-md border p-3">

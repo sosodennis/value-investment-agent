@@ -1888,6 +1888,7 @@ async def run_service_valuation_flow(
             if prepared.preparation is not None and (
                 prepared.valuation_request is None
                 or prepared.preparation.publication_requires_share_claims
+                and prepared.preparation.share_claims_scenario_policy is None
             ):
                 return await _preparation_gate_update(
                     runtime=runtime, fundamental=fundamental, prepared=prepared
@@ -2121,7 +2122,10 @@ async def run_service_valuation_flow(
         uncertainty = _as_mapping(
             validated_input["uncertainty"], context="validated_input.uncertainty"
         )
-        expect_uncertainty_report = uncertainty.get("mode") == "monte_carlo"
+        expect_uncertainty_report = uncertainty.get("mode") in {
+            "scenarios",
+            "monte_carlo",
+        }
         projection = _calculation_projection(
             calculation_response,
             expected_input_digest=input_digest,
@@ -2216,7 +2220,7 @@ async def run_service_valuation_flow(
                 expected_snapshot_manifest_digest=snapshot_manifest_digest,
                 expected_fact_ids=tuple(fact_ids),
             )
-        if expect_uncertainty_report:
+        if uncertainty.get("mode") == "monte_carlo":
             samples = uncertainty.get("samples")
             seed = uncertainty.get("seed")
             invalid_draw_policy = uncertainty.get("invalid_draw_policy")
