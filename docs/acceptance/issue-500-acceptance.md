@@ -3,21 +3,24 @@
 ## Current status, 2026-12-29
 
 Issue #500 remains OPEN. PR #684 remains OPEN, Draft, and `Refs #500`. The
-issue still has 7 of 17 acceptance items checked. The remote PR head is
-`06bd0682408d839a435a166ef323d4b1567df059`; this worktree is at
-`4e3f48f0dbb9b46667f6ecef9f0660bbdd462e6e`, which includes the V62 install
-commit and is ahead of the remote PR head. No exact-head CI has verified this
-local head. The current focused Service, Core, Workspace, retained-loader,
-documentation, and static checks are recorded in this worktree and do not
-substitute for exact-head CI or the real-issuer acceptance.
+issue still has 7 of 17 acceptance items checked. The remote PR head is `06bd0682408d839a435a166ef323d4b1567df059`.
+This worktree includes local commits through
+`e117571456c298d5dc9f707c9db050afd71ab8b6` and is ahead of the remote PR
+head. No exact-head CI has verified this local head. Focused Service, Core,
+Workspace, retained-loader, documentation, and static checks are recorded here.
+They do not substitute for exact-head CI or real-issuer acceptance.
 
-On local code revision `4e3f48f0dbb9b46667f6ecef9f0660bbdd462e6e`, the focused
-Service owner/API set passed 380 tests with 5 skips in 32.86 seconds. The Core
-caller suite passed 44 tests in 2.42 seconds, and the Workspace output suite
-passed 25 tests in 2.93 seconds. The runbook checker tests passed 20 tests and
-the reference scan checked 127 local references with 0 errors. Ruff,
-format-check, mypy on `valuation_preparation.py`, and `git diff --check` passed.
-The full Service suite and exact-head CI were not run on this local head.
+At checkpoint `4e3f48f0dbb9b46667f6ecef9f0660bbdd462e6`, the focused Service
+owner/API set passed 380 tests with 5 skips in 32.86 seconds. After the SCIA
+share-claims owner change and V64 installation, the affected Service set
+passed 383 tests with 5 skips in 34.36 seconds, including the retained loader
+suite. The Core caller suite passed 44 tests in 1.78 seconds, and the Workspace
+output suite passed 25 tests in 2.91 seconds. The runbook checker tests passed
+20 tests and the reference scan checked 127 local references with 0 errors.
+Ruff, format-check, mypy on `equity_coverage.py` and
+`retained_annual_mapping.py`, the active retained-verifier tests (13 passed in
+111.61 seconds), and `git diff --check` passed. The full Service suite was not
+run on this local head.
 
 The previous checkpoint head was `5da371fa32d1eff4ad6ebad6c5d8791761ba7ec6`; its
 Monorepo Contract Gates run `52253910772` completed successfully, with the
@@ -153,16 +156,22 @@ the cutoff, rights, or source-identity requirements and does not create a new
 zero-price award policy. #503 remains the owner for market-comparison and
 price-consuming paths.
 
-V62 is the active retained annual execution qualification. It directly
-preserves installed V61 and revalidates the 87-source closure with
-`valuation_preparation.py` as the only changed executing source. Candidate and
+V64 is the active retained annual execution qualification. It directly
+preserves installed V63 and revalidates the 87-source closure with
+`equity_coverage.py` as the only changed executing source. Candidate and
 installed-loader replay each reproduced 500 mapping decisions, 490 approved
 and 10 abstained, plus four historical publications and 20 classifications.
 The verifier returned `PASS_CANDIDATE_AND_INSTALLED_LOADER` with resource SHA
-`d5ad728ef9c1250de31239222d7011b0ae51a046a453ca475fd185b131aafe6d` and
-closure digest `7fe1d8a6f47afbddf669bd8ed8afdfda9aff25c28e8bbf51ba6df9eaeeb4be65`.
-The [V62 replay receipt](issue-500-evidence/retained-execution-v62/README.md)
+`393519932268d82c5481e914c1daaba371a5f829d591ebace9c15f5df235c8b7` and
+closure digest `cad0da5a3c29af448d0b261c7d0fd6870ea696aa5433ed5b39c2e572d4f61e83`.
+The [V64 replay receipt](issue-500-evidence/retained-execution-v64/README.md)
 records exact commands, identities, digests, and installed resource.
+
+V63 preserved installed V62 and changed only `equity_coverage.py`; its
+qualification resource SHA is
+`0c50a56a3880e1fadcd4b532661d75d7689f46c8a45ede8346df4caf3a60f944`. V64 is
+the active successor because its conflict scan distinguishes weighted-average
+EPS dilution activity from an as-of instrument inventory.
 The copied V57 working packet has a mismatched predecessor identity and source
 hashes, so it remains unqualified and is not used by the runtime loader.
 Neither retained annual qualification is a positive valuation result or a
@@ -182,6 +191,21 @@ inputs or an explicit versioned policy before they satisfy the calibrated
 output contract. The public API and Workspace readback for this narrow
 share-claims scenario are verified. Broader scenario coverage and real-issuer
 formal release/calculation remain unchecked.
+
+SCIA source preflight is a promising claims lead, not an approved positive
+control. Its retained Q3 accession `0001104659-26-119901` reports a
+2026-09-30 common-share fact of 4,583,407 shares and states that no stock
+options or other potentially dilutive securities were outstanding during the
+three and nine months ended September 30, 2026. The parser report source digest
+is `48eceaf2d13f9df272c2f47e3adddabd9331922b124108566884798cfbeb3e16` and the
+fact digest is `e60aef99270d7a7e2cbb8e15c46270578c146e7ae180362baf2a03e8ba823e3e`.
+The share-claims owner now admits the dated all-holder zero-potentially-dilutive
+passage for awards and the corresponding categories, while preserving
+2025-only historical options as out of period. Q3 source raw SHA-256 is
+`4b9b2eb815b11a4de3e3aa91f0967beca8ecf4be57af5b6962a16216a90c4654`.
+Same-date other share classes, especially preferred shares, still lack a
+qualifying absence witness. No candidate tuple is frozen, and no capital or
+market-policy roles have been admitted.
 
 The retained November 15 market-source originals reproduce all seven source
 admissions at the frozen CVR cutoff under their recorded V5 source-use policy.
@@ -221,8 +245,8 @@ on `fd0233ff70ba6495a29e71e4a2d9b5624324c462`. The Fundamental Service suite
 reported 7,802 passed and 872 skipped in 1,594.62 seconds; the typed caller
 boundary check reported 21 passed. All 13 applicable jobs passed.
 `fundamental-release-gate` was conditionally skipped because no complete
-formal capital release exists. This run is tied to the remote PR head and does
-not include the newer local scenario fixes, V62 qualification, or current
+formal capital release exists. This run is tied to the remote PR head and does not include the later scenario
+fixes, V62/V63/V64 qualification, active-verifier test correction, or current
 uncommitted documentation.
 
 The NVEC positive-candidate preflight stopped at issuer-wide share-claims
