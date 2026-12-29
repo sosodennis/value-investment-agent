@@ -3,12 +3,15 @@
 ## Current status, 2026-12-29
 
 Issue #500 remains OPEN. PR #684 remains OPEN, Draft, and `Refs #500`. The
-issue still has 7 of 17 acceptance items checked. The remote PR head is `06bd0682408d839a435a166ef323d4b1567df059`.
-This worktree includes local commits through
-`e117571456c298d5dc9f707c9db050afd71ab8b6` and is ahead of the remote PR
-head. No exact-head CI has verified this local head. Focused Service, Core,
-Workspace, retained-loader, documentation, and static checks are recorded here.
-They do not substitute for exact-head CI or real-issuer acceptance.
+issue still has 7 of 17 acceptance items checked. The remote PR head is `ce1b2723c730a3c1b40f1f81bb67bdab4b1101a1`. Exact-head
+Monorepo Contract Gates run `52521169742` completed successfully on that
+commit, with all 13 applicable jobs passing. Fundamental Service reported
+7,794 passed and 872 skipped in 1,956.01 seconds; the typed caller boundary
+reported 21 passed in 7.51 seconds. `fundamental-release-gate` was conditionally
+skipped because no complete formal capital release exists. Engineering runbooks
+run `52521169773` also passed. These checks verify the latest pushed code head.
+They do not establish a real-issuer complete valuation or authorize issue
+closure.
 
 At checkpoint `4e3f48f0dbb9b46667f6ecef9f0660bbdd462e6`, the focused Service
 owner/API set passed 380 tests with 5 skips in 32.86 seconds. After the SCIA
@@ -240,14 +243,7 @@ reconciled against reported cash before the investment-asset owner admits a
 bridge amount. No proposed-candidate cutoff or quote policy has been approved.
 NVEC remains a conditional source lead, not a positive valuation.
 
-Exact-head Monorepo Contract Gates run `52443457519` completed successfully
-on `fd0233ff70ba6495a29e71e4a2d9b5624324c462`. The Fundamental Service suite
-reported 7,802 passed and 872 skipped in 1,594.62 seconds; the typed caller
-boundary check reported 21 passed. All 13 applicable jobs passed.
-`fundamental-release-gate` was conditionally skipped because no complete
-formal capital release exists. This run is tied to the remote PR head and does not include the later scenario
-fixes, V62/V63/V64 qualification, active-verifier test correction, or current
-uncommitted documentation.
+At the earlier `52443457519` checkpoint on `fd0233ff70ba6495a29e71e4a2d9b5624324c462`, the Fundamental Service suite reported 7,802 passed and 872 skipped in 1,594.62 seconds, and caller-boundary tests reported 21 passed. This historical run predates the current scenario fix, V64 qualification, and retained-verifier test correction. The current verified head and run are recorded above.
 
 The NVEC positive-candidate preflight stopped at issuer-wide share-claims
 coverage. NVEC's September 30 common-share fact is present, but the Q3 filing
