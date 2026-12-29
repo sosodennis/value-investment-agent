@@ -976,7 +976,10 @@ path reject mismatches and missing source bytes. The formal composer applies the
 treasury-stock method under the existing Decimal policy and preserves per-class
 anti-dilution exclusions. Unknown performance conditions, missing inventory,
 missing quotes for nonempty awards, stale/future evidence, and unsupported share
-scope refuse per-share preparation.
+scope refuse complete or verified diluted-share preparation. For #500, the
+valuation output contract is in [#500](https://github.com/sosodennis/value-investment-agent/issues/500).
+Keep unresolved roles visible and do not label an assumed denominator fully
+diluted.
 The full bundle digest participates in the prepared input;
 equal numerical share counts do not make different quote evidence interchangeable.
 These contracts provide no independent review or release authority themselves.

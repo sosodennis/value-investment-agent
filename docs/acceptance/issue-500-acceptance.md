@@ -3,7 +3,23 @@
 ## Current status, 2026-12-29
 
 Issue #500 remains OPEN. PR #684 remains OPEN, Draft, and `Refs #500`. The
-previous checkpoint head was `5da371fa32d1eff4ad6ebad6c5d8791761ba7ec6`; its
+issue still has 7 of 17 acceptance items checked. The remote PR head is
+`06bd0682408d839a435a166ef323d4b1567df059`; this worktree is at
+`4e3f48f0dbb9b46667f6ecef9f0660bbdd462e6e`, which includes the V62 install
+commit and is ahead of the remote PR head. No exact-head CI has verified this
+local head. The current focused Service, Core, Workspace, retained-loader,
+documentation, and static checks are recorded in this worktree and do not
+substitute for exact-head CI or the real-issuer acceptance.
+
+On local code revision `4e3f48f0dbb9b46667f6ecef9f0660bbdd462e6e`, the focused
+Service owner/API set passed 380 tests with 5 skips in 32.86 seconds. The Core
+caller suite passed 44 tests in 2.42 seconds, and the Workspace output suite
+passed 25 tests in 2.93 seconds. The runbook checker tests passed 20 tests and
+the reference scan checked 127 local references with 0 errors. Ruff,
+format-check, mypy on `valuation_preparation.py`, and `git diff --check` passed.
+The full Service suite and exact-head CI were not run on this local head.
+
+The previous checkpoint head was `5da371fa32d1eff4ad6ebad6c5d8791761ba7ec6`; its
 Monorepo Contract Gates run `52253910772` completed successfully, with the
 separate `fundamental-release-gate` conditionally skipped. That run predates
 the share-claims owner change documented below and does not verify it. The
@@ -122,7 +138,7 @@ refused because V53 is no longer the approved current deployment. V53 remains
 covered by predecessor and refusal checks. The affected owner suite passed 437
 tests with 5 skips. Mypy, Ruff, format, and the V54 verifier passed.
 
-The latest implementation head is `b47e94432ff20e422e8edca883db2011e4955d12`. The V55 affected owner run passed 454 tests and skipped 5. Exact-head run `52407025973` completed all 14 applicable jobs successfully in 36m18s. The full release gate was conditionally skipped because no formal complete capital release exists.
+At the historical V55 checkpoint, implementation head `b47e94432ff20e422e8edca883db2011e4955d12` passed 454 affected owner tests with 5 skips. Exact-head run `52407025973` completed all 14 applicable jobs successfully in 36m18s. The full release gate was conditionally skipped because no formal complete capital release existed.
 
 The quote source screen found that Massive's free Stocks Basic plan is labeled for individual use. Its captured Individual Terms prohibit employer or organizational use and providing a service or application to other users. This cannot support quote admission in the current Service and Workspace deployment. The Business plan is a paid route outside the existing #493 public-free source scope. No quote data was captured. The exact rights and endpoint receipt is in [the CVR quote rights screen](issue-500-evidence/cvr-massive-quote-rights-screen-2026-12-29.md). This rules out one source for the current deployment and leaves the 2026-12-24 close and approved quote admission missing.
 
@@ -137,14 +153,16 @@ the cutoff, rights, or source-identity requirements and does not create a new
 zero-price award policy. #503 remains the owner for market-comparison and
 price-consuming paths.
 
-V60 is the active retained annual execution qualification. It directly
-preserves installed V59 and revalidates the same 87-source closure.
-Candidate and installed-loader replay each reproduced 500 mapping decisions,
-490 approved and 10 abstained, plus four historical publications and 20
-classifications. The verifier returned
-`PASS_CANDIDATE_AND_INSTALLED_LOADER`. The
-[V60 replay receipt](issue-500-evidence/retained-execution-v60/README.md)
-records the source closure, digests, exact commands, and installed resource.
+V62 is the active retained annual execution qualification. It directly
+preserves installed V61 and revalidates the 87-source closure with
+`valuation_preparation.py` as the only changed executing source. Candidate and
+installed-loader replay each reproduced 500 mapping decisions, 490 approved
+and 10 abstained, plus four historical publications and 20 classifications.
+The verifier returned `PASS_CANDIDATE_AND_INSTALLED_LOADER` with resource SHA
+`d5ad728ef9c1250de31239222d7011b0ae51a046a453ca475fd185b131aafe6d` and
+closure digest `7fe1d8a6f47afbddf669bd8ed8afdfda9aff25c28e8bbf51ba6df9eaeeb4be65`.
+The [V62 replay receipt](issue-500-evidence/retained-execution-v62/README.md)
+records exact commands, identities, digests, and installed resource.
 The copied V57 working packet has a mismatched predecessor identity and source
 hashes, so it remains unqualified and is not used by the runtime loader.
 Neither retained annual qualification is a positive valuation result or a
@@ -161,8 +179,9 @@ share-class inputs, then reports an explicit zero-to-one additional-share
 sensitivity. It does not establish full dilution or a source-supported bound.
 Other partial, range, or refusal states still need their own numeric scenario
 inputs or an explicit versioned policy before they satisfy the calibrated
-output contract. These behaviors remain unchecked until their public API and
-Workspace artifacts are verified.
+output contract. The public API and Workspace readback for this narrow
+share-claims scenario are verified. Broader scenario coverage and real-issuer
+formal release/calculation remain unchecked.
 
 The retained November 15 market-source originals reproduce all seven source
 admissions at the frozen CVR cutoff under their recorded V5 source-use policy.
@@ -203,7 +222,8 @@ reported 7,802 passed and 872 skipped in 1,594.62 seconds; the typed caller
 boundary check reported 21 passed. All 13 applicable jobs passed.
 `fundamental-release-gate` was conditionally skipped because no complete
 formal capital release exists. This run is tied to the remote PR head and does
-not include the current uncommitted acceptance-document update.
+not include the newer local scenario fixes, V62 qualification, or current
+uncommitted documentation.
 
 The NVEC positive-candidate preflight stopped at issuer-wide share-claims
 coverage. NVEC's September 30 common-share fact is present, but the Q3 filing

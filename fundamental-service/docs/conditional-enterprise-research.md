@@ -5,6 +5,9 @@ complete capital-claim, award or quote evidence is unavailable: what enterprise
 value follows from the operating forecast under each declared discount scenario?
 It produces no common-equity value or per-share price. Missing capital claims
 remain unknown. Full valuation preparation retains all its existing gates.
+This EV-only endpoint does not define the #500 full-valuation output contract.
+See [#500](https://github.com/sosodennis/value-investment-agent/issues/500) for
+the partial, range, and refusal behavior of equity and per-share outputs.
 
 The request pins complete canonical facts, snapshot/operating-source identity,
 mapping and release references, model/policy versions, optional history window
