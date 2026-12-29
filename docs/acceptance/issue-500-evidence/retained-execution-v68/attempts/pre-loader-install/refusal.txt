@@ -1,0 +1,3 @@
+First installed-loader attempt at the V68 candidate resource
+
+The installed worktree still used the V67 retained-annual mapping loader. The exact V68 candidate resource and closure were present, but the public `retained_annual_mapping_policy()` entrypoint returned `RETAINED_ANNUAL_MAPPING_POLICY_UNAVAILABLE`. This confirmed that the loader did not yet pin or verify V68. The refusal was retained, then the existing loader owner was updated with the exact V68 resource digest and V67-to-V68 one-source closure check.
