@@ -1,0 +1,33 @@
+{
+  "candidate": "Nocopi Technologies, Inc.",
+  "candidate_disposition": "NO_GO",
+  "cik": "0000888981",
+  "first_unproved_claims_category": "convertible_instruments",
+  "first_unproved_judgment": "No executed issuer-wide source binds absence of convertible instruments to September 30, 2026. The May 18 purchase agreement exhibit is a form.",
+  "measurement_date": "2026-09-30",
+  "new_issue500_acceptance_items": 0,
+  "positive_candidate_tuple_frozen": false,
+  "protocol": "issue500-nnup-share-claims-source-preflight-v1",
+  "public_share_claims_owner_invoked": false,
+  "reason_owner_not_invoked": "The only broad issuer absence statement is in a document titled FORM OF STOCK PURCHASE AGREEMENT and is not an executed issuer certification.",
+  "source_hashes_verified": {
+    "0001079973-26-000713-ex8k.htm": "6f3432f29b858cd1aab08f68bb83363a1768fa26071ab782718c7d312ab836ff",
+    "0001079973-26-001085-nnup_10q-063026.htm.gz": "a33c07283dccd63fb1d4a1d617d39db6e427cd319fac17ed26a104a87d4cbe52",
+    "0001079973-26-001472-nnup_10q-093026.htm.gz": "0ccff77c815f75e00258e77c87791ced30550a0618810515429d3d5b2495108b",
+    "CIK0000888981.json": "477f92876fcf6c64424c950b6529d797f31fb003bfc435b0d1f450162bc610c3"
+  },
+  "source_observations": {
+    "common_shares_outstanding": {
+      "unit": "shares",
+      "value": "11906664"
+    },
+    "preferred_shares_outstanding": {
+      "unit": "shares",
+      "value": "0"
+    },
+    "unvested_rsus": {
+      "unit": "shares",
+      "value": "20000"
+    }
+  }
+}

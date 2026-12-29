@@ -3,7 +3,17 @@
 ## Current status, 2026-12-29
 
 Issue #500 remains OPEN. PR #684 remains OPEN, Draft, and `Refs #500`. The
-issue still has 7 of 17 acceptance items checked. The remote PR head is `f3e3c0d397a3f499aef119e89e4b7358e5568791`.
+issue still has 7 of 17 acceptance items checked. The remote PR head is
+`4de3e1fd013fc264a3e42cadcdc94e7de2766b02`; its exact-head CI is pending.
+Nocopi Technologies (`NNUP`, CIK `0000888981`) was preflighted against retained
+2026 Q2/Q3 originals and its May 18 purchase-agreement exhibit. Its September
+30 10-Q reports 11,906,664 common shares, 20,000 unvested RSUs, and zero issued
+preferred shares. The only broad claims-absence statement is in an unexecuted
+`FORM OF STOCK PURCHASE AGREEMENT` dated May 18. The first unproved category is
+`convertible_instruments` at September 30. NNUP is NO-GO and its positive tuple
+is unfrozen. The exact original hashes and source-owner disposition are in
+[`nnup-share-claims-source-preflight-2026-09-30`](issue-500-evidence/nnup-share-claims-source-preflight-2026-09-30/README.md).
+
 Exact-head Monorepo Contract Gates run `52527313797` completed successfully on
 that head with all 13 applicable jobs passing. Fundamental Service reported
 7,794 passed and 872 skipped in 1,825.59 seconds; the typed caller boundary
