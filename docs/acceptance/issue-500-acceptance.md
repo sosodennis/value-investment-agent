@@ -43,6 +43,26 @@ at both endpoints. The tests use synthetic inputs. Formal range publication
 still requires a trusted release that admits a source-bound economic-value
 decision and complete share-claims coverage.
 
+The interval calculation checks the role declarations against the FCFF
+requirements before using row status. Removing a declaration and its row
+previously let the caller compute candidate endpoints despite a missing role.
+Five public calculator regressions exercise omitted current debt, convertibles,
+issuer-wide coverage, award inventory, and quote. All five reproduced the bypass
+before the fix. With commit `98be2f5ac7c191a525017fc1743846e83411cb2c`, the
+interval, bridge, award evidence, non-operating asset, and provisional preparation
+suites passed 106 tests in 7.16 seconds. The existing evidence-backed quote
+`not_applicable` path remains eligible for the candidate calculation. The
+retained annual executing-source closure excludes the changed interval module.
+
+From `/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync`, run:
+
+```sh
+fundamental-service/.venv/bin/python -m pytest -p no:cacheprovider -q fundamental-service/tests/test_capital_bridge_interval.py fundamental-service/tests/test_equity_bridge.py fundamental-service/tests/test_equity_award_evidence.py fundamental-service/tests/test_non_operating_assets.py fundamental-service/tests/test_provisional_preparation_gate.py
+```
+
+The command exited 0. CI-pinned Ruff check, format check, and mypy on
+`capital_bridge_interval.py` also exited 0.
+
 The typed share-claims owner now has synthetic release-bound tests through the
 existing generic data-release manifest, canary, and capital-bridge role. The
 first unresolved requirement for the full positive control is a separate
@@ -185,6 +205,28 @@ first failing owner for NVEC. Keep its tuple unfrozen
 until its public share-claims entrypoint admits complete coverage. The focused
 share-claims and award-evidence suites pass 56 tests, which confirms existing
 owner behavior but does not admit NVEC's missing source evidence.
+
+The full NVEC Q3 XBRL archive for accession `0001376474-26-000664` has SHA-256
+`3bc4264c41e90f1b40f27209921782a76457279088411a5563a8b4adf2862e8a`.
+The archive primary has SHA-256
+`b100accca86b2d19ab6884080c3b8d380db2aa1b6d33f3406f22759978529f88`.
+Removing the appended website script and final newline from the direct SEC
+response reconciles it to the archived primary. With the gate bound to the
+October 21 filing date, the pinned EFM/DQC replay produced 533 facts and 19
+findings. Active codes `DQC.US.0108.9564`, `DQC.US.0179.10151`, and
+`DQC.US.0220.10748` block source admission. The fair-value observations
+remain raw source observations. The report SHA-256 is
+`02093390187482183f562a51116c80d0c525c4438d51a82d742319ab98c8db29`.
+The archive, report, and verdict are retained in the
+[NVEC DTS receipt](/Users/denniswong/.codex/issue-evidence/500-qualified/research/nvec-q3-dts-admission-20261229/replay-receipt.json).
+From the dedicated worktree,
+`PYTHONPATH=fundamental-service/src fundamental-service/.venv/bin/python /Users/denniswong/.codex/issue-evidence/500-qualified/research/nvec-q3-dts-admission-20261229/replay.py`
+exited 2 at source admission. A March 31 alternative also has unresolved
+option scope. The FY2026 10-K (`0001376474-26-000348`) reports 40,000
+options outstanding. The proxy (`0001376474-26-000455`) reports 37,500
+shares issuable under the plans on that date. The 2,500 difference needs an
+issuer reconciliation before either figure can support a complete inventory.
+
 For high-frequency feedback, the affected source and public owner checks were
 also run without pytest's cache provider and without PostgreSQL URLs, alongside
 the Core caller boundary suite. From
@@ -210,7 +252,6 @@ From `/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync`,
 exited 0 and rechecked all five original hashes, fifteen annual facts, four
 Q3 facts, and the marketable-securities sum. This verifier does not admit
 annual mappings or share-claims coverage. The NVEC tuple remains unfrozen.
-The separate OFLX source review below is the active candidate screen.
 
 The SEC issuer submissions index was checked for NVEC filings from March 31
 through December 29, 2026. The subsequent issuer 8-Ks—accessions
@@ -325,6 +366,64 @@ until October 5, 2028 unless earlier redeemed. TAYD is NO-GO and no acceptance
 criterion is newly checked. Exact parser reports, hashes, and dispositions
 are in the [TAYD source screen](issue-500-evidence/tayd-fcff-share-claims-source-screen-2026-05-31.md)
 and its [replay receipt](issue-500-evidence/tayd-fcff-share-claims-source-screen-2026-05-31/README.md).
+
+## NPK share denominator and restricted-stock source stop
+
+National Presto Industries (`NPK`, CIK `0000080172`) is unfrozen.
+At December 31, 2025, the 10-K (`0001437749-26-008214`, SHA-256
+`1dc420264a567d9233ed179e6cdfe7005e78d39a8766fd7f78e9919d95558838`)
+reports 7,123,717 common shares in the visible balance sheet. Issued
+7,440,518 less treasury 316,801 and the SEC-filed annual report
+(`0001437749-26-012244`, PDF page 20, SHA-256
+`8aabd51308be30cf51593dc39ae379d22665371c031176e5938ae07aa1947054`)
+agree. The same 10-K's base-context
+`us-gaap:CommonStockSharesOutstanding` fact reports 7,123,116 shares
+with `decimals=INF`. The retained submissions index lists no FY2025
+10-K/A. The 601-share difference leaves the exact annual denominator
+in conflict.
+
+The 10-K reports 30,265 nonvested restricted shares with dividend and
+voting rights. The DEF 14A (`0001437749-26-012242`) lists zero shares
+issuable upon exercise of options, warrants, and rights in the plan table.
+Its table of outstanding awards covers named executives. The Q3 10-Q
+(`0001437749-26-036864`) gives a rounded October 4 amount of 7,138 thousand
+shares in the statement of equity and an exact November 13 cover amount of
+7,138,094 shares. It does not reconcile the inclusion of all unvested awards
+in a denominator at either date. None of these filings establishes all
+issuer-wide claims at a selected measurement date.
+
+NPK is NO-GO at source preflight. Reopen the annual route with an official
+reconciliation of the share count and source evidence linking all restricted
+shares to the denominator. Require the remaining all-holder claims before
+fixing a tuple. The exact captures, hashes, and cross-check are in the
+[NPK evidence directory](/Users/denniswong/.codex/issue-evidence/500-qualified/research/npk-share-claims-preflight-20261229/).
+From the dedicated worktree,
+`uv run --no-project --with lxml --with pypdf --with fonttools python /Users/denniswong/.codex/issue-evidence/500-qualified/research/npk-share-claims-preflight-20261229/verify-preflight.py`
+exited 0 after verifying the five source hashes and reproducing the
+601-share conflict. This exit code records a successful source cross-check.
+
+### Dated capitalization exhibits
+
+A targeted SEC full-text screen found four 8-K exhibits matching the exact
+options, warrants, and other rights phrase. The two TRAK and SGRP filings
+describe the same SPAR Group exchange. Section 7.1.3 dates the 28,398,560
+common shares to August 6, 2026 and excepts instruments disclosed in SEC
+reports. Section 3.5 requires a closing capitalization schedule for the
+Series C convertible preferred and warrant shares. The agreement supplies
+neither a TRAK claims inventory nor a common measurement instant for SGRP.
+TMGI's clause describes its acquisition target, CSTI. The HROW purchase
+agreement defers the issuer's capitalization and exceptions to its offering
+memorandum. The CLFD credit agreement excepts employee and director options
+and is dated December 11. Its September 30 10-K gives 13,537,530 common
+shares, 291,286 unvested restricted shares, and separate options and
+performance awards. That combination still needs date-matched instrument
+terms and scope across the full claims inventory.
+
+The [SEC query receipts and original exhibits](/Users/denniswong/.codex/issue-evidence/500-qualified/research/issuer-capitalization-witness-targeted-20261229/)
+preserve accession, capture time, HTTP status, and raw SHA-256. No exhibit
+in this screen changes a candidate to eligible. A more specific source must
+name the valued issuer and supply the same-date share count, the complete
+claims representation, and any schedules that the representation excepts.
 
 Run `52407025973` used the Fundamental Service command with `--durations=25`, as configured in the existing workflow. Its page reports 36m18s total workflow duration. The earlier exact-head timing breakdown remains the measured basis for the 97% full-pytest share. This run confirms that full serial CI remains a material iteration cost. It does not establish that parallel workers are isolated or deterministic, so the serial exact-head gate remains in place.
 
