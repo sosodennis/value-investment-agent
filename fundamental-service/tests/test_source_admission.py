@@ -165,6 +165,28 @@ def test_production_catalog_never_admits_synthetic_terms():
     assert result.request.policy_version == "free-market-source-use-v5"
 
 
+def test_bea_terms_refresh_preserves_historical_catalog_and_existing_scope():
+    previous = free_market_source_policy()
+    updated = free_market_source_policy(version="v6")
+    changed = [
+        (before, after)
+        for before, after in zip(previous.rules, updated.rules, strict=True)
+        if before != after
+    ]
+    assert previous.digest == (
+        "e6b7b31dfd37f8d7c5b7c3547b4cccf86b24029db609ba05689e344b3fd2b597"
+    )
+    assert updated.digest == (
+        "c5750c8a521a9fd2e4fe5d3b8720e518057a6c5c98d0f75ca757dc8b3a44354e"
+    )
+    assert len(changed) == 3
+    for before, after in changed:
+        assert before.metric_id == after.metric_id == "us.nominal_gdp"
+        assert before.terms[0].content_scope == after.terms[0].content_scope
+        assert before.terms[1:] == after.terms[1:]
+        assert before.model_copy(update={"terms": after.terms}) == after
+
+
 _TERMS_ARTICLE = (
     b'<article about="/terms"><p>Cite the source; no endorsement.</p>'
     b'<a href="/attribution">Attribution instructions</a></article>'

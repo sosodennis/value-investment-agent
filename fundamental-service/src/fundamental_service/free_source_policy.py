@@ -1,5 +1,7 @@
 """Trusted intended-use rules for bounded public aggregate source profiles."""
 
+from typing import Literal
+
 from .bea_source import (
     BEA_CURRENT_GDP_PROFILE,
     BEA_CURRENT_GDP_SOURCE,
@@ -42,8 +44,11 @@ DAMODARAN_USE_SHA256 = (
     "6d8ccb3d77715d951c8fa1ccf76654396fbf4f4bbcf8cb87487ac26656bb04aa"
 )
 BEA_CITATION_SHA256 = "362a0e376b235df1333aea67d3eb4d4cc103fd754d056d1a5950449bdc99b04f"
-BEA_CITATION_ARTICLE_SHA256 = (
+BEA_CITATION_ARTICLE_V5_SHA256 = (
     "fa84365aa8063550b72f95fd50735201d26bd736fe7e13ee4da8cfd8a2bc721c"
+)
+BEA_CITATION_ARTICLE_SHA256 = (
+    "718e392ab45ebdc2ff69a117022e7c2e8438ee3cf6bcf66a94fdc72517cead51"
 )
 US_GOVERNMENT_WORKS_URI = (
     "https://www.govinfo.gov/content/pkg/USCODE-2024-title17/html/"
@@ -57,10 +62,10 @@ NEW_YORK_FED_USE_SHA256 = (
 )
 
 
-def _bea_citation_requirement() -> TermsRequirementV1:
+def _bea_citation_requirement(content_sha256: str) -> TermsRequirementV1:
     return TermsRequirementV1(
         uri=BEA_GDP_TERMS,
-        content_sha256=BEA_CITATION_ARTICLE_SHA256,
+        content_sha256=content_sha256,
         content_scope=HtmlTermsScopeV1(
             tag="article", attribute="about", value="/help/guidelines-for-citing-bea"
         ),
@@ -81,13 +86,20 @@ def default_reference_providers() -> tuple[MarketReferenceProviderPort, ...]:
     return (DamodaranReferenceProvider(),)
 
 
-def free_market_source_policy() -> SourceUsePolicyV1:
+def free_market_source_policy(
+    *, version: Literal["v5", "v6"] = "v5"
+) -> SourceUsePolicyV1:
     """Allow retained originals and derived valuations, with source attribution.
 
     The owner authorized deterministic approval of evidenced free sources. Rules
     cover the reproduced aggregate profiles only; they grant no company-level
     data, quote, benchmark-substitution or complete financial-policy authority.
     """
+    bea_citation = _bea_citation_requirement(
+        BEA_CITATION_ARTICLE_V5_SHA256
+        if version == "v5"
+        else BEA_CITATION_ARTICLE_SHA256
+    )
     rules = [
         SourceUseRuleV1(
             rule_id=f"damodaran-{metric}"
@@ -138,7 +150,7 @@ def free_market_source_policy() -> SourceUsePolicyV1:
             terms_reference=BEA_GDP_TERMS,
             permitted_uses=("valuation_preparation", "derived_valuation_display"),
             terms=(
-                _bea_citation_requirement(),
+                bea_citation,
                 TermsRequirementV1(
                     uri=US_GOVERNMENT_WORKS_URI,
                     content_sha256=US_GOVERNMENT_WORKS_SHA256,
@@ -167,7 +179,7 @@ def free_market_source_policy() -> SourceUsePolicyV1:
             terms_reference=BEA_GDP_TERMS,
             permitted_uses=("valuation_preparation", "derived_valuation_display"),
             terms=(
-                _bea_citation_requirement(),
+                bea_citation,
                 TermsRequirementV1(
                     uri=US_GOVERNMENT_WORKS_URI,
                     content_sha256=US_GOVERNMENT_WORKS_SHA256,
@@ -238,6 +250,6 @@ def free_market_source_policy() -> SourceUsePolicyV1:
         )
     )
     return SourceUsePolicyV1(
-        policy_version="free-market-source-use-v5",
+        policy_version=f"free-market-source-use-{version}",
         rules=tuple(sorted(rules, key=lambda x: x.rule_id)),
     )
