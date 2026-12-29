@@ -369,6 +369,79 @@ def test_complete_absence_coverage_replays_exact_retained_source_and_share_fact(
     )
 
 
+def test_release_bound_convertible_absence_replays_paired_no_debt_and_preferred(
+    tmp_path,
+):
+    source_text = (
+        "As of September 30, 2026 and 2025 the Company had no debt outstanding. "
+        "As of September 30, 2026, there were no preferred shares outstanding."
+    )
+    coverage, snapshot, artifacts, facts = _release_bound_fixture(
+        tmp_path,
+        source_text=source_text,
+        unresolved_categories=(
+            "equity_awards",
+            "other_share_claims",
+            "other_share_classes",
+            "rights",
+            "warrants",
+        ),
+    )
+
+    verify_issuer_wide_share_claims_coverage(
+        coverage,
+        snapshot=snapshot,
+        artifacts=artifacts,
+        released_facts=facts,
+    )
+
+
+def test_date_bound_no_debt_and_no_preferred_support_convertible_absence():
+    passage = (
+        "As of December 31, 2025 and 2024 the Company had no debt outstanding. "
+        "As of December 31, 2025, there were no preferred shares outstanding."
+    )
+
+    assert _absence_passage_matches(
+        "convertible_instruments",
+        passage,
+        measurement_date=date(2025, 12, 31),
+    )
+
+
+@pytest.mark.parametrize(
+    "passage",
+    [
+        (
+            "The Company had no debt outstanding. "
+            "As of December 31, 2025, there were no preferred shares outstanding."
+        ),
+        (
+            "As of December 31, 2025 and 2024 the Company had no debt outstanding. "
+            "As of December 31, 2024, there were no preferred shares outstanding."
+        ),
+        ("As of December 31, 2025 and 2024 the Company had no debt outstanding."),
+        (
+            "For the three months ended December 31, 2025 the Company had no debt "
+            "outstanding. As of December 31, 2025, there were no preferred shares "
+            "outstanding."
+        ),
+    ],
+    ids=(
+        "debt-date-missing",
+        "preferred-date-mismatch",
+        "preferred-missing",
+        "period-flow-is-not-instant",
+    ),
+)
+def test_convertible_absence_requires_both_exact_instant_witnesses(passage):
+    assert not _absence_passage_matches(
+        "convertible_instruments",
+        passage,
+        measurement_date=date(2025, 12, 31),
+    )
+
+
 @pytest.mark.parametrize(
     ("award_statement", "warrant_statement", "rejected_category"),
     [
@@ -549,6 +622,44 @@ def test_zero_preferred_stock_statement_does_not_hide_positive_disclosure(tmp_pa
         verify_issuer_wide_share_claims_coverage(
             coverage, snapshot=snapshot, artifacts=artifacts, released_facts=facts
         )
+
+
+def test_dated_no_preferred_statement_does_not_conflict_with_single_class_witness(
+    tmp_path,
+):
+    coverage, snapshot, artifacts, facts = _release_bound_fixture(
+        tmp_path,
+        appended_text=(
+            " As of September 30, 2026, there were no preferred shares outstanding."
+        ),
+    )
+
+    verify_issuer_wide_share_claims_coverage(
+        coverage,
+        snapshot=snapshot,
+        artifacts=artifacts,
+        released_facts=facts,
+    )
+
+
+def test_dated_no_preferred_statement_with_positive_count_conflicts(tmp_path):
+    coverage, snapshot, artifacts, facts = _release_bound_fixture(
+        tmp_path,
+        appended_text=(
+            " As of September 30, 2026, there were no preferred shares outstanding, "
+            "but 100 preferred shares were outstanding."
+        ),
+    )
+
+    with pytest.raises(DilutionError) as error:
+        verify_issuer_wide_share_claims_coverage(
+            coverage,
+            snapshot=snapshot,
+            artifacts=artifacts,
+            released_facts=facts,
+        )
+
+    assert error.value.code == "DILUTION_SHARE_CLAIMS_SOURCE_CONFLICT"
 
 
 def test_current_stock_options_conflict_with_dated_award_absence(tmp_path):

@@ -9,13 +9,14 @@ says the expired 2011 stock-option plan had no outstanding options. Its
 non-condensed balance sheet also supports the structural one-common-class
 owner rule.
 
-The first required share-claims category after the common-share count is
-`convertible_instruments`. The 10-K says the issuer had no debt outstanding
-and no preferred shares outstanding, but it does not provide a complete,
-explicit issuer-wide convertible-instrument inventory or absence passage.
-The current share-claims owner passage check returns false for that category.
-No public release-bound share-claims entrypoint was run, so this remains a
-source preflight and is not formal admission evidence.
+The existing public share-claims passage matcher now recognizes the paired
+dated statements of no debt and no preferred shares as an absence witness for
+`convertible_instruments`. Replaying the retained original advances the first
+unproved category to `equity_awards`. The filing reports no outstanding stock
+options, but it also contains an Employee Stock Purchase Plan and does not
+provide a complete explicit all-holder absence witness for every award type.
+The formal release-bound share-claims entrypoint has not been run, so this
+remains a source preflight and is not admission evidence.
 
 ## Candidate scope reviewed
 
@@ -66,10 +67,11 @@ PYTHONPATH=fundamental-service/src fundamental-service/.venv/bin/python -B docs/
 
 The verifier decompresses the retained original, checks its raw SHA-256,
 extracts the dated balance-sheet and option/preferred disclosures, and calls
-the existing owner passage matcher. It reports the first unproved category as
-`convertible_instruments` and exits 0 for the reproducible NO-GO preflight.
-It does not perform Arelle parsing, source release admission, a capital
-calculation, or Workspace acceptance.
+the existing owner passage matcher. It reports paired no-debt/no-preferred
+absence witnesses, then identifies `equity_awards` as the first unproved
+category and exits 0 for the reproducible NO-GO preflight. It does not perform
+Arelle parsing, source release admission, a capital calculation, or Workspace
+acceptance.
 
 The verifier command exited 0 from the PR worktree root. The five affected
 Service suites also passed 198 tests in 8.96 seconds after the share-class

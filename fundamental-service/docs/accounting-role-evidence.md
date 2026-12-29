@@ -1464,6 +1464,24 @@ unsupported until an owning bridge calculation path admits their economic and
 dilution treatment. The existing independent empty-award coverage verification
 continues to apply.
 
+For `convertible_instruments`, source text may establish the zero-debt and
+zero-convertible-preferred portions only when the retained issuer disclosure
+states both that no debt is outstanding at the measurement date and that no
+preferred shares are outstanding at that date. Both dated witnesses are
+required. A duration-period or undated debt statement, silence in a debt note,
+or a preferred-share statement without the no-debt witness does not qualify.
+This combination does not clear the independent warrants, rights,
+other-share-class, or other-share-claims categories. The public share-claims
+verifier still checks every retained filing and source conflict before
+admitting the disposition.
+
+An exact dated statement that no preferred shares are outstanding is not a
+positive preferred-class conflict when the same complete filing already
+supports the `other_share_classes` absence disposition. The absence statement
+does not independently prove that no other class exists. A same-sentence
+positive preferred-share count, conflicting fact, or other present-class
+disclosure still refuses the class absence.
+
 ### CVR Q3 finance-lease absence
 
 The lease owner admits Q3 current and long-term finance-lease absences only

@@ -638,6 +638,10 @@ def _absence_passage_matches(
         text, measurement_date=measurement_date
     ):
         return True
+    if category == "convertible_instruments" and _no_debt_and_preferred_absence(
+        text, measurement_date=measurement_date
+    ):
+        return True
     pattern = _SHARE_CLAIM_ABSENCE_PATTERNS.get(category)
     if pattern is None:
         return False
@@ -679,6 +683,42 @@ def _absence_passage_matches(
     return False
 
 
+def _no_debt_and_preferred_absence(text: str, *, measurement_date: date) -> bool:
+    date_tokens = tuple(
+        re.compile(rf"\b{re.escape(token)}\b", re.IGNORECASE)
+        for token in _measurement_date_tokens(measurement_date)
+    )
+    dated_debt_absence = re.compile(
+        r"\b(?:the\s+)?company\s+had\s+no\s+debt\s+outstanding\b|"
+        r"\bthere\s+was\s+no\s+debt\s+outstanding\b",
+        re.IGNORECASE,
+    )
+    preferred_absence = re.compile(
+        r"\bno\s+preferred\s+shares?\s+outstanding\b",
+        re.IGNORECASE,
+    )
+    period_end = re.compile(
+        r"\b(?:during|for)\b.{0,48}\b(?:months?|quarters?)\s+ended\b",
+        re.IGNORECASE,
+    )
+    debt_witness = False
+    preferred_witness = False
+    for sentence in re.split(r"(?<=[.!?])\s+|;\s+", text):
+        if _NARROW_HOLDER_SCOPE.search(sentence):
+            continue
+        if (
+            dated_debt_absence.search(sentence)
+            and not period_end.search(sentence)
+            and any(token.search(sentence) for token in date_tokens)
+        ):
+            debt_witness = True
+        if preferred_absence.search(sentence) and any(
+            token.search(sentence) for token in date_tokens
+        ):
+            preferred_witness = True
+    return debt_witness and preferred_witness
+
+
 def _balance_sheet_has_only_common_class(text: str, *, measurement_date: date) -> bool:
     month_day = f"{measurement_date.strftime('%B')} {measurement_date.day}"
     if _BALANCE_SHEET_HEADER.search(text) is None:
@@ -718,6 +758,10 @@ def _has_conflicting_claim_disclosure(
     for sentence in re.split(r"(?<=[.!?])\s+|;\s+", text):
         if not positive_pattern.search(sentence):
             continue
+        if category == "other_share_classes" and _dated_preferred_absence(
+            sentence, measurement_date=measurement_date
+        ):
+            continue
         if (
             category == "equity_awards"
             and re.search(r"\beffect\s+of\s+dilution\b", sentence, re.IGNORECASE)
@@ -738,6 +782,27 @@ def _has_conflicting_claim_disclosure(
         ):
             return True
     return False
+
+
+def _dated_preferred_absence(sentence: str, *, measurement_date: date) -> bool:
+    absence = re.compile(
+        r"\bno\s+preferred\s+shares?\s+outstanding\b",
+        re.IGNORECASE,
+    )
+    match = absence.search(sentence)
+    if match is None:
+        return False
+    remainder = sentence[: match.start()] + sentence[match.end() :]
+    if _SHARE_CLAIM_POSITIVE_PATTERNS["other_share_classes"].search(remainder):
+        return False
+    return any(
+        re.search(
+            rf"\b(?:as\s+of|on|at)\s+{re.escape(token)}\b",
+            sentence,
+            re.IGNORECASE,
+        )
+        for token in _measurement_date_tokens(measurement_date)
+    )
 
 
 def _require_no_hidden_share_claim_disclosures(raw: bytes) -> None:
