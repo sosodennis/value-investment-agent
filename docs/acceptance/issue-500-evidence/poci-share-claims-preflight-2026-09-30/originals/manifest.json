@@ -1,0 +1,57 @@
+{
+  "protocol": "poci-share-claims-preflight-v1",
+  "issuer_id": "0000867840",
+  "security_id": "POCI",
+  "measurement_date": "2026-09-30",
+  "captured_at": "2026-12-29T21:34:34.301011+00:00",
+  "sources": [
+    {
+      "name": "fy2024",
+      "url": "https://www.sec.gov/Archives/edgar/data/867840/000168316824006760/poci_i10k-063024.htm",
+      "raw_sha256": "13eceda51d13d7ff96c105a518d88e862086c8a3c298fe05cdaedda97abf54ac",
+      "raw_bytes": 707797,
+      "period_end": "2024-06-30",
+      "form": "10-K",
+      "retained_file": "originals/poci_i10k-063024.htm.gz",
+      "compressed_sha256": "9d8b73efd607220e4ffc8574f576c69c2a9c82503c0b284c8bbcf4f5b4052692",
+      "http_status": 200,
+      "last_modified": "Mon, 30 Sep 2024 20:16:10 GMT"
+    },
+    {
+      "name": "fy2025",
+      "url": "https://www.sec.gov/Archives/edgar/data/867840/000168316825007305/poci_i10k-063025.htm",
+      "raw_sha256": "5b2c1a0867bc5b49201536cfb67fb02b37468a34258b2c9b2abc27991cdaea5c",
+      "raw_bytes": 725209,
+      "period_end": "2025-06-30",
+      "form": "10-K",
+      "retained_file": "originals/poci_i10k-063025.htm.gz",
+      "compressed_sha256": "a72483d67be6467a9a49a577613aecb88268fe04aff98e91f38dbe25edb10f96",
+      "http_status": 200,
+      "last_modified": "Mon, 29 Sep 2025 20:16:25 GMT"
+    },
+    {
+      "name": "fy2026",
+      "url": "https://www.sec.gov/Archives/edgar/data/867840/000168316826007462/poci_i10k-063026.htm",
+      "raw_sha256": "40c0836d77f763461409f8297bc1a8a6e5d2007aa819c995ef1535a6a70fe0cc",
+      "raw_bytes": 794502,
+      "period_end": "2026-06-30",
+      "form": "10-K",
+      "retained_file": "originals/poci_i10k-063026.htm.gz",
+      "compressed_sha256": "cdf4b70847022a0ef9587786c5140c40e637771771e70faac30f8511b6dec642",
+      "http_status": 200,
+      "last_modified": "Mon, 28 Sep 2026 20:16:10 GMT"
+    },
+    {
+      "name": "q3-2026",
+      "url": "https://www.sec.gov/Archives/edgar/data/867840/000168316826008853/poci_i10q-093026.htm",
+      "raw_sha256": "1c2b3834e41c9985459a58585a5edfff0e4b7e9b262174cf0d801d587b466234",
+      "raw_bytes": 442429,
+      "period_end": "2026-09-30",
+      "form": "10-Q",
+      "retained_file": "originals/poci_i10q-093026.htm.gz",
+      "compressed_sha256": "423c4f3a4d05c2f6ad672ac5ab25bdfe7d100e6ca5267beefc4ede4b5b6624f1",
+      "http_status": 200,
+      "last_modified": "Mon, 16 Nov 2026 21:23:11 GMT"
+    }
+  ]
+}
