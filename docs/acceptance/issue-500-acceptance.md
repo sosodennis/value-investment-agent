@@ -355,6 +355,18 @@ until its public share-claims entrypoint admits complete coverage. The focused
 share-claims and award-evidence suites pass 56 tests, which confirms existing
 owner behavior but does not admit NVEC's missing source evidence.
 
+NewMarket's current-period candidate preflight uses the September 30, 2026
+Form 10-Q, accession `0001282637-26-000020`, raw SHA-256
+`71e7a73ab20d0bd433e4f2bb82225612cb4d2ef2b1384092739f8f500507f408`. It
+reports 9,196,910 common shares and 36,943 nonvested restricted shares at the
+measurement date. The same-date debt note identifies three outstanding debt
+classes, but no dated all-holder convertible-instrument absence witness or
+source-bound terms disposition. NewMarket is NO-GO at
+`convertible_instruments`; the tuple is unfrozen and no acceptance item was
+added. Raw filing, index and submission hashes, source anchors, verifier and
+stop condition are retained in the [NewMarket Q3 preflight
+receipt](issue-500-evidence/neumarket-share-claims-source-preflight-2026-09-30/README.md).
+
 The full NVEC Q3 XBRL archive for accession `0001376474-26-000664` has SHA-256
 `3bc4264c41e90f1b40f27209921782a76457279088411a5563a8b4adf2862e8a`.
 The archive primary has SHA-256
