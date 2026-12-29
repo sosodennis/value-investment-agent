@@ -148,6 +148,59 @@ reconciled against reported cash before the investment-asset owner admits a
 bridge amount. No proposed-candidate cutoff or quote policy has been approved.
 NVEC remains a conditional source lead, not a positive valuation.
 
+Exact-head Monorepo Contract Gates run `52443457519` completed successfully
+on `fd0233ff70ba6495a29e71e4a2d9b5624324c462`. The Fundamental Service suite
+reported 7,802 passed and 872 skipped in 1,594.62 seconds; the typed caller
+boundary check reported 21 passed. All 13 applicable jobs passed.
+`fundamental-release-gate` was conditionally skipped because no complete
+formal capital release exists. This run is tied to the remote PR head and does
+not include the current uncommitted acceptance-document update.
+
+The current positive-candidate preflight stops at issuer-wide share-claims
+coverage. NVEC's September 30 common-share fact is present, but the Q3 filing
+reports option grants and exercises as period activity without an exact-date
+outstanding option balance. Its March 31 balance of 40,000 options cannot be
+carried forward as a September 30 balance. The arithmetic remainder of 31,000
+assumes no forfeitures, which the filing does not establish. No retained
+same-instant all-holder inventory or complete absence witness covers options,
+awards, convertibles, warrants, rights and other claims. The source verifier
+and exact stop decision are retained in the [NVEC preflight evidence
+directory](/Users/denniswong/.codex/issue-evidence/500-qualified/research/nvec-fy2026-marketable-assets-preflight-20261229/).
+The Q3 source is accession `0001376474-26-000664`, raw SHA-256
+`8a64515a3bb48af8e2c2d7aef9064f9c159117ad0732d4312dfe0d91db53f085`. Its
+September 30 common-share observation is 4,844,079 shares. The six-month
+option activity is 7,500 granted and 16,500 exercised. These facts do not
+establish September 30 options outstanding, and the filing provides no
+all-holder witness for the other required claims categories. This is the
+first failing owner for the candidate. Keep the candidate tuple unfrozen
+until its public share-claims entrypoint admits complete coverage. The focused
+share-claims and award-evidence suites pass 56 tests, which confirms existing
+owner behavior but does not admit NVEC's missing source evidence.
+From `/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync`,
+`fundamental-service/.venv/bin/python /Users/denniswong/.codex/issue-evidence/500-qualified/research/nvec-fy2026-marketable-assets-preflight-20261229/verify-preflight.py`
+exited 0 and rechecked all five original hashes, fifteen annual facts, four
+Q3 facts, and the marketable-securities sum. This verifier does not admit
+annual mappings or share-claims coverage. The next owner action is to obtain
+and submit an exact-measurement-date NVEC all-holder claims inventory or
+complete absence witness through the public share-claims entrypoint. Stop
+NVEC positive preflight if no such retained, cutoff-eligible artifact can be
+admitted. Resume only after that gate passes, then verify the unresolved asset
+overlap, remaining capital roles, and market policy before freezing a tuple.
+
+The SEC issuer submissions index was checked for NVEC filings from March 31
+through December 29, 2026. The subsequent issuer 8-Ks—accessions
+`0001376474-26-000663`, `0001376474-26-000513`, and
+`0001376474-26-000547`—contain no option, warrant, convertible, award,
+restricted-stock or dilution disclosure. This check found no source that
+changes the share-claims disposition. Their raw SHA-256 values are
+`2258884dfe3314ee6e524e86c43a0a76607621e5f87c56e6cc4e4e0ce77b9624`,
+`cd9a5e3231d64daf0a623fd89d1d540b268a9c47be2bf618f3640b60a3a724e5`, and
+`d02cc9c41661cd5dd9bd880743db6faa2ab7b612de9af0270116f7a3eb5781c5`, in
+the same order. Absence of these topics from those filings does not establish
+an all-holder witness at September 30. These three 8-K response bodies were
+inspected in memory and were not added to the retained evidence bundle, so
+they do not count as source admission evidence.
+
 Run `52407025973` used the Fundamental Service command with `--durations=25`, as configured in the existing workflow. Its page reports 36m18s total workflow duration. The earlier exact-head timing breakdown remains the measured basis for the 97% full-pytest share. This run confirms that full serial CI remains a material iteration cost. It does not establish that parallel workers are isolated or deterministic, so the serial exact-head gate remains in place.
 
 V55 qualified retained annual execution after the preferred
