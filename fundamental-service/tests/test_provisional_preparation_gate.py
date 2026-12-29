@@ -106,6 +106,25 @@ def test_share_claims_provisional_preparation_has_a_versioned_numeric_scenario()
     assert preparation.capital_bridge_evidence.valuation_eligibility == "not_eligible"
 
 
+def test_share_claim_sensitivity_preserves_service_owned_monte_carlo_controls():
+    preparation = _prepare(_facts(), market_policy=_market_policy())
+
+    assert preparation.input is not None
+    assert preparation.share_claims_scenario_policy is not None
+    assert preparation.input.uncertainty.mode == "monte_carlo"
+    assert preparation.input.uncertainty.samples == 256
+    assert preparation.input.uncertainty.seed is not None
+    share_sensitivity = next(
+        item
+        for item in preparation.input.uncertainty.sensitivity
+        if item.path == "assumptions.capital_bridge.diluted_shares"
+    )
+    assert share_sensitivity.values == (
+        preparation.share_claims_scenario_policy.scenario_share_count,
+        preparation.share_claims_scenario_policy.scenario_share_count + Decimal("1"),
+    )
+
+
 def test_share_claims_scenario_calculates_numeric_basic_and_incremental_share_values():
     preparation = _prepared()
     assert preparation.input is not None

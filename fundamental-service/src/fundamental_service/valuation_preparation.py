@@ -8,7 +8,7 @@ import hashlib
 import re
 from collections.abc import Iterable
 from datetime import datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Literal
 
@@ -494,22 +494,32 @@ class AutomaticValuationPreparationV1(StrictModel):
                 scenario_policy.scenario_share_count,
                 scenario_policy.scenario_share_count + Decimal("1"),
             )
+            share_sensitivity = tuple(
+                item
+                for item in self.input.uncertainty.sensitivity
+                if item.path == "assumptions.capital_bridge.diluted_shares"
+            )
+            try:
+                observed_share_values = tuple(
+                    Decimal(str(value)) for value in share_sensitivity[0].values
+                )
+            except (IndexError, InvalidOperation, ValueError):
+                observed_share_values = ()
             if (
                 self.input.assumptions.capital_bridge is None
                 or self.input.assumptions.capital_bridge.diluted_shares
                 != scenario_policy.scenario_share_count
-                or self.input.uncertainty.mode != "scenarios"
-                or self.input.uncertainty.scenarios
-                or self.input.uncertainty.sensitivity
-                != (
-                    SensitivityInputV1(
-                        path="assumptions.capital_bridge.diluted_shares",
-                        values=expected_values,
-                    ),
-                )
+                or self.input.uncertainty.mode not in {"scenarios", "monte_carlo"}
+                or len(share_sensitivity) != 1
+                or observed_share_values != expected_values
+                or not all(value.is_finite() for value in observed_share_values)
             ):
                 raise ValueError(
-                    "prepared share scenario input differs from its versioned policy"
+                    "prepared share scenario input differs from its versioned policy: "
+                    f"diluted_shares={self.input.assumptions.capital_bridge.diluted_shares if self.input.assumptions.capital_bridge is not None else None}, "
+                    f"scenario_shares={scenario_policy.scenario_share_count}, "
+                    f"uncertainty_mode={self.input.uncertainty.mode}, "
+                    f"share_sensitivity={share_sensitivity}"
                 )
         if bridge is not None and self.input is not None:
             trace = self.input.assumptions.trace
@@ -1739,6 +1749,10 @@ def _bind_bridge_evidence_to_preparation(
         and input_value.quality.status is QualityStatus.PROVISIONAL
         and bridge.only_missing_issuer_wide_share_claims
         and "HISTORY_THRESHOLD_UNVALIDATED" in input_value.quality.issue_codes
+        and not any(
+            item.path == "assumptions.capital_bridge.diluted_shares"
+            for item in input_value.uncertainty.sensitivity
+        )
     ):
         common_shares = next(
             row for row in bridge.roles if row.role == "common_shares_outstanding"
@@ -1852,14 +1866,23 @@ def _bind_bridge_evidence_to_preparation(
                 scenario_policy.scenario_share_count + Decimal("1"),
             ),
         )
+        existing_uncertainty = input_value.uncertainty
+        if existing_uncertainty.mode == "none":
+            updated_uncertainty = UncertaintyV1(
+                mode="scenarios",
+                sensitivity=(sensitivity_input,),
+            )
+        else:
+            updated_uncertainty = existing_uncertainty.model_copy(
+                update={
+                    "sensitivity": (
+                        *existing_uncertainty.sensitivity,
+                        sensitivity_input,
+                    )
+                }
+            )
         input_value = input_value.model_copy(
-            update={
-                "uncertainty": UncertaintyV1(
-                    mode="scenarios",
-                    sensitivity=(sensitivity_input,),
-                ),
-                "input_digest": None,
-            }
+            update={"uncertainty": updated_uncertainty, "input_digest": None}
         ).with_digest()
     if input_value is preparation.input and scenario_policy is None:
         return _bind_prepared_bridge(preparation, bridge)
@@ -1880,6 +1903,7 @@ def _bind_prepared_bridge(
     share_claims_scenario_policy: ShareClaimScenarioPolicyV1 | None = None,
     assumptions_evidence: tuple[AssumptionEvidenceV1, ...] | None = None,
 ) -> AutomaticValuationPreparationV1:
+    caller_supplied_input = input_value is not None
     input_value = input_value or preparation.input
     if input_value is not None:
         trace = input_value.assumptions.trace
@@ -1918,7 +1942,7 @@ def _bind_prepared_bridge(
     if (
         share_claims_scenario_policy is None
         and bound_scenario_policy is not None
-        and not bridge.only_missing_issuer_wide_share_claims
+        and (caller_supplied_input or not bridge.only_missing_issuer_wide_share_claims)
     ):
         bound_scenario_policy = None
     payload = {
@@ -2279,17 +2303,25 @@ def apply_manual_override(
         }
     ).with_digest()
     if preparation.input.uncertainty.mode == "monte_carlo":
+        uncertainty = build_default_uncertainty(
+            updated_input,
+            historical_metrics=preparation.historical_metrics.metrics,
+            policy_version=(
+                preparation.input.uncertainty.policy_version
+                or DEFAULT_UNCERTAINTY_POLICY_VERSION
+            ),
+        )
+        if preparation.share_claims_scenario_policy is not None:
+            share_sensitivity = tuple(
+                item
+                for item in preparation.input.uncertainty.sensitivity
+                if item.path == "assumptions.capital_bridge.diluted_shares"
+            )
+            uncertainty = uncertainty.model_copy(
+                update={"sensitivity": (*uncertainty.sensitivity, *share_sensitivity)}
+            )
         updated_input = updated_input.model_copy(
-            update={
-                "uncertainty": build_default_uncertainty(
-                    updated_input,
-                    historical_metrics=preparation.historical_metrics.metrics,
-                    policy_version=(
-                        preparation.input.uncertainty.policy_version
-                        or DEFAULT_UNCERTAINTY_POLICY_VERSION
-                    ),
-                )
-            }
+            update={"uncertainty": uncertainty, "input_digest": None}
         ).with_digest()
     manual_evidence = automatic[0].model_copy(
         update={
@@ -3781,14 +3813,22 @@ def apply_conditional_terminal_growth_revision(
             "input_digest": None,
         }
     ).with_digest()
+    uncertainty = build_conditional_uncertainty(
+        updated_input,
+        historical_metrics=automatic.historical_metrics.metrics,
+        joint_scenarios=automatic.input.uncertainty.scenarios,
+    )
+    if automatic.share_claims_scenario_policy is not None:
+        share_sensitivity = tuple(
+            item
+            for item in automatic.input.uncertainty.sensitivity
+            if item.path == "assumptions.capital_bridge.diluted_shares"
+        )
+        uncertainty = uncertainty.model_copy(
+            update={"sensitivity": (*uncertainty.sensitivity, *share_sensitivity)}
+        )
     updated_input = updated_input.model_copy(
-        update={
-            "uncertainty": build_conditional_uncertainty(
-                updated_input,
-                historical_metrics=automatic.historical_metrics.metrics,
-                joint_scenarios=automatic.input.uncertainty.scenarios,
-            ),
-        }
+        update={"uncertainty": uncertainty, "input_digest": None}
     ).with_digest()
     manual = evidence[0].model_copy(
         update={
