@@ -227,6 +227,21 @@ owner now reserves the single-common-class structural rule for non-condensed
 balance sheets. No candidate tuple is frozen, and no capital or market-policy
 roles have been admitted.
 
+SCIA FY2025 was screened as a separate annual-cutoff candidate using its
+non-condensed 2025 Form 10-K, accession `0001104659-26-015820`, raw SHA-256
+`30d11ae510211a37c780d7d6d3745c941335e97bf68e1ba276e8104f8d715ed4`. The
+proposed measurement date is 2025-12-31 and the proposed cutoff is
+`2026-02-18T08:30:00Z`, not a frozen tuple. The filing directly states
+4,483,407 common shares issued and outstanding at the measurement date, no
+preferred shares outstanding, and no stock options outstanding. Its full
+balance sheet supports the structural other-share-class rule. The source owner
+passage screen stops at the first remaining required category,
+`convertible_instruments`, because the 10-K does not provide an explicit
+issuer-wide inventory or absence witness for that category. The candidate
+remains NO-GO. Its retained original, SEC submission timing, owner screen, and
+reproduction command are recorded in the [SCIA FY2025 source preflight
+receipt](issue-500-evidence/scia-fy2025-claims-preflight-2026-02-18/README.md).
+
 The retained November 15 market-source originals reproduce all seven source
 admissions at the frozen CVR cutoff under their recorded V5 source-use policy.
 The separate risk-free-rate selector still refuses the 2026-11-13 latest
