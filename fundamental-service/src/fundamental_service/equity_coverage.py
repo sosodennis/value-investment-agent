@@ -140,6 +140,12 @@ _SHARE_CLAIM_ABSENCE_PATTERNS = {
         r"\bno\s+warrants\s+(?:were\s+)?outstanding\b", re.IGNORECASE
     ),
 }
+_COMPARATIVE_WARRANT_ABSENCE = re.compile(
+    r"as\s+of\s+([a-z]+\s+\d{1,2},\s+\d{4}),\s+and\s+"
+    r"([a-z]+\s+\d{1,2},\s+\d{4}),\s+"
+    r"the\s+company\s+had\s+no\s+outstanding\s+warrants\s+or\s+options\.",
+    re.IGNORECASE,
+)
 _SHARE_CLAIM_FACT_FIELDS = {
     "common_shares_outstanding": frozenset({"common_shares_outstanding"}),
     "convertible_instruments": frozenset({"convertible_instruments"}),
@@ -597,12 +603,22 @@ def _absence_passage_matches(
         for token in _measurement_date_tokens(measurement_date)
     )
     sentences = re.split(r"(?<=[.!?])\s+|;\s+", text)
-    return any(
-        pattern.search(sentence)
-        and any(date_pattern.search(sentence) for date_pattern in date_patterns)
-        and not _NARROW_HOLDER_SCOPE.search(sentence)
-        for sentence in sentences
-    )
+    for sentence in sentences:
+        if _NARROW_HOLDER_SCOPE.search(sentence):
+            continue
+        if pattern.search(sentence) and any(
+            date_pattern.search(sentence) for date_pattern in date_patterns
+        ):
+            return True
+        if category == "warrants":
+            comparative = _COMPARATIVE_WARRANT_ABSENCE.fullmatch(sentence.strip())
+            if comparative and any(
+                " ".join(source_date.split()).casefold() == token.casefold()
+                for source_date in comparative.groups()
+                for token in _measurement_date_tokens(measurement_date)
+            ):
+                return True
+    return False
 
 
 def _has_conflicting_claim_disclosure(

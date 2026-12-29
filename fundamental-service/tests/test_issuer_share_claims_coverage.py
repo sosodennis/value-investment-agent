@@ -361,6 +361,69 @@ def test_complete_absence_coverage_replays_exact_retained_source_and_share_fact(
     )
 
 
+@pytest.mark.parametrize(
+    ("award_statement", "warrant_statement", "rejected_category"),
+    [
+        (
+            "No equity awards were outstanding as of September 30, 2026.",
+            "As of September 30, 2026, and September 30, 2025, "
+            "the Company had no outstanding warrants or options.",
+            None,
+        ),
+        (
+            "",
+            "As of September 30, 2026, and September 30, 2025, "
+            "the Company had no outstanding warrants or options.",
+            "equity_awards",
+        ),
+        (
+            "No equity awards were outstanding as of September 30, 2026.",
+            "As of September 30, 2025, and September 30, 2024, "
+            "the Company had no outstanding warrants or options.",
+            "warrants",
+        ),
+        (
+            "No equity awards were outstanding as of September 30, 2026.",
+            "As of September 30, 2026, and September 30, 2025, "
+            "the Company had no outstanding warrants or options for employees.",
+            "warrants",
+        ),
+        (
+            "No equity awards were outstanding as of September 30, 2026.",
+            "As of September 30, 2026, and September 30, 2025, "
+            "the Company had no outstanding warrants or options except as listed.",
+            "warrants",
+        ),
+    ],
+)
+def test_comparative_warrant_absence_keeps_award_and_date_scope(
+    tmp_path, award_statement, warrant_statement, rejected_category
+):
+    source_text = (
+        "No convertible instruments were outstanding as of September 30, 2026. "
+        "No other share claims were outstanding as of September 30, 2026. "
+        "No shares of any other class of capital stock were outstanding as of September 30, 2026. "
+        "No subscription rights were outstanding as of September 30, 2026. "
+        f"{award_statement} {warrant_statement}"
+    )
+    coverage, snapshot, artifacts, facts = _release_bound_fixture(
+        tmp_path, source_text=source_text
+    )
+
+    if rejected_category is None:
+        verify_issuer_wide_share_claims_coverage(
+            coverage, snapshot=snapshot, artifacts=artifacts, released_facts=facts
+        )
+        return
+
+    with pytest.raises(
+        DilutionError, match=f"explicit absence witness for {rejected_category}"
+    ):
+        verify_issuer_wide_share_claims_coverage(
+            coverage, snapshot=snapshot, artifacts=artifacts, released_facts=facts
+        )
+
+
 def test_silent_category_does_not_replay_as_explicit_absence(tmp_path):
     source_text = (
         "As of September 30, 2026. No equity awards were outstanding. "
