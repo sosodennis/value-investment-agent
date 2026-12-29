@@ -10,9 +10,15 @@ from pydantic import Field, model_validator
 
 from .calculator import CalculationRefusal, calculate
 from .contracts import CalculationArtifactV1, StrictModel, ValuationInputV1
-from .equity_bridge import CapitalBridgeEvidenceV1
+from .equity_bridge import (
+    FCFF_EQUITY_BRIDGE_REQUIRED_ROLES,
+    ISSUER_WIDE_SHARE_CLAIMS_ROLE,
+    CapitalBridgeEvidenceV1,
+)
+from .equity_dilution import AWARD_FACT_FIELDS
 from .numerical_policy import using_valuation_context
 from .serialization import sha256_digest
+from .valuation_requirements import valuation_requirements_profile
 
 
 class CapitalBridgeIntervalError(ValueError):
@@ -235,44 +241,47 @@ def _require_interval_bridge(
         raise CapitalBridgeIntervalError(
             "asset value bound currency does not match the valuation input"
         )
-    required_roles = {
-        row.role: row
-        for row in bridge_evidence.roles
-        if row.role in bridge_evidence.required_roles
-    }
+    profile = valuation_requirements_profile(request.model_id)
+    required_roles = set(FCFF_EQUITY_BRIDGE_REQUIRED_ROLES)
     supporting_roles = {
-        row.role: row
-        for row in bridge_evidence.roles
-        if row.role in bridge_evidence.supporting_roles
+        *profile.point_in_time_fact_fields,
+        *(
+            field
+            for field in profile.supporting_fact_fields
+            if field in AWARD_FACT_FIELDS
+        ),
+        "equity_award_inventory",
+        ISSUER_WIDE_SHARE_CLAIMS_ROLE,
+        "valuation_date_common_share_quote",
+    } - required_roles
+    undeclared_roles = (required_roles - set(bridge_evidence.required_roles)) | (
+        supporting_roles - set(bridge_evidence.supporting_roles)
+    )
+    if undeclared_roles:
+        raise CapitalBridgeIntervalError(
+            "capital interval requires declarations for: "
+            + ", ".join(sorted(undeclared_roles))
+        )
+    roles = {row.role: row for row in bridge_evidence.roles}
+    missing_roles = {
+        row.role
+        for row in roles.values()
+        if row.role != "non_operating_assets"
+        and row.status not in {"present", "not_applicable"}
     }
-    missing_roles = tuple(
-        sorted(
-            role
-            for role, row in required_roles.items()
-            if role != "non_operating_assets"
-            and row.status not in {"present", "not_applicable"}
-        )
-    )
-    missing_support = tuple(
-        sorted(
-            role
-            for role, row in supporting_roles.items()
-            if row.status not in {"present", "not_applicable"}
-        )
-    )
-    non_operating = required_roles.get("non_operating_assets")
+    non_operating = roles.get("non_operating_assets")
     if non_operating is None or non_operating.status not in {"present", "missing"}:
         raise CapitalBridgeIntervalError(
             "non-operating asset value must be present or missing before interval admission"
         )
-    if missing_roles or missing_support:
-        missing = ", ".join((*missing_roles, *missing_support))
+    if missing_roles:
+        missing = ", ".join(sorted(missing_roles))
         raise CapitalBridgeIntervalError(
             f"capital interval refuses incomplete roles: {missing}"
         )
     if asset_value_bound.basis != "economic_value":
         raise CapitalBridgeIntervalError(
-            "asset interval requires an admitted economic-value bound"
+            "asset interval requires an economic-value bound"
         )
     if not asset_value_bound.source_refs:
         raise CapitalBridgeIntervalError("asset interval requires source evidence")

@@ -325,6 +325,49 @@ def test_interval_refuses_missing_required_capital_role():
         )
 
 
+@pytest.mark.parametrize(
+    "omitted_role",
+    [
+        "current_interest_bearing_debt",
+        "convertible_instruments",
+        "issuer_wide_share_claims_inventory",
+        "equity_award_inventory",
+        "valuation_date_common_share_quote",
+    ],
+)
+def test_interval_refuses_incomplete_bridge_role_declarations(omitted_role):
+    preparation = _prepare(_facts(), market_policy=_market_policy())
+    request, evidence = _deterministic_pair(preparation)
+    incomplete = CapitalBridgeEvidenceV1.create(
+        **evidence.model_dump(exclude={"evidence_digest", "input_digest"})
+        | {
+            "roles": tuple(row for row in evidence.roles if row.role != omitted_role),
+            "required_roles": tuple(
+                role for role in evidence.required_roles if role != omitted_role
+            ),
+            "supporting_roles": tuple(
+                role for role in evidence.supporting_roles if role != omitted_role
+            ),
+        }
+    )
+    preparation = _bind_prepared_bridge(
+        preparation.model_copy(
+            update={"input": request, "capital_bridge_evidence": evidence}
+        ),
+        incomplete,
+    )
+    assert preparation.input is not None
+    assert preparation.capital_bridge_evidence is not None
+
+    with pytest.raises(CapitalBridgeIntervalError, match=omitted_role):
+        calculate_capital_bridge_interval(
+            preparation.input,
+            bridge_evidence=preparation.capital_bridge_evidence,
+            asset_value_bound=_synthetic_unadmitted_economic_bound(request, incomplete),
+            allow_provisional=True,
+        )
+
+
 def test_interval_refuses_bound_from_a_different_cutoff():
     preparation = _prepare(_facts(), market_policy=_market_policy())
     request, evidence = _deterministic_pair(preparation)
