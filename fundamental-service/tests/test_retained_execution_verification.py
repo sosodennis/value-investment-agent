@@ -14,9 +14,11 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 V53_ROOT = REPOSITORY_ROOT / "docs/acceptance/issue-500-evidence/retained-execution-v53"
 V54_ROOT = REPOSITORY_ROOT / "docs/acceptance/issue-500-evidence/retained-execution-v54"
 V55_ROOT = REPOSITORY_ROOT / "docs/acceptance/issue-500-evidence/retained-execution-v55"
+V56_ROOT = REPOSITORY_ROOT / "docs/acceptance/issue-500-evidence/retained-execution-v56"
 PREDECESSOR_IMPLEMENTATION_COMMITS = {
     53: "9c23a194696e733a06719919d9538e88cc4b6e55",
     54: "12c9221ffaefa9e42978fb7c90cb4f7a831c6086",
+    55: "30687e34ccbff6953087292e762bd7f00029776d",
 }
 PACKAGE_ROOT = REPOSITORY_ROOT / "fundamental-service/src/fundamental_service"
 
@@ -33,7 +35,7 @@ def _verification_sandbox(
         sandbox / f"docs/acceptance/issue-500-evidence/retained-execution-v{version}"
     )
     shutil.copytree(
-        {53: V53_ROOT, 54: V54_ROOT, 55: V55_ROOT}[version],
+        {53: V53_ROOT, 54: V54_ROOT, 55: V55_ROOT, 56: V56_ROOT}[version],
         bundle,
         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
     )
@@ -53,6 +55,17 @@ def _verification_sandbox(
             cwd=REPOSITORY_ROOT,
         )
         (package / "equity_coverage.py").write_bytes(source)
+    if version == 55:
+        loader = subprocess.check_output(
+            [
+                "git",
+                "show",
+                "e692edeff2999dbac53c6e966cde9e014faef39e:"
+                "fundamental-service/src/fundamental_service/retained_annual_mapping.py",
+            ],
+            cwd=REPOSITORY_ROOT,
+        )
+        (package / "retained_annual_mapping.py").write_bytes(loader)
     shutil.copy2(
         REPOSITORY_ROOT / "fundamental-service/uv.lock",
         sandbox / "fundamental-service/uv.lock",
@@ -77,12 +90,14 @@ def _verification_sandbox(
         resource,
     )
     _update_sandbox_loader_pin(bundle, package, version=version)
-    if version == 55:
-        _commit_sandbox_installation(sandbox, bundle, package)
+    if version >= 55:
+        _commit_sandbox_installation(sandbox, bundle, package, version=version)
     return sandbox, bundle, locator
 
 
-def _commit_sandbox_installation(sandbox: Path, bundle: Path, package: Path) -> None:
+def _commit_sandbox_installation(
+    sandbox: Path, bundle: Path, package: Path, *, version: int
+) -> None:
     subprocess.run(["git", "init", "-q"], cwd=sandbox, check=True)
     subprocess.run(
         [
@@ -91,7 +106,8 @@ def _commit_sandbox_installation(sandbox: Path, bundle: Path, package: Path) -> 
             "--",
             str(package / "retained_annual_mapping.py"),
             str(
-                package / "resources/retained-annual-mapping-31b-execution-500-v55.json"
+                package
+                / f"resources/retained-annual-mapping-31b-execution-500-v{version}.json"
             ),
         ],
         cwd=sandbox,
@@ -188,7 +204,7 @@ def _tamper_receipt(path: Path) -> None:
 
 
 def test_active_retained_verifier_rejects_candidate_revision_as_installation(tmp_path):
-    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=55)
+    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=56)
     identity_path = bundle / "official/code-identity.json"
     identity = json.loads(identity_path.read_bytes())
     candidate_identity = json.loads((bundle / "code-identity.json").read_bytes())
@@ -202,7 +218,7 @@ def test_active_retained_verifier_rejects_candidate_revision_as_installation(tmp
 
 
 def test_active_retained_verifier_rejects_uncommitted_loader_bytes(tmp_path):
-    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=55)
+    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=56)
     loader = (
         sandbox
         / "fundamental-service/src/fundamental_service/retained_annual_mapping.py"
@@ -222,7 +238,7 @@ def test_active_retained_verifier_rejects_uncommitted_loader_bytes(tmp_path):
 
 
 def test_active_retained_verifier_accepts_a_complete_receipt_chain(tmp_path):
-    version = 55
+    version = 56
     sandbox, bundle, locator = _verification_sandbox(tmp_path, version=version)
 
     result = _run_verifier(sandbox, bundle, locator)
@@ -231,7 +247,7 @@ def test_active_retained_verifier_accepts_a_complete_receipt_chain(tmp_path):
     assert "PASS_CANDIDATE_AND_INSTALLED_LOADER" in result.stdout
 
 
-@pytest.mark.parametrize("version", [53, 54, 55])
+@pytest.mark.parametrize("version", [53, 54, 55, 56])
 def test_retained_verifier_rejects_resource_source_map_outside_frozen_closure(
     tmp_path, version
 ):
@@ -256,7 +272,7 @@ def test_retained_verifier_rejects_resource_source_map_outside_frozen_closure(
     )
 
 
-@pytest.mark.parametrize("version", [53, 54, 55])
+@pytest.mark.parametrize("version", [53, 54, 55, 56])
 def test_retained_verifier_rejects_resource_outside_installed_loader_pin(
     tmp_path, version
 ):
@@ -288,7 +304,7 @@ def test_retained_verifier_rejects_resource_outside_installed_loader_pin(
         "tools/replay-scripts/candidate-replay.py",
     ],
 )
-@pytest.mark.parametrize("version", [53, 54, 55])
+@pytest.mark.parametrize("version", [53, 54, 55, 56])
 def test_retained_verifier_rejects_changed_repo_receipt_inputs(
     tmp_path, relative_path, version
 ):
@@ -300,7 +316,7 @@ def test_retained_verifier_rejects_changed_repo_receipt_inputs(
     assert result.returncode != 0
 
 
-@pytest.mark.parametrize("version", [53, 54, 55])
+@pytest.mark.parametrize("version", [53, 54, 55, 56])
 def test_retained_verifier_rejects_a_changed_uv_lock(tmp_path, version):
     sandbox, bundle, locator = _verification_sandbox(tmp_path, version=version)
     lock_path = sandbox / "fundamental-service/uv.lock"
@@ -311,7 +327,7 @@ def test_retained_verifier_rejects_a_changed_uv_lock(tmp_path, version):
     assert result.returncode != 0
 
 
-@pytest.mark.parametrize("version", [53, 54, 55])
+@pytest.mark.parametrize("version", [53, 54, 55, 56])
 def test_retained_verifier_rejects_a_changed_private_locator(tmp_path, version):
     sandbox, bundle, locator = _verification_sandbox(tmp_path, version=version)
     locator.write_bytes(locator.read_bytes() + b"changed")

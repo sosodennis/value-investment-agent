@@ -106,9 +106,18 @@ the cutoff, rights, or source-identity requirements and does not create a new
 zero-price award policy. #503 remains the owner for market-comparison and
 price-consuming paths.
 
+V56 is the active retained annual execution qualification. It verifies the
+narrow comparative warrant disclosure found in PCSV and retains a separate
+witness requirement for all equity award types. The
+[V56 replay receipt](issue-500-evidence/retained-execution-v56/README.md)
+records the candidate and installed-loader results. CVR remains the
+conditional EV and refusal control. Positive preflight requires an eligible
+issuer-wide share-claims source package, an economic asset disposition,
+and the market evidence consumed by the selected model and output.
+
 Run `52407025973` used the Fundamental Service command with `--durations=25`, as configured in the existing workflow. Its page reports 36m18s total workflow duration. The earlier exact-head timing breakdown remains the measured basis for the 97% full-pytest share. This run confirms that full serial CI remains a material iteration cost. It does not establish that parallel workers are isolated or deterministic, so the serial exact-head gate remains in place.
 
-V55 is the active retained annual execution qualification after the preferred
+V55 qualified retained annual execution after the preferred
 stock conflict check changed `equity_coverage.py`. The retained Q3 text
 reports zero outstanding preferred shares for the listed class. Inline tags
 split the word “none” in the visible text and caused a false conflict. The
