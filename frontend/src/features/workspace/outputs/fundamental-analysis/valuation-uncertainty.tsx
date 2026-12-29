@@ -97,7 +97,7 @@ export function ValuationUncertainty({
                             <p className="font-medium">Conditional basic-share scenario</p>
                             <p className="mt-1 text-muted-foreground">
                                 Starts with {report.preparationSummary.shareClaimsScenarioPolicy.basicShareCount.raw} source-reported common shares dated {report.preparationSummary.shareClaimsScenarioPolicy.measurementDate}, includes {report.preparationSummary.shareClaimsScenarioPolicy.assumedIncrementalAwardShares.raw} admitted award shares and {report.preparationSummary.shareClaimsScenarioPolicy.assumedOtherShareClassShares.raw} enumerated other-class shares, then tests a one-share increment under {report.preparationSummary.shareClaimsScenarioPolicy.policyVersion}.
-                                This is not a complete diluted-share inventory, an upper bound, or a verified per-share result.
+                                Unresolved claims are assumed to add zero shares in the base scenario. This is not a complete diluted-share inventory, an upper bound, or a verified per-share result.
                             </p>
                             <p className="mt-1 break-all text-xs text-muted-foreground">
                                 Source · {report.preparationSummary.shareClaimsScenarioPolicy.sourceId} · {report.preparationSummary.shareClaimsScenarioPolicy.factId} · {report.preparationSummary.shareClaimsScenarioPolicy.sourceHash}

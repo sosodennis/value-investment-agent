@@ -137,14 +137,32 @@ the cutoff, rights, or source-identity requirements and does not create a new
 zero-price award policy. #503 remains the owner for market-comparison and
 price-consuming paths.
 
-V56 is the active retained annual execution qualification. It verifies the
-narrow comparative warrant disclosure found in PCSV and retains a separate
-witness requirement for all equity award types. The
-[V56 replay receipt](issue-500-evidence/retained-execution-v56/README.md)
-records the candidate and installed-loader results. CVR remains the
-conditional EV and refusal control. Positive preflight requires an eligible
-issuer-wide share-claims source package, an economic asset disposition,
-and the market evidence consumed by the selected model and output.
+V60 is the active retained annual execution qualification. It directly
+preserves installed V59 and revalidates the same 87-source closure.
+Candidate and installed-loader replay each reproduced 500 mapping decisions,
+490 approved and 10 abstained, plus four historical publications and 20
+classifications. The verifier returned
+`PASS_CANDIDATE_AND_INSTALLED_LOADER`. The
+[V60 replay receipt](issue-500-evidence/retained-execution-v60/README.md)
+records the source closure, digests, exact commands, and installed resource.
+The copied V57 working packet has a mismatched predecessor identity and source
+hashes, so it remains unqualified and is not used by the runtime loader.
+Neither retained annual qualification is a positive valuation result or a
+#500 acceptance item. CVR remains the conditional EV and refusal control.
+Positive preflight still requires an eligible issuer-wide share-claims source
+package, an economic asset disposition, and the market evidence consumed by
+the selected model and output.
+
+The implemented numeric share scenario currently covers the narrow automatic
+preparation case where `HISTORY_THRESHOLD_UNVALIDATED` is present and
+`issuer_wide_share_claims_inventory` is the only missing supporting role. It
+uses the selected common-share fact plus observed/admitted award and other
+share-class inputs, then reports an explicit zero-to-one additional-share
+sensitivity. It does not establish full dilution or a source-supported bound.
+Other partial, range, or refusal states still need their own numeric scenario
+inputs or an explicit versioned policy before they satisfy the calibrated
+output contract. These behaviors remain unchecked until their public API and
+Workspace artifacts are verified.
 
 The retained November 15 market-source originals reproduce all seven source
 admissions at the frozen CVR cutoff under their recorded V5 source-use policy.

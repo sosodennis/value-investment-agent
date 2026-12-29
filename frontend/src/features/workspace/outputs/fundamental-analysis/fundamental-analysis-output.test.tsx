@@ -239,6 +239,7 @@ describe('Fundamental report', () => {
         });
         render(<FundamentalReport report={model(source)} />);
         screen.getByText('Conditional basic-share scenario');
+        screen.getByText(/Unresolved claims are assumed to add zero shares in the base scenario/);
         screen.getByText(/not a complete diluted-share inventory, an upper bound, or a verified per-share result/);
         screen.getByText(/0000000001-26-000001/);
         screen.getByText('Sensitivity results per share');
