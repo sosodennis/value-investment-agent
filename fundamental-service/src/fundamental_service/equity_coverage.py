@@ -140,6 +140,26 @@ _SHARE_CLAIM_ABSENCE_PATTERNS = {
         r"\bno\s+warrants\s+(?:were\s+)?outstanding\b", re.IGNORECASE
     ),
 }
+_BALANCE_SHEET_SINGLE_COMMON_CLASS_RULE = (
+    "issuer-wide-balance-sheet-single-common-class-v1"
+)
+_BALANCE_SHEET_HEADER = re.compile(r"\b(?:condensed\s+)?balance\s+sheets?\b", re.I)
+_BALANCE_SHEET_EQUITY_SECTION = re.compile(
+    r"\bshareholders['’]\s+equity\b(?P<section>.*?)"
+    r"\btotal\s+shareholders['’]\s+equity\b",
+    re.IGNORECASE,
+)
+_BALANCE_SHEET_COMMON_STOCK_ROW = re.compile(
+    r"\bcommon\s+stock\b[^.]{0,320}"
+    r"\b(?:shares?\s+issued|issued\s+shares?|shares?\s+outstanding)\b",
+    re.IGNORECASE,
+)
+_BALANCE_SHEET_OTHER_CLASS = re.compile(
+    r"\bpreferred\s+(?:stock|shares?)\b|"
+    r"\bclass\s+[a-z0-9]+\s+(?:common|preferred)\s+stock\b|"
+    r"\bseries\s+[a-z0-9]+\s+preferred\s+stock\b",
+    re.IGNORECASE,
+)
 _COMPARATIVE_WARRANT_ABSENCE = re.compile(
     r"as\s+of\s+([a-z]+\s+\d{1,2},\s+\d{4}),\s+and\s+"
     r"([a-z]+\s+\d{1,2},\s+\d{4}),\s+"
@@ -445,8 +465,11 @@ class ShareClaimCategoryCoverageV1(StrictModel):
     ) -> ShareClaimCategoryCoverageV1:
         if self.disposition == "explicit_absence":
             expected_rule_id = f"issuer-wide-no-{self.category}-at-measurement-date-v1"
+            accepted_rule_ids = {expected_rule_id}
+            if self.category == "other_share_classes":
+                accepted_rule_ids.add(_BALANCE_SHEET_SINGLE_COMMON_CLASS_RULE)
             if (
-                self.rule_id != expected_rule_id
+                self.rule_id not in accepted_rule_ids
                 or not self.disclosures
                 or self.fact_refs
                 or self.instrument_refs
@@ -609,6 +632,10 @@ def _measurement_date_tokens(value: date) -> tuple[str, ...]:
 def _absence_passage_matches(
     category: str, text: str, *, measurement_date: date
 ) -> bool:
+    if category == "other_share_classes" and _balance_sheet_has_only_common_class(
+        text, measurement_date=measurement_date
+    ):
+        return True
     pattern = _SHARE_CLAIM_ABSENCE_PATTERNS.get(category)
     if pattern is None:
         return False
@@ -647,6 +674,29 @@ def _absence_passage_matches(
                 for token in _measurement_date_tokens(measurement_date)
             ):
                 return True
+    return False
+
+
+def _balance_sheet_has_only_common_class(text: str, *, measurement_date: date) -> bool:
+    month_day = f"{measurement_date.strftime('%B')} {measurement_date.day}"
+    if _BALANCE_SHEET_HEADER.search(text) is None:
+        return False
+
+    for header in _BALANCE_SHEET_HEADER.finditer(text):
+        equity = _BALANCE_SHEET_EQUITY_SECTION.search(text, header.end())
+        if equity is None:
+            continue
+        header_and_equity = text[header.start() : equity.start()]
+        if month_day.casefold() not in header_and_equity.casefold():
+            continue
+        if str(measurement_date.year) not in header_and_equity:
+            continue
+        section = equity.group("section")
+        if _BALANCE_SHEET_OTHER_CLASS.search(section):
+            continue
+        if not _BALANCE_SHEET_COMMON_STOCK_ROW.search(section):
+            continue
+        return True
     return False
 
 

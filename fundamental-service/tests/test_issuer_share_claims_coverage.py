@@ -11,6 +11,7 @@ from fundamental_service.contracts import PeriodType, SourceRole
 from fundamental_service.data_releases import ArtifactRefV1
 from fundamental_service.equity_coverage import (
     AwardSubmissionScopeSourceV1,
+    _absence_passage_matches,
     verify_issuer_wide_share_claims_coverage,
     visible_disclosure_text,
 )
@@ -655,6 +656,89 @@ def test_no_dilutive_securities_passage_requires_issuer_scope_and_exact_period(
 
     assert error.value.code == "DILUTION_SHARE_CLAIMS_ABSENCE_WITNESS_INVALID"
     assert "convertible_instruments" in str(error.value)
+
+
+def _balance_sheet_coverage_with_structural_class_rule(
+    coverage: IssuerWideShareClaimsCoverageV1,
+) -> IssuerWideShareClaimsCoverageV1:
+    categories = tuple(
+        category.model_copy(
+            update={"rule_id": "issuer-wide-balance-sheet-single-common-class-v1"}
+        )
+        if category.category == "other_share_classes"
+        else category
+        for category in coverage.categories
+    )
+    return coverage.model_copy(update={"categories": categories})
+
+
+def test_complete_balance_sheet_single_common_class_is_an_absence_witness(
+    tmp_path,
+):
+    source_text = (
+        "No convertible instruments were outstanding as of September 30, 2026. "
+        "No equity awards were outstanding as of September 30, 2026. "
+        "No other share claims were outstanding as of September 30, 2026. "
+        "No subscription rights were outstanding as of September 30, 2026. "
+        "No warrants were outstanding as of September 30, 2026. "
+        "Condensed Balance Sheets. September 30, December 31, 2026, 2025. "
+        "Shareholders' Equity. Common stock, no par value, authorized 15,000,000 "
+        "shares; 4,600,003 and 4,583,407 shares issued, respectively. "
+        "Additional paid-in capital 2,233,384 and 2,233,384. Retained earnings "
+        "4,185,830 and 1,690,980. Less treasury stock, at cost, 150,000 and "
+        "100,000 common shares. Total shareholders' equity 16,492,372 and "
+        "14,177,893."
+    )
+    coverage, snapshot, artifacts, facts = _release_bound_fixture(
+        tmp_path,
+        source_text=source_text,
+        unresolved_categories=(),
+    )
+    coverage = _balance_sheet_coverage_with_structural_class_rule(coverage)
+
+    verify_issuer_wide_share_claims_coverage(
+        coverage, snapshot=snapshot, artifacts=artifacts, released_facts=facts
+    )
+
+
+@pytest.mark.parametrize(
+    "passage",
+    [
+        (
+            "Condensed Balance Sheets. September 30, December 31, 2026, 2025. "
+            "Shareholders' Equity. Common stock, no par value, 4,583,407 shares "
+            "issued. Total liabilities and equity 24,509,409."
+        ),
+        (
+            "Condensed Balance Sheets. September 30, December 31, 2025, 2024. "
+            "Shareholders' Equity. Common stock, no par value, 4,583,407 shares "
+            "issued. Total shareholders' equity 14,177,893."
+        ),
+        (
+            "Condensed Balance Sheets. September 30, December 31, 2026, 2025. "
+            "Shareholders' Equity. Common stock, 4,583,407 shares issued. "
+            "Preferred stock, 100 shares issued. Total shareholders' equity "
+            "14,177,893."
+        ),
+        (
+            "Condensed Balance Sheets. September 30, December 31, 2026, 2025. "
+            "Shareholders' Equity. Class A common stock and Class B common stock "
+            "were issued. Total shareholders' equity 14,177,893."
+        ),
+    ],
+    ids=(
+        "incomplete-equity-total",
+        "wrong-balance-sheet-date",
+        "preferred",
+        "second-common-class",
+    ),
+)
+def test_balance_sheet_class_absence_witness_rejects_incomplete_or_conflicting_rows(
+    passage,
+):
+    assert not _absence_passage_matches(
+        "other_share_classes", passage, measurement_date=MEASUREMENT_DATE
+    )
 
 
 def test_submission_index_post_measurement_filing_must_be_retained(tmp_path):
