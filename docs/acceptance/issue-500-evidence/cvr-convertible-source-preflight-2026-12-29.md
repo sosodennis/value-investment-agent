@@ -45,6 +45,15 @@ No 8-K or separately indexed loan agreement appears in that interval. This
 does not prove that no private agreement exists. The executed agreement is
 not present in the retained public artifact set reviewed here.
 
+The same retained response also covers the frozen cutoff window after the
+Q3 measurement date. From 2026-09-30 through the 2026-12-26 cutoff, it lists
+only the 2026-11-06 Q3 10-Q (accession `0000019871-26-000025`) and the
+2026-11-20 8-K (accession `0000019871-26-000028`). The retained 8-K source
+screen found only the CEO departure disclosure and no equity-claim terms.
+This closes the public filing-index screen through cutoff, but filing
+silence does not establish private loan terms or an all-holder absence
+witness.
+
 ## Reproduction
 
 Working directory:
@@ -92,10 +101,22 @@ for i, form in enumerate(recent['form']):
     if '2026-07-01' <= date <= '2026-08-15':
         print(date, form, recent['accessionNumber'][i], recent['primaryDocument'][i])
 PY
+python - <<'PY'
+import gzip
+import json
+
+path = 'docs/acceptance/issue-500-evidence/cvr-sec-submissions-2026-12-29.json.gz'
+recent = json.loads(gzip.open(path, 'rb').read())['filings']['recent']
+for i, form in enumerate(recent['form']):
+    date = recent['filingDate'][i]
+    if '2026-09-30' <= date <= '2026-12-26':
+        print(date, form, recent['accessionNumber'][i], recent['primaryDocument'][i])
+PY
 ```
 
-Both commands exited 0. The exact raw source hashes are listed above and
-match the retained source receipts.
+The source-hash and original-text commands exited 0. The filing-index replay
+returned exactly the two rows listed above. The exact raw source hashes are
+listed above and match the retained source receipts.
 
 ## Candidate and owner disposition
 
