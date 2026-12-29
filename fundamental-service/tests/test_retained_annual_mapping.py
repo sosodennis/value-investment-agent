@@ -565,7 +565,20 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
         for source, digest in v62["executing_sources"].items()
         if digest != v63["executing_sources"][source]
     } == {"equity_coverage.py"}
-    assert policy._executing_sources == v63["executing_sources"]
+    v64_path = resource_root / "retained-annual-mapping-31b-execution-500-v64.json"
+    v64_raw = v64_path.read_bytes()
+    assert hashlib.sha256(v64_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V64_QUALIFICATION_SHA256
+    )
+    v64 = json.loads(v64_raw)
+    assert v64["qualification_id"] == "issue500-original31b-execution-v64"
+    assert v63["executing_sources"].keys() == v64["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v63["executing_sources"].items()
+        if digest != v64["executing_sources"][source]
+    } == {"equity_coverage.py"}
+    assert policy._executing_sources == v64["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
@@ -776,6 +789,7 @@ def test_v54_qualification_successor_covers_cutoff_share_claims_source_guard():
         "retained-annual-mapping-31b-execution-500-v61.json",
         "retained-annual-mapping-31b-execution-500-v62.json",
         "retained-annual-mapping-31b-execution-500-v63.json",
+        "retained-annual-mapping-31b-execution-500-v64.json",
     ],
 )
 def test_execution_qualification_cannot_be_changed_by_untrusted_resource_bytes(
