@@ -154,6 +154,7 @@ _POTENTIALLY_DILUTIVE_SECURITY_ABSENCE = re.compile(
 _POTENTIALLY_DILUTIVE_SECURITY_CATEGORIES = frozenset(
     {
         "convertible_instruments",
+        "equity_awards",
         "other_share_claims",
         "rights",
         "warrants",
@@ -192,7 +193,8 @@ _SHARE_CLAIM_POSITIVE_PATTERNS = {
     "equity_awards": re.compile(
         r"\b(?:equity\s+awards?|stock\s+options?|restricted\s+stock(?:\s+units?)?|"
         r"performance\s+stock(?:\s+units?|\s+awards?)?)\b"
-        r"[^.;]{0,160}\b(?:outstanding|unvested|exercisable|vested|granted)\b",
+        r"\s+(?:(?:that|which)\s+(?:are|were)\s+)?"
+        r"(?:outstanding|unvested|exercisable|vested|granted)\b",
         re.IGNORECASE,
     ),
     "other_share_claims": re.compile(
@@ -661,7 +663,14 @@ def _has_conflicting_claim_disclosure(
     if category == "other_share_classes":
         text = _ZERO_PREFERRED_SHARE_ROW.sub(" ", text)
     for sentence in re.split(r"(?<=[.!?])\s+|;\s+", text):
-        if positive_pattern.search(sentence) and not _absence_passage_matches(
+        if not positive_pattern.search(sentence):
+            continue
+        referenced_years = {
+            int(year) for year in re.findall(r"\b(?:19|20)\d{2}\b", sentence)
+        }
+        if referenced_years and measurement_date.year not in referenced_years:
+            continue
+        if not _absence_passage_matches(
             category, sentence, measurement_date=measurement_date
         ):
             return True

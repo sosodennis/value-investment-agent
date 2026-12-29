@@ -550,6 +550,22 @@ def test_zero_preferred_stock_statement_does_not_hide_positive_disclosure(tmp_pa
         )
 
 
+def test_current_stock_options_conflict_with_dated_award_absence(tmp_path):
+    coverage, snapshot, artifacts, facts = _release_bound_fixture(
+        tmp_path,
+        appended_text=(
+            " There were 120 stock options outstanding as of September 30, 2026."
+        ),
+    )
+
+    with pytest.raises(DilutionError) as error:
+        verify_issuer_wide_share_claims_coverage(
+            coverage, snapshot=snapshot, artifacts=artifacts, released_facts=facts
+        )
+
+    assert error.value.code == "DILUTION_SHARE_CLAIMS_SOURCE_CONFLICT"
+
+
 def test_positive_preferred_stock_statement_conflicts_with_dated_absence(tmp_path):
     coverage, snapshot, artifacts, facts = _release_bound_fixture(
         tmp_path,
@@ -585,14 +601,19 @@ def test_zero_preferred_stock_statement_cannot_supply_all_class_absence(tmp_path
         )
 
 
-def test_no_dilutive_securities_passage_keeps_awards_and_share_classes_open(tmp_path):
+def test_no_dilutive_securities_passage_admits_awards_and_keeps_share_classes_open(
+    tmp_path,
+):
     coverage, snapshot, artifacts, facts = _release_bound_fixture(
         tmp_path,
         source_text=(
             "There were no stock options or other potentially dilutive securities "
-            "outstanding during the three and nine months ended September 30, 2026."
+            "outstanding during the three and nine months ended September 30, 2026. "
+            "The dilutive effect for the 2025 periods relates to stock options "
+            "that were outstanding during those periods. "
+            "Effect of dilution stock options — 4,163 weighted average shares outstanding."
         ),
-        unresolved_categories=("equity_awards", "other_share_classes"),
+        unresolved_categories=("other_share_classes",),
     )
 
     verify_issuer_wide_share_claims_coverage(
@@ -602,7 +623,7 @@ def test_no_dilutive_securities_passage_keeps_awards_and_share_classes_open(tmp_
     assert coverage.coverage_status == "partial"
     assert tuple(
         row.category for row in coverage.categories if row.disposition == "unresolved"
-    ) == ("equity_awards", "other_share_classes")
+    ) == ("other_share_classes",)
 
 
 @pytest.mark.parametrize(
