@@ -13,6 +13,15 @@ preferred shares. The only broad claims-absence statement is in an unexecuted
 `convertible_instruments` at September 30. NNUP is NO-GO and its positive tuple
 is unfrozen. The exact original hashes and source-owner disposition are in
 [`nnup-share-claims-source-preflight-2026-09-30`](issue-500-evidence/nnup-share-claims-source-preflight-2026-09-30/README.md).
+Electro-Sensors (`ELSE`, CIK `0000351789`) was then screened using its executed
+merger agreement, 2025 10-K, and March 31 Q1 10-Q. The agreement and Q1 report
+3,532,423 common shares, 110,000 options, and 52,500 RSUs at March 31. The
+agreement's no-other-rights wording is dated April 20, and its referenced
+complete Schedule 3.2(a) is absent from the SEC filing index. The first
+unproved category is `convertible_instruments`; exact option grant terms are
+also missing. Electro-Sensors is NO-GO, with no tuple frozen and no new #500
+acceptance item checked. Its originals and receipt are in
+[`electro-sensors-share-claims-source-preflight-2026-03-31`](issue-500-evidence/electro-sensors-share-claims-source-preflight-2026-03-31/README.md).
 
 Exact-head Monorepo Contract Gates run `52527313797` completed successfully on
 that head with all 13 applicable jobs passing. Fundamental Service reported
