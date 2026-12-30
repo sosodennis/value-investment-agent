@@ -1,6 +1,6 @@
 {
   "branch_base_revision": "1fe848d923e1f8039eaac6e786ba777c433efd68",
-  "candidate_revision": "d9835c28430cc431536749aaff6cdcc07bded3c5",
+  "candidate_revision": "6da698878c415b6233988a01d142cbc9f24318ea",
   "changed_executing_sources": {
     "equity_coverage.py": {
       "after": "847987c80b762e8aee3d3404693490f0c70f408feef8097ac0ccaaa3d1e68e8a",
@@ -12,7 +12,7 @@
   "executing_source_count": 87,
   "outside_closure_changes": {
     "retained_annual_mapping.py": {
-      "after_sha256": "fd0a9308882cf18cc481e3d2db71a9910c0256d58d964907cf69001ee53113bf",
+      "after_sha256": "7081d6c525f4d62de953dfeee1fedbf9a5134d733431eb45b5ffa0e4711e2499",
       "before_exists": true,
       "before_sha256": "fd0a9308882cf18cc481e3d2db71a9910c0256d58d964907cf69001ee53113bf"
     }

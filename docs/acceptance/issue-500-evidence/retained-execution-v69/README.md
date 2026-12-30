@@ -2,9 +2,9 @@
 
 ## Result
 
-V69 is the direct successor to V69. Its 87-source execution closure changes
+V69 is the direct successor to V68. Its 87-source execution closure changes
 only `equity_coverage.py`, with closure digest
-`2f145e681649fbd8fc1dd66200674781f2d74ba3b36a90807401854d1f958d7f`. Candidate
+`cd32f237ffc69c7e4c1b372bafc67300b6ac9112d5b4a9ec1be504e3270908bd`. Candidate
 and installed-loader replay produced identical 500 mapping decisions, with 490
 approved and 10 abstained. Historical replay reproduced four publications and
 20 issuer classifications. The verifier returned
@@ -16,17 +16,17 @@ product acceptance item.
 
 ## Identities
 
-- Candidate source commit `7840ea3d959637bb619dc18771d19f60c0eba295`
-- Installed-loader commit `c32ea9ef0e69fa762bf96c6c527ee3ef1413c1d0`
-- Direct predecessor `issue500-original31b-execution-v69`
+- Candidate source commit `6da698878c415b6233988a01d142cbc9f24318ea`
+- Installed-loader commit `88ef7b6bab303263d3ca5d9fd1ad02e3ac2f82e4`
+- Direct predecessor `issue500-original31b-execution-v68`
 - Predecessor resource SHA-256
-  `34a632c43464b7fc2218718897c43da3548f4b29c61d3cb8fca890d554895422`
-- V69 resource SHA-256
   `27a3f26c33e6c3902ebf9680d77785ff5fad528a2f84511666d8c5b0e8f3565c`
+- V69 resource SHA-256
+  `cd5f54f03bd3b149f75e5bca357890bb532f6ec644d9ff95e56557aaa389be0e`
 - Qualification input digest
-  `d038ca7ecd09b028f0a7ad587fd083ecc87ed60d7364aeac36efd99468db2961`
+  `bbfbf05f71478a6f4cbb6bfd105558fa1a49e7de59e2a5c0f9f8c83e084615b5`
 - Qualification output digest
-  `50df9d9d30a4bb514a9e4e990f929e59367aad79dc5543431341c3cd5e5a2876`
+  `e7954bdf450d325fa07601a612f8b44516281adbead6fb72f5319ea4e2353fe0`
 - Candidate/installed mapping output SHA-256
   `60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225`
 - Candidate historical output SHA-256
@@ -44,7 +44,7 @@ retained alongside it.
 ## Replay commands and results
 
 Candidate replay used the PR worktree at candidate commit
-`7840ea3d959637bb619dc18771d19f60c0eba295`, with the Fundamental Service
+`6da698878c415b6233988a01d142cbc9f24318ea`, with the Fundamental Service
 virtual environment from that worktree. The candidate freeze, mapping replay,
 historical replay and resource build each exited 0. The mapping result was 500
 exact decisions, 490 approved and 10 abstained. Historical replay produced
@@ -59,7 +59,7 @@ PYTHONPATH=fundamental-service/src fundamental-service/.venv/bin/python -B docs/
 ```
 
 The installed-loader replay used `/private/tmp/issue500-v69-installed`,
-installed commit `c32ea9ef0e69fa762bf96c6c527ee3ef1413c1d0`, and the same retained
+installed commit `88ef7b6bab303263d3ca5d9fd1ad02e3ac2f82e4`, and the same retained
 input locator. It returned the same 500 mapping decisions and status counts,
 then four publications and 20 classifications. The exact-head verifier
 returned `PASS_CANDIDATE_AND_INSTALLED_LOADER` with exit 0.
@@ -99,7 +99,7 @@ role. These owner and source checks do not create a valuation result.
 - The first V69 freeze ran against a copied V69 root containing frozen V69
   root outputs. `freeze-v69.py` exited 1 rather than overwriting them. The
   V69 working bundle was rebuilt with V69 material only under
-  `predecessors/v69`. The failure is recorded in
+  `predecessors/v68`. The failure is recorded in
   [`attempts/pre-clean-freeze.txt`](attempts/pre-clean-freeze.txt).
 - The first installed-loader attempt used the V69 loader and refused the V69
   resource with `RETAINED_ANNUAL_MAPPING_POLICY_UNAVAILABLE`. Adding the V69
@@ -112,4 +112,4 @@ role. These owner and source checks do not create a valuation result.
   These attempts are in
   [`attempts/pre-verifier-env.txt`](attempts/pre-verifier-env.txt).
 
-V57, V63, V65, V66 and V69 bundles remain preserved and unmodified.
+V57, V63, V65, V66, V68 and V69 bundles remain preserved and unmodified.
