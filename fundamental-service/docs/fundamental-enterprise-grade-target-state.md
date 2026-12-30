@@ -127,7 +127,25 @@ The service keeps public financial evidence, canonical facts, taxonomy and mappi
 
 Agents call these capabilities through interfaces. They may propose a value, but the boundary service must reject a value that lacks its required provenance or quality state.
 
-### 6.1 V1 implementation baseline
+### 6.1 Internal service ownership and dependency direction
+
+The Fundamental Service remains one independently deployed modular monolith. Its internal packages follow the owners in the pipeline above rather than the directory topology of the Finance Agent. The current flat package is a migration baseline, not evidence that all target packages already exist.
+
+| Owner | Responsibility and public surface | Allowed dependencies |
+| --- | --- | --- |
+| Shared contracts | Stable Service wire types and genuinely cross-owner evidence contracts. Keep versioned OpenAPI and generated caller types canonical in their existing contract owners. | Standard library and validation/serialization support. Never application, transport, persistence, or concrete source adapters. |
+| Source | Issuer/security identity, source-use evidence, capture plans, original bytes, parser outputs, taxonomy and point-in-time source facts. Expose typed acquisition and original-evidence APIs. | Shared contracts and deterministic source policy. Source adapters are behind source-owned ports. Never valuation or app composition. |
+| Accounting | Canonical accounting roles, statement admission, capital claims, awards, mapping and overlap/absence dispositions. Expose typed owner decisions. | Shared contracts and source-owner APIs. Never HTTP or service composition. |
+| Release | Release manifests, trust roots, signatures, verification, canary, activation, rollback and immutable replay. Expose publication and verified-read APIs. | Shared contracts and typed source/accounting results. Never transport routes or valuation internals. |
+| Valuation | Required-role profiles, aligned history, forecast policy, model eligibility, Decimal calculation graphs, capital bridge, sensitivity and refusal. Expose preparation/calculation contracts. | Shared contracts and verified released/accounting evidence. Never acquisition or persistence adapters. |
+| Statements and analytics | Published annual/fiscal statements, health, peer and segment outputs, each only where an independent caller and owner boundary is verified. | Shared contracts and source/accounting/release owner APIs. No peer imports of another capability's private modules. |
+| Application | Typed use cases and coordination across capability owners. | Owner APIs, stable contracts, and declared ports. Never concrete adapters, HTTP, CLI, or composition roots. |
+| Infrastructure | SEC/Arelle, market, PostgreSQL and content-addressed adapters that implement owner ports. | Owner port contracts and stable evidence contracts. Never HTTP route handlers or app composition. |
+| Interface and composition | HTTP and CLI adapters expose existing public operations. Composition builds the FastAPI app and connects adapters to application ports. | Interfaces call application APIs. Composition may construct application services and infrastructure adapters. Lower owners never import interfaces or composition. |
+
+Cross-capability imports use a narrow owner facade. Capability cycles are forbidden. The import fitness check records exact legacy cycle edges and their owner/removal issue. Reduce that baseline as migrations remove edges. Preserve public Service commands, API schemas, generated contracts, canonical serialization, release suite digests, qualification closures, source dispositions, Decimal outputs, and refusal codes during each migration.
+
+### 6.2 V1 implementation baseline
 
 The first service release uses the repository's existing backend conventions: Python 3.11 or later, FastAPI, Pydantic v2, `httpx`, and asynchronous SQLAlchemy with PostgreSQL. The service has its own database, database role, schema namespace, migrations, cache keys, and artifact records. It must not share tables with `finance-agent-core`.
 

@@ -16,9 +16,10 @@ Collect these inputs before planning:
 - User requirement and success criteria.
 - Current constraints (time, compatibility, rollout expectations).
 - Findings from architecture review (recommended: `$architecture-standard-enforcer`).
-- Relevant code context and affected module boundaries.
+- The exact current-main baseline, relevant code, public callers, affected module boundaries, and runtime composition roots.
 - Ownership decisions needed for moved contracts/ports (domain vs application vs interface).
-- Target layer topology (root `application/domain/interface/subdomains`) and shared kernel placement rules.
+- The service's target topology, chosen from its own canonical contract and observed ownership. Do not assume one directory layout across independent services.
+- Static and dynamic dependency evidence, test/CI selectors, and a reference/retention inventory for resources, fixtures, generated files, releases, and documentation.
 
 ## Workflow
 
@@ -27,10 +28,11 @@ Collect these inputs before planning:
 - Resolve ambiguities by stating assumptions explicitly.
 
 2. Build impact map.
-- Identify directly changed files and indirectly impacted dependencies.
-- Map boundary crossings (`domain/application/interface/infrastructure`).
-- Map root layer layout vs subdomain layout; identify cross-subdomain orchestration owners.
-- Flag potential subdomain split candidates (stable capability boundary, unique deps, or pipeline stages).
+- Trace imports, actual callers, entrypoints, composition roots, public wire contracts, package-data, tests, CI selection, release and replay consumers. Mark static imports separately from runtime call behavior.
+- Identify directly changed files and indirectly impacted dependencies. Record the exact baseline commit and scanner limits.
+- Map boundary crossings against the selected service's existing ownership and layer contract.
+- Identify stable capability boundaries and cross-capability orchestration owners only when the dependency and caller evidence supports them.
+- Inventory every resource or document proposed for removal, including dynamic loaders and retained hashes/predecessors. Treat an unreferenced search result as unknown until its owner and replacement are verified.
 - Identify over-fragmented clusters and deep import paths; plan consolidation and facade exports.
 
 3. Design phased execution plan.
@@ -46,6 +48,7 @@ Collect these inputs before planning:
 - Specify lint/tests/contracts/log checks needed per phase.
 - Specify what cannot be validated yet and why.
 - Include import hygiene and legacy-path sweep checks when paths move.
+- Define a fast fitness gate with baseline, exact edge exceptions, positive and negative controls, CI path selection, and an under-three-minute budget. Keep owning-layer, service behavior, persistence, release, numerical, and Workspace gates that the product path requires.
 
 6. Produce final planning document.
 - Keep language precise and implementation-oriented.
