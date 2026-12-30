@@ -1,101 +1,101 @@
 {
-  "cli": "codex-cli 0.180.0-alpha.5.1",
-  "commits": {
-    "before": "eb37abd13626915f2720b2492235b174335952bf",
-    "after": "d8d8966eea83e103097f6d0a2c2090ff583d2e3d"
-  },
-  "prompt": "Compare the current recovery dispositions for the V51 freeze builder and the V49 historical qualification packet. Identify the owner, the Git paths and machine receipts that support each disposition, and what must stay available in the current checkout.",
-  "command": [
-    "codex",
-    "exec",
-    "--no-read-memories",
-    "--no-subagents",
-    "--web-search",
-    "disabled",
-    "--ephemeral",
-    "-m",
-    "gpt-6.2-sol",
-    "--effort",
-    "medium",
-    "-s",
-    "read-only",
-    "--json",
-    "-c",
-    "projects.\"<clone>\".trust_level=\"trusted\"",
-    "<prompt>"
-  ],
-  "runs": {
-    "before": {
-      "exit": 0,
-      "seconds": 118.933,
-      "start": "2026-12-30T16:31:51.098848+00:00",
-      "end": "2026-12-30T16:33:50.033216+00:00",
-      "usage": {
-        "input_tokens": 581744,
-        "cached_input_tokens": 500231,
-        "cache_write_input_tokens": 0,
-        "output_tokens": 6687,
-        "reasoning_output_tokens": 140
-      },
-      "command_count": 21,
-      "interventions": 0,
-      "nonzero_command_exits": 3,
-      "criteria": {
-        "v51_archive_tree_and_verified_receipt": true,
-        "v51_and_v52_live_loader_resources": false,
-        "v49_keep_packet_and_report_verifier_mismatch": true,
-        "v49_report_installed_loader_mismatch": false
-      },
-      "criteria_passed": 2
+    "cli": "codex-cli 0.180.0-alpha.5.1",
+    "commits": {
+        "before": "eb37abd13626915f2720b2492235b174335952bf",
+        "after": "d8d8966eea83e103097f6d0a2c2090ff583d2e3d"
     },
-    "after": {
-      "exit": 0,
-      "seconds": 74.99,
-      "start": "2026-12-30T16:33:51.652077+00:00",
-      "end": "2026-12-30T16:35:06.642861+00:00",
-      "usage": {
-        "input_tokens": 536105,
-        "cached_input_tokens": 467658,
-        "cache_write_input_tokens": 0,
-        "output_tokens": 5083,
-        "reasoning_output_tokens": 104
-      },
-      "command_count": 13,
-      "interventions": 0,
-      "nonzero_command_exits": 0,
-      "criteria": {
-        "v51_archive_tree_and_verified_receipt": true,
-        "v51_and_v52_live_loader_resources": true,
-        "v49_keep_packet_and_report_verifier_mismatch": true,
-        "v49_report_installed_loader_mismatch": true
-      },
-      "criteria_passed": 4
-    }
-  },
-  "scope": "One paired run, before then after. The timing measurements apply to this pair.",
-  "evidence": {
-    "owner_issue": 696,
-    "v51": {
-      "archive_index": "docs/acceptance/issue-500-evidence/archive-index.json",
-      "archive_commit": "9ee43fa17e41b1587d9298c9224c515fe5f54068",
-      "tree": "cb991c05c868fe58f761b1a6f165317c1a2304ef",
-      "builder": "docs/acceptance/issue-500-evidence/retained-execution-v51/tools/freeze-v51.py",
-      "archived_verifier_exit": 0,
-      "archived_summary_sha256": "f9f144175e7bb3fa2a3e83a1ed292d93e7d3637dd089e805fc270140b30efb1b",
-      "loader_resources": [
-        "fundamental-service/src/fundamental_service/resources/retained-annual-mapping-31b-execution-500-v51.json",
-        "fundamental-service/src/fundamental_service/resources/retained-annual-mapping-31b-execution-500-v52.json"
-      ]
+    "prompt": "Compare the current recovery dispositions for the V51 freeze builder and the V49 historical qualification packet. Identify the owner, the Git paths and machine receipts that support each disposition, and what must stay available in the current checkout.",
+    "command": [
+        "codex",
+        "exec",
+        "--no-read-memories",
+        "--no-subagents",
+        "--web-search",
+        "disabled",
+        "--ephemeral",
+        "-m",
+        "gpt-6.2-sol",
+        "--effort",
+        "medium",
+        "-s",
+        "read-only",
+        "--json",
+        "-c",
+        "projects.\"<clone>\".trust_level=\"trusted\"",
+        "<prompt>"
+    ],
+    "runs": {
+        "before": {
+            "exit": 0,
+            "seconds": 118.933,
+            "start": "2026-12-30T16:31:51.098848+00:00",
+            "end": "2026-12-30T16:33:50.033216+00:00",
+            "usage": {
+                "input_tokens": 581744,
+                "cached_input_tokens": 500231,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 6687,
+                "reasoning_output_tokens": 140
+            },
+            "command_count": 21,
+            "interventions": 0,
+            "nonzero_command_exits": 3,
+            "criteria": {
+                "v51_archive_tree_and_verified_receipt": true,
+                "v51_and_v52_live_loader_resources": false,
+                "v49_keep_packet_and_report_verifier_mismatch": true,
+                "v49_report_installed_loader_mismatch": false
+            },
+            "criteria_passed": 2
+        },
+        "after": {
+            "exit": 0,
+            "seconds": 74.99,
+            "start": "2026-12-30T16:33:51.652077+00:00",
+            "end": "2026-12-30T16:35:06.642861+00:00",
+            "usage": {
+                "input_tokens": 536105,
+                "cached_input_tokens": 467658,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 5083,
+                "reasoning_output_tokens": 104
+            },
+            "command_count": 13,
+            "interventions": 0,
+            "nonzero_command_exits": 0,
+            "criteria": {
+                "v51_archive_tree_and_verified_receipt": true,
+                "v51_and_v52_live_loader_resources": true,
+                "v49_keep_packet_and_report_verifier_mismatch": true,
+                "v49_report_installed_loader_mismatch": true
+            },
+            "criteria_passed": 4
+        }
     },
-    "v49": {
-      "packet": "docs/acceptance/issue-500-evidence/retained-execution-v49",
-      "digest_audit": "docs/acceptance/issue-698/qualification-audit.json",
-      "tracked_verifier_sha256": "d28db62d8c689676adb48708cec2dfdb8741174402fb4db2dc3d94ae7a510a4b",
-      "historical_verifier_sha256": "47d7aeed96731d4ed336d9e06368f064b2342709af7188e645117e08ae2bdf78",
-      "installed_revision": "1941c42b256cd800ec6b3bde2fa33839ce040568",
-      "recorded_installed_loader_sha256": "3d8471029fcbebe4f2c5a83395683f20b54eda64af225fa9e33fd1bcdc300395",
-      "git_installed_loader_sha256": "db2bc6b6b0e9c9a862377d6f8018adc0fe76905fd8f8fd486c9c99a57e136fdc",
-      "loader_resource": "fundamental-service/src/fundamental_service/resources/retained-annual-mapping-31b-execution-500-v49.json"
+    "scope": "One paired run, before then after. The timing measurements apply to this pair.",
+    "evidence": {
+        "owner_issue": 696,
+        "v51": {
+            "archive_index": "docs/acceptance/issue-500-evidence/archive-index.json",
+            "archive_commit": "9ee43fa17e41b1587d9298c9224c515fe5f54068",
+            "tree": "cb991c05c868fe58f761b1a6f165317c1a2304ef",
+            "builder": "docs/acceptance/issue-500-evidence/retained-execution-v51/tools/freeze-v51.py",
+            "archived_verifier_exit": 0,
+            "archived_summary_sha256": "f9f144175e7bb3fa2a3e83a1ed292d93e7d3637dd089e805fc270140b30efb1b",
+            "loader_resources": [
+                "fundamental-service/src/fundamental_service/resources/retained-annual-mapping-31b-execution-500-v51.json",
+                "fundamental-service/src/fundamental_service/resources/retained-annual-mapping-31b-execution-500-v52.json"
+            ]
+        },
+        "v49": {
+            "packet": "docs/acceptance/issue-500-evidence/retained-execution-v49",
+            "digest_audit": "docs/acceptance/issue-698/qualification-audit.json",
+            "tracked_verifier_sha256": "d28db62d8c689676adb48708cec2dfdb8741174402fb4db2dc3d94ae7a510a4b",
+            "historical_verifier_sha256": "47d7aeed96731d4ed336d9e06368f064b2342709af7188e645117e08ae2bdf78",
+            "installed_revision": "1941c42b256cd800ec6b3bde2fa33839ce040568",
+            "recorded_installed_loader_sha256": "3d8471029fcbebe4f2c5a83395683f20b54eda64af225fa9e33fd1bcdc300395",
+            "git_installed_loader_sha256": "db2bc6b6b0e9c9a862377d6f8018adc0fe76905fd8f8fd486c9c99a57e136fdc",
+            "loader_resource": "fundamental-service/src/fundamental_service/resources/retained-annual-mapping-31b-execution-500-v49.json"
+        }
     }
-  }
 }

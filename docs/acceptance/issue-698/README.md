@@ -20,7 +20,9 @@ The report lists [the decision ledger](path-decisions.json) under `excluded_meta
 
 The first batch records shared active skill entries and their bundle contents, workflow fixtures, and generated contracts. Six upstream frontend bundle files moved in PR #700 and were later archived. The ledger records the disposition of their baseline paths and points to the archived copies at their final locations. Skill bundles use their declared entry and tracked byte identities. The [pstack notice](../../../.agents/skills/poteto-mode/references/licenses/NOTICE.md) records the upstream works. Generated outputs follow the [contract index](../../../contracts/README.md) and their actual consumer or generator. The report uses `needs_review` for unreviewed paths, including acceptance evidence whose recovery consumers still need examination.
 
-## Run the matched AI workflow check
+## Run the paired AI workflow check
+
+The qualification recovery pair checks Git archive and packaged resource evidence.
 
 Create isolated clean clones for the baseline and final candidate. Use the same Codex CLI version, model, reasoning effort, sandbox, and prompt in each pair. Disable external retrieval, personal instructions, memory, and subordinate agents. Use a fresh ephemeral turn per case. Run the frontend case from `frontend/` and the others from the root.
 
