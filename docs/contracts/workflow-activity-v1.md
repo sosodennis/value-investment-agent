@@ -1,8 +1,6 @@
 # `workflow.activity` v1
 
-Status: canonical contract for #148. The machine-readable source is
-`contracts/workflow-activity-v1.schema.json`; the shared behavior cases are in
-`contracts/fixtures/workflow-activity-v1.json`.
+This reference records the original contract from #148. See the [active workflow fixture manifest](../../contracts/fixtures/manifest.json) for the current version. The original [v1 schema](../../contracts/workflow-activity-v1.schema.json) and [v1 fixture](../../contracts/fixtures/workflow-activity-v1.json) support historical verification.
 
 ## Purpose and ownership
 

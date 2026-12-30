@@ -1,51 +1,30 @@
 # Contracts
 
-This folder contains generated cross-stack contracts used by both backend and frontend.
+| Contract | Owner and verification |
+| --- | --- |
+| [Core OpenAPI](openapi.json) and [frontend API types](../frontend/src/types/generated/api-contract.ts) | Core exports the schema from FastAPI. Frontend derives its TypeScript types from that schema. |
+| [Search Service OpenAPI](search-service-openapi.json) | Search Service exports the schema from its API. See the [Search Service contract](../docs/search-service-contract.md). |
+| Fundamental statement, health, peer, and segment contracts | Fundamental Service owns the wire definitions. The generators publish schemas and Core or frontend representations. See the [Fundamental Service target state](../fundamental-service/docs/fundamental-enterprise-grade-target-state.md). |
+| Durable workflow events | The [workflow fixture manifest](fixtures/manifest.json) lists the active schemas and fixtures. Core owns the persisted projection. Frontend consumes the typed events. |
 
-## Files
+## Regenerate contracts
 
-1. `openapi.json`: Exported from FastAPI (`finance-agent-core/api/server.py`).
-2. `fixtures/sse-events-v1.json`: Shared SSE contract fixtures consumed by backend and frontend tests.
-3. `fixtures/manifest.json`: Source of truth for supported SSE protocol fixture versions.
-4. `workflow-activity-v1.schema.json`: Cross-language JSON Schema for the canonical `workflow.activity` event, activity, and snapshot types.
-5. `fixtures/workflow-activity-v1.json`: Shared activity behavior fixtures consumed by the #145 backend and #146 frontend workers.
+Run this command from the repository root after changing a wire definition.
 
-## Generate
-
-From repository root:
-
-```bash
+```sh
 bash scripts/generate-contracts.sh
 ```
 
-This command will:
+Commit the generated outputs with their source changes. The [contract-codegen-check job](../.github/workflows/monorepo-contract-gates.yml) regenerates the contracts and checks them for drift.
 
-1. Export backend OpenAPI to `contracts/openapi.json`.
-2. Generate frontend TypeScript contract types at:
-   `frontend/src/types/generated/api-contract.ts` using `openapi-typescript`.
+## Update workflow fixtures
 
-## Fixture Policy
+Update the schema, fixture, and matching manifest entry together when changing a durable workflow event. Use application-level payloads in fixtures and keep them independent of LangGraph internals.
 
-When SSE envelope or event payload contracts change:
+Run the validator from the repository root.
 
-1. Update `fixtures/manifest.json`.
-2. For a supported version, add/update a concrete fixture file (e.g., `sse-events-v1.json`).
-3. Keep `protocol_version` inside each event consistent with manifest version.
-4. Run validator:
-   `python3 scripts/validate-sse-fixtures.py`
-5. Ensure backend protocol fixture tests pass.
-6. Ensure frontend protocol fixture tests pass.
+```sh
+uv run --project finance-agent-core --group dev python scripts/validate-workflow-activity-fixtures.py
+```
 
-When the durable activity contract changes:
-
-1. Update `workflow-activity-v1.schema.json` and `docs/contracts/workflow-activity-v1.md` together.
-2. Update the `activity_contracts` entry in `fixtures/manifest.json`.
-3. Add or update scenarios in `fixtures/workflow-activity-v1.json` for both backend and frontend behavior.
-4. Keep activity fixtures independent from raw LangGraph namespaces and arbitrary state dictionaries.
-
-## Protocol Version Policy
-
-For future protocol version rollout:
-
-1. Add the new version fixture to `supported_versions` only when backend and frontend are both updated in the same PR.
-2. Remove old version fixture from `supported_versions` in the same breaking PR (zero-compat policy).
+Run the affected Core and frontend projection or parser tests for behavior changes. The [workflow.activity v1 reference](../docs/contracts/workflow-activity-v1.md) preserves the original version.
