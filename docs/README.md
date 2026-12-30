@@ -30,13 +30,23 @@ Root [`AGENTS.md`](../AGENTS.md) keeps required boundaries and task-specific rea
 - [Model Inference boundary](issue-121-inference-boundary.md)
 - [Search Service contract](search-service-contract.md)
 - [Internal capability service contract](../finance-agent-core/src/shared/internal_services/README.md)
-- Service-specific deployment and operating instructions live in each service README and in [`runbooks/`](runbooks/).
+- [Fundamental Service operations](../fundamental-service/docs/operations-runbook.md)
+- [LLM Provider Service operations](../llm-provider-service/README.md)
+- [Model Inference Service operations](../model-inference-service/README.md)
+- [Search Service operations](../search-service/README.md)
+- [Shared deployment and operating procedures](runbooks/)
 - [Client debug capture](runbooks/client-debug-capture.md) describes the runtime-only browser diagnostics channel, event contract, privacy rules, and verification steps.
 - [`Organization authorization matrix`](runbooks/authorization-matrix.md) defines the server-side role, relationship, and failure contract for organization actions.
 - [`Organization lifecycle`](runbooks/organization-lifecycle.md) defines organization and membership operations, status transitions, ownership invariants, lifecycle events, and verification commands.
 - [`Notification inbox and outbox`](runbooks/notification-inbox.md) defines the durable recipient-private inbox, payload safety, action references, delivery boundary, outbox leases, and verification commands.
 - [Local staging deployment](runbooks/staging-deployment.md) defines the dedicated `.env.staging` lifecycle, Compose commands, smoke acceptance, and maintenance rules.
 - [Organization provider secret lifecycle](runbooks/provider-secret-lifecycle.md) defines organization key ownership, encryption-key rotation, revocation, reset, and retained-data gates.
+
+## Skills and verification
+
+- [Skill governance](../.agents/skills/skill-governance-maintainer/SKILL.md) owns skill placement, provenance, and review templates. Codex discovers shared entries under root `.agents/skills/` and project entries under each project's `.agents/skills/`. Historical change requests record earlier locations.
+- Follow the commands in the service or contract reference for behavior changes. The [Monorepo Contract Gates workflow](../.github/workflows/monorepo-contract-gates.yml) shows which checks exercise each service and caller.
+- Use [GitHub Issues](https://github.com/sosodennis/value-investment-agent/issues) for priorities, delivery status, and acceptance evidence.
 
 ## Decisions and research
 
