@@ -25,6 +25,9 @@ from fundamental_service.companyfacts_observations import (
     CompanyFactsRoleResultV1,
     companyfacts_role_map_digest,
 )
+from fundamental_service.content_publication import (
+    configured_content_publication_access,
+)
 from fundamental_service.contracts import (
     CalculationArtifactV1,
     CalculationEvidenceV1,
@@ -549,6 +552,30 @@ def test_snapshot_resolution_returns_immutable_snapshot_timestamp():
     assert result["historical_facts"] == ["fact-revenue"]
     assert result["valuation_timestamp"] == "2026-11-07T00:00:00Z"
     assert result["snapshot_timestamp"] == "2026-01-01T00:00:00Z"
+
+
+def test_snapshot_http_read_maps_content_publication_refusal(monkeypatch):
+    monkeypatch.setenv("FUNDAMENTAL_SERVICE_CONTENT_READER_GID", "invalid")
+
+    def read_snapshot(_snapshot_id):
+        configured_content_publication_access()
+        pytest.fail("expected content publication to refuse")
+
+    repository = SimpleNamespace(get=read_snapshot)
+    client = TestClient(create_app(repository))
+    response = client.request(
+        "GET",
+        "/v1/data/snapshots/snapshot-1",
+        headers=auth_headers(),
+        json=make_internal_envelope({}),
+    )
+
+    assert response.status_code == 503
+    error = response.json()["error"]
+    assert error["code"] == "CONTENT_PUBLICATION_ACCESS_UNAVAILABLE"
+    assert error["message"] == "immutable evidence is temporarily unavailable"
+    assert error["retryable"] is True
+    assert "deployment GID" not in response.text
 
 
 def test_facts_read_is_snapshot_scoped_point_in_time_and_documented():
