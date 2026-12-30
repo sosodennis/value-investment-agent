@@ -39,6 +39,10 @@ Workspace result and independent bridge oracle. The earlier 7-of-17
 checklist and issuer screens below document the historical scope.
 `supported_history_threshold=null` and the #376 deferral still apply.
 
+The [numeric CVR Workspace control](issue-500-evidence/cvr-numeric-workspace-control.md)
+records the public Service result, saved Workspace artifact, and independent
+Decimal replay for the current scope.
+
 ## Historical status, 2026-12-29
 
 Issue #500 remains OPEN. PR #684 remains OPEN, Draft, and `Refs #500`. The
