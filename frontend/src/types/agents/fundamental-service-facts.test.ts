@@ -210,6 +210,17 @@ describe('Fundamental artifact boundary', () => {
         const abstention = { assumptions: capitalScenario.assumptions, issue_code: 'CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE' };
         const withAbstention = withReport({ ...source.service_result.report, capital_scenario_abstention: abstention });
         expect(parseFundamentalServiceArtifact(withAbstention)).toEqual(withAbstention);
+        const [baseline] = source.service_result.report.results;
+        const withheld = withReport({
+            ...source.service_result.report,
+            capital_scenario_abstention: abstention,
+            results: [
+                { ...baseline, status: 'abstained', enterprise_value: null, nodes: [] },
+                { ...baseline, scenario: { ...baseline.scenario, scenario_id: 'other-computed-ev' } },
+            ],
+        });
+        expect(() => parseFundamentalServiceArtifact(withheld)).toThrow(/unbound capital scenario abstention/);
+
         expect(() => parseFundamentalServiceArtifact(withReport({
             ...shareReport, capital_scenario: basicScenario, capital_scenario_abstention: abstention,
         }))).toThrow(/unbound capital scenario abstention/);

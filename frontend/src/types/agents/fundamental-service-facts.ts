@@ -1016,7 +1016,7 @@ function assertConditionalEnterpriseValueScope(artifact: Contracts['FundamentalC
     const rows = report.results;
     if (!Array.isArray(rows) || rows.length === 0) throw new TypeError(`${context}.service_result.report.results must be a non-empty array.`);
     const scenarioIds = new Set<string>();
-    let hasPositiveValue = false;
+    const computedScenarioIds = new Set<string>();
     for (const row of rows) {
         const scenario = record(row, `${context}.service_result.report.results[]`);
         const scenarioInput = record(scenario.scenario, `${context}.scenario.scenario`);
@@ -1035,7 +1035,7 @@ function assertConditionalEnterpriseValueScope(artifact: Contracts['FundamentalC
         if (scenario.status === 'provisional_conditional_enterprise_value') {
             const value = text(scenario.enterprise_value, `${context}.scenario.enterprise_value`);
             if (enterpriseNodes.length !== 1 || record(enterpriseNodes[0], `${context}.enterprise_value_node`).value !== value || selectedFactIds.length === 0) throw new TypeError(`${context}.enterprise_value must match its source-bound calculation node.`);
-            hasPositiveValue = true;
+            computedScenarioIds.add(scenarioId);
         } else if (scenario.status === 'abstained') {
             if (scenario.enterprise_value != null || scenario.nodes.length > 0) throw new TypeError(`${context}.abstained scenario cannot carry values.`);
         } else {
@@ -1063,11 +1063,11 @@ function assertConditionalEnterpriseValueScope(artifact: Contracts['FundamentalC
     }
     if (report.capital_scenario_abstention != null) {
         const abstention = parseConditionalShareScenarioAbstention(report.capital_scenario_abstention, `${context}.capital_scenario_abstention`);
-        if (report.capital_scenario != null || !scenarioIds.has(abstention.assumptions.enterprise_scenario_id)) {
+        if (report.capital_scenario != null || !computedScenarioIds.has(abstention.assumptions.enterprise_scenario_id)) {
             throw new TypeError(`${context} has an unbound capital scenario abstention.`);
         }
     }
-    assertSame(`${context}.quality_status`, artifact.quality_status, hasPositiveValue ? 'provisional' : 'abstain');
+    assertSame(`${context}.quality_status`, artifact.quality_status, computedScenarioIds.size > 0 ? 'provisional' : 'abstain');
 }
 
 function assertSame(label: string, actual: unknown, expected: unknown) {

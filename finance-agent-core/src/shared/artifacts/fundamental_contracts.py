@@ -77,6 +77,8 @@ def validate_conditional_enterprise_scope(report: Mapping[str, object]) -> None:
             isinstance(row, dict)
             and isinstance(scenario := row.get("scenario"), dict)
             and scenario.get("scenario_id") == scenario_id
+            and row.get("status") == "provisional_conditional_enterprise_value"
+            and isinstance(row.get("enterprise_value"), str)
             for row in results
         )
     ):
