@@ -386,6 +386,32 @@ def test_conditional_artifact_preserves_the_caller_share_scenario(
         )
 
 
+def test_conditional_capital_abstention_requires_a_reported_ev_scenario():
+    payload = _artifact_payload()
+    artifact = payload["fundamental_service"]
+    service_result = artifact["service_result"]
+    report = service_result["report"]
+    report["capital_scenario_abstention"] = {
+        "assumptions": {
+            "enterprise_scenario_id": "unknown",
+            "capital_fact_set_digest": "0" * 64,
+            "measurement_date": "2026-03-31",
+            "net_equity_adjustment": "0",
+            "incremental_share_counts": ["0", "1"],
+            "rationale": "Illustrative capital sensitivity.",
+        },
+        "issue_code": "CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE",
+    }
+    digest = fundamental_json_digest(report)
+    service_result["output_digest"] = digest
+    artifact["output_digest"] = digest
+
+    with pytest.raises(ValueError, match="unbound capital scenario abstention"):
+        FundamentalEnterpriseResearchResultV1.model_validate(service_result)
+    with pytest.raises(ValueError, match="unbound capital scenario abstention"):
+        FinancialReportsArtifactData.model_validate_json(json.dumps(payload))
+
+
 def test_conditional_enterprise_value_artifact_rejects_incomplete_claim_scope():
     payload = _artifact_payload()
     service_result = payload["fundamental_service"]["service_result"]

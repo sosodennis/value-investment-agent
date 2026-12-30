@@ -57,7 +57,9 @@ def validate_conditional_enterprise_scope(report: Mapping[str, object]) -> None:
         or not isinstance(capital.get("basic_per_share"), str)
     ):
         raise ValueError("capital scenario scope requires a basic-share value")
-    if abstention is not None and (
+    if abstention is None:
+        return
+    if (
         capital is not None
         or not isinstance(abstention, dict)
         or abstention.get("issue_code") != "CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE"
@@ -66,6 +68,19 @@ def validate_conditional_enterprise_scope(report: Mapping[str, object]) -> None:
         raise ValueError(
             "conditional enterprise report has an invalid capital abstention"
         )
+    scenario_id = abstention["assumptions"].get("enterprise_scenario_id")
+    results = report.get("results")
+    if (
+        not isinstance(scenario_id, str)
+        or not isinstance(results, list)
+        or not any(
+            isinstance(row, dict)
+            and isinstance(scenario := row.get("scenario"), dict)
+            and scenario.get("scenario_id") == scenario_id
+            for row in results
+        )
+    ):
+        raise ValueError("unbound capital scenario abstention")
 
 
 def is_conditional_enterprise_node_id(node_id: str) -> bool:
