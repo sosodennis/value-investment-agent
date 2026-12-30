@@ -779,7 +779,7 @@ standard-accounting, and composite-debt source closure. The official retained
 replay matches 500 mapping decisions (490 approved, 10 abstained), four
 publications, and 20 classifications. V24 adds no filing, mapping, release, or
 valuation authority. The V22 historical replay evidence is in
-[retained-execution-v22](issue-500-evidence/retained-execution-v22/README.md).
+[archived V22 qualification record](https://github.com/sosodennis/value-investment-agent/blob/9ee43fa17e41b1587d9298c9224c515fe5f54068/docs/acceptance/issue-500-evidence/retained-execution-v22/README.md).
 
 The current composite-debt/common-share owner changes exposed a stale
 deployment closure: exact-head run `50523879577` failed ten retained annual
@@ -965,7 +965,7 @@ BEA and Treasury captures arrived after the frozen cutoff and returned
 `SOURCE_NOT_AVAILABLE_AT_VALUATION`. No source snapshot or release was created.
 The 25 role outcomes remain unavailable; the refusal does not establish that
 the filings omit those roles. The old source-owner probe remains in the
-[retained V20 qualification package](issue-500-evidence/retained-execution-v20/README.md).
+[archived V20 qualification package](https://github.com/sosodennis/value-investment-agent/blob/747c4a08bf7816825c70264cf3606f95a4e62907/docs/acceptance/issue-500-evidence/retained-execution-v20/README.md).
 
 A later bounded original revalidation used the pinned DQC `v31.0.3` profile.
 Both FY2024 and FY2025 requests ended with `REQUEST_DEADLINE_EXCEEDED`, and the

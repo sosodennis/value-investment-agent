@@ -1978,7 +1978,7 @@ Use primary sources to validate definitions, observations, and tool behavior. Th
 
 - [Strictly proper scoring rules, prediction, and estimation](https://doi.org/10.1198/016214506000001437) defines scoring-rule properties for forecast evaluation.
 - [Damodaran valuation data and materials](https://pages.stern.nyu.edu/~adamodar/) provide open valuation references, not issuer-specific truth labels.
-- [Current Fundamental flow research](../../docs/research-paper/fundamental-current-flow-tools.md)
+- [Historical Fundamental workflow snapshot](https://github.com/sosodennis/value-investment-agent/blob/9ee43fa17e41b1587d9298c9224c515fe5f54068/docs/research-paper/fundamental-current-flow-tools.md)
 - [Agent architecture standard](../../.agents/skills/architecture-standard-enforcer/references/cross-agent-architecture-standard.md)
 - [Fundamental source tree](../../finance-agent-core/src/agents/fundamental/)
 - [Fundamental backtest runbook](../../finance-agent-core/docs/fundamental_backtest_runbook.md)

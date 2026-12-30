@@ -350,18 +350,25 @@
       "ISSUE500_REPLAY_INPUT_LOCATOR_SHA256": "7f12e0ea46ada79ece8475c650225086e27404d4664b8988edb6386c93ddfecc"
     },
     "exit_code": 0,
-    "extraction": "git archive 747c4a08bf7816825c70264cf3606f95a4e62907 docs/acceptance/issue-500-evidence/retained-execution-v20",
+    "extraction": "git archive 747c4a08bf7816825c70264cf3606f95a4e62907 fundamental-service/src docs/acceptance/issue-500-evidence/retained-execution-v20",
     "interpretation": "The archived qualification package replays. It remains blocked and does not establish product-positive valuation eligibility.",
     "post_cleanup_commit": "pending exact-head CI",
     "qualification": "retained-execution-v20",
     "result": "PASS v20 manifest=248 files mapping=500 approved=490 abstain=10 publications=4 classifications=20 probe=bound cutoff=2026-12-16T13:02:47Z positive=false source_status=blocked",
     "working_tree_before_commit": "PASS: V20 verifier reported 248 integrity-bound files, 500 mapping decisions (490 approved, 10 abstained), 4 publications, 20 classifications, positive=false, source_status=blocked."
   },
+  "archived_v20_packet": {
+    "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/",
+    "archive_commit": "747c4a08bf7816825c70264cf3606f95a4e62907",
+    "git_tree_oid": "ae8a3dbff78e77beea4367605e3b7bb63370d92d",
+    "file_count": 249,
+    "bytes": 4480741,
+    "remote_archive_ref": "refs/pull/671/head",
+    "merged_bundle_copy": "1cd21b1036d5d372aef42297337073659ec05792",
+    "loader_sha256": "cb92cf6c14e32a1c6ad98ba2477b5a9420c0c452746f2c1a520c9aac7f341fce",
+    "verification": "The original verifier exited 0 from scratch, using the archived source tree and the hash-pinned local locator. Historical V20 receipt paths in this index resolve against the archived commit."
+  },
   "retained_current_packet": [
-    {
-      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/",
-      "reason": "V20 immutable predecessor qualification package, verifier, loader chain, and V20 resource."
-    },
     {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v21/",
       "reason": "Current V21 retained annual closure qualification after the automatic award coverage owner repair."

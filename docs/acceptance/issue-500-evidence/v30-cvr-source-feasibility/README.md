@@ -74,7 +74,7 @@ Both validations ended with `REQUEST_DEADLINE_EXCEEDED`, and the source plan
 also reported `ORIGINAL_SOURCE_PLAN_IDENTITY_MISSING`. The attempt did not reach
 market-source acquisition, release, or calculation. Its captured result and
 lineage are in
-[`source-reprobe-v10.json`](../retained-execution-v20/runtime/source-reprobe-v10.json).
+[`source-reprobe-v10.json`](https://github.com/sosodennis/value-investment-agent/blob/747c4a08bf7816825c70264cf3606f95a4e62907/docs/acceptance/issue-500-evidence/retained-execution-v20/runtime/source-reprobe-v10.json).
 
 A separate wrong-profile control selected
 `sec-efm-us-dqc-v18-xule30055-build-v1`, whose rule catalogue covers 2020–2022.
@@ -117,5 +117,5 @@ the independent Decimal oracle. Keep missing and refused roles visible.
 The original wide evidence tree, including the previous failed attempts, remains
 at commit
 [`1b350f0ca2e7966660857e94ae226d5357571bc4`](https://github.com/sosodennis/value-investment-agent/tree/1b350f0ca2e7966660857e94ae226d5357571bc4/docs/acceptance/issue-500-evidence).
-The active V20 qualification package and the tested V22/V24 source cases remain
-in the current review packet.
+The [V20 qualification package](https://github.com/sosodennis/value-investment-agent/blob/747c4a08bf7816825c70264cf3606f95a4e62907/docs/acceptance/issue-500-evidence/retained-execution-v20/README.md) is archived. The tested
+V22/V24 source cases remain in the checkout for the parser regression tests.

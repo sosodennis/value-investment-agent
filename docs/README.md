@@ -45,7 +45,7 @@ Root [`AGENTS.md`](../AGENTS.md) keeps required boundaries and task-specific rea
 
 ## Skills and verification
 
-- [Skill governance](../.agents/skills/skill-governance-maintainer/SKILL.md) owns skill placement, provenance, and review templates. Codex discovers shared entries under root `.agents/skills/` and project entries under each project's `.agents/skills/`. Historical change requests record earlier locations.
+- [Skill governance](../.agents/skills/skill-governance-maintainer/SKILL.md) owns skill placement, provenance, and review templates. Codex discovers shared entries under root `.agents/skills/` and project entries under each project's `.agents/skills/`. The [skill change history](https://github.com/sosodennis/value-investment-agent/tree/9ee43fa17e41b1587d9298c9224c515fe5f54068/finance-agent-core/.agent/skill-change-requests) records earlier locations.
 - Follow the commands in the service or contract reference for behavior changes. The [Monorepo Contract Gates workflow](../.github/workflows/monorepo-contract-gates.yml) shows which checks exercise each service and caller.
 - Use [GitHub Issues](https://github.com/sosodennis/value-investment-agent/issues) for priorities, delivery status, and acceptance evidence.
 
@@ -55,17 +55,19 @@ Root [`AGENTS.md`](../AGENTS.md) keeps required boundaries and task-specific rea
 - [Discussion #131: SSE transport and recovery](https://github.com/sosodennis/value-investment-agent/discussions/131)
 - [Discussion #140: backend guidelines, module boundaries, and SSE](https://github.com/sosodennis/value-investment-agent/discussions/140)
 - Accepted architecture decisions include the [Analysis Workspace runtime durability ADR](analysis-workspace-runtime-durability-adr-2026-03-21.md), its [detailed companion](analysis-workspace-runtime-durability-detailed-adr-2026-03-21.md), and the [observability backbone ADR](technical-decision-observability-backbone-adr-2026-03-21.md).
-- The [historical modularization proposal](research-paper/refactor-modularization-playbook.md) retains its original templates for context; current refactor decisions use the engineering runbook and backend ownership procedure.
-- Research and audit reports live in [`research-paper/`](research-paper/) and [`reports/`](reports/). Verification scripts write raw benchmark outputs to the ignored root `reports/` directory.
+- Current architecture research lives in [research-paper/](research-paper/). Verification scripts write raw benchmark outputs to the ignored root `reports/` directory.
 
-Fundamental-specific backlog, runbook, research, and report files under `finance-agent-core/docs/`, `research-paper/`, and `reports/` are supporting or historical references. They do not define a second Fundamental contract. Resolve conflicts in favor of the [Fundamental service target state](../fundamental-service/docs/fundamental-enterprise-grade-target-state.md).
+Use the [Fundamental Service target state](../fundamental-service/docs/fundamental-enterprise-grade-target-state.md) for Service requirements. Core retains its own [valuation backtest runbook](../finance-agent-core/docs/fundamental_backtest_runbook.md) and [replay input contract](../finance-agent-core/docs/fundamental_replay_input_contract.md).
 
 ADRs record decisions for a specific system change. Contracts describe a service or data boundary. Reports record evidence and a dated code review. These references do not create a competing general coding standard.
 
 ## Archived documents
 
-- [Root workflow entrypoint migration](archive/root-workflow-entrypoint-migration-2026-10-25.md) records the completed migration and its validation.
-- [2026-03 technical strategy proposals](archive/strategy/technical-strategy-master-roadmap.md) and their supporting [quant priorities](archive/strategy/technical-quant-feature-priorities-free-data.md), [calibration roadmap](archive/strategy/calibration-upgrade-roadmap-and-roi.md), and [project advancement report](archive/strategy/project-advancement-report-2026-03.md) are historical proposals, not current project commitments.
+- [Architecture and XBRL migration records](https://github.com/sosodennis/value-investment-agent/tree/9ee43fa17e41b1587d9298c9224c515fe5f54068/docs/archive) preserve the rollout evidence. The [earlier modularization proposal](https://github.com/sosodennis/value-investment-agent/blob/9ee43fa17e41b1587d9298c9224c515fe5f54068/docs/research-paper/refactor-modularization-playbook.md) preserves its templates.
+- [March 2026 technical strategy proposals](https://github.com/sosodennis/value-investment-agent/tree/9ee43fa17e41b1587d9298c9224c515fe5f54068/docs/archive/strategy) record earlier options.
+- [Core valuation rollout plans](https://github.com/sosodennis/value-investment-agent/tree/9ee43fa17e41b1587d9298c9224c515fe5f54068/finance-agent-core/docs/backlog) and [Technical Agent research](https://github.com/sosodennis/value-investment-agent/tree/9ee43fa17e41b1587d9298c9224c515fe5f54068/docs/reports) preserve earlier decisions and proposals.
+- [Closed issue delivery checkpoints](https://github.com/sosodennis/value-investment-agent/tree/9ee43fa17e41b1587d9298c9224c515fe5f54068/docs/acceptance) preserve the exact-head and runtime observations of earlier deliveries. Use the [path ledger](acceptance/issue-698/path-decisions.json) for individual archive links.
+- [Model inference measurements](https://github.com/sosodennis/value-investment-agent/blob/9ee43fa17e41b1587d9298c9224c515fe5f54068/docs/issue-106-model-inference-contract.md) and the [backend inference design](https://github.com/sosodennis/value-investment-agent/blob/9ee43fa17e41b1587d9298c9224c515fe5f54068/docs/issue-108-backend-model-inference-design.md) record the original capacity and integration decisions.
 
 ## Maintain engineering experience
 
