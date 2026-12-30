@@ -87,7 +87,8 @@ not an EV-to-equity/share/per-share Decimal oracle.
   classifications.
 - V40 installed-loader historical replay: exit 0, same 4 / 20.
 - `PYTHONPATH=fundamental-service/src fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v40/tools/verify-v40.py`:
-  exit 0, `PASS_CANDIDATE_AND_INSTALLED_LOADER`.
+  exit 0, `PASS_CANDIDATE_AND_INSTALLED_LOADER`. Restore the historical
+  verifier and its inputs using the [archive index](archive-index.json).
 - Focused owner/API tests:
   `uv run --frozen --project fundamental-service pytest fundamental-service/tests/test_retained_annual_mapping.py fundamental-service/tests/test_api.py fundamental-service/tests/test_quarterly_current_debt_mapping.py fundamental-service/tests/test_quarterly_mapping_operation.py fundamental-service/tests/test_cvr_current_debt_mapping.py fundamental-service/tests/test_current_debt_mapping.py fundamental-service/tests/test_accounting_roles.py fundamental-service/tests/test_standard_debt_mapping.py fundamental-service/tests/test_composite_debt_mapping.py fundamental-service/tests/test_registered_liability_residuals.py -q --tb=short`:
   exit 0, 522 passed / 18 skipped.

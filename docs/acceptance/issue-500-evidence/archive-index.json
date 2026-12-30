@@ -441,5 +441,152 @@
     "git_tree_oid": "1a4fecc13beab4ecec7232b8db6197fa28dcd002",
     "path": "docs/acceptance/issue-500-evidence",
     "paths_sha256": "4a420327f22e6f474f32132039a345120b2e5473f2914f03ac9ed96e73cc0741"
+  },
+  "archived_qualification_packets": {
+    "v40": {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v40/",
+      "archive_commit": "9ee43fa17e41b1587d9298c9224c515fe5f54068",
+      "git_tree_oid": "7a863a029e09169197ec564179230c26b10c46e3",
+      "file_count": 31,
+      "bytes": 752653,
+      "installed_source_commit": "db1a760ec0e9a1c734afe465f8080825a3f8bd95",
+      "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v40/tools/verify-v40.py",
+      "verifier_exit": 0,
+      "verification_summary_sha256": "fb27fc57160251770909ea9bd5396dfa03e45c4b9716fafbe9e91f09514b37a1"
+    },
+    "v41": {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v41/",
+      "archive_commit": "9ee43fa17e41b1587d9298c9224c515fe5f54068",
+      "git_tree_oid": "624e602e896a84cf4d206939b2e3094879878c7d",
+      "file_count": 36,
+      "bytes": 753559,
+      "installed_source_commit": "d3ca5f4ea1bba92c19b47ea2506fdc73229bc46b",
+      "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v41/tools/verify-v41.py",
+      "verifier_exit": 0,
+      "verification_summary_sha256": "ce383bf3ae9fd1abf8d6b469cb682e6fcbf57da3000805666b85e8702b384b00"
+    },
+    "v47": {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v47/",
+      "archive_commit": "9ee43fa17e41b1587d9298c9224c515fe5f54068",
+      "git_tree_oid": "fa8668045c96c40f615aba7032177d8c8a910c3d",
+      "file_count": 36,
+      "bytes": 1152832,
+      "installed_source_commit": "e0c637ee4507f74c07a16802c813bd06771deffe",
+      "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v47/tools/verify-v47.py",
+      "verifier_exit": 0,
+      "verification_summary_sha256": "775d1ac817b236ad092b7c2507f987555958316df841cd1338aa5b7d55256bac"
+    },
+    "v48": {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v48/",
+      "archive_commit": "9ee43fa17e41b1587d9298c9224c515fe5f54068",
+      "git_tree_oid": "5a842a875eda011d0b817b6a17c9d4de42e084b5",
+      "file_count": 38,
+      "bytes": 1171608,
+      "installed_source_commit": "9071d54aaee2416a9efd7d90d38979b18a4b0516",
+      "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v48/tools/verify-v48.py",
+      "verifier_exit": 0,
+      "verification_summary_sha256": "da1f3233d927121ecc6d63b1285f83f905a2135d8e8c509a36a8558bbdc72558"
+    },
+    "v50": {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v50/",
+      "archive_commit": "9ee43fa17e41b1587d9298c9224c515fe5f54068",
+      "git_tree_oid": "856daf486fbf4ffd20e4a14a4484e7ac54921d65",
+      "file_count": 39,
+      "bytes": 1167689,
+      "installed_source_commit": "e1cfd8381efae2d86f8c5252112a57a3f9d265aa",
+      "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v50/tools/verify-v50.py",
+      "verifier_exit": 0,
+      "verification_summary_sha256": "e81783eba53d3afca924e42ed4adb9afee1dfd0e8e45702a59cb7eb49d1ec662"
+    },
+    "v51": {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v51/",
+      "archive_commit": "9ee43fa17e41b1587d9298c9224c515fe5f54068",
+      "git_tree_oid": "cb991c05c868fe58f761b1a6f165317c1a2304ef",
+      "file_count": 45,
+      "bytes": 1588421,
+      "installed_source_commit": "c33b5b902f845a345fe3d34a5ad3910270673191",
+      "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v51/tools/verify-v51.py",
+      "verifier_exit": 0,
+      "verification_summary_sha256": "f9f144175e7bb3fa2a3e83a1ed292d93e7d3637dd089e805fc270140b30efb1b"
+    },
+    "v52": {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v52/",
+      "archive_commit": "9ee43fa17e41b1587d9298c9224c515fe5f54068",
+      "git_tree_oid": "78a382a58d88dccd9d2ba1de74c44ab376e873cd",
+      "file_count": 39,
+      "bytes": 1172578,
+      "installed_source_commit": "397b2d18b08fd86dd3634386d23adbcabdaf8daf",
+      "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v52/tools/verify-v52.py",
+      "verifier_exit": 0,
+      "verification_summary_sha256": "2d4cc53dc0ea4efbda61bc01396daf96572615b37ff0389f09f2ee2086d4bcde"
+    },
+    "v60": {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v60/",
+      "archive_commit": "9ee43fa17e41b1587d9298c9224c515fe5f54068",
+      "git_tree_oid": "e3aca15f16cd051fa2595858377281b0a57c5fd1",
+      "file_count": 36,
+      "bytes": 1155561,
+      "installed_source_commit": "b2b1d17b6ac52c264a3bbde47a2b65baaec8abca",
+      "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v60/tools/verify-v60.py",
+      "verifier_exit": 0,
+      "verification_summary_sha256": "86dc2784f77b40881006bf0a7befbd8a4b05c708df9f03207893f0bd1ffbc426"
+    },
+    "v61": {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v61/",
+      "archive_commit": "9ee43fa17e41b1587d9298c9224c515fe5f54068",
+      "git_tree_oid": "b2aa806d67ffc48e725ee4c64ca9ab6a97cb893f",
+      "file_count": 36,
+      "bytes": 1156174,
+      "installed_source_commit": "47eea3954d98007c02584b3311cb6ec01046ac26",
+      "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v61/tools/verify-v61.py",
+      "verifier_exit": 0,
+      "verification_summary_sha256": "718e6fd25b37ae6aa51c18d85b4601d4e295403ef317d6136aec764c695cc530"
+    },
+    "v62": {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v62/",
+      "archive_commit": "9ee43fa17e41b1587d9298c9224c515fe5f54068",
+      "git_tree_oid": "0aa3dd77d09418671cbc4757b5995b6cd01249b9",
+      "file_count": 36,
+      "bytes": 1157152,
+      "installed_source_commit": "4e3f48f0dbb9b46667f6ecef9f0660bbdd462e6e",
+      "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v62/tools/verify-v62.py",
+      "verifier_exit": 0,
+      "verification_summary_sha256": "37cb73645f1cd4b043e123fcf029b6e696089b8033fac9499b9a674aef3c2cd4"
+    },
+    "v67": {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v67/",
+      "archive_commit": "9ee43fa17e41b1587d9298c9224c515fe5f54068",
+      "git_tree_oid": "79bfc4343313d7e8d6d1d07ad6813fffea723697",
+      "file_count": 61,
+      "bytes": 1628143,
+      "installed_source_commit": "77841dca2e937f9e4d7230e8ee4a7c6b9126f1a1",
+      "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v67/tools/verify-v67.py",
+      "verifier_exit": 0,
+      "verification_summary_sha256": "b6960be8101797da300647b63b878faea5af36bbad9164ee95f979b340b60c0a"
+    },
+    "v68": {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v68/",
+      "archive_commit": "9ee43fa17e41b1587d9298c9224c515fe5f54068",
+      "git_tree_oid": "c6813ca4594482dec471c95a8f3ee32f8333fbf1",
+      "file_count": 40,
+      "bytes": 1171036,
+      "installed_source_commit": "c32ea9ef0e69fa762bf96c6c527ee3ef1413c1d0",
+      "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v68/tools/verify-v68.py",
+      "verifier_exit": 0,
+      "verification_summary_sha256": "bac16b7b947a73a57e5a278408b334032ab149dc90a12eeb0b6168c08f2f3a30"
+    }
+  },
+  "recovered_v44_installed_loader": {
+    "path": "docs/acceptance/issue-500-evidence/retained-execution-v44/official/retained_annual_mapping.py.txt",
+    "qualification_packet_commit": "9ee43fa17e41b1587d9298c9224c515fe5f54068",
+    "candidate_source_commit": "1bfe986b3c4b48c83a3eac128702d9ff00836481",
+    "image_id": "sha256:8687ab0066e64c81a1aa21686a52a467cafa3d1193f128fe8dbe6a1d4b17c5e3",
+    "image_layer_diff_id": "sha256:8baac464957dd4bec1bbf507423fffdde0bfd0802bab3b4962f6d7dfc94de5a2",
+    "image_layer_member": "app/src/fundamental_service/retained_annual_mapping.py",
+    "git_blob_oid": "254ae8fa5c571fc94a1b57278fe85b0b49eb2049",
+    "bytes": 48580,
+    "sha256": "75913a8dd7b732e7785bbc2b78d8d277d0bd7d40efedece54cc30a50624a4108",
+    "verifier_exit": 0,
+    "verification_summary_sha256": "3e91f2d94020586c9014f5b0c3ca70dfb85af63e95b2cbb653b79e07d0696df8"
   }
 }
