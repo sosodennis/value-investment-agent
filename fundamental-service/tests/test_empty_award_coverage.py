@@ -1,10 +1,17 @@
 """Trusted completeness review is bound to the exact original and share scope."""
 
+import json
+import runpy
+import subprocess
+import sys
+from contextlib import asynccontextmanager
 from datetime import timedelta
 from hashlib import sha256
 from types import SimpleNamespace
 
 import pytest
+import fundamental_service.app as service_app
+from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from pydantic import ValidationError
 
@@ -14,7 +21,7 @@ from fundamental_service.equity_coverage import (
     verify_empty_award_coverage,
 )
 from fundamental_service.equity_dilution import DilutionError
-from fundamental_service.serialization import canonical_bytes
+from fundamental_service.serialization import canonical_bytes, sha256_digest
 from test_preparation_runner import _fixture
 from test_release_runner import _candidate
 
@@ -304,3 +311,131 @@ def test_preparation_reuse_cannot_ignore_changed_required_coverage(tmp_path, cha
     with pytest.raises(ServiceError) as error:
         _run(runner, plan)
     assert error.value.code == "SOURCE_ACQUISITION_UNAVAILABLE"
+
+
+@pytest.mark.filterwarnings("ignore:.*found in sys.modules.*:RuntimeWarning")
+@pytest.mark.parametrize("case", ["publish", "untrusted", "invalid", "bad_revision"])
+def test_empty_award_module_command(tmp_path, monkeypatch, capsys, case):
+    fixture = _fixture(tmp_path, empty_awards=True)
+    review = _review(fixture)
+    statement = review.statement
+    statement_path = tmp_path / "statement.json"
+    statement_path.write_bytes(
+        b"invalid" if case == "invalid" else canonical_bytes(statement)
+    )
+    key_path = tmp_path / "key.pem"
+    key_path.write_bytes(
+        REVIEW_KEY.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        )
+    )
+    revision = "a" * 40
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "fundamental_service.equity_coverage",
+            "--statement",
+            str(statement_path),
+            "--snapshot-id",
+            fixture.snapshot.snapshot_id,
+            "--private-key",
+            str(key_path),
+            "--source-revision",
+            revision.upper() if case == "bad_revision" else revision,
+        ],
+    )
+
+    events = []
+
+    def snapshot(snapshot_id):
+        assert snapshot_id == fixture.snapshot.snapshot_id
+        events.append("snapshot")
+        return fixture.snapshot
+
+    def publish(*args):
+        events.append("publish")
+        return fixture.artifacts.put_with_receipt(*args)
+
+    application = SimpleNamespace(
+        data_release_trust_roots=None if case == "untrusted" else _candidate()[-1],
+        snapshot=snapshot,
+        artifact_store=SimpleNamespace(
+            get=fixture.artifacts.get,
+            read=fixture.artifacts.read,
+            put_with_receipt=publish,
+        ),
+    )
+
+    @asynccontextmanager
+    async def lifespan(app):
+        assert app.state.application is application
+        events.append("enter")
+        try:
+            yield
+        finally:
+            events.append("exit")
+
+    monkeypatch.setattr(
+        service_app,
+        "app",
+        SimpleNamespace(
+            router=SimpleNamespace(lifespan_context=lifespan),
+            state=SimpleNamespace(application=application),
+        ),
+    )
+    with pytest.raises(SystemExit) as exit_info:
+        runpy.run_module(
+            "fundamental_service.equity_coverage", run_name="__main__", alter_sys=True
+        )
+    output = capsys.readouterr()
+
+    if case == "publish":
+        assert exit_info.value.code == 0
+        assert not output.err
+        digest = sha256_digest(review)
+        artifact_id = "empty-award-coverage-" + digest
+        assert output.out == canonical_bytes(json.loads(output.out)).decode() + "\n"
+        result = json.loads(output.out)
+        assert result["source_revision"] == revision
+        assert result["review_digest"] == digest
+        assert artifact_id in output.out
+        assert fixture.artifacts.read(artifact_id) == canonical_bytes(review)
+        assert set(fixture.artifacts.get(artifact_id).dependency_hashes) == {
+            sha256_digest(statement),
+            *statement.original_integrity_digests,
+            *(ref.content_hash for ref in statement.source_refs),
+        }
+        assert events == ["enter", "snapshot", "publish", "exit"]
+        return
+
+    assert exit_info.value.code == 2
+    assert not output.out
+    if case == "bad_revision":
+        assert "--source-revision requires an exact Git revision" in output.err
+    else:
+        code = {
+            "untrusted": "DILUTION_COVERAGE_REVIEWER_UNTRUSTED",
+            "invalid": "DILUTION_COVERAGE_REVIEW_INPUT_INVALID",
+        }[case]
+        assert output.err == canonical_bytes({"error_code": code}).decode() + "\n"
+    assert events == (["enter", "exit"] if case == "untrusted" else [])
+
+
+def test_accounting_import_does_not_load_command_composition():
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            "-c",
+            "import sys; import fundamental_service.equity_coverage; "
+            "assert 'fundamental_service.app' not in sys.modules; "
+            "assert 'fundamental_service.empty_award_coverage_runner' not in sys.modules",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr

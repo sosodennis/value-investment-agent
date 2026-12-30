@@ -135,6 +135,8 @@ four publications and twenty classifications. The [V14 evidence bundle](https://
 records its source maps and commands. V14 is a historical predecessor, not the
 current loaded policy.
 
+The installed V70 loader qualifies the empty-award review command migration from the V69 predecessor. The [V70 receipt](../../docs/acceptance/issue-500-evidence/retained-execution-v70/README.md) links the candidate and installed-loader replay and records the closure transition. Use it as the current recovery anchor until the next qualified successor.
+
 ## Archive a superseded qualification
 
 When you qualify a successor, record the disposition of the previous evidence

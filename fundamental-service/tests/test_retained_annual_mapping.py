@@ -633,7 +633,21 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
         for source, digest in v68["executing_sources"].items()
         if digest != v69["executing_sources"][source]
     } == {"equity_coverage.py"}
-    assert policy._executing_sources == v69["executing_sources"]
+    v70_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v70.json"
+    ).read_bytes()
+    v70 = json.loads(v70_raw)
+    assert hashlib.sha256(v70_raw).hexdigest() == (
+        retained._CLI_COMPOSITION_V70_QUALIFICATION_SHA256
+    )
+    assert v70["qualification_id"] == "issue500-original31b-execution-v70"
+    assert v69["executing_sources"].keys() == v70["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v69["executing_sources"].items()
+        if digest != v70["executing_sources"][source]
+    } == {"equity_coverage.py"}
+    assert policy._executing_sources == v70["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
@@ -926,4 +940,18 @@ def test_current_retained_policy_uses_verified_v68_share_claims_successor():
         for source, digest in v68["executing_sources"].items()
         if digest != v69["executing_sources"][source]
     } == {"equity_coverage.py"}
-    assert policy._executing_sources == v69["executing_sources"]
+    v70_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v70.json"
+    ).read_bytes()
+    v70 = json.loads(v70_raw)
+    assert hashlib.sha256(v70_raw).hexdigest() == (
+        retained._CLI_COMPOSITION_V70_QUALIFICATION_SHA256
+    )
+    assert v70["qualification_id"] == "issue500-original31b-execution-v70"
+    assert v69["executing_sources"].keys() == v70["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v69["executing_sources"].items()
+        if digest != v70["executing_sources"][source]
+    } == {"equity_coverage.py"}
+    assert policy._executing_sources == v70["executing_sources"]
