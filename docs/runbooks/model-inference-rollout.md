@@ -6,7 +6,7 @@ loading uses the artifact baked into each image; service startup does not need
 Hugging Face registry access.
 
 Issue #109's measurements, recommended limits, and cold-first-call results are
-summarized in the [model inference contract](../issue-106-model-inference-contract.md).
+summarized in the [archived workload measurements](https://github.com/sosodennis/value-investment-agent/blob/9ee43fa17e41b1587d9298c9224c515fe5f54068/docs/issue-106-model-inference-contract.md).
 The raw evidence index is generated locally under the ignored `reports/issue-109/`
 directory when this runbook is executed.
 
