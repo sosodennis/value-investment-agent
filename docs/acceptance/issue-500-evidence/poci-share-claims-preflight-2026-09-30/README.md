@@ -44,6 +44,25 @@ FY2024-FY2026 history window. This preflight does not claim that the FCFF
 roles have passed annual mapping, tax, capex, D&A, market policy or release
 owners.
 
+## Annual FCFF source screen
+
+The retained annual originals expose the following aligned source rows. Values
+are USD and period ends are June 30. The capex row is an investing-cash-flow
+total where the filing combines property/equipment and patent costs, so it is
+not yet a registered capital-expenditure role.
+
+| Period | Accession | Operating loss | Income-tax provision | D&A | Investing cash used / capex candidate | Owner status |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| FY2024 | `0001683168-24-006760` | `-2,724,333` | `1,936` | `212,382` | `293,883` | Source present, mapping not run |
+| FY2025 | `0001683168-25-007305` | `-5,551,291` | `1,936` | `212,439` | `233,473` | Source present, mapping not run |
+| FY2026 | `0001683168-26-007462` | `-3,508,608` | `4,958` | `279,277` | `429,350` | Source present, mapping not run |
+
+The Q3 10-Q separately reports D&A of `65,271` for the three months ended
+September 30, 2026 and operating loss / net loss for the quarter. Those Q3
+facts are not substituted into the annual FCFF history. Tax normalization,
+capex perimeter, working capital, forecast composition and the three-year
+annual mapping release remain unproved.
+
 ## Reproduction
 
 ```sh
