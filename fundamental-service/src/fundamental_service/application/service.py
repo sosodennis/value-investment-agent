@@ -2244,6 +2244,7 @@ class FundamentalApplication:
                 snapshot_manifest_digest=identity_binding_snapshot_manifest_digest,
             ),
             scenarios=request.scenarios,
+            sensitivity_scenario_id=request.sensitivity_scenario_id,
         )
         guard_execution_deadline(deadline_at)
         try:

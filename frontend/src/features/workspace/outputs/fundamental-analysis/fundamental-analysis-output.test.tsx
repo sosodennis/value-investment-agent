@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SWRConfig } from 'swr';
 import { FundamentalAnalysisOutput, FundamentalReport } from './fundamental-analysis-output';
-import { parseFundamentalServiceArtifact } from '@/types/agents/fundamental-service-facts';
+import { parseEnterpriseSensitivityGrid, parseFundamentalServiceArtifact } from '@/types/agents/fundamental-service-facts';
 import { projectFundamentalReport } from './fundamental-report-model';
 import { baseDigest, calculation, capitalBridge, companyFactsRoleEvidence, conditionalQuantileBasis, factsOnlyReport, preparation, preparationOutcome, reference, rootDigest, sourceHash, timestamp, uncertaintyReport, valuationReport } from './fundamental-report.test-fixtures';
 import { editableReport } from './valuation-revision.test-fixtures';
@@ -24,6 +24,26 @@ describe('Fundamental report', () => {
             identityBindingSnapshotId: 'ticker-snapshot-1', identityBindingSnapshotDigest: rootDigest,
             snapshotId: 'snapshot-1', snapshotDigest: rootDigest, releaseDigest: sourceHash,
             valuationTimestamp: timestamp, outputDigest: baseDigest, limitations: ['per_share_value'],
+            enterpriseSensitivity: parseEnterpriseSensitivityGrid({
+                policy: 'conditional-ev-wacc-growth-grid-v1', numerical_policy: 'decimal-50-end-of-year-v1',
+                scenario_id: 'baseline', input_digest: baseDigest, model_version: 'fcff_dcf-v2',
+                valuation_timestamp: timestamp, currency: 'USD', rate_unit: 'fraction', shock_unit: 'basis_points',
+                terminal_dependence_policy: 'signed-terminal-pv-over-positive-ev-v1',
+                status: 'computed', period_ordinals: [1, 2, 3, 4, 5], issue_codes: [],
+                cells: [-100, 0, 100].flatMap((wacc) => [-50, 0, 50].map((growth) => {
+                    const coordinate = {
+                        wacc_shock_bp: wacc, terminal_growth_shock_bp: growth,
+                        wacc: '0.08', terminal_growth: '0.02',
+                    };
+                    return wacc === -100 && growth === 50 ? {
+                        coordinate, status: 'refused', reason: 'DISCOUNT_RATE_INVALID',
+                    } : {
+                        coordinate, status: 'computed', enterprise_value: '-123.45',
+                        discounted_terminal_value: '-200.12',
+                        terminal_dependence: { status: 'unavailable', reason: 'nonpositive_enterprise_value' },
+                    };
+                })),
+            }, 'test grid'),
             capitalScenario: {
                 protocol: 'conditional-share-scenario-v1', status: 'refused_complete_valuation',
                 assumption_source: 'explicit_caller_input', input_digest: rootDigest,
@@ -64,6 +84,19 @@ describe('Fundamental report', () => {
         const { rerender } = render(<FundamentalReport report={report} />);
 
         expect(screen.getByText('USD 28,112,580.74').getAttribute('title')).toBe(report.scenarioValues[0]?.enterpriseValue?.raw);
+        const grid = within(screen.getByRole('region', { name: 'Enterprise value sensitivity' }));
+        expect(grid.getByRole('table', { name: 'Conditional enterprise value by WACC and terminal growth' })).toBeTruthy();
+        expect(grid.getByText('Unavailable · EV is zero or negative')).toBeTruthy();
+        const invalid = grid.getByRole('button', { name: 'WACC -100 bp, growth +50 bp. Withheld' });
+        fireEvent.mouseEnter(invalid);
+        expect(grid.getByText('WACC must exceed growth and zero')).toBeTruthy();
+        fireEvent.mouseLeave(invalid);
+        fireEvent.focus(invalid);
+        expect(grid.getByText('WACC must exceed growth and zero')).toBeTruthy();
+        fireEvent.click(invalid);
+        fireEvent.blur(invalid);
+        expect(invalid.getAttribute('aria-pressed')).toBe('true');
+        expect(grid.getByText('WACC must exceed growth and zero')).toBeTruthy();
         const shareScenario = screen.getByRole('region', { name: 'Conditional share scenario' });
         expect(shareScenario.textContent).toContain('Complete valuation refused');
         expect(within(shareScenario).getByText('USD 28,112,557.29').getAttribute('title')).toBe(report.capitalScenario?.scenario_equity_value);

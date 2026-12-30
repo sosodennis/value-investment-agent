@@ -25,6 +25,7 @@ import { ExactValue } from './report-value';
 import { formatReportNumber } from './fundamental-number-format';
 import { CapitalBridgeRows, ValuationSummary } from './valuation-summary';
 import { ValuationUncertainty } from './valuation-uncertainty';
+import { EnterpriseSensitivity } from './enterprise-sensitivity';
 import { valuationRevisionAvailability, type FundamentalRevisionControl } from './valuation-revision';
 import { ValuationRevisionPanel } from './valuation-revision-panel';
 
@@ -299,6 +300,10 @@ export function FundamentalReport({
                             <dd className="text-xs text-muted-foreground">{scenario.status}{scenario.issueCodes.length > 0 ? ` · ${scenario.issueCodes.join(', ')}` : ''}</dd>
                         </div>)}
                     </dl>
+                    {report.enterpriseSensitivity && <EnterpriseSensitivity
+                        key={report.outputDigest}
+                        grid={report.enterpriseSensitivity}
+                    />}
                     {report.capitalScenario && (
                         <section aria-label="Conditional share scenario" className="space-y-3 rounded-md border p-3 text-sm">
                             <div className="flex flex-wrap items-center gap-2">

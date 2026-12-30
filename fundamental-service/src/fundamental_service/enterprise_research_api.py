@@ -43,6 +43,9 @@ class EnterpriseResearchServiceRequestV1(StrictModel):
     scenarios: tuple[EnterpriseDiscountScenarioV1, ...] = Field(
         min_length=1, max_length=100
     )
+    sensitivity_scenario_id: str | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @field_validator("working_capital_inputs")
     @classmethod
@@ -70,6 +73,12 @@ class EnterpriseResearchServiceRequestV1(StrictModel):
             raise ValueError(
                 "issuer release requires artifact and source snapshot pins"
             )
+        if (
+            self.sensitivity_scenario_id is not None
+            and self.sensitivity_scenario_id
+            not in {scenario.scenario_id for scenario in self.scenarios}
+        ):
+            raise ValueError("sensitivity requires a named request scenario")
         if has_artifact and self.data_release_manifest_digest is None:
             raise ValueError("issuer release requires its manifest digest")
         return self

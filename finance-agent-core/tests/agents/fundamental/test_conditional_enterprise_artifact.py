@@ -568,3 +568,45 @@ async def test_service_workflow_saves_conditional_ev_without_full_calculation(
     )
     assert result.update["fundamental_analysis"]["quality_status"] == "provisional"
     assert result.update["workflow_activity_updates"]["calculation"] == "done"
+
+
+@pytest.mark.parametrize("service_selection", ("baseline", "different", None))
+def test_conditional_artifact_preserves_only_the_requested_sensitivity(
+    service_selection,
+):
+    request = FundamentalEnterpriseResearchIntentV1.model_validate_json(
+        json.dumps(
+            {
+                **_request().model_dump(mode="json"),
+                "sensitivity_scenario_id": "baseline",
+            }
+        )
+    )
+    payload = _service_result().model_dump(mode="json")
+    report = payload["report"]
+    if service_selection is not None:
+        report["sensitivity"] = {
+            "scenario_id": service_selection,
+            "input_digest": report["input_digest"],
+            "model_version": "fcff_dcf-v2",
+            "valuation_timestamp": _VALUATION_TIMESTAMP,
+            "currency": "USD",
+        }
+    payload["output_digest"] = fundamental_json_digest(report)
+    result = FundamentalEnterpriseResearchResultV1.model_validate(payload)
+    if service_selection != "baseline":
+        with pytest.raises(FundamentalServiceFailure, match="sensitivity"):
+            _conditional_enterprise_value_artifact_payload(
+                service_result=result, request=request, ticker="AAPL"
+            )
+        return
+    artifact = FinancialReportsArtifactData.model_validate_json(
+        json.dumps(
+            _conditional_enterprise_value_artifact_payload(
+                service_result=result, request=request, ticker="AAPL"
+            )
+        )
+    )
+    assert artifact.fundamental_service is not None
+    saved = artifact.fundamental_service.service_result["report"]
+    assert saved["sensitivity"] == report["sensitivity"]

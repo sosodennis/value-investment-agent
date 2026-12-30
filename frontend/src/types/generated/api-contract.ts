@@ -3934,6 +3934,8 @@ export interface components {
             scenarios: {
                 [key: string]: components["schemas"]["JsonValue"];
             }[];
+            /** Sensitivity Scenario Id */
+            sensitivity_scenario_id?: string | null;
             /** Snapshot Id */
             snapshot_id: string;
             /**

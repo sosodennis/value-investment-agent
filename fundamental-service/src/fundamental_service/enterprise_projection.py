@@ -42,17 +42,14 @@ def project_enterprise_nodes(
     cost_equity = wacc.risk_free_rate + wacc.beta * wacc.equity_risk_premium
     after_tax_debt = wacc.pre_tax_cost_of_debt * (Decimal(1) - wacc.tax_rate)
     wacc_value = wacc.equity_weight * cost_equity + wacc.debt_weight * after_tax_debt
-    if wacc_value <= terminal_growth or wacc_value <= 0:
-        raise OperatingProjectionError(
-            "DISCOUNT_RATE_INVALID", "WACC must exceed terminal growth and zero"
-        )
+    _require_discount_rate(wacc_value, terminal_growth)
     operating_nodes = project_operating_nodes(
         forecast,
         tax_rate=wacc.tax_rate,
         historical_fact_ids=historical_fact_ids,
         base_revenue_inputs=base_revenue_inputs,
     )
-    nodes = [
+    rate_nodes = (
         _node(
             "cost_of_equity",
             "risk_free_rate + beta * equity_risk_premium",
@@ -74,8 +71,37 @@ def project_enterprise_nodes(
             "rate",
             ("cost_of_equity", "after_tax_debt"),
         ),
-    ]
-    nodes.append(operating_nodes[0])
+    )
+    return (
+        *rate_nodes,
+        operating_nodes[0],
+        *discount_enterprise_nodes(
+            forecast,
+            operating_nodes,
+            wacc_value=wacc_value,
+            terminal_growth=terminal_growth,
+        ),
+    )
+
+
+def _require_discount_rate(wacc_value: Decimal, terminal_growth: Decimal) -> None:
+    if wacc_value <= terminal_growth or wacc_value <= 0:
+        raise OperatingProjectionError(
+            "DISCOUNT_RATE_INVALID", "WACC must exceed terminal growth and zero"
+        )
+
+
+@using_valuation_context
+def discount_enterprise_nodes(
+    forecast: ForecastAssumptionsV1,
+    operating_nodes: tuple[CalculationNodeV1, ...],
+    *,
+    wacc_value: Decimal,
+    terminal_growth: Decimal,
+) -> tuple[CalculationNodeV1, ...]:
+    """Discount the unchanged operating projection at an explicit rate coordinate."""
+    _require_discount_rate(wacc_value, terminal_growth)
+    nodes: list[CalculationNodeV1] = []
     present_value = Decimal(0)
     last_fcff = Decimal(0)
     for index in range(1, len(forecast.revenue_growth) + 1):

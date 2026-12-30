@@ -22,6 +22,11 @@ from .contracts import (
     WaccAssumptionsV1,
 )
 from .enterprise_projection import project_enterprise_nodes
+from .enterprise_sensitivity import (
+    EnterpriseSensitivityGridV1,
+    EnterpriseSensitivityValueV1,
+    build_enterprise_sensitivity,
+)
 from .numerical_policy import VALUATION_NUMERICAL_POLICY, using_valuation_context
 from .operating_forecast import OperatingForecastV2, prepare_operating_forecast
 from .operating_projection import OperatingProjectionError, resolve_operating_model
@@ -89,6 +94,19 @@ class EnterpriseResearchRequestV1(StrictModel):
     scenarios: tuple[EnterpriseDiscountScenarioV1, ...] = Field(
         min_length=1, max_length=100
     )
+    sensitivity_scenario_id: str | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def sensitivity_scenario_exists(self) -> EnterpriseResearchRequestV1:
+        if (
+            self.sensitivity_scenario_id is not None
+            and self.sensitivity_scenario_id
+            not in {scenario.scenario_id for scenario in self.scenarios}
+        ):
+            raise ValueError("sensitivity requires a named request scenario")
+        return self
 
     @field_validator("facts")
     @classmethod
@@ -145,6 +163,9 @@ class EnterpriseResearchReportV1(StrictModel):
     operating_forecast: OperatingForecastV2
     source_facts: tuple[CanonicalFactV1, ...]
     results: tuple[EnterpriseScenarioResultV1, ...]
+    sensitivity: EnterpriseSensitivityGridV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     capital_scenario: ConditionalShareScenarioV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -191,6 +212,54 @@ class EnterpriseResearchReportV1(StrictModel):
             or self.capital_scenario.basic_per_share is None
         ):
             raise ValueError("capital scenario scope requires a basic-share value")
+        return self
+
+    @model_validator(mode="after")
+    def sensitivity_matches_report(self) -> EnterpriseResearchReportV1:
+        grid = self.sensitivity
+        if grid is None:
+            return self
+        baseline = next(
+            (
+                result
+                for result in self.results
+                if result.scenario.scenario_id == grid.scenario_id
+            ),
+            None,
+        )
+        if (
+            baseline is None
+            or grid.input_digest != self.input_digest
+            or grid.model_version != self.operating_forecast.model_version
+            or grid.numerical_policy != self.numerical_policy
+            or grid.valuation_timestamp != self.valuation_timestamp
+            or grid.currency != self.identity.currency
+            or grid.issue_codes != baseline.issue_codes
+            or (grid.status == "abstained") != (baseline.status == "abstained")
+        ):
+            raise ValueError("sensitivity grid must bind the report and scenario")
+        if grid.status == "computed":
+            forecast = self.operating_forecast.forecast
+            center = next(
+                cell
+                for cell in grid.cells
+                if cell.coordinate.wacc_shock_bp == 0
+                and cell.coordinate.terminal_growth_shock_bp == 0
+            )
+            nodes = {node.node_id: node.value for node in baseline.nodes}
+            if (
+                forecast is None
+                or not isinstance(center, EnterpriseSensitivityValueV1)
+                or len(grid.period_ordinals) != len(forecast.revenue_growth)
+                or grid.forecast_timeline != forecast.timeline
+                or center.enterprise_value != baseline.enterprise_value
+                or center.discounted_terminal_value
+                != nodes.get("discounted_terminal_value")
+                or center.coordinate.wacc != nodes.get("wacc")
+                or center.coordinate.terminal_growth
+                != baseline.scenario.market_policy.terminal_growth
+            ):
+                raise ValueError("sensitivity center must reproduce its baseline")
         return self
 
     @property
@@ -280,14 +349,34 @@ def research_enterprise_value(
                 issue_codes=tuple(sorted(codes)),
             )
         )
+    input_digest = sha256_digest(request)
+    identity = (
+        request.identity_binding.identity
+        if request.identity_binding is not None
+        else request.snapshot.identity
+    )
+    sensitivity = None
+    if request.sensitivity_scenario_id is not None:
+        selected = next(
+            result
+            for result in results
+            if result.scenario.scenario_id == request.sensitivity_scenario_id
+        )
+        sensitivity = build_enterprise_sensitivity(
+            operating,
+            scenario_id=selected.scenario.scenario_id,
+            baseline_nodes=selected.nodes,
+            baseline_growth=selected.scenario.market_policy.terminal_growth,
+            issue_codes=selected.issue_codes,
+            input_digest=input_digest,
+            currency=identity.currency,
+            numerical_policy=VALUATION_NUMERICAL_POLICY,
+            valuation_timestamp=request.snapshot.valuation_timestamp,
+        )
     return EnterpriseResearchReportV1(
-        input_digest=sha256_digest(request),
+        input_digest=input_digest,
         model_spec_digest=sha256_digest(model),
-        identity=(
-            request.identity_binding.identity
-            if request.identity_binding is not None
-            else request.snapshot.identity
-        ),
+        identity=identity,
         valuation_timestamp=request.snapshot.valuation_timestamp,
         identity_binding_snapshot_id=(
             request.identity_binding.snapshot_id
@@ -303,5 +392,6 @@ def research_enterprise_value(
         operating_forecast=operating,
         source_facts=request.facts,
         results=tuple(results),
+        sensitivity=sensitivity,
         unestablished_claims=CONDITIONAL_ENTERPRISE_UNESTABLISHED_CLAIMS,
     )
