@@ -6,6 +6,7 @@ import argparse
 import json
 import re
 import subprocess
+import sys
 from collections import Counter
 from pathlib import Path, PurePosixPath
 
@@ -116,44 +117,14 @@ def read_review(content: bytes | None) -> dict[str, dict[str, str]]:
     return decisions
 
 
-def review_for_tree(
-    root: Path, current: dict[str, str], review_file: Path | None
-) -> dict[str, dict[str, str]]:
-    if review_file is None:
-        return {}
-    content = review_file.read_bytes()
-    decisions = read_review(content)
-    if LEDGER in current:
-        review_blob = (
-            subprocess.run(
-                ["git", "hash-object", "--no-filters", "--stdin"],
-                input=content,
-                check=True,
-                capture_output=True,
-                cwd=root,
-            )
-            .stdout.decode("ascii")
-            .strip()
-        )
-        if review_blob == current[LEDGER]:
-            decisions[LEDGER] = {
-                "path": LEDGER,
-                "disposition": "retain",
-                "blob": review_blob,
-                "owner": "Repository guidance owners (#698)",
-                "evidence": "docs/acceptance/issue-698/README.md#reproduce-the-path-inventory",
-                "reason": "The reviewed decisions match the ledger blob in the target tree.",
-            }
-    return decisions
-
-
 def build_inventory(
     baseline: dict[str, str],
     current: dict[str, str],
     decisions: dict[str, dict[str, str]],
 ) -> list[dict[str, str]]:
+    reviewed_paths = (baseline.keys() | current.keys()) - {LEDGER}
     rows = []
-    for path in sorted(baseline.keys() | current.keys()):
+    for path in sorted(reviewed_paths):
         previous = baseline.get(path, "")
         latest = current.get(path, "")
         owner, evidence = initial_owner(path)
@@ -177,7 +148,7 @@ def build_inventory(
             row.update(decision)
         rows.append(row)
 
-    unknown_decisions = decisions.keys() - (baseline.keys() | current.keys())
+    unknown_decisions = decisions.keys() - reviewed_paths
     if unknown_decisions:
         raise ValueError(
             f"review paths outside the inventory: {sorted(unknown_decisions)}"
@@ -201,15 +172,15 @@ def main() -> int:
     at = git(root, "rev-parse", "--verify", f"{args.at}^{{commit}}").strip()
     baseline = tree(root, base)
     current = tree(root, at)
-    rows = build_inventory(
-        baseline, current, review_for_tree(root, current, args.review)
-    )
+    review = args.review.read_bytes() if args.review is not None else None
+    rows = build_inventory(baseline, current, read_review(review))
     counts = Counter(row["disposition"] for row in rows)
     document = {
         "baseline": base,
         "target": at,
-        "baseline_paths": len(baseline),
-        "current_paths": len(current),
+        "baseline_paths": len(baseline.keys() - {LEDGER}),
+        "current_paths": len(current.keys() - {LEDGER}),
+        "excluded_metadata": sorted({LEDGER} & (baseline.keys() | current.keys())),
         "dispositions": dict(counts),
         "paths": rows,
     }
@@ -219,6 +190,21 @@ def main() -> int:
     print(
         f"{len(rows)} unique paths, {counts['needs_review']} pending, report {args.output}"
     )
+    if args.require_complete and LEDGER in current:
+        result = subprocess.run(
+            ["git", "hash-object", "--no-filters", "--stdin"],
+            input=review or b"",
+            check=True,
+            capture_output=True,
+            cwd=root,
+        )
+        review_blob = result.stdout.decode("ascii").strip()
+        if review_blob != current[LEDGER]:
+            print(
+                "Strict inventory review does not match the target ledger.",
+                file=sys.stderr,
+            )
+            return 1
     return int(args.require_complete and bool(counts["needs_review"]))
 
 
