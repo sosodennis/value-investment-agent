@@ -17,6 +17,7 @@ from .content_publication import (
     ensure_publication_directory,
     prepare_publication_fd,
 )
+from .source_errors import SnapshotError
 from .contracts import (
     FiscalPeriodSelectorV1,
     IdentityV1,
@@ -30,24 +31,6 @@ from .contracts import (
     SourceSnapshotV1,
 )
 from .serialization import canonical_bytes, is_digest, sha256_digest
-
-
-class SnapshotError(RuntimeError):
-    """Stable source-plane failures exposed to callers and operational logs."""
-
-    def __init__(
-        self,
-        code: str,
-        message: str,
-        *,
-        retryable: bool = False,
-        evidence_ref: str | None = None,
-    ) -> None:
-        super().__init__(message)
-        self.code = code
-        self.message = message
-        self.retryable = retryable
-        self.evidence_ref = evidence_ref
 
 
 class ContentAddressedStore(Protocol):

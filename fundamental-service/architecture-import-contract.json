@@ -1,0 +1,3228 @@
+{
+  "active_legacy_cycle_edges": [
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 7,
+          "path": "fundamental-service/src/fundamental_service/artifact_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 7,
+          "path": "fundamental-service/src/fundamental_service/artifact_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.artifact_evidence",
+      "source_owner": "release-and-evidence",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 8,
+          "path": "fundamental-service/src/fundamental_service/artifact_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 8,
+          "path": "fundamental-service/src/fundamental_service/artifact_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.artifact_evidence",
+      "source_owner": "release-and-evidence",
+      "target": "fundamental_service.replay",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 16,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 16,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.automatic_mapping",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.artifact_evidence",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 30,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 30,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.automatic_mapping",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.automatic_mapping_evidence",
+      "target_owner": "accounting-and-mapping"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 23,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 23,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.automatic_mapping",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 32,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 32,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.automatic_mapping",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.mapping_computation",
+      "target_owner": "accounting-and-mapping"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 84,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 84,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.automatic_mapping",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.mapping_input_storage",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 31,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 31,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.automatic_mapping",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.parser_action_evidence",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 71,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 71,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.automatic_mapping",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.registered_revenue",
+      "target_owner": "accounting-and-mapping"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 76,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 76,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.automatic_mapping",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.registered_statement_rows",
+      "target_owner": "accounting-and-mapping"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 95,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 95,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.automatic_mapping",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.statement_contracts",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 90,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 90,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.automatic_mapping",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.statement_profiles",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 12,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 12,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.automatic_mapping_evidence",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.artifact_evidence",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "type-checking-only",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 26,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 26,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.automatic_mapping_evidence",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.automatic_mapping",
+      "target_owner": "accounting-and-mapping"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 13,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 13,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.automatic_mapping_evidence",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 15,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 15,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.automatic_mapping_evidence",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.issuer_release_evidence",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 16,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 16,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.automatic_mapping_evidence",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.mapping_input_storage",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 19,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 19,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.automatic_mapping_evidence",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.parser_action_evidence",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 21,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 21,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.automatic_mapping_evidence",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.replay",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 23,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 23,
+          "path": "fundamental-service/src/fundamental_service/automatic_mapping_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.automatic_mapping_evidence",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.taxonomy_evidence",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 12,
+          "path": "fundamental-service/src/fundamental_service/command_artifacts.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 12,
+          "path": "fundamental-service/src/fundamental_service/command_artifacts.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.command_artifacts",
+      "source_owner": "release-and-evidence",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 13,
+          "path": "fundamental-service/src/fundamental_service/command_artifacts.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 13,
+          "path": "fundamental-service/src/fundamental_service/command_artifacts.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.command_artifacts",
+      "source_owner": "release-and-evidence",
+      "target": "fundamental_service.metadata",
+      "target_owner": "shared-contract-or-storage"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 14,
+          "path": "fundamental-service/src/fundamental_service/command_artifacts.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 14,
+          "path": "fundamental-service/src/fundamental_service/command_artifacts.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.command_artifacts",
+      "source_owner": "release-and-evidence",
+      "target": "fundamental_service.replay",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 20,
+          "path": "fundamental-service/src/fundamental_service/data_releases.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 20,
+          "path": "fundamental-service/src/fundamental_service/data_releases.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.data_releases",
+      "source_owner": "release-and-evidence",
+      "target": "fundamental_service.mapping_computation",
+      "target_owner": "accounting-and-mapping"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 565,
+          "path": "fundamental-service/src/fundamental_service/data_releases.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 565,
+          "path": "fundamental-service/src/fundamental_service/data_releases.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.data_releases",
+      "source_owner": "release-and-evidence",
+      "target": "fundamental_service.publication_codec",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 17,
+          "path": "fundamental-service/src/fundamental_service/fiscal_admission_history.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 17,
+          "path": "fundamental-service/src/fundamental_service/fiscal_admission_history.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_admission_history",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 18,
+          "path": "fundamental-service/src/fundamental_service/fiscal_admission_history.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 18,
+          "path": "fundamental-service/src/fundamental_service/fiscal_admission_history.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_admission_history",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.metadata",
+      "target_owner": "shared-contract-or-storage"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 20,
+          "path": "fundamental-service/src/fundamental_service/fiscal_admission_history.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 20,
+          "path": "fundamental-service/src/fundamental_service/fiscal_admission_history.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_admission_history",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.replay",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "type-checking-only",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 85,
+          "path": "fundamental-service/src/fundamental_service/fiscal_candidate_preparation.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 85,
+          "path": "fundamental-service/src/fundamental_service/fiscal_candidate_preparation.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_candidate_preparation",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.fiscal_projection_builder",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 18,
+          "path": "fundamental-service/src/fundamental_service/fiscal_discovery.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 18,
+          "path": "fundamental-service/src/fundamental_service/fiscal_discovery.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_discovery",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.command_artifacts",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime-and-type-checking",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 13,
+          "path": "fundamental-service/src/fundamental_service/fiscal_discovery.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 13,
+          "path": "fundamental-service/src/fundamental_service/fiscal_discovery.py"
+        },
+        {
+          "kind": "from-child",
+          "line": 636,
+          "path": "fundamental-service/src/fundamental_service/fiscal_discovery.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 636,
+          "path": "fundamental-service/src/fundamental_service/fiscal_discovery.py"
+        },
+        {
+          "kind": "from-child",
+          "line": 773,
+          "path": "fundamental-service/src/fundamental_service/fiscal_discovery.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 773,
+          "path": "fundamental-service/src/fundamental_service/fiscal_discovery.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_discovery",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.fiscal_source_closure",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 21,
+          "path": "fundamental-service/src/fundamental_service/fiscal_discovery.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 21,
+          "path": "fundamental-service/src/fundamental_service/fiscal_discovery.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_discovery",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.replay",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 22,
+          "path": "fundamental-service/src/fundamental_service/fiscal_discovery.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 22,
+          "path": "fundamental-service/src/fundamental_service/fiscal_discovery.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_discovery",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.sec_capture",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 10,
+          "path": "fundamental-service/src/fundamental_service/fiscal_parser_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 10,
+          "path": "fundamental-service/src/fundamental_service/fiscal_parser_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_parser_evidence",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.artifact_evidence",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 12,
+          "path": "fundamental-service/src/fundamental_service/fiscal_parser_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 12,
+          "path": "fundamental-service/src/fundamental_service/fiscal_parser_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_parser_evidence",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 49,
+          "path": "fundamental-service/src/fundamental_service/fiscal_parser_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 49,
+          "path": "fundamental-service/src/fundamental_service/fiscal_parser_evidence.py"
+        },
+        {
+          "kind": "from-child",
+          "line": 468,
+          "path": "fundamental-service/src/fundamental_service/fiscal_parser_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 468,
+          "path": "fundamental-service/src/fundamental_service/fiscal_parser_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_parser_evidence",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.fiscal_source_closure",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 29,
+          "path": "fundamental-service/src/fundamental_service/fiscal_parser_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 29,
+          "path": "fundamental-service/src/fundamental_service/fiscal_parser_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_parser_evidence",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.fiscal_validation_contracts",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 84,
+          "path": "fundamental-service/src/fundamental_service/fiscal_parser_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 84,
+          "path": "fundamental-service/src/fundamental_service/fiscal_parser_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_parser_evidence",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.ingestion",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 19,
+          "path": "fundamental-service/src/fundamental_service/fiscal_parser_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 19,
+          "path": "fundamental-service/src/fundamental_service/fiscal_parser_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_parser_evidence",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.parser_action_evidence",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 28,
+          "path": "fundamental-service/src/fundamental_service/fiscal_parser_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 28,
+          "path": "fundamental-service/src/fundamental_service/fiscal_parser_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_parser_evidence",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.sec_capture",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "type-checking-only",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 109,
+          "path": "fundamental-service/src/fundamental_service/fiscal_projection_builder.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 109,
+          "path": "fundamental-service/src/fundamental_service/fiscal_projection_builder.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_projection_builder",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.fiscal_candidate_preparation",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 162,
+          "path": "fundamental-service/src/fundamental_service/fiscal_published.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 162,
+          "path": "fundamental-service/src/fundamental_service/fiscal_published.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_published",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.fiscal_releases",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 8,
+          "path": "fundamental-service/src/fundamental_service/fiscal_release_contracts.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 8,
+          "path": "fundamental-service/src/fundamental_service/fiscal_release_contracts.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_release_contracts",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 10,
+          "path": "fundamental-service/src/fundamental_service/fiscal_release_contracts.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 10,
+          "path": "fundamental-service/src/fundamental_service/fiscal_release_contracts.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_release_contracts",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.statement_contracts",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 1190,
+          "path": "fundamental-service/src/fundamental_service/fiscal_releases.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 1190,
+          "path": "fundamental-service/src/fundamental_service/fiscal_releases.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_releases",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.fiscal_published",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 12,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 12,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_source_closure",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.artifact_evidence",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 17,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 17,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_source_closure",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.command_artifacts",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 18,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 18,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_source_closure",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 19,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 19,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        },
+        {
+          "kind": "from-child",
+          "line": 608,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 608,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_source_closure",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.fiscal_discovery",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 686,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 686,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_source_closure",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.fiscal_parser_evidence",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 20,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 20,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        },
+        {
+          "kind": "from-child",
+          "line": 634,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 634,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_source_closure",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.fiscal_validation_contracts",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 32,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 32,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_source_closure",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.replay",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 37,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 37,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        },
+        {
+          "kind": "from-child",
+          "line": 609,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 609,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_closure.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_source_closure",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.sec_capture",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "type-checking-only",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 71,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_validation.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 71,
+          "path": "fundamental-service/src/fundamental_service/fiscal_source_validation.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_source_validation",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.source_acquisition",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 9,
+          "path": "fundamental-service/src/fundamental_service/fiscal_validation_contracts.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 9,
+          "path": "fundamental-service/src/fundamental_service/fiscal_validation_contracts.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_validation_contracts",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 14,
+          "path": "fundamental-service/src/fundamental_service/fiscal_validation_contracts.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 14,
+          "path": "fundamental-service/src/fundamental_service/fiscal_validation_contracts.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.fiscal_validation_contracts",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.sec_capture",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 20,
+          "path": "fundamental-service/src/fundamental_service/ingestion.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 20,
+          "path": "fundamental-service/src/fundamental_service/ingestion.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.ingestion",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.command_artifacts",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 41,
+          "path": "fundamental-service/src/fundamental_service/ingestion.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 41,
+          "path": "fundamental-service/src/fundamental_service/ingestion.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.ingestion",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.fiscal_parser_evidence",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 68,
+          "path": "fundamental-service/src/fundamental_service/ingestion.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 68,
+          "path": "fundamental-service/src/fundamental_service/ingestion.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.ingestion",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.parser_actions",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 70,
+          "path": "fundamental-service/src/fundamental_service/ingestion.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 70,
+          "path": "fundamental-service/src/fundamental_service/ingestion.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.ingestion",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.replay",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 10,
+          "path": "fundamental-service/src/fundamental_service/issuer_release_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 10,
+          "path": "fundamental-service/src/fundamental_service/issuer_release_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.issuer_release_evidence",
+      "source_owner": "release-and-evidence",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "type-checking-only",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 15,
+          "path": "fundamental-service/src/fundamental_service/mapping_computation.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 15,
+          "path": "fundamental-service/src/fundamental_service/mapping_computation.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.mapping_computation",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.automatic_mapping",
+      "target_owner": "accounting-and-mapping"
+    },
+    {
+      "cycle_edge_context": "type-checking-only",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 24,
+          "path": "fundamental-service/src/fundamental_service/mapping_input_storage.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 24,
+          "path": "fundamental-service/src/fundamental_service/mapping_input_storage.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.mapping_input_storage",
+      "source_owner": "release-and-evidence",
+      "target": "fundamental_service.command_artifacts",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 12,
+          "path": "fundamental-service/src/fundamental_service/mapping_input_storage.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 12,
+          "path": "fundamental-service/src/fundamental_service/mapping_input_storage.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.mapping_input_storage",
+      "source_owner": "release-and-evidence",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 19,
+          "path": "fundamental-service/src/fundamental_service/mapping_input_storage.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 19,
+          "path": "fundamental-service/src/fundamental_service/mapping_input_storage.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.mapping_input_storage",
+      "source_owner": "release-and-evidence",
+      "target": "fundamental_service.replay",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 60,
+          "path": "fundamental-service/src/fundamental_service/metadata.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 60,
+          "path": "fundamental-service/src/fundamental_service/metadata.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.metadata",
+      "source_owner": "shared-contract-or-storage",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime-and-type-checking",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 57,
+          "path": "fundamental-service/src/fundamental_service/metadata.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 57,
+          "path": "fundamental-service/src/fundamental_service/metadata.py"
+        },
+        {
+          "kind": "from-child",
+          "line": 1485,
+          "path": "fundamental-service/src/fundamental_service/metadata.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 1485,
+          "path": "fundamental-service/src/fundamental_service/metadata.py"
+        },
+        {
+          "kind": "from-child",
+          "line": 1811,
+          "path": "fundamental-service/src/fundamental_service/metadata.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 1811,
+          "path": "fundamental-service/src/fundamental_service/metadata.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.metadata",
+      "source_owner": "shared-contract-or-storage",
+      "target": "fundamental_service.fiscal_admission_history",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 45,
+          "path": "fundamental-service/src/fundamental_service/metadata.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 45,
+          "path": "fundamental-service/src/fundamental_service/metadata.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.metadata",
+      "source_owner": "shared-contract-or-storage",
+      "target": "fundamental_service.fiscal_release_contracts",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 46,
+          "path": "fundamental-service/src/fundamental_service/metadata.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 46,
+          "path": "fundamental-service/src/fundamental_service/metadata.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.metadata",
+      "source_owner": "shared-contract-or-storage",
+      "target": "fundamental_service.publication_codec",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 75,
+          "path": "fundamental-service/src/fundamental_service/metadata.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 75,
+          "path": "fundamental-service/src/fundamental_service/metadata.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.metadata",
+      "source_owner": "shared-contract-or-storage",
+      "target": "fundamental_service.replay",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 10,
+          "path": "fundamental-service/src/fundamental_service/parser_action_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 10,
+          "path": "fundamental-service/src/fundamental_service/parser_action_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.parser_action_evidence",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.artifact_evidence",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 11,
+          "path": "fundamental-service/src/fundamental_service/parser_action_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 11,
+          "path": "fundamental-service/src/fundamental_service/parser_action_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.parser_action_evidence",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 123,
+          "path": "fundamental-service/src/fundamental_service/parser_action_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 123,
+          "path": "fundamental-service/src/fundamental_service/parser_action_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.parser_action_evidence",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.fiscal_source_closure",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 12,
+          "path": "fundamental-service/src/fundamental_service/parser_action_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 12,
+          "path": "fundamental-service/src/fundamental_service/parser_action_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.parser_action_evidence",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.mapping_input_storage",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 33,
+          "path": "fundamental-service/src/fundamental_service/parser_action_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 33,
+          "path": "fundamental-service/src/fundamental_service/parser_action_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.parser_action_evidence",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.replay",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 20,
+          "path": "fundamental-service/src/fundamental_service/parser_actions.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 20,
+          "path": "fundamental-service/src/fundamental_service/parser_actions.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.parser_actions",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.command_artifacts",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 21,
+          "path": "fundamental-service/src/fundamental_service/parser_actions.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 21,
+          "path": "fundamental-service/src/fundamental_service/parser_actions.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.parser_actions",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.metadata",
+      "target_owner": "shared-contract-or-storage"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 22,
+          "path": "fundamental-service/src/fundamental_service/parser_actions.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 22,
+          "path": "fundamental-service/src/fundamental_service/parser_actions.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.parser_actions",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.parser_action_evidence",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 17,
+          "path": "fundamental-service/src/fundamental_service/primary_statement_scope.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 17,
+          "path": "fundamental-service/src/fundamental_service/primary_statement_scope.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.primary_statement_scope",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 20,
+          "path": "fundamental-service/src/fundamental_service/primary_statement_scope.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 20,
+          "path": "fundamental-service/src/fundamental_service/primary_statement_scope.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.primary_statement_scope",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.statement_cash",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 21,
+          "path": "fundamental-service/src/fundamental_service/primary_statement_scope.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 21,
+          "path": "fundamental-service/src/fundamental_service/primary_statement_scope.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.primary_statement_scope",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.statement_cash_contracts",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 29,
+          "path": "fundamental-service/src/fundamental_service/primary_statement_scope.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 29,
+          "path": "fundamental-service/src/fundamental_service/primary_statement_scope.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.primary_statement_scope",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.statement_profiles",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 10,
+          "path": "fundamental-service/src/fundamental_service/publication_codec.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 10,
+          "path": "fundamental-service/src/fundamental_service/publication_codec.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.publication_codec",
+      "source_owner": "release-and-evidence",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 20,
+          "path": "fundamental-service/src/fundamental_service/publication_codec.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 20,
+          "path": "fundamental-service/src/fundamental_service/publication_codec.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.publication_codec",
+      "source_owner": "release-and-evidence",
+      "target": "fundamental_service.fiscal_release_contracts",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 36,
+          "path": "fundamental-service/src/fundamental_service/quarterly_capital_fact_set.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 36,
+          "path": "fundamental-service/src/fundamental_service/quarterly_capital_fact_set.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.quarterly_capital_fact_set",
+      "source_owner": "quarterly-accounting",
+      "target": "fundamental_service.quarterly_mapping",
+      "target_owner": "quarterly-accounting"
+    },
+    {
+      "cycle_edge_context": "runtime-and-type-checking",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 90,
+          "path": "fundamental-service/src/fundamental_service/quarterly_mapping.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 90,
+          "path": "fundamental-service/src/fundamental_service/quarterly_mapping.py"
+        },
+        {
+          "kind": "from-child",
+          "line": 1785,
+          "path": "fundamental-service/src/fundamental_service/quarterly_mapping.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 1785,
+          "path": "fundamental-service/src/fundamental_service/quarterly_mapping.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.quarterly_mapping",
+      "source_owner": "quarterly-accounting",
+      "target": "fundamental_service.quarterly_capital_fact_set",
+      "target_owner": "quarterly-accounting"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 12,
+          "path": "fundamental-service/src/fundamental_service/registered_revenue.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 12,
+          "path": "fundamental-service/src/fundamental_service/registered_revenue.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.registered_revenue",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.registered_statement_rows",
+      "target_owner": "accounting-and-mapping"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 7,
+          "path": "fundamental-service/src/fundamental_service/registered_statement_rows.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 7,
+          "path": "fundamental-service/src/fundamental_service/registered_statement_rows.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.registered_statement_rows",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 11,
+          "path": "fundamental-service/src/fundamental_service/registered_statement_rows.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 11,
+          "path": "fundamental-service/src/fundamental_service/registered_statement_rows.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.registered_statement_rows",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.primary_statement_scope",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 10,
+          "path": "fundamental-service/src/fundamental_service/registered_statement_rows.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 10,
+          "path": "fundamental-service/src/fundamental_service/registered_statement_rows.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.registered_statement_rows",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.statement_contracts",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 16,
+          "path": "fundamental-service/src/fundamental_service/registered_statement_rows.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 16,
+          "path": "fundamental-service/src/fundamental_service/registered_statement_rows.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.registered_statement_rows",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.statement_profiles",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 28,
+          "path": "fundamental-service/src/fundamental_service/replay.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 28,
+          "path": "fundamental-service/src/fundamental_service/replay.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.replay",
+      "source_owner": "release-and-evidence",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 14,
+          "path": "fundamental-service/src/fundamental_service/sec_capture.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 14,
+          "path": "fundamental-service/src/fundamental_service/sec_capture.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.sec_capture",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.artifact_evidence",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 16,
+          "path": "fundamental-service/src/fundamental_service/sec_capture.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 16,
+          "path": "fundamental-service/src/fundamental_service/sec_capture.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.sec_capture",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.replay",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 84,
+          "path": "fundamental-service/src/fundamental_service/source_acquisition.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 84,
+          "path": "fundamental-service/src/fundamental_service/source_acquisition.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.source_acquisition",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.fiscal_source_validation",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 15,
+          "path": "fundamental-service/src/fundamental_service/statement_cash.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 15,
+          "path": "fundamental-service/src/fundamental_service/statement_cash.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.statement_cash",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.statement_cash_contracts",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 12,
+          "path": "fundamental-service/src/fundamental_service/statement_cash_contracts.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 12,
+          "path": "fundamental-service/src/fundamental_service/statement_cash_contracts.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.statement_cash_contracts",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 18,
+          "path": "fundamental-service/src/fundamental_service/statement_contracts.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 18,
+          "path": "fundamental-service/src/fundamental_service/statement_contracts.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.statement_contracts",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 22,
+          "path": "fundamental-service/src/fundamental_service/statement_contracts.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 22,
+          "path": "fundamental-service/src/fundamental_service/statement_contracts.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.statement_contracts",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.statement_cash_contracts",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 21,
+          "path": "fundamental-service/src/fundamental_service/statement_contracts.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 21,
+          "path": "fundamental-service/src/fundamental_service/statement_contracts.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.statement_contracts",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.statement_equity_contracts",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 9,
+          "path": "fundamental-service/src/fundamental_service/statement_equity_contracts.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 9,
+          "path": "fundamental-service/src/fundamental_service/statement_equity_contracts.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.statement_equity_contracts",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 9,
+          "path": "fundamental-service/src/fundamental_service/statement_profiles.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 9,
+          "path": "fundamental-service/src/fundamental_service/statement_profiles.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.statement_profiles",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.statement_cash",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 8,
+          "path": "fundamental-service/src/fundamental_service/statement_profiles.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 8,
+          "path": "fundamental-service/src/fundamental_service/statement_profiles.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.statement_profiles",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.statement_contracts",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 14,
+          "path": "fundamental-service/src/fundamental_service/taxonomy_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 14,
+          "path": "fundamental-service/src/fundamental_service/taxonomy_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
+      "source": "fundamental_service.taxonomy_evidence",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.data_releases",
+      "target_owner": "release-and-evidence"
+    }
+  ],
+  "dynamic_import_inventory": [
+    {
+      "consumer": "Load the official retained DQC package and configured plugin hook from its pinned root.",
+      "lines": [
+        210,
+        231,
+        247
+      ],
+      "owner": "source-evidence",
+      "path": "fundamental-service/src/fundamental_service/historical_dqc.py"
+    },
+    {
+      "consumer": "Load the package-bound DQC rule module and config bytes after archive and directory hash checks.",
+      "lines": [
+        77,
+        79
+      ],
+      "owner": "source-evidence",
+      "path": "fundamental-service/src/fundamental_service/historical_dqc_config.py"
+    },
+    {
+      "consumer": "Run selected project preparation CLI stages in bounded child processes. Input module names require separate validation.",
+      "lines": [
+        30,
+        37,
+        38,
+        49,
+        53
+      ],
+      "owner": "application-and-composition",
+      "path": "fundamental-service/src/fundamental_service/issuer_preparation_runner.py"
+    }
+  ],
+  "forbidden_edges": [
+    {
+      "issue": 696,
+      "owner": "accounting-and-mapping",
+      "removal_condition": "This composition inversion was removed by the empty-award review runner. Keep this edge absent.",
+      "source": "fundamental_service.equity_coverage",
+      "target": "fundamental_service.app"
+    }
+  ],
+  "main_baseline_commit": "cfc1fcea411d104ab2cc6e1efdbeb0ac749f4f87",
+  "main_baseline_cyclic_edges": 146,
+  "main_baseline_edges": 2199,
+  "main_baseline_modules": 297,
+  "main_baseline_scc_count": 7,
+  "main_baseline_scc_modules": 60,
+  "method": "stdlib AST over fundamental-service/src/fundamental_service. Resolve local absolute and relative import statements to files in the package, then deduplicate source-target pairs.",
+  "notes": [
+    "Cycle-edge records are exact reviewed debt, not import suppressions. The check requires equality so both newly cyclic edges and stale records fail.",
+    "The verified empty-award CLI move removed the 20-module cycle component from the main baseline. Forty exact baseline cycle edges are recorded as completed removals.",
+    "New acyclic edges remain visible in graph metrics. Add layer and private-facade rules only after owner APIs and the full module-to-owner map are verified.",
+    "Dynamic imports are inventoried separately. The static AST graph does not prove their complete runtime target set."
+  ],
+  "schema_version": 1,
+  "verified_cycle_edge_removals": [
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 39,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 39,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.app",
+      "source_owner": "application-and-composition",
+      "target": "fundamental_service.application",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 44,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 44,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.app",
+      "source_owner": "application-and-composition",
+      "target": "fundamental_service.application.service",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 107,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 107,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.app",
+      "source_owner": "application-and-composition",
+      "target": "fundamental_service.conditional_revision",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 49,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 49,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.app",
+      "source_owner": "application-and-composition",
+      "target": "fundamental_service.enterprise_research_api",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 84,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 84,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.app",
+      "source_owner": "application-and-composition",
+      "target": "fundamental_service.fiscal_release_runtime",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 45,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 45,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.app",
+      "source_owner": "application-and-composition",
+      "target": "fundamental_service.issuer_operating_release",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 166,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 166,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.app",
+      "source_owner": "application-and-composition",
+      "target": "fundamental_service.valuation_preparation",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 3,
+          "path": "fundamental-service/src/fundamental_service/application/__init__.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 3,
+          "path": "fundamental-service/src/fundamental_service/application/__init__.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.application",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.application.service",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 15,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 15,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.application.service",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.conditional_revision",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 109,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 109,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.application.service",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.enterprise_research",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 115,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 115,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.application.service",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.enterprise_research_api",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 96,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 96,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.application.service",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.equity_award_evidence",
+      "target_owner": "accounting-and-mapping"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 135,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 135,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.application.service",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.issuer_operating_release",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 235,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 235,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.application.service",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.valuation_preparation",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 27,
+          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 27,
+          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.automatic_data_release",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.automatic_market_authority",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 22,
+          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 22,
+          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.automatic_data_release",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.automatic_release_evidence",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 60,
+          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 60,
+          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.automatic_data_release",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.release_runner",
+      "target_owner": "application-and-composition"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 70,
+          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 70,
+          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.automatic_data_release",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.source_plan_contracts",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 17,
+          "path": "fundamental-service/src/fundamental_service/automatic_market_authority.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 17,
+          "path": "fundamental-service/src/fundamental_service/automatic_market_authority.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.automatic_market_authority",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.current_preparation",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 26,
+          "path": "fundamental-service/src/fundamental_service/automatic_market_authority.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 26,
+          "path": "fundamental-service/src/fundamental_service/automatic_market_authority.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.automatic_market_authority",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.original_source_plan",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 32,
+          "path": "fundamental-service/src/fundamental_service/automatic_market_authority.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 32,
+          "path": "fundamental-service/src/fundamental_service/automatic_market_authority.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.automatic_market_authority",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.source_plan_contracts",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 26,
+          "path": "fundamental-service/src/fundamental_service/automatic_release_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 26,
+          "path": "fundamental-service/src/fundamental_service/automatic_release_evidence.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.automatic_release_evidence",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.release_runner",
+      "target_owner": "application-and-composition"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 27,
+          "path": "fundamental-service/src/fundamental_service/conditional_revision.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 27,
+          "path": "fundamental-service/src/fundamental_service/conditional_revision.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.conditional_revision",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.valuation_preparation",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 15,
+          "path": "fundamental-service/src/fundamental_service/current_preparation.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 15,
+          "path": "fundamental-service/src/fundamental_service/current_preparation.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.current_preparation",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.source_plan_contracts",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 25,
+          "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 25,
+          "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.enterprise_research",
+      "source_owner": "valuation",
+      "target": "fundamental_service.enterprise_sensitivity",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 31,
+          "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 31,
+          "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.enterprise_research",
+      "source_owner": "valuation",
+      "target": "fundamental_service.operating_forecast",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 35,
+          "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 35,
+          "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.enterprise_research",
+      "source_owner": "valuation",
+      "target": "fundamental_service.valuation_preparation",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 11,
+          "path": "fundamental-service/src/fundamental_service/enterprise_research_api.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 11,
+          "path": "fundamental-service/src/fundamental_service/enterprise_research_api.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.enterprise_research_api",
+      "source_owner": "valuation",
+      "target": "fundamental_service.enterprise_research",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 14,
+          "path": "fundamental-service/src/fundamental_service/enterprise_sensitivity.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 14,
+          "path": "fundamental-service/src/fundamental_service/enterprise_sensitivity.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.enterprise_sensitivity",
+      "source_owner": "valuation",
+      "target": "fundamental_service.operating_forecast",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 16,
+          "path": "fundamental-service/src/fundamental_service/equity_award_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 16,
+          "path": "fundamental-service/src/fundamental_service/equity_award_evidence.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.equity_award_evidence",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.equity_coverage",
+      "target_owner": "accounting-and-mapping"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 3297,
+          "path": "fundamental-service/src/fundamental_service/equity_coverage.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 3297,
+          "path": "fundamental-service/src/fundamental_service/equity_coverage.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.equity_coverage",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.app",
+      "target_owner": "application-and-composition"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 22,
+          "path": "fundamental-service/src/fundamental_service/fiscal_release_runtime.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 22,
+          "path": "fundamental-service/src/fundamental_service/fiscal_release_runtime.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.fiscal_release_runtime",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.automatic_data_release",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 31,
+          "path": "fundamental-service/src/fundamental_service/issuer_operating_release.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 31,
+          "path": "fundamental-service/src/fundamental_service/issuer_operating_release.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.issuer_operating_release",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.operating_forecast",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 37,
+          "path": "fundamental-service/src/fundamental_service/issuer_operating_release.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 37,
+          "path": "fundamental-service/src/fundamental_service/issuer_operating_release.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.issuer_operating_release",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.release_runner",
+      "target_owner": "application-and-composition"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 33,
+          "path": "fundamental-service/src/fundamental_service/operating_forecast.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 33,
+          "path": "fundamental-service/src/fundamental_service/operating_forecast.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.operating_forecast",
+      "source_owner": "valuation",
+      "target": "fundamental_service.valuation_preparation",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 54,
+          "path": "fundamental-service/src/fundamental_service/original_source_plan.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 54,
+          "path": "fundamental-service/src/fundamental_service/original_source_plan.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.original_source_plan",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.source_plan_contracts",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 79,
+          "path": "fundamental-service/src/fundamental_service/release_runner.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 79,
+          "path": "fundamental-service/src/fundamental_service/release_runner.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.release_runner",
+      "source_owner": "application-and-composition",
+      "target": "fundamental_service.equity_award_evidence",
+      "target_owner": "accounting-and-mapping"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 143,
+          "path": "fundamental-service/src/fundamental_service/release_runner.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 143,
+          "path": "fundamental-service/src/fundamental_service/release_runner.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.release_runner",
+      "source_owner": "application-and-composition",
+      "target": "fundamental_service.valuation_preparation",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 22,
+          "path": "fundamental-service/src/fundamental_service/source_plan_contracts.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 22,
+          "path": "fundamental-service/src/fundamental_service/source_plan_contracts.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.source_plan_contracts",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.equity_coverage",
+      "target_owner": "accounting-and-mapping"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 73,
+          "path": "fundamental-service/src/fundamental_service/valuation_preparation.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 73,
+          "path": "fundamental-service/src/fundamental_service/valuation_preparation.py"
+        }
+      ],
+      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
+      "source": "fundamental_service.valuation_preparation",
+      "source_owner": "valuation",
+      "target": "fundamental_service.equity_award_evidence",
+      "target_owner": "accounting-and-mapping"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 13,
+          "path": "fundamental-service/src/fundamental_service/content_publication.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 13,
+          "path": "fundamental-service/src/fundamental_service/content_publication.py"
+        },
+        {
+          "kind": "from-child",
+          "line": 17,
+          "path": "fundamental-service/src/fundamental_service/content_publication.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 17,
+          "path": "fundamental-service/src/fundamental_service/content_publication.py"
+        }
+      ],
+      "removal_condition": "Removed by moving the common source-plane exception type to its lower-owned source_errors module. Preserve the SnapshotError public import and existing error codes.",
+      "source": "fundamental_service.content_publication",
+      "source_owner": "shared-contract-or-storage",
+      "target": "fundamental_service.snapshots",
+      "target_owner": "shared-contract-or-storage"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 13,
+          "path": "fundamental-service/src/fundamental_service/snapshots.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 13,
+          "path": "fundamental-service/src/fundamental_service/snapshots.py"
+        }
+      ],
+      "removal_condition": "Removed by moving the common source-plane exception type to its lower-owned source_errors module. Preserve the SnapshotError public import and existing error codes.",
+      "source": "fundamental_service.snapshots",
+      "source_owner": "shared-contract-or-storage",
+      "target": "fundamental_service.content_publication",
+      "target_owner": "shared-contract-or-storage"
+    }
+  ]
+}

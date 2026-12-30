@@ -9,7 +9,75 @@ on:
   workflow_dispatch:
 
 jobs:
+  fundamental-ci-scope:
+    runs-on: ubuntu-latest
+    outputs:
+      fundamental_service: ${{ steps.scope.outputs.fundamental_service }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Test Fundamental Service gate selection
+        run: |
+          python3 -m pip install pytest==8.4.2
+          python3 -m pytest scripts/tests/test_select_fundamental_service_gate.py -q
+
+      - name: Select the full Fundamental Service gate
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          EVENT_SHA: ${{ github.sha }}
+        run: |
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
+            base_sha="${PR_BASE_SHA}"
+            head_sha="${PR_HEAD_SHA}"
+          elif [[ "${EVENT_NAME}" == "push" && ! "${PUSH_BEFORE_SHA}" =~ ^0+$ ]]; then
+            base_sha="${PUSH_BEFORE_SHA}"
+            head_sha="${EVENT_SHA}"
+          else
+            printf 'fundamental_service=true\n' >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          git diff --name-only --no-renames "${base_sha}" "${head_sha}" \
+            | python3 scripts/select_fundamental_service_gate.py \
+                --github-output "${GITHUB_OUTPUT}"
+
+  fundamental-architecture-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify Fundamental Service architecture guard controls
+        run: python3 fundamental-service/scripts/architecture_guard.py --self-test
+
+      - name: Verify Fundamental Service asset inventory controls
+        run: python3 scripts/fundamental_asset_reference_audit.py --self-test
+
+      - name: Verify architecture guidance owners
+        run: python3 scripts/validate_architecture_guidance.py --self-test
+
+      - name: Check Fundamental Service internal import graph
+        run: python3 fundamental-service/scripts/architecture_guard.py
+
   fundamental-service-contract-gate:
+    needs: fundamental-ci-scope
+    if: needs.fundamental-ci-scope.outputs.fundamental_service == 'true'
     runs-on: ubuntu-latest
     services:
       fundamental-postgres:

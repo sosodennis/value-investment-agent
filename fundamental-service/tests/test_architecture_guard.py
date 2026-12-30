@@ -1,4 +1,7 @@
 from pathlib import Path
+import ast
+import subprocess
+import sys
 
 import pytest
 
@@ -8,6 +11,56 @@ from fundamental_service.architecture_guard import check
 def test_fundamental_service_boundary_has_no_legacy_auth_or_agent_imports():
     root = Path(__file__).resolve().parents[1]
     assert check(root) == []
+
+
+def test_equity_coverage_owner_does_not_import_http_composition():
+    root = Path(__file__).resolve().parents[1]
+    source = root / "src/fundamental_service/equity_coverage.py"
+    tree = ast.parse(source.read_text(encoding="utf-8"), filename=str(source))
+    imports = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imports.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                base = ["fundamental_service"][: 1 - node.level + 1]
+                prefix = ".".join((*base, *((node.module or "").split("."))))
+            else:
+                prefix = node.module or ""
+            imports.add(prefix)
+            imports.update(
+                f"{prefix}.{alias.name}" for alias in node.names if alias.name != "*"
+            )
+    assert "fundamental_service.app" not in imports
+
+
+def test_content_publication_policy_does_not_import_snapshot_storage():
+    root = Path(__file__).resolve().parents[1]
+    source = root / "src/fundamental_service/content_publication.py"
+    tree = ast.parse(source.read_text(encoding="utf-8"), filename=str(source))
+    imported_modules = {
+        node.module
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module is not None
+    }
+    assert "snapshots" not in imported_modules
+    assert "fundamental_service.snapshots" not in imported_modules
+
+
+def test_empty_award_coverage_commands_keep_their_help_entrypoints():
+    for module in (
+        "fundamental_service.equity_coverage",
+        "fundamental_service.empty_award_coverage_runner",
+    ):
+        result = subprocess.run(
+            [sys.executable, "-m", module, "--help"],
+            capture_output=True,
+            check=False,
+            text=True,
+        )
+        assert result.returncode == 0, result.stderr
+        assert "--statement" in result.stdout
+        assert "--source-revision" in result.stdout
 
 
 def test_guard_excludes_third_party_environment_sources(tmp_path):
