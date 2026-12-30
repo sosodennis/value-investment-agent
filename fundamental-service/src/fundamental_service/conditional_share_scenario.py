@@ -61,8 +61,18 @@ class ConditionalShareScenarioV1(StrictModel):
     common_shares: Decimal
     enterprise_value: Decimal
     scenario_equity_value: Decimal
+    basic_per_share: Decimal | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     sensitivity: tuple[ConditionalShareSensitivityV1, ...]
     unresolved_roles: tuple[str, ...]
+
+
+class ConditionalShareScenarioAbstentionV1(StrictModel):
+    assumptions: ConditionalShareScenarioInputV1
+    issue_code: Literal["CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE"] = (
+        "CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE"
+    )
 
 
 class ConditionalShareScenarioError(ValueError):
@@ -151,6 +161,7 @@ def calculate_conditional_share_scenario(
         common_shares=common_shares,
         enterprise_value=enterprise_value,
         scenario_equity_value=equity,
+        basic_per_share=equity / common_shares,
         sensitivity=tuple(
             ConditionalShareSensitivityV1(
                 incremental_shares=increment,

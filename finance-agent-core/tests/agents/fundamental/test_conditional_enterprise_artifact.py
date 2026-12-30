@@ -319,7 +319,10 @@ def test_conditional_artifact_preserves_distinct_identity_and_operating_snapshot
 
 
 @pytest.mark.parametrize("numeric_request", [False, True])
-def test_conditional_artifact_preserves_the_caller_share_scenario(numeric_request):
+@pytest.mark.parametrize("capital_state", ["legacy", "computed", "unavailable"])
+def test_conditional_artifact_preserves_the_caller_share_scenario(
+    numeric_request, capital_state
+):
     assumptions = {
         "enterprise_scenario_id": "baseline",
         "capital_fact_set_digest": "a" * 64,
@@ -351,16 +354,30 @@ def test_conditional_artifact_preserves_the_caller_share_scenario(numeric_reques
         "assumption_source": "explicit_caller_input",
         "assumptions": assumptions,
     }
-    report["capital_scenario"] = capital_scenario
+    if capital_state == "computed":
+        report["scope"] = "conditional_enterprise_value_with_share_scenario"
+        capital_scenario["basic_per_share"] = "1.25"
+    if capital_state == "unavailable":
+        outcome_key = "capital_scenario_abstention"
+        outcome = {
+            "assumptions": assumptions,
+            "issue_code": "CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE",
+        }
+    else:
+        outcome_key = "capital_scenario"
+        outcome = capital_scenario
+    report[outcome_key] = outcome
     response["output_digest"] = fundamental_json_digest(report)
     service_result = FundamentalEnterpriseResearchResultV1.model_validate(response)
 
     payload = _conditional_enterprise_value_artifact_payload(
         service_result=service_result, request=request, ticker="AAPL"
     )
+    persisted = FinancialReportsArtifactData.model_validate_json(json.dumps(payload))
+    assert persisted.fundamental_service is not None
+    assert persisted.fundamental_service.quality_status == "provisional"
     assert (
-        payload["fundamental_service"]["service_result"]["report"]["capital_scenario"]
-        == capital_scenario
+        persisted.fundamental_service.service_result["report"][outcome_key] == outcome
     )
 
     with pytest.raises(FundamentalServiceFailure, match="explicit caller input"):

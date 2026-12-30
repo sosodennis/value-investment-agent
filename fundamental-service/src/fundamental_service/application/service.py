@@ -100,12 +100,15 @@ from ..equity_award_evidence import (
 from ..equity_dilution import DilutionError
 from ..equity_bridge import PROVISIONAL_CALCULATION_LIMITATIONS
 from ..conditional_share_scenario import (
+    ConditionalShareScenarioAbstentionV1,
     ConditionalShareScenarioError,
+    ConditionalShareScenarioInputV1,
     calculate_conditional_share_scenario,
 )
 from ..quarterly_capital_fact_set import QuarterlyCapitalFactSetV1
 from ..enterprise_research import (
     EnterpriseIdentityBindingV1,
+    EnterpriseResearchReportV1,
     EnterpriseResearchRequestV1,
     research_enterprise_value,
 )
@@ -2253,59 +2256,88 @@ class FundamentalApplication:
                 retryable=False,
             ) from error
         if request.capital_scenario is not None:
-            assumptions = request.capital_scenario
-            artifact_id = (
-                f"quarterly-capital-fact-set-v1:{assumptions.capital_fact_set_digest}"
+            report = self._with_conditional_share_outcome(
+                report, request.capital_scenario, identity_snapshot
             )
-            try:
-                if self.artifact_store is None:
-                    raise ValueError("retained artifacts are unavailable")
-                raw = self.artifact_store.read_bounded(
-                    artifact_id, maximum_bytes=8 * 1024 * 1024
-                )
-                if sha256(raw).hexdigest() != assumptions.capital_fact_set_digest:
-                    raise ValueError("capital fact set digest differs")
-                capital = QuarterlyCapitalFactSetV1.model_validate_json(raw)
-            except (SnapshotError, ValueError) as error:
-                raise ServiceError(
-                    "CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE",
-                    "capital scenario requires the exact retained quarterly fact set",
-                    status_code=422,
-                    retryable=False,
-                ) from error
-            enterprise_value = next(
-                (
-                    row.enterprise_value
-                    for row in report.results
-                    if row.scenario.scenario_id == assumptions.enterprise_scenario_id
-                ),
-                None,
-            )
-            if enterprise_value is None:
-                raise ServiceError(
-                    "CAPITAL_SCENARIO_EV_UNAVAILABLE",
-                    "capital scenario requires a computed conditional enterprise value",
-                    status_code=422,
-                    retryable=False,
-                )
-            try:
-                capital_scenario = calculate_conditional_share_scenario(
-                    assumptions,
-                    operating_input_digest=report.input_digest,
-                    enterprise_value=enterprise_value,
-                    capital=capital,
-                    snapshot=identity_snapshot,
-                )
-            except ConditionalShareScenarioError as error:
-                raise ServiceError(
-                    error.code, str(error), status_code=422, retryable=False
-                ) from error
-            report = report.model_copy(update={"capital_scenario": capital_scenario})
         guard_execution_deadline(deadline_at)
         return EnterpriseResearchServiceResultV1(
             contract_version="fundamental.v1",
             report=report,
             output_digest=report.output_digest,
+        )
+
+    def _with_conditional_share_outcome(
+        self,
+        report: EnterpriseResearchReportV1,
+        assumptions: ConditionalShareScenarioInputV1,
+        snapshot: SourceSnapshotV1,
+    ) -> EnterpriseResearchReportV1:
+        enterprise_value = next(
+            (
+                row.enterprise_value
+                for row in report.results
+                if row.scenario.scenario_id == assumptions.enterprise_scenario_id
+            ),
+            None,
+        )
+        if enterprise_value is None:
+            raise ServiceError(
+                "CAPITAL_SCENARIO_EV_UNAVAILABLE",
+                "capital scenario requires a computed conditional enterprise value",
+                status_code=422,
+                retryable=False,
+            )
+        if assumptions.measurement_date > snapshot.valuation_timestamp.date():
+            raise ServiceError(
+                "CAPITAL_SCENARIO_SCOPE_MISMATCH",
+                "the capital measurement date is after the valuation cutoff",
+                status_code=422,
+                retryable=False,
+            )
+        artifact_id = (
+            f"quarterly-capital-fact-set-v1:{assumptions.capital_fact_set_digest}"
+        )
+        try:
+            if self.artifact_store is None:
+                raise ValueError("retained artifacts are unavailable")
+            raw = self.artifact_store.read_bounded(
+                artifact_id, maximum_bytes=8 * 1024 * 1024
+            )
+            if sha256(raw).hexdigest() != assumptions.capital_fact_set_digest:
+                raise ValueError("capital fact set digest differs")
+            capital = QuarterlyCapitalFactSetV1.model_validate_json(raw)
+        except (SnapshotError, ValueError) as error:
+            if isinstance(error, SnapshotError) and error.code == "ARTIFACT_NOT_FOUND":
+                return report.model_copy(
+                    update={
+                        "capital_scenario_abstention": ConditionalShareScenarioAbstentionV1(
+                            assumptions=assumptions
+                        )
+                    }
+                )
+            raise ServiceError(
+                "CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE",
+                "capital scenario requires the exact retained quarterly fact set",
+                status_code=422,
+                retryable=False,
+            ) from error
+        try:
+            capital_scenario = calculate_conditional_share_scenario(
+                assumptions,
+                operating_input_digest=report.input_digest,
+                enterprise_value=enterprise_value,
+                capital=capital,
+                snapshot=snapshot,
+            )
+        except ConditionalShareScenarioError as error:
+            raise ServiceError(
+                error.code, str(error), status_code=422, retryable=False
+            ) from error
+        return report.model_copy(
+            update={
+                "scope": "conditional_enterprise_value_with_share_scenario",
+                "capital_scenario": capital_scenario,
+            }
         )
 
     @timed_valuation_stage("release.current_mappings")

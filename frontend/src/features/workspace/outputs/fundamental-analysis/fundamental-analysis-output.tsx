@@ -315,6 +315,9 @@ export function FundamentalReport({
                                 {report.capitalScenario.common_shares} source-reported common shares at {report.capitalScenario.assumptions.measurement_date}.
                                 The increments are stress assumptions. The complete diluted-share count remains unknown.
                             </p>
+                            {report.capitalScenario.basic_per_share !== undefined && (
+                                <p>Basic-share scenario · {formatReportNumber(report.capitalScenario.basic_per_share, { kind: 'per-share', currency: report.currency ?? '' })}</p>
+                            )}
                             <table className="w-full text-left tabular-nums">
                                 <thead><tr>
                                     <th scope="col">Assumed incremental shares</th>
@@ -340,9 +343,17 @@ export function FundamentalReport({
                             </details>
                         </section>
                     )}
+                    {report.capitalScenarioAbstention && (
+                        <Alert variant="warning">
+                            <AlertTitle>Equity and per-share scenario unavailable</AlertTitle>
+                            <AlertDescription>
+                                The retained capital data for {report.capitalScenarioAbstention.assumptions.enterprise_scenario_id} is missing. The enterprise value scenario remains available.
+                            </AlertDescription>
+                        </Alert>
+                    )}
                     <Alert variant="warning">
                         <AlertTitle>Conditional research result</AlertTitle>
-                        <AlertDescription>Unestablished claims · {report.limitations.join(', ') || 'capital claims and share scope'}</AlertDescription>
+                        <AlertDescription>Unverified claims · {report.limitations.join(', ') || 'capital claims and share scope'}</AlertDescription>
                     </Alert>
                 </section>
             )}

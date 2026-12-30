@@ -8,7 +8,10 @@ from typing import Literal
 
 from pydantic import Field, field_validator, model_validator
 
-from .conditional_share_scenario import ConditionalShareScenarioV1
+from .conditional_share_scenario import (
+    ConditionalShareScenarioAbstentionV1,
+    ConditionalShareScenarioV1,
+)
 from .contracts import (
     CalculationNodeV1,
     CanonicalFactV1,
@@ -125,9 +128,10 @@ class EnterpriseResearchReportV1(StrictModel):
     protocol: Literal["conditional-enterprise-research-report-v1"] = (
         "conditional-enterprise-research-report-v1"
     )
-    scope: Literal["conditional_enterprise_value_only"] = (
-        "conditional_enterprise_value_only"
-    )
+    scope: Literal[
+        "conditional_enterprise_value_only",
+        "conditional_enterprise_value_with_share_scenario",
+    ] = "conditional_enterprise_value_only"
     numerical_policy: str = VALUATION_NUMERICAL_POLICY
     input_digest: str
     model_spec_digest: str
@@ -142,6 +146,9 @@ class EnterpriseResearchReportV1(StrictModel):
     source_facts: tuple[CanonicalFactV1, ...]
     results: tuple[EnterpriseScenarioResultV1, ...]
     capital_scenario: ConditionalShareScenarioV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    capital_scenario_abstention: ConditionalShareScenarioAbstentionV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     supported_history_threshold: None = None
@@ -170,6 +177,20 @@ class EnterpriseResearchReportV1(StrictModel):
             self.identity, IdentityV1
         ):
             raise ValueError("security identity binding requires a security identity")
+        return self
+
+    @model_validator(mode="after")
+    def capital_outcome_matches_scope(self) -> EnterpriseResearchReportV1:
+        if (
+            self.capital_scenario is not None
+            and self.capital_scenario_abstention is not None
+        ):
+            raise ValueError("capital scenario and abstention cannot coexist")
+        if self.scope == "conditional_enterprise_value_with_share_scenario" and (
+            self.capital_scenario is None
+            or self.capital_scenario.basic_per_share is None
+        ):
+            raise ValueError("capital scenario scope requires a basic-share value")
         return self
 
     @property

@@ -1,7 +1,7 @@
 import type { components } from '@/types/generated/api-contract';
 import type { ArtifactReference } from '@/types/agents';
 import { isRecord } from '@/types/preview';
-import { isFundamentalDecimalText, isRevisedFundamentalPreparation, parseConditionalShareScenario, type FundamentalServiceArtifact } from '@/types/agents/fundamental-service-facts';
+import { isFundamentalDecimalText, isRevisedFundamentalPreparation, parseConditionalShareScenario, parseConditionalShareScenarioAbstention, type FundamentalServiceArtifact } from '@/types/agents/fundamental-service-facts';
 import { getArtifactRunId } from '@/features/artifacts/api';
 import type { EvidenceSelection } from '../../workspace-evidence-inspector';
 import { assumptionNumberSemantic, factNumberSemantic, formatReportDatum, formatReportNumber, nodeNumberSemantic, type NumberSemantic, type ReportDatum } from './fundamental-number-format';
@@ -224,6 +224,7 @@ export type FundamentalReportModel =
         valuationTimestamp: string;
         outputDigest: string;
         capitalScenario?: ReturnType<typeof parseConditionalShareScenario>;
+        capitalScenarioAbstention?: ReturnType<typeof parseConditionalShareScenarioAbstention>;
         scenarioValues: {
             scenarioId: string;
             status: string;
@@ -980,6 +981,8 @@ export function projectFundamentalReport({ artifact, reference, threadId = null,
                 scenarioValues,
                 capitalScenario: report.capital_scenario == null ? undefined
                     : parseConditionalShareScenario(report.capital_scenario, 'conditional share scenario'),
+                capitalScenarioAbstention: report.capital_scenario_abstention == null ? undefined
+                    : parseConditionalShareScenarioAbstention(report.capital_scenario_abstention, 'conditional share scenario abstention'),
                 limitations: Array.isArray(report.unestablished_claims) ? report.unestablished_claims.filter((claim): claim is string => typeof claim === 'string') : [],
             };
         }

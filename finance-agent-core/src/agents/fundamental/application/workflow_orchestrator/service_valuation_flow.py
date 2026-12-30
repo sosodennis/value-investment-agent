@@ -1151,15 +1151,25 @@ def _conditional_enterprise_value_artifact_payload(
             status_code=502,
         )
     capital_scenario = report.get("capital_scenario")
-    if request.capital_scenario is not None or capital_scenario is not None:
+    capital_abstention = report.get("capital_scenario_abstention")
+    capital_outcome = (
+        capital_scenario if capital_scenario is not None else capital_abstention
+    )
+    if request.capital_scenario is not None or capital_outcome is not None:
         if (
-            not isinstance(capital_scenario, Mapping)
-            or capital_scenario.get("protocol") != "conditional-share-scenario-v1"
-            or capital_scenario.get("status") != "refused_complete_valuation"
-            or capital_scenario.get("assumption_source") != "explicit_caller_input"
+            not isinstance(capital_outcome, Mapping)
             or request.capital_scenario is None
-            or capital_scenario.get("assumptions")
+            or capital_outcome.get("assumptions")
             != request.capital_scenario.model_dump(mode="json")
+            or (
+                capital_scenario is not None
+                and (
+                    capital_outcome.get("protocol") != "conditional-share-scenario-v1"
+                    or capital_outcome.get("status") != "refused_complete_valuation"
+                    or capital_outcome.get("assumption_source")
+                    != "explicit_caller_input"
+                )
+            )
         ):
             raise FundamentalServiceFailure(
                 "UPSTREAM_MALFORMED",

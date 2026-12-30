@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
@@ -38,6 +39,33 @@ CONDITIONAL_ENTERPRISE_REQUIRED_UNESTABLISHED_CLAIMS = (
     "per_share_value",
     "validated_history_threshold",
 )
+
+
+def validate_conditional_enterprise_scope(report: Mapping[str, object]) -> None:
+    scope = report.get("scope")
+    capital = report.get("capital_scenario")
+    abstention = report.get("capital_scenario_abstention")
+    if report.get(
+        "protocol"
+    ) != "conditional-enterprise-research-report-v1" or scope not in (
+        "conditional_enterprise_value_only",
+        "conditional_enterprise_value_with_share_scenario",
+    ):
+        raise ValueError("conditional enterprise research report scope is invalid")
+    if scope == "conditional_enterprise_value_with_share_scenario" and (
+        not isinstance(capital, dict)
+        or not isinstance(capital.get("basic_per_share"), str)
+    ):
+        raise ValueError("capital scenario scope requires a basic-share value")
+    if abstention is not None and (
+        capital is not None
+        or not isinstance(abstention, dict)
+        or abstention.get("issue_code") != "CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE"
+        or not isinstance(abstention.get("assumptions"), dict)
+    ):
+        raise ValueError(
+            "conditional enterprise report has an invalid capital abstention"
+        )
 
 
 def is_conditional_enterprise_node_id(node_id: str) -> bool:
@@ -1182,7 +1210,7 @@ class FundamentalDegradedReportV1(BaseModel):
 
 
 class FundamentalConditionalEnterpriseValueReportV1(BaseModel):
-    """A conditional EV research artifact with downstream equity withheld."""
+    """A conditional enterprise research artifact with optional share scenarios."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
@@ -1215,11 +1243,7 @@ class FundamentalConditionalEnterpriseValueReportV1(BaseModel):
         report = self.service_result.get("report")
         if not isinstance(report, dict):
             raise ValueError("conditional EV artifact requires a report object")
-        if (
-            report.get("scope") != "conditional_enterprise_value_only"
-            or report.get("protocol") != "conditional-enterprise-research-report-v1"
-        ):
-            raise ValueError("conditional EV artifact has an invalid report scope")
+        validate_conditional_enterprise_scope(report)
         if fundamental_json_digest(report) != self.output_digest:
             raise ValueError("conditional EV artifact digest does not bind report")
         unestablished_claims = report.get("unestablished_claims")

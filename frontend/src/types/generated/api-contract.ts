@@ -3745,7 +3745,7 @@ export interface components {
         };
         /**
          * FundamentalConditionalEnterpriseValueReportV1
-         * @description A conditional EV research artifact with downstream equity withheld.
+         * @description A conditional enterprise research artifact with optional share scenarios.
          */
         FundamentalConditionalEnterpriseValueReportV1: {
             /**

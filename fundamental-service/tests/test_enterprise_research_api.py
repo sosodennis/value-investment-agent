@@ -316,13 +316,14 @@ def test_enterprise_research_openapi_uses_typed_request_envelope():
     ("capital_status", "expected_error"),
     (
         ("available", None),
-        ("missing", "CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE"),
+        ("missing", None),
+        ("wrong_digest", "CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE"),
         ("wrong_date", "CAPITAL_SCENARIO_COMMON_SHARES_UNAVAILABLE"),
         ("wrong_cutoff", "CAPITAL_SCENARIO_SCOPE_MISMATCH"),
     ),
 )
 def test_authenticated_enterprise_research_returns_only_a_bound_share_scenario(
-    tmp_path, capital_status, expected_error
+    tmp_path, monkeypatch, capital_status, expected_error
 ):
     selected_snapshot = snapshot()
     role = "common_shares_outstanding"
@@ -373,6 +374,19 @@ def test_authenticated_enterprise_research_returns_only_a_bound_share_scenario(
     capital_digest = sha256_digest(capital)
     if capital_status != "missing":
         store.put(f"quarterly-capital-fact-set-v1:{capital_digest}", capital)
+    if capital_status == "wrong_digest":
+        original_digest = capital_digest
+        capital_digest = "0" * 64
+        read_bounded = store.read_bounded
+
+        def substitute_artifact(artifact_id, *, maximum_bytes):
+            assert artifact_id == f"quarterly-capital-fact-set-v1:{capital_digest}"
+            return read_bounded(
+                f"quarterly-capital-fact-set-v1:{original_digest}",
+                maximum_bytes=maximum_bytes,
+            )
+
+        monkeypatch.setattr(store, "read_bounded", substitute_artifact)
     request = research_input(selected_snapshot.snapshot_id)
     request["capital_scenario"] = {
         "enterprise_scenario_id": request["scenarios"][0]["scenario_id"],
@@ -381,7 +395,7 @@ def test_authenticated_enterprise_research_returns_only_a_bound_share_scenario(
         if capital_status == "wrong_date"
         else "2025-12-31",
         "net_equity_adjustment": "-150000",
-        "incremental_share_counts": ["0", "10000"],
+        "incremental_share_counts": ["1", "10000"],
         "rationale": (
             "Explicit net capital adjustment and incremental-share stress assumptions."
         ),
@@ -413,8 +427,18 @@ def test_authenticated_enterprise_research_returns_only_a_bound_share_scenario(
     assert response.status_code == 200, response.text
     result = response.json()["result"]
     report = result["report"]
-    capital_scenario = report["capital_scenario"]
     assert result["output_digest"] == sha256_digest(report)
+    if capital_status == "missing":
+        assert report["results"][0]["enterprise_value"] is not None
+        assert report["scope"] == "conditional_enterprise_value_only"
+        assert "capital_scenario" not in report
+        assert report["capital_scenario_abstention"] == {
+            "assumptions": request["capital_scenario"],
+            "issue_code": "CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE",
+        }
+        return
+    assert report["scope"] == "conditional_enterprise_value_with_share_scenario"
+    capital_scenario = report["capital_scenario"]
     assert capital_scenario["status"] == "refused_complete_valuation"
     assert capital_scenario["assumptions"] == request["capital_scenario"]
     assert capital_scenario["common_shares"] == "100000"
@@ -427,6 +451,9 @@ def test_authenticated_enterprise_research_returns_only_a_bound_share_scenario(
         ctx.prec = 50
         equity = Decimal(report["results"][0]["enterprise_value"]) - Decimal("150000")
         assert Decimal(capital_scenario["scenario_equity_value"]) == equity
+        assert Decimal(capital_scenario["basic_per_share"]) == equity / Decimal(
+            "100000"
+        )
         assert [
             Decimal(row["per_share"]) for row in capital_scenario["sensitivity"]
-        ] == [equity / Decimal("100000"), equity / Decimal("110000")]
+        ] == [equity / Decimal("100001"), equity / Decimal("110000")]

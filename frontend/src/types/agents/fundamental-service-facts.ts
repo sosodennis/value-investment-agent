@@ -897,18 +897,35 @@ const parseFundamentalConditionalEnterpriseValueReport = object<Contracts['Funda
     valuation_timestamp: timestamp,
 });
 
+const parseConditionalShareAssumptions = object<{
+    enterprise_scenario_id: string;
+    capital_fact_set_digest: string;
+    measurement_date: string;
+    net_equity_adjustment: string;
+    incremental_share_counts: string[];
+    rationale: string;
+}>({
+    enterprise_scenario_id: nonEmpty,
+    capital_fact_set_digest: digest,
+    measurement_date: date,
+    net_equity_adjustment: decimal,
+    incremental_share_counts: array(decimal),
+    rationale: nonEmpty,
+});
+
+export const parseConditionalShareScenarioAbstention = object<{
+    assumptions: ReturnType<typeof parseConditionalShareAssumptions>;
+    issue_code: 'CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE';
+}>({
+    assumptions: parseConditionalShareAssumptions,
+    issue_code: literal('CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE'),
+});
+
 export const parseConditionalShareScenario = object<{
     protocol: 'conditional-share-scenario-v1';
     status: 'refused_complete_valuation';
     assumption_source: 'explicit_caller_input';
-    assumptions: {
-        enterprise_scenario_id: string;
-        capital_fact_set_digest: string;
-        measurement_date: string;
-        net_equity_adjustment: string;
-        incremental_share_counts: string[];
-        rationale: string;
-    };
+    assumptions: ReturnType<typeof parseConditionalShareAssumptions>;
     input_digest: string;
     accession_number: string;
     source_sha256: string;
@@ -918,20 +935,14 @@ export const parseConditionalShareScenario = object<{
     common_shares: string;
     enterprise_value: string;
     scenario_equity_value: string;
+    basic_per_share?: string;
     sensitivity: { incremental_shares: string; scenario_shares: string; per_share: string }[];
     unresolved_roles: string[];
 }>({
     protocol: literal('conditional-share-scenario-v1'),
     status: literal('refused_complete_valuation'),
     assumption_source: literal('explicit_caller_input'),
-    assumptions: object({
-        enterprise_scenario_id: nonEmpty,
-        capital_fact_set_digest: digest,
-        measurement_date: date,
-        net_equity_adjustment: decimal,
-        incremental_share_counts: array(decimal),
-        rationale: nonEmpty,
-    }),
+    assumptions: parseConditionalShareAssumptions,
     input_digest: digest,
     accession_number: nonEmpty,
     source_sha256: digest,
@@ -941,6 +952,7 @@ export const parseConditionalShareScenario = object<{
     common_shares: decimal,
     enterprise_value: decimal,
     scenario_equity_value: decimal,
+    basic_per_share: optional(decimal),
     sensitivity: array(object({ incremental_shares: decimal, scenario_shares: decimal, per_share: decimal })),
     unresolved_roles: array(nonEmpty),
 });
@@ -967,8 +979,10 @@ function assertConditionalEnterpriseValueScope(artifact: Contracts['FundamentalC
     const serviceResult = record(artifact.service_result, `${context}.service_result`);
     assertSame(`${context}.output_digest`, artifact.output_digest, serviceResult.output_digest);
     const report = record(artifact.service_result.report, `${context}.service_result.report`);
-    if (report.scope !== 'conditional_enterprise_value_only' || report.protocol !== 'conditional-enterprise-research-report-v1') {
-        throw new TypeError(`${context}.service_result.report must retain conditional EV scope.`);
+    const hasShareScenarioScope = report.scope === 'conditional_enterprise_value_with_share_scenario';
+    if ((report.scope !== 'conditional_enterprise_value_only' && !hasShareScenarioScope)
+        || report.protocol !== 'conditional-enterprise-research-report-v1') {
+        throw new TypeError(`${context}.service_result.report has an invalid conditional research scope.`);
     }
     const unestablishedClaims = array(text)(report.unestablished_claims, `${context}.report.unestablished_claims`);
     if (new Set(unestablishedClaims).size !== unestablishedClaims.length || conditionalEnterpriseRequiredUnestablishedClaims.some((claim) => !unestablishedClaims.includes(claim))) {
@@ -1030,6 +1044,9 @@ function assertConditionalEnterpriseValueScope(artifact: Contracts['FundamentalC
     }
     if (report.capital_scenario != null) {
         const capital = parseConditionalShareScenario(report.capital_scenario, `${context}.capital_scenario`);
+        if (hasShareScenarioScope && capital.basic_per_share === undefined) {
+            throw new TypeError(`${context}.capital_scenario must include the basic-share value.`);
+        }
         const enterprise = rows.find((row) => {
             const scenario = record(record(row, context).scenario, context);
             return scenario.scenario_id === capital.assumptions.enterprise_scenario_id;
@@ -1041,6 +1058,14 @@ function assertConditionalEnterpriseValueScope(artifact: Contracts['FundamentalC
         }
         assertSame(`${context}.capital_scenario.incremental_shares`, capital.sensitivity.map((row) => row.incremental_shares),
             capital.assumptions.incremental_share_counts);
+    } else if (hasShareScenarioScope) {
+        throw new TypeError(`${context}.service_result.report omitted its capital scenario.`);
+    }
+    if (report.capital_scenario_abstention != null) {
+        const abstention = parseConditionalShareScenarioAbstention(report.capital_scenario_abstention, `${context}.capital_scenario_abstention`);
+        if (report.capital_scenario != null || !scenarioIds.has(abstention.assumptions.enterprise_scenario_id)) {
+            throw new TypeError(`${context} has an unbound capital scenario abstention.`);
+        }
     }
     assertSame(`${context}.quality_status`, artifact.quality_status, hasPositiveValue ? 'provisional' : 'abstain');
 }

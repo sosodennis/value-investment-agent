@@ -8013,7 +8013,7 @@
       },
       "FundamentalConditionalEnterpriseValueReportV1": {
         "additionalProperties": false,
-        "description": "A conditional EV research artifact with downstream equity withheld.",
+        "description": "A conditional enterprise research artifact with optional share scenarios.",
         "properties": {
           "contract_version": {
             "const": "fundamental.v1",

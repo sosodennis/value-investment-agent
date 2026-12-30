@@ -21,6 +21,7 @@ from src.shared.artifacts.fundamental_contracts import (
     FundamentalIdentityV1,
     fundamental_json_digest,
     is_conditional_enterprise_node_id,
+    validate_conditional_enterprise_scope,
 )
 
 
@@ -179,7 +180,7 @@ class FundamentalServiceResponseV1(BaseModel):
 
 
 class FundamentalEnterpriseResearchResultV1(BaseModel):
-    """Typed boundary for the Service's conditional EV report."""
+    """Typed boundary for the Service's conditional enterprise research report."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
@@ -188,13 +189,10 @@ class FundamentalEnterpriseResearchResultV1(BaseModel):
     output_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
 
     @model_validator(mode="after")
-    def report_is_conditional_ev_only(
+    def report_is_bound_to_conditional_research(
         self,
     ) -> FundamentalEnterpriseResearchResultV1:
-        if self.report.get("scope") != "conditional_enterprise_value_only":
-            raise ValueError("enterprise research must retain conditional EV scope")
-        if self.report.get("protocol") != "conditional-enterprise-research-report-v1":
-            raise ValueError("enterprise research report protocol is invalid")
+        validate_conditional_enterprise_scope(self.report)
         if fundamental_json_digest(self.report) != self.output_digest:
             raise ValueError("enterprise research output digest does not bind report")
         if not isinstance(

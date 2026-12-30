@@ -36,7 +36,8 @@ describe('Fundamental report', () => {
                 scenario_equity_value: '28112557.291481415310260997355688699473835607075143', common_shares: '100',
                 accession_number: '0000000001-25-000001', source_sha256: sourceHash,
                 source_uri: 'https://www.sec.gov/example', common_share_candidate_id: 'common-1',
-                common_share_candidate_digest: baseDigest, unresolved_roles: ['issuer_wide_share_claims_inventory'],
+                common_share_candidate_digest: baseDigest, basic_per_share: '281125.5729',
+                unresolved_roles: ['issuer_wide_share_claims_inventory'],
                 sensitivity: [
                     { incremental_shares: '0', scenario_shares: '100', per_share: '1' },
                     { incremental_shares: '100', scenario_shares: '200', per_share: '0.5' },
@@ -60,13 +61,14 @@ describe('Fundamental report', () => {
                 nodes: [{ id: 'enterprise_value', value: { raw: '123.45', coordinate: 123.45 }, unit: 'currency', formula: 'sum discounted cash flows', inputs: ['discounted_fcff_1'], sourceRefs: ['revenue-1'] }],
             }],
         };
-        render(<FundamentalReport report={report} />);
+        const { rerender } = render(<FundamentalReport report={report} />);
 
         expect(screen.getByText('USD 28,112,580.74').getAttribute('title')).toBe(report.scenarioValues[0]?.enterpriseValue?.raw);
         const shareScenario = screen.getByRole('region', { name: 'Conditional share scenario' });
         expect(shareScenario.textContent).toContain('Complete valuation refused');
         expect(within(shareScenario).getByText('USD 28,112,557.29').getAttribute('title')).toBe(report.capitalScenario?.scenario_equity_value);
         expect(shareScenario.textContent).toContain('100 source-reported common shares');
+        expect(shareScenario.textContent).toContain('Basic-share scenario · USD 281,125.57 / share');
         expect(shareScenario.textContent).toContain('issuer_wide_share_claims_inventory');
         expect(shareScenario.textContent).toContain('USD 0.50 / share');
         screen.getByText(/Operating source · snapshot-1 · ticker identity snapshot · ticker-snapshot-1/);
@@ -78,6 +80,18 @@ describe('Fundamental report', () => {
         screen.getByText('terminal growth · approved_policy');
         screen.getByText(/policy\.example\/market/);
         screen.getByText(/sum discounted cash flows/);
+
+        rerender(<FundamentalReport report={{
+            ...report,
+            capitalScenario: undefined,
+            capitalScenarioAbstention: {
+                assumptions: report.capitalScenario!.assumptions,
+                issue_code: 'CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE',
+            },
+        }} />);
+        expect(screen.getByText('USD 28,112,580.74')).toBeTruthy();
+        expect(screen.getByText('Equity and per-share scenario unavailable')).toBeTruthy();
+        expect(screen.queryByRole('region', { name: 'Conditional share scenario' })).toBeNull();
     });
     it.each([true, false])('distinguishes retained and manual terminal-growth sources with application confirmed=%s', (confirmed) => {
         const source = editableReport();
