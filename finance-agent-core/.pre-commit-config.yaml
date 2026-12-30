@@ -12,7 +12,7 @@ repos:
         # Compose's !override tag is valid to Docker Compose but not generic YAML.
         exclude: ^compose/verification/docker-compose\.issue126-verification\.yml$
       - id: check-added-large-files
-        exclude: ^frontend/.agent/skills/
+        exclude: ^frontend/\.agents/skills/
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.3.0
@@ -20,10 +20,10 @@ repos:
       # Run the linter
       - id: ruff
         args: [ --fix ]
-        exclude: ^(frontend/.agent/skills/|fundamental-service/)
+        exclude: ^(frontend/\.agents/skills/|fundamental-service/)
       # Run the formatter
       - id: ruff-format
-        exclude: ^(frontend/.agent/skills/|fundamental-service/)
+        exclude: ^(frontend/\.agents/skills/|fundamental-service/)
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.14.10

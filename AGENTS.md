@@ -34,6 +34,9 @@ Use pstack for exploration, design, implementation, and review. Load only guidan
 | Agent failures or regressions | `agent-debug-review-playbook`; use pstack debugging for other work |
 | Agent architecture changes or review | `architecture-standard-enforcer`, the single entry to the canonical agent standard |
 | Independent service architecture review or migration | `service-architecture-review`; read the service's canonical target contract and use the generic architecture planner for a phased change plan |
+| Phased architecture change plan | `architecture-modification-planner` |
+| Execute an approved agent refactor | `agent-refactor-executor` |
+| Repository skill changes | `skill-governance-maintainer` |
 | Implemented changes to agent topology, ownership, workflow/state contracts, runtime boundaries, or cross-agent responsibilities | `architecture-skill-maintainer`; proposals and routine edits do not trigger it |
 | Docker configuration, execution, or cleanup | `docker-development` |
 

@@ -13,7 +13,7 @@ This skill explains how to access LangGraph Python documentation to help answer 
 
 ### 1. Fetch the Documentation Index
 
-Use the fetch_url tool to read the following URL:
+Use a browser or an available web retrieval tool to read the official index:
 https://docs.langchain.com/llms.txt
 
 This provides a structured list of all available documentation with descriptions.
@@ -29,7 +29,7 @@ Based on the question, identify 2-4 most relevant documentation URLs from the in
 
 ### 3. Fetch Selected Documentation
 
-Use the fetch_url tool to read the selected documentation URLs.
+Read the selected pages. Check the version against the Core project's dependency lock before relying on an API example.
 
 ### 4. Provide Accurate Guidance
 

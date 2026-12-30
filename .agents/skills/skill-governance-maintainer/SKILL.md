@@ -1,6 +1,6 @@
 ---
 name: skill-governance-maintainer
-description: Maintain and govern skill quality updates using canonical Skill Change Request (SCR) and Skill PR templates, plus controlled skill sync between project and codex directories. Use when proposing, reviewing, implementing, deduplicating, or pruning skill updates, and when deciding whether to edit existing skills or create a new one.
+description: Maintain and govern skill quality updates using canonical Skill Change Request (SCR) and Skill PR templates, plus clean-checkout discovery of repository skills. Use when proposing, reviewing, implementing, deduplicating, or pruning skill updates, and when deciding whether to edit existing skills or create a new one.
 ---
 
 # Skill Governance Maintainer
@@ -13,33 +13,13 @@ Prefer updating existing skills over adding new skills.
 
 ## Canonical Governance References
 
-In `finance-agent-core`, always use these canonical files:
-- `.agent/references/skill-change-request-template.md`
-- `.agent/references/skill-pr-template.md`
+Use the [skill change request](references/skill-change-request-template.md) and [PR template](references/skill-pr-template.md).
 
-Do not duplicate these templates into individual skills unless portability is explicitly required.
+## Canonical skill location
 
-## Canonical Source and Sync
+Edit repository-authored skills in the repository. Put shared skills in root `.agents/skills/` and skills for one project in that project's `.agents/skills/`. Scope a vendored skill to its consumers and record its upstream revision in the owning documentation.
 
-Use one canonical editing source per team workflow:
-- General user-level skills: `~/.codex/skills` is canonical; `finance-agent-core/.agent` is the optional project mirror.
-- Finance-agent architecture skills: the project-local `.agents/skills/` copies are canonical and intentionally are not mirrored globally. See the project routing instructions in the repository-root `AGENTS.md`.
-
-When both locations are used, synchronize explicitly with:
-- `finance-agent-core/scripts/sync_skills.sh`
-
-Default sync (codex -> project):
-- `bash finance-agent-core/scripts/sync_skills.sh`
-
-Preview before sync:
-- `bash finance-agent-core/scripts/sync_skills.sh --dry-run`
-
-Reverse sync (project -> codex):
-- `bash finance-agent-core/scripts/sync_skills.sh --reverse`
-
-Never assume automatic sync between the two locations.
-
-Do not sync `agent-implementation-extractor`, `agent-debug-review-playbook`, `architecture-standard-enforcer`, or `architecture-skill-maintainer` to `~/.codex/skills` or `finance-agent-core/.agent`. They are project-scoped skills under the repository-root `.agents/skills/` so they cannot affect unrelated projects.
+Personal skills belong to the user's Codex configuration. Check discovery from a clean clone before retiring a repository location. For a move, update the active references and confirm that Codex lists the name once at each intended working directory.
 
 ## Update-First Decision Gate (Hard Rule)
 
@@ -80,7 +60,7 @@ Create a new skill only if all three checks pass.
   - `architecture-skill-maintainer` for reconciling project-specific architecture skills after material topology changes.
 
 3. Create SCR.
-- Fill `.agent/references/skill-change-request-template.md` completely.
+- Fill `references/skill-change-request-template.md` completely.
 - Include scope, severity, generalization rationale, risk, compatibility, and validation plan.
 - Explicitly record topology impact: root layer layout, shared kernel placement, cross-subdomain orchestration.
 
@@ -95,17 +75,17 @@ Create a new skill only if all three checks pass.
 - Avoid introducing duplicate policy text across multiple skills.
 
 6. Prepare PR using canonical template.
-- Fill `.agent/references/skill-pr-template.md` in PR description.
+- Fill `references/skill-pr-template.md` in PR description.
 - Link SCR, changed files, validation commands/results, and rollback notes.
 
 7. Validate and merge.
 - Run `quick_validate.py` for every changed skill.
 - Ensure at least one representative dogfooding run is documented.
 
-8. Sync and post-merge governance check.
-- Run skill sync only for skills with an intentional Codex/project mirror. For repository-local architecture skills, do not sync; verify the canonical copy remains under repository-root `.agents/skills/`.
-- Confirm no stale references or conflicting duplicate rules remain.
-- Record follow-up signals for next governance triage.
+8. Check the merged entry.
+- Run `python3 scripts/validate_architecture_guidance.py` from the repository root.
+- Check discovery from a clean clone and follow the entrypoint to the relevant references.
+- Record the replacement and verification in the issue.
 
 ## Output Contract
 
@@ -116,14 +96,12 @@ For each governance run, output:
 - `Topology Impact`: yes/no and affected rules.
 - `Change Plan`: exact skill files to modify.
 - `Validation Plan`: commands and expected pass criteria.
-- `Sync Plan`: direction and command for mirrored skills, or explicitly state that a repository-local skill must not be synced.
+- `Discovery`: expected working directories and the canonical path.
 - `Merge Readiness`: blockers and next action.
 
 ## Guardrails
 
-- Keep canonical templates in `.agent/references/` as single source of truth.
+- Keep canonical templates in `references/` as single source of truth.
 - Reject case-specific rules that do not generalize.
 - Prefer edits over new skills unless capability boundaries truly differ.
-- Do not let codex/project skill copies drift; sync after governance updates.
-- Preserve intentional repository-local skills as local; do not create global copies for them.
 - Keep governance artifacts implementation-oriented and concise.
