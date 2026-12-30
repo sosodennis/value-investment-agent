@@ -131,6 +131,4 @@ Each rule file contains:
 - Correct code example with explanation
 - Additional context and references
 
-## Full Compiled Document
-
-For the complete guide with all rules expanded: `AGENTS.md`
+The [full compiled guide](https://github.com/sosodennis/value-investment-agent/blob/9ee43fa17e41b1587d9298c9224c515fe5f54068/frontend/.agents/skills/react-best-practices/AGENTS.md) remains available in Git history.
