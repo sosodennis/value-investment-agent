@@ -121,9 +121,16 @@ def test_authenticated_enterprise_research_returns_ev_without_equity_or_per_shar
     assert "capital_claim_completeness" in result["unestablished_claims"]
 
 
+@pytest.mark.parametrize(
+    ("model_version", "numerical_policy"),
+    (
+        ("fcff_dcf-v2", "decimal-50-end-of-year-v1"),
+        ("fcff_dcf-v3", "decimal-50-dated-uniform-fcff-act365f-v1"),
+    ),
+)
 @pytest.mark.parametrize("selected", ("baseline", "undated", "missing"))
 def test_enterprise_sensitivity_uses_the_selected_scenario_and_preserves_abstention(
-    selected,
+    selected, model_version, numerical_policy
 ):
     selected_snapshot = snapshot()
     facts = tuple(
@@ -139,6 +146,7 @@ def test_enterprise_sensitivity_uses_the_selected_scenario_and_preserves_abstent
         )
     )
     payload = research_input(selected_snapshot.snapshot_id)
+    payload["model_version"] = model_version
     undated = scenario("undated")
     policy = undated.market_policy.model_copy(
         update={
@@ -168,8 +176,9 @@ def test_enterprise_sensitivity_uses_the_selected_scenario_and_preserves_abstent
     grid = report["sensitivity"]
     assert grid["scenario_id"] == selected
     assert grid["input_digest"] == report["input_digest"]
-    assert grid["model_version"] == "fcff_dcf-v2"
+    assert grid["model_version"] == model_version
     assert grid["currency"] == "USD"
+    assert grid["numerical_policy"] == report["numerical_policy"] == numerical_policy
     if selected == "undated":
         assert grid["status"] == "abstained"
         assert "ENTERPRISE_SCENARIO_EVIDENCE_UNDATED" in grid["issue_codes"]
@@ -177,6 +186,9 @@ def test_enterprise_sensitivity_uses_the_selected_scenario_and_preserves_abstent
         return
     assert grid["status"] == "computed"
     assert grid["period_ordinals"] == [1, 2, 3, 4, 5]
+    forecast_timeline = report["operating_forecast"]["forecast"].get("timeline")
+    assert grid.get("forecast_timeline") == forecast_timeline
+    assert (forecast_timeline is not None) == (model_version == "fcff_dcf-v3")
     assert grid["rate_unit"] == "fraction"
     assert grid["shock_unit"] == "basis_points"
     cells = {

@@ -370,10 +370,11 @@ def research_enterprise_value(
             issue_codes=selected.issue_codes,
             input_digest=input_digest,
             currency=identity.currency,
-            numerical_policy=VALUATION_NUMERICAL_POLICY,
+            numerical_policy=model.numerical_policy,
             valuation_timestamp=request.snapshot.valuation_timestamp,
         )
     return EnterpriseResearchReportV1(
+        numerical_policy=model.numerical_policy,
         input_digest=input_digest,
         model_spec_digest=sha256_digest(model),
         identity=identity,
