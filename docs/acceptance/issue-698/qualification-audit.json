@@ -1,0 +1,90 @@
+{
+  "exact_verified_additions": {
+    "retained-execution-v32": 6,
+    "retained-execution-v33": 6,
+    "retained-execution-v34": 10,
+    "retained-execution-v35": 10,
+    "retained-execution-v37": 10,
+    "retained-execution-v40": 10,
+    "retained-execution-v41": 10,
+    "retained-execution-v42": 10,
+    "retained-execution-v43": 10,
+    "retained-execution-v44": 10,
+    "retained-execution-v45": 10,
+    "retained-execution-v46": 10,
+    "retained-execution-v47": 10,
+    "retained-execution-v48": 11,
+    "retained-execution-v49": 10,
+    "retained-execution-v50": 11,
+    "retained-execution-v52": 11,
+    "retained-execution-v54": 11,
+    "retained-execution-v55": 11,
+    "retained-execution-v56": 11,
+    "retained-execution-v60": 11,
+    "retained-execution-v61": 11,
+    "retained-execution-v62": 11,
+    "retained-execution-v64": 11,
+    "retained-execution-v67": 11,
+    "retained-execution-v68": 11
+  },
+  "non_admissions": [
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v49/tools/verify-v49.py",
+      "finding": "mismatch to verification-summary.json:verifier_sha256"
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v53/verification-summary.json",
+      "finding": "invalid JSON: Extra data: line 2 column 1 (char 1860)"
+    }
+  ],
+  "byte_differences": [
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v32/candidate/historical-output.json",
+      "tracked_sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+      "historical_sha256": "b31249a542dbdb7769f06653c57664346ae33900db7216dfaa253d140c511b74",
+      "transformation": "remove exactly one terminal LF for comparison only"
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v32/candidate/qualification-output.json",
+      "tracked_sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+      "historical_sha256": "61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4",
+      "transformation": "remove exactly one terminal LF for comparison only"
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v32/official/historical-output.json",
+      "tracked_sha256": "bb5469da37f0c8bb50a0a10931eecc20b7462fe2d1bcfa4312ec5b1cc4f605e4",
+      "historical_sha256": "d8823adcefe7402d7f7b4f2f40b6f5904f2ef6ef13735bb601f3b68ebc256974",
+      "transformation": "remove exactly one terminal LF for comparison only"
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v32/official/qualification-output.json",
+      "tracked_sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+      "historical_sha256": "61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4",
+      "transformation": "remove exactly one terminal LF for comparison only"
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v33/candidate/historical-output.json",
+      "tracked_sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+      "historical_sha256": "b31249a542dbdb7769f06653c57664346ae33900db7216dfaa253d140c511b74",
+      "transformation": "remove exactly one terminal LF for comparison only"
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v33/candidate/qualification-output.json",
+      "tracked_sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+      "historical_sha256": "61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4",
+      "transformation": "remove exactly one terminal LF for comparison only"
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v33/official/historical-output.json",
+      "tracked_sha256": "bb5469da37f0c8bb50a0a10931eecc20b7462fe2d1bcfa4312ec5b1cc4f605e4",
+      "historical_sha256": "d8823adcefe7402d7f7b4f2f40b6f5904f2ef6ef13735bb601f3b68ebc256974",
+      "transformation": "remove exactly one terminal LF for comparison only"
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v33/official/qualification-output.json",
+      "tracked_sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+      "historical_sha256": "61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4",
+      "transformation": "remove exactly one terminal LF for comparison only"
+    }
+  ]
+}
