@@ -335,7 +335,7 @@
 2. `finance-agent-core/src/agents/fundamental/infrastructure/sec_xbrl/providers/arelle_engine.py`
 3. `finance-agent-core/tests/test_sec_xbrl_arelle_engine.py`
 4. `finance-agent-core/pyproject.toml`
-5. `finance-agent-core/docs/backlog/fundamental-master-backlog.md`
+5. [Historical backlog at the March 2026 plan's former path](https://github.com/sosodennis/value-investment-agent/blob/cfc1fcea411d104ab2cc6e1efdbeb0ac749f4f87/finance-agent-core/docs/backlog/fundamental-master-backlog.md)
 
 ### Detailed Per-File Plan
 
