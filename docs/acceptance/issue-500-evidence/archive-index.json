@@ -443,17 +443,6 @@
     "paths_sha256": "4a420327f22e6f474f32132039a345120b2e5473f2914f03ac9ed96e73cc0741"
   },
   "archived_qualification_packets": {
-    "v40": {
-      "path": "docs/acceptance/issue-500-evidence/retained-execution-v40/",
-      "archive_commit": "9ee43fa17e41b1587d9298c9224c515fe5f54068",
-      "git_tree_oid": "7a863a029e09169197ec564179230c26b10c46e3",
-      "file_count": 31,
-      "bytes": 752653,
-      "installed_source_commit": "db1a760ec0e9a1c734afe465f8080825a3f8bd95",
-      "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v40/tools/verify-v40.py",
-      "verifier_exit": 0,
-      "verification_summary_sha256": "fb27fc57160251770909ea9bd5396dfa03e45c4b9716fafbe9e91f09514b37a1"
-    },
     "v41": {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v41/",
       "archive_commit": "9ee43fa17e41b1587d9298c9224c515fe5f54068",
@@ -463,7 +452,8 @@
       "installed_source_commit": "d3ca5f4ea1bba92c19b47ea2506fdc73229bc46b",
       "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v41/tools/verify-v41.py",
       "verifier_exit": 0,
-      "verification_summary_sha256": "ce383bf3ae9fd1abf8d6b469cb682e6fcbf57da3000805666b85e8702b384b00"
+      "verification_summary_sha256": "ce383bf3ae9fd1abf8d6b469cb682e6fcbf57da3000805666b85e8702b384b00",
+      "candidate_source_commit": "da2e6cf1868d9debfe87842dce80a90bf2d775e5"
     },
     "v47": {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v47/",
@@ -474,7 +464,8 @@
       "installed_source_commit": "e0c637ee4507f74c07a16802c813bd06771deffe",
       "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v47/tools/verify-v47.py",
       "verifier_exit": 0,
-      "verification_summary_sha256": "775d1ac817b236ad092b7c2507f987555958316df841cd1338aa5b7d55256bac"
+      "verification_summary_sha256": "775d1ac817b236ad092b7c2507f987555958316df841cd1338aa5b7d55256bac",
+      "candidate_source_commit": "e9498d8b0cb7afe09597c1c93b41a16f636ea27b"
     },
     "v48": {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v48/",
@@ -485,7 +476,8 @@
       "installed_source_commit": "9071d54aaee2416a9efd7d90d38979b18a4b0516",
       "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v48/tools/verify-v48.py",
       "verifier_exit": 0,
-      "verification_summary_sha256": "da1f3233d927121ecc6d63b1285f83f905a2135d8e8c509a36a8558bbdc72558"
+      "verification_summary_sha256": "da1f3233d927121ecc6d63b1285f83f905a2135d8e8c509a36a8558bbdc72558",
+      "candidate_source_commit": "50c9aa2787592fd73f1c341a326ce8a0c547d053"
     },
     "v50": {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v50/",
@@ -496,7 +488,10 @@
       "installed_source_commit": "e1cfd8381efae2d86f8c5252112a57a3f9d265aa",
       "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v50/tools/verify-v50.py",
       "verifier_exit": 0,
-      "verification_summary_sha256": "e81783eba53d3afca924e42ed4adb9afee1dfd0e8e45702a59cb7eb49d1ec662"
+      "verification_summary_sha256": "e81783eba53d3afca924e42ed4adb9afee1dfd0e8e45702a59cb7eb49d1ec662",
+      "candidate_source_commit": "d25a9313daefc7be32d80efdfdba7a92ad57abfc",
+      "candidate_remote_ref": "refs/pull/690/head",
+      "candidate_remote_ref_commit": "884c35c2a5a1cbfe3a2ce00f81ee6d014b09369a"
     },
     "v51": {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v51/",
@@ -507,7 +502,8 @@
       "installed_source_commit": "c33b5b902f845a345fe3d34a5ad3910270673191",
       "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v51/tools/verify-v51.py",
       "verifier_exit": 0,
-      "verification_summary_sha256": "f9f144175e7bb3fa2a3e83a1ed292d93e7d3637dd089e805fc270140b30efb1b"
+      "verification_summary_sha256": "f9f144175e7bb3fa2a3e83a1ed292d93e7d3637dd089e805fc270140b30efb1b",
+      "candidate_source_commit": "8cd8499caca0df718bec944d0b7b981ad3639a10"
     },
     "v52": {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v52/",
@@ -518,7 +514,8 @@
       "installed_source_commit": "397b2d18b08fd86dd3634386d23adbcabdaf8daf",
       "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v52/tools/verify-v52.py",
       "verifier_exit": 0,
-      "verification_summary_sha256": "2d4cc53dc0ea4efbda61bc01396daf96572615b37ff0389f09f2ee2086d4bcde"
+      "verification_summary_sha256": "2d4cc53dc0ea4efbda61bc01396daf96572615b37ff0389f09f2ee2086d4bcde",
+      "candidate_source_commit": "135d472714b35930c3ace7c260335b5913702e68"
     },
     "v60": {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v60/",
@@ -529,7 +526,8 @@
       "installed_source_commit": "b2b1d17b6ac52c264a3bbde47a2b65baaec8abca",
       "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v60/tools/verify-v60.py",
       "verifier_exit": 0,
-      "verification_summary_sha256": "86dc2784f77b40881006bf0a7befbd8a4b05c708df9f03207893f0bd1ffbc426"
+      "verification_summary_sha256": "86dc2784f77b40881006bf0a7befbd8a4b05c708df9f03207893f0bd1ffbc426",
+      "candidate_source_commit": "0587339d7d57ae0d1e49ebde443500afa4e78bc5"
     },
     "v61": {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v61/",
@@ -540,7 +538,8 @@
       "installed_source_commit": "47eea3954d98007c02584b3311cb6ec01046ac26",
       "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v61/tools/verify-v61.py",
       "verifier_exit": 0,
-      "verification_summary_sha256": "718e6fd25b37ae6aa51c18d85b4601d4e295403ef317d6136aec764c695cc530"
+      "verification_summary_sha256": "718e6fd25b37ae6aa51c18d85b4601d4e295403ef317d6136aec764c695cc530",
+      "candidate_source_commit": "e97e8d64035acc219968934d518fbb21a81c7bad"
     },
     "v62": {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v62/",
@@ -551,7 +550,8 @@
       "installed_source_commit": "4e3f48f0dbb9b46667f6ecef9f0660bbdd462e6e",
       "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v62/tools/verify-v62.py",
       "verifier_exit": 0,
-      "verification_summary_sha256": "37cb73645f1cd4b043e123fcf029b6e696089b8033fac9499b9a674aef3c2cd4"
+      "verification_summary_sha256": "37cb73645f1cd4b043e123fcf029b6e696089b8033fac9499b9a674aef3c2cd4",
+      "candidate_source_commit": "bc90322940d0ecd529e069567024dfc732312b2a"
     },
     "v67": {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v67/",
@@ -562,7 +562,8 @@
       "installed_source_commit": "77841dca2e937f9e4d7230e8ee4a7c6b9126f1a1",
       "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v67/tools/verify-v67.py",
       "verifier_exit": 0,
-      "verification_summary_sha256": "b6960be8101797da300647b63b878faea5af36bbad9164ee95f979b340b60c0a"
+      "verification_summary_sha256": "b6960be8101797da300647b63b878faea5af36bbad9164ee95f979b340b60c0a",
+      "candidate_source_commit": "5c4c44b675b8ef3e6d23f9fe98ddaae7049a5fe8"
     },
     "v68": {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v68/",
@@ -573,7 +574,8 @@
       "installed_source_commit": "c32ea9ef0e69fa762bf96c6c527ee3ef1413c1d0",
       "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v68/tools/verify-v68.py",
       "verifier_exit": 0,
-      "verification_summary_sha256": "bac16b7b947a73a57e5a278408b334032ab149dc90a12eeb0b6168c08f2f3a30"
+      "verification_summary_sha256": "bac16b7b947a73a57e5a278408b334032ab149dc90a12eeb0b6168c08f2f3a30",
+      "candidate_source_commit": "7840ea3d959637bb619dc18771d19f60c0eba295"
     }
   },
   "recovered_v44_installed_loader": {
@@ -588,5 +590,14 @@
     "sha256": "75913a8dd7b732e7785bbc2b78d8d277d0bd7d40efedece54cc30a50624a4108",
     "verifier_exit": 0,
     "verification_summary_sha256": "3e91f2d94020586c9014f5b0c3ca70dfb85af63e95b2cbb653b79e07d0696df8"
+  },
+  "qualification_retention_exceptions": {
+    "v40": {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v40/",
+      "verifier_exit": 0,
+      "verification_summary_sha256": "fb27fc57160251770909ea9bd5396dfa03e45c4b9716fafbe9e91f09514b37a1",
+      "candidate_source_commit": "17fb91e1eb1971fe62e5f908703c27b31302b251",
+      "reason": "The original verifier reproduces its archived receipt. The full replay candidate revision is available from the quarterly mapping branch and lacks a durable archive reference."
+    }
   }
 }
