@@ -28,12 +28,16 @@ GUIDANCE_TOOLS = frozenset(
         "finance-agent-core/scripts/sync_skills.sh",
         "fundamental-service/architecture-import-contract.json",
         "scripts/check_engineering_runbooks.py",
+        "scripts/docker/cleanup_retired_model_cache_volumes.py",
+        "scripts/docker/retire-worktree-model-caches.sh",
         "scripts/inventory_repository_guidance.py",
+        "scripts/tests/test_inventory_repository_guidance.py",
         "scripts/validate_architecture_guidance.py",
     }
 )
 ACCEPTANCE_ISSUE = re.compile(r"^docs/acceptance/issue-(\d+)(?:[-./]|$)")
 DISPOSITIONS = frozenset({"retain", "migrate", "remove"})
+LEDGER = "docs/acceptance/issue-698/path-decisions.json"
 
 
 def git(root: Path, *args: str) -> str:
@@ -95,11 +99,11 @@ def initial_owner(path: str) -> tuple[str, str]:
     return "Repository guidance owners (#698)", "docs/README.md"
 
 
-def read_review(file: Path | None) -> dict[str, dict[str, str]]:
-    if file is None:
+def read_review(content: bytes | None) -> dict[str, dict[str, str]]:
+    if content is None:
         return {}
     decisions = {}
-    for decision in json.loads(file.read_text(encoding="utf-8")):
+    for decision in json.loads(content):
         path = decision["path"]
         if path in decisions:
             raise ValueError(f"multiple review decisions for {path}")
@@ -109,6 +113,37 @@ def read_review(file: Path | None) -> dict[str, dict[str, str]]:
             if not decision.get(key):
                 raise ValueError(f"missing {key} for {path}")
         decisions[path] = decision
+    return decisions
+
+
+def review_for_tree(
+    root: Path, current: dict[str, str], review_file: Path | None
+) -> dict[str, dict[str, str]]:
+    if review_file is None:
+        return {}
+    content = review_file.read_bytes()
+    decisions = read_review(content)
+    if LEDGER in current:
+        review_blob = (
+            subprocess.run(
+                ["git", "hash-object", "--no-filters", "--stdin"],
+                input=content,
+                check=True,
+                capture_output=True,
+                cwd=root,
+            )
+            .stdout.decode("ascii")
+            .strip()
+        )
+        if review_blob == current[LEDGER]:
+            decisions[LEDGER] = {
+                "path": LEDGER,
+                "disposition": "retain",
+                "blob": review_blob,
+                "owner": "Repository guidance owners (#698)",
+                "evidence": "docs/acceptance/issue-698/README.md#reproduce-the-path-inventory",
+                "reason": "The reviewed decisions match the ledger blob in the target tree.",
+            }
     return decisions
 
 
@@ -166,7 +201,9 @@ def main() -> int:
     at = git(root, "rev-parse", "--verify", f"{args.at}^{{commit}}").strip()
     baseline = tree(root, base)
     current = tree(root, at)
-    rows = build_inventory(baseline, current, read_review(args.review))
+    rows = build_inventory(
+        baseline, current, review_for_tree(root, current, args.review)
+    )
     counts = Counter(row["disposition"] for row in rows)
     document = {
         "baseline": base,

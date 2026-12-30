@@ -33,6 +33,7 @@ Root [`AGENTS.md`](../AGENTS.md) keeps required boundaries and task-specific rea
 - [Fundamental Service operations](../fundamental-service/docs/operations-runbook.md)
 - [LLM Provider Service operations](../llm-provider-service/README.md)
 - [Model Inference Service operations](../model-inference-service/README.md)
+- [Model artifact and cache lifecycle](runbooks/model-artifact-cache.md) covers offline startup and worktree cache retirement.
 - [Search Service operations](../search-service/README.md)
 - [Shared deployment and operating procedures](runbooks/)
 - [Client debug capture](runbooks/client-debug-capture.md) describes the runtime-only browser diagnostics channel, event contract, privacy rules, and verification steps.
