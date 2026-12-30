@@ -1,5 +1,7 @@
 # Fundamental S3-lite SEC + yfinance Dilution Proxy Plan (2026-03-08)
 
+This historical plan records the Core SaaS dilution proxy. The [Core implementation](../../src/agents/fundamental/capabilities/core_valuation/domain/parameterization/model_builders/saas/saas.py) and [its regression tests](../../tests/test_param_builder_canonical_reports.py) describe that behavior. The [Fundamental Service valuation requirements](../../../fundamental-service/docs/valuation-requirements.md) govern issuer-wide share evidence and complete Service results.
+
 ## Requirement Breakdown
 1. Objective
 - Implement `S3-lite` for DCF denominator handling using only SEC + yfinance inputs.

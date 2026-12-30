@@ -1,5 +1,7 @@
 # Fundamental MRP Governance and Dynamic Parameter Remediation (2026-03-07)
 
+This historical plan records the Core CAPM defaults and replay work. The [Core CAPM defaults owner](../../src/agents/fundamental/capabilities/core_valuation/domain/parameterization/model_builders/shared/capm_market_defaults_service.py) implements the snapshot policy. The [Fundamental Service market input providers](../../../fundamental-service/docs/market-input-providers.md) own source admission for the independent service.
+
 ## Architecture Standard Enforcer Pre-Check
 
 ### Findings
