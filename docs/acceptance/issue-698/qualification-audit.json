@@ -2763,5 +2763,1397 @@
       "difference": "exactly one terminal LF",
       "receipt": "docs/acceptance/issue-500-evidence/v28-msft-service-preparation/v28-results.json:service_artifact_payload_sha256"
     }
-  ]
+  ],
+  "archived_reference_checks": {
+    "verified_resource_and_executing_source_maps": 34,
+    "verified_local_input_records": 136,
+    "canonical_qualification_digests": 66,
+    "results": {
+      "20": {
+        "candidate_resource_sha256": "76c1a78bc50a6f41df5dc7ad6b064319626748cd354b2c789eeec7543d6d2c64",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "d4ef2a71407203fed36295c7bdb6d684a0f42b547d59346c89354e35f9feea5c",
+            "observed": "d4ef2a71407203fed36295c7bdb6d684a0f42b547d59346c89354e35f9feea5c"
+          },
+          "qualification-output.json": {
+            "expected": "57bda2bdcff94fe5f0bae4cfeae3d56042dca3d5b07284fbb5eb249c5e00d045",
+            "observed": "57bda2bdcff94fe5f0bae4cfeae3d56042dca3d5b07284fbb5eb249c5e00d045"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "22": {
+        "candidate_resource_sha256": "018a7b0a14de39f283bd6e46afc8b9a840d07efbc55918c9f30dbec1c435df65",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {},
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "32": {
+        "candidate_resource_sha256": "4ce6f5a56680ac16bfe4a04c1f0e7aca953b2c0f3822230971d46633d2e683a3",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "71700277d4c9263d8da6ebd1701057408dffa6c718e80674a4c06f9053265453",
+            "observed": "71700277d4c9263d8da6ebd1701057408dffa6c718e80674a4c06f9053265453"
+          },
+          "qualification-output.json": {
+            "expected": "19c9c54beb8a5b0eb63ba8daa33972689fd34a8946a1722f27f569dc760dde65",
+            "observed": "19c9c54beb8a5b0eb63ba8daa33972689fd34a8946a1722f27f569dc760dde65"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "33": {
+        "candidate_resource_sha256": "0635c6a842825c3c2e64e451c37b23fcd95dee913e561b767f2875e26398d021",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "442f6f358170462216727441298f672de5f9cad0a4c8f172c31ff75af1ac7a89",
+            "observed": "442f6f358170462216727441298f672de5f9cad0a4c8f172c31ff75af1ac7a89"
+          },
+          "qualification-output.json": {
+            "expected": "2d9c49aeff3c8b0ff4abb3ea4e36b3598ba2ee2ffaee410d6a41f280ec15f6bb",
+            "observed": "2d9c49aeff3c8b0ff4abb3ea4e36b3598ba2ee2ffaee410d6a41f280ec15f6bb"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "34": {
+        "candidate_resource_sha256": "c2635d6c839d5649cc212b161b0a369b4a0a034664b6fd5f9c036e18f9cc36b4",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "5f17d3c51730aac6b9919b45aa3bc3e42f4601829fb7ec193624f8dbeea37049",
+            "observed": "5f17d3c51730aac6b9919b45aa3bc3e42f4601829fb7ec193624f8dbeea37049"
+          },
+          "qualification-output.json": {
+            "expected": "c58b30235ed1f35083606758314fe843736484ea951af7b52ef100080b365b24",
+            "observed": "c58b30235ed1f35083606758314fe843736484ea951af7b52ef100080b365b24"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "35": {
+        "candidate_resource_sha256": "b79febf796b03090200f8215317be5713d614607be8d3c304f82840bcd6fcb1a",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "52a413568c43e8707d12d54aa3d87bfeced8c32e580218033d41d0a076f06249",
+            "observed": "52a413568c43e8707d12d54aa3d87bfeced8c32e580218033d41d0a076f06249"
+          },
+          "qualification-output.json": {
+            "expected": "c217906acc311474490391cb683ac315a9aa490ebb9f8739bbc7ac3ff2926071",
+            "observed": "c217906acc311474490391cb683ac315a9aa490ebb9f8739bbc7ac3ff2926071"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "36": {
+        "candidate_resource_sha256": "ddffcd699fd2d72392665e4f99daced034a50c620531e1a7fd5eab8747dab5ca",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "58ee500e7fec7e6d56ff54eb806dac948b7c0630c7d7b466cf54c84e507c55de",
+            "observed": "58ee500e7fec7e6d56ff54eb806dac948b7c0630c7d7b466cf54c84e507c55de"
+          },
+          "qualification-output.json": {
+            "expected": "3691746cc9e2db62ab162892732aca154419904a70d9a064909e69874298606c",
+            "observed": "3691746cc9e2db62ab162892732aca154419904a70d9a064909e69874298606c"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "37": {
+        "candidate_resource_sha256": "fb8c9d8e1f7c528f100ff4f8b4f398743487734e10c4ba4a9f0a6fb73f6dfed4",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "1aaa124e5edd5dd826351c409c791514a35da953d1bbdc842e5b5b2864297e46",
+            "observed": "1aaa124e5edd5dd826351c409c791514a35da953d1bbdc842e5b5b2864297e46"
+          },
+          "qualification-output.json": {
+            "expected": "7783c0a2f4ad225098471d1fc859a90584ba453162207881410f2d969218b42a",
+            "observed": "7783c0a2f4ad225098471d1fc859a90584ba453162207881410f2d969218b42a"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "38": {
+        "candidate_resource_sha256": "2714efbc79011be26228c5cd47f8f4f6426be1feaa92cba3f1eb9153006eefb3",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "e8ab9fd65472efa97c63041b093d89c29c7eaaa69010e171886c21797dc1fcce",
+            "observed": "e8ab9fd65472efa97c63041b093d89c29c7eaaa69010e171886c21797dc1fcce"
+          },
+          "qualification-output.json": {
+            "expected": "bb119007478ecb4d6c092770dba28c40d07cc40511da1fef36079cb6295b1914",
+            "observed": "bb119007478ecb4d6c092770dba28c40d07cc40511da1fef36079cb6295b1914"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "39": {
+        "candidate_resource_sha256": "e1097d2ded33dcccf1d94de44287e175eddf1ef9ef8b228020613bfb8479a02b",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "aaf7a5208867c1bc02fc84af2d7535c932598017dd385818e2e38597aef6b4c4",
+            "observed": "aaf7a5208867c1bc02fc84af2d7535c932598017dd385818e2e38597aef6b4c4"
+          },
+          "qualification-output.json": {
+            "expected": "436d037c19f7882956fbe93a32a856a8dece528b1b584ba49d8811438d7bad34",
+            "observed": "436d037c19f7882956fbe93a32a856a8dece528b1b584ba49d8811438d7bad34"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "40": {
+        "candidate_resource_sha256": "c21f0cba48abb701120183ea216f71ae231e15627b8e5e85646d4c6c4e744d80",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "18800456e3730d2a5b7d1e5f689dcb91fab0ba4aaf2d9b75512a11b9bf0cde13",
+            "observed": "18800456e3730d2a5b7d1e5f689dcb91fab0ba4aaf2d9b75512a11b9bf0cde13"
+          },
+          "qualification-output.json": {
+            "expected": "09652a0bc22d20d534992cd9c1111703057583533d9c52bad2fa46b4c28c72a3",
+            "observed": "09652a0bc22d20d534992cd9c1111703057583533d9c52bad2fa46b4c28c72a3"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "41": {
+        "candidate_resource_sha256": "54109162894467c0b234af24bfd6d8b1d5aeaaf8f020cf7e2adbf7b7e9b436ca",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "83746c99ca60222bce778ee4f35660ba459e384dfb813df3dfab642713d65426",
+            "observed": "83746c99ca60222bce778ee4f35660ba459e384dfb813df3dfab642713d65426"
+          },
+          "qualification-output.json": {
+            "expected": "c412a2630fbf972d748539f0fa6a5510ee619f14c8e3d048dc010d712fa42750",
+            "observed": "c412a2630fbf972d748539f0fa6a5510ee619f14c8e3d048dc010d712fa42750"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "42": {
+        "candidate_resource_sha256": "55de5cf1715bdf6b5226cb2f6db4f036dd87761a8063b5e2c49942076314223f",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "bce03ee4653ee1514e4481fd6dd150c2b602ce43081fc06576e2e4b229d97db4",
+            "observed": "bce03ee4653ee1514e4481fd6dd150c2b602ce43081fc06576e2e4b229d97db4"
+          },
+          "qualification-output.json": {
+            "expected": "72fc12e00152240345b8734417835dbc57f931ed5a177f52520eb8291a174e2d",
+            "observed": "72fc12e00152240345b8734417835dbc57f931ed5a177f52520eb8291a174e2d"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "43": {
+        "candidate_resource_sha256": "97c07c6886a774457aecf18bb85ac13226f49965941d0fafce6721f1e112a58c",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "97cdc0df7147c725092dc978eb62c5dddeb8846942ad097a0267f7a3f7cc4147",
+            "observed": "97cdc0df7147c725092dc978eb62c5dddeb8846942ad097a0267f7a3f7cc4147"
+          },
+          "qualification-output.json": {
+            "expected": "662e39be81191334905ae0d04c9508f3924e1f2a6085096df86407106631f0cc",
+            "observed": "662e39be81191334905ae0d04c9508f3924e1f2a6085096df86407106631f0cc"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "44": {
+        "candidate_resource_sha256": "454df1f3845ed76a88d68c33a7ccb61bc8185c0466791d2a78995ca09c1ba830",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "ece77e3911ada8a1079658ce8ad013e49c618ed25d4667bbfabe5732c1852a68",
+            "observed": "ece77e3911ada8a1079658ce8ad013e49c618ed25d4667bbfabe5732c1852a68"
+          },
+          "qualification-output.json": {
+            "expected": "b6e9b5865993772ea21bab41911e784ea52d1a82a185c491647a3c5f536fc45b",
+            "observed": "b6e9b5865993772ea21bab41911e784ea52d1a82a185c491647a3c5f536fc45b"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "45": {
+        "candidate_resource_sha256": "af71f3e88e9561c22357e1cf790428948e42812c4c16f4318f8ad09b086bdeb7",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "f0da0a858633f36b83a6fe04fb18fdabab691a86922110ade7d714e8c77a3aa8",
+            "observed": "f0da0a858633f36b83a6fe04fb18fdabab691a86922110ade7d714e8c77a3aa8"
+          },
+          "qualification-output.json": {
+            "expected": "b0ffa4429195121598f226498ac0b38ecc499b42ee29b7f2d3b3cb24eb14e0ac",
+            "observed": "b0ffa4429195121598f226498ac0b38ecc499b42ee29b7f2d3b3cb24eb14e0ac"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "46": {
+        "candidate_resource_sha256": "84da8be5b9a04a84ffc8c47be98d74df62faae576181b26be5b815d1b6fd7c27",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "0bdbfe9f505c4a01be26a3d357d93b40ced6e07eaafb0d43ea53dd36eb5610af",
+            "observed": "0bdbfe9f505c4a01be26a3d357d93b40ced6e07eaafb0d43ea53dd36eb5610af"
+          },
+          "qualification-output.json": {
+            "expected": "4d5180188f6e2c756a65b7356487c6c0a8f49d3a3eb5ffed8c231691d2221645",
+            "observed": "4d5180188f6e2c756a65b7356487c6c0a8f49d3a3eb5ffed8c231691d2221645"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "47": {
+        "candidate_resource_sha256": "99c8a4fa6cdbbff67adaaa4837a593453dc83c46b50ff97eb2d1dc14ae8acdf2",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "b601386e9aca09e86293d7afca2d0187db63473ba5b22175d35633d6d84e6816",
+            "observed": "b601386e9aca09e86293d7afca2d0187db63473ba5b22175d35633d6d84e6816"
+          },
+          "qualification-output.json": {
+            "expected": "8d4e936468db0df4492c216c6da3aadf211926b4754e1f7b2da0da2eece09540",
+            "observed": "8d4e936468db0df4492c216c6da3aadf211926b4754e1f7b2da0da2eece09540"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "48": {
+        "candidate_resource_sha256": "c6f4dd7278767787b55f08912de442e07e7f3e7898e91264f0b752927e522b72",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "4ed8101621e19872e55481e54406261b87558c5ae2da446ff72a28417fae2604",
+            "observed": "4ed8101621e19872e55481e54406261b87558c5ae2da446ff72a28417fae2604"
+          },
+          "qualification-output.json": {
+            "expected": "ab2c67bafdafa1d33d3d967cfa7c655f303526851679eb687744bbbff2efc962",
+            "observed": "ab2c67bafdafa1d33d3d967cfa7c655f303526851679eb687744bbbff2efc962"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "49": {
+        "candidate_resource_sha256": "20eed79d5b1c635bce3a0dae81d308d3ccd9f75a01c669118e2a5a581a8d6cfe",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "21e24bc9fe116fd430b6dbb4bccff36fe528b0a931550c9d2129403afa00d5ec",
+            "observed": "21e24bc9fe116fd430b6dbb4bccff36fe528b0a931550c9d2129403afa00d5ec"
+          },
+          "qualification-output.json": {
+            "expected": "ccaf720b3cd23b5039647108a22f726dd7167f1dd0ca2d158b390c4a8c3dddf9",
+            "observed": "ccaf720b3cd23b5039647108a22f726dd7167f1dd0ca2d158b390c4a8c3dddf9"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "50": {
+        "candidate_resource_sha256": "df319f66301bbeab70408ee6206cca48f579ce6f2299c6e20c3f74df805da7b1",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "9415e1369a7a8f4627ac34b5898df435a1d5f666e92d4e9e9677ba398414bc3e",
+            "observed": "9415e1369a7a8f4627ac34b5898df435a1d5f666e92d4e9e9677ba398414bc3e"
+          },
+          "qualification-output.json": {
+            "expected": "6871af1d2668fe3f6f59fb91d4e7232b0d9aadcdc5b760317b8fde3e4484d150",
+            "observed": "6871af1d2668fe3f6f59fb91d4e7232b0d9aadcdc5b760317b8fde3e4484d150"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "51": {
+        "candidate_resource_sha256": "5443e778fc186479905d27a0300eeb815c9a301941d5b9bc05a37a88efef6b54",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "3e1bcc7c2961bbf689b4b9c79ee488ab113b59c7b81531ec9f9f878504865d32",
+            "observed": "3e1bcc7c2961bbf689b4b9c79ee488ab113b59c7b81531ec9f9f878504865d32"
+          },
+          "qualification-output.json": {
+            "expected": "e7e5656ebd2d5195ff71a898e3ec1c1e1e5e090dd497a4b6a0de33c721557454",
+            "observed": "e7e5656ebd2d5195ff71a898e3ec1c1e1e5e090dd497a4b6a0de33c721557454"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "52": {
+        "candidate_resource_sha256": "1978d26ab7214dc4ae60deea800424c47d6e05759fd709ee762d91cd2b32a4a2",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "9a0abef272f0401686ebeea76d7c81f72dbb5c676703c4daee1db16c6043fc0e",
+            "observed": "9a0abef272f0401686ebeea76d7c81f72dbb5c676703c4daee1db16c6043fc0e"
+          },
+          "qualification-output.json": {
+            "expected": "fc8feef076ae4d4304519c04be0c9b9fce5060511aa452bcfd9c39884a1be03a",
+            "observed": "fc8feef076ae4d4304519c04be0c9b9fce5060511aa452bcfd9c39884a1be03a"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "53": {
+        "candidate_resource_sha256": "99c07357334674f88edad40e3cbe3ab084d358c6ca40ac3b2a6e14be2202fc94",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "7a7f92a6871e0f15ee39c579a41065aa6717ed6438e890bc643b9d3af713bc63",
+            "observed": "7a7f92a6871e0f15ee39c579a41065aa6717ed6438e890bc643b9d3af713bc63"
+          },
+          "qualification-output.json": {
+            "expected": "50e12a90918fc9b12c63cc26c2f4e9400167a07daf792b75bdde3d88dbf93dd5",
+            "observed": "50e12a90918fc9b12c63cc26c2f4e9400167a07daf792b75bdde3d88dbf93dd5"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "54": {
+        "candidate_resource_sha256": "4e3ed9f6103479862a7a52f7cb0d8b3b1863a34a9661d39a5fb60b9ff29d82b8",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "56b401ea2f21d68ed63da397a4b6aa24c51e9822a44dd341e4ec2803fa4be535",
+            "observed": "56b401ea2f21d68ed63da397a4b6aa24c51e9822a44dd341e4ec2803fa4be535"
+          },
+          "qualification-output.json": {
+            "expected": "8e07d40a3482adbdcb5b5b99c8f9930b6dcdb863cbb479ff917f3ff741b2c857",
+            "observed": "8e07d40a3482adbdcb5b5b99c8f9930b6dcdb863cbb479ff917f3ff741b2c857"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "55": {
+        "candidate_resource_sha256": "c9921e6f368e5bb060a7ba75f6231442c0e30ba15129103b4e5936d88ecc06ea",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "0a6d814cc3010bd7e7c8908081e08775a7e5a64c77a49dd32220790f5f074465",
+            "observed": "0a6d814cc3010bd7e7c8908081e08775a7e5a64c77a49dd32220790f5f074465"
+          },
+          "qualification-output.json": {
+            "expected": "96108c01992153f17f84c06f7ac9c35e33be15512007f4c305d526fe56b099c0",
+            "observed": "96108c01992153f17f84c06f7ac9c35e33be15512007f4c305d526fe56b099c0"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "56": {
+        "candidate_resource_sha256": "f0e8cd4815cf0d9c56cffd6c1b2594076296fe04d1c5550629f0fde0db5e4064",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "db91d2c54c913b01d83a2ed91194d891c022ebed49a6304b3acee16734918436",
+            "observed": "db91d2c54c913b01d83a2ed91194d891c022ebed49a6304b3acee16734918436"
+          },
+          "qualification-output.json": {
+            "expected": "6aab6dd9cbccb10bff13b2e2afafb5cb43e0ad1dd6237501e9e1968002ab3929",
+            "observed": "6aab6dd9cbccb10bff13b2e2afafb5cb43e0ad1dd6237501e9e1968002ab3929"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "60": {
+        "candidate_resource_sha256": "c89d55a090785bca07fc26ddeaeeb0ff3d58817a589639414a8012ffc397afb3",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "58efae4f45518780308fcb9c19e1ca0539fff34cdc2e76c6b06ad8de9a0d33a9",
+            "observed": "58efae4f45518780308fcb9c19e1ca0539fff34cdc2e76c6b06ad8de9a0d33a9"
+          },
+          "qualification-output.json": {
+            "expected": "f60f364157fcf18c35658f47737513fd2ba101366840e7a1c2588dd9ba8361e1",
+            "observed": "f60f364157fcf18c35658f47737513fd2ba101366840e7a1c2588dd9ba8361e1"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "61": {
+        "candidate_resource_sha256": "78a4fd43c850d7b62c318a3920a5a00d4f994a5edf0186b1aedccdf1e760f32a",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "1cc3dd22cbab73425cdc9324fcb14b251f34fdad910c04daf0f9851eff0daa32",
+            "observed": "1cc3dd22cbab73425cdc9324fcb14b251f34fdad910c04daf0f9851eff0daa32"
+          },
+          "qualification-output.json": {
+            "expected": "09ad9c94b54690a69e17eebdf96eba40040ce1db8c92a4965cf8e33a4f77c963",
+            "observed": "09ad9c94b54690a69e17eebdf96eba40040ce1db8c92a4965cf8e33a4f77c963"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "62": {
+        "candidate_resource_sha256": "d5ad728ef9c1250de31239222d7011b0ae51a046a453ca475fd185b131aafe6d",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "3436ce35e1733da4a1e8e5d528fa003741d8d1be140d6d7d4e322965c5300cab",
+            "observed": "3436ce35e1733da4a1e8e5d528fa003741d8d1be140d6d7d4e322965c5300cab"
+          },
+          "qualification-output.json": {
+            "expected": "ac52b5c8ff2a9a50d6df14fed77822a7cfdbe035aee69008a31b95cb09d7da15",
+            "observed": "ac52b5c8ff2a9a50d6df14fed77822a7cfdbe035aee69008a31b95cb09d7da15"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "64": {
+        "candidate_resource_sha256": "393519932268d82c5481e914c1daaba371a5f829d591ebace9c15f5df235c8b7",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "62759802eca63b2975d9c22a1dde4768616247e0804cfacdcffc8633395e1e45",
+            "observed": "62759802eca63b2975d9c22a1dde4768616247e0804cfacdcffc8633395e1e45"
+          },
+          "qualification-output.json": {
+            "expected": "ac69d27550c9869cbe38bc302915cabd45e1ce62ef9c1e332f170be4fd186ad0",
+            "observed": "ac69d27550c9869cbe38bc302915cabd45e1ce62ef9c1e332f170be4fd186ad0"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "67": {
+        "candidate_resource_sha256": "34a632c43464b7fc2218718897c43da3548f4b29c61d3cb8fca890d554895422",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "5c06ee52b7430b465ad894a1a8f25e40727833ae5889bbf47115f9ca142264b8",
+            "observed": "5c06ee52b7430b465ad894a1a8f25e40727833ae5889bbf47115f9ca142264b8"
+          },
+          "qualification-output.json": {
+            "expected": "880c7b2d97d6bba42436928788d01e8b471b03c9d7d7945918dc3bc5b98c7a04",
+            "observed": "880c7b2d97d6bba42436928788d01e8b471b03c9d7d7945918dc3bc5b98c7a04"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "68": {
+        "candidate_resource_sha256": "27a3f26c33e6c3902ebf9680d77785ff5fad528a2f84511666d8c5b0e8f3565c",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "d038ca7ecd09b028f0a7ad587fd083ecc87ed60d7364aeac36efd99468db2961",
+            "observed": "d038ca7ecd09b028f0a7ad587fd083ecc87ed60d7364aeac36efd99468db2961"
+          },
+          "qualification-output.json": {
+            "expected": "50df9d9d30a4bb514a9e4e990f929e59367aad79dc5543431341c3cd5e5a2876",
+            "observed": "50df9d9d30a4bb514a9e4e990f929e59367aad79dc5543431341c3cd5e5a2876"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      },
+      "69": {
+        "candidate_resource_sha256": "cd5f54f03bd3b149f75e5bca357890bb532f6ec644d9ff95e56557aaa389be0e",
+        "same_as_packaged": true,
+        "closure_matches": true,
+        "qualification_digests": {
+          "qualification-input.json": {
+            "expected": "bbfbf05f71478a6f4cbb6bfd105558fa1a49e7de59e2a5c0f9f8c83e084615b5",
+            "observed": "bbfbf05f71478a6f4cbb6bfd105558fa1a49e7de59e2a5c0f9f8c83e084615b5"
+          },
+          "qualification-output.json": {
+            "expected": "e7954bdf450d325fa07601a612f8b44516281adbead6fb72f5319ea4e2353fe0",
+            "observed": "e7954bdf450d325fa07601a612f8b44516281adbead6fb72f5319ea4e2353fe0"
+          }
+        },
+        "local_inputs": [
+          {
+            "path": "inputs/issue495/content-readset.json",
+            "sha256": "1201c5f0bb9cfb0c0f29d266313b2e28957675e95ca57247b747f486e19818de",
+            "bytes": 7917,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-historical-output.json",
+            "sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+            "bytes": 8226,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue500-v5/candidate-qualification-output.json",
+            "sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+            "bytes": 190840,
+            "matches": true
+          },
+          {
+            "path": "inputs/issue621/qualification-input.json",
+            "sha256": "d272f47a59900922ff6ccc377d994a6e316b7aaa777c4c1abf167d0ac05a39a1",
+            "bytes": 3216,
+            "matches": true
+          }
+        ]
+      }
+    }
+  }
 }
