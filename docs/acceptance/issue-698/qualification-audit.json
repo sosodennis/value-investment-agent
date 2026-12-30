@@ -86,5 +86,2522 @@
       "historical_sha256": "61962fc248ecc61f9ee8f397c1c7559c552277ef851add61e8ce681e36c8c6b4",
       "transformation": "remove exactly one terminal LF for comparison only"
     }
+  ],
+  "integrity_manifest_non_admissions": [
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/README.md",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/attempts/official-loader-at-candidate-commit/README.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/attempts/official-loader-at-candidate-commit/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/attempts/pre-freeze-refresh/README.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/attempts/pre-freeze-refresh/candidate/qualification-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/attempts/pre-freeze-refresh/candidate/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/attempts/pre-freeze-refresh/candidate/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/attempts/pre-freeze-refresh/candidate-historical-digest-refusal.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/attempts/pre-freeze-refresh/candidate-historical-stale-freeze-refusal.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/attempts/pre-freeze-refresh/candidate-identity-write-refusal.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/attempts/pre-freeze-refresh/candidate-mapping.exit-code.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/attempts/pre-freeze-refresh/candidate-mapping.stdout.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/candidate/historical-output.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/candidate/qualification-executing-sources.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/candidate/qualification-input.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/candidate/qualification-output.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/candidate/summary.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/candidate-historical-receipt.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/candidate-mapping-receipt.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/candidate-resource.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/changed-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/executing-sources-frozen.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/final-resource.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/formal-source-probe-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/inputs/issue495/content-readset.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/inputs/issue500-v5/candidate-historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/inputs/issue500-v5/candidate-qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/inputs/issue621/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/logs/candidate-historical.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/logs/candidate-mapping.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/logs/official-historical.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/logs/official-mapping.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/market-source-availability.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/market-source-formal-service-refusal.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/market-source-probe/issuer-preparation-v12-artifacts.corrected.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/market-source-probe/issuer-preparation-v12.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/market-source-probe/issuer-preparation-v13.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/market-source-probe/issuer-preparation-v13.stdout",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/market-source-probe/issuer-preparation-v14.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/market-source-probe/issuer-preparation-v14.stdout",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/market-source-probe/issuer-preparation-v15.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/market-source-probe/issuer-preparation-v15.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/market-source-probe/issuer-preparation-v16.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/market-source-probe/issuer-preparation-v16.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/market-source-probe/original-preparation-v15-details.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/market-source-probe/original-preparation-v15-replay.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/market-source-probe/original-preparation-v15-replay.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/market-source-probe/original-preparation-v15-validation-diagnostics.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/market-source-probe/original-preparation-v16-validation-diagnostics.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/official/historical-output.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/official/qualification-executing-sources.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/official/qualification-input.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/official/qualification-output.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/official-historical-receipt.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/official-mapping-receipt.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v10/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v10/official/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v10/retained-annual-mapping-31b-execution-500-v10.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v11/candidate/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v11/official/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v11/retained-annual-mapping-31b-execution-500-v11.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v12/retained-annual-mapping-31b-execution-500-v12.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/README.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/candidate/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/candidate/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/candidate/summary.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/candidate-historical-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/candidate-mapping-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/candidate-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/final-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/logs/candidate-historical.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/logs/candidate-mapping.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/logs/official-historical.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/logs/official-mapping.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/official/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/official/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/official/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/official-historical-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/official-mapping-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/predecessors/v14/retained-annual-mapping-31b-execution-500-v14.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/replay-command-receipts.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/replay-input-locator-template.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/replay-input-manifest.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/retained-annual-mapping-31b-execution-500-v12.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/reviews/source-revision-binding-c196511a.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/runtime/msft/prepare.exit-code.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/runtime/msft/prepare.stderr.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/runtime/msft/prepare.stdout.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/runtime/source-reprobe-v10.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/source-freeze.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/source-policy-assessment.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/tools/build-candidate-resource.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/tools/build-integrity-manifest.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/tools/build-qualification.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/tools/build-replay-input-manifest.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/tools/replay-scripts/candidate-historical.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/tools/replay-scripts/candidate-replay.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/tools/replay-scripts/qualification_setup.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/tools/verify-qualification-bundle.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/tools/verify_market_source_availability.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v15/tools/verify_source_reprobe_negative_controls.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/README.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/attempts/official-loader-at-candidate-commit/README.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/attempts/official-loader-at-candidate-commit/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/attempts/pre-freeze-refresh/README.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/attempts/pre-freeze-refresh/candidate/qualification-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/attempts/pre-freeze-refresh/candidate/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/attempts/pre-freeze-refresh/candidate/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/attempts/pre-freeze-refresh/candidate-historical-digest-refusal.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/attempts/pre-freeze-refresh/candidate-historical-stale-freeze-refusal.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/attempts/pre-freeze-refresh/candidate-identity-write-refusal.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/attempts/pre-freeze-refresh/candidate-mapping.exit-code.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/attempts/pre-freeze-refresh/candidate-mapping.stdout.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/candidate/summary.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/candidate-historical-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/candidate-mapping-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/candidate-resource.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/changed-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/executing-sources-frozen.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/final-resource.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/formal-source-probe-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/inputs/issue495/content-readset.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/inputs/issue500-v5/candidate-historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/inputs/issue500-v5/candidate-qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/inputs/issue621/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/logs/candidate-historical.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/logs/candidate-mapping.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/logs/official-historical.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/logs/official-mapping.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/market-source-availability.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/market-source-formal-service-refusal.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/market-source-probe/issuer-preparation-v12-artifacts.corrected.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/market-source-probe/issuer-preparation-v12.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/market-source-probe/issuer-preparation-v13.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/market-source-probe/issuer-preparation-v13.stdout",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/market-source-probe/issuer-preparation-v14.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/market-source-probe/issuer-preparation-v14.stdout",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/market-source-probe/issuer-preparation-v15.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/market-source-probe/issuer-preparation-v15.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/market-source-probe/issuer-preparation-v16.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/market-source-probe/issuer-preparation-v16.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/market-source-probe/original-preparation-v15-details.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/market-source-probe/original-preparation-v15-replay.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/market-source-probe/original-preparation-v15-replay.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/market-source-probe/original-preparation-v15-validation-diagnostics.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/market-source-probe/original-preparation-v16-validation-diagnostics.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/official-historical-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/official-mapping-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v10/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v10/official/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v10/retained-annual-mapping-31b-execution-500-v10.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v11/candidate/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v11/official/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v11/retained-annual-mapping-31b-execution-500-v11.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v12/retained-annual-mapping-31b-execution-500-v12.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/README.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/candidate/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/candidate/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/candidate/summary.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/candidate-historical-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/candidate-mapping-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/candidate-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/final-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/logs/candidate-historical.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/logs/candidate-mapping.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/logs/official-historical.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/logs/official-mapping.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/official/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/official/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/official/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/official-historical-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/official-mapping-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v14/retained-annual-mapping-31b-execution-500-v14.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/README.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/candidate/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/candidate/qualification-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/candidate/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/candidate/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/candidate/summary.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/candidate-historical-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/candidate-mapping-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/candidate-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/final-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/integrity-manifest.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/official/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/official/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/official/qualification-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/official/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/official/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/official-historical-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/official-mapping-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/replay-command-receipts.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/predecessors/v15/retained-annual-mapping-31b-execution-500-v15.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/replay-command-receipts.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/replay-input-locator-template.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/replay-input-manifest.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/retained-annual-mapping-31b-execution-500-v12.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/retained-annual-mapping-31b-execution-500-v15.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/reviews/source-revision-binding-c196511a.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/runtime/msft/prepare.exit-code.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/runtime/msft/prepare.stderr.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/runtime/msft/prepare.stdout.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/runtime/source-reprobe-v10.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/source-freeze.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/source-policy-assessment.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/tools/build-candidate-resource.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/tools/build-integrity-manifest.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/tools/build-qualification.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/tools/build-replay-input-manifest.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/tools/replay-scripts/candidate-historical.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/tools/replay-scripts/candidate-replay.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/tools/replay-scripts/qualification_setup.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/tools/verify-qualification-bundle.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/tools/verify_market_source_availability.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v16/tools/verify_source_reprobe_negative_controls.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/README.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/attempts/official-loader-at-candidate-commit/README.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/attempts/official-loader-at-candidate-commit/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/attempts/pre-freeze-refresh/README.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/attempts/pre-freeze-refresh/candidate/qualification-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/attempts/pre-freeze-refresh/candidate/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/attempts/pre-freeze-refresh/candidate/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/attempts/pre-freeze-refresh/candidate-historical-digest-refusal.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/attempts/pre-freeze-refresh/candidate-historical-stale-freeze-refusal.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/attempts/pre-freeze-refresh/candidate-identity-write-refusal.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/attempts/pre-freeze-refresh/candidate-mapping.exit-code.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/attempts/pre-freeze-refresh/candidate-mapping.stdout.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/candidate/historical-output.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/candidate/qualification-executing-sources.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/candidate/qualification-input.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/candidate/qualification-output.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/candidate/summary.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/candidate-historical-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/candidate-mapping-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/candidate-resource.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/changed-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/executing-sources-frozen.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/final-resource.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/formal-source-probe-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/inputs/issue495/content-readset.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/inputs/issue500-v5/candidate-historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/inputs/issue500-v5/candidate-qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/inputs/issue621/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/logs/candidate-historical.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/logs/candidate-mapping.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/logs/official-historical.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/logs/official-mapping.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/market-source-availability.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/market-source-formal-service-refusal.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/market-source-probe/issuer-preparation-v12-artifacts.corrected.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/market-source-probe/issuer-preparation-v12.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/market-source-probe/issuer-preparation-v13.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/market-source-probe/issuer-preparation-v13.stdout",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/market-source-probe/issuer-preparation-v14.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/market-source-probe/issuer-preparation-v14.stdout",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/market-source-probe/issuer-preparation-v15.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/market-source-probe/issuer-preparation-v15.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/market-source-probe/issuer-preparation-v16.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/market-source-probe/issuer-preparation-v16.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/market-source-probe/original-preparation-v15-details.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/market-source-probe/original-preparation-v15-replay.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/market-source-probe/original-preparation-v15-replay.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/market-source-probe/original-preparation-v15-validation-diagnostics.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/market-source-probe/original-preparation-v16-validation-diagnostics.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/official/historical-output.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/official/qualification-executing-sources.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/official/qualification-input.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/official/qualification-output.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/official-historical-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/official-mapping-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v10/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v10/official/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v10/retained-annual-mapping-31b-execution-500-v10.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v11/candidate/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v11/official/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v11/retained-annual-mapping-31b-execution-500-v11.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v12/retained-annual-mapping-31b-execution-500-v12.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/README.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/candidate/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/candidate/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/candidate/summary.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/candidate-historical-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/candidate-mapping-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/candidate-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/final-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/logs/candidate-historical.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/logs/candidate-mapping.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/logs/official-historical.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/logs/official-mapping.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/official/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/official/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/official/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/official-historical-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/official-mapping-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v14/retained-annual-mapping-31b-execution-500-v14.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/README.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/candidate/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/candidate/qualification-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/candidate/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/candidate/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/candidate/summary.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/candidate-historical-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/candidate-mapping-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/candidate-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/final-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/integrity-manifest.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/official/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/official/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/official/qualification-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/official/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/official/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/official-historical-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/official-mapping-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/replay-command-receipts.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v15/retained-annual-mapping-31b-execution-500-v15.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v16/candidate/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v16/candidate/qualification-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v16/candidate/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v16/candidate/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v16/candidate/summary.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v16/candidate-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v16/final-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v16/integrity-manifest.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v16/official/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v16/official/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v16/official/qualification-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v16/official/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v16/official/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v16/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v16/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v16/replay-command-receipts.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/predecessors/v16/retained-annual-mapping-31b-execution-500-v16.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/replay-command-receipts.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/replay-input-locator-template.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/replay-input-manifest.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/retained-annual-mapping-31b-execution-500-v12.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/retained-annual-mapping-31b-execution-500-v15.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/retained-annual-mapping-31b-execution-500-v16.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/reviews/source-revision-binding-c196511a.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/runtime/msft/prepare.exit-code.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/runtime/msft/prepare.stderr.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/runtime/msft/prepare.stdout.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/runtime/source-reprobe-v10.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/source-freeze.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/source-policy-assessment.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/tools/build-candidate-resource.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/tools/build-integrity-manifest.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/tools/build-qualification.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/tools/build-replay-input-manifest.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/tools/replay-scripts/candidate-historical.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/tools/replay-scripts/candidate-replay.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/tools/replay-scripts/qualification_setup.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/tools/verify-qualification-bundle.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/tools/verify_market_source_availability.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v17/tools/verify_source_reprobe_negative_controls.py",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/attempts/official-loader-at-candidate-commit/README.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/attempts/official-loader-at-candidate-commit/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/attempts/pre-freeze-refresh/README.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/attempts/pre-freeze-refresh/candidate/qualification-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/attempts/pre-freeze-refresh/candidate/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/attempts/pre-freeze-refresh/candidate/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/attempts/pre-freeze-refresh/candidate-historical-digest-refusal.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/attempts/pre-freeze-refresh/candidate-historical-stale-freeze-refusal.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/attempts/pre-freeze-refresh/candidate-identity-write-refusal.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/attempts/pre-freeze-refresh/candidate-mapping.exit-code.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/attempts/pre-freeze-refresh/candidate-mapping.stdout.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/candidate/historical-output.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/candidate/qualification-executing-sources.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/candidate/qualification-input.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/candidate/qualification-output.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/formal-source-probe-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/inputs/issue495/content-readset.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/inputs/issue500-v5/candidate-historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/inputs/issue500-v5/candidate-qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/inputs/issue621/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/logs/candidate-historical.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/logs/candidate-mapping.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/logs/official-historical.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/logs/official-mapping.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/market-source-availability.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/market-source-formal-service-refusal.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/market-source-probe/issuer-preparation-v12-artifacts.corrected.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/market-source-probe/issuer-preparation-v12.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/market-source-probe/issuer-preparation-v13.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/market-source-probe/issuer-preparation-v13.stdout",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/market-source-probe/issuer-preparation-v14.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/market-source-probe/issuer-preparation-v14.stdout",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/market-source-probe/issuer-preparation-v15.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/market-source-probe/issuer-preparation-v15.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/market-source-probe/issuer-preparation-v16.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/market-source-probe/issuer-preparation-v16.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/market-source-probe/original-preparation-v15-details.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/market-source-probe/original-preparation-v15-replay.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/market-source-probe/original-preparation-v15-replay.stderr",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/market-source-probe/original-preparation-v15-validation-diagnostics.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/market-source-probe/original-preparation-v16-validation-diagnostics.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/official/historical-output.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/official/qualification-executing-sources.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/official/qualification-input.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/official/qualification-output.json",
+      "result": "archive hash or size mismatch"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v10/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v10/official/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v10/retained-annual-mapping-31b-execution-500-v10.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v11/candidate/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v11/official/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v11/retained-annual-mapping-31b-execution-500-v11.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v12/retained-annual-mapping-31b-execution-500-v12.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/README.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/candidate/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/candidate/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/candidate/summary.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/candidate-historical-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/candidate-mapping-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/candidate-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/final-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/logs/candidate-historical.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/logs/candidate-mapping.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/logs/official-historical.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/logs/official-mapping.log",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/official/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/official/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/official/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/official-historical-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/official-mapping-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v14/retained-annual-mapping-31b-execution-500-v14.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/README.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/candidate/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/candidate/qualification-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/candidate/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/candidate/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/candidate/summary.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/candidate-historical-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/candidate-mapping-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/candidate-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/final-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/integrity-manifest.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/official/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/official/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/official/qualification-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/official/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/official/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/official-historical-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/official-mapping-receipt.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/replay-command-receipts.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v15/retained-annual-mapping-31b-execution-500-v15.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v16/candidate/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v16/candidate/qualification-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v16/candidate/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v16/candidate/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v16/candidate/summary.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v16/candidate-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v16/final-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v16/integrity-manifest.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v16/official/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v16/official/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v16/official/qualification-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v16/official/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v16/official/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v16/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v16/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v16/replay-command-receipts.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v16/retained-annual-mapping-31b-execution-500-v16.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v17/candidate/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v17/candidate/qualification-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v17/candidate/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v17/candidate/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v17/candidate/summary.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v17/candidate-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v17/final-resource.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v17/integrity-manifest.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v17/official/code-identity.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v17/official/historical-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v17/official/qualification-executing-sources.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v17/official/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v17/official/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v17/qualification-input.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v17/qualification-output.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v17/replay-command-receipts.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/predecessors/v17/retained-annual-mapping-31b-execution-500-v17.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/replay-input-locator-template.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/retained-annual-mapping-31b-execution-500-v12.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/retained-annual-mapping-31b-execution-500-v15.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/retained-annual-mapping-31b-execution-500-v16.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/retained-annual-mapping-31b-execution-500-v17.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/reviews/source-revision-binding-c196511a.md",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/runtime/msft/prepare.exit-code.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/runtime/msft/prepare.stderr.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/runtime/msft/prepare.stdout.txt",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/runtime/source-reprobe-v10.json",
+      "result": "not tracked at declared path"
+    },
+    {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/integrity-manifest.json",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/source-policy-assessment.md",
+      "result": "not tracked at declared path"
+    }
   ]
 }
