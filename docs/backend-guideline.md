@@ -13,6 +13,9 @@ This guide defines backend ownership, contracts, naming, resource lifecycle, err
 - Keep Auth as a backend feature for now. Share only the authenticated principal and the minimum internal-service context needed by downstream services. A separate identity service is a later architecture decision.
 - Put code in `shared/` only when more than one feature needs the same stable, domain-neutral contract. Service operation schemas, provider choices, and feature policy stay with their owners.
 - Do not split a module to meet a line-count target. Split it when the new boundary makes ownership, dependencies, testing, or change review clearer.
+- Before a cross-module refactor, trace imports, callers, composition roots, public contracts, tests, CI selectors, and retained resources. Choose package boundaries from the owning service contract and measured dependencies. Independent services may use different internal layouts.
+- Enforce dependency direction with small fitness checks that include positive and negative controls. Keep service behavior and release checks at the owning layer. A fast architecture gate does not replace them.
+- Remove a resource or document only after verifying its code, dynamic loader, package-data, test, CI, and historical replay consumers. A text-search miss does not establish that a retained asset is obsolete.
 
 Agent-specific graph and dependency rules are defined by the [Agent Architecture Standard](../.agents/skills/architecture-standard-enforcer/references/cross-agent-architecture-standard.md). The [Agent refactor decisions](../finance-agent-core/docs/standards/refactor_lessons_and_cross_agent_playbook.md) supplement the shared engineering runbook with workflow state and projection decisions. Do not copy those rules into a second standard.
 

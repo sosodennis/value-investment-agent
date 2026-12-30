@@ -20,6 +20,7 @@ Root [`AGENTS.md`](../AGENTS.md) keeps required boundaries and task-specific rea
 ## Specialized architecture rules
 
 - [Agent Architecture Standard](../.agents/skills/architecture-standard-enforcer/references/cross-agent-architecture-standard.md) defines hard dependency and graph rules for agent work.
+- [Service architecture review](../.agents/skills/service-architecture-review/SKILL.md) provides a reusable method for independent-service topology, fitness checks, incremental migration, and retained-asset review. Each service's own target contract defines its product-specific topology and behavior.
 - [Fundamental service target state](../fundamental-service/docs/fundamental-enterprise-grade-target-state.md) is the single normative source for the isolated service's valuation data, model definitions, calculations, calibration, provenance, and release gates.
 
 ## Contracts and service references
