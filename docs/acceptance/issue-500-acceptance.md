@@ -1,6 +1,45 @@
 # Issue #500 acceptance
 
-## Current status, 2026-12-29
+## Current close criteria
+
+[#500](https://github.com/sosodennis/value-investment-agent/issues/500)
+covers a real numeric partial valuation and incomplete-evidence control
+through the public Fundamental Service and normal Workspace entry.
+The acceptance uses CIK `0000019871`, security `CVR`,
+model `fcff_dcf-v2`, measurement date `2026-09-30`, cutoff
+`2026-12-26T08:30:40.918930Z`, and the retained source set. The two verified
+foundations are the three-year operating release with the 966,132-share
+denominator, and the existing conditional EV artifact with Workspace readback.
+Both must be exercised in the final acceptance.
+
+1. Produce a real Service artifact with conditional EV, assumption-labeled
+   equity value, and a basic-share per-share scenario. Retain the issuer,
+   security, model, cutoff, source, release, input and output identities,
+   admitted role lineage, versioned assumptions, and applicable market policy.
+2. Use real incomplete evidence to show that verified eligibility is refused
+   while a numeric scenario and meaningful dilution sensitivity remain
+   available under explicit permitted assumptions. Preserve unknown claims
+   without zero-filling. Identify which endpoints have evidence bounds and
+   which represent assumptions. Keep input, release and calculation guards.
+3. Save the official results through the normal Workspace entry and check
+   persisted readback and browser display for both the scenario and the
+   incomplete-evidence control. Compare values, assumptions, unknowns,
+   sensitivity and labels with the Service response.
+4. Independently recompute EV, equity, share denominator, per-share value,
+   sensitivities and rounding with Decimal from the real scenario inputs.
+5. Record affected owner and contract tests, independent machine review, the
+   applicable exact-head CI, runtime tuple and cleanup. Merge after the
+   controls and the current GitHub acceptance checklist pass. Keep #500 open
+   and #684 Draft with `Refs #500` while an acceptance criterion remains open.
+
+[#674](https://github.com/sosodennis/value-investment-agent/issues/674)
+owns the source-complete diluted per-share control, including its own frozen
+inputs, reconciliation of capital roles and share claims, trusted calculation, saved
+Workspace result and independent bridge oracle. The earlier 7-of-17
+checklist and issuer screens below document the historical scope.
+`supported_history_threshold=null` and the #376 deferral still apply.
+
+## Historical status, 2026-12-29
 
 Issue #500 remains OPEN. PR #684 remains OPEN, Draft, and `Refs #500`. The
 issue still has 7 of 17 acceptance items checked. The most recent completed
@@ -10,6 +49,24 @@ exact-head run was Monorepo Contract Gates `52576201191` on
 reported 21 passed in 5.02 seconds. `fundamental-release-gate` was conditionally
 skipped because no complete formal capital release exists. This run does not
 establish a new #500 product acceptance item.
+
+## Precision Optics debt-lineage screen, 2026-12-30
+
+The retained POCI packet now includes ten Main Street Bank debt and waiver
+originals from accessions `0001683168-21-004762`, `0001683168-23-003966`,
+`0001683168-24-006760`, and `0001683168-26-007462`. Their raw hashes pass the
+source verifier. A lexical screen found no `convertible`, `conversion`,
+`convert into`, or `exchangeable` wording in those contract bodies. That result
+does not prove issuer-wide absence. The Q3 filing cites a May 17, 2022 first
+amendment that is missing from the retained packet, so the debt contract chain
+is incomplete. The current share-claims owner also refuses enumerated
+`instrument_refs` because the owner contract has no calculation owner for those
+contract instruments. POCI remains NO-GO at `convertible_instruments` and no
+#500 checklist item is newly checked. The detailed hashes, owner diagnostics,
+commands, and stop condition are in the [POCI source preflight](issue-500-evidence/poci-share-claims-preflight-2026-09-30/README.md).
+The source verifier and affected share-claims suite passed 38 tests; exact-head
+CI for the recorded audit head was pending.
+
 Nocopi Technologies (`NNUP`, CIK `0000888981`) was preflighted against retained
 2026 Q2/Q3 originals and its May 18 purchase-agreement exhibit. Its September
 30 10-Q reports 11,906,664 common shares, 20,000 unvested RSUs, and zero issued
@@ -861,7 +918,7 @@ run also lacked approved market inputs. Damodaran ERP, industry-capital, and
 terms sources were unavailable. Its BEA and Treasury observations arrived after
 the frozen cutoff. A current-cutoff, source-owned preparation has not run.
 
-## Current acceptance gaps
+## Historical complete-control gaps
 
 No trusted release, calculation, complete EV-to-equity bridge, diluted-share
 result, per-share value, positive workspace waterfall, or real-artifact Decimal
@@ -880,8 +937,8 @@ must follow every market-source capture. If those inputs pass, run the official
 Service release and calculation, inspect the real workspace artifact, and
 compare each bridge row and total with an independent Decimal oracle.
 
-Until those gates pass, do not change the PR to `Closes #500`, merge it, or
-close the issue.
+These gaps applied to the historical complete-control gate. The current #500
+close criteria are above.
 
 ## Frozen CVR candidate and Service evidence
 
@@ -1001,12 +1058,12 @@ current source disposition, and the checks that remain unrun.
 
 ## Numeric output when evidence is partial or refused, 2026-12-29
 
-The evidence state describes what the product can claim about an estimate. It
-does not decide whether the product returns an estimate. Every Service/API and
-Workspace valuation request must persist a non-empty numeric scenario result
-with its issuer, security, model, cutoff, input digest, evidence state, and
-assumptions. A missing or refused source may reduce confidence in the result,
-but it must not silently suppress all valuation output.
+The evidence state describes what the product can claim about an estimate.
+When eligible inputs and model-permitted assumptions support a calculation,
+Service/API and Workspace must preserve a non-empty numeric scenario result
+with its issuer, security, model, cutoff, input digest, evidence state and
+assumptions. If calculation cannot proceed within the model and trust
+boundaries, retain a typed abstention with its reason.
 
 - `complete` means the required inputs passed their source, scope, cutoff,
   mapping, and calculation owners. A complete point or source-supported range
@@ -1035,18 +1092,9 @@ remains available under partial/range/refusal.
 
 ### Acceptance effects
 
-The complete positive control still proves the source-admitted
-EV-to-equity-to-diluted-shares-to-per-share path. In addition, retained CVR
-partial/refusal controls must replay through public Service and Workspace and
-display numerical conditional estimates for each requested stage that can be
-calculated from observed roles and explicit assumptions. When an input is
-missing, identify the assumption used, show its numerical impact or
-sensitivity, and keep completeness refused. These controls do not admit
-missing evidence, change a refusal into a verified result, or equate a scenario
-assumption with an absence witness.
-
-The affected acceptance items remain unchecked until actual artifacts prove
-the calibrated contract. This clarification does not mark the complete
-positive-control checklist complete. #500 remains OPEN until its acceptance
-criteria, including a complete positive path and its partial/refusal controls,
-have been implemented and verified.
+The CVR partial/refusal control must produce and persist a numeric estimate
+from eligible inputs and explicit model-permitted assumptions. Keep the
+assumption, its numerical impact or sensitivity, and the reason for refusing
+verified eligibility visible through Service and Workspace. The source-complete
+EV-to-equity-to-diluted-shares-to-per-share control belongs to #674. See the
+current close criteria above for the checks required to close #500.
