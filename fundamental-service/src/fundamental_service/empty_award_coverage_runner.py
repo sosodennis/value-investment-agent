@@ -91,3 +91,6 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     print(canonical_bytes(result).decode())
     return 0
+
+
+# Hosted mixed-path control for #676.
