@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
+from decimal import Decimal
 from typing import Annotated, Literal
 
 from pydantic import (
@@ -94,6 +95,25 @@ class FundamentalValuationIntentV1(_StrictRequestModel):
         return self
 
 
+_ScenarioDecimal = Annotated[Decimal, Field(strict=False, allow_inf_nan=False)]
+
+
+class FundamentalConditionalShareScenarioIntentV1(_StrictRequestModel):
+    """Normalize caller decimals before forwarding the Service request."""
+
+    enterprise_scenario_id: str
+    capital_fact_set_digest: str
+    measurement_date: str
+    net_equity_adjustment: _ScenarioDecimal
+    incremental_share_counts: tuple[_ScenarioDecimal, ...]
+    rationale: str
+
+    @field_validator("incremental_share_counts", mode="before")
+    @classmethod
+    def json_array_becomes_tuple(cls, value: object) -> object:
+        return tuple(value) if isinstance(value, list) else value
+
+
 class FundamentalEnterpriseResearchIntentV1(_StrictRequestModel):
     """Explicit conditional research request bound to retained Service evidence."""
 
@@ -110,7 +130,7 @@ class FundamentalEnterpriseResearchIntentV1(_StrictRequestModel):
     policy_version: str = Field(min_length=1)
     mapping_version: str = Field(min_length=1)
     history_window_years: Literal[3, 4, 5] | None = None
-    capital_scenario: dict[str, JsonValue] | None = None
+    capital_scenario: FundamentalConditionalShareScenarioIntentV1 | None = None
     working_capital_inputs: tuple[dict[str, JsonValue], ...] = ()
     scenarios: tuple[dict[str, JsonValue], ...] = Field(min_length=1, max_length=100)
 

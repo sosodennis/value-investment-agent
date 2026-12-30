@@ -3837,6 +3837,24 @@ export interface components {
                 "assumptions.terminal_growth"
             ];
         };
+        /**
+         * FundamentalConditionalShareScenarioIntentV1
+         * @description Normalize caller decimals before forwarding the Service request.
+         */
+        FundamentalConditionalShareScenarioIntentV1: {
+            /** Capital Fact Set Digest */
+            capital_fact_set_digest: string;
+            /** Enterprise Scenario Id */
+            enterprise_scenario_id: string;
+            /** Incremental Share Counts */
+            incremental_share_counts: (number | string)[];
+            /** Measurement Date */
+            measurement_date: string;
+            /** Net Equity Adjustment */
+            net_equity_adjustment: number | string;
+            /** Rationale */
+            rationale: string;
+        };
         /** FundamentalConvergenceDiagnosticsV1 */
         FundamentalConvergenceDiagnosticsV1: {
             /** Converged */
@@ -3884,10 +3902,7 @@ export interface components {
          * @description Explicit conditional research request bound to retained Service evidence.
          */
         FundamentalEnterpriseResearchIntentV1: {
-            /** Capital Scenario */
-            capital_scenario?: {
-                [key: string]: components["schemas"]["JsonValue"];
-            } | null;
+            capital_scenario?: components["schemas"]["FundamentalConditionalShareScenarioIntentV1"] | null;
             /**
              * Contract Version
              * @default fundamental.v1

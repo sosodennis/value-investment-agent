@@ -8211,6 +8211,65 @@
         "title": "FundamentalConditionalQuantileBasisV1",
         "type": "object"
       },
+      "FundamentalConditionalShareScenarioIntentV1": {
+        "additionalProperties": false,
+        "description": "Normalize caller decimals before forwarding the Service request.",
+        "properties": {
+          "capital_fact_set_digest": {
+            "title": "Capital Fact Set Digest",
+            "type": "string"
+          },
+          "enterprise_scenario_id": {
+            "title": "Enterprise Scenario Id",
+            "type": "string"
+          },
+          "incremental_share_counts": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Incremental Share Counts",
+            "type": "array"
+          },
+          "measurement_date": {
+            "title": "Measurement Date",
+            "type": "string"
+          },
+          "net_equity_adjustment": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              }
+            ],
+            "title": "Net Equity Adjustment"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enterprise_scenario_id",
+          "capital_fact_set_digest",
+          "measurement_date",
+          "net_equity_adjustment",
+          "incremental_share_counts",
+          "rationale"
+        ],
+        "title": "FundamentalConditionalShareScenarioIntentV1",
+        "type": "object"
+      },
       "FundamentalConvergenceDiagnosticsV1": {
         "additionalProperties": false,
         "properties": {
@@ -8325,16 +8384,12 @@
           "capital_scenario": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "$ref": "#/components/schemas/JsonValue"
-                },
-                "type": "object"
+                "$ref": "#/components/schemas/FundamentalConditionalShareScenarioIntentV1"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Capital Scenario"
+            ]
           },
           "contract_version": {
             "const": "fundamental.v1",

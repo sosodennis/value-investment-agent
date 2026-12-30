@@ -318,7 +318,8 @@ def test_conditional_artifact_preserves_distinct_identity_and_operating_snapshot
     assert artifact.fundamental_service.data_release_manifest_digest == "e" * 64
 
 
-def test_conditional_artifact_preserves_the_caller_share_scenario():
+@pytest.mark.parametrize("numeric_request", [False, True])
+def test_conditional_artifact_preserves_the_caller_share_scenario(numeric_request):
     assumptions = {
         "enterprise_scenario_id": "baseline",
         "capital_fact_set_digest": "a" * 64,
@@ -327,7 +328,21 @@ def test_conditional_artifact_preserves_the_caller_share_scenario():
         "incremental_share_counts": ["0", "1"],
         "rationale": "Explicit share sensitivity assumptions retained by the caller.",
     }
-    request = _request().model_copy(update={"capital_scenario": assumptions})
+    caller_assumptions = (
+        {
+            **assumptions,
+            "net_equity_adjustment": -2,
+            "incremental_share_counts": [0, 1],
+        }
+        if numeric_request
+        else assumptions
+    )
+    request = FundamentalEnterpriseResearchIntentV1.model_validate(
+        {
+            **_request().model_dump(),
+            "capital_scenario": caller_assumptions,
+        }
+    )
     response = _service_result().model_dump(mode="json")
     report = response["report"]
     capital_scenario = {

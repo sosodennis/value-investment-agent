@@ -1157,7 +1157,9 @@ def _conditional_enterprise_value_artifact_payload(
             or capital_scenario.get("protocol") != "conditional-share-scenario-v1"
             or capital_scenario.get("status") != "refused_complete_valuation"
             or capital_scenario.get("assumption_source") != "explicit_caller_input"
-            or capital_scenario.get("assumptions") != request.capital_scenario
+            or request.capital_scenario is None
+            or capital_scenario.get("assumptions")
+            != request.capital_scenario.model_dump(mode="json")
         ):
             raise FundamentalServiceFailure(
                 "UPSTREAM_MALFORMED",
