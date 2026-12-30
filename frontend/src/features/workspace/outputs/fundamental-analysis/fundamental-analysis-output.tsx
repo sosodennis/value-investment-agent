@@ -28,6 +28,12 @@ import { ValuationUncertainty } from './valuation-uncertainty';
 import { valuationRevisionAvailability, type FundamentalRevisionControl } from './valuation-revision';
 import { ValuationRevisionPanel } from './valuation-revision-panel';
 
+function ConditionalMoney({ value, currency }: { value: string; currency: string | null }) {
+    return <span className="tabular-nums" title={value}>
+        {formatReportNumber(value, { kind: 'money', currency: currency ?? '' }, { moneyScale: 0 })}
+    </span>;
+}
+
 export type FundamentalAnalysisOutputProps = {
     reference: ArtifactReference | null;
     resolvedTicker: string | null | undefined;
@@ -289,7 +295,7 @@ export function FundamentalReport({
                     <dl className="divide-y rounded-md border text-sm">
                         {report.scenarioValues.map((scenario) => <div key={scenario.scenarioId} className="grid gap-2 p-3 @min-[36rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)]">
                             <dt className="font-medium">{scenario.scenarioId}</dt>
-                            <dd>{scenario.enterpriseValue ? `${report.currency ?? ''} ${scenario.enterpriseValue.raw}`.trim() : 'Withheld'}</dd>
+                            <dd>{scenario.enterpriseValue ? <ConditionalMoney value={scenario.enterpriseValue.raw} currency={report.currency} /> : 'Withheld'}</dd>
                             <dd className="text-xs text-muted-foreground">{scenario.status}{scenario.issueCodes.length > 0 ? ` · ${scenario.issueCodes.join(', ')}` : ''}</dd>
                         </div>)}
                     </dl>
@@ -300,8 +306,9 @@ export function FundamentalReport({
                                 <Badge variant="warning">Complete valuation refused</Badge>
                             </div>
                             <p className="text-muted-foreground">
-                                EV scenario {report.capitalScenario.assumptions.enterprise_scenario_id} uses a caller-assumed net equity adjustment of {report.currency} {report.capitalScenario.assumptions.net_equity_adjustment}.
-                                Scenario equity is {report.currency} {report.capitalScenario.scenario_equity_value}.
+                                EV scenario {report.capitalScenario.assumptions.enterprise_scenario_id} uses a caller-assumed net equity adjustment of{' '}
+                                <ConditionalMoney value={report.capitalScenario.assumptions.net_equity_adjustment} currency={report.currency} />.
+                                {' '}Scenario equity is <ConditionalMoney value={report.capitalScenario.scenario_equity_value} currency={report.currency} />.
                             </p>
                             <p className="text-muted-foreground">{report.capitalScenario.assumptions.rationale}</p>
                             <p>

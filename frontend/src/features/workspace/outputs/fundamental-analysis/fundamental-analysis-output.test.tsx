@@ -32,7 +32,8 @@ describe('Fundamental report', () => {
                     measurement_date: '2025-12-31', net_equity_adjustment: '-23.45',
                     incremental_share_counts: ['0', '100'], rationale: 'Explicit dilution stress; claims remain unresolved.',
                 },
-                enterprise_value: '123.45', scenario_equity_value: '100', common_shares: '100',
+                enterprise_value: '28112580.741481415310260997355688699473835607075143',
+                scenario_equity_value: '28112557.291481415310260997355688699473835607075143', common_shares: '100',
                 accession_number: '0000000001-25-000001', source_sha256: sourceHash,
                 source_uri: 'https://www.sec.gov/example', common_share_candidate_id: 'common-1',
                 common_share_candidate_digest: baseDigest, unresolved_roles: ['issuer_wide_share_claims_inventory'],
@@ -43,7 +44,7 @@ describe('Fundamental report', () => {
             },
             scenarioValues: [{
                 scenarioId: 'baseline', status: 'provisional_conditional_enterprise_value',
-                enterpriseValue: { raw: '123.45', coordinate: 123.45 }, issueCodes: [],
+                enterpriseValue: { raw: '28112580.741481415310260997355688699473835607075143', coordinate: 28112580.74 }, issueCodes: [],
                 rationale: 'Dated scenario assumptions retained for review.', evidenceDigests: [sourceHash],
                 marketPolicy: {
                     version: 'market-v1', capitalWeightBasis: 'approved_policy',
@@ -61,9 +62,10 @@ describe('Fundamental report', () => {
         };
         render(<FundamentalReport report={report} />);
 
-        screen.getByText('USD 123.45');
+        expect(screen.getByText('USD 28,112,580.74').getAttribute('title')).toBe(report.scenarioValues[0]?.enterpriseValue?.raw);
         const shareScenario = screen.getByRole('region', { name: 'Conditional share scenario' });
         expect(shareScenario.textContent).toContain('Complete valuation refused');
+        expect(within(shareScenario).getByText('USD 28,112,557.29').getAttribute('title')).toBe(report.capitalScenario?.scenario_equity_value);
         expect(shareScenario.textContent).toContain('100 source-reported common shares');
         expect(shareScenario.textContent).toContain('issuer_wide_share_claims_inventory');
         expect(shareScenario.textContent).toContain('USD 0.50 / share');
