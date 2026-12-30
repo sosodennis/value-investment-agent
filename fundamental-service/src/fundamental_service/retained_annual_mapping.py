@@ -239,6 +239,9 @@ _BRIDGE_DIRECT_AWARD_V69_QUALIFICATION_SHA256 = (
 _CLI_COMPOSITION_V70_QUALIFICATION_SHA256 = (
     "f299d129c7d7c9abfc972079d63e5c43045f6310f1aac56f737976c9959f4073"
 )
+_SOURCE_ERROR_V71_QUALIFICATION_SHA256 = (
+    "93da4f89e174aa1e99c3736a8c907ce0f01b09827c443398aae37a504c0f7cc3"
+)
 _APPROVED = object()
 
 
@@ -339,6 +342,7 @@ class RetainedAnnualExecutionQualificationV1(BaseModel):
         "issue500-original31b-execution-v68",
         "issue500-original31b-execution-v69",
         "issue500-original31b-execution-v70",
+        "issue500-original31b-execution-v71",
     ]
     original_certificate_sha256: str
     executing_sources: dict[str, str]
@@ -1633,10 +1637,29 @@ def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
         or sha256_digest(v70.executing_sources) != v70.executing_closure_digest
     ):
         raise _unavailable()
+    v71_path = path.with_name("retained-annual-mapping-31b-execution-500-v71.json")
+    v71_raw = v71_path.read_bytes()
+    if hashlib.sha256(v71_raw).hexdigest() != _SOURCE_ERROR_V71_QUALIFICATION_SHA256:
+        raise _unavailable()
+    v71 = RetainedAnnualExecutionQualificationV1.model_validate_json(v71_raw)
+    if (
+        v71.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v71.qualification_id != "issue500-original31b-execution-v71"
+        or set(v71.executing_sources)
+        != set(v70.executing_sources) | {"content_publication.py", "source_errors.py"}
+        or {
+            name
+            for name, digest in v70.executing_sources.items()
+            if v71.executing_sources[name] != digest
+        }
+        != {"snapshots.py"}
+        or sha256_digest(v71.executing_sources) != v71.executing_closure_digest
+    ):
+        raise _unavailable()
     policy = RetainedAnnualMappingPolicy(
         certificate,
         approval=_APPROVED,
-        executing_sources=v70.executing_sources,
+        executing_sources=v71.executing_sources,
     )
     policy._require_current()
     return policy

@@ -647,7 +647,24 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
         for source, digest in v69["executing_sources"].items()
         if digest != v70["executing_sources"][source]
     } == {"equity_coverage.py"}
-    assert policy._executing_sources == v70["executing_sources"]
+    v71_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v71.json"
+    ).read_bytes()
+    v71 = json.loads(v71_raw)
+    assert hashlib.sha256(v71_raw).hexdigest() == (
+        retained._SOURCE_ERROR_V71_QUALIFICATION_SHA256
+    )
+    assert v71["qualification_id"] == "issue500-original31b-execution-v71"
+    assert v71["executing_sources"].keys() == v70["executing_sources"].keys() | {
+        "content_publication.py",
+        "source_errors.py",
+    }
+    assert {
+        source
+        for source, digest in v70["executing_sources"].items()
+        if digest != v71["executing_sources"][source]
+    } == {"snapshots.py"}
+    assert policy._executing_sources == v71["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
@@ -657,7 +674,13 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
 
 @pytest.mark.parametrize(
     "source_name",
-    ["automatic_mapping.py", "sec_identity_resolution.py", "xbrl_document_bytes.py"],
+    [
+        "automatic_mapping.py",
+        "sec_identity_resolution.py",
+        "xbrl_document_bytes.py",
+        "content_publication.py",
+        "source_errors.py",
+    ],
 )
 def test_changed_executing_source_refuses_without_running_mapping(
     monkeypatch, source_name
@@ -954,4 +977,21 @@ def test_current_retained_policy_uses_verified_v68_share_claims_successor():
         for source, digest in v69["executing_sources"].items()
         if digest != v70["executing_sources"][source]
     } == {"equity_coverage.py"}
-    assert policy._executing_sources == v70["executing_sources"]
+    v71_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v71.json"
+    ).read_bytes()
+    v71 = json.loads(v71_raw)
+    assert hashlib.sha256(v71_raw).hexdigest() == (
+        retained._SOURCE_ERROR_V71_QUALIFICATION_SHA256
+    )
+    assert v71["qualification_id"] == "issue500-original31b-execution-v71"
+    assert v71["executing_sources"].keys() == v70["executing_sources"].keys() | {
+        "content_publication.py",
+        "source_errors.py",
+    }
+    assert {
+        source
+        for source, digest in v70["executing_sources"].items()
+        if digest != v71["executing_sources"][source]
+    } == {"snapshots.py"}
+    assert policy._executing_sources == v71["executing_sources"]
