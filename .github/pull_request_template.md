@@ -46,13 +46,11 @@
 - [ ] Contract artifacts re-generated and committed (`bash scripts/generate-contracts.sh`).
 - [ ] Monorepo contract gates workflow passed.
 
-## Protocol Migration (If introducing new SSE protocol version, e.g. `v2`)
-- [ ] `contracts/fixtures/manifest.json` updated (`supported_versions` reflects the new canonical version set).
-- [ ] New version fixture added (or updated) under `contracts/fixtures/`.
-- [ ] Fixture validator passed (`python3 scripts/validate-sse-fixtures.py`).
-- [ ] Backend fixture tests updated/passed for the new canonical version.
-- [ ] Frontend fixture tests updated/passed for the new canonical version.
-- [ ] Old protocol version removed from runtime support in the same PR (zero-compat policy).
+## Workflow events (when the durable contract changes)
+
+- [ ] Schema, fixture, and active entry in `contracts/fixtures/manifest.json` updated together.
+- [ ] `uv run --project finance-agent-core --group dev python scripts/validate-workflow-activity-fixtures.py` passed.
+- [ ] Affected Core projection and frontend parser tests passed.
 
 ## Docs
 - [ ] Documentation updated if contracts or behavior changed.

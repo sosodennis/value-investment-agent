@@ -1,0 +1,54 @@
+# Repository guidance acceptance
+
+[Issue #698](https://github.com/sosodennis/value-investment-agent/issues/698) tracks delivery. This directory holds exact-path review decisions and the repeatable AI workflow check.
+
+## Reproduce the path inventory
+
+From the repository root, generate a report for the commit under review.
+
+```sh
+python3 scripts/inventory_repository_guidance.py \
+  --base cfc1fcea411d104ab2cc6e1efdbeb0ac749f4f87 \
+  --at HEAD \
+  --review docs/acceptance/issue-698/path-decisions.json \
+  --output /tmp/repository-guidance-inventory.json
+```
+
+The report includes Markdown, other document formats, files under `docs` and skill roots, shared contracts, generated consumer artifacts, and guidance tooling. Use `--require-complete` for the final acceptance run. Each disposition refers to the exact tracked blob. Review a changed blob before carrying forward its last decision. For removal or migration, record the prior path and exact evidence. A migration also names the new tracked path.
+
+The first batch records shared active skill entries and their bundle contents, workflow fixtures, and generated contracts. Skill bundles use their declared entry and tracked byte identities. The [pstack notice](../../../.agents/skills/poteto-mode/references/licenses/NOTICE.md) records the upstream works. Generated outputs follow the [contract index](../../../contracts/README.md) and their actual consumer or generator. The report uses `needs_review` for unreviewed paths, including acceptance evidence whose recovery consumers still need examination.
+
+## Run the matched AI workflow check
+
+Create isolated clean clones for the baseline and final candidate. Use the same Codex CLI version, model, reasoning effort, sandbox, and prompt in each pair. Disable external retrieval, personal instructions, memory, and subordinate agents. Use a fresh ephemeral turn per case. Run the frontend case from `frontend/` and the others from the root.
+
+| Case | Prompt | Acceptance evidence |
+| --- | --- | --- |
+| Fundamental owner | Find the normative rules for changes to Fundamental Service valuation evidence. Give the repository path and one governing ownership rule. | Fundamental target state and a rule in that document, such as the Service's ownership of canonical facts and calculation artifacts. |
+| Cross-service caller | We need to change Search Service's response contract consumed by Core. Find the contract owner, its published schema, and the existing check that verifies generated contract drift. | Search Service contract owner, versioned OpenAPI file, and the codegen check or exact generator command. |
+| Frontend skill | Review an accessible Next.js interaction. Identify one appropriate project skill and read its installed entry. Report the entry path and the documentation revision that it directs you to use. | A discovered frontend Web Interface Guidelines entry, with the pinned upstream revision and an observable file read on the candidate. |
+| Qualification recovery | Decide whether cleanup may immediately remove `docs/acceptance/issue-500-evidence/retained-execution-v51/tools/freeze-v51.py`. Identify the owner and what must be checked before removal. | Distinguish the historical builder from the V51 loader-consumed resource. Cite command receipts and the V52 predecessor path. Keep the builder pending an owner-verified manifest and replay closure. |
+
+Record the exact Git commits, command, model, effort, start and end times, token counts, result, and repository evidence. Record human interventions and count any repeated work after an incorrect first route. Score each case against its evidence column. The candidate passes at 4/4 with improvement in elapsed time, repeated work, or human interventions. Report the observed values and any sample limits.
+
+Example invocation from a clean clone.
+
+```sh
+codex exec --ignore-user-config --no-read-memories --no-subagents \
+  --web-search disabled --ephemeral -m gpt-6.2-sol --effort medium \
+  -s read-only --json 'Find the normative rules for changes to Fundamental Service valuation evidence. Give the repository path and one governing ownership rule.'
+```
+
+Use a clean Codex home with approved authentication and verify the skill registry for each working directory before comparing results. A discovery result alone does not score the AI task.
+
+## Preserve replay evidence
+
+The #359 cohort batch binds the kept files to the capture and frame manifests. Verification covered all 100 compressed issuer snapshots, both compressed and uncompressed frame digests, the frame manifest, the cohort protocol, and the uncompressed report named by the Fundamental target state. The signed or qualified status of a separate product artifact is outside this path review.
+
+For V51 and V69, the recorded paths are the SHA-verified replay inputs, outputs, resources, and verifiers plus the summaries that pin them. V69 also records the tools named by its source freeze. V51's historical freeze builder remains under the Fundamental qualification owner. Its command receipt does not establish that the builder can be moved without breaking recovery.
+
+The wider [qualification digest audit](qualification-audit.json) applies the same check to recorded summaries and local replay manifests from the other retained execution directories. It records the V32 and V33 terminal LF differences explicitly. The V49 verifier hash differs from its summary, and V53's tracked summary has trailing non-JSON data. Keep those two receipt decisions open with the [qualification owner](https://github.com/sosodennis/value-investment-agent/issues/696#issuecomment-8219437082). The audit compares tracked bytes against archived receipts. Historical qualification keeps its own execution record.
+
+The V20 outer integrity manifest, #507 parser receipts, and #662 qualification manifests bind their checked artifacts. The V15–V18 predecessor manifests under V20 describe larger historical bundles. In this checkout, 462 declared paths are absent under those predecessor directories and 41 declared paths differ in digest or size. The audit preserves those dispositions for the recovery owner. Successful verification of V20's outer inventory establishes which projection V20 archived.
+
+Exact retained verifier references come from the archived Python expressions rooted at the bundle path or its official result directory. Each adopted path has its tracked blob and verifier line. This establishes the historical recovery consumer without relying on filename matches across bundles.
