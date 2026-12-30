@@ -3881,9 +3881,13 @@ export interface components {
         };
         /**
          * FundamentalEnterpriseResearchIntentV1
-         * @description Explicit EV-only request bound to one retained Service snapshot.
+         * @description Explicit conditional research request bound to retained Service evidence.
          */
         FundamentalEnterpriseResearchIntentV1: {
+            /** Capital Scenario */
+            capital_scenario?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            } | null;
             /**
              * Contract Version
              * @default fundamental.v1

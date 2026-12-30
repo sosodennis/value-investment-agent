@@ -24,6 +24,23 @@ describe('Fundamental report', () => {
             identityBindingSnapshotId: 'ticker-snapshot-1', identityBindingSnapshotDigest: rootDigest,
             snapshotId: 'snapshot-1', snapshotDigest: rootDigest, releaseDigest: sourceHash,
             valuationTimestamp: timestamp, outputDigest: baseDigest, limitations: ['per_share_value'],
+            capitalScenario: {
+                protocol: 'conditional-share-scenario-v1', status: 'refused_complete_valuation',
+                assumption_source: 'explicit_caller_input', input_digest: rootDigest,
+                assumptions: {
+                    enterprise_scenario_id: 'baseline', capital_fact_set_digest: sourceHash,
+                    measurement_date: '2025-12-31', net_equity_adjustment: '-23.45',
+                    incremental_share_counts: ['0', '100'], rationale: 'Explicit dilution stress; claims remain unresolved.',
+                },
+                enterprise_value: '123.45', scenario_equity_value: '100', common_shares: '100',
+                accession_number: '0000000001-25-000001', source_sha256: sourceHash,
+                source_uri: 'https://www.sec.gov/example', common_share_candidate_id: 'common-1',
+                common_share_candidate_digest: baseDigest, unresolved_roles: ['issuer_wide_share_claims_inventory'],
+                sensitivity: [
+                    { incremental_shares: '0', scenario_shares: '100', per_share: '1' },
+                    { incremental_shares: '100', scenario_shares: '200', per_share: '0.5' },
+                ],
+            },
             scenarioValues: [{
                 scenarioId: 'baseline', status: 'provisional_conditional_enterprise_value',
                 enterpriseValue: { raw: '123.45', coordinate: 123.45 }, issueCodes: [],
@@ -45,6 +62,11 @@ describe('Fundamental report', () => {
         render(<FundamentalReport report={report} />);
 
         screen.getByText('USD 123.45');
+        const shareScenario = screen.getByRole('region', { name: 'Conditional share scenario' });
+        expect(shareScenario.textContent).toContain('Complete valuation refused');
+        expect(shareScenario.textContent).toContain('100 source-reported common shares');
+        expect(shareScenario.textContent).toContain('issuer_wide_share_claims_inventory');
+        expect(shareScenario.textContent).toContain('USD 0.50 / share');
         screen.getByText(/Operating source · snapshot-1 · ticker identity snapshot · ticker-snapshot-1/);
         expect(screen.queryByText('History')).toBeNull();
         fireEvent.click(screen.getByText('Sources & method', { selector: 'summary' }));

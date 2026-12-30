@@ -8,6 +8,7 @@ from typing import Literal
 
 from pydantic import Field, field_validator, model_validator
 
+from .conditional_share_scenario import ConditionalShareScenarioV1
 from .contracts import (
     CalculationNodeV1,
     CanonicalFactV1,
@@ -140,6 +141,9 @@ class EnterpriseResearchReportV1(StrictModel):
     operating_forecast: OperatingForecastV2
     source_facts: tuple[CanonicalFactV1, ...]
     results: tuple[EnterpriseScenarioResultV1, ...]
+    capital_scenario: ConditionalShareScenarioV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     supported_history_threshold: None = None
     unestablished_claims: tuple[str, ...]
 

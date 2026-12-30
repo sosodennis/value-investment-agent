@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import Field, field_validator, model_validator
 
+from .conditional_share_scenario import ConditionalShareScenarioInputV1
 from .contracts import StrictModel
 from .enterprise_research import (
     EnterpriseDiscountScenarioV1,
@@ -35,6 +36,9 @@ class EnterpriseResearchServiceRequestV1(StrictModel):
     policy_version: str = Field(min_length=1)
     mapping_version: str = Field(min_length=1)
     history_window_years: Literal[3, 4, 5] | None = None
+    capital_scenario: ConditionalShareScenarioInputV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     working_capital_inputs: tuple[CompositeWorkingCapitalInputV1, ...] = ()
     scenarios: tuple[EnterpriseDiscountScenarioV1, ...] = Field(
         min_length=1, max_length=100

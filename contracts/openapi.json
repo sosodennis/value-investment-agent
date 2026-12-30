@@ -8320,8 +8320,22 @@
       },
       "FundamentalEnterpriseResearchIntentV1": {
         "additionalProperties": false,
-        "description": "Explicit EV-only request bound to one retained Service snapshot.",
+        "description": "Explicit conditional research request bound to retained Service evidence.",
         "properties": {
+          "capital_scenario": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capital Scenario"
+          },
           "contract_version": {
             "const": "fundamental.v1",
             "default": "fundamental.v1",

@@ -99,6 +99,11 @@ from ..equity_award_evidence import (
 )
 from ..equity_dilution import DilutionError
 from ..equity_bridge import PROVISIONAL_CALCULATION_LIMITATIONS
+from ..conditional_share_scenario import (
+    ConditionalShareScenarioError,
+    calculate_conditional_share_scenario,
+)
+from ..quarterly_capital_fact_set import QuarterlyCapitalFactSetV1
 from ..enterprise_research import (
     EnterpriseIdentityBindingV1,
     EnterpriseResearchRequestV1,
@@ -2247,6 +2252,55 @@ class FundamentalApplication:
                 status_code=422,
                 retryable=False,
             ) from error
+        if request.capital_scenario is not None:
+            assumptions = request.capital_scenario
+            artifact_id = (
+                f"quarterly-capital-fact-set-v1:{assumptions.capital_fact_set_digest}"
+            )
+            try:
+                if self.artifact_store is None:
+                    raise ValueError("retained artifacts are unavailable")
+                raw = self.artifact_store.read_bounded(
+                    artifact_id, maximum_bytes=8 * 1024 * 1024
+                )
+                if sha256(raw).hexdigest() != assumptions.capital_fact_set_digest:
+                    raise ValueError("capital fact set digest differs")
+                capital = QuarterlyCapitalFactSetV1.model_validate_json(raw)
+            except (SnapshotError, ValueError) as error:
+                raise ServiceError(
+                    "CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE",
+                    "capital scenario requires the exact retained quarterly fact set",
+                    status_code=422,
+                    retryable=False,
+                ) from error
+            enterprise_value = next(
+                (
+                    row.enterprise_value
+                    for row in report.results
+                    if row.scenario.scenario_id == assumptions.enterprise_scenario_id
+                ),
+                None,
+            )
+            if enterprise_value is None:
+                raise ServiceError(
+                    "CAPITAL_SCENARIO_EV_UNAVAILABLE",
+                    "capital scenario requires a computed conditional enterprise value",
+                    status_code=422,
+                    retryable=False,
+                )
+            try:
+                capital_scenario = calculate_conditional_share_scenario(
+                    assumptions,
+                    operating_input_digest=report.input_digest,
+                    enterprise_value=enterprise_value,
+                    capital=capital,
+                    snapshot=identity_snapshot,
+                )
+            except ConditionalShareScenarioError as error:
+                raise ServiceError(
+                    error.code, str(error), status_code=422, retryable=False
+                ) from error
+            report = report.model_copy(update={"capital_scenario": capital_scenario})
         guard_execution_deadline(deadline_at)
         return EnterpriseResearchServiceResultV1(
             contract_version="fundamental.v1",

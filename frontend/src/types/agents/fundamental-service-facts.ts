@@ -897,6 +897,54 @@ const parseFundamentalConditionalEnterpriseValueReport = object<Contracts['Funda
     valuation_timestamp: timestamp,
 });
 
+export const parseConditionalShareScenario = object<{
+    protocol: 'conditional-share-scenario-v1';
+    status: 'refused_complete_valuation';
+    assumption_source: 'explicit_caller_input';
+    assumptions: {
+        enterprise_scenario_id: string;
+        capital_fact_set_digest: string;
+        measurement_date: string;
+        net_equity_adjustment: string;
+        incremental_share_counts: string[];
+        rationale: string;
+    };
+    input_digest: string;
+    accession_number: string;
+    source_sha256: string;
+    source_uri: string;
+    common_share_candidate_id: string;
+    common_share_candidate_digest: string;
+    common_shares: string;
+    enterprise_value: string;
+    scenario_equity_value: string;
+    sensitivity: { incremental_shares: string; scenario_shares: string; per_share: string }[];
+    unresolved_roles: string[];
+}>({
+    protocol: literal('conditional-share-scenario-v1'),
+    status: literal('refused_complete_valuation'),
+    assumption_source: literal('explicit_caller_input'),
+    assumptions: object({
+        enterprise_scenario_id: nonEmpty,
+        capital_fact_set_digest: digest,
+        measurement_date: date,
+        net_equity_adjustment: decimal,
+        incremental_share_counts: array(decimal),
+        rationale: nonEmpty,
+    }),
+    input_digest: digest,
+    accession_number: nonEmpty,
+    source_sha256: digest,
+    source_uri: nonEmpty,
+    common_share_candidate_id: nonEmpty,
+    common_share_candidate_digest: digest,
+    common_shares: decimal,
+    enterprise_value: decimal,
+    scenario_equity_value: decimal,
+    sensitivity: array(object({ incremental_shares: decimal, scenario_shares: decimal, per_share: decimal })),
+    unresolved_roles: array(nonEmpty),
+});
+
 function isConditionalEnterpriseNodeId(nodeId: string): boolean {
     if (['after_tax_debt', 'base_revenue', 'cost_of_equity', 'discounted_terminal_value', 'enterprise_value', 'terminal_value', 'wacc'].includes(nodeId)) return true;
     const match = /^(discounted_fcff|fcff|included_fcff|revenue)_([1-9][0-9]*)$/.exec(nodeId);
@@ -980,11 +1028,30 @@ function assertConditionalEnterpriseValueScope(artifact: Contracts['FundamentalC
             throw new TypeError(`${context}.scenario status is unsupported.`);
         }
     }
+    if (report.capital_scenario != null) {
+        const capital = parseConditionalShareScenario(report.capital_scenario, `${context}.capital_scenario`);
+        const enterprise = rows.find((row) => {
+            const scenario = record(record(row, context).scenario, context);
+            return scenario.scenario_id === capital.assumptions.enterprise_scenario_id;
+        });
+        if (enterprise === undefined || record(enterprise, context).enterprise_value !== capital.enterprise_value
+            || capital.sensitivity.length < 2
+            || !capital.unresolved_roles.includes('issuer_wide_share_claims_inventory')) {
+            throw new TypeError(`${context} has an unbound conditional share scenario.`);
+        }
+        assertSame(`${context}.capital_scenario.incremental_shares`, capital.sensitivity.map((row) => row.incremental_shares),
+            capital.assumptions.incremental_share_counts);
+    }
     assertSame(`${context}.quality_status`, artifact.quality_status, hasPositiveValue ? 'provisional' : 'abstain');
 }
 
 function assertSame(label: string, actual: unknown, expected: unknown) {
-    if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new TypeError(`${label} identity mismatch.`);
+    const sortObjectKeys = (_key: string, value: unknown) => isRecord(value) && !Array.isArray(value)
+        ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, value[key]]))
+        : value;
+    if (JSON.stringify(actual, sortObjectKeys) !== JSON.stringify(expected, sortObjectKeys)) {
+        throw new TypeError(`${label} identity mismatch.`);
+    }
 }
 function assertFactBinding(artifact: Extract<FundamentalServiceArtifact, { projection_type: 'valuation' | 'facts_only' }>, context: string) {
     const facts = artifact.facts;

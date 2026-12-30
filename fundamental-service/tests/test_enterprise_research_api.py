@@ -1,18 +1,23 @@
 """The authenticated Service entrypoint preserves conditional EV scope."""
 
 import json
-from datetime import timedelta
+from datetime import date, timedelta
+from decimal import Decimal, localcontext
 
 from fastapi.testclient import TestClient
 import pytest
 
 from fundamental_service.app import create_app
-from fundamental_service.contracts import IdentityV1, SourceSnapshotV1
+from fundamental_service.contracts import IdentityV1, PeriodType, SourceSnapshotV1
 from fundamental_service.enterprise_research import EnterpriseResearchReportV1
+from fundamental_service.facts import CanonicalMappingV1
+from fundamental_service.quarterly_capital_fact_set import QuarterlyCapitalFactSetV1
+from fundamental_service.replay import ArtifactStore
 from fundamental_service.serialization import sha256_digest
 from fundamental_service.testsupport import auth_headers, make_internal_envelope
 from test_issuer_operating_release import fixture as issuer_release_fixture
 from test_enterprise_research import scenario
+from test_facts import candidate
 from test_operating_forecast import operating_facts, snapshot
 
 
@@ -305,3 +310,123 @@ def test_enterprise_research_openapi_uses_typed_request_envelope():
     schema = operation["requestBody"]["content"]["application/json"]["schema"]
     assert schema["$ref"].endswith("/FundamentalEnterpriseResearchRequestEnvelopeV1")
     assert "EnterpriseResearchServiceResultV1" in str(operation["responses"]["200"])
+
+
+@pytest.mark.parametrize(
+    ("capital_status", "expected_error"),
+    (
+        ("available", None),
+        ("missing", "CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE"),
+        ("wrong_date", "CAPITAL_SCENARIO_COMMON_SHARES_UNAVAILABLE"),
+        ("wrong_cutoff", "CAPITAL_SCENARIO_SCOPE_MISMATCH"),
+    ),
+)
+def test_authenticated_enterprise_research_returns_only_a_bound_share_scenario(
+    tmp_path, capital_status, expected_error
+):
+    selected_snapshot = snapshot()
+    role = "common_shares_outstanding"
+    concept = "us-gaap:CommonStockSharesOutstanding"
+    share_fact = candidate("common-shares", "100000", "2025-12-01", 0).model_copy(
+        update={
+            "issuer_id": selected_snapshot.identity.issuer_id,
+            "security_id": selected_snapshot.identity.security_id,
+            "normalized_field": role,
+            "concept": concept,
+            "period_type": PeriodType.INSTANT,
+            "period_start": None,
+            "period_end": None,
+            "instant": date(2025, 12, 31),
+            "unit": "xbrli:shares",
+            "currency": None,
+            "mapping": CanonicalMappingV1(
+                contract_version="fundamental.v1",
+                decision_id="common-share-mapping",
+                source_concept=concept,
+                normalized_field=role,
+                mapping_version="test",
+                status="approved",
+                confidence="high",
+            ),
+        }
+    )
+    capital = QuarterlyCapitalFactSetV1(
+        issuer_id=selected_snapshot.identity.issuer_id,
+        security_id=selected_snapshot.identity.security_id,
+        currency=selected_snapshot.identity.currency,
+        valuation_timestamp=selected_snapshot.valuation_timestamp
+        - timedelta(days=1 if capital_status == "wrong_cutoff" else 0),
+        accession_number=share_fact.accession_number,
+        source_id="sec-filing",
+        source_sha256=share_fact.source.content_hash,
+        parser_input_sha256="a" * 64,
+        parser_report_artifact_id="parser-report",
+        parser_report_artifact_hash="b" * 64,
+        parser_fact_digest="c" * 64,
+        parser_replay_digest="d" * 64,
+        present_roles=(role,),
+        eligible_roles=(role,),
+        facts=(share_fact,),
+        missing_evidence=("convertible_instruments",),
+    )
+    store = ArtifactStore(tmp_path / "artifacts")
+    capital_digest = sha256_digest(capital)
+    if capital_status != "missing":
+        store.put(f"quarterly-capital-fact-set-v1:{capital_digest}", capital)
+    request = research_input(selected_snapshot.snapshot_id)
+    request["capital_scenario"] = {
+        "enterprise_scenario_id": request["scenarios"][0]["scenario_id"],
+        "capital_fact_set_digest": capital_digest,
+        "measurement_date": "2025-12-30"
+        if capital_status == "wrong_date"
+        else "2025-12-31",
+        "net_equity_adjustment": "-150000",
+        "incremental_share_counts": ["0", "10000"],
+        "rationale": (
+            "Explicit net capital adjustment and incremental-share stress assumptions."
+        ),
+    }
+    app = create_app(
+        snapshot_repository=SnapshotRepository(selected_snapshot),
+        fact_repository=CanonicalFacts(
+            tuple(
+                fact.model_copy(
+                    update={"captured_at": max(fact.captured_at, fact.available_at)}
+                )
+                for fact in operating_facts()
+            )
+        ),
+        artifact_store=store,
+    )
+
+    response = TestClient(app).post(
+        "/v1/valuation/enterprise-research",
+        headers=auth_headers(),
+        json=make_internal_envelope(request),
+    )
+
+    if expected_error is not None:
+        assert response.status_code == 422, response.text
+        assert response.json()["error"]["code"] == expected_error
+        return
+
+    assert response.status_code == 200, response.text
+    result = response.json()["result"]
+    report = result["report"]
+    capital_scenario = report["capital_scenario"]
+    assert result["output_digest"] == sha256_digest(report)
+    assert capital_scenario["status"] == "refused_complete_valuation"
+    assert capital_scenario["assumptions"] == request["capital_scenario"]
+    assert capital_scenario["common_shares"] == "100000"
+    assert capital_scenario["unresolved_roles"] == [
+        "convertible_instruments",
+        "issuer_wide_share_claims_inventory",
+    ]
+    assert "per_share_value" in report["unestablished_claims"]
+    with localcontext() as ctx:
+        ctx.prec = 50
+        equity = Decimal(report["results"][0]["enterprise_value"]) - Decimal("150000")
+        assert Decimal(capital_scenario["scenario_equity_value"]) == equity
+        assert [
+            Decimal(row["per_share"]) for row in capital_scenario["sensitivity"]
+        ] == [equity / Decimal("100000"), equity / Decimal("110000")]

@@ -95,7 +95,7 @@ class FundamentalValuationIntentV1(_StrictRequestModel):
 
 
 class FundamentalEnterpriseResearchIntentV1(_StrictRequestModel):
-    """Explicit EV-only request bound to one retained Service snapshot."""
+    """Explicit conditional research request bound to retained Service evidence."""
 
     contract_version: Literal["fundamental.v1"] = "fundamental.v1"
     snapshot_id: str = Field(min_length=1)
@@ -110,6 +110,7 @@ class FundamentalEnterpriseResearchIntentV1(_StrictRequestModel):
     policy_version: str = Field(min_length=1)
     mapping_version: str = Field(min_length=1)
     history_window_years: Literal[3, 4, 5] | None = None
+    capital_scenario: dict[str, JsonValue] | None = None
     working_capital_inputs: tuple[dict[str, JsonValue], ...] = ()
     scenarios: tuple[dict[str, JsonValue], ...] = Field(min_length=1, max_length=100)
 

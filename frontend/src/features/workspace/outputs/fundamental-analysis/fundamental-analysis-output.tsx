@@ -22,6 +22,7 @@ import {
 import { ValuationAssumptionsSection, ValuationKeyAssumptions } from './valuation-assumptions-section';
 import { ValuationForecast, ValuationHistory } from './valuation-series';
 import { ExactValue } from './report-value';
+import { formatReportNumber } from './fundamental-number-format';
 import { CapitalBridgeRows, ValuationSummary } from './valuation-summary';
 import { ValuationUncertainty } from './valuation-uncertainty';
 import { valuationRevisionAvailability, type FundamentalRevisionControl } from './valuation-revision';
@@ -284,7 +285,7 @@ export function FundamentalReport({
             )}
             {report.kind === 'conditional-enterprise-value' && (
                 <section aria-label="Conditional enterprise value" className="space-y-4 border-b pb-5">
-                    <p className="text-xs text-muted-foreground">Scenario values use {report.currency ?? 'unavailable currency'}. Equity value and per-share value require a complete capital bridge and point-in-time dilution evidence.</p>
+                    <p className="text-xs text-muted-foreground">Scenario values use {report.currency ?? 'unavailable currency'}. Verified equity and per-share values require complete capital and point-in-time dilution evidence.</p>
                     <dl className="divide-y rounded-md border text-sm">
                         {report.scenarioValues.map((scenario) => <div key={scenario.scenarioId} className="grid gap-2 p-3 @min-[36rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)]">
                             <dt className="font-medium">{scenario.scenarioId}</dt>
@@ -292,6 +293,46 @@ export function FundamentalReport({
                             <dd className="text-xs text-muted-foreground">{scenario.status}{scenario.issueCodes.length > 0 ? ` · ${scenario.issueCodes.join(', ')}` : ''}</dd>
                         </div>)}
                     </dl>
+                    {report.capitalScenario && (
+                        <section aria-label="Conditional share scenario" className="space-y-3 rounded-md border p-3 text-sm">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <h3 className="font-medium">Conditional share scenario</h3>
+                                <Badge variant="warning">Complete valuation refused</Badge>
+                            </div>
+                            <p className="text-muted-foreground">
+                                EV scenario {report.capitalScenario.assumptions.enterprise_scenario_id} uses a caller-assumed net equity adjustment of {report.currency} {report.capitalScenario.assumptions.net_equity_adjustment}.
+                                Scenario equity is {report.currency} {report.capitalScenario.scenario_equity_value}.
+                            </p>
+                            <p className="text-muted-foreground">{report.capitalScenario.assumptions.rationale}</p>
+                            <p>
+                                {report.capitalScenario.common_shares} source-reported common shares at {report.capitalScenario.assumptions.measurement_date}.
+                                The increments are stress assumptions. The complete diluted-share count remains unknown.
+                            </p>
+                            <table className="w-full text-left tabular-nums">
+                                <thead><tr>
+                                    <th scope="col">Assumed incremental shares</th>
+                                    <th scope="col">Scenario shares</th>
+                                    <th scope="col">Scenario value per share</th>
+                                </tr></thead>
+                                <tbody>{report.capitalScenario.sensitivity.map((row) => (
+                                    <tr key={row.incremental_shares}>
+                                        <td>{row.incremental_shares}</td>
+                                        <td>{row.scenario_shares}</td>
+                                        <td title={row.per_share}>{formatReportNumber(row.per_share, { kind: 'per-share', currency: report.currency ?? '' })}</td>
+                                    </tr>
+                                ))}</tbody>
+                            </table>
+                            <p className="text-muted-foreground">Unresolved roles · {report.capitalScenario.unresolved_roles.join(', ')}</p>
+                            <details className="break-all text-xs text-muted-foreground">
+                                <summary className="cursor-pointer">Source and scenario identity</summary>
+                                <p>{report.capitalScenario.accession_number} · {report.capitalScenario.source_uri}</p>
+                                <p>Original SHA-256 · {report.capitalScenario.source_sha256}</p>
+                                <p>Share observation · {report.capitalScenario.common_share_candidate_id} · {report.capitalScenario.common_share_candidate_digest}</p>
+                                <p>Capital fact set · {report.capitalScenario.assumptions.capital_fact_set_digest}</p>
+                                <p>Scenario input · {report.capitalScenario.input_digest}</p>
+                            </details>
+                        </section>
+                    )}
                     <Alert variant="warning">
                         <AlertTitle>Conditional research result</AlertTitle>
                         <AlertDescription>Unestablished claims · {report.limitations.join(', ') || 'capital claims and share scope'}</AlertDescription>
@@ -340,21 +381,21 @@ function ReportLimitations({ report, compact = false }: { report: FundamentalRep
     if (codes.length === 0 && missing.length === 0 && !incompleteCapital) return null;
     if (compact) return <Alert variant="warning">
         <AlertTitle>Interpretation limits</AlertTitle>
-        <AlertDescription className="space-y-1">
+        <div className="space-y-1 text-sm opacity-90">
             {incompleteCapital && <p>Incomplete capital claims and award inventory. Capital values are conditional hypotheses.</p>}
             {codes.includes('CONDITIONAL_FORWARD_REINVESTMENT_HYPOTHESES') && <p>Forward reinvestment uses conditional hypotheses.</p>}
             {codes.some((code) => code.startsWith('HISTORY_')) && <p>Historical coverage is partial or not validated.</p>}
             <p>{codes.length} recorded limitations · {missing.length} missing inputs. Full details remain visible below.</p>
-        </AlertDescription>
+        </div>
     </Alert>;
     return <Alert variant="warning">
         <AlertTitle>Data and model limitations</AlertTitle>
-        <AlertDescription className="space-y-2 [overflow-wrap:anywhere]">
+        <div className="space-y-2 text-sm opacity-90 [overflow-wrap:anywhere]">
             {incompleteCapital && <p>Capital claims or award inventory are incomplete. Capital inputs are conditional hypotheses; a complete capital bridge is unavailable.</p>}
             {codes.length > 0 && <p>{codes.join(', ')}</p>}
             {missing.length > 0 && <p>Missing evidence · {missing.join(', ')}</p>}
             {incompleteCapital && capital.unknowns.length > 0 && <p>Unknown capital data · {capital.unknowns.join(', ')}</p>}
-        </AlertDescription>
+        </div>
     </Alert>;
 }
 

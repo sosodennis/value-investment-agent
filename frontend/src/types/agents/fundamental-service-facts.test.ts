@@ -175,6 +175,36 @@ describe('Fundamental artifact boundary', () => {
             },
         } as const;
         expect(parseFundamentalServiceArtifact(source)).toEqual(source);
+        const capitalScenario = {
+            protocol: 'conditional-share-scenario-v1', status: 'refused_complete_valuation',
+            assumption_source: 'explicit_caller_input', input_digest: sourceHash,
+            assumptions: {
+                enterprise_scenario_id: 'baseline', capital_fact_set_digest: sourceHash,
+                measurement_date: '2025-12-31', net_equity_adjustment: '-5',
+                incremental_share_counts: ['0', '1'], rationale: 'Explicit sensitivity assumptions.',
+            },
+            enterprise_value: '10', common_shares: '4', scenario_equity_value: '5',
+            accession_number: '0000000001-25-000001', source_sha256: sourceHash,
+            source_uri: 'https://www.sec.gov/example', common_share_candidate_id: 'common-1',
+            common_share_candidate_digest: sourceHash,
+            unresolved_roles: ['issuer_wide_share_claims_inventory'],
+            sensitivity: [
+                { incremental_shares: '0', scenario_shares: '4', per_share: '1.25' },
+                { incremental_shares: '1', scenario_shares: '5', per_share: '1' },
+            ],
+        };
+        const withCapital = (scenario: typeof capitalScenario) => ({
+            ...source, service_result: { ...source.service_result, report: { ...source.service_result.report, capital_scenario: scenario } },
+        });
+        expect(parseFundamentalServiceArtifact(withCapital(capitalScenario))).toEqual(withCapital(capitalScenario));
+        const reordered = withCapital(capitalScenario);
+        const reversedIdentity = Object.fromEntries(Object.entries(source.identity).reverse());
+        expect(parseFundamentalServiceArtifact({
+            ...reordered,
+            service_result: { ...reordered.service_result, report: { ...reordered.service_result.report, identity: reversedIdentity } },
+        })).toMatchObject({ identity: source.identity });
+        expect(() => parseFundamentalServiceArtifact(withCapital({ ...capitalScenario, enterprise_value: '9' }))).toThrow(/unbound conditional share scenario/);
+        expect(() => parseFundamentalServiceArtifact(withCapital({ ...capitalScenario, status: 'verified' }))).toThrow();
         expect(() => parseFundamentalServiceArtifact({ ...source, service_result: { ...source.service_result, report: { ...source.service_result.report, results: [{ ...source.service_result.report.results[0], nodes: [{ node_id: 'per_share_value' }] }] } } })).toThrow(/unsupported or duplicate calculation node/);
         expect(() => parseFundamentalServiceArtifact({ ...source, service_result: { ...source.service_result, report: { ...source.service_result.report, unestablished_claims: ['per_share_value'] } } })).toThrow(/unestablished claims/);
     });

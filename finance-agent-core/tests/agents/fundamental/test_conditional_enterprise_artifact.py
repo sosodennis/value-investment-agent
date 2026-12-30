@@ -4,6 +4,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
+from src.agents.fundamental.application.fundamental_service_port import (
+    FundamentalServiceFailure,
+)
 from src.agents.fundamental.application.workflow_orchestrator.service_valuation_flow import (
     _conditional_enterprise_value_artifact_payload,
     run_service_valuation_flow,
@@ -313,6 +316,42 @@ def test_conditional_artifact_preserves_distinct_identity_and_operating_snapshot
     assert artifact.fundamental_service.snapshot_id == "issuer-operating-source-v1"
     assert artifact.fundamental_service.identity_binding_snapshot_id == "snapshot-1"
     assert artifact.fundamental_service.data_release_manifest_digest == "e" * 64
+
+
+def test_conditional_artifact_preserves_the_caller_share_scenario():
+    assumptions = {
+        "enterprise_scenario_id": "baseline",
+        "capital_fact_set_digest": "a" * 64,
+        "measurement_date": "2025-12-31",
+        "net_equity_adjustment": "-2",
+        "incremental_share_counts": ["0", "1"],
+        "rationale": "Explicit share sensitivity assumptions retained by the caller.",
+    }
+    request = _request().model_copy(update={"capital_scenario": assumptions})
+    response = _service_result().model_dump(mode="json")
+    report = response["report"]
+    capital_scenario = {
+        "protocol": "conditional-share-scenario-v1",
+        "status": "refused_complete_valuation",
+        "assumption_source": "explicit_caller_input",
+        "assumptions": assumptions,
+    }
+    report["capital_scenario"] = capital_scenario
+    response["output_digest"] = fundamental_json_digest(report)
+    service_result = FundamentalEnterpriseResearchResultV1.model_validate(response)
+
+    payload = _conditional_enterprise_value_artifact_payload(
+        service_result=service_result, request=request, ticker="AAPL"
+    )
+    assert (
+        payload["fundamental_service"]["service_result"]["report"]["capital_scenario"]
+        == capital_scenario
+    )
+
+    with pytest.raises(FundamentalServiceFailure, match="explicit caller input"):
+        _conditional_enterprise_value_artifact_payload(
+            service_result=service_result, request=_request(), ticker="AAPL"
+        )
 
 
 def test_conditional_enterprise_value_artifact_rejects_incomplete_claim_scope():
