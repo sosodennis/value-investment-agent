@@ -1,0 +1,7 @@
+{
+  "equity_coverage.py": {
+    "after": "99dcfdacf1042a9bc1d8eb2deb861b6de42a454739f60b4cba5f563b32e1e848",
+    "before": "847987c80b762e8aee3d3404693490f0c70f408feef8097ac0ccaaa3d1e68e8a",
+    "before_exists": true
+  }
+}
