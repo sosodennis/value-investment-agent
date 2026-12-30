@@ -40,3 +40,9 @@ codex exec --ignore-user-config --no-read-memories --no-subagents \
 ```
 
 Use a clean Codex home with approved authentication and verify the skill registry for each working directory before comparing results. A discovery result alone does not score the AI task.
+
+## Preserve replay evidence
+
+The #359 cohort batch binds the kept files to the capture and frame manifests. Verification covered all 100 compressed issuer snapshots, both compressed and uncompressed frame digests, the frame manifest, the cohort protocol, and the uncompressed report named by the Fundamental target state. The signed or qualified status of a separate product artifact is outside this path review.
+
+For V51 and V69, the recorded paths are the SHA-verified replay inputs, outputs, resources, and verifiers plus the summaries that pin them. V69 also records the tools named by its source freeze. V51's historical freeze builder remains under the Fundamental qualification owner. Its command receipt does not establish that the builder can be moved without breaking recovery.
