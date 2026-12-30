@@ -135,6 +135,60 @@ four publications and twenty classifications. The [V14 evidence bundle](https://
 records its source maps and commands. V14 is a historical predecessor, not the
 current loaded policy.
 
+## Archive a superseded qualification
+
+When you qualify a successor, record the disposition of the previous evidence
+packet in the [archive index](../../docs/acceptance/issue-500-evidence/archive-index.json).
+Check runtime and dynamic paths, package data, tests, CI, and successor
+verifiers. Keep packaged resources and the exact snapshots consumed by those
+callers. Keep the packet in the checkout while any consumer or archived
+verification is unresolved.
+
+For a historical packet ready to move, pin its Git commit and subtree,
+installed source revision, verifier, and expected result. Use commits
+reachable from main for new archive entries. Restore the packet and the
+recorded execution inputs in a clean scratch directory. Run the original
+verifier and compare its terminal result and receipt bytes before removing
+the checked-out copy. Update the path decisions and active references in the
+same change. Keep any failed attempt with the qualification owner.
+
+For entries under `archived_qualification_packets`, substitute the recorded
+values below. Use an absolute path for the Service Python interpreter, scratch
+directory, and authorized local replay locator. The original verifier checks
+the locator identity when it consumes local inputs.
+
+```sh
+git rev-parse "${archive_commit}:${packet_path%/}"
+qualification_git_dir=$(git rev-parse --path-format=absolute --git-common-dir)
+git archive "$archive_commit" "${packet_path%/}" | tar -xf - -C "$scratch"
+git archive "$installed_source_commit" fundamental-service/src fundamental-service/uv.lock |
+  tar -xf - -C "$scratch"
+(
+  cd "$scratch" &&
+    GIT_DIR="$qualification_git_dir" GIT_WORK_TREE="$scratch" \
+    PYTHONPATH="$scratch/fundamental-service/src" \
+    ISSUE500_REPLAY_INPUT_LOCATOR="$replay_locator" \
+    "$service_python" -B "$verifier"
+)
+shasum -a 256 "$scratch/${packet_path%/}/verification-summary.json"
+```
+
+Compare the Git subtree and summary SHA-256 with the index. The verifier
+must return the recorded exit code. This verifies recovery of a historical
+qualification and its recorded verdict.
+
+### Recover the V44 installed loader
+
+The archive index records the exact V44 loader recovered from the historical
+Service image. Its Git copy is stored as text in the V44 packet. Extract the
+candidate source at `candidate_source_commit`, then overlay the V43 and V44
+packaged resources and the V44 packet at `qualification_packet_commit`.
+Copy the indexed loader bytes to
+`fundamental-service/src/fundamental_service/retained_annual_mapping.py`
+in that scratch tree after checking their SHA-256. Run the archived
+`tools/verify-v44.py` with the scratch source on `PYTHONPATH` and compare
+the summary SHA-256 against the index.
+
 ## Historical V20 qualification
 
 The V20 policy was `issue500-original31b-execution-v20`. Its packaged
