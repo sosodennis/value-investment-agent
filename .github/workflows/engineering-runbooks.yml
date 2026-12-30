@@ -23,7 +23,7 @@ jobs:
       - name: Install isolated documentation tools
         run: python -m pip install -r scripts/requirements-engineering-runbooks.txt
       - name: Test documentation policy behavior
-        run: python -m pytest scripts/tests/test_check_engineering_runbooks.py -q
+        run: python -m pytest scripts/tests/test_check_engineering_runbooks.py scripts/tests/test_inventory_repository_guidance.py -q
       - name: Test read-only Docker inventory and existing cache cleanup
         run: python -m pytest scripts/tests/test_inspect_project_mounts.py scripts/tests/test_cleanup_retired_model_cache_volumes.py -q
       - name: Check runbooks and local link regressions

@@ -2603,5 +2603,165 @@
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v20/predecessors/v18/source-policy-assessment.md",
       "result": "not tracked at declared path"
     }
+  ],
+  "archived_verifier_reruns": {
+    "msft_v22_screen": {
+      "source_tree": "c1ba06758a9f8fe4e49f5d4514cf89875b8ff11c",
+      "archived_readme_revision": "ccac505c40d36d95e2088fde1e3ef6f2b6d5f37e",
+      "archive_manifest_entries": 145,
+      "current_tree_verifier_exit": 1,
+      "current_tree_difference": "Only README.md differs from sha256sums.txt. The current navigation was introduced in 747c4a08b.",
+      "restored_readme_verifier_exit": 0,
+      "active_fixture_regression": "test_sec_legacy_document.py: 29 passed"
+    },
+    "cvr_v33_source_screen": {
+      "source_tree": "c1ba06758a9f8fe4e49f5d4514cf89875b8ff11c",
+      "verifier": "v33-cvr-cutoff/verify_v33_cvr_sources.py",
+      "exit": 0,
+      "verified_originals": 4,
+      "selected_proxy_plan_followup_unique": [
+        1,
+        0,
+        5,
+        6
+      ],
+      "coverage": "insufficient_for_complete_dated_award_scope"
+    },
+    "qualification_v22": {
+      "candidate": "34217fca4e6f929ef974d9cee7a33bd324b7e960",
+      "resource_tree": "c1ba06758a9f8fe4e49f5d4514cf89875b8ff11c",
+      "verifier": "retained-execution-v22/verify-v22-bundle.py",
+      "exit": 0,
+      "executing_sources": 73,
+      "mapping_decisions": 500,
+      "verified_local_inputs": 4,
+      "verified_stream_digests": 8
+    },
+    "qualification_v42": {
+      "candidate": "2f065d6160ded0a1443aa732331a3ebbc4b0e977",
+      "installed_loader_revision": "82a2a12c6aa1855288a338ccf9beb238478d76b2",
+      "resource_tree": "c1ba06758a9f8fe4e49f5d4514cf89875b8ff11c",
+      "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v42/tools/verify-v42.py",
+      "exit": 0,
+      "summary_matches_byte_for_byte": true,
+      "stdout": {
+        "candidate_historical_sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+        "candidate_mapping_sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+        "executing_closure_digest": "0ea81db4c893363916ffa3d48fa8272d0ef5f9a2eaa4c430dfb631a701d2bfb2",
+        "executing_source_count": 80,
+        "historical_classifications": 20,
+        "historical_publications": 4,
+        "mapping_decisions": 500,
+        "mapping_statuses": {
+          "abstain": 10,
+          "approved": 490
+        },
+        "official_historical_sha256": "bb5469da37f0c8bb50a0a10931eecc20b7462fe2d1bcfa4312ec5b1cc4f605e4",
+        "official_loader_sha256": "0ab16cade2fee8e5a88914889064497f6f9de9c4ac9f5e59db85a8eb39ecbde4",
+        "official_mapping_sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+        "predecessor_id": "issue500-original31b-execution-v41",
+        "predecessor_sha256": "54109162894467c0b234af24bfd6d8b1d5aeaaf8f020cf7e2adbf7b7e9b436ca",
+        "protocol": "issue500-retained-annual-verification-v42",
+        "qualification_id": "issue500-original31b-execution-v42",
+        "resource_sha256": "55de5cf1715bdf6b5226cb2f6db4f036dd87761a8063b5e2c49942076314223f",
+        "source_probe_is_positive_valuation": false,
+        "status": "PASS_CANDIDATE_AND_INSTALLED_LOADER"
+      }
+    },
+    "qualification_v43": {
+      "candidate": "fe733c03583a5a82bff2fb0649cda24e65c9869d",
+      "installed_loader_revision": "119294a5c68c469558c4e3d887454ec2d2186f00",
+      "resource_tree": "c1ba06758a9f8fe4e49f5d4514cf89875b8ff11c",
+      "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v43/tools/verify-v43.py",
+      "exit": 0,
+      "summary_matches_byte_for_byte": true,
+      "stdout": {
+        "candidate_historical_sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+        "candidate_mapping_sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+        "executing_closure_digest": "9f69cb4b8e37fdd1ae1bc912d34626e828777922ab1af21e802605a880777107",
+        "executing_source_count": 80,
+        "historical_classifications": 20,
+        "historical_publications": 4,
+        "mapping_decisions": 500,
+        "mapping_statuses": {
+          "abstain": 10,
+          "approved": 490
+        },
+        "official_historical_sha256": "bb5469da37f0c8bb50a0a10931eecc20b7462fe2d1bcfa4312ec5b1cc4f605e4",
+        "official_loader_sha256": "790c218845e0950bf7f6c23b6fbe901d2bfda50c8befe4782439f79e7e5379bd",
+        "official_mapping_sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+        "predecessor_id": "issue500-original31b-execution-v42",
+        "predecessor_sha256": "55de5cf1715bdf6b5226cb2f6db4f036dd87761a8063b5e2c49942076314223f",
+        "protocol": "issue500-retained-annual-verification-v43",
+        "qualification_id": "issue500-original31b-execution-v43",
+        "resource_sha256": "97c07c6886a774457aecf18bb85ac13226f49965941d0fafce6721f1e112a58c",
+        "source_probe_is_positive_valuation": false,
+        "status": "PASS_CANDIDATE_AND_INSTALLED_LOADER"
+      }
+    },
+    "qualification_v46": {
+      "candidate": "aa3db1ba88dcad858f2e3de46dcb2705d47d92c8",
+      "installed_loader_revision": "456dd832431c8003e94b5b3e571018864d1e39dd",
+      "resource_tree": "c1ba06758a9f8fe4e49f5d4514cf89875b8ff11c",
+      "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v46/tools/verify-v46.py",
+      "exit": 0,
+      "summary_matches_byte_for_byte": true,
+      "stdout": {
+        "candidate_code_identity_sha256": "653a996b4bba3be836bb4c1b7ffc22b4b3cb7c4b5d0c433f16ee58189253cb8e",
+        "candidate_historical_sha256": "6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa",
+        "candidate_loader_sha256": "3aee996e9ec3afd9b07381ff969ede27d38e1a11b0ef2cefbac03aa7de8b8583",
+        "candidate_mapping_sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+        "executing_closure_digest": "e687674d94f823fad7876bdc4196157846602f43c81184098c0bcaa0246e1018",
+        "executing_source_count": 80,
+        "historical_classifications": 20,
+        "historical_publications": 4,
+        "mapping_decisions": 500,
+        "mapping_statuses": {
+          "abstain": 10,
+          "approved": 490
+        },
+        "official_historical_sha256": "bb5469da37f0c8bb50a0a10931eecc20b7462fe2d1bcfa4312ec5b1cc4f605e4",
+        "official_loader_sha256": "c44b6a27891beeceba07708a02645cc78cd28abc064862852630d9c5ae564ff3",
+        "official_mapping_sha256": "60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225",
+        "predecessor_id": "issue500-original31b-execution-v45",
+        "predecessor_sha256": "af71f3e88e9561c22357e1cf790428948e42812c4c16f4318f8ad09b086bdeb7",
+        "protocol": "issue500-retained-annual-verification-v46",
+        "qualification_id": "issue500-original31b-execution-v46",
+        "resource_sha256": "84da8be5b9a04a84ffc8c47be98d74df62faae576181b26be5b815d1b6fd7c27",
+        "source_probe_is_positive_valuation": false,
+        "status": "PASS_CANDIDATE_AND_INSTALLED_LOADER"
+      }
+    },
+    "qualification_v45": {
+      "candidate": "847ad89aa0503d414f533deff0e9a806303efacc",
+      "installed_loader_revision": "28e3452e03052ac70b28fa4154eb9fbd99151186",
+      "resource_tree": "c1ba06758a9f8fe4e49f5d4514cf89875b8ff11c",
+      "verifier": "retained-execution-v45/tools/verify-v45.py",
+      "first_attempt_exit": 1,
+      "first_attempt_detail": "Archive overlay omitted the V44 resource.",
+      "exit": 0,
+      "summary_matches_byte_for_byte": true,
+      "verified_local_inputs": 4
+    },
+    "qualification_v44": {
+      "candidate": "1bfe986b3c4b48c83a3eac128702d9ff00836481",
+      "installed_loader_sha256": "75913a8dd7b732e7785bbc2b78d8d277d0bd7d40efedece54cc30a50624a4108",
+      "git_loader_revisions_examined": 103,
+      "verifier_run": false,
+      "reason": "No examined loader revision matched the installed digest. V45 verified the V44 predecessor resource and saved outputs.",
+      "verified_local_inputs": 4
+    }
+  },
+  "v28_msft_json_receipt_differences": [
+    {
+      "path": "docs/acceptance/issue-500-evidence/v28-msft-service-preparation/source-preparation-plan-v28.json",
+      "difference": "exactly one terminal LF",
+      "receipt": "docs/acceptance/issue-500-evidence/v28-msft-service-preparation/v28-results.json:runner_plan_digest"
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/v28-msft-service-preparation/source-preparation-artifact-v28.json",
+      "difference": "exactly one terminal LF",
+      "receipt": "docs/acceptance/issue-500-evidence/v28-msft-service-preparation/v28-results.json:service_artifact_payload_sha256"
+    }
   ]
 }
