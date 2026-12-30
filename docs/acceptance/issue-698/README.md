@@ -35,6 +35,8 @@ Record the exact Git commits, command, model, effort, start and end times, token
 
 The original #698 evaluation scored 1/4 at `cfc1fcea` and 4/4 at `a1040d960`. Those scores use the prompt and rubric at those revisions. To validate the updated recovery case, run that row alone at two pinned revisions with the same prompt and configuration. Score the two dispositions independently against the same evidence. A single pair measures those runs only.
 
+The [recovery calibration receipt](qualification-recovery-eval.json) records the paired result. The pre-change answer met two of four recovery checks and the updated answer met all four. The pre-change answer omitted the V52 live resource and the V49 installed-loader digest discrepancy. The runs used 21 and 13 commands and took 118.93 and 74.99 seconds, respectively.
+
 Example invocation from a clean clone.
 
 ```sh
