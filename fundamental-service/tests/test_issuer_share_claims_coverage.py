@@ -12,6 +12,7 @@ from fundamental_service.data_releases import ArtifactRefV1
 from fundamental_service.equity_coverage import (
     AwardSubmissionScopeSourceV1,
     _absence_passage_matches,
+    _has_conflicting_claim_disclosure,
     verify_issuer_wide_share_claims_coverage,
     visible_disclosure_text,
 )
@@ -113,15 +114,24 @@ def _complete_empty_claims() -> IssuerWideShareClaimsCoverageV1:
 
 
 def _release_bound_fixture(
-    tmp_path, *, source_text=None, appended_text="", unresolved_categories=()
+    tmp_path,
+    *,
+    source_text=None,
+    appended_text="",
+    unresolved_categories=(),
+    measurement_date=MEASUREMENT_DATE,
 ):
+    date_text = (
+        f"{measurement_date.strftime('%B')} {measurement_date.day}, "
+        f"{measurement_date.year}"
+    )
     source_text = source_text or (
-        "No convertible instruments were outstanding as of September 30, 2026. "
-        "No equity awards were outstanding as of September 30, 2026. "
-        "No other share claims were outstanding as of September 30, 2026. "
-        "No shares of any other class of capital stock were outstanding as of September 30, 2026. "
-        "No subscription rights were outstanding as of September 30, 2026. "
-        "No warrants were outstanding as of September 30, 2026."
+        f"No convertible instruments were outstanding as of {date_text}. "
+        f"No equity awards were outstanding as of {date_text}. "
+        f"No other share claims were outstanding as of {date_text}. "
+        f"No shares of any other class of capital stock were outstanding as of {date_text}. "
+        f"No subscription rights were outstanding as of {date_text}. "
+        f"No warrants were outstanding as of {date_text}."
     )
     raw = (source_text + appended_text).encode()
     digest = sha256(raw).hexdigest()
@@ -134,7 +144,9 @@ def _release_bound_fixture(
         b'["0000000001-26-000001"],"filingDate":["2026-11-06"],'
         b'"acceptanceDateTime":["2026-11-06T12:00:00.000Z"],'
         b'"form":["10-Q"],"primaryDocument":["example.htm"],'
-        b'"isXBRL":[1],"isInlineXBRL":[1],"reportDate":["2026-09-30"]},'
+        b'"isXBRL":[1],"isInlineXBRL":[1],"reportDate":["'
+        + measurement_date.isoformat().encode()
+        + b'"]},'
         b'"files":[]}}'
     )
     submission_digest = sha256(submission_bytes).hexdigest()
@@ -245,9 +257,14 @@ def _release_bound_fixture(
             "security_id": snapshot.identity.security_id,
             "value": Decimal(966132),
             "period_start": None,
-            "period_end": MEASUREMENT_DATE,
-            "instant": MEASUREMENT_DATE,
-            "as_of": datetime(2026, 9, 30, tzinfo=UTC),
+            "period_end": measurement_date,
+            "instant": measurement_date,
+            "as_of": datetime(
+                measurement_date.year,
+                measurement_date.month,
+                measurement_date.day,
+                tzinfo=UTC,
+            ),
             "available_at": datetime(2026, 11, 6, tzinfo=UTC),
             "source": share_fact.source.model_copy(
                 update={
@@ -262,7 +279,7 @@ def _release_bound_fixture(
             ),
             "context": share_fact.context.model_copy(
                 update={
-                    "instant": MEASUREMENT_DATE,
+                    "instant": measurement_date,
                     "start_date": None,
                     "end_date": None,
                     "period_type": PeriodType.INSTANT,
@@ -276,7 +293,7 @@ def _release_bound_fixture(
         issuer_id=snapshot.identity.issuer_id,
         security_id=snapshot.identity.security_id,
         currency=snapshot.identity.currency,
-        measurement_date=MEASUREMENT_DATE,
+        measurement_date=measurement_date,
         valuation_timestamp=CUTOFF,
         snapshot_manifest_digest=snapshot.manifest_digest,
         common_shares_fact_digest=canonical_fact_digest(share_fact),
@@ -386,6 +403,76 @@ def test_release_bound_convertible_absence_replays_paired_no_debt_and_preferred(
             "rights",
             "warrants",
         ),
+    )
+
+    verify_issuer_wide_share_claims_coverage(
+        coverage,
+        snapshot=snapshot,
+        artifacts=artifacts,
+        released_facts=facts,
+    )
+
+
+def test_prior_year_option_count_does_not_conflict_with_current_year_zero():
+    passage = (
+        "Employee stock options outstanding as of December 31: 2025 2024 "
+        "Options outstanding — 5,945."
+    )
+
+    assert not _has_conflicting_claim_disclosure(
+        "equity_awards",
+        passage,
+        measurement_date=date(2025, 12, 31),
+    )
+
+
+def test_current_year_option_count_still_conflicts_with_award_absence():
+    passage = (
+        "Employee stock options outstanding as of December 31: 2025 2024 "
+        "Options outstanding 5,945 —."
+    )
+
+    assert _has_conflicting_claim_disclosure(
+        "equity_awards",
+        passage,
+        measurement_date=date(2025, 12, 31),
+    )
+
+
+@pytest.mark.parametrize(
+    "passage",
+    [
+        "The Plan expired, and no additional stock options may be granted.",
+        "Incentive stock options may be granted to eligible employees under the Plan.",
+    ],
+    ids=("expired-plan", "plan-permission"),
+)
+def test_plan_authority_without_outstanding_awards_is_not_a_claim_conflict(passage):
+    assert not _has_conflicting_claim_disclosure(
+        "equity_awards",
+        passage,
+        measurement_date=date(2025, 12, 31),
+    )
+
+
+def test_public_share_claims_owner_replays_zero_current_award_comparative_table(
+    tmp_path,
+):
+    source_text = (
+        "No convertible instruments were outstanding as of December 31, 2025. "
+        "No equity awards were outstanding as of December 31, 2025. "
+        "No other share claims were outstanding as of December 31, 2025. "
+        "No shares of any other class of capital stock were outstanding as of "
+        "December 31, 2025. No subscription rights were outstanding as of "
+        "December 31, 2025. No warrants were outstanding as of December 31, "
+        "2025. Employee stock options outstanding as of December 31: 2025 2024 "
+        "Options outstanding - 5,945. The Plan expired, and no additional stock "
+        "options may be granted."
+    )
+    coverage, snapshot, artifacts, facts = _release_bound_fixture(
+        tmp_path,
+        source_text=source_text,
+        measurement_date=date(2025, 12, 31),
     )
 
     verify_issuer_wide_share_claims_coverage(

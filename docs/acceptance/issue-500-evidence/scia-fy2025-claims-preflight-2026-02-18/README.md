@@ -13,8 +13,8 @@ The existing public share-claims passage matcher now recognizes the paired
 dated statements of no debt and no preferred shares as an absence witness for
 `convertible_instruments`. Replaying the retained original advances the first
 unproved category to `equity_awards`. The filing reports no outstanding stock
-options, but it also contains an Employee Stock Purchase Plan and does not
-provide a complete explicit all-holder absence witness for every award type.
+options and an expired stock-option plan. It does not provide a complete
+explicit all-holder absence witness for every award type.
 The formal release-bound share-claims entrypoint has not been run, so this
 remains a source preflight and is not admission evidence.
 
@@ -79,3 +79,14 @@ owner change. The engineering-runbook test suite passed 20 tests in 3.46
 seconds, its checker found 100 local references with 0 errors, and
 `git diff --check` exited 0. These results do not admit this candidate's
 missing convertible-instrument category.
+
+## Owner correction retained at PR #684
+
+The public owner previously treated the comparative EPS table's `5,945`
+options for 2024 as a current-year conflict for December 31, 2025. The owner
+now recognizes the current-year zero in that table while preserving conflicts
+for a current-year positive count. It also ignores plan-authority language such
+as an expired plan or permission to grant options when no outstanding count is
+stated. This correction does not admit SCIA. The exact-date all-holder award
+absence witness is still missing, and the candidate remains NO-GO at
+`equity_awards`.

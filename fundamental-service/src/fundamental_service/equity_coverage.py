@@ -168,6 +168,21 @@ _COMPARATIVE_WARRANT_ABSENCE = re.compile(
     r"the\s+company\s+had\s+no\s+outstanding\s+warrants\s+or\s+options\.",
     re.IGNORECASE,
 )
+_COMPARATIVE_EQUITY_AWARD_TABLE = re.compile(
+    r"\bemployee\s+stock\s+options?\s+outstanding\s+as\s+of\s+"
+    r"(?P<month>[a-z]+)\s+(?P<day>\d{1,2})\s*:\s*"
+    r"(?P<first_year>\d{4})\s+(?P<second_year>\d{4})\s*"
+    r"options?\s+outstanding\s+"
+    r"(?P<first_value>—|–|-|0(?:\.0+)?)\s+"
+    r"(?P<second_value>—|–|-|0(?:\.0+)?|[0-9,]+)",
+    re.IGNORECASE,
+)
+_COMPARATIVE_EQUITY_AWARD_ROLLFORWARD_ROW = re.compile(
+    r"\b(?:options?\s+)?(?:outstanding|exercisable)\s+at\s+"
+    r"(?P<month>[a-z]+)\s+(?P<day>\d{1,2}),\s*(?P<year>\d{4})\s+"
+    r"(?P<value>—|–|-|0(?:\.0+)?|[0-9,]+)",
+    re.IGNORECASE,
+)
 _POTENTIALLY_DILUTIVE_SECURITY_ABSENCE = re.compile(
     r"\bthere\s+were\s+no\s+stock\s+options\s+or\s+other\s+potentially\s+"
     r"dilutive\s+securities\s+outstanding\b",
@@ -215,7 +230,7 @@ _SHARE_CLAIM_POSITIVE_PATTERNS = {
     "equity_awards": re.compile(
         r"\b(?:equity\s+awards?|stock\s+options?|restricted\s+stock(?:\s+units?)?|"
         r"performance\s+stock(?:\s+units?|\s+awards?)?)\b"
-        r"[^.;]{0,160}\b(?:outstanding|unvested|exercisable|vested|granted)\b",
+        r"[^.;]{0,160}\b(?:outstanding|unvested|exercisable|vested)\b",
         re.IGNORECASE,
     ),
     "other_share_claims": re.compile(
@@ -758,6 +773,10 @@ def _has_conflicting_claim_disclosure(
     for sentence in re.split(r"(?<=[.!?])\s+|;\s+", text):
         if not positive_pattern.search(sentence):
             continue
+        if category == "equity_awards" and _comparative_option_table_has_zero(
+            sentence, measurement_date=measurement_date
+        ):
+            continue
         if category == "other_share_classes" and _dated_preferred_absence(
             sentence, measurement_date=measurement_date
         ):
@@ -782,6 +801,56 @@ def _has_conflicting_claim_disclosure(
         ):
             return True
     return False
+
+
+def _comparative_option_table_has_zero(
+    sentence: str, *, measurement_date: date
+) -> bool:
+    normalized_sentence = sentence.replace("\u200b", " ").replace("\ufeff", " ")
+    match = _COMPARATIVE_EQUITY_AWARD_TABLE.search(normalized_sentence)
+    if match is None:
+        return _comparative_option_rollforward_has_zero(
+            normalized_sentence, measurement_date=measurement_date
+        )
+    if not _comparative_table_date_matches(match, measurement_date=measurement_date):
+        return False
+    year_values = (
+        (int(match.group("first_year")), match.group("first_value")),
+        (int(match.group("second_year")), match.group("second_value")),
+    )
+    current_values = tuple(
+        value for year, value in year_values if year == measurement_date.year
+    )
+    if len(current_values) != 1:
+        return False
+    return _award_count_is_zero(current_values[0])
+
+
+def _comparative_option_rollforward_has_zero(
+    sentence: str, *, measurement_date: date
+) -> bool:
+    rows = tuple(
+        match
+        for match in _COMPARATIVE_EQUITY_AWARD_ROLLFORWARD_ROW.finditer(sentence)
+        if int(match.group("year")) == measurement_date.year
+        and _comparative_table_date_matches(match, measurement_date=measurement_date)
+    )
+    return bool(rows) and all(
+        _award_count_is_zero(match.group("value")) for match in rows
+    )
+
+
+def _comparative_table_date_matches(
+    match: re.Match[str], *, measurement_date: date
+) -> bool:
+    return (
+        match.group("month").casefold() == measurement_date.strftime("%B").casefold()
+        and int(match.group("day")) == measurement_date.day
+    )
+
+
+def _award_count_is_zero(value: str) -> bool:
+    return value in {"—", "–", "-"} or re.fullmatch(r"0(?:\.0+)?", value) is not None
 
 
 def _dated_preferred_absence(sentence: str, *, measurement_date: date) -> bool:
