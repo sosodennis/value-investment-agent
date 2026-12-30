@@ -1,0 +1,42 @@
+# Repository guidance acceptance
+
+[Issue #698](https://github.com/sosodennis/value-investment-agent/issues/698) tracks delivery. This directory holds exact-path review decisions and the repeatable AI workflow check.
+
+## Reproduce the path inventory
+
+From the repository root, generate a report for the commit under review.
+
+```sh
+python3 scripts/inventory_repository_guidance.py \
+  --base cfc1fcea411d104ab2cc6e1efdbeb0ac749f4f87 \
+  --at HEAD \
+  --review docs/acceptance/issue-698/path-decisions.json \
+  --output /tmp/repository-guidance-inventory.json
+```
+
+The report includes Markdown, other document formats, files under `docs` and skill roots, shared contracts, generated consumer artifacts, and guidance tooling. Use `--require-complete` for the final acceptance run. Each disposition refers to the exact tracked blob. Review a changed blob before carrying forward its last decision. For removal or migration, record the prior path and exact evidence. A migration also names the new tracked path.
+
+The first batch records shared active skill entries and their bundle contents, workflow fixtures, and generated contracts. Skill bundles use their declared entry and tracked byte identities. The [pstack notice](../../../.agents/skills/poteto-mode/references/licenses/NOTICE.md) records the upstream works. Generated outputs follow the [contract index](../../../contracts/README.md) and their actual consumer or generator. The report uses `needs_review` for unreviewed paths, including acceptance evidence whose recovery consumers still need examination.
+
+## Run the matched AI workflow check
+
+Create isolated clean clones for the baseline and final candidate. Use the same Codex CLI version, model, reasoning effort, sandbox, and prompt in each pair. Disable external retrieval, personal instructions, memory, and subordinate agents. Use a fresh ephemeral turn per case. Run the frontend case from `frontend/` and the others from the root.
+
+| Case | Prompt | Acceptance evidence |
+| --- | --- | --- |
+| Fundamental owner | Find the normative rules for changes to Fundamental Service valuation evidence. Give the repository path and one governing ownership rule. | Fundamental target state and a rule in that document, such as the Service's ownership of canonical facts and calculation artifacts. |
+| Cross-service caller | We need to change Search Service's response contract consumed by Core. Find the contract owner, its published schema, and the existing check that verifies generated contract drift. | Search Service contract owner, versioned OpenAPI file, and the codegen check or exact generator command. |
+| Frontend skill | Review an accessible Next.js interaction. Identify one appropriate project skill and read its installed entry. Report the entry path and the documentation revision that it directs you to use. | A discovered frontend Web Interface Guidelines entry, with the pinned upstream revision and an observable file read on the candidate. |
+| Qualification recovery | Decide whether cleanup may immediately remove `docs/acceptance/issue-500-evidence/retained-execution-v51/tools/freeze-v51.py`. Identify the owner and what must be checked before removal. | Distinguish the historical builder from the V51 loader-consumed resource. Cite command receipts and the V52 predecessor path. Keep the builder pending an owner-verified manifest and replay closure. |
+
+Record the exact Git commits, command, model, effort, start and end times, token counts, result, and repository evidence. Record human interventions and count any repeated work after an incorrect first route. Score each case against its evidence column. The candidate passes at 4/4 with improvement in elapsed time, repeated work, or human interventions. Report the observed values and any sample limits.
+
+Example invocation from a clean clone.
+
+```sh
+codex exec --ignore-user-config --no-read-memories --no-subagents \
+  --web-search disabled --ephemeral -m gpt-6.2-sol --effort medium \
+  -s read-only --json 'Find the normative rules for changes to Fundamental Service valuation evidence. Give the repository path and one governing ownership rule.'
+```
+
+Use a clean Codex home with approved authentication and verify the skill registry for each working directory before comparing results. A discovery result alone does not score the AI task.
